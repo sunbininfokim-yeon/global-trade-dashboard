@@ -507,6 +507,10 @@
      "role": "import",
      "ports": [
       {
+       "port": "CHN_YZ",
+       "share": 0.2
+      },
+      {
        "port": "CHN_TS",
        "share": 0.18
       },
@@ -515,35 +519,31 @@
        "share": 0.13
       },
       {
-       "port": "CHN_LN",
-       "share": 0.06
-      },
-      {
-       "port": "CHN_QD",
-       "share": 0.14
-      },
-      {
        "port": "CHN_RZ",
        "share": 0.12
       },
       {
-       "port": "CHN_LYG",
-       "share": 0.06
+       "port": "CHN_QD",
+       "share": 0.09
       },
       {
-       "port": "CHN_YZ",
-       "share": 0.15
+       "port": "CHN_ZJ",
+       "share": 0.09
       },
       {
        "port": "CHN",
        "share": 0.07
       },
       {
-       "port": "CHN_ZJ",
-       "share": 0.09
+       "port": "CHN_LN",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_LYG",
+       "share": 0.06
       }
      ],
-     "basis_ko": "탕산·칭다오·르자오·닝보·톈진·잔장은 2025년 1~11월 항만별 하역량(반체로 코스타), 황화·랴오닝·롄윈강·양쯔강·팡청은 PortWatch 건화물 관측으로 나눈 값(석탄 등이 섞여 더 거칠음)"
+     "basis_ko": "탕산·칭다오·르자오·닝보·톈진·잔장은 2025년 1~11월 항만별 하역량(반체로 코스타), 황화·랴오닝·롄윈강·양쯔강·팡청은 PortWatch 건화물 관측으로 나눈 값(석탄 등이 섞여 더 거칠음). 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함: 칭다오 수치에 둥자커우가 이미 들어 있는 것으로 보고 겹친 몫을 양쯔강으로 옮김"
     },
     {
      "segment": "coal",
@@ -767,7 +767,7 @@
      "ports": [
       {
        "port": "CHN_YAN",
-       "share": 0.35
+       "share": 0.39
       },
       {
        "port": "CHN_ZJ",
@@ -775,10 +775,6 @@
       },
       {
        "port": "CHN_RZ",
-       "share": 0.12
-      },
-      {
-       "port": "CHN_QD",
        "share": 0.12
       },
       {
@@ -790,11 +786,15 @@
        "share": 0.1
       },
       {
+       "port": "CHN_QD",
+       "share": 0.08
+      },
+      {
        "port": "CHN_LYG",
        "share": 0.05
       }
      ],
-     "basis_ko": "옌타이항은 2024년 수입 보크사이트 5,000만t 이상 보도(전국의 약 3분의 1). 나머지 항만은 공개 수치를 찾지 못해 알루미나 공장 위치(산둥·광시·허베이·산시)로 어림한 가정"
+     "basis_ko": "옌타이항은 2024년 수입 보크사이트 5,000만t 이상 보도(전국의 약 3분의 1). 나머지 항만은 공개 수치를 찾지 못해 알루미나 공장 위치(산둥·광시·허베이·산시)로 어림한 가정. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함"
     },
     {
      "segment": "crude",
@@ -806,7 +806,7 @@
       },
       {
        "port": "CHN_QD",
-       "share": 0.16
+       "share": 0.145
       },
       {
        "port": "CHN_RZ",
@@ -838,7 +838,7 @@
       },
       {
        "port": "CHN_YZ",
-       "share": 0.03
+       "share": 0.045
       }
      ],
      "basis_ko": "2025년 1~7월 항만별 하역량(닝보·저우산 44.2, 란산 31.3, 둥자커우 22.4, 다롄 19.9, 칭다오 19.7, 잔장 12.8, 후이저우 12.0백만t, 반체로 코스타). 이름이 없는 항만은 어림함"
@@ -1029,7 +1029,11 @@
      "ports": [
       {
        "port": "JPN_SET",
-       "share": 0.36
+       "share": 0.28
+      },
+      {
+       "port": "JPN_OIT",
+       "share": 0.16
       },
       {
        "port": "JPN",
@@ -1046,13 +1050,9 @@
       {
        "port": "JPN_HOK",
        "share": 0.13
-      },
-      {
-       "port": "JPN_OIT",
-       "share": 0.08
       }
      ],
-     "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율"
+     "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함: 세토내해를 낮추고 규슈를 높임"
     },
     {
      "segment": "wheat",
@@ -1156,7 +1156,7 @@
      "ports": [
       {
        "port": "JPN",
-       "share": 0.38
+       "share": 0.32
       },
       {
        "port": "JPN_SET",
@@ -1167,19 +1167,19 @@
        "share": 0.16
       },
       {
+       "port": "JPN_OIT",
+       "share": 0.1
+      },
+      {
        "port": "JPN_KSM",
        "share": 0.07
       },
       {
        "port": "JPN_HOK",
        "share": 0.07
-      },
-      {
-       "port": "JPN_OIT",
-       "share": 0.04
       }
      ],
-     "basis_ko": "정유소 정제설비 용량으로 어림한 가정"
+     "basis_ko": "정유소 정제설비 용량으로 어림한 가정. 규슈는 기이레 원유 비축기지(탱커 관측 1,370만t)를 반영해 높임"
     },
     {
      "segment": "products",
@@ -1375,26 +1375,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "corn",
@@ -1403,26 +1403,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "soybean",
@@ -1431,26 +1431,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "crude",
@@ -1823,6 +1823,38 @@
       }
      ],
      "basis_ko": "탄중세콩과 동자바 터미널로 나눈 가정"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_MOR",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "니켈·제철 단지가 있는 모로왈리(건화물 수입 관측 2,340만t)로 봄"
+    },
+    {
+     "segment": "crude",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_CIL",
+       "share": 0.4
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.3
+      },
+      {
+       "port": "IDN_BPN",
+       "share": 0.3
+      }
+     ],
+     "basis_ko": "PortWatch 탱커 수입 관측(칠라찹 6, 투반 6, 발릭파판 3백만t)과 정유소 위치"
     }
    ],
    "port_overrides": [
@@ -2023,7 +2055,10 @@
      ],
      "basis_ko": "PortWatch 탱커 수입 관측(사이공 10, 까이멥 5백만t)"
     }
-   ]
+   ],
+   "ports": {
+    "iron_ore": "VNM_C"
+   }
   },
   {
    "iso3": "THA",
@@ -2080,23 +2115,23 @@
      "ports": [
       {
        "port": "IND_E",
-       "share": 0.23
+       "share": 0.2
       },
       {
        "port": "IND_MUN",
-       "share": 0.2
+       "share": 0.18
+      },
+      {
+       "port": "IND_KRI",
+       "share": 0.18
       },
       {
        "port": "IND_VIZ",
        "share": 0.16
       },
       {
-       "port": "IND_KRI",
-       "share": 0.15
-      },
-      {
        "port": "IND_HAZ",
-       "share": 0.1
+       "share": 0.12
       },
       {
        "port": "IND_GOA",
@@ -2107,7 +2142,7 @@
        "share": 0.06
       }
      ],
-     "basis_ko": "2025년 1~9월 항만별 석탄 하역량(문드라 22.5, 파라딥 17.9, 담라 16.5, 크리슈나파트남 16.4, 강가바람 11.3, 하지라 10.9백만t)과 동해안 60%·구자라트 30% 보도(반체로 코스타). 나머지 항만은 이 비율에 맞춰 채움"
+     "basis_ko": "2025년 1~9월 항만별 석탄 하역량(문드라 22.5, 파라딥 17.9, 담라 16.5, 크리슈나파트남 16.4, 강가바람 11.3, 하지라 10.9백만t)과 동해안 60%·구자라트 30% 보도(반체로 코스타). 나머지 항만은 이 비율에 맞춰 채움. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함"
     },
     {
      "segment": "crude",
@@ -3143,7 +3178,9 @@
     }
    ],
    "ports": {
-    "bauxite": "ESP_COR"
+    "bauxite": "ESP_COR",
+    "iron_ore": "ESP_COR",
+    "coal": "ESP_COR"
    }
   },
   {
@@ -3687,7 +3724,21 @@
    "port": "NGA",
    "ports": {
     "products": "NGA_LOS"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "crude",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "NGA_LOS",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "라고스 당고테 정유소 기준"
+    }
+   ]
   },
   {
    "iso3": "AGO",
@@ -3733,22 +3784,23 @@
      "ports": [
       {
        "port": "USA_E",
-       "share": 0.38
+       "share": 0.4
       },
       {
        "port": "USA_BAL",
-       "share": 0.3
+       "share": 0.32
       },
       {
        "port": "USA_MOB",
-       "share": 0.2
+       "share": 0.14
       },
       {
        "port": "USA_NOLA",
-       "share": 0.12
+       "share": 0.14
       }
      ],
-     "basis_ko": "PortWatch 건화물 수출 관측(노퍽·뉴포트뉴스 30, 볼티모어 24, 모빌 16, 플라크민즈 9백만t). 모빌·미시시피강은 다른 화물이 섞임"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(노퍽·뉴포트뉴스 37%, 볼티모어 30%, 미시시피강 13%, 모빌 12%, 오대호 등 제외)",
+     "min_t": 300000
     },
     {
      "segment": "wheat",
@@ -3872,14 +3924,15 @@
      "ports": [
       {
        "port": "USA_CRP",
-       "share": 0.5
+       "share": 0.57
       },
       {
        "port": "USA_G",
-       "share": 0.5
+       "share": 0.43
       }
      ],
-     "basis_ko": "코퍼스크리스티와 휴스턴이 수출의 약 85%라는 보도(Kpler)로 반씩 나눔. 휴스턴에 보몬트·루프(LOOP)를 합침"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(코퍼스크리스티 57%, 휴스턴 31%, 보몬트·포트아서 8%, 미시시피강 3%). 코퍼스크리스티를 뺀 걸프는 휴스턴에 합침",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3895,7 +3948,8 @@
        "share": 1.0
       }
      ],
-     "basis_ko": "멕시코만 정유소로 가는 것으로 봄"
+     "basis_ko": "멕시코만 정유소로 가는 것으로 봄",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3924,7 +3978,8 @@
        "share": 0.1
       }
      ],
-     "basis_ko": "서부·걸프 정유소로 나눈 가정"
+     "basis_ko": "출발지별 배분은 가정이지만, 합치면 미 육군 공병단 2023년 항만별 품목 물량(서부 28%, 동부 12%, 걸프 60%)과 비슷하게 맞춤",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3939,12 +3994,13 @@
        "share": 0.4
       }
      ],
-     "basis_ko": "서아프리카·유럽산은 동부 정유소 위주로 본 가정"
+     "basis_ko": "서아프리카·유럽산. 미 육군 공병단 2023년 항만별 품목 물량의 동부 비중(12%)에 맞춰 나눔",
+     "min_t": 300000
     },
     {
      "segment": "products",
      "role": "export",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "east_asia",
       "southeast_asia",
@@ -3957,39 +4013,55 @@
      "ports": [
       {
        "port": "USA_G",
-       "share": 0.55
+       "share": 0.32
+      },
+      {
+       "port": "USA_SAB",
+       "share": 0.21
       },
       {
        "port": "USA_NOLA",
-       "share": 0.25
+       "share": 0.17
+      },
+      {
+       "port": "USA_CRP",
+       "share": 0.13
       },
       {
        "port": "USA_LAX",
-       "share": 0.2
+       "share": 0.17
       }
      ],
-     "basis_ko": "EIA 2025년 제품 수출: 걸프 하루 559만, 동부 37만, 서부 36만 배럴(LPG 포함). 태평양 쪽으로 가는 화물은 서부 몫을 크게 본 가정"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유·경유·등유·나프타 합계: 휴스턴 36%, 보몬트·포트아서·레이크찰스 24%, 미시시피강·모빌 19%, 코퍼스크리스티 14%, 서부 4%). 태평양 쪽 화물만 서부 몫을 높임"
     },
     {
      "segment": "products",
      "role": "export",
-     "min_t": 1500000,
+     "min_t": 300000,
      "ports": [
       {
        "port": "USA_G",
-       "share": 0.75
+       "share": 0.39
+      },
+      {
+       "port": "USA_SAB",
+       "share": 0.25
       },
       {
        "port": "USA_NOLA",
-       "share": 0.25
+       "share": 0.2
+      },
+      {
+       "port": "USA_CRP",
+       "share": 0.16
       }
      ],
-     "basis_ko": "EIA 2025년 제품 수출: 걸프 하루 559만, 동부 37만, 서부 36만 배럴(LPG 포함). 텍사스와 루이지애나는 PortWatch 탱커 수출 관측으로 나눔"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유·경유·등유·나프타 합계: 휴스턴 36%, 보몬트·포트아서·레이크찰스 24%, 미시시피강·모빌 19%, 코퍼스크리스티 14%, 서부 4%)에서 서부를 뺀 비율"
     },
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "east_asia",
       "southeast_asia",
@@ -4010,7 +4082,7 @@
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "MEX"
      ],
@@ -4025,18 +4097,22 @@
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "ports": [
       {
        "port": "USA_PHI",
-       "share": 0.7
+       "share": 0.6
       },
       {
        "port": "USA_G",
-       "share": 0.3
+       "share": 0.27
+      },
+      {
+       "port": "USA_NOLA",
+       "share": 0.13
       }
      ],
-     "basis_ko": "동부가 제품 수입의 중심이라고 본 가정"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유는 동부 73%, 경유는 휴스턴 23%·동부 21%·미시시피강 21%)"
     },
     {
      "segment": "lng",
@@ -4088,7 +4164,7 @@
        "share": 0.1
       }
      ],
-     "basis_ko": "2025년 회사별 비중(에너지트랜스퍼 35%, 엔터프라이즈 34%, 타르가 15%, 필립스66 14%, OPIS). 휴스턴, 네덜란드(사빈 인근), 프리포트, 마커스훅으로 옮겨 나눔"
+     "basis_ko": "2025년 회사별 비중(에너지트랜스퍼 35%, 엔터프라이즈 34%, 타르가 15%, 필립스66 14%, OPIS). 휴스턴, 네덜란드(사빈 인근), 프리포트, 마커스훅으로 옮겨 나눔. 미 육군 공병단 2023년 항만별 품목 물량의 액화가스(휴스턴 28%, 보몬트·포트아서·레이크찰스 33%, 프리포트 17%, 필라델피아 5%, LNG 포함)와 맞음"
     }
    ]
   },
@@ -5993,6 +6069,26 @@
    "basin": "pac"
   },
   {
+   "id": "IDN_MOR",
+   "iso3": "IDN",
+   "port_ko": "모로왈리(술라웨시)",
+   "coordinates": [
+    122.2,
+    -2.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_CIL",
+   "iso3": "IDN",
+   "port_ko": "칠라찹",
+   "coordinates": [
+    109.0,
+    -7.8
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "MYS",
    "iso3": "MYS",
    "port_ko": "포트클랑·포트딕슨",
@@ -6562,7 +6658,7 @@
   {
    "id": "ESP_COR",
    "iso3": "ESP",
-   "port_ko": "라코루냐(북서부)",
+   "port_ko": "북서부(히혼·빌바오·라코루냐)",
    "coordinates": [
     -8.5,
     43.4
@@ -7051,7 +7147,7 @@
   {
    "id": "USA_SAB",
    "iso3": "USA",
-   "port_ko": "사빈패스·캐머런·캘커슈패스",
+   "port_ko": "사빈·레이크찰스(포트아서·캐머런)",
    "coordinates": [
     -93.6,
     29.5
