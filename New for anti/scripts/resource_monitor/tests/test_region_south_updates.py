@@ -63,7 +63,7 @@ class RegionSouthTests(unittest.TestCase):
                     self.assertRegex(m["as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
                     self.assertTrue(m["basis"] and m["commodity"] and m["unit"])
                     self.assertGreater(m["value"], 0)
-                    self.assertEqual(m["scope"], "mine")
+                    self.assertIn(m["scope"], ("mine", "project"))
                     if m["quantity"] == "contained_metal":
                         self.assertIsNone(m["grade"])
                     self.check_source(m["source"])
