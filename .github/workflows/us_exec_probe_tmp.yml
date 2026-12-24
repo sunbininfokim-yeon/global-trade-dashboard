@@ -1,0 +1,12 @@
+name: tmp probe
+on:
+  push:
+    branches: [claude/optimistic-rubin-2u95wi]
+    paths: ['New for anti/scripts/us_executive/try.py']
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q beautifulsoup4 'pypdf[crypto]' && cd "New for anti/scripts/us_executive" && python try.py
