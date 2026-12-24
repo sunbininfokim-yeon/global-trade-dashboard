@@ -433,7 +433,7 @@ python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인.
 - 연도별 석탄 생산량은 Output Accuracy가 Reported인 값만 쓴다. Estimated는 `excluded_history`에 식별자와 연도만 남긴다. 중국은 추정 12,383건을 뺐다.
 - 미국 M4638(Osaka)은 원본에 두 번 나온다. 값이 같은 해는 한 번만 쓰고, 2021년은 두 값이 달라 쓰지 않는다(`conflicting_history`).
 - MENA와 사우디에는 연도별 석탄 생산 행이 없다.
-- 공개 원본까지 모두 있는 곳에서 `validate.py --draft --cache DIR` 전체 재빌드 대조가 남았다.
+- 전체 빌드와의 대조를 2026-12-24에 마쳤다. 전 세계 GEM 시설의 값이 통합문서와 같다. 결과와 비교하지 못한 원본은 [인계 문서](../../../docs/ops/handoff/2026-12-24-claude-gem-rebuild.md)에 있다.
 
 ## 동남아 보강 · 2026-12-24
 
