@@ -227,6 +227,10 @@ def attached_pdf(body: bytes, base: str) -> Optional[str]:
     return links[0].replace(" ", "%20") if 1 <= len(links) <= 3 else None
 
 
+_BUSY = re.compile(r"timed? ?out|HTTP Error (?:429|50[0234])|reset|Remote end|too slow|IncompleteRead", re.I)
+RETRIES = 5  # runs that ask again for a document its server was too busy to give
+
+
 def enrich(row: dict, deadline: float = float("inf")) -> dict:
     """Fill abstract and date from the document itself. Marks the row tried either way."""
     if time.monotonic() > deadline:
@@ -249,8 +253,13 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         row["gone"] = "404" in str(exc) or "410" in str(exc) or bool(row.get("guessed"))
         row["tried"] = "HTTP 202" not in str(exc)  # "accepted", no page: ask again next run
+        row["again"] = row.get("again", 0) + 1 if _BUSY.search(row["fetch_error"]) else 0
         return row
     row.pop("fetch_error", None)
+    row.pop("again", None)
+    month = row.get("year") or ""
+    if (found["date"] or "") > date.today().isoformat() or (len(month) == 7 and not (found["date"] or "").startswith(month)):
+        found["date"] = None  # a deadline named in the text, not the day it came out
     row["date"] = row.get("date") or (row.get("period_dated") and found.get("made")) or found["date"] or row.get("year")
     if not row.get("abstract") and found["abstract"]:
         row["abstract"], row["abstract_source"] = found["abstract"], found["abstract_source"]
@@ -609,7 +618,7 @@ def from_nmic(source: dict) -> List[dict]:
 
     def read(url: str) -> List[dict]:
         mineral = url.rsplit("/", 1)[-1].removesuffix(suffix).replace("-", " ").capitalize()
-        rows = []
+        rows, last = [], None
         try:
             soup = soup_of(web.get(url))
         except Exception as exc:  # noqa: BLE001 -- one mineral must not lose the rest
@@ -619,8 +628,16 @@ def from_nmic(source: dict) -> List[dict]:
             target = urljoin(url, anchor["href"].strip())
             title = survey_title(target, mineral)
             match = _SURVEY.search(target) or _CHAPTER.search(target)
-            if title and match.group(1) >= BACKFILL_FROM[:4]:
-                rows.append(item(source, title, target, period_dated=True, numeric=True, year=match.group(1)))
+            if not title:
+                continue
+            row = item(source, title, target, period_dated=True, numeric=True, year=match.group(1))
+            if match.group(1) >= BACKFILL_FROM[:4]:
+                rows.append(row)
+            elif match.re is _SURVEY:
+                last = max(last or ("",), (re.sub(r"\D", "", match.group(0)).ljust(8, "0"), target, row))
+        # Some surveys run a year late (copper): then the newest one there is.
+        if last and last[0][:4] == str(int(BACKFILL_FROM[:4]) - 1) and not any("Industry Survey" in r["title"] for r in rows):
+            rows.append(last[2])
         return rows
 
     out: Dict[str, dict] = {}
@@ -757,7 +774,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             for row in found:
                 old = known.get(row["id"])
                 if old:  # keep what an earlier run read from the document
-                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "ko", "deep") if old.get(k)}}
+                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "again", "fetch_error", "ko", "deep") if old.get(k)}}
                 rows.setdefault(row["id"], row)
     # A list page only shows the newest; what has scrolled off stays in the archive.
     live = {s["id"]: s for s in sources}
@@ -768,7 +785,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
         if key not in rows and row["source_id"] in live and _allowed(live[row["source_id"]], row["title"]):
             rows[key] = row
 
-    pending = [r for r in rows.values() if not r.get("tried") and not (r.get("abstract") and r.get("date"))]
+    pending = [r for r in rows.values() if (not r.get("tried") and not (r.get("abstract") and r.get("date"))) or 0 < r.get("again", 0) <= RETRIES]
     pending.sort(key=lambda r: (r["flagship"], r["origin"] in ("feed", "list"), r["date"] or ""), reverse=True)
     with ThreadPoolExecutor(12) as pool:
         deadline = time.monotonic() + ENRICH_SECONDS
@@ -778,4 +795,4 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
     cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
     kept = [r for r in rows.values() if not r.get("gone") and (r["flagship"] or (r["date"] or "9") >= cutoff)]
     kept.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
-    return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") for r in pending if r["id"] in rows)}
+    return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") or bool(rows[r["id"]].get("again")) for r in pending if r["id"] in rows)}

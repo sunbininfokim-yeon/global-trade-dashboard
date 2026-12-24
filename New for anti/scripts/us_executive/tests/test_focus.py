@@ -109,6 +109,30 @@ class Sources(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unreadable"):
             pdftext.read(b"%PDF-nonsense", 6)
 
+    def test_a_busy_server_is_asked_again_and_a_refusal_is_not(self):
+        row = {"id": "x", "url": "https://x/a.pdf", "title": "T", "type": "statistics", "flagship": False, "date": "2026-10-01", "abstract": None}
+        with mock.patch.object(reports.web, "get", side_effect=TimeoutError("The read operation timed out")):
+            once = reports.enrich(row)
+            self.assertEqual((once["again"], reports.enrich(once)["again"], once["tried"]), (1, 2, True))
+        with mock.patch.object(reports.web, "get", side_effect=OSError("HTTP Error 403: Forbidden")):
+            self.assertFalse(reports.enrich(row)["again"])
+        with mock.patch.object(reports.web, "get", return_value=b"<p>x</p>"):
+            self.assertNotIn("again", reports.enrich(once))
+
+    def test_a_deadline_in_the_text_is_not_the_release_date(self):
+        row = {"id": "x", "url": "https://x/a", "title": "T", "type": "trade", "flagship": False, "date": None, "abstract": None, "year": "2026-10"}
+        with mock.patch.object(reports.web, "get", return_value=b""), \
+                mock.patch.object(reports, "page_abstract", return_value={"date": "2027-01-12", "abstract": "A.", "abstract_source": "page"}):
+            self.assertEqual(reports.enrich(row)["date"], "2026-10")
+
+    def test_a_late_survey_shows_its_newest_edition(self):
+        base = "https://www.usgs.gov/centers/nmic/"
+        pages = {base + "i": b'<a href="/centers/nmic/copper-statistics-and-information">c</a>',
+                 base + "copper-statistics-and-information": b'<a href="https://x/mis-202506-coppe.pdf">a</a><a href="https://x/mis-2025-10-12-coppe.pdf">b</a><a href="https://x/mis-20250709-coppe.pdf">c</a>'}
+        with mock.patch.object(reports.web, "get", side_effect=lambda url, **_: pages[url]):
+            rows = reports.from_nmic({"id": "nmic", "url": base + "i", "fixed_type": "statistics"})
+        self.assertEqual([r["title"] for r in rows], ["Copper: Mineral Industry Survey, October\u2013December 2025"])
+
     def test_figures_count_as_prose_only_where_asked(self):
         raw = ("Cattle and calves on feed for the slaughter market totaled 11.7 million head on December 1, 2026, down 2 percent from 11,982,000 on 12/1/2025. "
                "Placements in feedlots during November totaled 1.59 million head, 11 percent below 1.79 million in 2025, 1.81 in 2024 and 1.93 in 2023. ")

@@ -17,8 +17,10 @@ HEADERS = {
 }
 MAX_BYTES = 30_000_000
 HOST_GAP = 0.4  # seconds between requests to one host
+HOST_OPEN = 3  # transfers one host serves at a time; ESMIS answers 502 when a dozen files are asked for at once
 
 _locks: Dict[str, threading.Lock] = {}
+_open: Dict[str, threading.Semaphore] = {}
 _last: Dict[str, float] = {}
 _guard = threading.Lock()
 
@@ -28,6 +30,7 @@ def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes
     host = urlparse(url).netloc
     with _guard:
         lock = _locks.setdefault(host, threading.Lock())
+        slots = _open.setdefault(host, threading.Semaphore(HOST_OPEN))
     for attempt in range(retries + 1):
         with lock:
             wait = _last.get(host, 0) + HOST_GAP - time.monotonic()
@@ -36,7 +39,7 @@ def get(url: str, *, timeout: float = 40, retries: int = 2, data: Optional[bytes
             _last[host] = time.monotonic()
         try:
             req = urllib.request.Request(url, data=data, headers={**HEADERS, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with slots, urllib.request.urlopen(req, timeout=timeout) as resp:
                 # The socket timeout only bounds one read; a server that drips
                 # bytes needs a limit on the whole transfer.
                 deadline, chunks, size = time.monotonic() + timeout * 2, [], 0

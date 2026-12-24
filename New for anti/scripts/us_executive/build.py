@@ -102,7 +102,7 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
         for number in rule["orders"]:
             rules_by_order.setdefault(number, []).append(rule)
 
-    hidden = ("tried", "fetch_error", "gone", "landing_url", "year", "ko", "deep", "current", "period_dated", "numeric", "guessed")
+    hidden = ("tried", "fetch_error", "gone", "landing_url", "year", "ko", "deep", "current", "period_dated", "numeric", "guessed", "again")
 
     def shown(row: dict, area: dict = None) -> dict:
         topic = focus.topic_of(area, row) if area else None
