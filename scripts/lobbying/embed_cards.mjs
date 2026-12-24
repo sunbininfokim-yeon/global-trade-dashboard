@@ -30,7 +30,7 @@ export const QUERIES = {
 };
 
 export function parseArgs(argv) {
-  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, changed: null, budgetMinutes: 50, out: 'lobbying-vectors-report' };
+  const args = { mode: 'measure', since: null, sample: 300, maxCards: 0, changed: null, budgetMinutes: 20, pauseSeconds: 3, out: 'lobbying-vectors-report' };
   for (let i = 0; i < argv.length; i += 2) {
     const [key, value] = [argv[i], argv[i + 1]];
     if (key === '--mode') args.mode = value;
@@ -40,12 +40,14 @@ export function parseArgs(argv) {
     else if (key === '--out') args.out = value;
     else if (key === '--changed') args.changed = value;
     else if (key === '--budget-minutes') args.budgetMinutes = Number(value);
+    else if (key === '--pause-seconds') args.pauseSeconds = Number(value);
     else throw Error('Unknown argument ' + key);
   }
   if (!['measure', 'sample', 'write'].includes(args.mode)) throw Error('Invalid mode');
   if (!Number.isInteger(args.sample) || args.sample < 10 || args.sample > 2000) throw Error('Invalid sample size');
   if (!Number.isInteger(args.maxCards) || args.maxCards < 0) throw Error('Invalid max cards');
   if (!(args.budgetMinutes > 0)) throw Error('Invalid budget');
+  if (!(args.pauseSeconds >= 0)) throw Error('Invalid pause');
   if (!args.changed) args.changed = args.mode === 'write' ? 'auto' : 'full';
   if (args.changed !== 'auto' && args.changed !== 'full' && Number.isNaN(Date.parse(args.changed))) throw Error('Invalid --changed');
   if (args.mode === 'sample' && args.changed !== 'full') throw Error('sample mode reads every card');
@@ -287,7 +289,7 @@ async function saveCursor(rpc, batch, cursor) {
 // record_at is the source record's updated_at (changed mode only). After each
 // batch the cursor moves to the record time of the batch's last card; a run
 // that runs out of time stops between batches and the next run resumes there.
-export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null, wait = sleep } = {}) {
+export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null, wait = sleep, pauseMs = 0 } = {}) {
   const rpc = (name, args) => db('rpc/' + name, args).catch(error => {
     if (error.status === 404) throw Error(`Supabase function ${name} is not deployed; see docs/ops/lobbying-vectors.md`);
     throw error;
@@ -303,6 +305,7 @@ export async function write(db, cards, since, key, { deadline = Infinity, starte
       cardsWritten += batch.length;
       vectorsWritten += await writeVectors(rpc, batch, since, key, wait);
       cursor = await saveCursor(rpc, batch, cursor);
+      if (pauseMs && i + 500 < cards.length) await wait(pauseMs);
     } catch (error) {
       // Still timing out after the retries: keep what is saved, the cursor
       // points at the last whole batch and the next run starts there.
@@ -365,7 +368,7 @@ export async function main(argv = process.argv.slice(2)) {
     report.dimensions = compareDims(sample, docs, Object.fromEntries(themes.map((t, i) => [t, truncate(queries[i], queries[i].length)])));
   }
   if (args.mode === 'write') report.write = await write(db, cards, args.since, key,
-    { deadline, startedAt: changedSince === null && !args.maxCards ? startedAt : null });
+    { deadline, pauseMs: args.pauseSeconds * 1000, startedAt: changedSince === null && !args.maxCards ? startedAt : null });
   // A run that saved nothing is a failure; one cut short is progress.
   if (report.write && !report.write.complete && !report.write.cards_written) process.exitCode = 1;
   mkdirSync(args.out, { recursive: true });
