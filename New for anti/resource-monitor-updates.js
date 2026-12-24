@@ -53,6 +53,7 @@
         coal: '석탄', uranium: '우라늄', rare_earths: '희토류', gold_equivalent: '금 환산', copper_ore: '구리 광석', copper_concentrate: '구리 정광',
         'copper ore': '구리 광석', 'copper concentrate': '구리 정광', 'zinc-lead ore': '아연·납 광석', 'copper-nickel ore': '구리·니켈 광석',
         'rare earth oxides': '희토류 산화물', 'NdPr oxide': '네오디뮴·프라세오디뮴 산화물', electricity: '전력',
+        pgm: '백금족 합계(PGM)', spodumene_concentrate: '스포듀민 정광(리튬 원료)', nepheline: '네펠린 광석',
     };
     const SCOPE = { mine: '광산 단위', operator: '회사 전체', project: '사업장·단지 전체', plant: '발전소 단위' };
     const CATEGORY = {
@@ -62,11 +63,14 @@
     const UNIT = {
         'thousand tonnes': '천 톤', 'million m3': '백만 m³', tonne: '톤', t: '톤', kt: '천 톤', Mt: '백만 톤', thousand_m3: '천 m³', kilolitre: 'kL', thousand_barrels: '천 배럴',
         MMSCF: '백만 ft³', koz: '천 온스', oz: '온스', 'thousand oz': '천 온스', 'million oz': '백만 온스', 'million lb': '백만 파운드', 'thousand lb': '천 파운드',
-        'billion lb': '십억 파운드', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh',
+        'billion lb': '십억 파운드', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh', 't (wet)': '톤(습윤)', 't (dry)': '톤(건조)', 't (dry, SC6)': '톤(건조, SC6 환산)', 'thousand barrels per day': '천 배럴/일',
+        'billion cubic metres': '십억 m³', '1000 metric tons': '천 톤',
     };
     const good = (c) => esc(GOODS[c] || c);
     const unit = (u) => esc(UNIT[u] || u);
     const link = (s) => (s?.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher || s.title)}</a>` : esc(s?.publisher || s?.title || ''));
+    // Attributable tonnage is one company's cut of a mine, not what the mine produced.
+    const share = (m) => (/지분[^.]*몫|Rio Tinto 몫/.test(m.basis) ? '<br><span class="rm-warn">이 회사의 몫만 적은 값(시설 전체 아님)</span>' : '');
     const period = (m) => `${esc(m.year)}${m.reporting_period ? `<br><span class="rm-dim">${esc(m.reporting_period)}</span>` : ''}`;
 
     const statusHtml = (u) => `${STATUS[u.status] || esc(u.status)} <span class="rm-dim">(${esc(u.status_as_of)} 기준 · ${link(u.status_source || u.source)})</span>`;
@@ -75,7 +79,7 @@
         if (!rows.length) return '';
         const table = (list) => `<table class="rm-metrics"><thead><tr><th>연도</th><th>값</th><th>정의(출처 원문)</th></tr></thead><tbody>${list.map((m) => `<tr><td>${period(m)}</td>
             <td class="rm-num">${fmt(m.value)} <em>${unit(m.unit)}</em><br><span class="rm-dim">${good(m.commodity)}</span></td>
-            <td>${esc(m.basis)} <span class="${m.scope === 'operator' ? 'rm-warn' : 'rm-dim'}">(${esc(SCOPE[m.scope] || m.scope)})</span>${m.source ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
+            <td>${esc(m.basis)} <span class="${m.scope === 'operator' ? 'rm-warn' : 'rm-dim'}">(${esc(SCOPE[m.scope] || m.scope)})</span>${share(m)}${m.source ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
         // Latest figure of each product first; earlier years fold away.
         const latest = new Map();
         for (const m of rows) { const k = `${m.commodity}|${m.unit}|${m.basis}|${m.scope}`; if (!latest.has(k)) latest.set(k, m); }
@@ -85,7 +89,7 @@
     };
     const stockTable = (rows, u) => `<table class="rm-metrics"><thead><tr><th>기준일</th><th>값</th><th>구분</th></tr></thead><tbody>${rows.map((m) => `<tr><td>${esc(m.as_of)}</td>
         <td class="rm-num">${fmt(m.value)} <em>${unit(m.unit)}</em><br><span class="rm-dim">${good(m.commodity)} ${m.quantity === 'ore' ? '광석량' : '금속 함유량'}</span></td>
-        <td>${esc(CATEGORY[m.category] || m.category)} · ${esc(m.standard)}${m.grade != null && m.grade !== '' ? `<br>품위 ${esc(typeof m.grade === 'object' ? Object.values(m.grade).join(' ') : m.grade)}` : ''}<br><span class="rm-dim">${esc(m.basis)} (${esc(SCOPE[m.scope] || m.scope)})</span>${m.source && m.source.url !== u.source?.url ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
+        <td>${esc(CATEGORY[m.category] || m.category)} · ${esc(m.standard)}${m.grade != null && m.grade !== '' ? `<br>품위 ${esc(typeof m.grade === 'object' ? Object.values(m.grade).join(' ') : m.grade)}` : ''}<br><span class="rm-dim">${esc(m.basis)} (${esc(SCOPE[m.scope] || m.scope)})</span>${share(m)}${m.source && m.source.url !== u.source?.url ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
     const stockHtml = (u) => {
         const all = u.reserves || [];
         const part = (kind, title) => {
@@ -109,8 +113,14 @@
     // ---- fuel burned for power, by country ------------------------------
     const FUEL = { coal: '석탄', gas: '가스', oil: '석유' };
     const plain = (s) => String(s || '').replace(/ · (잠정치\(p\)|출처 추정치\(e\)).*$/, '').replace(/\(발전소 주사업.*$/, '');
+    // EIA totals cover every use, so they never appear under the power heading.
+    const everyUse = (x) => x.coverage.startsWith('국가 전체 소비');
+    const nationalHtml = (iso, key) => {
+        const x = (fuel.get(iso) || []).filter((y) => y.fuel === key && everyUse(y)).sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+        return x ? `<b>${fmt(x.value)} ${unit(x.unit)}</b> <span class="rm-dim">${esc(x.period)}년 · ${link(x.source)}</span>${/추정/.test(x.coverage) ? '<br><span class="rm-dim">출처의 추정이 섞였을 수 있음</span>' : ''}` : '';
+    };
     const fuelHtml = (iso, key) => {
-        const rows = (fuel.get(iso) || []).filter((x) => x.fuel === key);
+        const rows = (fuel.get(iso) || []).filter((x) => x.fuel === key && !everyUse(x));
         const groups = new Map();
         for (const x of rows) { const k = `${plain(x.coverage)}|${x.unit}`; groups.set(k, [...(groups.get(k) || []), x]); }
         return [...groups.values()].map((list) => {
@@ -125,7 +135,7 @@
     };
 
     window.ResourceMonitorUpdates = {
-        load, apply, statusHtml, facilityHtml, fuelHtml, STATUS, plant: (id) => plants.get(id) || null,
+        load, apply, statusHtml, facilityHtml, fuelHtml, nationalHtml, STATUS, plant: (id) => plants.get(id) || null,
         hasOutput: (f) => !!f.update?.production?.length, hasStock: (f) => !!f.update?.reserves?.length,
     };
 })();

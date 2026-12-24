@@ -6,6 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import build_korea as kr  # noqa: E402
 import build_pipelines as b  # noqa: E402
 import geometry as geo  # noqa: E402
 from routes_src import CAPACITY_REVIEW, ROUTES  # noqa: E402
@@ -100,6 +101,35 @@ class Builder(unittest.TestCase):
 
     def test_review_list_is_used(self):
         self.assertTrue(set(CAPACITY_REVIEW) <= {i for r in ROUTES for i in r["ids"]})
+
+
+class Korea(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.d = load("korea_v1.json")
+
+    def test_published_file_is_what_the_builder_makes(self):
+        self.assertEqual(self.d, json.loads(json.dumps(kr.build())))
+
+    def test_schematic_and_without_capacity(self):
+        for r in self.d["routes"]:
+            self.assertEqual((r["accuracy"], r["countries"]), ("low", ["KOR"]))
+            self.assertFalse({"capacity", "bcm", "boed"} & set(r), r["key"])
+
+    def test_stays_in_south_korea(self):
+        for r in self.d["routes"]:
+            for leg in r["legs"]:
+                self.assertTrue(all(126 < x < 129.7 and 33.1 < y < 38.6 for x, y in leg["path"]), r["key"])
+
+    def test_known_places_are_on_the_network(self):
+        """Goseong, Mokpo, Gangneung, Busan, Jeju: ends of the network, within 12 km."""
+        pts = [p for leg in self.d["routes"][0]["legs"] for p in leg["path"]]
+        for name, at in {"goseong": (128.47, 38.38), "mokpo": (126.39, 34.81), "gangneung": (128.88, 37.75), "busan": (129.00, 35.12), "seogwipo": (126.51, 33.27)}.items():
+            self.assertLess(min(geo.km(at, p) for p in pts), 12, name)
+
+    def test_drawn_length_is_below_the_official_total(self):
+        km = sum(geo.km(p, q) for leg in self.d["routes"][0]["legs"] for p, q in zip(leg["path"], leg["path"][1:]))
+        self.assertTrue(3800 < km < self.d["totals"]["trunk_km"], km)
 
 
 if __name__ == "__main__":

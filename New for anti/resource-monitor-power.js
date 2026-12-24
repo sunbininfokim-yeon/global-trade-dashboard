@@ -210,9 +210,9 @@
         return `<section class="rm-sec"><h4>발전용 연료 소비 실적 <span class="rm-tag rm-tag-nat">국가 단위</span></h4>
             ${burn === undefined ? loading : burn === null ? failed : fuels.map((f) => fuelUseHtml(iso, f)).join('')}
             <h4>국가 전체 연료 소비 <span class="rm-tag rm-tag-nat">모든 용도</span></h4>
-            ${total === undefined ? loading : total === null ? failed : `${fuels.map((f) => `<div class="rm-kv"><span>${USE_KO[f]}</span><span>${year.includes(f) ? `<b>${UNIT.PJ(row[f].pj)}</b> <span class="rm-dim">${esc(row[f].year)}년</span>` : '<span class="rm-dim">미확보(0이 아님)</span>'}</span></div>`).join('')}
-            ${year.length ? '' : '<p class="rm-small rm-dim">이 통계 목록에 없는 나라이거나 값이 비어 있습니다.</p>'}
-            <p class="rm-small rm-dim">발전, 산업, 난방, 수송을 모두 포함한 1차 에너지 통계입니다. 위 발전용 실적과 범위·단위가 달라 더하거나 나누지 않습니다. 출처 ${link({ url: 'https://github.com/owid/energy-data', label: total.source.name })}</p>`}</section>`;
+            ${total === undefined ? loading : total === null ? failed : `${fuels.map((f) => `<div class="rm-kv"><span>${USE_KO[f]}</span><span>${year.includes(f) ? `<b>${UNIT.PJ(row[f].pj)}</b> <span class="rm-dim">${esc(row[f].year)}년</span>` : U.nationalHtml(iso, f) || '<span class="rm-dim">미확보(0이 아님)</span>'}</span></div>`).join('')}
+            ${year.length || fuels.some((f) => U.nationalHtml(iso, f)) ? '' : '<p class="rm-small rm-dim">이 통계 목록에 없는 나라이거나 값이 비어 있습니다.</p>'}
+            <p class="rm-small rm-dim">발전, 산업, 난방, 수송을 모두 포함한 1차 에너지 통계입니다. 위 발전용 실적과 범위·단위가 달라 더하거나 나누지 않습니다. PJ 값의 출처 ${link({ url: 'https://github.com/owid/energy-data', label: total.source.name })}</p>`}</section>`;
     };
 
     const chips = (label, key, active, items) => (items.length < 2 && !active ? '' : `<div class="ec-filters rm-types" role="group" aria-label="${label}"><span class="rm-chip-l">${label}</span>

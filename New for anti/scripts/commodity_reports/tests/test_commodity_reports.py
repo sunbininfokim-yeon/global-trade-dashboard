@@ -26,7 +26,8 @@ from commodity_reports.feeds import (  # noqa: E402
     parse_html_list,
 )
 from commodity_reports.score import ReportScorer, append_label, load_learned_multipliers  # noqa: E402
-from commodity_reports.tag import CommodityTagger, CountryTagger, tag_report  # noqa: E402
+from commodity_reports.build import mined_by_country  # noqa: E402
+from commodity_reports.tag import CommodityTagger, CountryTagger, mine_wide_head, tag_report  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 NOW = datetime(2026, 8, 14, tzinfo=timezone.utc)
@@ -49,6 +50,24 @@ class CommodityTagTests(unittest.TestCase):
                       "Запрет на перевалку угля во Владивостоке отложен"):
             self.assertIn("thermal_coal", self.tagger.tag(title), title)
         self.assertNotIn("thermal_coal", self.tagger.tag("Coal-black paint wins design prize"))
+
+    def test_mine_wide_step_ignores_what_set_it_off(self):
+        head = mine_wide_head("Indonesia tightens mine safety checks after China coal mine disaster")
+        self.assertEqual(head, "Indonesia tightens mine safety checks")
+        self.assertEqual(self.tagger.tag(head), [])
+        self.assertTrue(mine_wide_head("ESDM perketat pengawasan keselamatan tambang usai kecelakaan di China"))
+        for title in ("Iran naval mines halt Hormuz traffic", "Bitcoin mining companies halt operations", "Copper mine output rises",
+                      "Mining companies report record profit"):
+            self.assertEqual(mine_wide_head(title), "", title)
+
+    def test_country_mines_come_from_the_resource_monitor(self):
+        mined = mined_by_country()
+        self.assertTrue({"thermal_coal", "nickel", "tin"} <= set(mined["IDN"]))
+        self.assertNotIn("lithium", mined["IDN"])
+
+    def test_rail_tariffs_on_coal_are_coal(self):
+        for title in ("РЖД снизили тариф на перевозку угля в Китай", "Russian Railways cuts coal rail tariff to China"):
+            self.assertIn("thermal_coal", self.tagger.tag(title), title)
 
     def test_bare_oil_is_not_crude(self):
         # Palm oil has its own window; it must not land on the crude board.
@@ -1681,6 +1700,21 @@ class NewsHeadlineBuildTests(unittest.TestCase):
 
     def _rows(self, doc):
         return [it for it in doc["items"] if it["source_id"] == self.SOURCE_ID]
+
+    def test_mine_wide_headline_reaches_every_mined_commodity_but_no_window(self):
+        import tempfile
+        feed = ("<?xml version='1.0'?><rss><channel><title>x</title>"
+                + self._item("TOK_MINES", "Indonesia tightens mine safety checks after China coal mine disaster", "Reuters", "https://www.reuters.com")
+                + "</channel></rss>")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / f"{self.SOURCE_ID}.xml").write_text(feed, encoding="utf-8")
+            doc = build_commodity_reports(fetch_live=False, fixture_dir=Path(tmp), now=self.NOW,
+                                          news_resolver=lambda url: "https://www.reuters.com/world/mines-2026/")
+        row, = self._rows(doc)
+        self.assertTrue(row["mine_wide"])
+        self.assertEqual(row["countries"], ["IDN"])
+        self.assertTrue({"thermal_coal", "nickel", "tin"} <= set(row["commodities"]))
+        self.assertFalse(any(row["id"] in ids for by in doc["index"].values() for ids in by.values()))
 
     def test_only_real_relevant_distinct_headlines_survive(self):
         import tempfile
