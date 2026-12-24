@@ -422,6 +422,7 @@
     // ---- map layers -----------------------------------------------------
     // The export tab draws sea lanes; two sets of lines at once read as one.
     const pipesOn = () => ui.showPipes && P.applies(ui.commodity) && !(ui.iso && ui.tab === 'exports');
+    const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     const layers = () => {
         const h = ui.host;
         const key = [ui.commodity, ui.iso, ui.allInCountry, ui.worldType].join('|');
@@ -451,7 +452,7 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
-        if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey }));
+        if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
         if (ui.iso) {
             const list = facilitiesFor(ui.iso);
             const pts = list.filter(isDrawable).filter((f) => passFilter(f));

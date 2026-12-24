@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""GEM gas/oil pipeline workbooks -> public/data/pipelines/.
+"""GEM gas/oil pipeline workbooks + GIS -> public/data/pipelines/.
 
-    python3 build_pipelines.py --gas GGIT.xlsx --oil GOIT.xlsx
+    python3 build_pipelines.py --gas GGIT.xlsx --oil GOIT.xlsx \\
+        --gas-gis GGIT.gpkg --oil-gis GOIT.gpkg --land land10m.geojson
 
-Writes routes_v1.json (schematic lines for the map + manifest) and
-countries/<ISO3>.json (every non-cancelled GEM row touching that country, for
-the list). The workbooks stay outside the repository; only their SHA-256 is
-recorded. GEM's Excel has no geometry: see routes_src.py for what the lines are.
+Writes routes_v1.json (world view: the named routes, other cross-border and
+large lines, manifest) and countries/<ISO3>.json (every non-cancelled GEM row
+touching that country, with its line). Attributes come from the workbook,
+geometry from the GeoPackage of the same tracker, joined on ProjectID. Source
+files stay outside the repository; only their SHA-256 is recorded.
 """
 from __future__ import annotations
 
@@ -17,18 +19,31 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import geometry as geo
 from risks_src import AS_OF, RISKS
-from routes_src import CAPACITY_REVIEW, MANUAL, ROUTES
+from routes_src import CAPACITY_REVIEW, ROUTES
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]
 OUT = APP / "public/data/pipelines"
 CROSSWALK = APP / "public/data/resource_monitor/country_crosswalk.json"
 
+# Rows GEM corrected between the June 2026 workbook and the 2026-07-21 oil GIS.
+# For these the GeoPackage's names, countries and places win.
+CORRECTED = {"P6402", "P2224", "P1406"}
+TEXT = ("PipelineName", "CountriesOrAreas", "StartLocation", "EndLocation", "Owner", "LastUpdated")
 STATUS = {"operating": "operating", "construction": "construction", "proposed": "proposed", "idle": "idle", "idled": "idle",
           "mothballed": "mothballed", "retired": "retired", "mixed status": "mixed"}
 DROPPED = {"cancelled", "shelved"}
-STOPPED = {"idle", "mothballed", "retired"}
+ACCURACY = {"very high (within meters)": "very_high", "high": "high", "medium": "medium", "low": "low", "very low (straight line/schematic)": "very_low"}
+ACC_ORDER = ["very_low", "low", "medium", "high", "very_high"]
+ZERO_CAPACITY = "원본에 용량이 0으로 적혀 있습니다. 관 교체처럼 늘어난 용량이 없다는 뜻이거나 반올림된 값일 수 있어 실제 용량으로 보지 않습니다."
+WORLD_BOED = 400_000   # domestic lines this large also show on the world map
+# Overland routes whose line clips a coast that is not there: CPC runs along the
+# receding north Caspian shore.
+ONSHORE = {"P0646"}
+WORLD = (0.03, 2)      # simplify tolerance (deg), decimals
+COUNTRY = (0.01, 3)
 # Names GEM uses that country_crosswalk.json (read-only here) lacks.
 EXTRA = {
     "Hong Kong": "HKG", "Macao": "MAC", "Macau": "MAC", "Luxembourg": "LUX", "Moldova": "MDA", "North Macedonia": "MKD", "Czech Republic": "CZE", "Czechia": "CZE",
@@ -105,33 +120,29 @@ def compact(row, kind, isos):
         d["owner"] = None
     if d["id"] in CAPACITY_REVIEW:
         d["capacity_review"] = CAPACITY_REVIEW[d["id"]]
+    elif d["capacity"] == 0:
+        d["capacity_review"] = ZERO_CAPACITY
     return {k: v for k, v in d.items() if v is not None}
 
 
-def resolve(p, places):
-    if isinstance(p, str):
-        if p in MANUAL:
-            return MANUAL[p], True
-        q = places[p]
-        return [q["lon"], q["lat"]], False
-    return list(p), True
+def read_gis(path: Path) -> dict:
+    """ProjectID -> (geometry, accuracy). Rows GEM has no route for are absent."""
+    import shapely
+    from pyogrio.raw import read
+    meta, _, wkb, cols = read(str(path), columns=["ProjectID", "RouteAccuracy", *TEXT])
+    if meta["crs"] != "EPSG:4326":
+        raise SystemExit(f"{path.name}: CRS {meta['crs']}")
+    d = dict(zip(meta["fields"], cols))
+    fixes = {i: {c: d[c][n] for c in TEXT} for n, i in enumerate(d["ProjectID"]) if i in CORRECTED}
+    return fixes, {i: (g, ACCURACY[a]) for i, a, g in zip(d["ProjectID"], d["RouteAccuracy"], shapely.from_wkb(wkb)) if g is not None and not g.is_empty}
 
 
-def legs_of(legs, places):
-    """Consecutive legs share their joint so sea/land pieces meet."""
-    out, last, manual = [], None, 0
-    for kind, pts in legs:
-        xy = []
-        for p in pts:
-            c, by_hand = resolve(p, places)
-            manual += by_hand
-            xy.append(c)
-        path = ([last] if last else []) + xy
-        if len(path) < 2:
-            raise ValueError("a leg needs two points")
-        out.append({"sea": kind == "sea", "path": path})
-        last = path[-1]
-    return out, manual
+def published(legs, tol, digits):
+    """Thin each leg; scraps under ~2 km go when a network has hundreds of them."""
+    if len(legs) > 200:
+        legs = [x for x in legs if sum(geo.km(a, b) for a, b in zip(x[1], x[1][1:])) >= 2]
+    out = [[int(sea), geo.thin(xy, tol, digits)] for sea, xy in legs]
+    return [x for x in out if x[1]]
 
 
 def route_status(rows):
@@ -140,26 +151,27 @@ def route_status(rows):
     return s.pop() if len(s) == 1 else "mixed"
 
 
-def build_route(spec, by_id, places):
+def build_route(spec, by_id, shapes):
     missing = [i for i in spec["ids"] if i not in by_id]
     if missing:
         raise SystemExit(f"{spec['key']}: not in GEM release (or cancelled): {missing}")
     rows = [by_id[i] for i in spec["ids"]]
     cap = [by_id[i] for i in spec["cap"]]
-    legs, manual = legs_of(spec["legs"], places)
-    for extra in spec.get("extra", []):
-        more, m = legs_of([extra], places)
-        legs += more
-        manual += m
+    drawn = [i for i in spec["ids"] if i in shapes]
+    if not drawn:
+        raise SystemExit(f"{spec['key']}: GEM has no route for any of {spec['ids']}")
+    legs = [{"sea": bool(sea), "path": path} for i in drawn for sea, path in published(shapes[i][0], *WORLD)]
+    accuracy = min((shapes[i][1] for i in drawn), key=ACC_ORDER.index)
     review = next((c["capacity_review"] for c in cap if c.get("capacity_review")), None)
     # Adding is only for parallel lines of one section, all with a value.
     boed = [c.get("boed") for c in cap]
     total = round(sum(boed)) if boed and all(b is not None for b in boed) else None
     bcm = [c.get("bcm") for c in cap]
-    countries = list(dict.fromkeys(i for r in rows for i in r["countries"]) | dict.fromkeys(spec.get("also", [])))
+    countries = list(dict.fromkeys(i for r in rows for i in r["countries"]))
     d = {
         "key": spec["key"], "name_ko": spec["ko"], "name": rows[0]["name"], "fuel": spec["fuel"], "status": route_status(cap),
-        "countries": countries, "gem_ids": spec["ids"], "geometry": "schematic", "legs": legs, "hand_points": manual,
+        "countries": countries, "gem_ids": spec["ids"], "accuracy": accuracy, "legs": legs,
+        "undrawn_ids": [i for i in spec["ids"] if i not in shapes] or None,
         "has_sea": any(x["sea"] for x in legs), "boed": None if review else total,
         "capacity": [{k: c.get(k) for k in ("id", "segment", "capacity", "unit", "bcm", "status") if c.get(k) is not None} for c in cap],
         "start": min((c["start"] for c in cap if c.get("start")), default=None), "stop": max((c["stop"] for c in cap if c.get("stop")), default=None),
@@ -174,20 +186,25 @@ def build_route(spec, by_id, places):
     return {k: v for k, v in d.items() if v is not None}
 
 
-def build(gas: Path, oil: Path) -> tuple[dict, dict]:
+def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path, land_path: Path) -> tuple[dict, dict]:
     xwalk = json.loads(CROSSWALK.read_text(encoding="utf-8"))
-    places = json.loads((HERE / "places.json").read_text(encoding="utf-8"))
     unknown, by_id, dropped = Counter(), {}, Counter()
     per_country = defaultdict(list)
-    sources = {}
+    sources, shapes = {}, {}
+    land = geo.Land(land_path)
     for kind, path, name, release, page in (
             ("gas", gas, "Global Gas Infrastructure Tracker", "October 2026", "https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/"),
             ("oil", oil, "Global Oil Infrastructure Tracker - Oil/NGL Pipelines", "June 2026", "https://globalenergymonitor.org/projects/global-oil-infrastructure-tracker/")):
         rows, legal = read_sheet(path)
+        gis_path = gas_gis if kind == "gas" else oil_gis
+        fixes, gis = read_gis(gis_path)
+        if set(gis) - {r["ProjectID"] for r in rows}:
+            raise SystemExit(f"{gis_path.name}: ProjectIDs the workbook does not have")
         if f"{release} release" not in legal:
             raise SystemExit(f"{path.name}: release is not {release}; update the citation here")
         kept = 0
         for row in rows:
+            row.update(fixes.get(row["ProjectID"], {}))
             if row["Status"] in DROPPED:
                 dropped[f"{kind}:{row['Status']}"] += 1
                 continue
@@ -196,30 +213,47 @@ def build(gas: Path, oil: Path) -> tuple[dict, dict]:
             if d["id"] in by_id:
                 raise SystemExit(f"duplicate ProjectID {d['id']}")
             by_id[d["id"]] = d
+            if d["id"] in gis:
+                g, acc = gis[d["id"]]
+                shapes[d["id"]] = (geo.legs(g, None if acc == "very_low" or d["id"] in ONSHORE else land), acc)
+                d["accuracy"] = acc
+                drawn_km = sum(geo.km(p, q) for _, xy in shapes[d["id"]][0] for p, q in zip(xy, xy[1:]))
+                # The line and the stated length disagree badly: say so, keep both.
+                if d.get("km", 0) >= 50 and not 1 / 3 <= drawn_km / d["km"] <= 3:
+                    d["shape_km"] = round(drawn_km)
             for iso in isos:
                 per_country[iso].append(d)
             kept += 1
         sources[kind] = {"dataset": name, "publisher": "Global Energy Monitor", "release": release, "url": page, "license": "CC BY 4.0",
                          "license_url": "https://creativecommons.org/licenses/by/4.0/", "citation": f"Global Energy Monitor, {name}, {release} release.",
-                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "rows": len(rows), "rows_used": kept}
+                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "rows": len(rows), "rows_used": kept,
+                         "gis_file": gis_path.name, "gis_sha256": hashlib.sha256(gis_path.read_bytes()).hexdigest()}
     if unknown:
         raise SystemExit(f"country names with no ISO3: {dict(unknown)}")
-    routes = [build_route(s, by_id, places) for s in ROUTES]
+    routes = [build_route(s, by_id, shapes) for s in ROUTES]
     drawn = defaultdict(list)
     for r in routes:
         for i in r["gem_ids"]:
             drawn[i].append(r["key"])
     order = {"operating": 0, "construction": 1, "idle": 2, "mothballed": 3, "proposed": 4, "mixed": 5, "retired": 6}
     shards = {}
+    fine = {i: published(legs, *COUNTRY) for i, (legs, _) in shapes.items()}
+    others = [{**d, "legs": published(shapes[i][0], *WORLD)} for i, d in by_id.items()
+              if i in shapes and i not in drawn and d["status"] != "retired" and (len(d["countries"]) > 1 or (d.get("boed") or 0) >= WORLD_BOED)]
+    others = sorted((o for o in others if o["legs"]), key=lambda r: r["id"])
     for iso, rows in sorted(per_country.items()):
-        rows = [{**r, "route": drawn[r["id"]][0]} if r["id"] in drawn else r for r in rows]
+        rows = [{**r, **({"route": drawn[r["id"]][0]} if r["id"] in drawn else {}),
+                 **({"legs": fine[r["id"]]} if fine.get(r["id"]) else {})} for r in rows]
         shards[iso] = sorted(rows, key=lambda r: (order[r["status"]], -(r.get("boed") or 0), r["name"], r["id"]))
     top = {
-        "schema_version": "pipelines_v1", "risk_as_of": AS_OF, "sources": sources, "places_source": {"dataset": "GeoNames", "license": "CC BY 4.0", "url": "https://www.geonames.org/"},
-        "note_ko": "노선은 주요 경유지를 이은 개략 경로입니다. GEM 엑셀에는 노선 좌표가 없어 실제 매설 위치와 다릅니다. 용량은 설비 용량이며 실제 수송량이 아닙니다.",
-        "changes_ko": "취소·보류 사업 제외, 국가명을 ISO3로 변환, 개략 경로를 직접 그림. 용량 합계는 같은 구간의 나란한 관만 더함.",
+        "schema_version": "pipelines_v1", "risk_as_of": AS_OF, "sources": sources,
+        "note_ko": "노선은 GEM이 제공한 형상이며 정확도가 노선마다 다릅니다. 정확도가 낮은 노선은 실제 매설 위치와 크게 다를 수 있습니다. 용량은 설비 용량이며 실제 수송량이 아닙니다.",
+        "changes_ko": "취소·보류 사업 제외, 국가명을 ISO3로 변환, 노선 형상을 단순화하고 2km 미만 조각 일부를 뺌. 해저 구간은 Natural Earth 1:10m 육지 밖을 지나는 구간을 계산한 것이며 출처의 구분이 아님. 용량 합계는 같은 구간의 나란한 관만 더함.",
         "dropped": dict(sorted(dropped.items())), "country_counts": {iso: dict(sorted(Counter("gas" if r["fuel"] == "gas" else "oil" for r in rows).items())) for iso, rows in shards.items()},
-        "routes": routes,
+        "shape_review": sorted(i for i, d in by_id.items() if "shape_km" in d),
+        "land_source": {"dataset": "Natural Earth 1:10m land", "license": "Public domain", "url": "https://www.naturalearthdata.com/"},
+        "geometry_counts": {iso: sum("legs" in r for r in rows) for iso, rows in shards.items()},
+        "routes": routes, "others": others,
     }
     return top, shards
 
@@ -233,16 +267,19 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--gas", type=Path, required=True)
     ap.add_argument("--oil", type=Path, required=True)
+    ap.add_argument("--gas-gis", type=Path, required=True)
+    ap.add_argument("--oil-gis", type=Path, required=True)
+    ap.add_argument("--land", type=Path, required=True, help="Natural Earth 1:10m land as GeoJSON (npm world-atlas 2.0.2 land-10m)")
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
-    top, shards = build(a.gas, a.oil)
+    top, shards = build(a.gas, a.oil, a.gas_gis, a.oil_gis, a.land)
     dump(a.out / "routes_v1.json", top)
     for old in (a.out / "countries").glob("*.json"):
         if old.stem not in shards:
             old.unlink()
     for iso, rows in shards.items():
         dump(a.out / "countries" / f"{iso}.json", rows)
-    print(f"{len(top['routes'])} routes, {len(shards)} countries, {sum(s['rows_used'] for s in top['sources'].values())} rows")
+    print(f"{len(top['routes'])} routes, {len(top['others'])} others, {len(shards)} countries, {sum(s['rows_used'] for s in top['sources'].values())} rows")
 
 
 if __name__ == "__main__":
