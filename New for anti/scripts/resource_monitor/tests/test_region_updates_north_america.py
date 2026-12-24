@@ -62,6 +62,21 @@ class NorthAmericaUpdates(unittest.TestCase):
         self.assertEqual([m["year"] for m in rows["ICMM08060"] if "50%" in m["basis"]], [2023])
         self.assertTrue(all("Zone 5" in m["basis"] for m in rows["ICMM05452"]))
 
+    def test_reserves_keep_ore_metal_and_ownership_apart(self):
+        rows = {r["id"][5:]: r.get("reserves") or [] for r in self.doc["facilities"]}
+        self.assertGreaterEqual(sum(bool(v) for v in rows.values()), 24)
+        for uid, items in rows.items():
+            for m in items:
+                self.assertEqual(m["quantity"] == "ore", bool(m["grade"]), (uid, m))
+                self.assertTrue(m["source"]["url"].startswith("https://"))
+                self.assertIn("100%", m["basis"], (uid, m))
+        for uid in ("ICMM04202", "ICMM04469"):
+            self.assertTrue(rows[uid] and all("61.5%" in m["basis"] for m in rows[uid]))
+        # Recoverable metal is smaller than contained metal, so it has to say what it is.
+        for uid in ("ICMM02375", "ICMM04268", "ICMM08721", "ICMM08310"):
+            self.assertTrue(all("회수 가능" in m["basis"] for m in rows[uid]
+                                if m["quantity"] == "contained_metal" and m["kind"] == "reserves"))
+
     def test_power_fuel_is_reported_consumption(self):
         fuel = {(r["iso3"], r["fuel"], r["period"]): (r["value"], r["unit"]) for r in self.doc["power_fuel"]}
         self.assertEqual(len(fuel), len(self.doc["power_fuel"]))
