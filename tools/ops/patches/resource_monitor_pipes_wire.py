@@ -49,7 +49,7 @@ JS = [
 ]
 HTML = [
     ('    <link rel="stylesheet" href="resource-monitor.css?v=8">\n', '    <link rel="stylesheet" href="resource-monitor.css?v=8">\n    <link rel="stylesheet" href="resource-monitor-pipelines.css?v=1">\n'),
-    ('    <script src="resource-monitor.js?v=11"></script>', '    <script src="resource-monitor-pipelines.js?v=2"></script>\n    <script src="resource-monitor.js?v=12"></script>'),
+    ('    <script src="resource-monitor.js?v=12"></script>', '    <script src="resource-monitor-pipelines.js?v=2"></script>\n    <script src="resource-monitor.js?v=13"></script>'),
 ]
 
 

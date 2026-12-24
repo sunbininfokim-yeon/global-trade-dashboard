@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import jp_public_series  # noqa: F401 -- registers the yen/signed display formats
+from . import aus_public_series  # noqa: F401 -- registers the A$ display formats
 from . import us_public_series as ups
 from . import world_public_series as wps
 

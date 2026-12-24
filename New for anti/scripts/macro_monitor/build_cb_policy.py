@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble public/data/cb_policy_v1.json (KOR + JPN + GBR + EMU policy-board panels) from
-config/{bok_mpc,boj_mpm,boe_mpc,ecb_gc}_v1.json (build_bok_mpc.py / build_boj_mpm.py /
-build_boe_mpc.py / build_ecb_gc.py).
+"""Assemble public/data/cb_policy_v1.json (KOR + JPN + GBR + EMU + AUS policy-board panels) from
+config/{bok_mpc,boj_mpm,boe_mpc,ecb_gc,rba_mpb}_v1.json (build_bok_mpc.py / build_boj_mpm.py /
+build_boe_mpc.py / build_ecb_gc.py; the RBA file is kept by hand).
 
-Offline: reads only the four config files. A bank whose file is missing or empty is
+Offline: reads only the five config files. A bank whose file is missing or empty is
 left out rather than filled in.
 """
 
@@ -17,13 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from macro_monitor.cb_collect.assemble import assemble_boe, assemble_bok, assemble_boj, assemble_ecb  # noqa: E402
+from macro_monitor.cb_collect.assemble import assemble_boe, assemble_bok, assemble_boj, assemble_ecb, assemble_rba  # noqa: E402
 from macro_monitor.cb_collect.minutes_compare import compare, latest_two  # noqa: E402
 
 BOK_IN = ROOT / "config" / "bok_mpc_v1.json"
 BOJ_IN = ROOT / "config" / "boj_mpm_v1.json"
 BOE_IN = ROOT / "config" / "boe_mpc_v1.json"
 ECB_IN = ROOT / "config" / "ecb_gc_v1.json"
+RBA_IN = ROOT / "config" / "rba_mpb_v1.json"
 OUT = ROOT.parent.parent / "public" / "data" / "cb_policy_v1.json"
 
 
@@ -35,7 +36,7 @@ def main() -> int:
     today = date.today()
     banks = {}
     for iso3, path, fn in (("KOR", BOK_IN, assemble_bok), ("JPN", BOJ_IN, assemble_boj),
-                           ("GBR", BOE_IN, assemble_boe), ("EMU", ECB_IN, assemble_ecb)):
+                           ("GBR", BOE_IN, assemble_boe), ("EMU", ECB_IN, assemble_ecb), ("AUS", RBA_IN, assemble_rba)):
         block = fn(_load(path), today=today)
         if block:
             block["retrieved_at"] = _load(path).get("retrieved_at")

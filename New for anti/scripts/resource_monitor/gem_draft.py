@@ -17,6 +17,7 @@ from fetch_gem import CACHE, DATA, workbook
 from production import regional_metals
 from regional import (HISTORIES, HISTORY_BASIS, HISTORY_REGION, LATER_DETAIL, REGIONS, REGIONAL_TYPES, SEA,
                       add_furnaces, coverage)
+from shards import SPLIT, load_shards, split
 
 READERS = (("goget", build.oil_gas), ("gcmt", build.coal), ("giomt", build.ore), ("gist", build.steel))
 TARGETS = {iso for name in LATER_DETAIL for iso in REGIONS[name]}
@@ -74,13 +75,16 @@ def merge(site, old):
     result = deepcopy(old)
     result["metrics"] = site["metrics"] + [m for m in old["metrics"] if "source_key" in m]
     result["detail"] = {**old.get("detail", {}), **site["detail"]}
+    # The full build writes the detail before the location check. Keep its key order for byte comparison.
+    for key in ("geo_check", "related_iso3"):
+        result[key] = result.pop(key)
     return result
 
 
 def stage(root, cache):
     cross, manifest = read(root / "country_crosswalk.json"), read(root / "manifest.json")
     audit = read(root / "audit/geo_check_report.json")
-    shards = {p.stem: read(p) for p in sorted((root / "countries").glob("*.json"))}
+    shards = load_shards(root)
     fresh, found = gem_records(cache, cross)
     files, counts = {}, defaultdict(Counter)
     gem = {f["id"]: f for rows in fresh.values() for f in rows}
@@ -119,7 +123,7 @@ def stage(root, cache):
         ordered[name]["countries"] = coverage(shards, scope)
     ordered["regional_metals"] = regional_metals(defaultdict(list, shards), manifest["rare_earth_refinery_references"])
     manifest.update(regional_detail={k: list(v) for k, v in REGIONS.items()}, regional_types=REGIONAL_TYPES,
-                    metal_regions=list(REGIONS))
+                    metal_regions=list(REGIONS), facility_details=SPLIT)
     manifest["country_summary"]["regions"] = list(REGIONS)
     files.update({"manifest.json": manifest, "audit/geo_check_report.json": ordered})
     return files, counts
@@ -132,12 +136,13 @@ def main():
     args = parser.parse_args()
     files, counts = stage(DATA, args.cache)
     changed = 0
-    for name, obj in files.items():
+    for name, obj in split(files).items():
         raw, dest = encode(name, obj), DATA / name
-        if dest.read_bytes() == raw:
+        if dest.exists() and dest.read_bytes() == raw:
             continue
         changed += 1
         if args.write_draft:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(raw)
     for name, tally in counts.items():
         print(name, dict(tally))
