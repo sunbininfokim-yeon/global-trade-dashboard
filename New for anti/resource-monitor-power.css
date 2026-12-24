@@ -1,0 +1,12 @@
+/* 자원 모니터 소비 탭: 화력발전소 (resource-monitor-power.js) */
+.rm-power-note { background: rgba(56, 189, 248, .07); border: 1px solid rgba(56, 189, 248, .25); color: #cbd5e1; }
+.rm-power-note b { color: #e0f2fe; }
+.rm-power-units { max-height: 340px; overflow: auto; }
+.rm-power-units td:first-child { white-space: normal; min-width: 56px; }
+.rm-dot-build { background: transparent; border: 2px solid rgb(74, 222, 128); }
+/* Six tabs: tighter, and wrap instead of clipping the last one. */
+.rm-subtabs { flex-wrap: wrap; gap: 0; }
+.rm-subtabs .rm-tab { padding-inline: 4px; font-size: 12px; }
+.rm-use-bars { height: 44px; margin: 6px 0; }
+.rm-use-bars i { flex: 1 1 0; min-width: 0; background: #38bdf8; border-radius: 2px 2px 0 0; }
+.rm-use-bars i.is-gap { background: repeating-linear-gradient(45deg, rgba(148, 163, 184, .25) 0 3px, transparent 3px 6px); }
