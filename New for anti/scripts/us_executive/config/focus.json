@@ -1,0 +1,276 @@
+{
+ "schema_version": "1",
+ "note": "중심 분야의 세부 주제. 위에서부터 처음 맞는 주제 하나에 들어간다. source 는 출처 id, series 는 한국어 묶음 이름, match 는 영어 제목에 거는 정규식. 부처를 가로지르는 분야(depts 없음)는 어느 주제에도 맞지 않으면 들어가지 않는다.",
+ "areas": [
+  {
+   "id": "mining",
+   "name_ko": "광산·핵심광물",
+   "name_en": "Mining & Critical Minerals",
+   "exclude": "data mining|mineral springs|oil and gas|gas company|gold (?:star|card)|manganese in drinking",
+   "topics": [
+    {
+     "id": "safety",
+     "name_ko": "광산 안전",
+     "source": "^msha",
+     "match": "\\bMSHA\\b|mine (?:safety|emergency|rescue|fatality)|silica"
+    },
+    {
+     "id": "trade232",
+     "name_ko": "232조 수입 조사",
+     "match": "section 232"
+    },
+    {
+     "id": "battery",
+     "name_ko": "배터리 광물",
+     "match": "^(?:lithium|cobalt|nickel|graphite|manganese)\\b.*(?:Mineral Industry Survey|Mineral Commodity Summary)|\\b(?:lithium|cobalt|graphite)\\b"
+    },
+    {
+     "id": "rareearth",
+     "name_ko": "희토류",
+     "match": "rare[- ]earth|scandium|yttrium"
+    },
+    {
+     "id": "copper",
+     "name_ko": "구리",
+     "match": "\\bcopper\\b"
+    },
+    {
+     "id": "base",
+     "name_ko": "알루미늄·아연·납·주석",
+     "match": "alumin|bauxite|\\bzinc\\b|^lead\\b|^tin\\b|magnesium"
+    },
+    {
+     "id": "ferrous",
+     "name_ko": "철광석·철강 원료",
+     "match": "\\biron\\b|\\bsteel\\b|ferroalloy|chromium|vanadium|molybdenum|niobium|metallurgical coal"
+    },
+    {
+     "id": "precious",
+     "name_ko": "금·은·백금족",
+     "match": "^gold\\b|^silver\\b|platinum"
+    },
+    {
+     "id": "strategic",
+     "name_ko": "전략·희소금속",
+     "match": "tungsten|antimony|gallium|germanium|titanium|tantalum|beryllium|bismuth|indium|rhenium|tellurium|selenium|zirconium|hafnium|cesium|rubidium|thallium|arsenic|cadmium|mercury|strontium|thorium|silicon|helium"
+    },
+    {
+     "id": "coal",
+     "name_ko": "석탄",
+     "match": "\\bcoal\\b|surface mining|OSMRE|abandoned mine",
+     "source": "^eia-coal",
+     "series": "석탄"
+    },
+    {
+     "id": "uranium",
+     "name_ko": "우라늄",
+     "match": "uranium",
+     "source": "^eia-uranium",
+     "series": "우라늄"
+    },
+    {
+     "id": "permit",
+     "name_ko": "광산 인허가·공유지·심해",
+     "match": "environmental impact statement|resource management plan|lease|leasing|locatable|seabed|exploration license|\\b(?:mine|quarry) (?:project|plan)|withdrawal|royalt|cost recovery",
+     "also": "\\bmin(?:e|es|ing|eral|erals)\\b|quarry|seabed"
+    },
+    {
+     "id": "industrial",
+     "name_ko": "비료·산업용 광물",
+     "source": "^nmic$"
+    },
+    {
+     "id": "supply",
+     "name_ko": "핵심광물 공급망·정책",
+     "match": "critical (?:mineral|material)|minerals outlook|mineral commodity summaries|\\bmin(?:es|ing|erals?|eralization)\\b|\\bmine\\b"
+    }
+   ]
+  },
+  {
+   "id": "treasury",
+   "name_ko": "재무",
+   "name_en": "Treasury",
+   "dept": "treasury",
+   "topics": [
+    {
+     "id": "debt",
+     "name_ko": "국채 발행 QRA·TBAC",
+     "source": "^ust-qra",
+     "match": "federal debt|debt limit|refunding|borrowing"
+    },
+    {
+     "id": "fiscal",
+     "name_ko": "재정수지·정부 회계",
+     "source": "^(?:mts|ust-bulletin|ust-afr|fiscal-service)",
+     "match": "monthly treasury statement|financial report of the united states|consolidated financial statements|agency financial report|account symbol|improper payments"
+    },
+    {
+     "id": "international",
+     "name_ko": "환율·국제자본·국제금융",
+     "source": "^(?:ust-fx|ust-tic)",
+     "series": "환율|국제금융기구|TIC",
+     "match": "foreign exchange|international monetary|multilateral bank|export-import"
+    },
+    {
+     "id": "stability",
+     "name_ko": "금융안정·은행·보험",
+     "source": "^(?:ofr|ust-fsoc|ust-fio)",
+     "match": "insurance|national banks|financial stability|minority and women"
+    },
+    {
+     "id": "tax",
+     "name_ko": "세제·국세청",
+     "source": "^(?:tigta|ust-tax)",
+     "match": "\\bIRS\\b|\\btax(?:es|payer|payers)?\\b|internal revenue|opportunity zones|filing season"
+    },
+    {
+     "id": "sanctions",
+     "name_ko": "제재·국가비상사태",
+     "match": "national emergency|sanction|payments made to cuba"
+    },
+    {
+     "id": "crime",
+     "name_ko": "불법금융·소유정보",
+     "source": "^fincen",
+     "match": "illicit|corporate (?:transparency|ownership)|laundering|suspicious activity|beneficial owner"
+    },
+    {
+     "id": "cfius",
+     "name_ko": "외국인투자 심사 CFIUS",
+     "series": "CFIUS",
+     "match": "foreign investment in the united states|CFIUS"
+    },
+    {
+     "id": "social",
+     "name_ko": "사회보장·연금",
+     "source": "^ust-trustees",
+     "match": "social security|medicare|retirement|pension"
+    },
+    {
+     "id": "audit",
+     "name_ko": "감찰·경영",
+     "match": "."
+    }
+   ]
+  },
+  {
+   "id": "agriculture",
+   "name_ko": "농무",
+   "name_en": "Agriculture",
+   "dept": "agriculture",
+   "topics": [
+    {
+     "id": "supply",
+     "name_ko": "세계 수급·해외 시장",
+     "source": "^(?:esmis-wasde|fas-)",
+     "match": "world markets|supply and demand|agricultural trade"
+    },
+    {
+     "id": "crops",
+     "name_ko": "작황·파종",
+     "source": "^(?:esmis-crop|waob|nass-(?:prospective|acreage|crop-p|small|winter|citrus|cotton))",
+     "match": "crop production|plantings"
+    },
+    {
+     "id": "stocks",
+     "name_ko": "재고·가공",
+     "source": "^(?:esmis-stocks|nass-(?:rice|fats|grain|cold))"
+    },
+    {
+     "id": "livestock",
+     "name_ko": "축산·낙농·방역",
+     "source": "^nass-(?:cattle|hogs|milk|dairy|livestock|poultry|chickens)",
+     "match": "livestock|animal|screwworm|dairy|milk production|poultry|cattle"
+    },
+    {
+     "id": "outlook",
+     "name_ko": "작물 시장 전망",
+     "source": "^ers-outlook",
+     "series": "전망$",
+     "match": "market outlook"
+    },
+    {
+     "id": "transport",
+     "name_ko": "곡물 수송",
+     "source": "^ams-gtr"
+    },
+    {
+     "id": "farm",
+     "name_ko": "농가경제·가격·보험",
+     "source": "^nass-",
+     "match": "farm (?:sector|income|loan|labor|program)|crop insurance|crop programs|land values|agricultural prices"
+    },
+    {
+     "id": "food",
+     "name_ko": "식품지원·영양",
+     "match": "nutrition|\\bSNAP\\b|\\bWIC\\b|food distribution|school meal|fluid milk|safety net|food price|food security"
+    },
+    {
+     "id": "forest",
+     "name_ko": "산림·공유지·보전",
+     "match": "forest|timber|wildfire|public land|landscape|REPLANT|recreation|insect and disease|conservation|wildland"
+    },
+    {
+     "id": "audit",
+     "name_ko": "감찰·경영·기타",
+     "match": "."
+    }
+   ]
+  },
+  {
+   "id": "ustr",
+   "name_ko": "무역대표부 USTR",
+   "name_en": "Trade Representative",
+   "dept": "ustr",
+   "topics": [
+    {
+     "id": "s301",
+     "name_ko": "301조 조사·조치",
+     "source": "^ustr-301",
+     "series": "^301조",
+     "match": "(?<!special )section 301|structural excess capacity"
+    },
+    {
+     "id": "ip",
+     "name_ko": "지식재산 스페셜 301",
+     "series": "스페셜 301",
+     "match": "special 301|notorious markets|intellectual property"
+    },
+    {
+     "id": "agreements",
+     "name_ko": "상호무역협정·협상",
+     "source": "^ustr-art",
+     "match": "reciprocal trade|framework (?:for|agreement)|trade deal|bilateral trade|agreement between"
+    },
+    {
+     "id": "usmca",
+     "name_ko": "USMCA·FTA 이행",
+     "source": "^ustr-usmca",
+     "match": "USMCA|united states-mexico-canada|free trade agreement|rapid response|CAFTA|KORUS|dominican republic"
+    },
+    {
+     "id": "barriers",
+     "name_ko": "무역장벽·집행 우선순위",
+     "series": "무역장벽",
+     "match": "national trade estimate|enforcement priorities|trade barriers"
+    },
+    {
+     "id": "wto",
+     "name_ko": "중국·러시아·WTO",
+     "series": "WTO",
+     "match": "\\bWTO\\b|world trade organization|government procurement"
+    },
+    {
+     "id": "tariff",
+     "name_ko": "관세·특혜·쿼터",
+     "match": "tariff|generalized system of preferences|\\bGSP\\b|AGOA|african growth|quota|sugar|harmonized|section 232|duty|caribbean"
+    },
+    {
+     "id": "agenda",
+     "name_ko": "통상정책 의제·의회 보고",
+     "match": "."
+    }
+   ]
+  }
+ ]
+}

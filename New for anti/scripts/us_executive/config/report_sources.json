@@ -1259,7 +1259,8 @@
    "include": "^Report to Congress|Accountability Act Annual Report|Gifts to Federal Employees",
    "exclude": "information collection",
    "publisher": "국무부 · 연방관보",
-   "type": "trade"
+   "type": "trade",
+   "term": "report"
   },
   {
    "id": "congress-record",
@@ -1422,6 +1423,724 @@
    "adapter": "cmr",
    "publisher": null,
    "days": 540
+  },
+  {
+   "id": "nmic",
+   "dept": "interior",
+   "adapter": "nmic",
+   "url": "https://www.usgs.gov/centers/national-minerals-information-center/commodity-statistics-and-information",
+   "publisher": "지질조사국 USGS · 국가광물정보센터",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "max": 900,
+   "series": [
+    {
+     "match": "Industry Survey",
+     "name_ko": "광물 산업조사 MIS",
+     "type": "statistics"
+    },
+    {
+     "match": "Commodity Summary",
+     "name_ko": "광물별 연간 요약 MCS",
+     "type": "statistics"
+    }
+   ]
+  },
+  {
+   "id": "usgs-minerals",
+   "dept": "interior",
+   "adapter": "usgs",
+   "url": "https://pubs.usgs.gov/pubs-services/publication",
+   "series_in": "Scientific Investigations Report|Open-File Report|Professional Paper|Data Report",
+   "include": "mineral(?:s|ization)?\\b(?! springs)|\\bmin(?:e|es|ing)\\b|\\bcoal\\b|\\bores?\\b|copper|lithium|cobalt|nickel|uranium|rare earth|graphite|gallium|germanium|tungsten|antimony",
+   "exclude": "groundwater|water[- ]quality|streamflow|aquifer",
+   "publisher": "지질조사국 USGS",
+   "type": "statistics"
+  },
+  {
+   "id": "msha-fatality",
+   "dept": "labor",
+   "adapter": "list",
+   "url": "https://www.msha.gov/data-and-reports/fatality-reports/search",
+   "href": "/fatality-reports/20(2[6-9]|[3-9]\\d)/[^/]+-fatality$",
+   "date_text": true,
+   "name": "Mine Fatality Report",
+   "name_date": "%B %-d, %Y",
+   "recent": true,
+   "publisher": "광산안전보건청 MSHA",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "fr-minerals",
+   "adapter": "fr",
+   "agencies": {
+    "land-management-bureau": "interior",
+    "ocean-energy-management-bureau": "interior",
+    "geological-survey": "interior",
+    "surface-mining-reclamation-and-enforcement-office": "interior",
+    "mine-safety-and-health-administration": "labor",
+    "energy-department": "energy",
+    "industry-and-security-bureau": "commerce",
+    "national-oceanic-and-atmospheric-administration": "commerce"
+   },
+   "term": "mine | mineral | coal | uranium | copper",
+   "include": "\\bmin(?:e|es|ing|eral|erals)\\b|\\bcoal\\b|copper|lithium|cobalt|nickel|uranium|helium|rare earth|critical material|polysilicon|potash|phosphate|gold\\b|Section 232.*Investigation",
+   "exclude": "information collection|recreation and public purposes|direct sale|export|affordable housing|petitions? for modification|council|submission for OMB",
+   "publisher": "연방관보 공고",
+   "type": "economy"
+  },
+  {
+   "id": "eia-coal-quarterly",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/coal/production/quarterly/",
+   "href": "archive/0121(2[6-9]|[3-9]\\d)q\\d\\.pdf$",
+   "title_prefix": "Quarterly Coal Report, ",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "분기 석탄 보고서",
+     "type": "statistics"
+    }
+   ],
+   "feed_date": false,
+   "period_dated": true
+  },
+  {
+   "id": "eia-uranium-quarterly",
+   "dept": "energy",
+   "adapter": "list",
+   "url": "https://www.eia.gov/uranium/production/quarterly/",
+   "href": "qtr_dupr_20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "title_prefix": "Domestic Uranium Production Report, ",
+   "short_title": true,
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "우라늄 생산 보고서",
+     "type": "statistics"
+    }
+   ],
+   "feed_date": false,
+   "period_dated": true
+  },
+  {
+   "id": "eia-mining-current",
+   "dept": "energy",
+   "adapter": "current",
+   "publisher": "에너지정보청 EIA",
+   "fixed_type": "statistics",
+   "items": [
+    {
+     "url": "https://www.eia.gov/coal/production/quarterly/pdf/qcr.pdf",
+     "title": "Quarterly Coal Report, latest edition",
+     "series": "분기 석탄 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/coal/annual/pdf/acr.pdf",
+     "title": "Annual Coal Report",
+     "series": "연간 석탄 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/coal/distribution/quarterly/pdf/coal_distribution.pdf",
+     "title": "Quarterly Coal Distribution Report",
+     "series": "석탄 유통 보고서"
+    },
+    {
+     "url": "https://www.eia.gov/uranium/marketing/pdf/umar.pdf",
+     "title": "Uranium Marketing Annual Report",
+     "series": "우라늄 거래 보고서"
+    }
+   ]
+  },
+  {
+   "id": "ust-tic",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-press-releases-by-topic",
+   "href": "/news/press-releases/[a-z]+\\d+$",
+   "date_text": true,
+   "name": "Treasury International Capital Data",
+   "recent": true,
+   "publisher": "재무부 국제국",
+   "fixed_type": "economy",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "국제자본흐름 TIC",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "ust-fsoc",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/fsoc/studies-and-reports/annual-reports",
+   "href": "FSOC20(2[6-9]|[3-9]\\d).*\\.pdf$",
+   "exclude": "Charts",
+   "feed_date": false,
+   "publisher": "금융안정감독위원회 FSOC",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "FSOC 금융안정 연례보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-fio",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/federal-insurance-office/reports-notices",
+   "href": "\\.pdf$",
+   "include": "^20(2[6-9]|[3-9]\\d) .*(Report|Study)",
+   "feed_date": false,
+   "publisher": "연방보험국 FIO",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "연방보험국 보고서",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-tax",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/tax-policy/office-of-tax-policy-reports",
+   "href": "/Report-.*20(2[5-9]|[3-9]\\d).*\\.pdf$",
+   "feed_date": false,
+   "publisher": "재무부 조세정책실",
+   "fixed_type": "fiscal"
+  },
+  {
+   "id": "ust-trustees",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/policy-issues/economic-policy/social-security-and-medicare-trustees-reports",
+   "href": "20(2[6-9]|[3-9]\\d)-Message-to-the-Public\\.pdf$",
+   "feed_date": false,
+   "retitle": [
+    {
+     "url": "^.*/(20\\d\\d)-Message-to-the-Public\\.pdf$",
+     "title": "Status of the Social Security and Medicare Programs: \\1 Trustees Summary"
+    }
+   ],
+   "title_prefix": "",
+   "short_title": true,
+   "publisher": "사회보장·메디케어 신탁이사회",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "사회보장·메디케어 재정전망",
+     "type": "fiscal"
+    }
+   ]
+  },
+  {
+   "id": "ust-afr",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://home.treasury.gov/about/budget-financial-reporting-planning-and-performance/agency-financial-report",
+   "href": "Treasury-FY-20(2[5-9]|[3-9]\\d)-AFR\\.pdf$",
+   "feed_date": false,
+   "title_prefix": "Treasury ",
+   "publisher": "재무부",
+   "fixed_type": "fiscal"
+  },
+  {
+   "id": "fincen-fta",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://www.fincen.gov/resources/financial-trend-analyses",
+   "href": "/files/20(2[6-9]|[3-9]\\d)-\\d\\d/.*\\.pdf$",
+   "exclude": "Redes|Informaci",
+   "publisher": "금융범죄단속국 FinCEN",
+   "fixed_type": "security",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "금융범죄 동향 분석 FinCEN",
+     "type": "security"
+    }
+   ]
+  },
+  {
+   "id": "tigta",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://www.tigta.gov/reports/list",
+   "href": "tigta\\.gov/reports/(audit|inspection-evaluation|semiannual-report|management-challenges|management-performance-challenges)[^/]*/.+",
+   "publisher": "조세행정감찰관 TIGTA",
+   "fixed_type": "oversight"
+  },
+  {
+   "id": "mts",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/accounting/monthly-treasury-statement/previous",
+   "href": "mts\\w*\\d.*\\.pdf$",
+   "name": "Monthly Treasury Statement",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "월간 재정수지 MTS",
+     "type": "fiscal"
+    }
+   ],
+   "recent": true
+  },
+  {
+   "id": "mts-now",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/accounting/monthly-treasury-statement/current",
+   "href": "\\.pdf$",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "월간 재정수지 MTS",
+     "type": "fiscal"
+    }
+   ],
+   "recent": true
+  },
+  {
+   "id": "ust-bulletin",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/accounting/treasury-bulletin/previous",
+   "href": "\\.pdf$",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "재무부 회보 Treasury Bulletin",
+     "type": "fiscal"
+    }
+   ],
+   "recent": true
+  },
+  {
+   "id": "ust-bulletin-now",
+   "dept": "treasury",
+   "adapter": "list",
+   "url": "https://fiscal.treasury.gov/accounting/treasury-bulletin/current",
+   "href": "\\.pdf$",
+   "publisher": "재정서비스국",
+   "fixed_type": "fiscal",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "재무부 회보 Treasury Bulletin",
+     "type": "fiscal"
+    }
+   ],
+   "recent": true
+  },
+  {
+   "id": "nass",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/{slug}",
+   "href": "release-files/.*\\.pdf",
+   "recent": true,
+   "publisher": "농업통계국 NASS",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "pubs": [
+    {
+     "slug": "prospective-plantings",
+     "name": "Prospective Plantings",
+     "name_ko": "파종의향",
+     "pages": 1
+    },
+    {
+     "slug": "acreage",
+     "name": "Acreage",
+     "name_ko": "파종면적",
+     "pages": 1
+    },
+    {
+     "slug": "crop-progress",
+     "name": "Crop Progress",
+     "name_ko": "주간 작황",
+     "pages": 6
+    },
+    {
+     "slug": "small-grains-annual-summary",
+     "name": "Small Grains Annual Summary",
+     "name_ko": "소맥류 연간 요약",
+     "pages": 1
+    },
+    {
+     "slug": "winter-wheat-and-canola-seedings",
+     "name": "Winter Wheat and Canola Seedings",
+     "name_ko": "겨울밀 파종",
+     "pages": 1
+    },
+    {
+     "slug": "crop-production-annual-summary",
+     "name": "Crop Production Annual Summary",
+     "name_ko": "작황 연간 요약",
+     "pages": 1
+    },
+    {
+     "slug": "crop-values-annual-summary",
+     "name": "Crop Values Annual Summary",
+     "name_ko": "작물 생산액",
+     "pages": 1
+    },
+    {
+     "slug": "rice-stocks",
+     "name": "Rice Stocks",
+     "name_ko": "쌀 재고",
+     "pages": 1
+    },
+    {
+     "slug": "cotton-ginnings",
+     "name": "Cotton Ginnings",
+     "name_ko": "면화 조면",
+     "pages": 3
+    },
+    {
+     "slug": "citrus-fruits",
+     "name": "Citrus Fruits",
+     "name_ko": "감귤류",
+     "pages": 1
+    },
+    {
+     "slug": "fats-and-oils-oilseed-crushings-production-consumption-and-stocks",
+     "name": "Fats and Oils: Oilseed Crushings",
+     "name_ko": "유지작물 압착",
+     "pages": 2
+    },
+    {
+     "slug": "grain-crushings-and-co-products-production",
+     "name": "Grain Crushings and Co-Products",
+     "name_ko": "곡물 가공",
+     "pages": 2
+    },
+    {
+     "slug": "cattle",
+     "name": "Cattle",
+     "name_ko": "소 사육두수",
+     "pages": 1
+    },
+    {
+     "slug": "cattle-feed",
+     "name": "Cattle on Feed",
+     "name_ko": "비육우",
+     "pages": 2
+    },
+    {
+     "slug": "hogs-and-pigs",
+     "name": "Hogs and Pigs",
+     "name_ko": "돼지 사육두수",
+     "pages": 1
+    },
+    {
+     "slug": "milk-production",
+     "name": "Milk Production",
+     "name_ko": "우유 생산",
+     "pages": 2
+    },
+    {
+     "slug": "dairy-products",
+     "name": "Dairy Products",
+     "name_ko": "유제품",
+     "pages": 2
+    },
+    {
+     "slug": "cold-storage",
+     "name": "Cold Storage",
+     "name_ko": "냉동 재고",
+     "pages": 2
+    },
+    {
+     "slug": "livestock-slaughter",
+     "name": "Livestock Slaughter",
+     "name_ko": "도축",
+     "pages": 2
+    },
+    {
+     "slug": "poultry-slaughter",
+     "name": "Poultry Slaughter",
+     "name_ko": "가금 도축",
+     "pages": 2
+    },
+    {
+     "slug": "chickens-and-eggs",
+     "name": "Chickens and Eggs",
+     "name_ko": "닭·계란",
+     "pages": 2
+    },
+    {
+     "slug": "agricultural-prices",
+     "name": "Agricultural Prices",
+     "name_ko": "농산물 가격",
+     "pages": 2
+    },
+    {
+     "slug": "agricultural-land-values",
+     "name": "Agricultural Land Values",
+     "name_ko": "농지 가격",
+     "pages": 1
+    },
+    {
+     "slug": "farms-and-land-farms",
+     "name": "Farms and Land in Farms",
+     "name_ko": "농장·농지 규모",
+     "pages": 1
+    },
+    {
+     "slug": "farm-production-expenditures-annual-summary",
+     "name": "Farm Production Expenditures",
+     "name_ko": "농가 생산비",
+     "pages": 1
+    },
+    {
+     "slug": "farm-labor",
+     "name": "Farm Labor",
+     "name_ko": "농업 노동",
+     "pages": 1
+    }
+   ]
+  },
+  {
+   "id": "waob",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://esmis.nal.usda.gov/publication/{slug}",
+   "href": "release-files/.*\\.pdf",
+   "recent": true,
+   "publisher": "세계농업전망위원회 WAOB",
+   "fixed_type": "statistics",
+   "flagship": false,
+   "pubs": [
+    {
+     "slug": "weekly-weather-and-crop-bulletin",
+     "name": "Weekly Weather and Crop Bulletin",
+     "name_ko": "주간 기상·작황",
+     "pages": 7
+    }
+   ]
+  },
+  {
+   "id": "fas-circulars",
+   "dept": "agriculture",
+   "adapter": "current",
+   "publisher": "해외농업국 FAS",
+   "fixed_type": "trade",
+   "items": [
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/grain.pdf",
+     "title": "Grain: World Markets and Trade",
+     "series": "세계 곡물 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/oilseeds.pdf",
+     "title": "Oilseeds: World Markets and Trade",
+     "series": "세계 유지작물 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/production.pdf",
+     "title": "World Agricultural Production",
+     "series": "세계 농업생산"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/cotton.pdf",
+     "title": "Cotton: World Markets and Trade",
+     "series": "세계 면화 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/livestock_poultry.pdf",
+     "title": "Livestock and Poultry: World Markets and Trade",
+     "series": "세계 축산 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/dairy.pdf",
+     "title": "Dairy: World Markets and Trade",
+     "series": "세계 낙농 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/sugar.pdf",
+     "title": "Sugar: World Markets and Trade",
+     "series": "세계 설탕 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/coffee.pdf",
+     "title": "Coffee: World Markets and Trade",
+     "series": "세계 커피 시장"
+    },
+    {
+     "url": "https://apps.fas.usda.gov/psdonline/circulars/citrus.pdf",
+     "title": "Citrus: World Markets and Trade",
+     "series": "세계 감귤 시장"
+    }
+   ]
+  },
+  {
+   "id": "fas-outlook",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.fas.usda.gov/data/outlook-us-agricultural-trade",
+   "href": "/outlook-us-agricultural-trade-\\d{4}20(2[6-9]|[3-9]\\d)$|/20(2[6-9]|[3-9]\\d)-\\d\\d/AES-\\d+\\.pdf$",
+   "name": "Outlook for U.S. Agricultural Trade",
+   "publisher": "경제조사국 ERS · 해외농업국 FAS",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "농산물 교역 전망",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ers-outlook",
+   "dept": "agriculture",
+   "adapter": "current",
+   "publisher": "경제조사국 ERS",
+   "fixed_type": "economy",
+   "items": [
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/corn-and-other-feed-grains/market-outlook",
+     "title": "Feed Grains Market Outlook",
+     "series": "사료곡물 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/soybeans-and-oil-crops/market-outlook",
+     "title": "Oil Crops Market Outlook",
+     "series": "유지작물 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/crops/wheat/market-outlook",
+     "title": "Wheat Market Outlook",
+     "series": "밀 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/topics/farm-economy/farm-sector-income-finances/farm-sector-income-forecast",
+     "title": "Farm Sector Income Forecast",
+     "series": "농가소득 전망"
+    },
+    {
+     "url": "https://www.ers.usda.gov/data-products/food-price-outlook/summary-findings",
+     "title": "Food Price Outlook",
+     "series": "식품가격 전망"
+    }
+   ]
+  },
+  {
+   "id": "ams-gtr",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr",
+   "href": "GTR\\d{4}20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "name": "Grain Transportation Report",
+   "name_date": "%B %-d, %Y",
+   "publisher": "농산물마케팅국 AMS",
+   "fixed_type": "economy",
+   "flagship": false,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "곡물 수송 보고서",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "ams-gtr-archive",
+   "dept": "agriculture",
+   "adapter": "list",
+   "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr/archive-2026",
+   "href": "GTR\\d{4}20(2[6-9]|[3-9]\\d)\\.pdf$",
+   "name": "Grain Transportation Report",
+   "name_date": "%B %-d, %Y",
+   "publisher": "농산물마케팅국 AMS",
+   "fixed_type": "economy",
+   "flagship": false,
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "곡물 수송 보고서",
+     "type": "economy"
+    }
+   ]
+  },
+  {
+   "id": "fr-ustr",
+   "dept": "ustr",
+   "adapter": "fr",
+   "agency": "trade-representative-office-of-united-states",
+   "exclude": "information collection|privacy act|senior executive",
+   "publisher": "USTR · 연방관보",
+   "type": "trade",
+   "fixed_type": "trade"
+  },
+  {
+   "id": "ustr-art",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/trade-agreements/agreements-reciprocal-trade",
+   "href": "ustr\\.gov/.*\\.pdf$|whitehouse\\.gov/(briefings-statements|fact-sheets|releases)/|/fact-sheets/20|/press-releases/20",
+   "include": "Agreement|Framework|Joint Statement|Fact Sheet",
+   "publisher": "USTR · 상호무역협정",
+   "fixed_type": "trade",
+   "feed_date": false,
+   "series": [
+    {
+     "match": "^Agreement",
+     "name_ko": "상호무역협정문",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ustr-usmca",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement/biennial-reports-congress-operation-united-states-mexico-canada-agreement-usmca-respect-trade",
+   "href": "/20(2[6-9]|[3-9]\\d) USMCA.*Report.*\\.pdf$",
+   "feed_date": false,
+   "publisher": "USTR",
+   "fixed_type": "trade",
+   "series": [
+    {
+     "match": ".",
+     "name_ko": "USMCA 이행 보고서",
+     "type": "trade"
+    }
+   ]
+  },
+  {
+   "id": "ustr-press",
+   "dept": "ustr",
+   "adapter": "list",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december",
+   "monthly": "https://ustr.gov/about/policy-offices/press-office/press-releases/{year}/{month}",
+   "href": "/press-releases/20\\d\\d/[a-z]+/.+",
+   "include": "Section 301|Special 301|Reciprocal Trade|Determination|\\bReport\\b|Fact Sheet|Trade Agreement|Trade Deal|National Trade Estimate|Notorious Markets|USMCA|Section 232|Tariff",
+   "exclude": "^Readout|Pens Letter|Interview|Remarks|Alleged Denial|Praise",
+   "feed_date": false,
+   "publisher": "USTR 발표",
+   "fixed_type": "trade"
   }
  ]
 }
