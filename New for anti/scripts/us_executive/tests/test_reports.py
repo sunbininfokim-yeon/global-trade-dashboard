@@ -44,6 +44,13 @@ class Reports(unittest.TestCase):
             self.assertEqual([r["title"] for r in reports.list_page(source, source["url"])],
                              ["Refunding Statement, 2026 Q4", "Refunding Statement, 2026 Q1"])
 
+    def test_date_on_the_line_above(self):
+        page = b"""<div><p>Dec. 21, 2026</p><p><a href="/a/1">Evaluation of freight contracts</a></p></div>
+                   <div><p>Tuesday, December 1, 2026<br><a href="/a/2">Audit of the housing programme</a></p></div>"""
+        source = {"id": "d", "adapter": "list", "url": "https://d.gov/r", "href": "/a/", "date_before": True}
+        with mock.patch.object(reports.web, "get", return_value=page):
+            self.assertEqual([r["date"] for r in reports.list_page(source, source["url"])], ["2026-12-21", "2026-12-01"])
+
     def test_attached_pdf(self):
         page = b'<header><a href="/menu.pdf">x</a></header><main><a href="/sites/a b.pdf">Report</a></main>'
         self.assertEqual(reports.attached_pdf(page, "https://oig.gov/r"), "https://oig.gov/sites/a%20b.pdf")

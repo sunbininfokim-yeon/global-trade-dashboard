@@ -123,12 +123,12 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
 
     def meta(*names):
         for name in names:
-            tag = soup.find("meta", attrs={"name": name}) or soup.find("meta", attrs={"property": name})
+            tag = soup.find("meta", attrs={"name": name}) or soup.find("meta", attrs={"property": name}) or soup.find("meta", attrs={"itemprop": name})
             if tag and tag.get("content"):
                 return text.clean(tag["content"])
         return None
 
-    published = parse_date(meta("article:published_time", "dcterms.date", "DC.date.issued", "citation_publication_date", "date"))
+    published = parse_date(meta("article:published_time", "dcterms.date", "DC.date.issued", "citation_publication_date", "datePublished", "date"))
     for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
         tag.decompose()
     main = soup.find("article") or soup.find("main") or soup.find(id=re.compile("content", re.I)) or soup.body or soup
@@ -316,7 +316,7 @@ def list_page(source: dict, url: str) -> List[dict]:
             stamp = re.search(source["date_match"], near)
             when = parse_date(stamp.group(1)) if stamp else None
         elif source.get("date_before"):  # "Monday, November 30, 2026" on the line above the link
-            when = parse_date(anchor.find_previous(string=_LONG_DATE))
+            when = parse_date(anchor.find_previous(string=_SHORT_DATE))
         elif source.get("feed_date") is False:
             when = None
         if source.get("title_near"):  # GAO: topic and headline are separate links in one row
