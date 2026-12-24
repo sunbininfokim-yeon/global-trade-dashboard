@@ -29,7 +29,7 @@ def get(url):
     agent = os.environ.get("SEC_USER_AGENT", "").strip()
     if not agent:
         sys.exit("SEC_USER_AGENT is not set")
-    for attempt in range(3):
+    for attempt in range(5):
         time.sleep(0.25)
         try:
             request = urllib.request.Request(url, headers={"User-Agent": agent, "Accept-Encoding": "gzip"})
@@ -37,9 +37,9 @@ def get(url):
                 body = response.read(MAX_BYTES)
                 return gzip.decompress(body) if response.headers.get("Content-Encoding") == "gzip" else body
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 500, 502, 503) or attempt == 2:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 4:
                 raise
-            time.sleep(5 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))
 
 
 class Text(HTMLParser):
