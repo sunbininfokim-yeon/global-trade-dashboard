@@ -8,8 +8,8 @@ import html
 import re
 import urllib.request
 
-PAGES = [f"https://www.data.go.kr/data/{i}/fileData.do" for i in (3047530, 15118322, 15103658, 15049904, 15042171)] + [
-    "https://www.kogas.or.kr/site/koGas/1060103010000", "https://www.dopco.co.kr/company/business-overview",
+PAGES = [f"https://www.data.go.kr/data/{i}/fileData.do?format=md" for i in (3047530, 15118322, 15103658, 15042171, 15001493)] + [
+    "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172059/view", "https://www.kogas.or.kr/site/koGas/1060103010000", "https://www.dopco.co.kr/company/business-overview",
     "https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=FILE&keyword=%EC%86%A1%EC%9C%A0%EA%B4%80",
     "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B0%80%EC%8A%A4%EB%B0%B0%EA%B4%80",
     "https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B3%B5%EA%B8%89%EA%B4%80%EB%A6%AC%EC%86%8C",
