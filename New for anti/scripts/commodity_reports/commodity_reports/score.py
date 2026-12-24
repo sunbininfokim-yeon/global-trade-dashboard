@@ -103,6 +103,7 @@ class ScoredReport:
     title_en: Optional[str] = None
     control: Optional[Dict[str, Any]] = None
     src_ref: Optional[str] = None   # short hash of the aggregator link this url was resolved from
+    mine_wide: bool = False         # a step on mines in general, filed under everything the country mines
     also: int = 0                   # other outlets' headlines on the same story, folded into this row
 
     def to_item(self) -> Dict[str, Any]:
@@ -118,6 +119,7 @@ class ScoredReport:
             "agency_ko": self.agency_ko,
             "source_id": self.source_id,
             "commodities": self.commodities,
+            **({"mine_wide": True} if self.mine_wide else {}),
             "countries": self.countries,
             "scope": self.scope,
             "country_source": self.country_source,

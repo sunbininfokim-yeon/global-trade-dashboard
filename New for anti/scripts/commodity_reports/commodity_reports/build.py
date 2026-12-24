@@ -18,7 +18,7 @@ from . import newsfilter
 from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id, fetch_fas_gain_pages, fetch_source, parse_fas_gain_cards, parse_feed, parse_html_list
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
-from .tag import CommodityTagger, CountryTagger, Tagged, tag_report
+from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -398,6 +398,22 @@ def _recency_sort_key(report: ScoredReport) -> tuple:
     return (has_date, report.published_at or "")
 
 
+MINED_KEYS = {"coal": ("thermal_coal", "met_coal"), **{k: (k,) for k in (
+    "iron_ore", "bauxite", "chromium", "cobalt", "copper", "gold", "graphite", "lead", "lithium", "manganese",
+    "nickel", "platinum", "rare_earths", "silver", "tin", "zinc", "uranium_ore")}}
+
+
+def mined_by_country() -> Dict[str, List[str]]:
+    """ISO3 -> what the country mines, from the resource monitor's facility counts."""
+    path = CONFIG.parents[2] / "public" / "data" / "resource_monitor" / "index.json"
+    try:
+        rows = load_json(path)
+    except (OSError, ValueError):
+        return {}
+    return {iso: [c for key, names in MINED_KEYS.items() if ((row or {}).get(key) or {}).get("count") for c in names]
+            for iso, row in rows.items() if isinstance(row, dict)}
+
+
 def build_index(
     reports: List[ScoredReport], *, per_bucket: int, skip_sources: Iterable[str] = ()
 ) -> Dict[str, Dict[str, List[str]]]:
@@ -419,7 +435,8 @@ def build_index(
     skip = set(skip_sources)
     index: Dict[str, Dict[str, List[str]]] = {}
     for r in sorted(reports, key=lambda x: -x.importance):
-        if r.source_id in skip:
+        # A mining-wide step would sit on a dozen windows; the measures card shows it instead.
+        if r.source_id in skip or r.mine_wide:
             continue
         buckets = r.countries if r.scope == "country" else [GLOBAL_BUCKET]
         for commodity in r.commodities:
@@ -594,6 +611,7 @@ def build_commodity_reports(
     scored: List[ScoredReport] = []
     unclassified = 0
     rejected = 0
+    mined = mined_by_country()
     for r in raw:
         note = notes.get(report_id(r)) or {}
         tagged = tag_report(
@@ -621,7 +639,15 @@ def build_commodity_reports(
         # dropped like any untagged item.
         if r.commodity_scope:
             tagged.commodities = [c for c in tagged.commodities if c in r.commodity_scope]
+        head = "" if r.commodity_scope or r.fixed_commodities else mine_wide_head(r.title)
+        wide = False
+        if head and not commodity_tagger.tag(head):
+            where = country_tagger.tag(head) or ([r.default_country] if r.default_country else [])
+            if len(where) == 1 and mined.get(where[0]):
+                tagged.commodities, tagged.countries, tagged.scope, wide = list(mined[where[0]]), where, "country", True
         item = scorer.score(r, tagged, now=now)
+        if item is not None:
+            item.mine_wide = wide
         # No commodity this dashboard tracks, or rejected outright (photo
         # galleries etc.) -- dropped, not queued anywhere. A review loop over
         # what got dropped is a real feature; it isn't built yet, so there is
@@ -710,6 +736,8 @@ def build_commodity_reports(
     boards = build_boards(reports)
     referenced = {rid for buckets in index.values() for ids in buckets.values() for rid in ids}
     referenced |= {rid for ids in boards.values() for rid in ids}
+    # On no window by design; commodity_measures reads these from the item list.
+    referenced |= {r.id for r in reports if r.mine_wide}
     items = [r.to_item() for r in reports if r.id in referenced]
     # The publisher's own site, so the card's agency name links there (the
     # title already links the report itself). A source's "home" wins; else
