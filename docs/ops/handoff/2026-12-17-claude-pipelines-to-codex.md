@@ -27,8 +27,11 @@
    - 그 밖: Comtrade 271121 국가쌍 연간(미러 보정 + **$/t 검사 → 금액÷기준가격 환산**; USA→MEX 단위 오류 하드 필터).
      원유 육상분은 `bulk_trade_mix` 규칙표 값을 '추정'으로만.
    - 값마다 `basis: measured_daily | measured_monthly | annual_trade | rule_estimate` 와 출처·기준일.
-3. **출력**: `public/data/resource_monitor/pipelines/` 아래 (예: `routes.json` 형상, `flows.json` 값). 필드 이름 확정 전에 Claude에 스키마 공유.
-4. 테스트·`validate.py` 확장: 형상 없는 노선이 지도 파일에 들어가지 않을 것, 모든 흐름 값에 basis·출처가 있을 것.
+3. **출력**: `public/data/pipelines/` (예: `routes.json` 형상, `flows.json` 값), 스크립트는 `scripts/pipelines/`. 필드 이름 확정 전에 Claude에 스키마 공유.
+   - **`public/data/resource_monitor/` 아래에 두지 않는다.** 자원 모니터 `refresh.py`는 자기 빌드가 만들지 않은 JSON이 그 폴더에 있으면 갱신을 멈춘다.
+   - `scripts/resource_monitor/`의 `build.py`·`validate.py`·`manifest.json`은 수정하지 않는다. 파이프라인 검증은 자체 스크립트로.
+   - 국가 연결은 자원 모니터와 같은 ISO3 기준(`country_crosswalk.json`은 읽기만).
+4. 테스트·자체 검증 스크립트(`scripts/pipelines/validate.py` 등): 형상 없는 노선이 지도 파일에 들어가지 않을 것, 모든 흐름 값에 basis·출처가 있을 것.
 
 ## Claude가 맡는 것
 - UI: 자원 모니터 지도(평면 MapView → `PathLayer` 사용 가능)에 노선 레이어, 색=상품, 굵기=용량, 채움=실측/추정 흐름, 중단 노선 점선.
@@ -37,3 +40,8 @@
 
 ## 사용자 할 일
 - GEM 신청서로 GGIT·GOIT 최신 파일 받기.
+
+## 세션 분담 (2026-12-17 추가, 자원 모니터 세션과 합의)
+- 파이프라인은 **Codex 새 세션**, 자원 모니터 지역 확장(A·B → 중남미 …)은 기존 Codex 세션. 각자 별도 워크트리·브랜치.
+- 두 세션이 공유하는 파일은 없게 한다(위 출력 위치 규칙). 공통 규칙(ISO3, 형상·수치 추정 금지, 검토 대기열 분리)은 같다.
+- GGIT·GOIT 릴리스 확인은 Claude가 `resource_monitor_watch.yml`에 추가한다.
