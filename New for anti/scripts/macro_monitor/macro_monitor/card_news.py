@@ -268,6 +268,7 @@ KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "employment_change": (("mods:고용동향",), "South Korea jobs employment", "취업자 고용동향", r"job|employ|취업자|고용"),
     "unemployment": (("mods:고용동향",), "South Korea unemployment rate", "실업률 고용동향", r"unemploy|jobless|job|실업|고용"),
     "employment_rate": (("mods:고용동향",), "South Korea employment rate", "고용률 고용동향", r"employ|job|고용|취업"),
+    "direct_investment": (("bok:국제수지",), "South Korea direct investment in United States", "해외직접투자 대미투자", r"invest|투자"),
     "ip_yoy": (("mods:산업활동",), "South Korea industrial output", "산업활동동향 생산", r"industrial|output|production|산업활동|생산"),
     "ccsi": (("bok:소비자동향",), "South Korea consumer sentiment", "소비자심리지수", r"consumer|sentiment|소비자심리|CCSI|심리"),
     "bsi": (("bok:기업경기",), "South Korea business sentiment", "기업경기실사지수 BSI", r"business|sentiment|BSI|기업경기|기업심리|경기"),
