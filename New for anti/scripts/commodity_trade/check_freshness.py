@@ -38,7 +38,8 @@ def check_status(status, now=None):
 
 def observation_warnings(status, now=None):
     now = now or datetime.now(timezone.utc)
-    warnings = []
+    warnings = [{'series': f['stage'], 'issue': 'source_request_failures', 'count': f['source_failures']}
+                for f in status.get('last_full_source_failures', [])]
     for key, queue in status.get('queues', {}).items():
         if queue.get('pending_jobs') or queue.get('empty_jobs') or queue.get('deferred_error_jobs'):
             warnings.append({'series':key,'issue':'acquisition_gaps',**queue})
