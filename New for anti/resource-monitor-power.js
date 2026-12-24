@@ -42,6 +42,8 @@
         rubber: '고무', electronics: '전자', nutrition: '식품', cryptocurrency: '암호화폐', dairy: '낙농', other: '기타',
     };
 
+    const U = window.ResourceMonitorUpdates;
+
     let index = null;
     let pending = null;
     let burn;  // undefined = loading, null = failed
@@ -63,7 +65,7 @@
         burn ? null : get('../power_fuel_burn_v1.json').then((d) => { burn = d; }).catch((e) => { console.error('[PowerPlants]', e); burn = null; }),
         total ? null : get('../fuel_consumption_v1.json').then((d) => { total = d; }).catch((e) => { console.error('[PowerPlants]', e); total = null; }),
     ]);
-    const loadCountry = (iso) => Promise.all([loadPlants(iso), loadUse()]);
+    const loadCountry = (iso) => Promise.all([loadPlants(iso), loadUse(), U.load(iso)]);
     const loadPlants = async (iso) => {
         if (lists.get(iso)) return;
         lists.delete(iso);
@@ -194,8 +196,11 @@
             return `<div class="rm-nat">${head}<span class="rm-nat-v">${UNIT.PJ(ref.years[ref.years.length - 1][key])} <small>${esc(ref.years[ref.years.length - 1].year)}</small></span></div>
                 <div class="rm-small rm-dim">${ref.years.map((y) => `${esc(y.year)}년 ${UNIT.PJ(y[key])}`).join(' · ')}<br>범위: 발전소에 들어간 연료(연간)</div><div class="rm-small rm-dim">출처 ${link(ref.source)}</div></div>`;
         }
-        return `<div class="rm-nat">${head}<span class="rm-dim">미확보(0이 아님)</span></div></div>`;
+        return '';
     };
+    /** Series other pages keep up to date, then figures checked country by country. */
+    const fuelUseHtml = (iso, fuel) => `${burnHtml(iso, fuel)}${U.fuelHtml(iso, fuel)}`
+        || `<div class="rm-nat"><div class="rm-nat-head"><span>발전용 ${USE_KO[fuel]}</span><span class="rm-dim">미확보(0이 아님)</span></div></div>`;
     const useHtml = (iso, commodity) => {
         const fuels = fuelsOf(commodity);
         const loading = '<p class="rm-small rm-dim">불러오는 중…</p>';
@@ -203,7 +208,7 @@
         const row = total?.countries?.[iso];
         const year = fuels.filter((f) => Number.isFinite(row?.[f]?.pj));
         return `<section class="rm-sec"><h4>발전용 연료 소비 실적 <span class="rm-tag rm-tag-nat">국가 단위</span></h4>
-            ${burn === undefined ? loading : burn === null ? failed : fuels.map((f) => burnHtml(iso, f)).join('')}
+            ${burn === undefined ? loading : burn === null ? failed : fuels.map((f) => fuelUseHtml(iso, f)).join('')}
             <h4>국가 전체 연료 소비 <span class="rm-tag rm-tag-nat">모든 용도</span></h4>
             ${total === undefined ? loading : total === null ? failed : `${fuels.map((f) => `<div class="rm-kv"><span>${USE_KO[f]}</span><span>${year.includes(f) ? `<b>${UNIT.PJ(row[f].pj)}</b> <span class="rm-dim">${esc(row[f].year)}년</span>` : '<span class="rm-dim">미확보(0이 아님)</span>'}</span></div>`).join('')}
             ${year.length ? '' : '<p class="rm-small rm-dim">이 통계 목록에 없는 나라이거나 값이 비어 있습니다.</p>'}
@@ -219,7 +224,7 @@
         return `<li><button type="button" class="rm-fac" data-rm-power="${esc(p.id)}"><span class="rm-dot" style="--c:rgb(${CAT[c].color.join(',')})"></span>
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(p.name)}</span>
             <span class="rm-fac-sub">${[...new Set(units.map((u) => CAT[u.category].ko))].join('·')} · ${bySta(units).map(([s, v]) => `${STATUS[s]} ${mw(v)}`).join(' · ')}</span></span>
-            ${p.geo_check === 'mismatch' ? '<span class="rm-badge rm-badge-review">위치 검토</span>' : ''}</button></li>`;
+            ${p.geo_check === 'mismatch' ? '<span class="rm-badge rm-badge-review">위치 검토</span>' : ''}${['shut_in', 'closed'].includes(U.plant(p.id)?.status) ? `<span class="rm-badge rm-badge-review">${U.STATUS[U.plant(p.id).status]} 확인</span>` : ''}</button></li>`;
     };
 
     const summaryHtml = (iso, commodity) => {
@@ -260,6 +265,7 @@
     const detailHtml = (p, nameOf) => {
         const key = p.id.split(':')[0];
         const src = index?.sources[key];
+        const upd = U.plant(p.id);
         const of = (u, k) => u[k] ?? p[k];
         const fuelOf = (u) => (key === 'gcpt' ? coalKo(of(u, 'coal_type')) || '탄종 미상' : fuelKo(of(u, 'fuel')));
         const varies = (k) => p.units.some((u) => u[k]) && !p[k];
@@ -269,6 +275,7 @@
         return `<div class="rm-detail">
             <p class="rm-type"><span class="rm-dot" style="--c:rgb(${CAT[mainCat(p.units)].color.join(',')})"></span>화력발전소 · ${[...new Set(p.units.map((u) => CAT[u.category].ko))].join(', ')}</p>
             <h3>${esc(p.name)}</h3>
+            ${upd ? `${kv('확인한 상태', U.statusHtml(upd))}${['shut_in', 'closed'].includes(upd.status) ? '<p class="rm-small rm-warn">아래 설비 목록은 출처의 발행 시점 기준이라 아직 가동으로 적혀 있습니다.</p>' : ''}` : ''}
             <h4>설비 용량 <span class="rm-tag rm-tag-fac">이 시설만</span></h4>
             ${[...groups].map(([k, us]) => { const [c, s] = k.split('|'); return kv(`${CAT[c].ko} · ${STATUS[s]}`, `<b>${mw(sum(us))}</b> <span class="rm-dim">설비 ${us.length}건</span>`); }).join('')}
             ${NOTE}
@@ -289,6 +296,7 @@
             ${p.units.map((u) => `<tr><td>${esc(u.name || u.id)}</td><td class="rm-num">${mw(u.mw)}</td><td>${STATUS[u.status]}${u.year ? ` · ${u.status === 'construction' ? `${u.year}년 가동 예정` : `${u.year}년 가동`}` : ' · 가동 연도 미상'}${u.retire ? `<br>${u.retire}년 폐쇄 예정` : ''}
                 <br><span class="rm-dim">${[fuelOf(u), techKo(of(u, 'tech')), u.chp ? '열병합' : ''].filter(Boolean).map(esc).join(' · ')}${ownersVary && u.owner ? `<br>소유 ${people(u.owner, of(u, 'owner_imputed'))}` : ''}</span></td></tr>`).join('')}</tbody></table></div>
             <p class="rm-small rm-dim">폐쇄·중단·계획 설비는 싣지 않았습니다.</p>
+            ${upd ? U.facilityHtml(upd) : ''}
             <p class="rm-small rm-src">출처: ${src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.dataset)}</a> · ${esc(src.release)} · ${esc(src.license)} · <a href="${esc((index.wiki || '') + p.wiki)}" target="_blank" rel="noopener">시설 설명</a><br><span class="rm-dim">${esc(src.citation)}</span>` : ''}<br><span class="rm-dim">ID ${esc(p.id)}</span></p></div>`;
     };
 

@@ -1,0 +1,131 @@
+// 자원 모니터 › 지역별 확인 자료 (window.ResourceMonitorUpdates)
+//
+// Data: public/data/resource_monitor/updates/<region>.json, one file per region, written by
+// hand-checked research from company reports and official statistics. index.json (from
+// scripts/resource_monitor/updates.py) says which file a country is in. The facility files
+// stay as their sources published them: this module only lays the checked status, output,
+// reserves and power-sector fuel use over them on the page.
+//
+// Reserves and resources are listed apart and nothing is added up: ore and contained metal,
+// a mine and a whole company, and one report year and another are different things.
+(() => {
+    const DIR = '/public/data/resource_monitor/updates';
+    let index = null;
+    let pendingIndex = null;
+    const files = new Map(); // region -> promise
+    const facilities = new Map();
+    const plants = new Map();
+    const fuel = new Map(); // iso -> rows
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (v) => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('ko-KR') : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 }));
+    const get = (name) => fetch(`${DIR}/${name}.json`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${name} ${r.status}`); return r.json(); });
+
+    const loadIndex = () => {
+        pendingIndex = pendingIndex || get('index').then((d) => { index = d; }).catch((e) => { console.error('[ResourceUpdates]', e); pendingIndex = null; });
+        return pendingIndex;
+    };
+    const regionOf = (iso) => Object.keys(index?.regions || {}).find((r) => index.regions[r].includes(iso));
+    /** Never rejects: without this file the page still shows the published facility data. */
+    const load = async (iso) => {
+        await loadIndex();
+        const region = regionOf(iso);
+        if (!region) return;
+        if (!files.has(region)) {
+            files.set(region, get(region).then((d) => {
+                for (const x of d.facilities) facilities.set(x.id, x);
+                for (const x of d.power_plants) plants.set(x.id, x);
+                for (const x of d.power_fuel) fuel.set(x.iso3, [...(fuel.get(x.iso3) || []), x]);
+            }).catch((e) => { console.error('[ResourceUpdates]', e); files.delete(region); }));
+        }
+        await files.get(region);
+    };
+    /** Lay the checked status over the published records of one country. */
+    const apply = (rows) => (rows || []).map((f) => {
+        const u = facilities.get(f.id);
+        return u ? { ...f, status: u.status, published_status: f.status, update: u } : f;
+    });
+
+    const STATUS = { operating: '가동', development: '개발 중', shut_in: '중단', closed: '폐쇄' };
+    const GOODS = {
+        copper: '구리', nickel: '니켈', cobalt: '코발트', lithium: '리튬', aluminum: '알루미늄', alumina: '알루미나', bauxite: '보크사이트', zinc: '아연', lead: '납',
+        tin: '주석', gold: '금', silver: '은', platinum: '백금', palladium: '팔라듐', molybdenum: '몰리브덴', chromium: '크롬', manganese: '망간', iron_ore: '철광석',
+        coal: '석탄', uranium: '우라늄', rare_earths: '희토류', gold_equivalent: '금 환산', copper_ore: '구리 광석', copper_concentrate: '구리 정광',
+        'copper ore': '구리 광석', 'copper concentrate': '구리 정광', 'zinc-lead ore': '아연·납 광석', 'copper-nickel ore': '구리·니켈 광석',
+        'rare earth oxides': '희토류 산화물', 'NdPr oxide': '네오디뮴·프라세오디뮴 산화물', electricity: '전력',
+    };
+    const SCOPE = { mine: '광산 단위', operator: '회사 전체', project: '사업장·단지 전체', plant: '발전소 단위' };
+    const CATEGORY = {
+        proven: '확정(proven)', probable: '추정(probable)', proven_probable: '확정+추정(proven+probable)', measured: '정측(measured)', indicated: '개산(indicated)', inferred: '예상(inferred)',
+        measured_indicated: '정측+개산(measured+indicated)', measured_indicated_inferred: '정측+개산+예상', indicated_inferred: '개산+예상(indicated+inferred)', recoverable: '가채', in_place: '부존', unspecified: '구분 미상',
+    };
+    const UNIT = {
+        'thousand tonnes': '천 톤', 'million m3': '백만 m³', tonne: '톤', t: '톤', kt: '천 톤', Mt: '백만 톤', thousand_m3: '천 m³', kilolitre: 'kL', thousand_barrels: '천 배럴',
+        MMSCF: '백만 ft³', koz: '천 온스', oz: '온스', 'thousand oz': '천 온스', 'million oz': '백만 온스', 'million lb': '백만 파운드', 'thousand lb': '천 파운드',
+        'billion lb': '십억 파운드', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh',
+    };
+    const good = (c) => esc(GOODS[c] || c);
+    const unit = (u) => esc(UNIT[u] || u);
+    const link = (s) => (s?.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher || s.title)}</a>` : esc(s?.publisher || s?.title || ''));
+    const period = (m) => `${esc(m.year)}${m.reporting_period ? `<br><span class="rm-dim">${esc(m.reporting_period)}</span>` : ''}`;
+
+    const statusHtml = (u) => `${STATUS[u.status] || esc(u.status)} <span class="rm-dim">(${esc(u.status_as_of)} 기준 · ${link(u.status_source || u.source)})</span>`;
+    const outputHtml = (u) => {
+        const rows = [...(u.production || [])].sort((a, b) => b.year - a.year);
+        if (!rows.length) return '';
+        const table = (list) => `<table class="rm-metrics"><thead><tr><th>연도</th><th>값</th><th>정의(출처 원문)</th></tr></thead><tbody>${list.map((m) => `<tr><td>${period(m)}</td>
+            <td class="rm-num">${fmt(m.value)} <em>${unit(m.unit)}</em><br><span class="rm-dim">${good(m.commodity)}</span></td>
+            <td>${esc(m.basis)} <span class="${m.scope === 'operator' ? 'rm-warn' : 'rm-dim'}">(${esc(SCOPE[m.scope] || m.scope)})</span>${m.source ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
+        // Latest figure of each product first; earlier years fold away.
+        const latest = new Map();
+        for (const m of rows) { const k = `${m.commodity}|${m.unit}|${m.basis}|${m.scope}`; if (!latest.has(k)) latest.set(k, m); }
+        const head = rows.filter((m) => [...latest.values()].includes(m) && m.year === Math.max(...rows.filter((x) => x.commodity === m.commodity).map((x) => x.year)));
+        const older = rows.filter((m) => !head.includes(m));
+        return `${table(head)}${older.length ? `<details class="rm-table"><summary>이전 연도 보기 (${older.length})</summary>${table(older)}</details>` : ''}`;
+    };
+    const stockTable = (rows, u) => `<table class="rm-metrics"><thead><tr><th>기준일</th><th>값</th><th>구분</th></tr></thead><tbody>${rows.map((m) => `<tr><td>${esc(m.as_of)}</td>
+        <td class="rm-num">${fmt(m.value)} <em>${unit(m.unit)}</em><br><span class="rm-dim">${good(m.commodity)} ${m.quantity === 'ore' ? '광석량' : '금속 함유량'}</span></td>
+        <td>${esc(CATEGORY[m.category] || m.category)} · ${esc(m.standard)}${m.grade != null && m.grade !== '' ? `<br>품위 ${esc(typeof m.grade === 'object' ? Object.values(m.grade).join(' ') : m.grade)}` : ''}<br><span class="rm-dim">${esc(m.basis)} (${esc(SCOPE[m.scope] || m.scope)})</span>${m.source && m.source.url !== u.source?.url ? ` · ${link(m.source)}` : ''}</td></tr>`).join('')}</tbody></table>`;
+    const stockHtml = (u) => {
+        const all = u.reserves || [];
+        const part = (kind, title) => {
+            const rows = all.filter((m) => m.kind === kind);
+            return rows.length ? `<h4>${title} <span class="rm-tag rm-tag-fac">회사 보고</span></h4>${stockTable(rows, u)}` : '';
+        };
+        return all.length ? `${part('reserves', '매장량')}${part('resources', '자원량')}
+            <p class="rm-small rm-dim">매장량은 캐낼 수 있다고 확인한 양, 자원량은 땅속에 있다고 보는 양입니다. 자원량에 매장량이 포함되기도 해 더하지 않습니다. 광석량과 금속 함유량도 다른 값입니다.</p>` : '';
+    };
+    const noteHtml = (u) => (typeof u.note === 'string' && u.note ? `<p class="rm-small rm-dim">${esc(u.note)}</p>` : '');
+    /** Checked output and reserves of one mine, smelter or power plant. */
+    const facilityHtml = (u) => {
+        const out = outputHtml(u);
+        const stock = stockHtml(u);
+        if (!out && !stock && !u.note) return '';
+        return `<section class="rm-update">${out ? `<h4>최근 실적 <span class="rm-tag rm-tag-fac">회사·정부 보고</span></h4>${out}
+            <p class="rm-small rm-dim">값과 단위는 출처 그대로입니다. "회사 전체" 값은 이 시설만의 생산량이 아닙니다.</p>` : ''}${stock}${noteHtml(u)}
+            <p class="rm-small rm-src">출처: ${link(u.source)} · ${esc(u.source?.title)}${u.source?.date ? ` · ${esc(u.source.date)}` : ''}</p></section>`;
+    };
+
+    // ---- fuel burned for power, by country ------------------------------
+    const FUEL = { coal: '석탄', gas: '가스', oil: '석유' };
+    const plain = (s) => String(s || '').replace(/ · (잠정치\(p\)|출처 추정치\(e\)).*$/, '').replace(/\(발전소 주사업.*$/, '');
+    const fuelHtml = (iso, key) => {
+        const rows = (fuel.get(iso) || []).filter((x) => x.fuel === key);
+        const groups = new Map();
+        for (const x of rows) { const k = `${plain(x.coverage)}|${x.unit}`; groups.set(k, [...(groups.get(k) || []), x]); }
+        return [...groups.values()].map((list) => {
+            const s = list.slice().sort((a, b) => String(b.period).localeCompare(String(a.period)));
+            const flag = (x) => (/추정/.test(x.coverage) ? ' <span class="rm-est">추정</span>' : /잠정/.test(x.coverage) ? ' <span class="rm-dim">잠정</span>' : '');
+            const show = (x) => `${fmt(x.value)} ${unit(x.unit)}${flag(x)}`;
+            return `<div class="rm-nat"><div class="rm-nat-head"><span>발전용 ${FUEL[key]}</span><span class="rm-nat-v">${show(s[0])} <small>${esc(s[0].period)}</small></span></div>
+                <div class="rm-small rm-dim">범위: ${esc(plain(s[0].coverage))}</div>
+                ${s.length > 1 ? `<details class="rm-table"><summary>기간별 보기 (${s.length})</summary><div class="rm-table-box"><table class="rm-metrics"><tbody>${s.map((x) => `<tr><td>${esc(x.period)}</td><td class="rm-num">${show(x)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+                <div class="rm-small rm-dim">출처 ${link(s[0].source)}</div></div>`;
+        }).join('');
+    };
+
+    window.ResourceMonitorUpdates = {
+        load, apply, statusHtml, facilityHtml, fuelHtml, STATUS, plant: (id) => plants.get(id) || null,
+        hasOutput: (f) => !!f.update?.production?.length, hasStock: (f) => !!f.update?.reserves?.length,
+    };
+})();
