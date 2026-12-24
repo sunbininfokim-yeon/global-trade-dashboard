@@ -873,7 +873,7 @@
             });
             return { official: true, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), tidal: berths.some((b) => b.tidal), basis: berths.some((b) => b.v.max_draft) ? '항만 공식 문서' : '항만 공식 문서의 부두 수심(흘수 한도는 적혀 있지 않음)' };
         }
-        if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.km <= 10)) return null;
+        if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.manual || L.match.km <= 10)) return null;
         // A class gets in if either the harbour or the offshore terminal takes it.
         const lims = [wpiLimit(L, family), family === 'tanker' ? offshoreLimit(L) : null].filter(Boolean).sort((a, b) => b.draft - a.draft);
         if (!lims.length) return null;
@@ -938,6 +938,10 @@
         if (wpi) {
             const warn = doubted(file, p.portid) ? '<p class="rm-small rm-warn">이 항만은 목록의 값이 서로 맞지 않거나 항만 문서와 달라 판정에 쓰지 않았습니다.</p>' : '';
             out.push(berths.length ? `<details class="rm-table"><summary>세계 항만 목록 값</summary>${wpi}${warn}</details>` : wpi + warn);
+        }
+        if (L.wpi_parts?.length) {
+            const depths = (e) => Object.entries(DEPTH_KO).filter(([k]) => e.depth_m?.[k]).map(([k, t]) => `${t} ${fmt(e.depth_m[k])}m${e.coded?.includes(k) ? ' 이상' : ''}`).join('<br>');
+            out.push(L.wpi_parts.map((e) => kv(esc(e.wpi_name), depths(e) || '값 없음')).join('') + '<p class="rm-small rm-dim">세계 항만 목록이 이 항만을 여러 구역으로 나눠 적어 구역별로 보여줍니다. 구역마다 달라 선박 판정은 하지 않습니다.</p>');
         }
         const s = file.sources?.wpi;
         return `${head}${out.join('') || '<p class="rm-small rm-dim">출처에 수심이나 선박 제한 값이 없습니다.</p>'}

@@ -115,6 +115,24 @@ class Tests(unittest.TestCase):
         found, _ = joined([port("port1", "Houston (US-TX)", 150, -20, "AU HOU")], [wpi("Houston", 150.12, -20, "AU HOU")])
         self.assertIn("port1", found)
 
+    def linked(self, links, rows):
+        ports = [("AUS", port("port1", "Lionport", 150, -20))]
+        w, found, review = L.prepare(rows), *L.match(ports, L.prepare(rows))
+        return found, review, L.apply_links(ports, w, links, found, review)
+
+    def test_a_checked_link_joins_and_clears_the_review(self):
+        found, review, parts = self.linked({"port1": {"wpi": [[7, "Omega"]]}}, [wpi("Omega", 150, -20.1, number=7)])
+        self.assertEqual((found["port1"]["manual"], review, parts), (True, [], {}))
+
+    def test_a_split_port_keeps_its_parts_apart(self):
+        rows = [wpi("East", 150, -20.1, number=7), wpi("West", 150, -20.2, number=8)]
+        found, _, parts = self.linked({"port1": {"wpi": [[7, "East"], [8, "West"]]}}, rows)
+        self.assertEqual((found, len(parts["port1"])), ({}, 2))
+
+    def test_a_link_to_a_renumbered_port_stops_the_run(self):
+        with self.assertRaises(ValueError):
+            self.linked({"port1": {"wpi": [[7, "Omega"]]}}, [wpi("Delta", 150, -20, number=7)])
+
     def test_an_unknown_country_name_stops_the_run(self):
         with self.assertRaises(ValueError):
             L.prepare([wpi("Alpha", 150, -20, country="Atlantis")])
