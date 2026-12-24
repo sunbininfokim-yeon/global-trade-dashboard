@@ -253,6 +253,17 @@ test('write: persistent database timeouts stop the run with progress kept', asyn
   assert.equal(out.cursor, '2026-12-20T00:00:01Z');
 });
 
+test('write: pauses between batches, not after the last', async () => {
+  const { write, parseArgs } = await import('../embed_cards.mjs');
+  assert.equal(parseArgs(['--mode', 'write']).pauseSeconds, 3);
+  assert.equal(parseArgs(['--mode', 'write']).budgetMinutes, 20);
+  const pauses = [];
+  const db = async (path, body) => path.endsWith('cursor_set') ? body.p_at : 500;
+  const cards = Array.from({ length: 1200 }, (_, i) => ({ card_id: 'c' + i, text_hash: null, themes: [], foreign_entities: [], countries: [] }));
+  await write(db, cards, '2024-12-01', 'k', { pauseMs: 3000, wait: async ms => { pauses.push(ms); } });
+  assert.deepEqual(pauses, [3000, 3000]);
+});
+
 test('parent companies: US subsidiaries get the parent country', async () => {
   const { parentOf } = await import('../parents.mjs');
   const cases = {

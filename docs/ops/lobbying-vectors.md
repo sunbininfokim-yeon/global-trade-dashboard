@@ -128,7 +128,8 @@ lobby_upsert_card_vectors(p_rows jsonb) returns integer           -- [{text_hash
 4. 매일 18:47 UTC 정기 `write` (증분, 2026-12-12~): 저장된 진행 지점(`lobby_card_cursor`)에서 6시간을
    뺀 시각 이후 바뀐 `lobby_records` 만 `(updated_at, record_id)` 인덱스 순서로 읽고 그 활동만 카드로
    만든다. 카드 500장 배치마다 진행 지점을 그 배치 마지막 레코드의 `updated_at` 으로 옮기고, 실행이
-   50분(`--budget-minutes`)을 넘으면 배치 사이에서 멈춘다 — 다음 실행이 그 자리부터 잇는다.
+   20분(`--budget-minutes`)을 넘으면 배치 사이에서 멈춘다 — 다음 실행이 그 자리부터 잇는다. 배치 사이 3초 쉼
+   (`--pause-seconds`). 2026-12-24 Supabase Disk IO 예산 경고 후 50분·무휴식에서 줄였다 (Micro 는 IO 버스트 예산이 작다).
    (2026-12-19~23: record_id 순 페이지가 PK 를 훑어 42초 → 매일 HTTP 500. #1473 에서 인덱스 순으로,
    진행 지점 테이블은 `20261223230000_lobbying_card_cursor.sql`, 적용 완료.) FARA 는 수십 건이라 매번 전체.
    수동 실행 `changed=full` 이면 전체 재작성, ISO 시각을 넣으면 그 시각부터.
