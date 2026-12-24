@@ -20,5 +20,18 @@ def one(t):
     try: r=links(t[1],t[2] if len(t)>2 else '.')
     except Exception as e: r=f"ERR {type(e).__name__} {str(e)[:100]}"
     return f"### {t[0]} {t[1]}\n{r}"
-with ThreadPoolExecutor(12) as p:
+with ThreadPoolExecutor(16) as p:
     for r in p.map(one,T): print(r,flush=True)
+print("### NASS")
+import json as j
+rows=[]
+for p in range(0,101):
+    pass
+def pg(p):
+    try: return j.loads(web.get(f"https://esmis.nal.usda.gov/api/v1/publication/findAll?page={p}",timeout=30,retries=1))["results"]
+    except Exception as e: return []
+with ThreadPoolExecutor(6) as p:
+    for r in p.map(pg,range(101)): rows+=r
+for r in rows:
+    a=r.get("agency_acronym") or []
+    if r.get("status")=="Active" and not any(x.startswith("AMS") for x in a): print(" ",a,r["title"],"|",r["frequency"],"|",(r.get("upcoming_releases") or [""])[0])
