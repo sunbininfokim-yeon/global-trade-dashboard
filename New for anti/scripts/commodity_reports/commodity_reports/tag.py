@@ -20,7 +20,7 @@ CONTEXT_TERMS = [
     "coal mine", "coal mines", "coal handling", "coal transshipment", "coal transhipment",
     "перевалка угля", "перевалку угля", "перевалки угля",
     "перевозка угля", "перевозку угля", "перевозки угля", "перевозок угля", "экспорта угля",
-    "coal rail", "rail tariff", "rail freight", "railway tariff", "railways",
+    "ржд", "coal rail", "rail tariff", "rail freight", "railway tariff", "railways",
     "production", "producer", "output", "harvest", "crop", "yield", "acreage",
     "planting", "planted", "sown", "supply", "demand", "stocks", "inventory",
     "inventories", "export", "exports", "import", "imports", "shipment",
@@ -54,7 +54,7 @@ CONTEXT_TERMS = [
 
 # "Indonesia orders safety checks at all mines" names no commodity and concerns every one.
 MINE_WIDE = re.compile(
-    r"\bmine safety\b|\b(?:all|every|nationwide|illegal|[0-9][0-9,.]*)\s+(?:\w+\s+)?mines\b|\bmines (?:nationwide|across)\b"
+    r"\bmine safety\b|\b(?:all|every|nationwide|illegal|[0-9][0-9,.]*)\s+(?:\w+\s+)?mines\b|\bmines (?:nationwide|across)\b|\bmine sites\b"
     r"|\bmining (?:permits?|licen[cs]es?|concessions?|sector|operations|companies|safety|activit(?:y|ies))\b"
     r"|\bkeselamatan (?:tambang|pertambangan)\b|\binspeksi tambang\b|\b(?:seluruh|semua) tambang\b|\bizin (?:usaha )?(?:tambang|pertambangan)\b|\bizin usaha pertambangan\b"
     r"|非煤矿山|矿山安全|全国矿山", re.I)

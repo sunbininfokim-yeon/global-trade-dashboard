@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from datetime import datetime, timezone
@@ -68,6 +69,16 @@ class CommodityTagTests(unittest.TestCase):
     def test_rail_tariffs_on_coal_are_coal(self):
         for title in ("РЖД снизили тариф на перевозку угля в Китай", "Russian Railways cuts coal rail tariff to China"):
             self.assertIn("thermal_coal", self.tagger.tag(title), title)
+
+    def test_russian_rail_feed_keeps_freight_tariffs_and_drops_other_goods(self):
+        src = next(s for s in cfg("sources.json")["sources"] if s["id"] == "gn_russia_coal_rail")
+        drop = re.compile(src["title_exclude"], re.I)
+        for title in ("РЖД объявили о скидках до 20% на перевозку грузов в Китай через Амур",
+                      "РЖД предоставят скидки на перевозки мяса и угля в спецконтейнерах на экспорт"):
+            self.assertFalse(drop.search(title), title)
+            self.assertTrue(self.tagger.has_context(title), title)
+        for title in ("РЖД продлили скидки на перевозку нефтепродуктов", "РЖД открыли новый вокзал", "Тарифы на билеты РЖД вырастут"):
+            self.assertTrue(drop.search(title), title)
 
     def test_bare_oil_is_not_crude(self):
         # Palm oil has its own window; it must not land on the crude board.

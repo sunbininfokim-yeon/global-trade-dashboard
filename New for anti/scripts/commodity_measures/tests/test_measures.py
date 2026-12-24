@@ -144,6 +144,8 @@ class RailAndMineWide(unittest.TestCase):
         for title, effect in (("Russian Railways cuts coal rail tariff to China by 12.8%", "increase"),
                               ("РЖД введут скидку на экспорт угля в Китай", "increase"),
                               ("РЖД отменит скидку на перевозку угля", "decrease"),
+                              ("РЖД объявили о скидках до 20% на перевозку грузов в Китай через Амур", "increase"),
+                              ("Минэнерго и Минтранс поспорили о тарифах на перевозку угля", "unclear"),
                               ("Russian Railways raises freight rates by 8.5%", "decrease")):
             with self.subTest(title):
                 got = M.classify(title, [], "Russia")
