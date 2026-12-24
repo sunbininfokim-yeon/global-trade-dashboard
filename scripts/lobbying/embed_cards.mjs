@@ -19,7 +19,7 @@ import { ldaCard, faraCard, truncate, cosine, estimateBytes, MODEL, DIMENSIONS, 
 
 const PAGE = 1000;
 const EMBED_BATCH = 50;
-const VECTOR_BATCH = 50;
+const VECTOR_BATCH = 20; // HNSW inserts on a cold Micro disk: 50 per call ran past 8s
 
 export const QUERIES = {
   semiconductors: '반도체 보조금, 반도체 수출통제, 칩 제조 공장 관련 로비',
@@ -252,17 +252,30 @@ const describe = c => ({ source: c.source, actor: c.actor_name, countries: c.cou
 
 // HNSW inserts slow down as the graph grows and can hit the 8s statement
 // timeout. A timed-out call is rolled back, so halve the batch and retry.
-export async function upsertVectors(rpc, rows, wait = ms => new Promise(r => setTimeout(r, ms))) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// A statement timeout (HTTP 500) on a batch: halve it and retry; a batch
+// already at the floor gets two more tries after a pause. The 8s limit is the
+// gateway's for every server call, so the job adapts instead of raising it.
+async function splitRetry(rpc, name, rows, floor, wait, tries = 2) {
   try {
-    await rpc('lobby_upsert_card_vectors', { p_rows: rows });
+    await rpc(name, { p_rows: rows });
     return rows.length;
   } catch (error) {
-    if (error.status !== 500 || rows.length <= 5) throw error;
+    if (error.status !== 500) throw error;
+    if (rows.length <= floor) {
+      if (!tries) throw error;
+      await wait(5000);
+      return splitRetry(rpc, name, rows, floor, wait, tries - 1);
+    }
     await wait(2000);
     const half = Math.ceil(rows.length / 2);
-    return (await upsertVectors(rpc, rows.slice(0, half), wait)) + (await upsertVectors(rpc, rows.slice(half), wait));
+    return (await splitRetry(rpc, name, rows.slice(0, half), floor, wait)) + (await splitRetry(rpc, name, rows.slice(half), floor, wait));
   }
 }
+
+export const upsertVectors = (rpc, rows, wait = sleep) => splitRetry(rpc, 'lobby_upsert_card_vectors', rows, 1, wait);
+export const upsertCards = (rpc, rows, wait = sleep) => splitRetry(rpc, 'lobby_upsert_cards', rows, 25, wait);
 
 async function saveCursor(rpc, batch, cursor) {
   const last = batch.findLast(c => c.record_at);
@@ -274,7 +287,7 @@ async function saveCursor(rpc, batch, cursor) {
 // record_at is the source record's updated_at (changed mode only). After each
 // batch the cursor moves to the record time of the batch's last card; a run
 // that runs out of time stops between batches and the next run resumes there.
-export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null } = {}) {
+export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null, wait = sleep } = {}) {
   const rpc = (name, args) => db('rpc/' + name, args).catch(error => {
     if (error.status === 404) throw Error(`Supabase function ${name} is not deployed; see docs/ops/lobbying-vectors.md`);
     throw error;
@@ -282,19 +295,27 @@ export async function write(db, cards, since, key, { deadline = Infinity, starte
   let cardsWritten = 0, vectorsWritten = 0;
   let cursor = null;
   for (let i = 0; i < cards.length; i += 500) {
-    if (Date.now() > deadline) return { cards_written: cardsWritten, vectors_written: vectorsWritten, complete: false, cursor, cards_left: cards.length - i };
+    const stop = reason => ({ cards_written: cardsWritten, vectors_written: vectorsWritten, complete: false, stopped: reason, cursor, cards_left: cards.length - i });
+    if (Date.now() > deadline) return stop('time budget');
     const batch = cards.slice(i, i + 500);
-    await rpc('lobby_upsert_cards', { p_rows: batch.map(({ embed_text, record_at, ...card }) => card) });
-    cardsWritten += batch.length;
-    vectorsWritten += await writeVectors(rpc, batch, since, key);
-    cursor = await saveCursor(rpc, batch, cursor);
+    try {
+      await upsertCards(rpc, batch.map(({ embed_text, record_at, ...card }) => card), wait);
+      cardsWritten += batch.length;
+      vectorsWritten += await writeVectors(rpc, batch, since, key, wait);
+      cursor = await saveCursor(rpc, batch, cursor);
+    } catch (error) {
+      // Still timing out after the retries: keep what is saved, the cursor
+      // points at the last whole batch and the next run starts there.
+      if (error.status === 500) return stop('database timeouts');
+      throw error;
+    }
   }
   // A whole read (full mode) covers every record changed before it started.
   if (startedAt) cursor = await rpc('lobby_card_cursor_set', { p_source: 'lda', p_at: startedAt });
   return { cards_written: cardsWritten, vectors_written: vectorsWritten, complete: true, cursor };
 }
 
-async function writeVectors(rpc, batch, since, key) {
+async function writeVectors(rpc, batch, since, key, wait) {
   let vectorsWritten = 0;
   const wanted = [...new Map(batch.filter(c => wantsVector(c, since))
     .map(c => [c.text_hash, c.embed_text])).entries()];
@@ -304,7 +325,7 @@ async function writeVectors(rpc, batch, since, key) {
   if (!todo.length) return 0;
   const vectors = (await embed(todo.map(w => w[1]), 'RETRIEVAL_DOCUMENT', DIMENSIONS, key)).map(v => truncate(v, DIMENSIONS));
   const rows = todo.map(([hash], j) => ({ text_hash: hash, model: MODEL, dims: DIMENSIONS, embedding: vectors[j] }));
-  for (let k = 0; k < rows.length; k += VECTOR_BATCH) vectorsWritten += await upsertVectors(rpc, rows.slice(k, k + VECTOR_BATCH));
+  for (let k = 0; k < rows.length; k += VECTOR_BATCH) vectorsWritten += await upsertVectors(rpc, rows.slice(k, k + VECTOR_BATCH), wait);
   return vectorsWritten;
 }
 
@@ -345,6 +366,8 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (args.mode === 'write') report.write = await write(db, cards, args.since, key,
     { deadline, startedAt: changedSince === null && !args.maxCards ? startedAt : null });
+  // A run that saved nothing is a failure; one cut short is progress.
+  if (report.write && !report.write.complete && !report.write.cards_written) process.exitCode = 1;
   mkdirSync(args.out, { recursive: true });
   writeFileSync(join(args.out, 'report.json'), JSON.stringify(report, null, 2));
   writeFileSync(join(args.out, 'report.md'), markdown(report));
