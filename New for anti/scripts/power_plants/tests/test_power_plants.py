@@ -1,7 +1,9 @@
 """Published power plant files: scope, units, estimates that stay out and the page's rules."""
 from collections import Counter
 from copy import deepcopy
+import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -98,6 +100,22 @@ class Rules(unittest.TestCase):
         self.assertEqual((plant["lon"], plant["accuracy"], plant["points"]), (3, "exact", 3))
         self.assertNotIn("owner", plant)
         self.assertEqual([u["owner"] for u in plant["units"]], ["A", "A", "B"])
+
+    def test_page_reads_reported_fuel_use_only(self):
+        """The fuel file also holds an outlook. The page must not touch it, and the parts it shows must exist."""
+        code = (UI / "resource-monitor-power.js").read_text()
+        self.assertIn("series?.actual", code)
+        self.assertIsNone(re.search(r"\.(months\b(?!\.)|outlook|point\b|normal\b|lo\b|hi\b)", code))
+        burn = json.loads((pp.PUBLIC / "power_fuel_burn_v1.json").read_bytes())
+        for iso, market in {**burn["markets"], **burn["eu_members"]}.items():
+            self.assertTrue(market["scope"] and market["source"]["url"].startswith("https://"), iso)
+            for fuel, series in market["fuels"].items():
+                self.assertIn(series["unit"], ("tonne", "million_m3", "PJ"), (iso, fuel))
+                periods = [r["period"] for r in series["actual"]]
+                self.assertEqual(periods, sorted(set(periods)), (iso, fuel))
+                self.assertTrue(all(r["value"] >= 0 for r in series["actual"]) and periods[-1] == series["actual_through"], (iso, fuel))
+        total = json.loads((pp.PUBLIC / "fuel_consumption_v1.json").read_bytes())
+        self.assertTrue(all(row[f]["pj"] >= 0 and row[f]["year"] for row in total["countries"].values() for f in ("coal", "gas", "oil") if f in row))
 
     def test_page_says_capacity_is_not_consumption(self):
         code = (UI / "resource-monitor-power.js").read_text()

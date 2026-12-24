@@ -6,6 +6,12 @@
 //
 // Capacity (MW) is what a unit can deliver. It is never shown as fuel use or as
 // generation, and no fuel use is estimated from it.
+//
+// Reported fuel use comes from two files other pages already keep up to date:
+// power_fuel_burn_v1.json (fuel used by power producers; only the reported `actual`
+// months are read, never the outlook beside them) and fuel_consumption_v1.json
+// (national consumption for every use, one year). Scopes and units differ, so
+// nothing is added or divided across them.
 (() => {
     const DIR = '/public/data/power_plants';
     const CAT = {
@@ -38,6 +44,8 @@
 
     let index = null;
     let pending = null;
+    let burn;  // undefined = loading, null = failed
+    let total;
     const lists = new Map(); // iso -> plants, or null after a failure
     const st = { status: null, cat: null };
 
@@ -51,7 +59,12 @@
             .catch((e) => { console.error('[PowerPlants]', e); pending = null; return null; });
         return pending;
     };
-    const loadCountry = async (iso) => {
+    const loadUse = () => Promise.all([
+        burn ? null : get('../power_fuel_burn_v1.json').then((d) => { burn = d; }).catch((e) => { console.error('[PowerPlants]', e); burn = null; }),
+        total ? null : get('../fuel_consumption_v1.json').then((d) => { total = d; }).catch((e) => { console.error('[PowerPlants]', e); total = null; }),
+    ]);
+    const loadCountry = (iso) => Promise.all([loadPlants(iso), loadUse()]);
+    const loadPlants = async (iso) => {
         if (lists.get(iso)) return;
         lists.delete(iso);
         const ix = await loadIndex();
@@ -133,9 +146,69 @@
     const captiveKo = (raw) => raw.split(', ').map((x) => CAPTIVE[x] || x).join(', ');
     const LIMIT = { coal: '30MW 미만 석탄 설비', other: '50MW 미만(EU·영국은 20MW 미만) 석유·가스 설비' };
     const limitOf = (commodity) => (commodity === 'coal' ? LIMIT.coal : LIMIT.other);
-    const NOTE = '<p class="rm-status rm-power-note"><b>설비 용량(MW)은 연료 소비량이 아닙니다.</b> 발전소가 낼 수 있는 최대 출력이며 실제 발전량과도 다릅니다. 발전소별 연료 소비량은 확보하지 못했습니다(0이 아님). 용량으로 추정하지 않습니다.</p>';
+    const NOTE = '<p class="rm-status rm-power-note"><b>설비 용량(MW)은 연료 소비량이 아닙니다.</b> 발전소가 낼 수 있는 최대 출력이며 실제 발전량과도 다릅니다. 발전소마다 쓴 연료의 양은 확보하지 못했습니다(0이 아님). 용량으로 추정하지 않습니다.</p>';
     const cites = (keys) => `<details class="rm-sources"><summary>발전소 출처·라이선스</summary><ul class="rm-cites">${keys.map((k) => index?.sources[k]).filter(Boolean).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> · ${esc(s.release)} · ${esc(s.license)}<br><span class="rm-dim">${esc(s.citation)} 대상: ${esc(s.scope)}. 가동·건설 중 설비만 골라 실었습니다.</span></li>`).join('')}</ul></details>`;
     const keysFor = (commodity) => [commodity === 'coal' ? 'gcpt' : 'gogpt'];
+
+    // ---- reported fuel use ----------------------------------------------
+    const USE_KO = { coal: '석탄', gas: '가스', oil: '석유' };
+    const fuelsOf = (commodity) => (commodity === 'oil_gas' ? ['gas', 'oil'] : [commodity]);
+    const UNIT = {
+        tonne: (v) => (v >= 1e4 ? `${(v / 1e4).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만 톤` : `${Math.round(v).toLocaleString('ko-KR')}톤`),
+        million_m3: (v) => `${(v / 100).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}억 m³`,
+        PJ: (v) => `${v.toLocaleString('ko-KR', { maximumFractionDigits: v < 10 ? 2 : 1 })} PJ`,
+    };
+    const next = (m) => { const [y, k] = m.split('-').map(Number); return k === 12 ? `${y + 1}-01` : `${y}-${String(k + 1).padStart(2, '0')}`; };
+    /** Months from first to last; a month the source did not report stays null. */
+    const calendar = (rows) => {
+        const by = new Map(rows.map((x) => [x.period, x.value]));
+        const out = [];
+        for (let m = rows[0].period; m <= rows[rows.length - 1].period; m = next(m)) out.push([m, by.has(m) ? by.get(m) : null]);
+        return out;
+    };
+    const link = (x) => (x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>` : '');
+    const burnHtml = (iso, fuel) => {
+        const market = burn.markets[iso] || burn.eu_members[iso];
+        const series = market?.fuels?.[fuel];
+        const eu = !burn.markets[iso] && !!burn.eu_members[iso];
+        const rows = (series?.actual || []).filter((x) => Number.isFinite(x.value));
+        const name = `발전용 ${USE_KO[fuel]}`;
+        const head = `<div class="rm-nat-head"><span>${esc(series?.label || name)}</span>`;
+        if (rows.length && UNIT[series.unit]) {
+            const months = calendar(rows);
+            const [last, value] = months[months.length - 1];
+            const max = Math.max(...rows.map((x) => x.value));
+            const show = UNIT[series.unit];
+            const full = months.length === 12 && months.every(([, v]) => v != null);
+            const zero = max === 0;
+            const listed = zero && index?.countries[iso]?.[fuel]?.operating;
+            return `<div class="rm-nat">${head}<span class="rm-nat-v">${value === 0 ? '0 <small>(출처 보고값)</small>' : show(value)} <small>${last}</small></span></div>
+                ${zero ? '' : `<div class="rm-bars rm-use-bars" role="img" aria-label="${esc(series.label)} 월별 실적">${months.map(([m, v]) => `<i class="${v == null ? 'is-gap' : ''}" style="height:${v == null ? 100 : Math.max(2, (100 * v) / max)}%" title="${m} ${v == null ? '미보고' : show(v)}"></i>`).join('')}</div>`}
+                <div class="rm-small rm-dim">${months[0][0]}~${last}${zero ? ' 모두 0' : full ? ` 합계 <b>${show(rows.reduce((a, x) => a + x.value, 0))}</b>` : ' · 보고되지 않은 달이 있어 합계는 내지 않음'}<br>범위: ${esc(market.scope)}${eu ? (fuel === 'coal' ? '. 인도량이라 그달에 태운 양과 다를 수 있습니다.' : ' · 저위발열량 환산') : ''}</div>
+                ${zero ? `<p class="rm-small ${listed ? 'rm-warn' : 'rm-dim'}">출처가 0으로 보고한 값입니다.${listed ? ' 발전소 목록에는 가동 설비가 있어 확인이 필요합니다.' : ''}</p>` : ''}
+                <div class="rm-small rm-dim">출처 ${[fuel === 'gas' && market.source.additional ? market.source.additional : market.source].map(link).join('')}</div></div>`;
+        }
+        const ref = burn.annual_references[iso];
+        const key = { coal: 'primary_coal_pj', gas: 'natural_gas_pj' }[fuel];
+        if (ref && key) {
+            return `<div class="rm-nat">${head}<span class="rm-nat-v">${UNIT.PJ(ref.years[ref.years.length - 1][key])} <small>${esc(ref.years[ref.years.length - 1].year)}</small></span></div>
+                <div class="rm-small rm-dim">${ref.years.map((y) => `${esc(y.year)}년 ${UNIT.PJ(y[key])}`).join(' · ')}<br>범위: 발전소에 들어간 연료(연간)</div><div class="rm-small rm-dim">출처 ${link(ref.source)}</div></div>`;
+        }
+        return `<div class="rm-nat">${head}<span class="rm-dim">미확보(0이 아님)</span></div></div>`;
+    };
+    const useHtml = (iso, commodity) => {
+        const fuels = fuelsOf(commodity);
+        const loading = '<p class="rm-small rm-dim">불러오는 중…</p>';
+        const failed = '<p class="rm-small rm-dim">실적 자료를 불러오지 못했습니다.</p>';
+        const row = total?.countries?.[iso];
+        const year = fuels.filter((f) => Number.isFinite(row?.[f]?.pj));
+        return `<section class="rm-sec"><h4>발전용 연료 소비 실적 <span class="rm-tag rm-tag-nat">국가 단위</span></h4>
+            ${burn === undefined ? loading : burn === null ? failed : fuels.map((f) => burnHtml(iso, f)).join('')}
+            <h4>국가 전체 연료 소비 <span class="rm-tag rm-tag-nat">모든 용도</span></h4>
+            ${total === undefined ? loading : total === null ? failed : `${fuels.map((f) => `<div class="rm-kv"><span>${USE_KO[f]}</span><span>${year.includes(f) ? `<b>${UNIT.PJ(row[f].pj)}</b> <span class="rm-dim">${esc(row[f].year)}년</span>` : '<span class="rm-dim">미확보(0이 아님)</span>'}</span></div>`).join('')}
+            ${year.length ? '' : '<p class="rm-small rm-dim">이 통계 목록에 없는 나라이거나 값이 비어 있습니다.</p>'}
+            <p class="rm-small rm-dim">발전, 산업, 난방, 수송을 모두 포함한 1차 에너지 통계입니다. 위 발전용 실적과 범위·단위가 달라 더하거나 나누지 않습니다. 출처 ${link({ url: 'https://github.com/owid/energy-data', label: total.source.name })}</p>`}</section>`;
+    };
 
     const chips = (label, key, active, items) => (items.length < 2 && !active ? '' : `<div class="ec-filters rm-types" role="group" aria-label="${label}"><span class="rm-chip-l">${label}</span>
         <button type="button" class="ec-filter${!active ? ' is-on' : ''}" data-rm-power-${key}="">전체</button>
@@ -162,7 +235,8 @@
             <p class="rm-small rm-dim">${limitOf(commodity)}는 출처에 없어 국가 전체 용량보다 작을 수 있습니다. 한 건은 터빈 한 대일 수도, 단지 한 단계일 수도 있습니다.${cats.includes('multi') ? ' 겸용 설비가 어떤 연료를 얼마나 쓰는지는 출처에 없어 따로 적었습니다.' : ''}</p>`;
     };
 
-    const countryHtml = (iso, commodity, { limit }) => {
+    const countryHtml = (iso, commodity, opts) => `${useHtml(iso, commodity)}${plantsHtml(iso, commodity, opts)}`;
+    const plantsHtml = (iso, commodity, { limit }) => {
         const all = lists.get(iso);
         if (all === undefined) return `${NOTE}<p class="ec-empty">발전소 목록을 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>`;
         if (all === null) return `${NOTE}<p class="ec-empty">발전소 목록을 불러오지 못했습니다. <button type="button" class="ec-filter" data-rm-tab="power">다시 시도</button></p>`;
