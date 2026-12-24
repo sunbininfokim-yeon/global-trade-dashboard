@@ -118,7 +118,7 @@ def item(source: dict, title: str, url: str, **extra: Any) -> dict:
 
 _BOILER = re.compile(r"official website|secure \.gov|https:// means|subscribe|javascript|cookie|sign up for|skip to|"
                      r"share this|media contact|for immediate release|an official form|^\[\d+\]|published on a fixed schedule|"
-                     r"provides the military forces needed|^Content Files|updated after its initial release|data have been superseded", re.I)
+                     r"provides the military forces needed|^Content Files|updated after its initial release|data have been superseded|^Our reports may identify", re.I)
 _BYLINE = re.compile(r"\b(?:MD|PhD|MPH|DrPH|DVM|MSPH?|ScD)\b")
 
 
@@ -180,6 +180,7 @@ def prose_from(raw: str, numeric: bool = False) -> Optional[str]:
     """First run of real sentences after a summary heading (or from the top)."""
     raw = re.sub(r"-\n(?=[a-z])", "", raw)
     raw = re.sub(r"\s+", " ", raw)
+    raw = re.sub(r"Prepared by [^\[]{3,80}\[[^\]]*\]|\(Data in [^)]{5,160}\)", " ", raw)  # the desk's phone and mail
     starts = [m.end() for m in _SUMMARY_HEAD.finditer(raw)] + [0]
     for start in starts:
         picked: List[str] = []

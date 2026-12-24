@@ -1,0 +1,99 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from us_exec import focus, reports  # noqa: E402
+
+AREA = {a["id"]: a for a in focus.AREAS}
+
+
+def topic(area, title, dept=None, source="", series=""):
+    return focus.topic_of(AREA[area], {"title": title, "dept": dept or AREA[area].get("dept") or "interior", "source_id": source, "series": series})
+
+
+class Topics(unittest.TestCase):
+    def test_mining_is_cross_department_and_only_mining(self):
+        for title, want in {
+            "Copper: Mineral Industry Survey, June 2026": "copper",
+            "Rare earths heavy: Mineral Commodity Summary 2026": "rareearth",
+            "Lithium: Mineral Commodity Summary 2026": "battery",
+            "World minerals outlook—Antimony, copper, graphite": "supply",
+            "Regional coal characterization in support of rare earth assessment": "coal",
+            "Notice of Intent To Prepare an Environmental Impact Statement for the Proposed DeLamar Mine Project": "permit",
+            "Notice of Request for Public Comments on Section 232 National Security Investigation of Anthracite": "trade232",
+            "2024 Data Mining Report": None,
+            "Summary: Gas Company Failed to Report Federal Mineral Production or Royalties": None,
+            "The Gold Card": None,
+            "Crop Production, December 2026": None,
+        }.items():
+            self.assertEqual(topic("mining", title), want, title)
+        self.assertEqual(topic("mining", "Salt: Mineral Commodity Summary 2026", source="nmic"), "industrial")
+
+    def test_department_areas_hold_every_report(self):
+        self.assertEqual(topic("treasury", "Quarterly Refunding Statement, 2026 Q3", source="ust-qra-statement"), "debt")
+        self.assertEqual(topic("treasury", "Six-month periodic report on the national emergency with respect to Iran"), "sanctions")
+        self.assertEqual(topic("treasury", "Something nobody foresaw"), "audit")
+        self.assertIsNone(topic("treasury", "Quarterly Refunding Statement", dept="labor"))
+        self.assertEqual(topic("agriculture", "Cattle on Feed, December 2026", source="nass-cattle-feed"), "livestock")
+        self.assertEqual(topic("agriculture", "Agricultural Prices, November 2026", source="nass-agricultural-prices"), "farm")
+
+    def test_ustr_301_is_not_special_301(self):
+        self.assertEqual(topic("ustr", "Request for Comments Regarding the 2027 Special 301 Review"), "ip")
+        self.assertEqual(topic("ustr", "Notice of Determination in the Section 301 Investigation of Mexico"), "s301")
+        self.assertEqual(topic("ustr", "Continuation of Actions: China's Acts, Policies, and Practices Related to Technology Transfer, Intellectual Property"), "s301")
+
+    def test_topic_ids_are_known_once_per_name(self):
+        for area in focus.AREAS:
+            names = {}
+            for t in area["topics"]:
+                self.assertEqual(names.setdefault(t["id"], t["name_ko"]), t["name_ko"])
+
+
+class Sources(unittest.TestCase):
+    def test_config_ids_are_unique_after_expansion(self):
+        ids = [s["id"] for s in reports.expand(json.loads((ROOT / "config" / "report_sources.json").read_text("utf-8"))["sources"])]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_survey_titles_come_from_the_file_name(self):
+        for url, want in {
+            "https://x/files/mis-202601-alumi_0.pdf": "Copper: Mineral Industry Survey, January 2026",
+            "https://x/files/mis-20260709-coppe.pdf": "Copper: Mineral Industry Survey, July–September 2026",
+            "https://x/files/mis-2026-10-12-coppe.pdf": "Copper: Mineral Industry Survey, October–December 2026",
+            "https://x/mcs2026/mcs2026-rare-earths-heavy.pdf": "Rare earths heavy: Mineral Commodity Summary 2026",
+            "https://x/myb1-2021-raree.xlsx": None,
+        }.items():
+            self.assertEqual(reports.survey_title(url, "Copper"), want, url)
+
+    def test_a_new_edition_replaces_the_one_its_link_no_longer_opens(self):
+        source = {"id": "c", "dept": "agriculture", "adapter": "current", "fixed_type": "trade",
+                  "items": [{"url": "https://x/grain.pdf", "title": "Grain", "series": "곡물"}]}
+        page = lambda day: {"date": day, "abstract": "Prose.", "abstract_source": "pdf"}  # noqa: E731
+        with mock.patch.object(reports.web, "get", return_value=b"%PDF-"):
+            with mock.patch.object(reports, "edition_of", return_value=page("2026-11-10")):
+                first = reports.collect([source], [])["rows"]
+            with mock.patch.object(reports, "edition_of", return_value=page("2026-12-10")):
+                second = reports.collect([source], first)["rows"]
+        self.assertEqual([r["title"] for r in second], ["Grain, December 2026"])
+        self.assertNotEqual(first[0]["id"], second[0]["id"])
+        with mock.patch.object(reports.web, "get", side_effect=OSError("down")):
+            self.assertEqual(len(reports.collect([source], second)["rows"]), 1)  # a failed run keeps the last edition
+
+    def test_a_guessed_address_that_fails_is_not_shown(self):
+        source = {"id": "m", "dept": "treasury", "adapter": "monthly", "fixed_type": "fiscal", "url": "https://x/{yyyymm}.pdf",
+                  "first": reports.BACKFILL_FROM, "name": "Monthly Treasury Statement"}
+        with mock.patch.object(reports.web, "get", side_effect=ValueError("HTTP 403")):
+            self.assertEqual(reports.collect([source], [])["rows"], [])
+
+    def test_figures_count_as_prose_only_where_asked(self):
+        raw = ("Cattle and calves on feed for the slaughter market totaled 11.7 million head on December 1, 2026, down 2 percent from 11,982,000 on 12/1/2025. "
+               "Placements in feedlots during November totaled 1.59 million head, 11 percent below 1.79 million in 2025, 1.81 in 2024 and 1.93 in 2023. ")
+        self.assertIsNone(reports.prose_from(raw))
+        self.assertIn("11.7 million head", reports.prose_from(raw, True))
+
+
+if __name__ == "__main__":
+    unittest.main()

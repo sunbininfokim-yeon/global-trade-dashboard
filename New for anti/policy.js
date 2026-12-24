@@ -144,7 +144,7 @@
 
   // 부처별 보고서·지시·규제·의회·예산: static snapshots, no policy API needed.
   let departmentsPromise = null;
-  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=1')
+  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=2')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { departmentsPromise = null; throw err; }));
 

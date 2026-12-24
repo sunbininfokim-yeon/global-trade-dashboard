@@ -52,3 +52,18 @@ test('policy.js mounts the board, the department and the order impact', () => {
   const js = readFileSync(new URL('../../New for anti/policy.js', import.meta.url), 'utf8');
   for (const call of ['mountBoard(', 'mountDepartment(', 'mountOrder(', "department: viewDepartment"]) assert.ok(js.includes(call), call);
 });
+test('a focus area lists its topics, filters by them and says which feeds failed', () => {
+  const focus = {id:'mining', dept:null, name_ko:'광산·핵심광물', name_en:'Mining', counts:{reports:2, directives:0, rules:0, legislation:0}, latest_report:'2026-12-01',
+    topics:[{id:'copper', name_ko:'구리', count:1}, {id:'coal', name_ko:'석탄', count:1}], sources:{total:2, failed:1}};
+  view.useData({...index, focus:[focus]});
+  assert.match(view.boardMarkup(), /중심 분야[\s\S]*data-ux-dept="mining" data-ux-topic="copper"[\s\S]*이번 실패 1곳/);
+  assert.equal(view.titleFor('mining'), '광산·핵심광물');
+  const page = {...focus, kind:'focus', generated_at:index.generated_at, directives:[], rules:[], legislation:[],
+    sources:[{id:'a', name:'USGS', url:'https://www.usgs.gov/', count:3, ok:true}, {id:'b', name:'MSHA', url:null, count:0, ok:false}],
+    reports:[{...report, id:'1', dept:'treasury', topic:'copper', title:'Copper survey'}, {...report, id:'2', dept:'treasury', topic:'coal', title:'Coal report'}]};
+  const html = view.departmentMarkup(page, {filter:'topic:copper'});
+  assert.ok(html.includes('Copper survey') && !html.includes('Coal report'));
+  assert.ok(!html.includes('data-ux-tab="budget"'));
+  assert.match(html, /이번 실패 1곳[\s\S]*실패<\/span> MSHA/);
+  view.useData(index);
+});
