@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 from north_america import HISTORY_LINKS, OWNER_KEY, REFINERIES, YEARBOOK_LINKS, validate_refinery
 from refresh_north_america import CARGO, CARGOES, DOMESTIC, INTL, PORTS, dense, no_loss, number, validate_public
 from regional import LATAM, NORTH_AMERICA, REGIONAL_TYPES
+from shards import load_shards
 import usgs
 
 DATA = HERE.parents[1] / "public/data"
@@ -24,7 +25,8 @@ def load(path):
 class NorthAmericaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sites = {iso: load(f"resource_monitor/countries/{iso}.json") for iso in NORTH_AMERICA}
+        shards = load_shards(RM)
+        cls.sites = {iso: shards[iso] for iso in NORTH_AMERICA}
         cls.summary = load("resource_monitor/country_summary.json")
         cls.domestic = {iso: load(path) for iso, path in DOMESTIC.items()}
         cls.cargo = load(CARGO)

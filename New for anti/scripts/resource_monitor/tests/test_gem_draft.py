@@ -31,6 +31,20 @@ class GemDraftTests(unittest.TestCase):
         self.assertEqual(len(result["metrics"]), 2)
         self.assertEqual(merge(self.site(), result), result)
 
+    def test_key_order_matches_the_full_build(self):
+        old = dict(deepcopy(BASE), source={}, geo_check="ok", related_iso3=[])
+        self.assertEqual(list(merge(self.site(), old))[-3:], ["detail", "geo_check", "related_iso3"])
+        for name, rows in self.files.items():
+            if name.startswith("countries/"):
+                for f in rows:
+                    if f["id"].startswith("gem-") and "detail" in f:
+                        self.assertLess(list(f).index("detail"), list(f).index("geo_check"), f["id"])
+
+    def test_countries_without_a_map_shape_are_counted(self):
+        listed = self.files["audit/geo_check_report.json"]["no_map_feature"]
+        self.assertEqual(listed, {iso: len(self.files[f"countries/{iso}.json"]) for iso in listed})
+        self.assertEqual(listed["SGP"], 6)
+
     def test_a_changed_published_value_stops_the_run(self):
         for key, value in (("name", "Other"), ("location", dict(lon=9, lat=2)), ("metrics", [])):
             with self.assertRaises(ValueError):

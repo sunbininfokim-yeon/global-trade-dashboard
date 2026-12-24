@@ -537,27 +537,138 @@
   },
   {
    "iso3": "AUS",
+   "id": "rba_total_assets",
+   "label_ko": "RBA 총자산",
+   "category": "liquidity",
+   "cadence": "monthly",
+   "unit": "bn_aud",
+   "format": "bn1aud",
+   "note_ko": "호주중앙은행(RBA) 총자산(월말, 십억 호주달러)입니다. 코로나 때 산 국채가 만기되면서 줄어드는 중입니다(양적긴축). RBA 사이트가 자동 접속을 막아 IMF 통화금융통계(MFS_CBS)를 쓰며 약 두 달 늦습니다.",
+   "source": "imf:MFS_CBS",
+   "url": "https://data.imf.org/",
+   "read": {
+    "reader": "imf",
+    "params": {
+     "args": [
+      "MFS_CBS",
+      "AUS",
+      [
+       [
+        "INDICATOR",
+        "S121_A_TA_ASEC_CB1SR"
+       ],
+       [
+        "TYPE_OF_TRANSFORMATION",
+        "XDC"
+       ],
+       [
+        "FREQUENCY",
+        "M"
+       ]
+      ]
+     ]
+    }
+   },
+   "ops": [
+    [
+     "scale",
+     1e-09
+    ]
+   ]
+  },
+  {
+   "iso3": "AUS",
+   "id": "rba_es_balances",
+   "label_ko": "RBA 은행 예치금(지준)",
+   "category": "liquidity",
+   "cadence": "monthly",
+   "unit": "bn_aud",
+   "format": "bn1aud",
+   "note_ko": "은행들이 RBA에 맡겨 둔 예치금(Exchange Settlement balances, 월말, 십억 호주달러)입니다. 미국의 지급준비금에 해당하는 호주 은행권의 유동성입니다. IMF 통화금융통계(MFS_CBS), 약 두 달 늦습니다.",
+   "source": "imf:MFS_CBS",
+   "url": "https://data.imf.org/",
+   "read": {
+    "reader": "imf",
+    "params": {
+     "args": [
+      "MFS_CBS",
+      "AUS",
+      [
+       [
+        "INDICATOR",
+        "S121_L_OLT_ODCORP_CBS"
+       ],
+       [
+        "TYPE_OF_TRANSFORMATION",
+        "XDC"
+       ],
+       [
+        "FREQUENCY",
+        "M"
+       ]
+      ]
+     ]
+    }
+   },
+   "ops": [
+    [
+     "scale",
+     1e-09
+    ]
+   ]
+  },
+  {
+   "iso3": "AUS",
+   "id": "m3_yoy",
+   "label_ko": "광의통화 전년비",
+   "category": "liquidity",
+   "cadence": "monthly",
+   "unit": "%",
+   "format": "pct1",
+   "note_ko": "광의통화(현금+예금 등) 전년 같은 달 대비 증가율입니다. IMF 통화금융통계(MFS_DC)의 광의통화라 RBA가 발표하는 M3와 정의가 조금 다릅니다.",
+   "source": "imf:MFS_DC",
+   "url": "https://data.imf.org/",
+   "read": {
+    "reader": "imf",
+    "params": {
+     "args": [
+      "MFS_DC",
+      "AUS",
+      [
+       [
+        "INDICATOR",
+        "DCORP_L_BM"
+       ],
+       [
+        "TYPE_OF_TRANSFORMATION",
+        "XDC"
+       ],
+       [
+        "FREQUENCY",
+        "M"
+       ]
+      ]
+     ]
+    }
+   },
+   "ops": [
+    [
+     "pct_change",
+     12
+    ]
+   ]
+  },
+  {
+   "iso3": "AUS",
    "id": "m3_vs_2019",
    "enabled": false,
    "reason_ko": "RBA 통계표(rba.gov.au)가 자동 요청에 403을 돌려주고, FRED의 호주 M3는 2023-11에서 끊겼습니다."
   },
   {
    "iso3": "AUS",
-   "id": "m3_yoy",
-   "enabled": false,
-   "reason_ko": "RBA 통계표가 403을 돌려줍니다."
-  },
-  {
-   "iso3": "AUS",
    "id": "hh_debt_income",
    "enabled": false,
    "reason_ko": "RBA 통계표(E2)가 403을 돌려줍니다."
-  },
-  {
-   "iso3": "AUS",
-   "id": "rba_total_assets",
-   "enabled": false,
-   "reason_ko": "RBA 통계표(A1)가 403을 돌려줍니다."
   },
   {
    "iso3": "AUS",

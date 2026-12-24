@@ -188,6 +188,7 @@
       {"terminal": "North Pier, berth 8", "item": "max_loa", "value": 233, "unit": "m", "raw": "Max L.O.A. 233", "as_of": "2025-07", "source_key": "aramco", "ships": ["tanker"]}
     ],
     "port526": [
+      {"terminal": "Crude terminal, arrival channel", "item": "max_draft", "value": 21.3, "unit": "m", "raw": "Juaymah SPM - Arrival Channel - max draft is 21.30m", "as_of": "2025-07", "waterway": true, "source_key": "aramco"},
       {"terminal": "Crude terminal, SPM 31", "item": "depth", "value": 32.1, "unit": "m", "raw": "Depth at L.A.T. 32.1", "as_of": "2025-07", "source_key": "aramco", "ships": ["tanker"], "cargo": "crude"},
       {"terminal": "Crude terminal, SPM 31", "item": "max_draft", "value": 26.0, "unit": "m", "raw": "Max Sail Draft 26.0; Arrival Channel max draft is 21.30m, over 21.30m to 26.00m requires special routing and arrangements", "as_of": "2025-07", "source_key": "aramco", "ships": ["tanker"], "cargo": "crude"},
       {"terminal": "Crude terminal, SPM 31", "item": "max_dwt", "value": 500000, "unit": "t", "raw": "DWT MT (x 1000) Max 500", "as_of": "2025-07", "source_key": "aramco", "ships": ["tanker"], "cargo": "crude"},
@@ -258,8 +259,8 @@
     ]
   },
   "review": [
-    {"portid": "port526", "code": "official_condition", "reason": "The crude SPMs take 26.0 m, but the arrival channel is limited to 21.30 m; deeper ships need special routing and arrangements"},
-    {"portid": "port981", "code": "official_condition", "reason": "The 15.6 m departure channel is shallower than the berths, so deep ships sail on the tide"},
+    {"portid": "port526", "code": "official_condition", "reason": "The crude SPMs take 26.0 m, but the arrival channel is limited to 21.30 m; deeper ships need special routing and arrangements", "reason_ko": "원유 계류시설은 흘수 26m까지 받지만 진입 수로 한도는 21.3m입니다. 더 깊은 배는 특별 항로와 사전 조치가 필요합니다."},
+    {"portid": "port981", "code": "official_condition", "reason": "The 15.6 m departure channel is shallower than the berths, so deep ships sail on the tide", "reason_ko": "출항 수로 수심이 15.6m로 부두보다 얕습니다. 그보다 깊게 실은 배는 조석을 맞춰 나갑니다."},
     {"portid": "port955", "code": "no_official_value", "reason": "Pilbara Ports handbook (Sept 2025) and port user guidelines (Oct 2025) could not be opened: the site refuses automated reading"},
     {"portid": "port816", "code": "no_official_value", "reason": "Harbour Master's Directions (Dec 2025) give no berth or channel depths and point to a separate promulgated depths page"},
     {"portid": "port1133", "code": "no_official_value", "reason": "The Transnet National Ports Authority berths page did not answer; its iron ore jetty draught is unconfirmed"},

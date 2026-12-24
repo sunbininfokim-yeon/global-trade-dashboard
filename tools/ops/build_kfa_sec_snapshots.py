@@ -46,7 +46,7 @@ OUT_DIR = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr'
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-BUILDER_VERSION = '2026-12-09.us3'   # us3: investor_metrics.history (카드 연도별 추이)
+BUILDER_VERSION = '2026-12-24.us4'   # us4: industry_kpi (산업별 핵심). us3: investor_metrics.history (카드 연도별 추이)
 UA = os.environ.get('SEC_USER_AGENT') or 'global-trade-dashboard research client'
 NAVER_US = 'https://api.stock.naver.com/stock/exchange/{market}/marketValue?page={page}&pageSize=100'
 DEFAULT = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'BAC', 'WMT', 'COST', 'LLY', 'JNJ',
@@ -144,6 +144,7 @@ def build_one(ticker: str, cik: str, reuters: str | None, cache: Path, today: dt
     from dart_kfa.financial_kpis import financial_kpis  # noqa: E402
     from dart_kfa.investor_metrics import investor_metrics  # noqa: E402
     from dart_kfa import sec_rows  # noqa: E402
+    from dart_kfa.sec_industry import sec_industry  # noqa: E402
 
     cik10 = cik.zfill(10)
     facts = json.loads(fetch(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json', cache / f'facts_{cik10}.json'))
@@ -233,9 +234,31 @@ def build_one(ticker: str, cik: str, reuters: str | None, cache: Path, today: dt
         'fiscal_year': fy, 'fiscal_year_end': fye, 'fs_div': 'CFS',
         'receipts': {'FY': f'SEC-10K-{fye}'}, 'latest_filing': (subm.get('filings', {}).get('recent', {}).get('accessionNumber') or [None])[0],
         'market_input': 'naver_us_daily', 'pe_cr': result, 'valuation_bases': bases, 'investor_metrics': investor,
+        'industry_kpi': sec_industry(facts, sic, fye),
         'order_backlog': extras.get('backlog'), 'note_items': extras.get('note_items'), 'financial_kpis': fin,
         'segments': None, 'segments_input': 'not_in_sec_companyfacts', 'quarterly': quarterly,
     }
+
+
+def refresh_industry(cache: Path, today: dt.date) -> int:
+    """이미 있는 us_ 스냅샷의 산업 지표만 다시 쓴다. CIK 가 스냅샷에 있어 data.sec.gov 의 companyfacts 만 부른다."""
+    from dart_kfa import sec_rows  # noqa: E402
+    from dart_kfa.sec_industry import sec_industry  # noqa: E402
+    done = 0
+    for path in sorted(OUT_DIR.glob('us_*_v1.json')):
+        snap = json.loads(path.read_text())
+        facts = json.loads(fetch(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{snap['cik']}.json", cache / f"facts_{snap['cik']}.json"))
+        if snap.get('predecessor_ciks'):
+            facts, _ = merge_predecessor(facts, snap['cik'], cache)
+        ends = sec_rows.fiscal_year_ends(facts)
+        snap['industry_kpi'] = sec_industry(facts, snap.get('sic'), ends[-1]) if ends else None
+        if snap['industry_kpi']:
+            snap['industry_kpi']['generated_at'] = today.isoformat()
+        path.write_text(json.dumps(snap, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n')
+        done += bool(snap['industry_kpi'])
+        print(f"{path.stem}: {(snap['industry_kpi'] or {}).get('core')}", file=sys.stderr)
+    print(f'{done} industry frames', file=sys.stderr)
+    return 0
 
 
 def main() -> int:
@@ -245,8 +268,11 @@ def main() -> int:
     ap.add_argument('--universe', default='', help="e.g. 'NASDAQ:150,NYSE:150'")
     ap.add_argument('--cache', type=Path, default=Path(os.environ.get('TMPDIR', '/tmp')) / 'kfa_sec_cache')
     ap.add_argument('--skip-fresh', action='store_true', help='skip when the newest SEC filing is unchanged')
+    ap.add_argument('--industry-only', action='store_true', help='refresh industry_kpi of the existing us_ snapshots (data.sec.gov only)')
     args = ap.parse_args()
     today = dt.date.today()
+    if args.industry_only:
+        return refresh_industry(args.cache, today)
     tickers = json.loads(fetch('https://www.sec.gov/files/company_tickers.json', args.cache / 'company_tickers.json'))
     cik_by = {v['ticker'].upper(): str(v['cik_str']) for v in tickers.values()}
     targets = [(t.upper(), None) for t in (args.tickers or ([] if args.universe else DEFAULT))]
