@@ -11,6 +11,11 @@ COUNTRIES = {"BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS
 PRODUCTION = {"commodity", "value", "unit", "year", "reporting_period", "basis", "scope"}
 SOURCE = {"title", "publisher", "url", "date", "license_note"}
 
+RESERVE = {"kind", "commodity", "value", "unit", "quantity", "grade", "category", "standard", "as_of", "basis", "scope"}
+CATEGORIES = {"reserves": {"proven", "probable", "proven_probable"},
+              "resources": {"measured", "indicated", "inferred", "measured_indicated", "indicated_inferred",
+                            "measured_indicated_inferred", "unspecified"}}
+
 
 def read(path):
     return json.loads((ROOT / path).read_bytes())
@@ -88,6 +93,36 @@ class SoutheastAsiaUpdateTests(unittest.TestCase):
             for p in self.by_id[uid]["production"]:
                 self.assertEqual(p["scope"], "operator")
                 self.assertIn("회사 전체", p["basis"])
+
+    def test_reserves_are_defined_and_not_mixed(self):
+        found = {r["id"]: r["reserves"] for r in self.data["facilities"] if "reserves" in r}
+        self.assertEqual(len(found), 9)
+        for uid, rows in found.items():
+            seen = set()
+            for r in rows:
+                self.assertEqual(set(r) - {"source"}, RESERVE)
+                self.assertGreater(r["value"], 0)
+                self.assertIn(r["quantity"], {"ore", "contained_metal"})
+                self.assertIn(r["category"], CATEGORIES[r["kind"]])
+                self.assertIn(r["scope"], {"mine", "project"})
+                self.assertRegex(r["as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
+                self.assertTrue(r["standard"] and r["basis"] and r["unit"])
+                if "source" in r:
+                    self.check_source(r["source"])
+                if r["commodity"] == "nickel":
+                    self.assertEqual(sum(k in r["basis"] for k in ("리모나이트", "사프로라이트")), 1)
+                key = (r["kind"], r["commodity"], r["quantity"], r["category"], r["basis"])
+                self.assertNotIn(key, seen, uid)
+                seen.add(key)
+
+    def test_reserve_source_figures(self):
+        def value(uid, kind, commodity, quantity, basis=""):
+            return [r["value"] for r in self.by_id[uid]["reserves"] if (r["kind"], r["commodity"], r["quantity"])
+                    == (kind, commodity, quantity) and basis in r["basis"]]
+        self.assertEqual(value("icmm:ICMM08280", "reserves", "copper", "contained_metal"), [24.2])
+        self.assertEqual(value("icmm:ICMM07983", "reserves", "copper", "ore"), [777])
+        self.assertEqual(value("icmm:ICMM08824", "reserves", "nickel", "ore", "사프로라이트"), [63.33, 28.13])
+        self.assertEqual(value("icmm:ICMM08778", "reserves", "gold", "contained_metal"), [22.85])
 
     def test_power_fuel_waits_for_reuse_terms(self):
         self.assertEqual(self.data["power_fuel"], [])
