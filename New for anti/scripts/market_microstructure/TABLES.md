@@ -93,9 +93,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | HK product | underlying | L | AUM USD | TV USD | impact |
 |------------|------------|--:|--------:|-------:|--------|
-| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 0.0 | indirect_swap |
-| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 17050237.279514577 | indirect_swap |
-| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 4406243.169541632 | indirect_swap |
+| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 215410405.72519636 | indirect_swap |
+| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 107607446.10987121 | indirect_swap |
+| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 2944214.764551831 | indirect_swap |
 
 | Crypto product | underlying | OI USD | 24h vol USD | funding | impact |
 |---------------|------------|-------:|------------:|--------:|--------|
@@ -140,9 +140,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | 20600000000.0 | 26.12.23 | observed |
-| retail | -1002100000000.0 | 26.12.23 | observed |
-| institution | 954800000000.0 | 26.12.23 | observed |
+| foreign | -409700000000.0 | 26.12.24 | observed |
+| retail | -1178600000000.0 | 26.12.24 | observed |
+| institution | 1542200000000.0 | 26.12.24 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +150,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 3.114 | 80.06 | 38.129 |
-| overseas | 25 | 0.019 | 0.5 | 0.237 |
-| sector | 8 | 0.475 | 12.22 | 5.821 |
-| single_stock | 16 | 0.281 | 7.22 | 3.437 |
+| index | 53 | 2.741 | 82.16 | 39.059 |
+| overseas | 25 | 0.008 | 0.23 | 0.11 |
+| sector | 8 | 0.318 | 9.54 | 4.535 |
+| single_stock | 16 | 0.269 | 8.07 | 3.837 |
 
 ## 10. Short interest
 

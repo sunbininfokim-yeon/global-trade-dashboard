@@ -1,0 +1,3822 @@
+{
+ "schema": "power-plants-v1",
+ "statuses": [
+  "operating",
+  "construction"
+ ],
+ "categories": [
+  "coal",
+  "gas",
+  "oil",
+  "byproduct",
+  "other",
+  "multi"
+ ],
+ "wiki": "https://www.gem.wiki/",
+ "note": "Capacity in MW. Not fuel use, and no fuel use is derived from it. Trackers have different size limits: do not add them.",
+ "sources": {
+  "gcpt": {
+   "dataset": "GEM GCPT",
+   "release": "2026-07",
+   "bytes": 3478379,
+   "sha256": "621b86568996b8c50724fa3d61acbbd833b796144be7d0e6ce8e411c8dd16a30",
+   "license": "CC BY 4.0",
+   "url": "https://globalenergymonitor.org/projects/global-coal-plant-tracker/",
+   "citation": "Global Energy Monitor, Global Coal Plant Tracker, July 2026 release.",
+   "scope": "30MW 이상 석탄 발전 설비"
+  },
+  "gogpt": {
+   "dataset": "GEM GOGPT",
+   "release": "2026-08",
+   "bytes": 3290318,
+   "sha256": "920dcf34c6bfc60fa95ba84a8a82e6fd9eb484ee920e3828a9cdb47b2f70b316",
+   "license": "CC BY 4.0",
+   "url": "https://globalenergymonitor.org/projects/global-oil-gas-plant-tracker/",
+   "citation": "Global Energy Monitor, Global Oil and Gas Plant Tracker, August 2026 release.",
+   "scope": "50MW 이상 석유·가스 발전 설비(EU·영국은 20MW 이상)"
+  }
+ },
+ "left_out_units": {
+  "gcpt": {
+   "announced": 430,
+   "cancelled": 3121,
+   "mothballed": 209,
+   "permitted": 198,
+   "pre-permit": 220,
+   "retired": 3212,
+   "shelved": 219
+  },
+  "gogpt": {
+   "announced": 738,
+   "cancelled": 749,
+   "mothballed": 326,
+   "pre-construction": 1085,
+   "retired": 395,
+   "shelved": 389
+  }
+ },
+ "geo_check": {
+  "mismatch": 22,
+  "near_border": 449,
+  "ok": 6805,
+  "unchecked": 4
+ },
+ "countries": {
+  "ABW": {
+   "multi": {
+    "operating": {
+     "mw": 102,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "AFG": {
+   "gas": {
+    "construction": {
+     "mw": 100,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 95,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 105,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "AGO": {
+   "oil": {
+    "operating": {
+     "mw": 209,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 720,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "ALB": {
+   "oil": {
+    "operating": {
+     "mw": 110.2,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "ARE": {
+   "gas": {
+    "operating": {
+     "mw": 28725.1,
+     "units": 70,
+     "plants": 22
+    },
+    "construction": {
+     "mw": 1955,
+     "units": 5,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 16417.9,
+     "units": 34,
+     "plants": 11
+    }
+   }
+  },
+  "ARG": {
+   "coal": {
+    "operating": {
+     "mw": 525,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 7322.5,
+     "units": 30,
+     "plants": 19
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 15693.7,
+     "units": 68,
+     "plants": 40
+    }
+   }
+  },
+  "ARM": {
+   "gas": {
+    "operating": {
+     "mw": 685,
+     "units": 2,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 50,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 442,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "AUS": {
+   "coal": {
+    "operating": {
+     "mw": 22629,
+     "units": 52,
+     "plants": 18
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 14984.3,
+     "units": 97,
+     "plants": 51
+    },
+    "construction": {
+     "mw": 85,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 658.8,
+     "units": 6,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1690.2,
+     "units": 16,
+     "plants": 8
+    },
+    "construction": {
+     "mw": 750,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "AUT": {
+   "gas": {
+    "operating": {
+     "mw": 4416,
+     "units": 17,
+     "plants": 12
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 230,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 180,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "AZE": {
+   "gas": {
+    "operating": {
+     "mw": 3459.1,
+     "units": 13,
+     "plants": 9
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3681.8,
+     "units": 14,
+     "plants": 5
+    }
+   }
+  },
+  "BEL": {
+   "gas": {
+    "operating": {
+     "mw": 5672.2,
+     "units": 31,
+     "plants": 23
+    },
+    "construction": {
+     "mw": 870,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 33,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 363.8,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "BEN": {
+   "multi": {
+    "operating": {
+     "mw": 127.4,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "BFA": {
+   "oil": {
+    "operating": {
+     "mw": 165.9,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "BGD": {
+   "coal": {
+    "operating": {
+     "mw": 7230,
+     "units": 13,
+     "plants": 7
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 9425.9,
+     "units": 41,
+     "plants": 29
+    },
+    "construction": {
+     "mw": 1746,
+     "units": 5,
+     "plants": 3
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 7358.3,
+     "units": 68,
+     "plants": 61
+    },
+    "construction": {
+     "mw": 150,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3740.5,
+     "units": 13,
+     "plants": 9
+    },
+    "construction": {
+     "mw": 420,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "BGR": {
+   "coal": {
+    "operating": {
+     "mw": 3425,
+     "units": 24,
+     "plants": 8
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 761,
+     "units": 10,
+     "plants": 6
+    }
+   }
+  },
+  "BHR": {
+   "gas": {
+    "operating": {
+     "mw": 8956.9,
+     "units": 19,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 1800,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 325,
+     "units": 6,
+     "plants": 1
+    }
+   }
+  },
+  "BHS": {
+   "oil": {
+    "operating": {
+     "mw": 52,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 194.3,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "BIH": {
+   "coal": {
+    "operating": {
+     "mw": 1990,
+     "units": 9,
+     "plants": 5
+    }
+   }
+  },
+  "BLR": {
+   "gas": {
+    "operating": {
+     "mw": 1946.2,
+     "units": 23,
+     "plants": 8
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 7269,
+     "units": 44,
+     "plants": 13
+    }
+   }
+  },
+  "BMU": {
+   "oil": {
+    "operating": {
+     "mw": 58,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 56,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "BOL": {
+   "gas": {
+    "operating": {
+     "mw": 1945.2,
+     "units": 17,
+     "plants": 7
+    }
+   }
+  },
+  "BRA": {
+   "coal": {
+    "operating": {
+     "mw": 2997,
+     "units": 13,
+     "plants": 5
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 16583.3,
+     "units": 46,
+     "plants": 41
+    },
+    "construction": {
+     "mw": 5811.5,
+     "units": 13,
+     "plants": 6
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 4287.2,
+     "units": 31,
+     "plants": 27
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 961.2,
+     "units": 10,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1157.6,
+     "units": 6,
+     "plants": 6
+    }
+   }
+  },
+  "BRB": {
+   "oil": {
+    "operating": {
+     "mw": 110,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "BRN": {
+   "coal": {
+    "operating": {
+     "mw": 220,
+     "units": 4,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 586,
+     "units": 4,
+     "plants": 4
+    }
+   }
+  },
+  "BWA": {
+   "coal": {
+    "operating": {
+     "mw": 732,
+     "units": 8,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 700,
+     "units": 4,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 70,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CAF": {
+   "oil": {
+    "operating": {
+     "mw": 50,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CAN": {
+   "coal": {
+    "operating": {
+     "mw": 3230.8,
+     "units": 15,
+     "plants": 8
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 24292.6,
+     "units": 109,
+     "plants": 72
+    },
+    "construction": {
+     "mw": 470,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2221.9,
+     "units": 14,
+     "plants": 7
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2762,
+     "units": 9,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 600,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "CHE": {
+   "gas": {
+    "operating": {
+     "mw": 55,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CHL": {
+   "coal": {
+    "operating": {
+     "mw": 3117,
+     "units": 14,
+     "plants": 6
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1285.3,
+     "units": 5,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 377,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1750.9,
+     "units": 19,
+     "plants": 18
+    },
+    "construction": {
+     "mw": 204,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3953.0,
+     "units": 20,
+     "plants": 10
+    }
+   }
+  },
+  "CHN": {
+   "coal": {
+    "operating": {
+     "mw": 1263100.8,
+     "units": 3335,
+     "plants": 1208
+    },
+    "construction": {
+     "mw": 204171,
+     "units": 340,
+     "plants": 170
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 164911.0,
+     "units": 532,
+     "plants": 242
+    },
+    "construction": {
+     "mw": 19471.2,
+     "units": 49,
+     "plants": 28
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 21303.3,
+     "units": 229,
+     "plants": 114
+    },
+    "construction": {
+     "mw": 820,
+     "units": 7,
+     "plants": 6
+    }
+   },
+   "other": {
+    "operating": {
+     "mw": 370,
+     "units": 4,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 270,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 4112,
+     "units": 14,
+     "plants": 8
+    },
+    "construction": {
+     "mw": 3020,
+     "units": 5,
+     "plants": 3
+    }
+   }
+  },
+  "CIV": {
+   "gas": {
+    "operating": {
+     "mw": 390,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 200,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1079,
+     "units": 4,
+     "plants": 2
+    }
+   }
+  },
+  "CMR": {
+   "gas": {
+    "operating": {
+     "mw": 216,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 148,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "COG": {
+   "gas": {
+    "operating": {
+     "mw": 534,
+     "units": 4,
+     "plants": 2
+    }
+   }
+  },
+  "COL": {
+   "coal": {
+    "operating": {
+     "mw": 1613,
+     "units": 14,
+     "plants": 5
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1544,
+     "units": 10,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2815,
+     "units": 13,
+     "plants": 10
+    }
+   }
+  },
+  "CRI": {
+   "oil": {
+    "operating": {
+     "mw": 202.4,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CUB": {
+   "gas": {
+    "operating": {
+     "mw": 486,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 947,
+     "units": 5,
+     "plants": 5
+    }
+   }
+  },
+  "CYM": {
+   "multi": {
+    "operating": {
+     "mw": 68,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CYP": {
+   "gas": {
+    "construction": {
+     "mw": 260,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1733.0,
+     "units": 21,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 120,
+     "units": 2,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 160,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "CZE": {
+   "coal": {
+    "operating": {
+     "mw": 6913.6,
+     "units": 66,
+     "plants": 23
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1768,
+     "units": 14,
+     "plants": 9
+    },
+    "construction": {
+     "mw": 109,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 51,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "DEU": {
+   "coal": {
+    "operating": {
+     "mw": 28173.1,
+     "units": 58,
+     "plants": 35
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 28598.3,
+     "units": 227,
+     "plants": 141
+    },
+    "construction": {
+     "mw": 1675.2,
+     "units": 6,
+     "plants": 5
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2207.3,
+     "units": 13,
+     "plants": 7
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 4281.2,
+     "units": 50,
+     "plants": 32
+    }
+   }
+  },
+  "DJI": {
+   "oil": {
+    "operating": {
+     "mw": 108,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "DNK": {
+   "coal": {
+    "operating": {
+     "mw": 411,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 745.2,
+     "units": 9,
+     "plants": 9
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 126,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 332,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "DOM": {
+   "coal": {
+    "operating": {
+     "mw": 1064,
+     "units": 5,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 509,
+     "units": 2,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 420,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 747.8,
+     "units": 8,
+     "plants": 6
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2329.4,
+     "units": 15,
+     "plants": 11
+    },
+    "construction": {
+     "mw": 890,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "DZA": {
+   "gas": {
+    "operating": {
+     "mw": 8568,
+     "units": 50,
+     "plants": 24
+    },
+    "construction": {
+     "mw": 2894,
+     "units": 7,
+     "plants": 6
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 17889.6,
+     "units": 70,
+     "plants": 24
+    },
+    "construction": {
+     "mw": 1200,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "ECU": {
+   "gas": {
+    "operating": {
+     "mw": 130,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1304.0,
+     "units": 13,
+     "plants": 11
+    },
+    "construction": {
+     "mw": 201.2,
+     "units": 3,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 119.6,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "EGY": {
+   "gas": {
+    "operating": {
+     "mw": 18155,
+     "units": 30,
+     "plants": 11
+    },
+    "construction": {
+     "mw": 2550,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 500,
+     "units": 9,
+     "plants": 9
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 35563.5,
+     "units": 86,
+     "plants": 38
+    }
+   }
+  },
+  "ERI": {
+   "oil": {
+    "operating": {
+     "mw": 88,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ESH": {
+   "oil": {
+    "operating": {
+     "mw": 72,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ESP": {
+   "coal": {
+    "operating": {
+     "mw": 260,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 26737.4,
+     "units": 95,
+     "plants": 68
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2579.6,
+     "units": 47,
+     "plants": 17
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1948.0,
+     "units": 18,
+     "plants": 8
+    }
+   }
+  },
+  "EST": {
+   "gas": {
+    "operating": {
+     "mw": 207,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 251.1,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "FIN": {
+   "coal": {
+    "operating": {
+     "mw": 653.2,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1155,
+     "units": 8,
+     "plants": 6
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1124,
+     "units": 22,
+     "plants": 10
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 543,
+     "units": 5,
+     "plants": 4
+    }
+   }
+  },
+  "FRA": {
+   "coal": {
+    "operating": {
+     "mw": 1907,
+     "units": 3,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 7834.7,
+     "units": 48,
+     "plants": 39
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1660.0,
+     "units": 24,
+     "plants": 13
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2120,
+     "units": 20,
+     "plants": 12
+    }
+   }
+  },
+  "GAB": {
+   "gas": {
+    "operating": {
+     "mw": 151,
+     "units": 1,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 125,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 345,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "GBR": {
+   "gas": {
+    "operating": {
+     "mw": 35433.4,
+     "units": 131,
+     "plants": 88
+    },
+    "construction": {
+     "mw": 1898.0,
+     "units": 8,
+     "plants": 7
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 642.8,
+     "units": 13,
+     "plants": 8
+    },
+    "construction": {
+     "mw": 44,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 963,
+     "units": 8,
+     "plants": 7
+    }
+   }
+  },
+  "GEO": {
+   "gas": {
+    "operating": {
+     "mw": 596.2,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 572,
+     "units": 3,
+     "plants": 1
+    }
+   }
+  },
+  "GHA": {
+   "gas": {
+    "operating": {
+     "mw": 910,
+     "units": 3,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3069,
+     "units": 14,
+     "plants": 11
+    }
+   }
+  },
+  "GIN": {
+   "oil": {
+    "operating": {
+     "mw": 104,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "GLP": {
+   "oil": {
+    "operating": {
+     "mw": 211.2,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "GNQ": {
+   "gas": {
+    "operating": {
+     "mw": 154,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "GRC": {
+   "coal": {
+    "operating": {
+     "mw": 660,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 6399.6,
+     "units": 12,
+     "plants": 9
+    },
+    "construction": {
+     "mw": 916.5,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1149,
+     "units": 24,
+     "plants": 7
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 854,
+     "units": 8,
+     "plants": 5
+    }
+   }
+  },
+  "GTM": {
+   "coal": {
+    "operating": {
+     "mw": 139,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 356,
+     "units": 4,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 300,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "GUM": {
+   "multi": {
+    "operating": {
+     "mw": 198,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "GUY": {
+   "multi": {
+    "operating": {
+     "mw": 72,
+     "units": 1,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 300,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "HKG": {
+   "coal": {
+    "operating": {
+     "mw": 4110.0,
+     "units": 8,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 2545,
+     "units": 10,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 380,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 300,
+     "units": 3,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 390,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3250.5,
+     "units": 9,
+     "plants": 1
+    }
+   }
+  },
+  "HND": {
+   "gas": {
+    "construction": {
+     "mw": 70,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 865.8,
+     "units": 7,
+     "plants": 7
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 234,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "HRV": {
+   "coal": {
+    "operating": {
+     "mw": 217,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 232.8,
+     "units": 3,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 320,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 868,
+     "units": 9,
+     "plants": 5
+    }
+   }
+  },
+  "HUN": {
+   "coal": {
+    "operating": {
+     "mw": 884,
+     "units": 5,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 2509,
+     "units": 19,
+     "plants": 15
+    },
+    "construction": {
+     "mw": 1540,
+     "units": 3,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 173,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 342.5,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "IDN": {
+   "coal": {
+    "operating": {
+     "mw": 60610.0,
+     "units": 292,
+     "plants": 99
+    },
+    "construction": {
+     "mw": 5270,
+     "units": 25,
+     "plants": 11
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 16425.8,
+     "units": 58,
+     "plants": 40
+    },
+    "construction": {
+     "mw": 920,
+     "units": 4,
+     "plants": 4
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 605.5,
+     "units": 6,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 8514.7,
+     "units": 39,
+     "plants": 19
+    }
+   }
+  },
+  "IMN": {
+   "gas": {
+    "operating": {
+     "mw": 87,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "IND": {
+   "coal": {
+    "operating": {
+     "mw": 254432.7,
+     "units": 862,
+     "plants": 287
+    },
+    "construction": {
+     "mw": 40530,
+     "units": 57,
+     "plants": 31
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 23691.8,
+     "units": 82,
+     "plants": 57
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 656,
+     "units": 6,
+     "plants": 6
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 120,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3733.9,
+     "units": 11,
+     "plants": 10
+    }
+   }
+  },
+  "IRL": {
+   "gas": {
+    "operating": {
+     "mw": 4194.5,
+     "units": 28,
+     "plants": 12
+    },
+    "construction": {
+     "mw": 759.2,
+     "units": 3,
+     "plants": 3
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1611.6,
+     "units": 10,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 150,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 946.4,
+     "units": 11,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 449.0,
+     "units": 4,
+     "plants": 3
+    }
+   }
+  },
+  "IRN": {
+   "coal": {
+    "construction": {
+     "mw": 650,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 18047.8,
+     "units": 78,
+     "plants": 39
+    },
+    "construction": {
+     "mw": 7949,
+     "units": 31,
+     "plants": 22
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 59342.3,
+     "units": 207,
+     "plants": 62
+    },
+    "construction": {
+     "mw": 2684,
+     "units": 8,
+     "plants": 6
+    }
+   }
+  },
+  "IRQ": {
+   "gas": {
+    "operating": {
+     "mw": 13128.9,
+     "units": 66,
+     "plants": 20
+    },
+    "construction": {
+     "mw": 10271,
+     "units": 42,
+     "plants": 20
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 7079.4,
+     "units": 42,
+     "plants": 25
+    },
+    "construction": {
+     "mw": 2420,
+     "units": 8,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 24031,
+     "units": 102,
+     "plants": 29
+    },
+    "construction": {
+     "mw": 2052,
+     "units": 7,
+     "plants": 5
+    }
+   }
+  },
+  "ISR": {
+   "coal": {
+    "operating": {
+     "mw": 2650,
+     "units": 6,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 8084,
+     "units": 37,
+     "plants": 23
+    },
+    "construction": {
+     "mw": 8467,
+     "units": 13,
+     "plants": 8
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 5884,
+     "units": 25,
+     "plants": 6
+    },
+    "construction": {
+     "mw": 99.5,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ITA": {
+   "coal": {
+    "operating": {
+     "mw": 1230,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 43330.4,
+     "units": 138,
+     "plants": 96
+    },
+    "construction": {
+     "mw": 1750,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 939,
+     "units": 8,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 4675.6,
+     "units": 31,
+     "plants": 18
+    }
+   }
+  },
+  "JAM": {
+   "gas": {
+    "operating": {
+     "mw": 194,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 250.0,
+     "units": 4,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 270,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "JOR": {
+   "gas": {
+    "operating": {
+     "mw": 641,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 520,
+     "units": 3,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3361.8,
+     "units": 11,
+     "plants": 8
+    }
+   }
+  },
+  "JPN": {
+   "coal": {
+    "operating": {
+     "mw": 52859.7,
+     "units": 143,
+     "plants": 80
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 79313.6,
+     "units": 206,
+     "plants": 61
+    },
+    "construction": {
+     "mw": 1160,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 9218,
+     "units": 26,
+     "plants": 18
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 2932.9,
+     "units": 15,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 7777.2,
+     "units": 26,
+     "plants": 15
+    }
+   }
+  },
+  "KAZ": {
+   "coal": {
+    "operating": {
+     "mw": 13291,
+     "units": 97,
+     "plants": 22
+    },
+    "construction": {
+     "mw": 140,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 2794.8,
+     "units": 27,
+     "plants": 12
+    },
+    "construction": {
+     "mw": 1503,
+     "units": 9,
+     "plants": 6
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2365,
+     "units": 16,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 1626.5,
+     "units": 9,
+     "plants": 4
+    }
+   }
+  },
+  "KEN": {
+   "oil": {
+    "operating": {
+     "mw": 565.1,
+     "units": 7,
+     "plants": 7
+    }
+   }
+  },
+  "KGZ": {
+   "coal": {
+    "operating": {
+     "mw": 813,
+     "units": 9,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "construction": {
+     "mw": 371,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "KHM": {
+   "coal": {
+    "operating": {
+     "mw": 1455,
+     "units": 10,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 265.0,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "construction": {
+     "mw": 900,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 800.5,
+     "units": 4,
+     "plants": 3
+    }
+   }
+  },
+  "KOR": {
+   "coal": {
+    "operating": {
+     "mw": 41745,
+     "units": 81,
+     "plants": 25
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 49639.1,
+     "units": 108,
+     "plants": 60
+    },
+    "construction": {
+     "mw": 4856,
+     "units": 10,
+     "plants": 8
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 523.3,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 284,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1973,
+     "units": 4,
+     "plants": 3
+    },
+    "construction": {
+     "mw": 277,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "KWT": {
+   "gas": {
+    "operating": {
+     "mw": 7013.0,
+     "units": 15,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 1150,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 12496.5,
+     "units": 41,
+     "plants": 7
+    },
+    "construction": {
+     "mw": 2700,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "LAO": {
+   "coal": {
+    "operating": {
+     "mw": 1878,
+     "units": 3,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 300,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "LBN": {
+   "oil": {
+    "operating": {
+     "mw": 1484,
+     "units": 13,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1200,
+     "units": 4,
+     "plants": 4
+    }
+   }
+  },
+  "LBY": {
+   "gas": {
+    "operating": {
+     "mw": 1655,
+     "units": 5,
+     "plants": 3
+    },
+    "construction": {
+     "mw": 2364,
+     "units": 10,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2395,
+     "units": 23,
+     "plants": 9
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 10745.0,
+     "units": 49,
+     "plants": 12
+    },
+    "construction": {
+     "mw": 2928,
+     "units": 9,
+     "plants": 2
+    }
+   }
+  },
+  "LKA": {
+   "coal": {
+    "operating": {
+     "mw": 900,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 163,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 492.4,
+     "units": 5,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 650,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "LTU": {
+   "gas": {
+    "operating": {
+     "mw": 1148,
+     "units": 6,
+     "plants": 3
+    }
+   }
+  },
+  "LVA": {
+   "gas": {
+    "operating": {
+     "mw": 1087,
+     "units": 4,
+     "plants": 3
+    }
+   }
+  },
+  "MAC": {
+   "gas": {
+    "operating": {
+     "mw": 136,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 271.2,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MAR": {
+   "coal": {
+    "operating": {
+     "mw": 4092,
+     "units": 11,
+     "plants": 4
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 870,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1031,
+     "units": 9,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "construction": {
+     "mw": 990,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "MDA": {
+   "multi": {
+    "operating": {
+     "mw": 1168,
+     "units": 7,
+     "plants": 2
+    }
+   }
+  },
+  "MDG": {
+   "coal": {
+    "operating": {
+     "mw": 120,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 171,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "MDV": {
+   "oil": {
+    "operating": {
+     "mw": 62,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 80,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MEX": {
+   "coal": {
+    "operating": {
+     "mw": 5378,
+     "units": 15,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 38140.1,
+     "units": 103,
+     "plants": 77
+    },
+    "construction": {
+     "mw": 2618.7,
+     "units": 5,
+     "plants": 5
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 3919.3,
+     "units": 19,
+     "plants": 9
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 12216.0,
+     "units": 42,
+     "plants": 26
+    },
+    "construction": {
+     "mw": 2061.9,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "MKD": {
+   "coal": {
+    "operating": {
+     "mw": 824,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 220,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 198,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MLI": {
+   "oil": {
+    "operating": {
+     "mw": 254,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "MLT": {
+   "gas": {
+    "operating": {
+     "mw": 205,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 190,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 152.8,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MMR": {
+   "coal": {
+    "operating": {
+     "mw": 180,
+     "units": 4,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 3095.5,
+     "units": 22,
+     "plants": 20
+    },
+    "construction": {
+     "mw": 1516,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "MNE": {
+   "coal": {
+    "operating": {
+     "mw": 225,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MNG": {
+   "coal": {
+    "operating": {
+     "mw": 1295,
+     "units": 14,
+     "plants": 6
+    },
+    "construction": {
+     "mw": 400,
+     "units": 3,
+     "plants": 2
+    }
+   }
+  },
+  "MOZ": {
+   "gas": {
+    "operating": {
+     "mw": 532.6,
+     "units": 4,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 824,
+     "units": 8,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 125,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "MRT": {
+   "gas": {
+    "operating": {
+     "mw": 180,
+     "units": 1,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 74,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 240,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "MTQ": {
+   "oil": {
+    "operating": {
+     "mw": 279.6,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "MUS": {
+   "coal": {
+    "operating": {
+     "mw": 195,
+     "units": 5,
+     "plants": 3
+    }
+   }
+  },
+  "MYS": {
+   "coal": {
+    "operating": {
+     "mw": 13280,
+     "units": 25,
+     "plants": 8
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 15484.0,
+     "units": 39,
+     "plants": 22
+    },
+    "construction": {
+     "mw": 4720.4,
+     "units": 5,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2508,
+     "units": 9,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 600.2,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "NAM": {
+   "coal": {
+    "operating": {
+     "mw": 120,
+     "units": 4,
+     "plants": 1
+    }
+   }
+  },
+  "NCL": {
+   "coal": {
+    "operating": {
+     "mw": 370,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 253,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "NER": {
+   "coal": {
+    "operating": {
+     "mw": 30,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 189,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "NGA": {
+   "coal": {
+    "operating": {
+     "mw": 344.5,
+     "units": 9,
+     "plants": 4
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 10958,
+     "units": 74,
+     "plants": 24
+    },
+    "construction": {
+     "mw": 1280.7,
+     "units": 5,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 50,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "NIC": {
+   "oil": {
+    "operating": {
+     "mw": 380,
+     "units": 5,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "construction": {
+     "mw": 315,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "NLD": {
+   "coal": {
+    "operating": {
+     "mw": 3500,
+     "units": 4,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 13788.5,
+     "units": 61,
+     "plants": 40
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 107,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 144,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 946,
+     "units": 3,
+     "plants": 2
+    }
+   }
+  },
+  "NOR": {
+   "gas": {
+    "operating": {
+     "mw": 523,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "NZL": {
+   "coal": {
+    "operating": {
+     "mw": 750,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 883,
+     "units": 8,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 163,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "OMN": {
+   "gas": {
+    "operating": {
+     "mw": 3889.7,
+     "units": 22,
+     "plants": 13
+    },
+    "construction": {
+     "mw": 2577,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 141.6,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 9594.0,
+     "units": 19,
+     "plants": 12
+    }
+   }
+  },
+  "PAK": {
+   "coal": {
+    "operating": {
+     "mw": 8348,
+     "units": 22,
+     "plants": 15
+    },
+    "construction": {
+     "mw": 31.5,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 5873,
+     "units": 12,
+     "plants": 7
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 3872.0,
+     "units": 17,
+     "plants": 14
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 10828,
+     "units": 32,
+     "plants": 18
+    }
+   }
+  },
+  "PAN": {
+   "coal": {
+    "operating": {
+     "mw": 306,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1197.7,
+     "units": 3,
+     "plants": 3
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 292.2,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "PER": {
+   "gas": {
+    "operating": {
+     "mw": 3018.5,
+     "units": 9,
+     "plants": 7
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 57.3,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 4063.2,
+     "units": 22,
+     "plants": 10
+    }
+   }
+  },
+  "PHL": {
+   "coal": {
+    "operating": {
+     "mw": 12642.4,
+     "units": 65,
+     "plants": 27
+    },
+    "construction": {
+     "mw": 970,
+     "units": 4,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 4628.3,
+     "units": 12,
+     "plants": 5
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2492.0,
+     "units": 16,
+     "plants": 13
+    }
+   }
+  },
+  "PNG": {
+   "gas": {
+    "operating": {
+     "mw": 58.8,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "POL": {
+   "coal": {
+    "operating": {
+     "mw": 27262.0,
+     "units": 129,
+     "plants": 40
+    },
+    "construction": {
+     "mw": 100,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 4896.5,
+     "units": 21,
+     "plants": 19
+    },
+    "construction": {
+     "mw": 4361,
+     "units": 9,
+     "plants": 7
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 271,
+     "units": 5,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 150,
+     "units": 3,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 590,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "PRI": {
+   "coal": {
+    "operating": {
+     "mw": 510,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 1544,
+     "units": 4,
+     "plants": 3
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2960,
+     "units": 19,
+     "plants": 5
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 440,
+     "units": 2,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 100,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "PRK": {
+   "coal": {
+    "operating": {
+     "mw": 3250,
+     "units": 45,
+     "plants": 7
+    }
+   }
+  },
+  "PRT": {
+   "gas": {
+    "operating": {
+     "mw": 4186,
+     "units": 18,
+     "plants": 11
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 320,
+     "units": 4,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 145.5,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "PSE": {
+   "gas": {
+    "construction": {
+     "mw": 200,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 140,
+     "units": 1,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 250,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "QAT": {
+   "gas": {
+    "operating": {
+     "mw": 12455.7,
+     "units": 27,
+     "plants": 10
+    },
+    "construction": {
+     "mw": 2916,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 121.8,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "REU": {
+   "oil": {
+    "operating": {
+     "mw": 219.6,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ROU": {
+   "coal": {
+    "operating": {
+     "mw": 2200,
+     "units": 10,
+     "plants": 5
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 2757.8,
+     "units": 21,
+     "plants": 11
+    },
+    "construction": {
+     "mw": 2648,
+     "units": 8,
+     "plants": 8
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 481,
+     "units": 9,
+     "plants": 6
+    }
+   }
+  },
+  "RUS": {
+   "coal": {
+    "operating": {
+     "mw": 37278.0,
+     "units": 278,
+     "plants": 63
+    },
+    "construction": {
+     "mw": 1975,
+     "units": 12,
+     "plants": 6
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 46394.9,
+     "units": 246,
+     "plants": 106
+    },
+    "construction": {
+     "mw": 4375.6,
+     "units": 26,
+     "plants": 13
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 200,
+     "units": 3,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 68818.1,
+     "units": 492,
+     "plants": 122
+    },
+    "construction": {
+     "mw": 3224,
+     "units": 21,
+     "plants": 16
+    }
+   }
+  },
+  "RWA": {
+   "gas": {
+    "operating": {
+     "mw": 56,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SAU": {
+   "gas": {
+    "operating": {
+     "mw": 51830.0,
+     "units": 316,
+     "plants": 50
+    },
+    "construction": {
+     "mw": 27698,
+     "units": 15,
+     "plants": 10
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 24820.4,
+     "units": 122,
+     "plants": 34
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 21156.9,
+     "units": 63,
+     "plants": 13
+    }
+   }
+  },
+  "SDN": {
+   "gas": {
+    "operating": {
+     "mw": 374,
+     "units": 2,
+     "plants": 1
+    },
+    "construction": {
+     "mw": 170,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 866.9,
+     "units": 7,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 150,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SEN": {
+   "coal": {
+    "operating": {
+     "mw": 155,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 67.5,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 646,
+     "units": 5,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 366,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SGP": {
+   "gas": {
+    "operating": {
+     "mw": 10414.0,
+     "units": 27,
+     "plants": 9
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 600,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 4312,
+     "units": 18,
+     "plants": 6
+    },
+    "construction": {
+     "mw": 1200,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "SLE": {
+   "multi": {
+    "operating": {
+     "mw": 162,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SLV": {
+   "gas": {
+    "operating": {
+     "mw": 378,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 551.5,
+     "units": 7,
+     "plants": 4
+    }
+   }
+  },
+  "SOM": {
+   "oil": {
+    "operating": {
+     "mw": 65,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SRB": {
+   "coal": {
+    "operating": {
+     "mw": 4785,
+     "units": 18,
+     "plants": 4
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 189,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 405,
+     "units": 3,
+     "plants": 2
+    }
+   }
+  },
+  "SSD": {
+   "oil": {
+    "operating": {
+     "mw": 85,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SUR": {
+   "oil": {
+    "operating": {
+     "mw": 63,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SVK": {
+   "coal": {
+    "operating": {
+     "mw": 208,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 755.0,
+     "units": 7,
+     "plants": 7
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 321,
+     "units": 5,
+     "plants": 2
+    }
+   }
+  },
+  "SVN": {
+   "coal": {
+    "operating": {
+     "mw": 724,
+     "units": 4,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 254,
+     "units": 5,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 281,
+     "units": 3,
+     "plants": 1
+    }
+   }
+  },
+  "SWE": {
+   "gas": {
+    "operating": {
+     "mw": 250,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1491,
+     "units": 13,
+     "plants": 6
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 100,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 778,
+     "units": 12,
+     "plants": 6
+    }
+   }
+  },
+  "SYC": {
+   "oil": {
+    "operating": {
+     "mw": 58,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "SYR": {
+   "gas": {
+    "operating": {
+     "mw": 3383.5,
+     "units": 8,
+     "plants": 5
+    },
+    "construction": {
+     "mw": 4660,
+     "units": 9,
+     "plants": 8
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 680,
+     "units": 4,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 3321,
+     "units": 16,
+     "plants": 6
+    }
+   }
+  },
+  "TCD": {
+   "oil": {
+    "operating": {
+     "mw": 60,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "TGO": {
+   "multi": {
+    "operating": {
+     "mw": 165,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "THA": {
+   "coal": {
+    "operating": {
+     "mw": 5838,
+     "units": 19,
+     "plants": 9
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 21974.7,
+     "units": 92,
+     "plants": 57
+    },
+    "construction": {
+     "mw": 80,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 12470,
+     "units": 19,
+     "plants": 8
+    }
+   }
+  },
+  "TJK": {
+   "coal": {
+    "operating": {
+     "mw": 400,
+     "units": 4,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 206,
+     "units": 3,
+     "plants": 2
+    }
+   }
+  },
+  "TKM": {
+   "gas": {
+    "operating": {
+     "mw": 5391,
+     "units": 29,
+     "plants": 10
+    },
+    "construction": {
+     "mw": 1574,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1696.2,
+     "units": 13,
+     "plants": 4
+    }
+   }
+  },
+  "TLS": {
+   "oil": {
+    "operating": {
+     "mw": 255,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "TTO": {
+   "gas": {
+    "operating": {
+     "mw": 1991.0,
+     "units": 16,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 65.6,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "TUN": {
+   "gas": {
+    "operating": {
+     "mw": 3215,
+     "units": 14,
+     "plants": 9
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2236,
+     "units": 11,
+     "plants": 6
+    }
+   }
+  },
+  "TUR": {
+   "coal": {
+    "operating": {
+     "mw": 20473.2,
+     "units": 79,
+     "plants": 34
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 23212.5,
+     "units": 60,
+     "plants": 47
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 536,
+     "units": 4,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2554.1,
+     "units": 7,
+     "plants": 5
+    }
+   }
+  },
+  "TWN": {
+   "coal": {
+    "operating": {
+     "mw": 16193,
+     "units": 50,
+     "plants": 17
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 20137.8,
+     "units": 35,
+     "plants": 15
+    },
+    "construction": {
+     "mw": 8211,
+     "units": 7,
+     "plants": 4
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1368,
+     "units": 7,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2395.0,
+     "units": 5,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 1100,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "TZA": {
+   "gas": {
+    "operating": {
+     "mw": 240,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 205,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "UGA": {
+   "oil": {
+    "operating": {
+     "mw": 189,
+     "units": 3,
+     "plants": 3
+    }
+   }
+  },
+  "UKR": {
+   "coal": {
+    "operating": {
+     "mw": 3480,
+     "units": 17,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 486.9,
+     "units": 8,
+     "plants": 3
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 396.1,
+     "units": 3,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 2846.2,
+     "units": 17,
+     "plants": 6
+    }
+   }
+  },
+  "URY": {
+   "oil": {
+    "operating": {
+     "mw": 200,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 902.2,
+     "units": 8,
+     "plants": 3
+    }
+   }
+  },
+  "USA": {
+   "coal": {
+    "operating": {
+     "mw": 184448.2,
+     "units": 375,
+     "plants": 186
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 376270.2,
+     "units": 1489,
+     "plants": 720
+    },
+    "construction": {
+     "mw": 37372.2,
+     "units": 94,
+     "plants": 48
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 15708.4,
+     "units": 166,
+     "plants": 69
+    },
+    "construction": {
+     "mw": 2241.4,
+     "units": 8,
+     "plants": 8
+    }
+   },
+   "byproduct": {
+    "operating": {
+     "mw": 70,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 178738.9,
+     "units": 861,
+     "plants": 353
+    },
+    "construction": {
+     "mw": 12418.2,
+     "units": 32,
+     "plants": 17
+    }
+   }
+  },
+  "UZB": {
+   "coal": {
+    "operating": {
+     "mw": 2386,
+     "units": 10,
+     "plants": 2
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 9876.9,
+     "units": 30,
+     "plants": 13
+    },
+    "construction": {
+     "mw": 2773,
+     "units": 3,
+     "plants": 3
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 5680,
+     "units": 27,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 1660,
+     "units": 2,
+     "plants": 2
+    }
+   }
+  },
+  "VEN": {
+   "gas": {
+    "operating": {
+     "mw": 600,
+     "units": 6,
+     "plants": 5
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 99.6,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1313,
+     "units": 7,
+     "plants": 7
+    }
+   }
+  },
+  "VNM": {
+   "coal": {
+    "operating": {
+     "mw": 28379.0,
+     "units": 75,
+     "plants": 25
+    },
+    "construction": {
+     "mw": 2713,
+     "units": 5,
+     "plants": 3
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 7610,
+     "units": 14,
+     "plants": 8
+    },
+    "construction": {
+     "mw": 11235,
+     "units": 11,
+     "plants": 6
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 660,
+     "units": 2,
+     "plants": 1
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1500,
+     "units": 2,
+     "plants": 1
+    }
+   }
+  },
+  "XKX": {
+   "coal": {
+    "operating": {
+     "mw": 1290,
+     "units": 5,
+     "plants": 2
+    }
+   }
+  },
+  "YEM": {
+   "gas": {
+    "operating": {
+     "mw": 782,
+     "units": 7,
+     "plants": 3
+    },
+    "construction": {
+     "mw": 296,
+     "units": 2,
+     "plants": 2
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 1007.9,
+     "units": 12,
+     "plants": 11
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 54,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ZAF": {
+   "coal": {
+    "operating": {
+     "mw": 45024.1,
+     "units": 91,
+     "plants": 16
+    }
+   },
+   "gas": {
+    "operating": {
+     "mw": 280,
+     "units": 1,
+     "plants": 1
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 2420.3,
+     "units": 20,
+     "plants": 4
+    }
+   },
+   "multi": {
+    "operating": {
+     "mw": 1005.0,
+     "units": 5,
+     "plants": 2
+    }
+   }
+  },
+  "ZMB": {
+   "coal": {
+    "operating": {
+     "mw": 330,
+     "units": 3,
+     "plants": 2
+    },
+    "construction": {
+     "mw": 1370.0,
+     "units": 10,
+     "plants": 5
+    }
+   },
+   "oil": {
+    "operating": {
+     "mw": 105,
+     "units": 1,
+     "plants": 1
+    }
+   }
+  },
+  "ZWE": {
+   "coal": {
+    "operating": {
+     "mw": 1790,
+     "units": 11,
+     "plants": 4
+    },
+    "construction": {
+     "mw": 715,
+     "units": 6,
+     "plants": 4
+    }
+   }
+  }
+ }
+}

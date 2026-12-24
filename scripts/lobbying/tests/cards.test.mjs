@@ -128,6 +128,12 @@ test('vector upserts halve and retry after a statement timeout', async () => {
   const written = await upsertVectors(rpc, Array.from({ length: 50 }, (_, i) => ({ text_hash: String(i) })), async () => {});
   assert.equal(written, 50);
   assert.deepEqual(calls, [50, 25, 13, 12, 25, 13, 12]);
+  // A single row that keeps timing out gets two more tries, then gives up.
+  let single = 0;
+  const flaky = async () => { single++; if (single < 3) { const e = Error('Database HTTP 500'); e.status = 500; throw e; } };
+  assert.equal(await upsertVectors(flaky, [{}], async () => {}), 1);
+  const stuck = async () => { const e = Error('Database HTTP 500'); e.status = 500; throw e; };
+  await assert.rejects(upsertVectors(stuck, [{}], async () => {}));
   const fatal = async () => { const e = Error('Database HTTP 400'); e.status = 400; throw e; };
   await assert.rejects(upsertVectors(fatal, [{}], async () => {}));
 });
@@ -229,6 +235,22 @@ test('incremental: next page starts after the last (updated_at, record_id)', asy
   assert.ok(second, 'a full page asks for the next one');
   assert.ok(second.includes('updated_at=gte.2026-12-20T00:00:00+00:00'));
   assert.ok(second.includes('or=(updated_at.gt."2026-12-20T00:00:00+00:00",and(updated_at.eq."2026-12-20T00:00:00+00:00",record_id.gt."lda:0999"))'));
+});
+
+test('write: persistent database timeouts stop the run with progress kept', async () => {
+  const { write } = await import('../embed_cards.mjs');
+  let upserts = 0;
+  const db = async (path, body) => {
+    if (path === 'rpc/lobby_upsert_cards' && ++upserts > 1) { const e = Error('Database HTTP 500'); e.status = 500; throw e; }
+    return path.endsWith('cursor_set') ? body.p_at : 500;
+  };
+  const cards = Array.from({ length: 1000 }, (_, i) => ({ card_id: 'c' + i, text_hash: null, themes: [], foreign_entities: [], countries: [],
+    record_at: i < 500 ? '2026-12-20T00:00:01Z' : '2026-12-20T00:00:02Z' }));
+  const out = await write(db, cards, '2024-12-01', 'k', { wait: async () => {} });
+  assert.equal(out.complete, false);
+  assert.equal(out.stopped, 'database timeouts');
+  assert.equal(out.cards_written, 500);
+  assert.equal(out.cursor, '2026-12-20T00:00:01Z');
 });
 
 test('parent companies: US subsidiaries get the parent country', async () => {
