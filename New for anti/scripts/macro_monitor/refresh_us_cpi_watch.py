@@ -21,6 +21,8 @@ from macro_monitor.cpi.pre_release_archive import carry_forward
 
 CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
 CALENDAR_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
+NYFED_MONTH = "https://www.newyorkfed.org/research/calendars/i-{m}.html"
+FRED_CPI = "https://fred.stlouisfed.org/releases/calendar?rid=10&y={y}"
 EASTERN = ZoneInfo("America/New_York")
 ENERGY = {
     "eia_heating_oil": ("W_EPD2F_PRS_NUS_DPG", "Weekly No. 2 Heating Oil Residential Price"),
@@ -103,6 +105,47 @@ def ical_releases(raw):
     return out
 
 
+def _plain(html):
+    return " ".join(unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style).*?</\1>", " ", html, flags=re.I | re.S))).split())
+
+
+def nyfed_cpi_day(html, month):
+    """The day the New York Fed's monthly calendar puts the CPI on; None while the month is not filled in yet."""
+    text = _plain(html)
+    head = text.find(f"{month:%B %Y} NEXT MONTH")
+    if head < 0:
+        raise ValueError("wrong New York Fed calendar")
+    before, found, _ = text[head:].partition("Consumer Price Index")
+    days = re.findall(r"(?<![\d:/])(\d{2})(?![\d:/])", re.sub(r"\(\d{2}:\d{2}\)", "", before.split("Friday", 1)[-1]))
+    return month.replace(day=int(days[-1])) if found and days else None
+
+
+def fred_cpi_day(html, month):
+    """The CPI date in that month on FRED's release calendar; None while the year is not loaded yet."""
+    text = _plain(html)
+    if "Release Calendar" not in text:
+        raise ValueError("wrong FRED calendar")
+    hit = re.findall(rf"{month:%B} (\d{{1,2}}), {month:%Y} Updated [^A-Z]*Consumer Price Index", text)
+    return month.replace(day=int(hit[0])) if len(hit) == 1 else None
+
+
+def confirm(day, fetch):
+    """Check a hand-reviewed release date against the New York Fed's and FRED's calendars, which answer when bls.gov
+    does not. Returns the names that agree; one that names another day means the reviewed date is wrong."""
+    month, agree = day.replace(day=1), []
+    for name, url, read in (("nyfed", NYFED_MONTH.format(m=f"{day:%b%y}".lower()), nyfed_cpi_day),
+                            ("fred", FRED_CPI.format(y=day.year), fred_cpi_day)):
+        try:
+            seen = read(fetch(url), month)
+        except (ValueError, OSError):
+            continue
+        if seen and seen != day:
+            raise ValueError(f"reviewed CPI date {day} but {name} says {seen}")
+        if seen:
+            agree.append(name)
+    return agree
+
+
 def next_release(today, force, fetch):
     for url, parse, status in ((CALENDAR, releases, "live"), (CALENDAR_ICS, ical_releases, "live_ical")):
         try:
@@ -111,10 +154,15 @@ def next_release(today, force, fetch):
             continue
     saved = read_json(CONFIG / "cpi_release_fallback_reviewed.json")
     age = (today - date.fromisoformat(saved["checked_on"])).days
-    if not 0 <= age <= 21:
+    mode, ref, day = plan(saved["releases"], today, force)
+    agree = confirm(day, fetch)
+    if agree:
+        return mode, ref, day, "confirmed:" + "+".join(agree), saved["source_url"]
+    # Those calendars fill in a month or so ahead. Until then a reviewed date stands for 45 days.
+    if not 0 <= age <= 45:
         raise ValueError("BLS calendar/ICS unavailable and verified fallback expired")
     print(f"::warning::BLS calendar and iCalendar unavailable; fallback verified {age} days ago", file=sys.stderr)
-    return (*plan(saved["releases"], today, force), "verified_fallback:" + saved["checked_on"], saved["source_url"])
+    return mode, ref, day, "verified_fallback:" + saved["checked_on"], saved["source_url"]
 
 
 def weekly_points(html, key):

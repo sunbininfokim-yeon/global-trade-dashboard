@@ -7695,6 +7695,17 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 /* raises vs lowers inflation -- not good/bad, so not the red/green pair */
 .mm-cpi-bar { display: block; height: 8px; border-radius: 2px; background: #f59e0b; opacity: 0.85; }
 .mm-cpi-bar.neg { background: #60a5fa; margin-left: auto; }
+/* employment by industry: bars grow right (added) and left (cut) from the middle */
+.mm-jobs-sum { font-size: 12.5px; color: #cbd5e1; margin: 2px 0 8px; }
+.mm-jobs-table td.co-label i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.mm-jobs-table .mm-jobs-sub td { color: #94a3b8; font-size: 11.5px; }
+.mm-jobs-table td.co-label { white-space: nowrap; }
+.mm-jobs-table .mm-jobs-sub td.co-label { padding-left: 22px; }
+.mm-jobs-barcell { width: 30%; min-width: 80px; }
+.mm-jobs-bar { display: block; height: 8px; border-radius: 2px; margin-left: 50%; background: #34d399; }
+.mm-jobs-bar.neg { background: #fb7185; margin-left: 0; float: right; margin-right: 50%; }
+.mm-panel-table td { white-space: normal; text-align: left; vertical-align: top; }
+.mm-panel-table td:first-child { white-space: nowrap; }
 
 /* --- 주정부 공식 개표(비공식) 줄 (official-results.js) ------------------------- */
 .elections-official-count { display: block; color: #e2e8f0; font-size: 11px; font-weight: 600; }
