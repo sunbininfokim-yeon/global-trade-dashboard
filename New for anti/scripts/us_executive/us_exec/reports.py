@@ -136,14 +136,18 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
         stamp = main.find("time")
         published = parse_date((stamp.get("datetime") or stamp.get_text(" ")) if stamp else None) \
             or parse_date(main.get_text(" ")[:3000])
-    paragraphs, size = [], 0
-    for tag in main.find_all("p"):
-        value = text.clean(tag.get_text(" "))
-        if len(value) < 70 or _BOILER.search(value) or value in paragraphs or len(_BYLINE.findall(value)) > 2:
-            continue
-        paragraphs.append(value)
-        size += len(value)
-        if size > ABSTRACT:
+    paragraphs: List[str] = []
+    for scope in dict.fromkeys([main, soup.find("main") or main, soup.find(id="main-content") or main]):  # the first <article> can be a teaser
+        size = 0
+        for tag in scope.find_all("p"):
+            value = text.clean(tag.get_text(" "))
+            if len(value) < 70 or _BOILER.search(value) or value in paragraphs or len(_BYLINE.findall(value)) > 2:
+                continue
+            paragraphs.append(value)
+            size += len(value)
+            if size > ABSTRACT:
+                break
+        if paragraphs:
             break
     if paragraphs:
         rest = paragraphs[0].removeprefix(title).lstrip(" .:-")
