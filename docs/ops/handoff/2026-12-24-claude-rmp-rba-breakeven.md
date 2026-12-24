@@ -11,3 +11,7 @@
 - `config/sfos_v1.json` — 연 2회(5월·11월).
 
 `tests/test_macro_monitor.py` 3건 실패는 main 에서도 같다.
+
+## ATI 탭 (국채 평균만기 카드)
+- `ust_maturity.add_ati_panel`: 기준(15~20%) 초과 잔액, 최근 1년 순차입 중 단기채 몫, 늘어난 단기채 중 연준 몫(NY Fed SOMA summary). 자동 갱신.
+- 상수 `ATI_NORM`(18%)과 `ATI_BP_PER_TN`(30bp)은 Miran·Roubini 논문 10쪽, 3·21쪽 값. 추정치라 화면에 범위(14~40bp)와 반론을 같이 적는다.

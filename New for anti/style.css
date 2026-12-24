@@ -5112,7 +5112,8 @@ body.macro-night .mm-hint { background: rgba(6, 11, 22, .88); }
 .mm-off-date { color: #475569; font-size: 10px; margin-left: 4px; }
 .mm-off-asof { font-size: 10px; color: #334155; }
 
-.mm-views { display: flex; gap: 4px; margin: 2px 0 12px; }
+.mm-views { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 12px; }
+.mm-views .mm-view-btn { white-space: nowrap; flex: 0 0 auto; }
 .mm-view-btn {
     background: rgba(148,163,184,.09); border: 1px solid transparent; border-radius: 7px;
     padding: 5px 12px; font-size: 11.5px; color: #64748b; cursor: pointer; font-family: inherit;
