@@ -208,6 +208,15 @@ def pdf_abstract(body: bytes, pages: int = 6) -> Dict[str, Optional[str]]:
             "made": created.date().isoformat() if created else None, "abstract": found, "abstract_source": "pdf" if found else None}
 
 
+def attached_pdf(body: bytes, base: str) -> Optional[str]:
+    """The page's own document: the one PDF it links, or the first when all are parts of the same report."""
+    soup = soup_of(body)
+    for tag in soup(["nav", "header", "footer", "aside"]):
+        tag.decompose()
+    links = list(dict.fromkeys(urljoin(base, a["href"]) for a in soup.find_all("a", href=True) if re.search(r"\.pdf(?:$|[?#])", a["href"], re.I)))
+    return links[0].replace(" ", "%20") if 1 <= len(links) <= 3 else None
+
+
 def enrich(row: dict, deadline: float = float("inf")) -> dict:
     """Fill abstract and date from the document itself. Marks the row tried either way."""
     if time.monotonic() > deadline:
@@ -219,6 +228,12 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
             raise ValueError("PDF too large to read")
         found = pdf_abstract(body, 24 if row["flagship"] else 6) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
+        if not found["abstract"] and row["type"] == "oversight" and body[:5] != b"%PDF-":  # an audit's page may only link its PDF
+            link = attached_pdf(body, target)
+            if link:
+                inside = web.get(link, timeout=25, retries=0)
+                if inside[:5] == b"%PDF-" and len(inside) <= MAX_PDF:
+                    found = {**pdf_abstract(inside), "date": found["date"]}
     except Exception as exc:  # noqa: BLE001
         row["date"] = row.get("date") or row.get("year")
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"

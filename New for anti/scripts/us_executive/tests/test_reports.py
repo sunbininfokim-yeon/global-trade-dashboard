@@ -44,6 +44,11 @@ class Reports(unittest.TestCase):
             self.assertEqual([r["title"] for r in reports.list_page(source, source["url"])],
                              ["Refunding Statement, 2026 Q4", "Refunding Statement, 2026 Q1"])
 
+    def test_attached_pdf(self):
+        page = b'<header><a href="/menu.pdf">x</a></header><main><a href="/sites/a b.pdf">Report</a></main>'
+        self.assertEqual(reports.attached_pdf(page, "https://oig.gov/r"), "https://oig.gov/sites/a%20b.pdf")
+        self.assertIsNone(reports.attached_pdf(b"<main>none</main>", "https://oig.gov/r"))
+
     def _walk(self, known):
         dates = {"0": "December 1, 2026", "1": "March 1, 2026", "2": "December 1, 2025", "3": "March 1, 2025"}
         calls = []
