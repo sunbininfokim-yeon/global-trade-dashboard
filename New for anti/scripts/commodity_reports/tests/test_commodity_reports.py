@@ -52,6 +52,11 @@ class CommodityTagTests(unittest.TestCase):
             self.assertIn("thermal_coal", self.tagger.tag(title), title)
         self.assertNotIn("thermal_coal", self.tagger.tag("Coal-black paint wins design prize"))
 
+    def test_anglo_american_is_a_miner_not_the_united_states(self):
+        tagged = tag_report(title="Anglo American extends Los Bronces copper mine suspension for 15 days", summary="",
+                            commodity_tagger=self.tagger, country_tagger=CountryTagger.from_config(cfg("countries.json")))
+        self.assertEqual(tagged.countries, [])
+
     def test_mine_wide_step_ignores_what_set_it_off(self):
         head = mine_wide_head("Indonesia tightens mine safety checks after China coal mine disaster")
         self.assertEqual(head, "Indonesia tightens mine safety checks")
@@ -1711,6 +1716,33 @@ class NewsHeadlineBuildTests(unittest.TestCase):
 
     def _rows(self, doc):
         return [it for it in doc["items"] if it["source_id"] == self.SOURCE_ID]
+
+    def test_every_dropped_headline_says_why(self):
+        import shutil
+        import tempfile
+        log = []
+        with tempfile.TemporaryDirectory() as tmp:
+            fx = Path(tmp) / "fx"
+            shutil.copytree(FIXTURES, fx)
+            (fx / f"{self.SOURCE_ID}.xml").write_text(self._feed(), encoding="utf-8")
+            doc = build_commodity_reports(fetch_live=False, fixture_dir=fx, now=self.NOW, news_resolver=self._resolver([]), drop_log=log)
+        why = {r["title"].split(" - ")[0]: r["reason"] for r in log if r["source_id"] == self.SOURCE_ID}
+        self.assertEqual(why["Jakarta football derby ends in a draw"], "no_commodity")
+        self.assertIn("untrusted_outlet", why.values())
+        self.assertIn("outlet_mismatch", why.values())
+        row = next(s for s in doc["feed_status"] if s["source_id"] == self.SOURCE_ID)
+        self.assertEqual(row["published"], len(self._rows(doc)))
+        self.assertEqual(sum(row["dropped"].values()), len(why))
+
+    def test_drop_log_rolls_over_two_weeks(self):
+        import tempfile
+        import build_reports
+        row = {"id": "a", "date": "2026-12-01", "source_id": "x", "outlet": "y", "reason": "no_commodity", "title": "t"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "logs" / "d.json"
+            build_reports.write_drop_log([row], path, "2026-12-10")
+            build_reports.write_drop_log([{**row, "id": "b", "date": "2026-12-20"}], path, "2026-12-24")
+            self.assertEqual([r["id"] for r in json.loads(path.read_text(encoding="utf-8"))["rows"]], ["b"])
 
     def test_mine_wide_headline_reaches_every_mined_commodity_but_no_window(self):
         import tempfile
