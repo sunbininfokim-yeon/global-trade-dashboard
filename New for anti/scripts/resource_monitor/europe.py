@@ -112,7 +112,7 @@ YEARBOOK_LINKS = {
 # Jasansky reporting ID -> ICMM ID, ISO3, exact source name.
 # Held: Rudna (two ICMM groups), the Boliden Area (several mines in one row), Eurallumina (alumina, not metal),
 # Kittila, Aljustrel, Garpenberg, Lisheen and Tara (every row is derived or excluded by production.py),
-# sites without an ICMM record, and all steel plants, whose GEM names differ from the 2022 names.
+# sites without an ICMM record, and all steel plants, which still need a one-by-one check against GEM.
 HISTORY_LINKS = {
     "COM00008.00": ("ICMM07902", "ESP", "Aguablanca"),
     "COM00013.00": ("ICMM07907", "SWE", "Aitik"),

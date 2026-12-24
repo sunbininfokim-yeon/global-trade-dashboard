@@ -9,6 +9,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from africa_monthly import liquids
+import europe_official
 from africa_wells import CITATION, LICENCE, ocean
 from extra_sources import marine_digest
 from fetch_gem import CACHE, DATA, SOURCES, public_file, verify
@@ -65,7 +66,7 @@ def wells(folder, cache):
         changes="Historical hydrocarbon drilling observations. Rounded coordinates checked on two maps and offshore "
                 "against VLIZ. IHFC gives no country, so the country is a geographic match and not a legal claim. "
                 "Sites in disputed or joint zones are left out. Not a count of current wells.",
-        excluded=held, shards={k.relative_to(WELLS).as_posix(): len(v) for k, v in sorted(files.items())})
+        summaries=europe_official.wellbores(folder), excluded=held, shards={k.relative_to(WELLS).as_posix(): len(v) for k, v in sorted(files.items())})
     return files
 
 
@@ -79,6 +80,15 @@ def monthly(folder):
                           columns=["value", "raw", "CSV record"], countries=liquids(folder / "eiao", EUROPE)))
 
 
+def official(folder):
+    files = europe_official.production(folder)
+    for path, doc in files.items():
+        if (ROOT / path).exists():
+            europe_official.keep_receipts(doc, read(ROOT / path))
+    europe_official.validate(files)
+    return {Path(path): doc for path, doc in files.items()}
+
+
 def validate(files):
     info = files[WELLS / "index.json"]
     shards = {k: v for k, v in files.items() if k.parent.parent == WELLS}
@@ -86,6 +96,11 @@ def validate(files):
             or info["source"]["sha256"] != SOURCES["africa_ihfc"]["sha256"]
             or info["shards"] != {k.relative_to(WELLS).as_posix(): len(v) for k, v in shards.items()}):
         raise ValueError("European drilling inputs")
+    for iso, item in info["summaries"].items():
+        counts = item["counts"]
+        if (iso != "NOR" or item["count"] != counts["exploration"]["listed"] + counts["development"]["listed"]
+                or any(sum(c["status_raw"].values()) != c["listed"] for c in counts.values() if "status_raw" in c)):
+            raise ValueError(("Wellbore summary", iso))
     seen, coords = set(), set()
     for path, rows in shards.items():
         iso = path.parent.name
@@ -114,22 +129,23 @@ def validate(files):
 def validate_public():
     paths = [MONTHLY, *(p.relative_to(ROOT) for p in (ROOT / WELLS).rglob("*.json"))]
     validate({p: read(ROOT / p) for p in paths})
+    europe_official.validate({p.relative_to(ROOT).as_posix(): read(p) for p in (ROOT / europe_official.FOLDER).glob("*.json")})
 
 
 def stage(folder, cache, online):
     if online:
         for name, url in (("heat.zip", SOURCES["africa_ihfc"]["download"]), ("europe_sea.json", SEA),
                           ("eiao", SOURCES["monthly_eiao"]["download"]),
-                          *((s + ".full", "https://www.eia.gov/international/data/csv/" + s + ".csv") for s in ANNUAL_FILES)):
+                          *((s + ".full", "https://www.eia.gov/international/data/csv/" + s + ".csv") for s in ANNUAL_FILES), *europe_official.DOWNLOADS.items()):
             (folder / name).write_bytes(public_file({"download": url}))
     files = {**wells(folder, cache), MONTHLY: monthly(folder)}
     validate(files)
-    return {**files, **energy(folder, EUROPE)}
+    return {**files, **official(folder), **energy(folder, EUROPE)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline", type=Path, help="folder with heat.zip, europe_sea.json, eiao and the three EIA annual .full files")
+    parser.add_argument("--offline", type=Path, help="folder with heat.zip, europe_sea.json, eiao, the three EIA annual .full files and europe_official.DOWNLOADS")
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--write-draft", action="store_true")
     args = parser.parse_args()

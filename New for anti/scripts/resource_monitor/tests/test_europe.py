@@ -5,6 +5,7 @@ import unittest
 
 from europe import HISTORY_LINKS, YEARBOOK_LINKS
 from fetch_gem import BUILD_SOURCES, DATA
+import europe_official
 import refresh_europe
 from regional import EUROPE, GEM_ONLY
 
@@ -80,10 +81,33 @@ class EuropeTests(unittest.TestCase):
         self.assertEqual({iso: min(monthly[iso]) for iso in ("NOR", "GBR", "TUR")},
                          {"NOR": "2008-01", "GBR": "2008-01", "TUR": "2003-01"})
 
+    def test_official_monthly(self):
+        docs = {p.stem: json.loads(p.read_bytes()) for p in (ROOT / europe_official.FOLDER).glob("*.json")}
+        self.assertEqual(docs.keys(), set(europe_official.GEO.values()))
+        # Eurostat allows only non-commercial reuse for these two.
+        self.assertFalse({"GBR", "XKX"} & docs.keys())
+        series = {(iso, s["key"]): s for iso, d in docs.items() for s in d["series"]}
+        gas = series["POL", "eu_gas"]
+        self.assertEqual((len(gas["withheld"]["Total"]), len(gas["areas"]["Total"]["values"])), (38, 117))
+        # Not every month is reported. A gap is null, never zero.
+        self.assertIn(None, series["TUR", "eu_hard_coal"]["areas"]["Total"]["values"])
+        self.assertEqual(series["CZE", "eu_gas"]["flags"]["2026-11"], "e")
+        units = {series["NOR", k]["unit"] for k in ("eu_crude", "no_oil", "eu_gas", "no_gas")}
+        self.assertEqual(len(units), 4)
+        self.assertEqual({iso for iso, k in series if k.startswith("no_")}, {"NOR"})
+
+    def test_page_lists_the_official_files(self):
+        page = (ROOT.parents[1] / "resource-monitor-detail.js").read_text()
+        listed = page.split("for (const iso of '")[1].split("'")[0].split()
+        self.assertEqual(sorted(listed), sorted(europe_official.GEO.values()))
+
     def test_drilling_and_ngpl(self):
         refresh_europe.validate_public()
         shards = read("wells/europe/index.json")["shards"]
         self.assertEqual((sum(shards.values()), shards["ESP/ihfc.json"], shards["TUR/ihfc.json"]), (751, 334, 241))
+        # Counts only. Planned holes that were never drilled are not counted.
+        nor = read("wells/europe/index.json")["summaries"]["NOR"]
+        self.assertEqual((nor["count"], nor["counts"]["exploration"]["never_drilled"]), (8380, 44))
 
 
 if __name__ == "__main__":

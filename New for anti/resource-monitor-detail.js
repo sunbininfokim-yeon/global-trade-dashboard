@@ -67,6 +67,8 @@
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
+    // Eurostat and Sodir, one small file per country. No file for the United Kingdom and Kosovo (reuse terms).
+    for (const iso of 'ALB AUT BEL BGR BIH CYP CZE DEU DNK ESP EST FIN FRA GRC HRV HUN IRL ISL ITA LTU LUX LVA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR'.split(' ')) DOMESTIC[iso] = `europe_domestic/${iso}`;
     const domesticPath = (iso) => (DOMESTIC[iso] ? `energy_production/${DOMESTIC[iso]}.json` : null);
     const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
     const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
@@ -125,6 +127,14 @@
         mx_gold: { ko: '금', unit: 'kg/월' }, mx_silver: { ko: '은', unit: 'kg/월' }, mx_lead: { ko: '납', unit: '톤/월' }, mx_copper: { ko: '구리', unit: '톤/월' },
         mx_zinc: { ko: '아연', unit: '톤/월' }, mx_coal: { ko: '비점결탄', unit: '톤/월' }, mx_iron_ore: { ko: '철광석 펠릿', unit: '톤/월' },
         mx_manganese: { ko: '망간', unit: '톤/월' }, mx_graphite: { ko: '흑연', unit: '톤/월' },
+        eu_crude: { ko: '원유 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'oil', note: '무게 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.' },
+        eu_gas: { ko: '천연가스 국내 생산(Eurostat)', unit: '백만 m³/월', kind: 'gas' },
+        eu_hard_coal: { ko: '경질탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal', note: '갈탄과 열량이 달라 더하지 않습니다.' },
+        eu_brown_coal: { ko: '갈탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal' },
+        no_oil: { ko: '원유 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의·단위가 달라 더하지 않습니다.' },
+        no_gas: { ko: '천연가스 판매 가능량(노르웨이 Sodir)', unit: '십억 Sm³/월', kind: 'gas', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의가 달라 더하지 않습니다.' },
+        no_ngl: { ko: '천연가스액 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
+        no_condensate: { ko: '콘덴세이트 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
     };
     const DOM_AREA = { USA: '주', CAN: '주·준주' };
     const domesticSeries = (iso, commodity) => (peek(domesticPath(iso))?.series || [])
@@ -141,7 +151,7 @@
     const domesticCard = (iso, s) => {
         const d = DOM[s.key] || {};
         const hidden = s.withheld?.[s.national]?.length;
-        const note = [d.note, s.preliminary_from ? `${s.preliminary_from}부터 잠정치입니다.` : '', hidden ? `출처가 공개하지 않은 달 ${hidden}개는 비워 두었습니다(0이 아님).` : ''].filter(Boolean).join(' ');
+        const note = [d.note, s.note_ko, s.preliminary_from ? `${s.preliminary_from}부터 잠정치입니다.` : '', hidden ? `출처가 공개하지 않은 달 ${hidden}개는 비워 두었습니다(0이 아님).` : ''].filter(Boolean).join(' ');
         return { key: `dom-${s.key}`, kind: d.kind, color: COLOR[d.kind] || '#94a3b8', title: d.ko || s.basis, unit: d.unit || s.unit, source: domesticSource(iso, s), note: note || null, points: areaPoints(s, s.national) };
     };
     /** Latest value of every state or province. Suppressed is said, not zero. */
@@ -177,7 +187,7 @@
             <p class="rm-small rm-dim">출처에 좌표가 없어 지도와 시설 목록에는 연결하지 않았습니다. 출처 ${esc(domesticSource(iso, { source: m.source }))}</p></details>`;
     };
     const domesticTables = (iso, commodity) => domesticSeries(iso, commodity).map((s) => (s.frequency === 'A' ? domesticAnnualHtml(iso, s) : domesticAreasHtml(iso, s))).join('') + domesticMinesHtml(iso, commodity);
-    /** Coal and metals: only these three countries have a monthly national file. */
+    /** Coal and metals, for the countries with a monthly national file. */
     const domesticOnlyHtml = (iso, commodity, months) => {
         if (!DOMESTIC[iso]) return '';
         const doc = peek(domesticPath(iso));
@@ -484,6 +494,8 @@
                 add('active', '정부 유정 목록(활동 표기)', dir, (k) => k.startsWith(`${iso}/active`), '수집 시점 표기');
                 add('other', '정부 유정 목록(그 밖)', dir, (k) => k.startsWith(`${iso}/other`), '수집 시점 표기');
                 add('inventory', '정부 유정 목록', dir, (k) => k.startsWith(`${iso}/inventory`), '수집 시점 표기');
+                const sum = peek(`wells/${dir}/index.json`)?.summaries?.[iso];
+                if (sum) out.push({ key: 'summary', label: sum.label_ko, count: sum.count, paths: [], blocked: sum.note_ko });
                 const named = peek(`wells/${dir}/index.json`)?.named_wells;
                 if (named?.path?.startsWith(`${iso}/`)) out.push({ key: 'named', label: '명칭 확인 시추공(USGS)', asOf: '2022년 자료', cls: 'hist', paths: [`wells/${dir}/${named.path}`], count: named.count });
             }
