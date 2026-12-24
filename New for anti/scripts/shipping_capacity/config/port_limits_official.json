@@ -15,6 +15,11 @@
     "license_evidence_url": "https://apps.dtic.mil/sti/pdfs/ADA510220.pdf"
   },
   "sources": {
+    "acu": {"dataset": "Parâmetros Operacionais do Complexo do Porto do Açu", "release": "2023-06", "url": "https://portodoacu.com.br/wp-content/uploads/2023/06/PORTUGUES-NOVOS-PARAMETROS-OPERACIONAIS-VERSAO-REVISADA.pdf"},
+    "cprj_58": {"dataset": "Portaria nº 58/CPRJ, calado dos canais e bacias (Capitania dos Portos do Rio de Janeiro)", "release": "2023-04-10", "url": "https://www.portosrio.gov.br/sites/default/files/2023-03/portaria-58-1.pdf"},
+    "nbport": {"dataset": "宁波舟山港股份有限公司, 2024-05-09", "release": "2024-05-09", "url": "https://www.nbport.com.cn/gfww/c/2024-05-09/1034660.html"},
+    "sipg_shengdong": {"dataset": "上海盛东国际集装箱码头有限公司 (上港集团), 公司简介", "url": "https://shengdong.portshanghai.com.cn/gsjj/index.jhtml"},
+    "sipg_shangdong": {"dataset": "上港集团 洋山四期, 公司概况", "url": "https://shangdong.portshanghai.com.cn/gsgk/index.jhtml"},
     "rio_ports": {"dataset": "Rio Tinto Port Handbook - Dampier & Port Walcott", "release": "2024, version 4.1", "url": "https://www.riotinto.com/-/media/Content/Documents/Operations/Pilbara/RT-Pilbara-Iron-Ore-Ports-Handbook.pdf"},
     "msq_hay": {"dataset": "Port Procedures and Information for Shipping - Port of Hay Point (Maritime Safety Queensland)", "release": "2026-07", "url": "https://www.publications.qld.gov.au/ckan-publications-attachments-prod/resources/9aae3caf-1e13-4809-8955-42926bc278c2/hay-point_ppm_master_hay-point_july_2026.pdf"},
     "msq_abbot": {"dataset": "Port Procedures and Information for Shipping - Abbot Point (Maritime Safety Queensland)", "release": "2026-10", "url": "https://www.publications.qld.gov.au/ckan-publications-attachments-prod/resources/c0bcef87-16e4-498d-9482-8fc6a1dc762f/abbot-point_ppm_master_october_2026.pdf"},
@@ -63,6 +68,35 @@
     "port815": {"wpi": [[7640, "New York City"], [7630, "Brooklyn"], [7810, "Newark"], [7820, "Elizabethport"], [7790, "Bayonne"], [7780, "Jersey City"]], "why": "The index splits New York harbour"}
   },
   "ports": {
+    "port166": [
+      {"terminal": "T-ORE, east and west berths", "item": "max_draft", "value": 18.5, "unit": "m", "raw": "Calado máximo: 18,50 m", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"], "cargo": "iron_ore"},
+      {"terminal": "T-ORE, east and west berths", "item": "max_loa", "value": 300, "unit": "m", "raw": "LOA máximo: 300,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"], "cargo": "iron_ore"},
+      {"terminal": "T-ORE, east and west berths", "item": "max_beam", "value": 50, "unit": "m", "raw": "Boca máxima: 50,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"], "cargo": "iron_ore"},
+      {"terminal": "T-ORE, east and west berths", "item": "max_dwt", "value": 236158, "unit": "t", "raw": "DWT: 236.158", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"], "cargo": "iron_ore"},
+      {"terminal": "T-OIL, north and central berths", "item": "max_draft", "value": 21.7, "unit": "m", "raw": "até 21,0 m - sem utilização de maré; até 21,7m - necessário uso de maré mínima de 0,7 m", "as_of": "2023-06", "tidal": true, "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-OIL, north and central berths", "item": "max_loa", "value": 340, "unit": "m", "raw": "LOA máximo: 340,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-OIL, north and central berths", "item": "max_beam", "value": 61, "unit": "m", "raw": "Boca máxima: 61,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-OIL, south berth", "item": "max_draft", "value": 17.2, "unit": "m", "raw": "Calado máximo: 17,2 m", "as_of": "2023-06", "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-OIL, south berth", "item": "max_loa", "value": 300, "unit": "m", "raw": "LOA máximo: 300,0 m", "as_of": "2023-06", "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-OIL, south berth", "item": "max_beam", "value": 50, "unit": "m", "raw": "Boca máxima: 50,0 m", "as_of": "2023-06", "source_key": "acu", "ships": ["tanker"], "cargo": "crude"},
+      {"terminal": "T-MULT", "item": "max_draft", "value": 13.1, "unit": "m", "raw": "12,5 m (sem maré); 13,1 m (com maré de 0,6 m)", "as_of": "2023-06", "tidal": true, "source_key": "acu", "ships": ["dry"]},
+      {"terminal": "T-MULT", "item": "max_loa", "value": 250, "unit": "m", "raw": "LOA máximo: 250,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"]},
+      {"terminal": "T-MULT", "item": "max_beam", "value": 40, "unit": "m", "raw": "Boca máxima: 40,00 m", "as_of": "2023-06", "source_key": "acu", "ships": ["dry"]}
+    ],
+    "port2045": [
+      {"terminal": "Main channel, stretch 1", "item": "max_draft", "value": 18.3, "unit": "m", "raw": "Canal Principal Trecho 1: 18,30", "as_of": "2023-04-10", "scope": "port", "source_key": "cprj_58", "ships": ["dry"]},
+      {"terminal": "Main channel, stretch 2 to berth 401", "item": "max_draft", "value": 17.8, "unit": "m", "raw": "Canal Principal Trecho 2: 17,80", "as_of": "2023-04-10", "waterway": true, "source_key": "cprj_58"},
+      {"terminal": "Ilha das Cabras channel (Porto Sudeste)", "item": "max_draft", "value": 18.3, "unit": "m", "raw": "Canal da Ilha das Cabras: 18,30", "as_of": "2023-04-10", "waterway": true, "source_key": "cprj_58"},
+      {"terminal": "Ternium channel", "item": "max_draft", "value": 14.0, "unit": "m", "raw": "Canal TERNIUM: 14,00", "as_of": "2023-04-10", "waterway": true, "source_key": "cprj_58"},
+      {"terminal": "Container terminal approach", "item": "max_draft", "value": 14.7, "unit": "m", "raw": "Bacia e Canal de Aproximação ao TECON: 14,70", "as_of": "2023-04-10", "waterway": true, "source_key": "cprj_58"}
+    ],
+    "port824": [
+      {"terminal": "Xiazhimen main channel", "item": "depth", "value": 22.5, "unit": "m", "raw": "虾峙门主航道水深超22.5米，30万吨级巨轮可自由进出，40万吨级以上超级巨轮可候潮进出", "as_of": "2024-05-09", "waterway": true, "source_key": "nbport"}
+    ],
+    "port2027": [
+      {"terminal": "Yangshan phase IV berths", "item": "depth", "value": 15.5, "unit": "m", "raw": "码头前沿平均泊位水深为15.5米", "as_of": "2026-12", "source_key": "sipg_shangdong"},
+      {"terminal": "Yangshan channel", "item": "depth", "value": 16.0, "unit": "m", "raw": "航道水深-16米以上", "as_of": "2026-12", "waterway": true, "source_key": "sipg_shengdong"}
+    ],
     "port276": [
       {"terminal": "East Intercourse Island, loading berth", "item": "max_loa", "value": 340, "unit": "m", "raw": "Length overall 340.0 m", "as_of": "2024", "source_key": "rio_ports", "ships": ["dry"], "cargo": "iron_ore"},
       {"terminal": "East Intercourse Island, loading berth", "item": "max_beam", "value": 58, "unit": "m", "raw": "Beam 58.0 m", "as_of": "2024", "source_key": "rio_ports", "ships": ["dry"], "cargo": "iron_ore"},
@@ -280,6 +314,15 @@
     ]
   },
   "review": [
+    {"portid": "port2045", "code": "official_condition", "reason": "18.30 m holds to Porto Sudeste; the channels on to berths 401, 101 and 102 allow 17.80 m", "reason_ko": "흘수 18.3m는 포르투 수데스치 쪽까지입니다. 항만 안쪽 401·101·102번 선석으로 가는 수로는 17.8m입니다."},
+    {"portid": "port1195", "code": "no_official_value", "reason": "Jingtang: official notices describe the channel by ship class (250,000 t), no depth in metres read"},
+    {"portid": "port154", "code": "no_official_value", "reason": "Huanghua: the Hebei maritime authority page (502) and the pilot station site did not open"},
+    {"portid": "port1070", "code": "no_official_value", "reason": "Dongjiakou: the government pages with the berth depth did not open"},
+    {"portid": "port2063", "code": "no_official_value", "reason": "Ngqura: the Transnet Port Terminals page did not answer"},
+    {"portid": "port700", "code": "no_official_value", "reason": "No operator document with limits found"},
+    {"portid": "port425", "code": "no_official_value", "reason": "No official document with limits found"},
+    {"portid": "port2112", "code": "no_official_value", "reason": "No official document with limits found"},
+    {"portid": "port824", "code": "official_condition", "reason": "300,000 t ships pass freely, 400,000 t ships wait for the tide", "reason_ko": "30만 톤급 배는 자유롭게 드나들고, 40만 톤급 이상은 만조를 기다려 드나듭니다(항만 운영사 설명)."},
     {"portid": "port526", "code": "official_condition", "reason": "The crude SPMs take 26.0 m, but the arrival channel is limited to 21.30 m; deeper ships need special routing and arrangements", "reason_ko": "원유 계류시설은 흘수 26m까지 받지만 진입 수로 한도는 21.3m입니다. 더 깊은 배는 특별 항로와 사전 조치가 필요합니다."},
     {"portid": "port981", "code": "official_condition", "reason": "The 15.6 m departure channel is shallower than the berths, so deep ships sail on the tide", "reason_ko": "출항 수로 수심이 15.6m로 부두보다 얕습니다. 그보다 깊게 실은 배는 조석을 맞춰 나갑니다."},
     {"portid": "port955", "code": "no_official_value", "reason": "Pilbara Ports handbook (Sept 2025) and port user guidelines (Oct 2025) could not be opened: the site refuses automated reading"},
