@@ -348,9 +348,9 @@ python3 -B -m unittest discover -s tests
 
 ## CIS·중앙아시아 1차 · 2026-12-23
 
-- `regional.CIS`는 KAZ UZB TKM AZE KGZ TJK ARM GEO MDA BLR이다. `regional.GEM_PENDING`에 있는 동안 GEM 상세(프로젝트, 연도별 생산, 설비)는 읽지 않은 상태이며 `audit/geo_check_report.json`의 `cis_central_asia.countries[ISO3].status`가 `gem_detail_pending`이다. 기존 GEM 점과 기본 값은 그대로다.
+- `regional.CIS`는 KAZ UZB TKM AZE KGZ TJK ARM GEO MDA BLR이다. GEM 상세(프로젝트, 연도별 생산, 설비)는 2026-12-24에 채웠다([GEM 상세 보충](#gem-상세-보충--2026-12-24)).
 - `cis.py`에 USGS-ICMM 연결 44건과 연도별 이력 연결 14건을 둔다. 두 후보가 있거나 운영사가 충돌하는 시설은 연결하지 않는다.
-- `cis_draft.py`는 GEM 통합문서 없이 CIS만 갱신한다. ICMM·USGS·Jasansky 연결을 전 세계에서 다시 계산하고, CIS 밖의 국가가 커밋된 JSON과 다르면 중단한다.
+- `cis_draft.py`는 GEM 통합문서 없이 공개 자료만 갱신한다. 대상은 `STAGED_REGIONS`(CIS, 우크라이나, 몽골, 북미, 동북아, 남아시아)다. ICMM·USGS·Jasansky 연결을 전 세계에서 다시 계산하고, 대상 밖의 국가가 커밋된 JSON과 다르면 중단한다.
 - `refresh_cis.py`는 `wells/cis`(IHFC 과거 탐사 시추 지점)와 `energy_production/cis_monthly_v1.json`(STEO 실적 구간, NGPL)을 만든다. STEO 전망 구간은 저장하지 않는다. 해상 지점은 원본의 좌표 오차 0.083도 안에서 국가가 같을 때만 채택한다.
 
 ```sh
@@ -360,18 +360,18 @@ python3 -B refresh_cis.py --cache DIR                             # 차이만 �
 
 `--live-refineries`는 고정된 Climate TRACE 목록을 더는 내려받을 수 없을 때 쓴다. 기존 정유소 248곳의 이름·좌표·처리용량이 같아야 통과한다.
 
-GEM 통합문서를 받으면 `GEM_PENDING`에서 지역을 빼고 `STEEL_REGIONS`와 `HISTORIES`에 추가한 뒤 `build.py --draft`와 `validate.py --draft --cache DIR`로 전체를 다시 만든다. 이때 이번 결과와 다른 바이트를 검토한다.
+새 지역을 GEM 상세 없이 먼저 올릴 때는 `GEM_PENDING`에 넣는다. 그동안 `audit/geo_check_report.json`의 국가별 status가 `gem_detail_pending`이다. 상세를 채울 때 `GEM_PENDING`에서 빼면 `STEEL_REGIONS`와 `HISTORIES`에는 자동으로 들어간다.
 
 ### 2차 · 우크라이나와 몽골
 
-- CIS 회원국이 아니므로 `regional_detail`에 `ukraine`, `mongolia`로 따로 둔다. GEM 상세 대기 상태와 갱신 명령은 1차와 같다.
+- CIS 회원국이 아니므로 `regional_detail`에 `ukraine`, `mongolia`로 따로 둔다. GEM 상세와 갱신 명령은 1차와 같다.
 - `ukr_mng.py`에 몽골의 USGS-ICMM 연결 4건과 오유톨고이 연도별 이력 연결이 있다. 우크라이나 ICMM 3곳은 이름이 맞는 USGS 시설이 없어 연결하지 않았다.
 - 시추공과 NGPL은 `wells/ukr_mng`와 `energy_production/ukr_mng_monthly_v1.json`에 있다. 두 지도의 국가가 다른 시추 지점은 제외한다.
 - MCS의 `s`는 반 단위 미만이라는 뜻이다. 숫자로도 0으로도 저장하지 않는다.
 
 ## 북미 · 2026-12-23
 
-- `regional.NORTH_AMERICA`는 USA CAN GRL이다. 멕시코는 시설과 이력을 이미 읽은 `latin_america`에 그대로 두고 국내 월간 자료만 더했다. 세 나라의 GEM 상세는 CIS와 같은 이유로 `gem_detail_pending`이다.
+- `regional.NORTH_AMERICA`는 USA CAN GRL이다. 멕시코는 시설과 이력을 이미 읽은 `latin_america`에 그대로 두고 국내 월간 자료만 더했다. 세 나라의 GEM 상세는 2026-12-24에 채웠다([GEM 상세 보충](#gem-상세-보충--2026-12-24)).
 - `north_america.py`에 캐나다 USGS-ICMM 연결 44건, 미국·캐나다 연도별 이력 연결 53건, 정유소 연결이 있다. 이름이 정확히 같고 후보가 하나이며 주가 맞는 것만 연결했다. 보류한 이름은 파일 주석에 있다.
 - 미국은 광물연감 3권에 없어 상품요약의 미국 표(2021~2025)를 쓴다. `usgs.US_SALIENT`가 채택한 행이다. 재활용, 선철, 알루미나는 넣지 않는다.
 - `country_summary.json`의 세 나라에는 `not_published` 배열이 있다. `W`는 비공개, `—`는 출처가 생산 없음으로 적은 표시다. 어느 쪽도 숫자로 바꾸지 않는다.
@@ -418,7 +418,7 @@ python3 -B refresh_northeast_asia.py --cache DIR            # 차이만 확인. 
 
 ## 남아시아 · 2026-12-23
 
-- `regional.SOUTH_ASIA`는 IND PAK BGD LKA NPL BTN AFG다. GEM 상세는 CIS·북미와 같은 이유로 `gem_detail_pending`이다.
+- `regional.SOUTH_ASIA`는 IND PAK BGD LKA NPL BTN AFG다. GEM 상세는 2026-12-24에 채웠다([GEM 상세 보충](#gem-상세-보충--2026-12-24)).
 - `south_asia.py`에 USGS-ICMM 연결 33건과 연도별 이력 연결 10건이 있다. 후보가 둘이거나 한 묶음에 운영사가 여럿인 시설, 철자가 다른 이름은 연결하지 않고 주석에 이유를 적었다.
 - 인도 회사 보고서의 연도별 실적 124건은 모두 `reporting_period: April-March`다. 달력연도로 바꾸지 않는다. 화면은 연도 아래에 회계연도로 표시한다. 품위로 계산한 금속량은 기존 규칙(`production.UNVERIFIED`)이 제외한다.
 - `country_summary.json`의 일곱 나라에도 `not_published`가 있다. 북미와 달리 `NA`(자료 없음)와 `kind`(production 또는 reserves)를 함께 남긴다. 어느 표시도 숫자로 바꾸지 않는다.
@@ -435,7 +435,7 @@ python3 -B refresh_south_asia.py --cache DIR [--offline DIR] # 차이만 확인.
 - 연도별 석탄 생산량은 Output Accuracy가 Reported인 값만 쓴다. Estimated는 `excluded_history`에 식별자와 연도만 남긴다. 중국은 추정 12,383건을 뺐다.
 - 미국 M4638(Osaka)은 원본에 두 번 나온다. 값이 같은 해는 한 번만 쓰고, 2021년은 두 값이 달라 쓰지 않는다(`conflicting_history`).
 - MENA와 사우디에는 연도별 석탄 생산 행이 없다.
-- 공개 원본까지 모두 있는 곳에서 `validate.py --draft --cache DIR` 전체 재빌드 대조가 남았다.
+- 전체 빌드와의 대조를 2026-12-24에 마쳤다. 전 세계 GEM 시설의 값이 통합문서와 같다. 결과와 비교하지 못한 원본은 [인계 문서](../../../docs/ops/handoff/2026-12-24-claude-gem-rebuild.md)에 있다.
 
 ### 유럽·튀르키예 · 2026-12-24
 
