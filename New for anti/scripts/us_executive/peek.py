@@ -6,8 +6,10 @@ def links(u,rx,n=22):
     if b.lstrip()[:5] in(b"<?xml",b"<rss ") :
         T=re.findall(rb"<title>(.*?)</title>.*?(?:<pubDate>(.*?)</pubDate>|$)",b,re.S)
         return f"FEED {len(T)}\n"+"\n".join("  "+t.decode('utf8','replace')[:130]+" | "+d.decode()[:25] for t,d in T[:n])
-    if b.lstrip()[:1] in b"{[" : return "JSON "+b[:1500].decode()
+    if b.lstrip()[:1] in b"{[" : return "JSON "+b[:5200].decode()
     s=reports.soup_of(b); L={}
+    for t in s(['nav','header','footer']):
+        if not t.decomposed: t.decompose()
     for a in s.find_all('a',href=True):
         if re.search(rx,a['href']+' '+a.get_text(' '),re.I) and a['href'] not in L:
             box=a.find_parent(['tr','li','article']) or a.parent
