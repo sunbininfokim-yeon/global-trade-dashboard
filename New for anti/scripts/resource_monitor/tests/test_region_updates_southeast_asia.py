@@ -124,8 +124,19 @@ class SoutheastAsiaUpdateTests(unittest.TestCase):
         self.assertEqual(value("icmm:ICMM08824", "reserves", "nickel", "ore", "사프로라이트"), [63.33, 28.13])
         self.assertEqual(value("icmm:ICMM08778", "reserves", "gold", "contained_metal"), [22.85])
 
-    def test_power_fuel_waits_for_reuse_terms(self):
-        self.assertEqual(self.data["power_fuel"], [])
+    def test_power_fuel_is_plant_consumption(self):
+        rows = self.data["power_fuel"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), len({(r["iso3"], r["fuel"], r["period"], r["coverage"]) for r in rows}))
+        for r in rows:
+            self.assertEqual(set(r), {"iso3", "fuel", "period", "value", "unit", "coverage", "source"})
+            self.assertEqual(r["iso3"], "IDN")
+            self.assertIn(r["fuel"], {"coal", "gas", "oil"})
+            self.assertGreater(r["value"], 0)
+            self.assertIn("전체가 아님", r["coverage"])
+            self.check_source(r["source"])
+        self.assertEqual({r["period"]: r["value"] for r in rows if r["fuel"] == "coal"},
+                         {"2023": 69222936, "2024": 71719964, "2025": 78406414})
 
     def test_gaps_have_reasons(self):
         gaps = self.data["not_confirmed"]
