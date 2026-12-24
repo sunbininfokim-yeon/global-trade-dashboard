@@ -1192,9 +1192,11 @@ const renderCommodityReports = async (commodity, countryName = null) => {
     // export-control notices moved to the 수출통제 모니터, the only place
     // export controls are shown.
     const boardSpec = REPORT_BOARDS_BY_COUNTRY[iso3] || null;
-    let [win, board] = await Promise.all([
+    // Articles behind the tracked government steps (commodity-measures.js).
+    let [win, board, measureNews] = await Promise.all([
         loadCommodityReports(commodity, iso3, reportsKind),
         boardSpec ? loadReportBoard(boardSpec) : Promise.resolve(null),
+        window.CommodityMeasures?.relatedNews(commodity, iso3) ?? '',
     ]);
     // The reader's pick sticks from country to country, but a kind with
     // nothing in this window gives way to the other one rather than an empty panel.
@@ -1213,9 +1215,11 @@ const renderCommodityReports = async (commodity, countryName = null) => {
     if (countryName ? tradeFocusCountry !== countryName : tradeFocusCountry !== null) return;
     const boardItems = board?.items || [];
     renderReportBoard(boardSpec, boardItems);
-    if (!items.length && boardItems.length) {
-        // China with no report on this commodity still has its export-control
-        // notices: show the panel for them alone.
+    const newsSlot = document.getElementById('measure-news-slot');
+    if (newsSlot) newsSlot.innerHTML = measureNews;
+    if (!items.length && (boardItems.length || measureNews)) {
+        // No report on this commodity, but a regulator's notices or the articles
+        // behind a tracked measure: show the panel for them alone.
         live.innerHTML = '';
         reportsPager = null;
         if (countryName) setRightDashboardVisible(true);

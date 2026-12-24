@@ -1,4 +1,4 @@
-"""Rebuild the CIS, Ukraine, Mongolia, North America, Northeast Asia and South Asia additions without the GEM workbooks, and prove that no other country moves.
+"""Rebuild the CIS, Ukraine, Mongolia, North America, Northeast Asia, South Asia and Europe additions without the GEM workbooks, and prove that no other country moves.
 
 The full build needs six GEM workbooks. This stage keeps every committed GEM record and re-derives all
 ICMM, USGS and Jasansky links worldwide from the pinned public files. It stops unless every country outside
@@ -133,6 +133,8 @@ def stage(root, cache, live=None, added=()):
     for site in fresh:
         check(world, site, audit)
         shards[site["country_iso3"]].append(site)
+    # A country without any facility has no file, as in the full build.
+    shards = {iso: rows for iso, rows in shards.items() if rows}
     for name in ("missing_points", "near_border", "mismatches"):
         audit[name] = in_order(audit[name], old["audit/geo_check_report.json"][name], sequence)
     for iso in audit["special_areas"].keys() & (set(STAGED) | extended):
@@ -173,6 +175,8 @@ def stage(root, cache, live=None, added=()):
     files = {northeast_asia_supply.OUTPUT: east, "manifest.json": manifest, "index.json": index, "country_summary.json": summary, QUEUE_PATH: queue,
              "audit/geo_check_report.json": audit}
     for iso, rows in groups.items():
+        if not rows:
+            continue
         files[f"countries/{iso}.json"] = sorted(rows, key=lambda f: f["id"])
     guard(old, files, extended)
     return files

@@ -298,6 +298,34 @@ def match(ports: list[tuple[str, dict[str, Any]]], wpi: dict[str, list[dict[str,
     return found, review
 
 
+def apply_links(ports: list[tuple[str, dict[str, Any]]], wpi: dict[str, list[dict[str, Any]]], links: dict[str, Any],
+                found: dict[str, dict[str, Any]], review: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Joins a person checked: another spelling or an old code for the same port, or
+    one PortWatch port that the index splits. A split port gets a list of parts and
+    no figures of its own. ``name`` must still be what the index calls the number."""
+    known = {(int(float(w["row"][WPI_NUMBER])), w["row"]["Main Port Name"].strip()): w for ws in wpi.values() for w in ws}
+    by_id, parts = {p["portid"]: p for _, p in ports}, {}
+    for pid, link in links.items():
+        if pid not in by_id:
+            continue
+        hits = []
+        for number, name in link["wpi"]:
+            if (number, name) not in known:
+                raise ValueError(f"{pid}: the index has no {number} {name!r}")
+            hits.append({**evidence(by_id[pid], known[number, name]), "manual": True})
+        if pid in found:
+            raise ValueError(f"{pid} already joins on its own; drop the link")
+        if len(hits) == 1:
+            found[pid] = hits[0]
+        else:
+            parts[pid] = hits
+        review[:] = [r for r in review if r["portid"] != pid]
+    taken = [c["wpi"]["id"] for c in found.values()]
+    if len(taken) != len(set(taken)):
+        raise ValueError("a link reuses an index port that already belongs to another port")
+    return parts
+
+
 def wpi_values(portid: str, c: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     row, review = c["wpi"]["row"], []
 
@@ -329,10 +357,13 @@ def wpi_values(portid: str, c: dict[str, Any]) -> tuple[dict[str, Any], list[dic
         return {k: v for k, v in out.items() if k not in bad}
 
     depth = read(DEPTHS)
+    joined = {"km": round(c["km"], 1), "locode": c["locode"], "name": bool(c["name"])}
+    if c.get("manual"):
+        joined["manual"] = True
     entry = {
         "wpi_number": int(float(row[WPI_NUMBER])),
         "wpi_name": row["Main Port Name"].strip(),
-        "match": {"km": round(c["km"], 1), "locode": c["locode"], "name": bool(c["name"])},
+        "match": joined,
         "depth_m": depth,
         "coded": [k for k, v in depth.items() if v in BANDS],
         "max_vessel": ship(VESSEL),
@@ -408,13 +439,19 @@ def build(ports_file: dict[str, Any], rows: list[dict[str, str]], cfg: dict[str,
     if missing:
         raise ValueError(f"official entries for ports not in resource_ports_v1: {sorted(missing)}")
 
-    found, review = match(ports, prepare(rows))
+    wpi = prepare(rows)
+    found, review = match(ports, wpi)
+    parts = apply_links(ports, wpi, cfg.get("wpi_links", {}), found, review)
     out: dict[str, dict[str, Any]] = {}
     for _, p in ports:
         pid, entry = p["portid"], {}
         if pid in found:
             entry, extra = wpi_values(pid, found[pid])
             review += extra + contradictions(pid, entry)
+        if pid in parts:
+            split = [wpi_values(pid, c) for c in parts[pid]]
+            entry["wpi_parts"] = [e for e, _ in split]
+            review += [r for _, extra in split for r in extra]
         if pid in cfg["ports"]:
             entry["official"] = [{**r, "url": cfg["sources"][r["source_key"]]["url"]} for r in cfg["ports"][pid]]
             review += differences(pid, entry)
@@ -434,7 +471,7 @@ def build(ports_file: dict[str, Any], rows: list[dict[str, str]], cfg: dict[str,
 
 
 def has_value(entry: dict[str, Any]) -> bool:
-    return any(entry.get(k) for k in ("depth_m", "max_vessel", "max_vessel_offshore", "official"))
+    return any(entry.get(k) for k in ("depth_m", "max_vessel", "max_vessel_offshore", "official", "wpi_parts"))
 
 
 def summarize(ports: list[tuple[str, dict[str, Any]]], out: dict[str, Any], found: dict[str, Any]) -> dict[str, Any]:
@@ -446,6 +483,7 @@ def summarize(ports: list[tuple[str, dict[str, Any]]], out: dict[str, Any], foun
         c["with_values"] += has_value(out.get(p["portid"], {}))
     entries = list(out.values())
     return {
+        "split_ports": sum("wpi_parts" in e for e in entries),
         "ports": len(ports), "wpi_matched": len(found), "match_rate": round(len(found) / len(ports), 3) if ports else 0,
         "with_values": sum(map(has_value, entries)),
         "with_berth_depth": sum(any(k in e.get("depth_m", {}) for k in ("cargo_pier", "oil_terminal", "lng_terminal")) for e in entries),

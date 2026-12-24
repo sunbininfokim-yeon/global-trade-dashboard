@@ -6,7 +6,7 @@ from io import StringIO
 
 from fetch_gem import SOURCES, verify
 from metals import EXTRA_PRODUCTS, PRODUCTS
-from regional import SUMMARY_REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA
+from regional import SUMMARY_REGIONS, AFRICA, OCEANIA, MENA, SEA, CIS, UKRAINE, MONGOLIA, NORTH_AMERICA, NORTHEAST_ASIA, SOUTH_ASIA, EUROPE
 from oceania_links import YEARBOOK_LINKS as PACIFIC_LINKS
 from latin_america import YEARBOOK_LINKS
 from africa import YEARBOOK_LINKS as AFRICAN_LINKS
@@ -17,6 +17,7 @@ from north_america import YEARBOOK_LINKS as NORTH_AMERICAN_LINKS
 from northeast_asia import YEARBOOK_LINKS as NORTHEAST_ASIA_LINKS, mcs_quota, quota_stages
 from south_asia import YEARBOOK_LINKS as SOUTH_ASIAN_LINKS
 from southeast_asia import YEARBOOK_LINKS as SOUTHEAST_ASIAN_LINKS
+from europe import YEARBOOK_LINKS as EUROPEAN_LINKS
 
 COUNTRY = "Country (Short Form) or Locality"
 PRODUCT = "Level 2 (Commodity)"
@@ -42,8 +43,9 @@ US_SALIENT = {
 }
 # Withheld and nil are what the source prints. Neither becomes a number.
 NOT_PUBLISHED = {"W": "withheld", "—": "nil"}
-# South Asia also keeps NA, for production and for reserves.
+# South Asia and Europe also keep NA, for production and for reserves.
 MARKS = {**NOT_PUBLISHED, "NA": "not_available"}
+MARKED = SOUTH_ASIA + EUROPE
 NATIONAL_MYB = {**MYB, "Iron ore": "iron_ore", "Raw steel": "steel"}
 NATIONAL_MCS = {**MCS, "IRON ORE": "iron_ore", "IRON AND STEEL": "steel"}
 EXCLUDED = re.compile(r"S&P|spglobal|snl\.com|woodmac|wood mackenzie|rystad|enverus|openstreetmap|"
@@ -61,6 +63,7 @@ LINKS = {
     **NORTHEAST_ASIA_LINKS,
     **SOUTH_ASIAN_LINKS,
     **SOUTHEAST_ASIAN_LINKS,
+    **EUROPEAN_LINKS,
     "SAU0013": ("Al Ba'itha Mine", "07911", "Al Ba’itha"),
     "SAU0012": ("Az Zabirah Mine", "22692", "Zabirah Mine"),
     "SAU0036": ("Jabal Sayid Mine", "08349", "Jabal Sayid"),
@@ -216,7 +219,7 @@ def country_tables(cache, cross, data, counts):
     for r in table(cache, "myb_production"):
         product = NATIONAL_MYB.get(r[PRODUCT])
         if r[PRODUCT] == "Uranium" and r[COUNTRY] in ("Namibia", "Niger", "Russia", "Australia", "Kazakhstan", "Uzbekistan",
-                                                        "Ukraine", "Canada", "China", "India"):
+                                                        "Ukraine", "Canada", "China", "India", "Czechia", "Germany"):
             if (r["Level 3 (Type)"], r["Commodity Unit"]) != ("Mine", "U content"):
                 raise ValueError(r["ObjectID"])
             product = "uranium_ore"
@@ -315,7 +318,7 @@ def match_sites(cache, cross, data, shards, counts):
         row = dict(id=uid, row=r["Global Entry"], name=name, source="myb_sites", linked_id=target,
                    operator=r["Major Operating Company"] or None, location_text=r["Location Description"] or None,
                    type=r["Feature Type"], status_raw=r["Facility Status"], product=r["Level 5 (Form)"] or None)
-        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA + NORTHEAST_ASIA + SOUTH_ASIA or iso in {"RUS", "SAU"}:
+        if iso in AFRICA + OCEANIA + MENA + SEA + CIS + UKRAINE + MONGOLIA + NORTH_AMERICA + NORTHEAST_ASIA + SOUTH_ASIA + EUROPE or iso in {"RUS", "SAU"}:
             owners = equity(r)
             if uid == "RUS0067":
                 # USGS facility table and narrative identify different parent groups.
@@ -371,13 +374,13 @@ def summaries(cache, cross, shards, audit):
     for iso in NORTH_AMERICA:
         for item in data[iso].values():
             item["not_published"] = []
-    for iso in SOUTH_ASIA:
+    for iso in MARKED:
         for item in data[iso].values():
             item["marks"] = []
     counts = Counter()
     country_tables(cache, cross, data, counts)
     match_sites(cache, cross, data, shards, counts)
-    for iso in SOUTH_ASIA:
+    for iso in MARKED:
         for item in data[iso].values():
             item["not_published"] = item.pop("marks")
     for products in data.values():

@@ -29,5 +29,7 @@ test('Korea shows its three stages and they add up to 60', () => {
 test('the world view lists all; an unresearched country draws nothing', () => {
     const world = cardHtml(doc, null);
     for (const c of doc.countries) assert.ok(world.includes(c.country_ko));
-    assert.equal(cardHtml(doc, 'POL'), '');
+    assert.match(world, /유럽·튀르키예 \d+개국/);
+    assert.ok(world.indexOf('그리스') < world.indexOf('폴란드'), 'earliest exit first');
+    assert.equal(cardHtml(doc, 'BRA'), '');
 });

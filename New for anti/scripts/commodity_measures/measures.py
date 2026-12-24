@@ -183,6 +183,8 @@ def check(doc, iso3, commodities):
         for event in m["events"]:
             if not is_event_date(event.get("date")):
                 bad("event date must be YYYY-MM-DD or YYYY-MM")
+            if "supply_effect" in event and event["supply_effect"] not in LABELS["effect"]:
+                bad(f"event supply_effect {event['supply_effect']!r} not allowed")
             if event.get("action") not in ACTIONS:
                 bad(f"event action {event.get('action')!r} not allowed")
             if event.get("basis") not in BASES:

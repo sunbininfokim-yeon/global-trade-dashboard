@@ -12,7 +12,7 @@
     'use strict';
 
     const URL_DATA = '/public/data/coal_policy_v1.json';
-    const TONE = { legislated: 'active', announced: 'active', retreat: 'weakened' };
+    const TONE = { legislated: 'active', announced: 'active', exited: 'active', retreat: 'weakened' };
     const BASIS = { official: '공식', official_unread: '정부 문서 · 원문 확인 전', reported: '보도' };
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const link = (url, text) => (/^https?:\/\//i.test(String(url || '')) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>` : esc(text));
@@ -40,6 +40,20 @@
             <span class="cm-basis">${esc(p.note_ko)}</span></li>`).join('')}</ul>`;
     }
 
+    // Countries still burning coal get a line each, earliest exit first; the ones that are done share one.
+    function regionsHtml(rows, labels) {
+        const regions = [...new Set(rows.map((row) => row.region_ko))];
+        const year = (row) => row.target_year || 9999;
+        return regions.map((region) => {
+            const mine = rows.filter((row) => row.region_ko === region).sort((a, b) => year(a) - year(b));
+            const done = mine.filter((row) => row.status === 'exited');
+            return `<details class="cm-region" open><summary>${esc(region)} ${mine.length}개국</summary>
+                ${done.length ? `<div class="cm-chips cm-exited"><span class="cm-when">${esc(labels.exited)}</span>${done.map((row) => `<span class="cm-chip">${esc([row.country_ko, row.target_year].filter(Boolean).join(' '))}</span>`).join('')}</div>` : ''}
+                ${mine.filter((row) => row.status !== 'exited').map((row) => `<article class="cm-item"><div class="cm-top">${pill(row, labels)}<b class="cm-name">${esc(row.country_ko)}</b></div>
+                    <p class="cm-text">${esc(row.headline_ko)}</p></article>`).join('')}</details>`;
+        }).join('');
+    }
+
     /** One country in full, or every researched country in one line each. */
     function cardHtml(doc, iso) {
         const rows = doc.countries.filter((row) => !iso || row.iso3 === iso);
@@ -47,8 +61,7 @@
         const note = `<div class="stock-note"><span class="cm-aux">보조 자료 · 원문 확인 전</span><br>${esc(doc.as_of)} 조사 기준</div>`;
         if (!iso) {
             return `<p class="section-title">국가별 석탄 로드맵</p>${note}
-                ${rows.map((row) => `<article class="cm-item"><div class="cm-top">${pill(row, doc.labels)}<b class="cm-name">${esc(row.country_ko)}</b></div>
-                    <p class="cm-text">${esc(row.headline_ko)}</p></article>`).join('')}
+                ${regionsHtml(rows, doc.labels)}
                 <p class="cm-meta">국가를 누르면 단계별 계획과 출처가 나옵니다. 조사한 ${rows.length}개국만 실었습니다.</p>`;
         }
         const row = rows[0];
