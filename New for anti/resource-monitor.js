@@ -392,7 +392,7 @@
     };
     const regionsOn = () => !!(ui.byRegion && ui.iso && ui.view === 'facilities' && G?.ready(ui.iso) && ['facilities', 'prospects'].includes(ui.tab));
     const regionGroups = () => G.groups(ui.iso, facilitiesFor(ui.iso).filter((f) => !f._via && passFilter(f, 'region')), isDrawable);
-    // Before a region is picked the map shows shaded regions in place of the points.
+    // Before a region is picked the regions are shaded by count, under the facility points.
     const regionsOnly = () => regionsOn() && !ui.region && !ui.facilityId;
     let stageCache = { key: null, map: new Map() };
     const stages = () => {
@@ -531,7 +531,7 @@
         if (ui.view === 'pipes' || importsOn()) return out;
         if (ui.iso) {
             const list = facilitiesFor(ui.iso);
-            const pts = regionsOnly() ? [] : list.filter(isDrawable).filter((f) => passFilter(f));
+            const pts = list.filter(isDrawable).filter((f) => passFilter(f));
             const areas = ui.showAreas && X.isEnergy(ui.commodity) ? X.areasFor(manifest, ui.iso).filter((a) => a.geometry) : [];
             if (areas.length) {
                 out.push(new h.GeoJsonLayer({
@@ -579,7 +579,7 @@
                 radiusUnits: 'pixels',
                 lineWidthUnits: 'pixels',
                 getPosition: (f) => [f.location.lon, f.location.lat],
-                getRadius: (f) => (f.id === ui.facilityId ? 8 : f.id === ui.hoverId ? 6.5 : 4.5),
+                getRadius: (f) => (f.id === ui.facilityId ? 8 : f.id === ui.hoverId ? 6.5 : regionsOnly() ? 3.2 : 4.5),
                 getFillColor: (f) => {
                     const [r, g, b] = typeColor(f.facility_type);
                     // Approximate positions are drawn hollow: the point is a
@@ -593,7 +593,7 @@
                 },
                 getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 2.2 : 1.2),
                 updateTriggers: {
-                    getRadius: [ui.facilityId, ui.hoverId],
+                    getRadius: [ui.facilityId, ui.hoverId, regionsOnly()],
                     getLineColor: [ui.facilityId],
                     getLineWidth: [ui.facilityId],
                 },
@@ -1240,8 +1240,8 @@
         } else if (ui.iso) {
             const present = new Set(facilitiesFor(ui.iso).map((f) => f.facility_type));
             el.innerHTML = `<div class="rm-leg">
-                ${regionsOnly() ? G.legendHtml() : [...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
-                ${regionsOnly() ? '' : '<span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사·정확도 미상 위치</span>'}
+                ${regionsOnly() ? G.legendHtml() : ''}${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
+                <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사·정확도 미상 위치</span>
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
                 ${pipesOn() ? P.legendHtml(ui.commodity) : ''}
@@ -1249,7 +1249,7 @@
                 ${ui.tab === 'exports' && X.lanesFor(ui.iso, segmentNow()).length ? '<span><i class="rm-sw rm-sw-lane"></i>대표 항로(모형)</span>' : ''}
                 ${ui.showAreas && X.isEnergy(ui.commodity) && X.areasFor(manifest, ui.iso).some((x) => x.geometry) ? '<span><i class="rm-sw rm-sw-area"></i>공동개발·입찰 구역(참고용 경계)</span>' : ''}
                 ${ui.showRefs && ui.tab === 'prospects' && X.refPoints(manifest, ui.iso, ui.commodity).length ? '<span><i class="rm-dot rm-dot-hollow"></i>흰 빈 원 = 광상·탐사 지점</span>' : ''}
-                ${!regionsOnly() && facilitiesFor(ui.iso).some(isReview) ? '<span><i class="rm-dot rm-dot-review"></i>주황 테두리 = 검토 필요</span>' : ''}
+                ${facilitiesFor(ui.iso).some(isReview) ? '<span><i class="rm-dot rm-dot-review"></i>주황 테두리 = 검토 필요</span>' : ''}
                 ${facilitiesFor(ui.iso).some((f) => !isDrawable(f)) && capitals[ui.iso] ? '<span><i class="rm-dot rm-dot-nocoords"></i>회색 큰 점 = 좌표 없는 시설(수도에 임시 표시)</span>' : ''}</div>`;
         } else {
             el.innerHTML = `<div class="rm-leg"><b>${ui.commodity === 'oil_gas' ? '유전·가스전' : `${esc(COMMODITY_KO[ui.commodity])} ${ui.worldType ? esc(typeKo(ui.worldType)) : '시설'}`} 수</b>

@@ -11,7 +11,8 @@
     const OUT = '__out'; // has a point, inside no province (mostly offshore)
     const NONE = '__none'; // no coordinates
     const BINS = [1, 5, 20, 50, 100];
-    const FILL = [[40, 72, 116, 190], [33, 86, 150, 195], [37, 99, 180, 190], [59, 130, 225, 200], [125, 185, 250, 210]];
+    // Dark enough for the facility points on top: coal is grey and steel is light blue.
+    const FILL = [[30, 46, 74, 230], [30, 58, 104, 230], [31, 70, 134, 230], [34, 84, 164, 230], [42, 102, 196, 230]];
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = (n) => n.toLocaleString('ko-KR');
 
