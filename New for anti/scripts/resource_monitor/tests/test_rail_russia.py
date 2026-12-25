@@ -78,13 +78,14 @@ class NewsTest(unittest.TestCase):
         cls.data = read("resource_rail/news_v1.json")
 
     def test_items(self):
-        keys = {"id", "title", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
+        keys = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
         items = self.data["items"]
         self.assertEqual(self.data["topics"], TOPICS)
         self.assertEqual(len({n["id"] for n in items}), len(items))
         self.assertEqual(len({n["url"] for n in items}), len(items))
         for n in items:
             self.assertEqual(set(n), keys, n["id"])
+            self.assertIn(n["title_from"], {"page", "url"})
             self.assertIn(n["topic"], TOPICS)
             self.assertTrue(n["routes"] and set(n["routes"]) <= {"east", "west", "south", "all"})
             self.assertTrue(n["url"].startswith("https://"))
@@ -94,7 +95,7 @@ class NewsTest(unittest.TestCase):
         for n in self.data["items"]:
             if not n["verified"]:
                 self.assertEqual(n["figures"], [], n["id"])
-                self.assertNotRegex(n["summary_ko"], r"\d+(\.\d+)?\s*(%|달러|루블|톤)", n["id"])
+                self.assertNotRegex(n["title_ko"] + n["summary_ko"], r"%|\d+(\.\d+)?\s*(달러|루블|만 톤|톤)", n["id"])
             for f in n["figures"]:
                 self.assertEqual(set(f), {"label", "value", "unit", "as_of", "agency"})
 

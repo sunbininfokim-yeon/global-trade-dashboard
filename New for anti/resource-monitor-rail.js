@@ -44,6 +44,11 @@
         const rows = [...data.routes].sort((a, b) => on(a) - on(b));
         const trig = [route];
         return [
+            // A wide, all but invisible line under the drawn one: 3 px is hard to hit with a finger.
+            new h.PathLayer({
+                id: `${LAYER}-hit`, data: rows, pickable: true, widthUnits: 'pixels', getPath: (r) => r.path, getWidth: 16,
+                getColor: [148, 163, 184, 1], updateTriggers: { getPath: trig },
+            }),
             new h.PathLayer({
                 id: LAYER, data: rows, pickable: true, widthUnits: 'pixels', capRounded: true, jointRounded: true,
                 getPath: (r) => r.path, getWidth: (r) => (on(r) ? 5 : 3),
@@ -58,7 +63,7 @@
             }),
         ];
     };
-    const routeOf = (info) => ([LAYER, `${LAYER}-ports`].includes(info?.layer?.id) ? info.object || null : null);
+    const routeOf = (info) => ([LAYER, `${LAYER}-hit`, `${LAYER}-ports`].includes(info?.layer?.id) ? info.object || null : null);
 
     // ---- text -----------------------------------------------------------
     const swatch = (group) => `<i class="rm-pipe-sw" style="--c:rgb(${COLOR[group].join(',')})"></i>`;
@@ -74,7 +79,7 @@
     const newsFor = (r) => (news?.items || []).filter((n) => n.routes.includes(r.group) || n.routes.includes('all'))
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const cite = (n) => (n.agency ? `${esc(n.agency)} 인용, ${esc(n.outlet)}` : esc(n.outlet));
-    const article = (n) => `<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title_ko)}</a>
+    const article = (n) => `<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener" title="${esc(n.title)}">${esc(n.title_ko)}</a>
         ${n.verified ? '' : '<span class="rm-badge rm-badge-review">원문 미확인</span>'}
         <span class="rm-cite-text">${cite(n)} · ${n.date ? esc(n.date) : '날짜 미확인'}${n.routes.includes('all') ? ' · 러시아 철도 전체' : ''}<br>${esc(n.summary_ko)}
         ${n.verified ? n.figures.map((f) => `<br>${esc(f.label)} <b>${esc(f.value)} ${esc(f.unit)}</b> · ${esc(f.as_of)} 기준${f.agency ? ` · ${esc(f.agency)}` : ''}`).join('') : ''}</span></li>`;
@@ -85,7 +90,7 @@
         const empty = byTopic.filter(([, list]) => !list.length).map(([t]) => t);
         return `${byTopic.filter(([, list]) => list.length).map(([t, list]) => `<h4>${esc(t)}</h4><ul class="rm-cites">${list.map(article).join('')}</ul>`).join('')}
             ${empty.length ? `<p class="rm-small rm-dim">아직 등록한 기사가 없는 주제: ${empty.map(esc).join(', ')}</p>` : ''}
-            ${rows.some((n) => !n.verified) ? '<p class="rm-small rm-dim"><b>원문 미확인</b>은 검색 결과로만 본 기사입니다. 제목의 수치도 확인한 값이 아닙니다.</p>' : ''}
+            ${rows.some((n) => !n.verified) ? '<p class="rm-small rm-dim"><b>원문 미확인</b>은 검색 결과로만 본 기사입니다. 수치는 싣지 않았습니다. 링크에 마우스를 올리면 원제가 나옵니다.</p>' : ''}
             <p class="rm-small rm-dim">${esc(news.as_of)} 기준 목록</p>`;
     };
     const sourceHtml = () => {
@@ -98,7 +103,7 @@
     const listHtml = () => {
         if (!data) return '<p class="rm-small rm-dim">철도 노선 자료를 불러오지 못했습니다.</p>';
         const gaps = data.routes.flatMap((r) => r.gaps);
-        return `${noteHtml()}${Object.entries(data.groups).map(([k, ko]) => `<section class="rm-sec"><h4>${esc(ko)}</h4><ul class="rm-facs">${data.routes.filter((r) => r.group === k).map((r) => `<li>
+        return `${noteHtml()}<p class="rm-small rm-dim">여러 노선이 함께 쓰는 구간은 지도에서 한 색으로 보입니다. 아래에서 고르면 그 노선만 진하게 나옵니다.</p>${Object.entries(data.groups).map(([k, ko]) => `<section class="rm-sec"><h4>${esc(ko)}</h4><ul class="rm-facs">${data.routes.filter((r) => r.group === k).map((r) => `<li>
             <button type="button" class="rm-fac" data-rm-rail="${esc(r.key)}">${swatch(k)}
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${esc(r.via_ko)}${r.gaps.length ? ' · 항만 앞 끊김' : ''}</span></span></button></li>`).join('')}</ul></section>`).join('')}
             ${gaps.map((g) => `<p class="rm-small rm-dim">${esc(g.at)}: ${esc(g.ko)}</p>`).join('')}${sourceHtml()}`;
