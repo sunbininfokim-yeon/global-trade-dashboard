@@ -5,9 +5,18 @@ def get(u,data=None,h={}):
         with urllib.request.urlopen(urllib.request.Request(u,headers={**UA,**h},data=data),timeout=50) as r: return r.status,r.read(40_000_000).decode('utf-8','replace')
     except Exception as e: return type(e).__name__+str(e)[:70],''
 s,t=get('https://www.opm.gov/about-us/open-government/plum-reporting/plum-data/')
-for m in re.finditer(r'pbpub|serviceUrl|baseUrl|\$\.ajax|\.csv|fetch\(',t): print('CTX',m.start(),re.sub(r'\s+',' ',t[max(0,m.start()-250):m.start()+450]))
-for q in('site:x.com/SecRollins','site:x.com SecRollins when:30d','site:x.com "@SecScottBessent" when:30d','site:x.com/SecRubio when:14d','site:x.com/USTradeRep','site:x.com/howardlutnick'):
-    s,t=get('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+urllib.parse.quote(q)); ti=re.findall(r'<item><title>(.*?)</title>.*?<pubDate>(.*?)</pubDate>.*?<source url="(.*?)"',t,re.S); print('GX',q,s,len(ti)); [print('   ',d[5:16],u,html.unescape(x)[:200]) for x,d,u in ti[:12]]
-for u in('https://www.c-span.org/person/scott-bessent/','https://www.c-span.org/robots.txt','https://x.com/robots.txt','https://www.doi.gov/our-leadership','https://www.doi.gov/about','https://www.energy.gov/about-us','https://www.energy.gov/organization-chart','https://www.justice.gov/ag','https://www.bis.gov/about-bis/leadership','https://www.irs.gov/about-irs/todays-irs-organization','https://www.usgs.gov/about','https://home.treasury.gov/about/general-information/officials'):
-    s,t=get(u); b=re.sub(r'(?s)<(script|style|nav|header).*?</\1>',' ',t); b=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>','|',b))); b=re.sub(r'(\| ?)+','|',b); print('PG',u,s,b[600:3300] if 'robots' not in u else t[:900])
-    if 'leader' in u or 'about' in u: print('  LINKS',sorted({l for l in re.findall(r'href="([^"]+)"',t) if re.search('leader|official|director|secretary',l,re.I)})[:30])
+i=t.find('getFilters = '); print('CTX',re.sub(r'\s+',' ',t[i:i+2500]))
+api='https://escs.opm.gov/escs-net/api/pbpub/'
+J={'Content-Type':'application/json; charset=utf-8','Accept':'application/json'}
+s,a=get(api+'get-current-agencies',b'{}',J); print('AG',s,a[:1500])
+for body in({'page':1,'pageSize':20},{'agencyId':None,'componentId':None,'positionId':None,'searchTerm':'Foreign Assets','pageNumber':1,'pageSize':20,'isCFO':False,'isHistorical':False}):
+    s,a=get(api+'filter-records',json.dumps(body).encode(),J); print('FR',body,s,a[:1800])
+s,a=get(api+'download-data',None,J); print('DL',s,a[:600])
+i=t.find('downloadDataUrl'); print('DU',re.sub(r'\s+',' ',t[i:i+500]))
+for u in('https://www.doi.gov/interior-leadership','https://www.bis.gov/about-bis/bis-leadership-and-offices','https://www.justice.gov/dag','https://www.usgs.gov/about/key-officials','https://www.energy.gov/leadership-offices'):
+    s,t=get(u); b=re.sub(r'(?s)<(script|style|nav|header).*?</\1>',' ',t); b=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>','|',b))); print('PG',u,s,re.sub(r'(\| ?)+','|',b)[400:3500])
+out=[]
+for h in('SecRollins','SecScottBessent','SecRubio','USTradeRep','howardlutnick','SecretaryBurgum','SecretaryWright','SecWar','AGToddBlanche','SecDuffy','SecKennedy','SecretaryTurner','EDSecMcMahon','SecVetAffairs','SecMullinDHS','SecMullin','Sonderling47','DepSecState','DepSecWar','RussVought45','epaleezeldin','SBA_Kelly','jamiesongreer','VP','UnderSecTFI','IRSCommish','BLMDirector','UnderSecPD','USTreasury','USGS','BLMNational','BISgov','USDAForestService','UnderSecE','DeputySecDOE','DepSecDOI'):
+    s,t=get('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+urllib.parse.quote(f'site:x.com/{h} when:30d')); it=re.findall(r'<item><title>(.*?)</title><link>(.*?)</link>.*?<pubDate>(.*?)</pubDate>',t,re.S)
+    print('GX',h,s,len(it),'|',' || '.join(html.unescape(x[0])[:80] for x in it[:3])); out+=[(h,x[0][:60],x[1]) for x in it[:4]] if len(it) and len(out)<48 else []
+json.dump(out,open('links.json','w'))
