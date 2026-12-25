@@ -50,27 +50,27 @@
     const GOODS = {
         copper: '구리', nickel: '니켈', cobalt: '코발트', lithium: '리튬', aluminum: '알루미늄', alumina: '알루미나', bauxite: '보크사이트', zinc: '아연', lead: '납',
         tin: '주석', gold: '금', silver: '은', platinum: '백금', palladium: '팔라듐', molybdenum: '몰리브덴', chromium: '크롬', manganese: '망간', iron_ore: '철광석',
-        coal: '석탄', uranium: '우라늄', rare_earths: '희토류', gold_equivalent: '금 환산', copper_ore: '구리 광석', copper_concentrate: '구리 정광',
+        coal: '석탄', uranium: '우라늄', rare_earths: '희토류', gold_equivalent: '금 환산', lithium_carbonate: '탄산리튬', copper_ore: '구리 광석', copper_concentrate: '구리 정광',
         'copper ore': '구리 광석', 'copper concentrate': '구리 정광', 'zinc-lead ore': '아연·납 광석', 'copper-nickel ore': '구리·니켈 광석',
         'rare earth oxides': '희토류 산화물', 'NdPr oxide': '네오디뮴·프라세오디뮴 산화물', electricity: '전력',
         pgm: '백금족 합계(PGM)', spodumene_concentrate: '스포듀민 정광(리튬 원료)', nepheline: '네펠린 광석',
     };
     const SCOPE = { mine: '광산 단위', operator: '회사 전체', project: '사업장·단지 전체', plant: '발전소 단위' };
     const CATEGORY = {
-        proven: '확정(proven)', probable: '추정(probable)', proven_probable: '확정+추정(proven+probable)', measured: '정측(measured)', indicated: '개산(indicated)', inferred: '예상(inferred)',
+        proven: '확정(proven)', probable: '추정(probable)', proven_probable: '확정+추정(proven+probable)', unspecified: '구분 미기재(합계)', measured: '정측(measured)', indicated: '개산(indicated)', inferred: '예상(inferred)',
         measured_indicated: '정측+개산(measured+indicated)', measured_indicated_inferred: '정측+개산+예상', indicated_inferred: '개산+예상(indicated+inferred)', recoverable: '가채', in_place: '부존', unspecified: '구분 미상',
     };
     const UNIT = {
         'thousand tonnes': '천 톤', 'million m3': '백만 m³', tonne: '톤', t: '톤', kt: '천 톤', Mt: '백만 톤', thousand_m3: '천 m³', kilolitre: 'kL', thousand_barrels: '천 배럴',
         MMSCF: '백만 ft³', koz: '천 온스', oz: '온스', 'thousand oz': '천 온스', 'million oz': '백만 온스', 'million lb': '백만 파운드', 'thousand lb': '천 파운드',
-        'billion lb': '십억 파운드', 'thousand short tons': '천 쇼트톤', 'million short tons': '백만 쇼트톤', 'short tons': '쇼트톤', 'kt Li2O': '천 톤(Li₂O)', 'Mt Li2O': '백만 톤(Li₂O)', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh', 't (wet)': '톤(습윤)', 't (dry)': '톤(건조)', 't (dry, SC6)': '톤(건조, SC6 환산)', 'thousand barrels per day': '천 배럴/일',
+        'billion lb': '십억 파운드', 'thousand short tons': '천 쇼트톤', 'million short tons': '백만 쇼트톤', 'short tons': '쇼트톤', 'million long tons': '백만 롱톤', 'kt Li2O': '천 톤(Li₂O)', 'Mt Li2O': '백만 톤(Li₂O)', dmt: '건조 톤', Moz: '백만 온스', 'million kWh': '백만 kWh', 't (wet)': '톤(습윤)', 't (dry)': '톤(건조)', 't (dry, SC6)': '톤(건조, SC6 환산)', 'thousand barrels per day': '천 배럴/일',
         'billion cubic metres': '십억 m³', '1000 metric tons': '천 톤',
     };
     const good = (c) => esc(GOODS[c] || c);
     const unit = (u) => esc(UNIT[u] || u);
     const link = (s) => (s?.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher || s.title)}</a>` : esc(s?.publisher || s?.title || ''));
     // Attributable tonnage is one company's cut of a mine, not what the mine produced.
-    const share = (m) => (/지분[^.]*몫|Rio Tinto 몫/.test(m.basis) ? '<br><span class="rm-warn">이 회사의 몫만 적은 값(시설 전체 아님)</span>' : '');
+    const share = (m) => (/지분 [\d.]+% 몫|지분[^.]*몫|Rio Tinto 몫|귀속분이라고/.test(m.basis) ? '<br><span class="rm-warn">이 회사의 몫만 적은 값(시설 전체 아님)</span>' : '');
     const period = (m) => `${esc(m.year)}${m.reporting_period ? `<br><span class="rm-dim">${esc(m.reporting_period)}</span>` : ''}`;
 
     const statusHtml = (u) => `${STATUS[u.status] || esc(u.status)} <span class="rm-dim">(${esc(u.status_as_of)} 기준 · ${link(u.status_source || u.source)})</span>`;
