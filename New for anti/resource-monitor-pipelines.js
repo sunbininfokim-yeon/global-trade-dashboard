@@ -170,9 +170,12 @@
         <li>해안선: <a href="${esc(data.land_source.url)}" target="_blank" rel="noopener">${esc(data.land_source.dataset)}</a> · 퍼블릭 도메인. 해저 구간은 이 해안선으로 계산했습니다.</li></ul>
         <p class="rm-small rm-dim">가공: ${esc(data.changes_ko)}</p></details>`;
 
-    const worldHtml = (commodity, show) => {
+    const worldHtml = (commodity, show, plain) => {
         if (!applies(commodity) || !data) return '';
         const rows = routesFor(commodity).sort(byCapacity);
+        if (plain) return `<p class="rm-summary">주요 파이프라인 <b>${rows.length}</b>개</p>
+            <p class="rm-small rm-dim">세계 지도에는 국경을 넘거나 용량이 큰 노선을 그립니다. 국가를 누르면 그 나라의 모든 노선이 나옵니다.</p>
+            ${NOTE}<ul class="rm-facs">${rows.map((r) => row(r)).join('')}</ul>${cites()}`;
         return `<details class="rm-pipes"><summary>주요 파이프라인 ${rows.length}개</summary>
             <p class="rm-small">세계 지도에는 국경을 넘거나 용량이 큰 노선을 더해 그립니다. 국가를 누르면 그 나라의 모든 노선이 나옵니다.</p>
             ${toggle(show)}${NOTE}<ul class="rm-facs">${rows.map((r) => row(r)).join('')}</ul>${cites()}</details>`;
@@ -189,7 +192,7 @@
         const rows = (all || []).filter((r) => fits(r.fuel, commodity));
         const has = !!data.country_counts[iso];
         const live = rows.filter((r) => r.status === 'operating').length;
-        return `${toggle(show)}
+        return `${show == null ? '' : toggle(show)}
             <section class="rm-sec"><h4>주요 노선</h4>
                 ${iso === 'KOR' ? koreaHtml(commodity) : drawn.length ? `<ul class="rm-facs">${drawn.map((r) => row(r)).join('')}</ul>${NOTE}` : '<p class="rm-small rm-dim">따로 묶은 주요 노선이 없습니다. 아래 목록에서 고르세요.</p>'}</section>
             <section class="rm-sec"><h4>전체 목록 <span class="rm-tag rm-tag-fac">GEM</span></h4>
