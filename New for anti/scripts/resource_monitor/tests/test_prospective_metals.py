@@ -4,6 +4,7 @@ import unittest
 import shapely
 from shapely.geometry import shape
 
+import deposit_tables
 import prospective
 import prospective_metals as metals
 
@@ -99,6 +100,99 @@ class MetalLayerTests(unittest.TestCase):
         self.assertEqual(rows["142sbK0005b"]["undiscovered"][0]["mean"], 41.1)
         self.assertEqual(rows["003sbK0001a"]["rating"]["value"], "R1")
         self.assertEqual(rows["150sbK0043"]["iso3"], ["BLR", "UKR"])
+
+    def test_lithium_source_values(self):
+        rows = {f["id"]: f["properties"] for f in self.layers["lithium_us"]}
+        south = rows["lithium-south-domain-2"]["undiscovered"][0]
+        self.assertEqual((south["mean"], south["p50"], south["p5"], south["unit"]), (3120, 1490, 11400, "kt Li2O"))
+        north = rows["lithium-north-domain-1"]["undiscovered"][0]
+        self.assertEqual((north["mean"], north["p95"], north["p50"], north["p10"], north["unit"]),
+                         (2_220_000, 0, 837_000, 5_460_000, "t Li2O"))
+
+    def test_grids_are_not_amounts(self):
+        for key in (*metals.CANADA_GRIDS, "lead_zinc"):
+            for f in self.layers[key]:
+                p = f["properties"]
+                self.assertEqual((p["identified"], p["undiscovered"]), ([], []))
+                self.assertIn("매장량이나 자원량이 아니다", p["not_assessed"])
+                self.assertTrue(p["rating"]["value"].startswith(">= "))
+        for key in metals.CANADA_GRIDS:
+            whole, top = (shape(f["geometry"]) for f in self.layers[key])
+            self.assertGreater(top.intersection(whole).area / top.area, 0.95)
+
+    def test_us_focus_areas(self):
+        rows = [f for k in metals.US_HALVES for f in self.layers[k]]
+        self.assertEqual(len(rows), 851)
+        self.assertEqual(len({f["id"] for f in rows}), 851)
+        first = next(f["properties"] for f in rows if f["id"] == "AK1001a")
+        self.assertEqual(first["commodities"], ["antimony", "arsenic", "bismuth", "tellurium", "tungsten", "gold",
+                                                "silver"])
+        self.assertEqual(first["rating"]["documented"], [])
+
+    def test_deposits(self):
+        rows = self.layers["deposits_metals"]
+        self.assertGreater(len(rows), 3000)
+        seen = set()
+        for f in rows:
+            p = f["properties"]
+            self.assertEqual(f["geometry"]["type"], "Point")
+            lon, lat = f["geometry"]["coordinates"]
+            self.assertTrue(-180 <= lon <= 180 and -90 <= lat <= 90)
+            self.assertEqual(p["kind"], "deposit")
+            self.assertTrue(p["name"] and p["commodities"] and p["sources"])
+            self.assertLessEqual(set(p["commodities"]), set(metals.TARGETS))
+            self.assertLessEqual(set(p["iso3"]), self.known | {"NCL", "XKX"})
+            self.assertRegex(p["source_url"], r"^https://")
+            seen |= set(p["commodities"])
+        self.assertEqual(seen, set(metals.TARGETS))
+        north = {f["properties"]["name"] for f in rows if f["properties"]["iso3"] == ["PRK"]}
+        self.assertEqual(north, {"Geumdeogsan", "Jaeryeong", "Musan", "Yonghung-Kaechon area", "Songjin Deposits",
+                                 "Jongju", "Komdok"})
+        musan = next(f["properties"] for f in rows if f["properties"]["name"] == "Musan")
+        self.assertIn("Musan", musan["facility"]["name"])
+
+    def test_deposit_commodities(self):
+        read = metals.deposit_commodities
+        self.assertEqual(read("Zinc, Lead, Silver"), ["lead", "zinc"])
+        self.assertEqual(read("Gold, PGE, Silver"), ["gold", "platinum"])
+        self.assertEqual(read("Titanium-zirconium-REE"), ["rare_earths"])
+        self.assertEqual(read("Aluminium", "Surficial"), ["bauxite"])
+        self.assertEqual(read("Aluminium", "Igneous"), ["aluminum"])
+        self.assertEqual(read("Titanium, platinized leadership"), [])
+
+    def test_printed_tables(self):
+        below = """
+Deposit Name                  Country           Latitude        Longitude       Commodities                  Deposit Type        Reference
+Aginskoe                      Russia            55 30 37N       157 51 54E      Gold, Silver, Copper,        Hydrothermal        A, 2000.
+                                                                                Bismuth
+Krasno                        Czech Republic 50 6 N             12 048 E        Tin, Tungsten                Hydrothermal        B, 1998.
+Somewhere                     Chile             10 30 S         70 15 W         Iron                         Igneous             C, 1998.
+"""
+        a, b, c = deposit_tables.rows(below, name_first=True)
+        self.assertEqual((a["name"], a["place"], a["commodities"]), ("Aginskoe", "Russia", "Gold, Silver, Copper, Bismuth"))
+        self.assertAlmostEqual(a["lat"], 55.51028, places=4)
+        self.assertEqual((b["place"], round(b["lon"], 3), b["commodities"]), ("Czech Republic", 12.8, "Tin, Tungsten"))
+        self.assertEqual((c["lat"], c["lon"]), (-10.5, -70.25))
+        centred = """
+Country      Deposit Name           (DD)       (DD)        Commodities         Type           Reference
+                                                           Copper,                            Landtwing
+Argentina    Agua Rica              -27.3708    -66.2800                       Hydrothermal
+                                                           molybdenum                         2002
+             Salar del Hombre
+Argentina                           -25.3833    -67.1000   Lithium, boron      Sedimentary    Godeas
+             Muerto
+"""
+        a, b = deposit_tables.rows(centred, centred=True)
+        self.assertEqual((a["name"], a["commodities"], a["type"]), ("Agua Rica", "Copper, molybdenum", "Hydrothermal"))
+        self.assertEqual((b["name"], b["place"], b["commodities"]),
+                         ("Salar del Hombre Muerto", "Argentina", "Lithium, boron"))
+
+    def test_same_deposit_from_two_sources_is_one_point(self):
+        def row(name, lon, iso="AUS"):
+            return {"name": name, "iso3": [iso], "lon": lon, "lat": -20.0}
+        rows = [row("Mount Isa mine", 139.0), row("Mount Isa (Hilton)", 139.1), row("Mount Isa", 145.0),
+                row("George Fisher", 139.0)]
+        self.assertEqual([len(g) for g in metals.merge_deposits(rows)], [2, 1, 1])
 
     def test_feature_needs_estimate_or_reason(self):
         with self.assertRaises(ValueError):
