@@ -47,6 +47,7 @@
     ];
     const COMMODITY_KO = Object.fromEntries(GROUPS.flatMap((g) => g.items));
     COMMODITY_KO.oil_gas = '원유·가스';
+    COMMODITY_KO.potash = '칼륨'; // potential areas only: no facilities
     // The menu: what to look at first, then which one. An item is a commodity, or
     // a commodity plus a view (`v`) or one facility type (`t`).
     const goods = (key) => GROUPS.find((g) => g.key === key).items.map(([c, l]) => ({ c, l }));
@@ -57,7 +58,10 @@
             ['제련', [['copper', '구리'], ['aluminum', '알루미늄'], ['zinc', '아연'], ['lead', '납'], ['nickel', '니켈'], ['cobalt', '코발트'], ['rare_earths', '희토류'], ['tin', '주석'], ['gold', '금'], ['silver', '은']].map(([c, l]) => ({ c, t: 'metal_plant', l }))],
             ['제철', [{ c: 'steel', l: '제철소' }]]] },
         { key: 'port', label: '항만', items: [['oil_gas', '원유·가스'], ['coal', '석탄'], ['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['copper', '구리'], ['nickel', '니켈'], ['aluminum', '알루미늄']].map(([c, l]) => ({ c, v: 'ports', l })) },
-        { key: 'potential', label: '유망 지역', items: [['copper', '구리'], ['oil', '석유'], ['gas', '가스']].map(([c, l]) => ({ c, v: 'potential', l })) },
+        { key: 'potential', label: '유망 지역', rows: [['에너지', [['oil', '석유'], ['gas', '가스'], ['coal', '석탄']]],
+            ['금속', [['copper', '구리'], ['nickel', '니켈'], ['cobalt', '코발트'], ['lithium', '리튬'], ['rare_earths', '희토류'], ['graphite', '흑연'], ['zinc', '아연'], ['lead', '납'], ['tin', '주석'], ['gold', '금'], ['platinum', '백금']]],
+            ['광석', [['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['manganese', '망간'], ['potash', '칼륨']]]]
+            .map(([l, list]) => [l, list.map(([c, k]) => ({ c, v: 'potential', l: k }))]) },
         { key: 'risk', label: '수급 위험', items: [['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'risk', s, l: S.SEG[s] })) },
     ];
     const itemsOf = (m) => m.items || m.rows.flatMap(([, list]) => list);
@@ -1553,7 +1557,7 @@
         ui.showRefs = true;
         resetFilters();
         if (type && ui.iso) ui.typeFilter = type;
-        try { localStorage.setItem('rm.commodity', key); } catch (_) { /* private mode */ }
+        try { if (key !== 'potash') localStorage.setItem('rm.commodity', key); } catch (_) { /* private mode */ }
         redraw();
         if (zoomedIn) flyToCountry(ui.iso);
         if (ui.iso) loadCountryDetail(ui.iso);
@@ -1592,6 +1596,7 @@
             if (m && m !== sectionNow()) choose(itemId(itemsOf(m)[0]));
         } else if (t.dataset.rmMenu) choose(t.dataset.rmMenu);
         else if (t.dataset.rmZone) selectZone(t.dataset.rmZone);
+        else if (t.dataset.rmPotkind) { V.choose(ui.commodity, t.dataset.rmPotkind); ui.listLimit = PAGE; ui.keepScroll = true; redraw(); openTab(); }
         else if (t.dataset.rmImport) { const was = ui.tab; ui.importSeg = t.dataset.rmImport; ui.tab = 'imports'; ui.keepScroll = was === 'imports'; redraw(); if (was !== 'imports') ui.host.resetView(); }
         else if (t.dataset.rmRiskStrait) { S.pick('strait', t.dataset.rmRiskStrait); ui.keepScroll = true; redraw(); }
         else if (t.dataset.rmRiskOrigin) { S.pick('origin', t.dataset.rmRiskOrigin); ui.keepScroll = true; redraw(); }
@@ -1682,6 +1687,7 @@
             wellGate = '';
             syncWells();
         } else if (e.target.matches('[data-rm-pipes]')) { ui.showPipes = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
+        else if (e.target.matches('[data-rm-potdep]')) { V.setOverlay(e.target.checked); ui.keepScroll = true; redraw(); openTab(); }
         else if (e.target.matches('[data-rm-rails]')) {
             ui.showRail = e.target.checked;
             ui.railKey = null;
