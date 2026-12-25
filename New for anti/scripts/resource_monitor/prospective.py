@@ -34,6 +34,9 @@ COPPER_ZIP = "https://pubs.usgs.gov/sir/2010/5090/z/sir20105090z_gis.zip"
 COPPER_PAGE = "https://pubs.usgs.gov/publication/sir20105090Z"
 OIL_FILES = "https://pubs.usgs.gov/dds/dds-069/dds-069-ff/"
 OIL_PAGE = "https://pubs.usgs.gov/publication/ds69FF"
+# VLIZ Marine Regions, exclusive economic zones (CC BY 4.0). A review aid, not a legal boundary.
+ZONES_URL = ("https://geo.vliz.be/geoserver/MarineRegions/wfs?service=WFS&version=1.0.0"
+             "&request=GetFeature&typeName=eez&outputFormat=")
 
 # Names used by the copper source that the repository crosswalk does not carry.
 EXTRA_NAMES = {
@@ -308,18 +311,55 @@ def country_shapes():
     return codes, shapes
 
 
+def zone_countries(props):
+    """Every party to a zone: the territory, both sides of a joint area, all claimants."""
+    codes = [props[f"iso_ter{i}"] for i in (1, 2, 3)]
+    if props["pol_type"] != "200NM" or not any(codes):
+        # For a claim over one territory the second claimant is only named as sovereign.
+        codes += [props[f"iso_sov{i}"] for i in (1, 2, 3)]
+    # The country files hold Svalbard and Jan Mayen under Norway.
+    return list(dict.fromkeys({"SJM": "NOR"}.get(c, c) for c in codes if c))
+
+
+def sea_zones(cache):
+    zones = []
+    for path in sorted((cache / "eez").glob("part-*.json")):
+        for f in json.loads(path.read_text(encoding="utf-8"))["features"]:
+            # Only shares of area are read from these. Keeping topology would take minutes.
+            shape = shapely.simplify(shapely.geometry.shape(f["geometry"]), 0.01,
+                                     preserve_topology=False)
+            zones.append((shape if shape.is_valid else shapely.make_valid(shape),
+                          zone_countries(f["properties"])))
+    if len(zones) < 280:
+        raise ValueError(f"Only {len(zones)} maritime zones in the cache")
+    return zones
+
+
+def zones_under(geom, zones, share=0.005):
+    """Countries of the zones that cover at least this share of the polygon, largest first."""
+    found = []
+    for shape, codes in zones:
+        part = shapely.clip_by_rect(shape, *geom.bounds)
+        if not part.is_empty:
+            area = shapely.make_valid(part).intersection(geom).area
+            if area >= geom.area * share:
+                found.append((area, codes))
+    found.sort(key=lambda x: -x[0])
+    return list(dict.fromkeys(c for _, codes in found for c in codes))
+
+
 def overlapping(geom, codes, shapes, share=0.005):
     """Countries whose land covers at least this share of the polygon."""
     least = geom.area * share
     return [c for c, s in zip(codes, shapes) if s.intersects(geom) and s.intersection(geom).area >= least]
 
 
-def oil_countries(record, geom, codes, shapes):
-    """Onshore countries listed by the source; land overlap where it lists none."""
+def oil_countries(record, geom, codes, shapes, zones):
+    """Onshore countries listed by the source; else land overlap; else maritime zones."""
     crosswalk = json.loads((ROOT / "resource_monitor/country_crosswalk.json").read_text(encoding="utf-8"))
     names = [record[f"Country {i}"].strip() for i in range(1, 8) if record.get(f"Country {i}", "").strip()]
     if not names:
-        return overlapping(geom, codes, shapes)
+        return overlapping(geom, codes, shapes) or zones_under(geom, zones)
     found, land = [], overlapping(geom, codes, shapes)
     for name in names:
         listed = OIL_NAMES.get(name) or [crosswalk[name]]
@@ -388,10 +428,11 @@ def build_oil(cache):
     geoms = corrected({code: shapely.union_all(u[2]) for code, u in units.items()}, records)
     geoms = list(geoms.values())
     codes, shapes = country_shapes()
+    zones = sea_zones(cache)
     features = [
         {"type": "Feature", "id": code, "geometry": geojson(s),
          "properties": oil_feature(code, name, sheet, records[code], products,
-                                   oil_countries(records[code], g, codes, shapes))}
+                                   oil_countries(records[code], g, codes, shapes, zones))}
         for (code, (name, sheet, _)), g, s in
         zip(units.items(), geoms, simplify(geoms, 0.02, island=0.002, hole=0.004))]
     years = [f["properties"]["assessed_year"] for f in features if f["properties"]["assessed_year"]]
@@ -399,7 +440,8 @@ def build_oil(cache):
         "key": "oil_gas", "commodities": ["oil_gas", "oil", "gas"], "file": "oil_gas.json",
         "title_ko": "석유·가스 유망 구역", "assessed": f"{min(years)}~{max(years)}",
         "count": len(features),
-        "license": "USGS, 이용·접근 제한 없음. 출처 표시 권장",
+        "license": "USGS, 이용·접근 제한 없음. 출처 표시 권장. "
+                   "해상 구역의 나라: Flanders Marine Institute (VLIZ) Marine Regions, CC BY 4.0",
         "processing_ko": "경계를 단순화하고(약 0.02도) 아주 작은 섬과 구멍을 뺐다. USGS가 승인한 가공이 아니다",
         "source": {"title": "Supporting data for the U.S. Geological Survey 2012 world assessment of "
                             "undiscovered oil and gas resources (DDS 69-FF)",
@@ -409,6 +451,14 @@ def build_oil(cache):
 def fetch_oil(cache):
     for name in ("GIS.zip", "tabtables.zip"):
         download(OIL_FILES + name, cache / "dds69ff" / name)
+    # The whole layer is too large for one request, so take it a few zones at a time.
+    listing = cache / "eez/list.csv"
+    download(ZONES_URL + "csv&propertyName=mrgid", listing)
+    with listing.open(encoding="utf-8") as f:
+        ids = [r["mrgid"] for r in csv.DictReader(f)]
+    for i in range(0, len(ids), 6):
+        download(f"{ZONES_URL}application/json&CQL_FILTER=mrgid%20IN%20({','.join(ids[i:i + 6])})",
+                 cache / f"eez/part-{i:03}.json")
 
 
 LAYERS = {"copper": (fetch_copper, build_copper), "oil_gas": (fetch_oil, build_oil)}

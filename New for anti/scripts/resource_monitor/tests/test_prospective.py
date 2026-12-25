@@ -14,7 +14,7 @@ COMMODITIES = {"copper": {"copper"}, "oil_gas": {"oil", "gas", "ngl"}}
 FIELDS = {"name", "iso3", "kind", "assessed_year", "offshore", "identified", "undiscovered",
           "not_assessed", "source_url"}
 # Territories without a file in resource_provinces.
-OTHER_CODES = {"PRI", "VGB", "GUF", "ESH"}
+OTHER_CODES = {"PRI", "VGB", "GUF", "ESH", "FRO", "FLK"}
 
 
 def load(name):
@@ -122,6 +122,26 @@ class ProspectiveTests(unittest.TestCase):
         self.assertTrue(all(p["identified"] == [] for p in rows.values()))
         self.assertEqual(rows["71460101"]["iso3"], ["TCD", "CAF", "SDN", "SSD", "KEN", "TZA", "ETH"])
         self.assertNotIn("PRK", {c for p in rows.values() for c in p["iso3"]})
+
+    def test_offshore_countries(self):
+        rows = {f["id"]: f["properties"]["iso3"] for f in self.layers["oil_gas"]["features"]}
+        # Beyond every 200-mile zone: off Newfoundland, and the central Arctic Ocean.
+        self.assertEqual({k for k, v in rows.items() if not v}, {"52150103", "00010201"})
+        self.assertEqual(rows["60360103"], ["BRA"])
+        self.assertEqual(rows["40250102"], ["GBR"])
+        self.assertEqual(rows["60600101"], ["FLK", "GBR", "ARG"])  # every claimant
+
+    def test_zone_countries(self):
+        def zone(kind, territory, sovereign):
+            return {"pol_type": kind, **{f"iso_ter{i}": c for i, c in enumerate(territory, 1)},
+                    **{f"iso_sov{i}": c for i, c in enumerate(sovereign, 1)}}
+        none = None
+        self.assertEqual(prospective.zone_countries(
+            zone("200NM", ("GUF", none, none), ("FRA", none, none))), ["GUF"])
+        self.assertEqual(prospective.zone_countries(
+            zone("Overlapping claim", ("FLK", "FLK", none), ("GBR", "ARG", none))), ["FLK", "GBR", "ARG"])
+        self.assertEqual(prospective.zone_countries(
+            zone("200NM", ("SJM", none, none), ("NOR", none, none))), ["NOR"])
 
     def test_polygons_filed_under_the_wrong_code(self):
         shapes = {f["id"]: shape(f["geometry"]) for f in self.layers["oil_gas"]["features"]}

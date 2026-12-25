@@ -584,6 +584,7 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 |---|---|---|
 | [USGS SIR 2010-5090-Z](https://pubs.usgs.gov/publication/sir20105090Z) (Dicken 외, 2016), [GIS](https://pubs.usgs.gov/sir/2010/5090/z/sir20105090z_gis.zip) | 반암 구리 구역 192곳, 퇴적암형 구리 구역 48곳의 경계, 확인 자원, 미발견 추정치 | 접근 제한 없음(메타데이터 `accconst: None`). 보고서 원문: "this information product, for the most part, is in the public domain". 출처 표시를 권하고, 고친 내용을 밝혀야 하며, USGS가 승인한 것처럼 보이면 안 된다. "not meant to be used or displayed at any scale larger than 1:1,000,000" |
 | [USGS DDS 69-FF](https://pubs.usgs.gov/publication/ds69FF) (2013)의 `GIS.zip`, `tabtables.zip` | 석유·가스 평가 단위 339곳(세계 270, 북극 69)의 경계와 추정치. 경계는 [doi 10.5066/P94Z7QC2](https://doi.org/10.5066/P94Z7QC2)와 같은 자료다. | 메타데이터 원문: 접근 제한 `none`, 이용 제한 `none`. USGS는 정확성과 용도 적합성을 보증하지 않는다. |
+| [VLIZ Marine Regions 배타적경제수역](https://www.marineregions.org/disclaimer.php) (Flanders Marine Institute, `geo.vliz.be` WFS, 2026-12-25) | 원문에 나라가 없는 해상 석유·가스 구역 74곳의 나라 코드. 경계 자체는 싣지 않는다. | CC BY 4.0. 법적 경계가 아니다. 약관 페이지는 이번에 열지 못해 저장소의 기존 기록을 따랐다. |
 
 - 원본은 커밋하지 않는다. SHA256: 구리 GIS(69,609,908 bytes) `37c57c2d9b1ff6b07b65eaf6556ad514c85a4e35ac886dbe62a48c29d853af21`, 석유·가스 GIS(3,229,721) `119989548760b89b7fcb49bcb9a9585f493dafb5d9a4eb568c676cad9369eba5`, tabtables(923,449) `84f6fc05e94095b929a3f83e45dd56b0a9b7c14b30098098040925e164c79353`.
 - 가공: 경계 단순화(구리 약 0.03도, 석유·가스 약 0.02도), 소수 3자리, 0.002제곱도 미만 섬과 0.004제곱도 미만 구멍 제외. 북극 도형은 극 투영에서 WGS84로 바꾸고 날짜변경선에서 나눴다.
