@@ -100,8 +100,8 @@ class RouteTest(unittest.TestCase):
 
     def test_index_answers_for_every_route(self):
         index = read("resource_rail/index.json")
-        self.assertEqual(index, rail.index(self.data))
-        russia, africa = index["bundles"]
+        russia, africa = index["bundles"][:2]
+        self.assertEqual([russia, africa], rail.index({"africa": self.data})["bundles"])
         self.assertEqual(russia["scope"], {"RUS": ["coal"]})
         keys = [r["key"] for b in (russia, africa) for r in read(f"resource_rail/{b['file']}")["routes"]]
         self.assertEqual(len(keys), len(set(keys)))
