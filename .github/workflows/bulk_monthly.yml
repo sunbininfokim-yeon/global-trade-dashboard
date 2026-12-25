@@ -40,12 +40,33 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: python -m unittest tests.test_bulk_monthly -v
-      - name: Collect and build
+      - name: Collect trade by month and build
         if: github.event_name != 'pull_request'
         env:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
         run: python -m shipping_capacity.bulk_monthly --fetch
-      - name: Commit
+      - name: Commit trade months
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          for f in "New for anti/public/data/bulk_trade_monthly_v1.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_raw.csv.gz" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_port_months.json"; do
+            [ -e "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh monthly bulk trade"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
+      # Slower and optional: if it fails, the trade months above are already saved.
+      - name: Collect port totals by month and rebuild
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 22
+        run: python -m shipping_capacity.bulk_monthly --fetch-ports
+      - name: Commit port months
         if: github.event_name != 'pull_request'
         working-directory: .
         run: |

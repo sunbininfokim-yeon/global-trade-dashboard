@@ -23,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -45,6 +46,7 @@ SEES_ENOUGH = 0.7  # one side alone counts when it saw this much of the pair's a
 UNIT_CHECK_MIN_KG = 20_000_000
 PORT_FIELDS = ("import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
 PORT_BATCH = 10
+PORT_BUDGET_SECONDS = 15 * 60
 PORT_ROW_LIMIT = 1000  # ArcGIS page size: a full page means a cut answer
 
 
@@ -95,6 +97,7 @@ def fetch(config: dict[str, Any], client: Any, periods: list[str], sleep: Callab
                     if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
                         raise
                     sleep(15 * (attempt + 1))
+            print(f"{hs} {periods[i]}..: {len(data)} rows", file=sys.stderr, flush=True)
             for r in data:
                 period, reporter, partner = str(r.get("period")), str(r.get("reporterCode")), str(r.get("partnerCode"))
                 filed[period].add(reporter)
@@ -115,32 +118,41 @@ def fetch_ports(iso3: list[str], periods: list[str], client: Any, sleep: Callabl
         raise ValueError("unsafe ISO3")
     stats = [{"statisticType": "sum", "onStatisticField": f, "outStatisticFieldName": f"s_{f}"} for f in PORT_FIELDS]
     stats.append({"statisticType": "max", "onStatisticField": "date", "outStatisticFieldName": "latest"})
-    ports: dict[str, dict[str, list[int]]] = defaultdict(dict)
-    latest = ""
-    for period in periods:
+    started = time.monotonic()
+
+    def ask(job: tuple[str, list[str]]) -> list[dict[str, Any]] | None:
+        period, batch = job
         y, m = int(period[:4]), int(period[4:])
-        start, end = date(y, m, 1), date(y + m // 12, m % 12 + 1, 1)
-        for i in range(0, len(iso3), PORT_BATCH):
-            params = {"where": "ISO3 IN (" + ",".join(f"'{c}'" for c in iso3[i:i + PORT_BATCH]) + f") AND date >= DATE '{start}' AND date < DATE '{end}'",
-                      "groupByFieldsForStatistics": "portid", "outStatistics": json.dumps(stats)}
-            for attempt in range(4):
-                sleep(0.3)
-                try:
-                    rows = client._query(DAILY, params)
-                    break
-                except Exception:  # noqa: BLE001 — retried, then raised
-                    if attempt == 3:
-                        raise
-                    sleep(8 * (attempt + 1))
-            if len(rows) >= PORT_ROW_LIMIT:
-                raise RuntimeError("PortWatch answer may be cut")
-            for r in rows:
+        params = {"where": "ISO3 IN (" + ",".join(f"'{c}'" for c in batch) + f") AND date >= DATE '{date(y, m, 1)}' AND date < DATE '{date(y + m // 12, m % 12 + 1, 1)}'",
+                  "groupByFieldsForStatistics": "portid", "outStatistics": json.dumps(stats)}
+        for attempt in range(3):
+            if time.monotonic() - started > PORT_BUDGET_SECONDS:
+                return None
+            try:
+                rows = client._query(DAILY, params)
+            except Exception:  # noqa: BLE001 — retried; then this month of these countries stays unknown
+                sleep(8 * (attempt + 1))
+                continue
+            return rows if len(rows) < PORT_ROW_LIMIT else None
+        return None
+
+    jobs = [(p, iso3[i:i + PORT_BATCH]) for p in reversed(periods) for i in range(0, len(iso3), PORT_BATCH)]
+    ports: dict[str, dict[str, list[int]]] = defaultdict(dict)
+    latest, missed = "", 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for (period, _), rows in zip(jobs, pool.map(ask, jobs)):
+            missed += rows is None
+            for r in rows or []:
                 if not SAFE_PORT_ID.match(str(r.get("portid", ""))):
                     continue
                 latest = max(latest, _as_date(r.get("latest")) or "")
                 values = [round(r.get(f"s_{f}") or 0) for f in PORT_FIELDS]
                 if any(values):
                     ports[r["portid"]][period] = values
+    if missed:
+        print(f"warning: {missed} of {len(jobs)} PortWatch batches missing", file=sys.stderr)
+    if not ports:
+        raise RuntimeError("no PortWatch months")
     return {"source": "IMF PortWatch Daily_Ports_Data (monthly sums)", "latest_date": latest, "periods": periods,
             "ports": {k: ports[k] for k in sorted(ports, key=lambda p: int(p[4:]))}}
 
@@ -253,7 +265,8 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--fetch", action="store_true", help="refetch the Comtrade months")
+    parser.add_argument("--fetch-ports", action="store_true", help="refetch the PortWatch months")
     args = parser.parse_args(argv)
     config = json.loads(bulk.CONFIG_PATH.read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc)
@@ -274,8 +287,9 @@ def main(argv: list[str] | None = None) -> int:
         META_PATH.write_text(json.dumps({"periods": periods, "filed": filed, "fetched_at": now.isoformat(timespec="seconds"),
                                          "rows": len(rows), "calls": client.calls}, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"fetched {len(rows)} rows in {client.calls} calls", file=sys.stderr)
+    if args.fetch_ports:
         try:
-            ports = fetch_ports(sorted({c["iso3"] for c in config["countries"]}), periods, PortWatchPortsClient(120))
+            ports = fetch_ports(sorted({c["iso3"] for c in config["countries"]}), window(now.date()), PortWatchPortsClient(90))
             PORTS_PATH.write_text(json.dumps(ports, separators=(",", ":")) + "\n", encoding="utf-8")
             print(f"fetched PortWatch months for {len(ports['ports'])} ports", file=sys.stderr)
         except Exception as exc:  # noqa: BLE001 — trade months stand on their own
