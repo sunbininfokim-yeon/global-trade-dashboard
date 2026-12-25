@@ -93,7 +93,7 @@ function rosterMarkup(voices, tab, active) {
     if (!people.length) return '';
     return `<h4>${label}</h4><div class="ux-people">${people.map(p => `<div class="ux-person"><p><strong>${esc(p.name)}</strong> <span class="ux-muted">${esc(p.office)}</span></p>
       <p class="ux-links">${p.x ? ext(xUrl(p.x), `@${p.x}`) : p.agency_x ? `<span class="ux-muted">본인 계정 미확인</span>${ext(xUrl(p.agency_x), `기관 @${p.agency_x}`)}` : ''}</p>
-      <p class="ux-meta">${p[tab] ? `<button type="button" class="ux-chip" data-ux-type="${esc(p.id)}" aria-pressed="${active === p.id}">${tab === 'posts' ? '게시물' : '인터뷰'} ${p[tab]}</button>` : ''}${p.basis ? ext(p.basis.url, p.basis.label) : '<span class="ux-money">재직 재확인 필요</span>'}</p></div>`).join('')}</div>`;
+      <p class="ux-meta">${p[tab] ? `<button type="button" class="ux-chip" data-ux-type="${esc(p.id)}" aria-pressed="${active === p.id}">${tab === 'posts' ? '게시물' : '인터뷰'} ${p[tab]}</button>` : ''}${p.basis ? ext(p.basis.url, p.basis.label) : `<span class="ux-money">${p.left ? `${esc(p.left)} 퇴임` : '재직 재확인 필요'}</span>`}${p.note ? `<span>${esc(p.note)}</span>` : ''}</p></div>`).join('')}</div>`;
   }).join('');
 }
 const postCard = (r, person) => `<article class="ux-card"><p class="ux-meta"><time>${esc(kst(r.at))}</time><b>${esc(person?.name || r.author)}</b><span>${esc(person?.office || '')}</span>${ext(xUrl(r.handle), `@${r.handle}`)}</p>
