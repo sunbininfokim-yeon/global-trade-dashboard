@@ -6,9 +6,6 @@ name: Refresh US executive board
 # Output: New for anti/public/data/us_executive/*.json
 
 on:
-  push:  # TEMP
-    branches: [claude/abstract-quality-179815973125336]
-    paths: ['New for anti/scripts/us_executive/run.txt']
   schedule:
     - cron: '41 11,21 * * *'
   workflow_dispatch:
@@ -23,7 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +33,6 @@ jobs:
       - name: Build
         working-directory: New for anti/scripts/us_executive
         env:
-          TRANSLATE_CALLS: '90'
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
