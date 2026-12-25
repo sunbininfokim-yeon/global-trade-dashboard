@@ -576,6 +576,18 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 
 [Natural Earth 1:10m Admin 1](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) (public domain). `provinces.py`가 나라별로 자르고 단순화해 `public/data/resource_provinces/`에 쓴다. 참고용 경계이며 법적 경계가 아니다. 크림과 세바스토폴은 ISO 3166-2 코드(UA-43, UA-40)에 따라 우크라이나에 둔다.
 
+## 유망 구역 (지질 구역 단위) · 2026-12-25
+
+`prospective.py`가 원본을 `~/.cache/resource_monitor/prospective/`에 받아 `public/data/resource_prospective/`에 쓴다. 확인된 자원과 미발견 추정치는 다른 방법으로 얻은 값이라 따로 싣고 더하지 않는다. 분위는 초과 확률이다. p90은 "그 양 이상일 확률이 90%"이므로 p95가 가장 작고 p5가 가장 크다.
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [USGS SIR 2010-5090-Z](https://pubs.usgs.gov/publication/sir20105090Z) (Dicken 외, 2016), [GIS](https://pubs.usgs.gov/sir/2010/5090/z/sir20105090z_gis.zip) | 반암 구리 구역 192곳, 퇴적암형 구리 구역 48곳의 경계, 확인 자원, 미발견 추정치 | 접근 제한 없음(메타데이터 `accconst: None`). 보고서 원문: "this information product, for the most part, is in the public domain". 출처 표시를 권하고, 고친 내용을 밝혀야 하며, USGS가 승인한 것처럼 보이면 안 된다. "not meant to be used or displayed at any scale larger than 1:1,000,000" |
+| [USGS DDS 69-FF](https://pubs.usgs.gov/publication/ds69FF) (2013)의 `GIS.zip`, `tabtables.zip` | 석유·가스 평가 단위 339곳(세계 270, 북극 69)의 경계와 추정치. 경계는 [doi 10.5066/P94Z7QC2](https://doi.org/10.5066/P94Z7QC2)와 같은 자료다. | 메타데이터 원문: 접근 제한 `none`, 이용 제한 `none`. USGS는 정확성과 용도 적합성을 보증하지 않는다. |
+
+- 원본은 커밋하지 않는다. SHA256: 구리 GIS(69,609,908 bytes) `37c57c2d9b1ff6b07b65eaf6556ad514c85a4e35ac886dbe62a48c29d853af21`, 석유·가스 GIS(3,229,721) `119989548760b89b7fcb49bcb9a9585f493dafb5d9a4eb568c676cad9369eba5`, tabtables(923,449) `84f6fc05e94095b929a3f83e45dd56b0a9b7c14b30098098040925e164c79353`.
+- 가공: 경계 단순화(구리 약 0.03도, 석유·가스 약 0.02도), 소수 3자리, 0.002제곱도 미만 섬과 0.004제곱도 미만 구멍 제외. 북극 도형은 극 투영에서 WGS84로 바꾸고 날짜변경선에서 나눴다.
+
 ## 에너지 믹스·수입 상대국·해협
 
 `supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
