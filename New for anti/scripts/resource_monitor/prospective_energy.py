@@ -143,7 +143,7 @@ def fetch_items(cache):
         for name, f in files.items():
             if not re.search(r"\.(shp|shx|dbf|prj|csv|xlsx" + ("" if shapes else "|zip") + r")$", name, re.I):
                 continue
-            if not f["url"].startswith(BASE):
+            if not f["url"].startswith(BASE) or f["url"].endswith("__s3__"):  # the latter redirects there
                 skipped.append(f"{key}/{name}")
                 continue
             curl(f["url"], info.parent / name, seconds=1500 if f["size"] > 1e8 else 240)

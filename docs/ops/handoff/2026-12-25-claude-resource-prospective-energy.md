@@ -4,7 +4,7 @@
 
 - 자료: `New for anti/public/data/resource_prospective/`, 목록은 `index.energy.json`
 - 코드: `scripts/resource_monitor/prospective_energy.py`, 옮겨 적은 표 `prospective_energy_inputs.json`, 테스트 `tests/test_prospective_energy.py`
-- 다시 만들기: `python prospective_energy.py --fetch` (원본은 `~/.cache/resource_monitor/prospective_energy/`). 캐시가 있으면 약 2분 걸리고 두 번 만든 결과가 같았다. `--fetch` 전체는 처음부터 다시 돌려 보지 않았다. 원본은 같은 주소에서 임시 스크립트로 받아 캐시에 넣었다.
+- 다시 만들기: `python prospective_energy.py --fetch` (원본은 `~/.cache/resource_monitor/prospective_energy/`). 캐시가 있으면 약 2분 걸리고 두 번 만든 결과가 같았다. `--fetch`는 목록과 파일을 캐시와 대조하는 데까지 돌려 확인했다. 빈 캐시에서 전부(약 1.3GB) 새로 받아 보지는 않았다. ScienceBase는 자주 멈춰 여러 번 다시 시도하게 해 두었다.
 
 | 파일 | 구역 | 추정치 없음 | 평가 연도 | 크기 |
 |---|---:|---:|---|---:|
