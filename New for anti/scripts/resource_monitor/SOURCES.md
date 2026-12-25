@@ -633,3 +633,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 철로·도시·지역 경계: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 10m v5.1.2(퍼블릭 도메인). 원본은 커밋하지 않고 SHA256을 JSON의 `source.sha256`에 적는다.
 - 가공: 정해 둔 도시를 차례로 잇는 최단 경로, 0.01도 단순화. 다른 나라 땅 위의 철로는 뺐고, 크림은 ISO 코드대로 우크라이나로 본다.
 - OpenStreetMap은 쓰지 않았다. ODbL 1.0이라 출처 표시("© OpenStreetMap contributors")가 필요하고, 가공한 데이터베이스를 공개하면 그 데이터베이스도 ODbL로 내놓아야 한다. 쓰게 되면 다른 자료와 섞지 않고 별도 파일로 두는 편이 안전하다.
+
+## 중국·몽골·호주·브라질 철도 노선
+
+`rail_regions.py`가 `asia_oceania_v1.json`과 `brazil_v1.json`을 쓴다. 규칙과 함수는 `rail_africa.py`의 것이다. 지배구조와 기사는 `rail_asia_oceania_inputs.json`, `rail_brazil_inputs.json`에 손으로 적는다.
+
+- 철로·도시: 러시아와 같은 Natural Earth 10m v5.1.2. SHA256은 JSON의 `source.sha256`에 있다.
+- 다른 철도로 돌아가야만 이어지는 구간은 그리지 않는다(다친선 동쪽, 이타과이항 앞).
+- 지배구조: 회사 공시와 거래소 자료. 원문을 열지 못한 항목은 `verified: false`이고 지분율이 없다.
