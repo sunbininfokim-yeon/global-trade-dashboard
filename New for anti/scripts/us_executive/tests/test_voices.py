@@ -147,8 +147,8 @@ class Tasks(unittest.TestCase):
         done = {f"b:a:{q[0]}": "x" for q in run.QUARTERS}
         state = {"checked": {"n:a": "2026-12-24T00:00:00", **done}}
         found = run.tasks(self.PEOPLE, state, date(2026, 12, 25), False)
-        self.assertEqual([t[3] for t in found], [["x:abee"], ["n:c", "n:e"], ["n:a"], ["b:c:2026-01-01", "b:e:2026-01-01"]])
-        self.assertTrue(found[2][2].endswith("when:3d"))
+        self.assertEqual([t[3] for t in found], [["x:abee"], ["n:c", "n:e"], ["b:c:2026-01-01", "b:e:2026-01-01"], ["n:a"]])
+        self.assertTrue(found[3][2].endswith("when:3d"))
         self.assertNotIn("post", [t[0] for t in run.tasks(self.PEOPLE, state, date(2026, 12, 25), True)])
 
     def test_judge_keeps_only_answered_items(self):

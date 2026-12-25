@@ -39,8 +39,8 @@ def chunks(rows: list, size: int) -> list:
 
 
 def tasks(people: list, state: dict, today: date, grok: bool) -> list:
-    """The searches of this run: recent ones first (longest unchecked ahead), then the year's backfill.
-    Secretaries are searched one by one, the rest four to a search. Each task: kind, who, query, marks."""
+    """The searches of this run: recent ones (longest unchecked ahead) with the year's backfill in between.
+    Secretaries are searched two at a time, one by one for the past; the rest four to a search. Each task: kind, who, query, marks."""
     checked, recent, history = state["checked"], [], []
 
     def window(marks: list, first: int = 30) -> str:
@@ -60,7 +60,7 @@ def tasks(people: list, state: dict, today: date, grok: bool) -> list:
             recent.append(("post", group, f"({' OR '.join('site:x.com/' + h for h in group)}) {window(marks)}", marks))
     heads = [p for p in people if p["rank"] == "secretary"]
     rest = [p for p in people if p["rank"] != "secretary"]
-    for group in [[p] for p in heads] + chunks(by_age(rest, lambda p: f"n:{p['id']}"), 4):
+    for group in chunks(by_age(heads, lambda p: f"n:{p['id']}"), 2) + chunks(by_age(rest, lambda p: f"n:{p['id']}"), 4):
         marks = [f"n:{p['id']}" for p in group]
         recent.append(("news", [p["id"] for p in group], voices.interview_query([p["name"] for p in group], window(marks)), marks))
     recent.sort(key=lambda t: min(checked.get(m, "") for m in t[3]))
@@ -77,7 +77,12 @@ def tasks(people: list, state: dict, today: date, grok: bool) -> list:
                     past([p], start, end)
     for group in chunks([p for p in rest if f"b:{p['id']}:2026-01-01" not in checked], 4):
         past(group, "2026-01-01", "2027-01-01")
-    return recent + history
+    # Google allows some 25 searches a run: every third goes to the past, or the past never gets a turn
+    queue = []
+    while recent or history:
+        queue += recent[:2] + history[:1]
+        recent, history = recent[2:], history[1:]
+    return queue
 
 
 JUDGED = 2  # raise it when the question changes: every headline is asked again
