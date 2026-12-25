@@ -95,6 +95,22 @@
 | Chernigovets | `gem-gcmt:M0787` | 530만 → 440만 t (2024 → 2025) | ngs42.ru (2026-07-08) |
 | Berezovsky(크라스노야르스크) | 목록에 없음 | 889만 t (2025) | dela.ru 298766 |
 
+지역 합계(회사나 탄광 값으로 쓰면 안 됨):
+
+| 지역 | 항목 | 값 | 기준 시점 | 출처 |
+|---|---|---|---|---|
+| 케메로보주(쿠즈바스) | 생산 | 1억 9,070만 t, 전년보다 3.9% 감소 | 2025년 | 주 석탄산업부 발표를 옮긴 [smart-lab](https://smart-lab.ru/blog/news/1257659.php) |
+| 케메로보주(쿠즈바스) | 생산 | 1억 6,960만 t, 약 490만 t 감소 | 2026년 1~11월 | [Prime](https://1prime.ru/20261216/dobycha-876085565.html) |
+| 케메로보주(쿠즈바스) | 위 생산 중 노천 / 지하 | 1억 1,670만 t / 5,290만 t | 2026년 1~11월 | 검색 결과. 기사별 확인 필요 |
+| 케메로보주(쿠즈바스) | 국가 대장 매장량 | 역청탄 674억 t, 갈탄 527억 t | 기준일 미상(2024-08 보도) | [RIA](https://ria.ru/20240801/kuzbass-1963357638.html) |
+| 극동 연방관구 | 생산 | 1억 2,790만 t, 3.8% 증가 | 2025년 | [neftegaz.ru](https://neftegaz.ru/news/dobycha/919505-zasedanie-kollegii-minenergo-rossii-po-itogam-2025-goda-dobycha-nefti-snizilas-ugolnyy-eksport-vyros/) |
+| 야쿠티야(극동에 포함) | 생산 | 약 4,200만 t | 연도 불분명 | [profile.ru](https://profile.ru/news/economy/obem-dobychi-uglya-v-rossii-k-2050-godu-planiruetsya-dovesti-do-662-mln-t-v-god-1904628/) |
+
+- 이 표도 모두 검색 결과이고 **원문 미확인**이다. 화면 자료에 넣지 않았다. 주 석탄산업부 사이트(`www.mupk42.ru`)는 막혀 있다.
+- 국가 대장 매장량은 러시아 분류 기준이다. JORC 등 회사 보고 기준으로 바꾸거나 더하지 않는다. 다른 자료에는 687억 t(2022-01-01, 러시아 대백과)도 나온다.
+- 크라스노야르스크, 하카시야, 부랴티야, 자바이칼은 2025년 연간 합계를 찾지 못했다.
+- 기존 시설 자료의 케메로보 탄광 117곳 중 2025년 생산량이 있는 곳은 14곳이다. 더해도 지역 합계가 되지 않는다.
+
 - `not_confirmed`에 SUEK, Kuzbassrazrezugol, Kuzbasskaya Toplivnaya, Mechel, Raspadskaya, SDS-Ugol, Kolmar, Elga의 탄광을 넣었다. Severny Kuzbass(M0833, M4243)와 다른 회사는 찾아보지 않았다.
 - 기존 자료에서 소유주 이름에 SUEK가 든 시설은 20곳이고 운영 15곳, 폐광 5곳이다. 전달받은 16곳·4곳과 다르다. Tugnuisky, Kharanorsky, Pravoberezhny 등은 이름은 다르지만 모회사 칸이 SUEK 탄광들과 같다.
 - Mechel의 Lenin(M2344)과 Olzherasskaya-Novaya(M0823)는 가동을 멈췄다는 보도가 있다(interfax.ru/business/1065116, 원문 미확인). Lenin은 우리 자료에 아직 운영으로 돼 있다.
@@ -135,6 +151,7 @@
 | `www.managemgroup.com`, `www.ammc.ma` | Bou Azzer, Imiter, Guemassa |
 | `www.saudiexchange.sa` | Al Masane |
 | `www.suek.ru`, `www.kru.ru`, `www.mechel.ru`, `www.raspadskaya.ru`, `www.sds-ugol.ru` | 러시아 탄광별 생산량과 매장량(주소는 확인 필요) |
+| `www.mupk42.ru`, `1prime.ru`, `ria.ru`, `neftegaz.ru` | 러시아 지역별 석탄 합계 |
 | `www.kommersant.ru`, `www.interfax.ru`, `ngs42.ru`, `vg-news.ru`, `dela.ru`, `nedradv.ru` | 위 석탄 표의 보도 원문 |
 | `senspdf.jse.co.za` | 허용돼 있으나 사이트가 403으로 거부. Kumba, Northam, Tharisa |
 
