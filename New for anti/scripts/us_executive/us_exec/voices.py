@@ -41,7 +41,7 @@ INTERVIEW = re.compile(rf"\binterview(?:s|ed)?\b|\bone-on-one\b|\bsits? down wit
 TESTIMONY = re.compile(r"(?<!to )(?<!will )\btestif(?:y|ies|ied)\b|\btestimony\b|\bopening statement\b|\b(?:senate|house|congress\w*|committee|subcommittee)\b.*\bhearing\b", re.I)
 NOT_PRESS = re.compile(r"\btestif|\btestimony\b|\bhearing\b|\bsubpoena|\bjob interview|\bintervie\w+ (?:candidates|for)\b|\b(?:after|following|over|amid|during|from|since)\b[^,:]*\binterviews?\b"
                        r"|\bcalls? on\b|\breacts?\b|\bmocks?\b|\bfact.?check|\bslams?\b|\bfallout\b|\bopinion\b|\banalysis\b", re.I)
-TITLE_WORDS = set("""secretary sec secy deputy under assistant attorney general ag ustr rep representative ambassador amb administrator commissioner director chief chair chairman
+TITLE_WORDS = set("""president secretary sec secy deputy under assistant attorney general ag ustr rep representative ambassador amb administrator commissioner director chief chair chairman
 treasurer comptroller commandant adviser advisor czar boss head mr ms dr us u.s trump trump’s trump's treasury commerce agriculture interior energy labor transportation education war defense
 hhs hud va dot doj fbi ice cbp fda nih cms epa faa blm usgs usda watch exclusive video transcript why how when what with and but says trade navy army press""".split())
 
