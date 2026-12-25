@@ -604,6 +604,20 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 
 - 원본은 커밋하지 않는다. SHA256 앞 16자리: q_gis.zip `dc1aab446bc945b7`, potash_gis.zip `3cb4b000142f86e5`, aa_gis.zip `43d756a6b917aa4a`, bb_gis.zip `d84f756250846211`, li_sapp.zip `b737d8e11c76f9b6`, li_napp.zip `12673b7244b18903`, li_napp_sim.zip `c6925622dedd5afd`, emri_gdb.zip `cfdee368bd606678`, na_mvt.zip `6f9ff44552f08f20`, aus_mvt.zip `ee248ffd89205d92`, na_cd.zip `af586c6378e119eb`, aus_cd.zip `1d995513c15be939`, ca_ni.zip `41c61c23fef80a3b`, ca_mvt.zip `0063a91ff192a2a0`, ca_graphite.zip `ec170e08a5156d91`, ca_li.gpkg `e0fb63d4fa377833`, ca_ree.gpkg `3cf569152f85a20d`, ofr1294a.pdf `5981c8fb0efa05e2`, ofr1294b.pdf `236c1d7f3b4dd8fc`, ofr1294d.pdf `e240f1d68eacb4cb`, ofr1294e.pdf `e23225344ac4d93f`, ofc.zip `79f0708a1388d871`, critmin_shp.zip `441b009107c1e7f3`, ree_shp.zip `52bea477ebe2230f`, nico_shp.zip `6f91736cf1aff878`, of1297.pdf `afc8e28a472a4f20`, lipeg.csv `d3a65ace82db6191`.
 
+### 에너지 (석유·가스 339구역 이후) · 2026-12-25
+
+`prospective_energy.py`가 같은 폴더에 쓰고 목록은 `index.energy.json`에 둔다. 읽는 법과 한계는 `docs/ops/handoff/2026-12-25-claude-resource-prospective-energy.md`에 있다. 원본은 커밋하지 않는다.
+
+| 자료 | 사용 범위 | 이용 조건(원문) |
+|---|---|---|
+| USGS 국가·세계 석유·가스 평가: [미국 결과표](https://doi.org/10.5066/P1S3OZWX)(2026), [평가별 도형과 결과](https://www.sciencebase.gov/catalog/item/59cab03de4b017cf314094df), [예전 도형](https://www.sciencebase.gov/catalog/item/601c5893d34e94a4b9fc2742), [1995년 자료](https://www.sciencebase.gov/catalog/item/664dfafad34e702fe8743ae3), DDS-69-[Z](https://pubs.usgs.gov/dds/dds-069/dds-069-z/), [HH](https://pubs.usgs.gov/dds/dds-069/dds-069-hh/), [II](https://pubs.usgs.gov/dds/dds-069/dds-069-ii/), [JJ](https://pubs.usgs.gov/dds/dds-069/dds-069-jj/), Fact Sheet 8건의 표 | 미국 재래형 335곳, 해외 재래형 174곳, 비재래형 305곳 | 결과표는 CC0 1.0. 평가별 자료는 `accconst: none`, 최근 것은 CC0. 예전 것은 "should acknowledge the U.S. Geological Survey as the source" |
+| [EIA/ARI World Shale Resource Assessments](https://www.eia.gov/analysis/studies/worldshalegas/) Attachment A (2014-12-29) | 분지·지층 157행의 표 | "U.S. government publications are in the public domain", 출처 표시 |
+| USGS 석탄 분포: OFR [01-104](https://pubs.usgs.gov/publication/ofr01104)(옛 소련), [2008-1257](https://pubs.usgs.gov/publication/ofr20081257)(남북 아메리카), [2008-1258](https://pubs.usgs.gov/publication/ofr20081258)(아프리카), [2011-1296](https://pubs.usgs.gov/publication/ofr20111296)(인도·방글라데시), [2012-1205](https://pubs.usgs.gov/publication/ofr20121205)(미국), [2014-1219](https://pubs.usgs.gov/publication/ofr20141219)(중국), [2015-1144](https://pubs.usgs.gov/publication/ofr20151144)(몽골) | 경계, 탄질, 지질 시대 832곳 | 접근 제한 없음. 아프리카와 아메리카: "should not be used beyond the source scale (approx. 1:5,000,000)". 인도, 중국, 몽골: "must acknowledge USGS as source" |
+| [VLIZ Maritime Boundaries v12](https://doi.org/10.14284/632) (2023) | 해역 구역의 나라 코드, 분쟁 해역 이름과 겹침 비율. 경계는 싣지 않는다 | 원문 페이지가 막혀 직접 읽지 못했다. 검색 결과로는 CC BY 4.0. 배포 전 확인이 필요하다 |
+
+- SHA256: 미국 결과표 `8dda041f9b4d8e8ab465f1eee8f7be8b081a669eebfca780a2df05e463890ff5`, 1995년 자료 `7d12fd0d48aeb49dee133fa4f9b69f490ddd9fcfc4cb8fb60fce0088ed7a6ced`, EIA 표 `ee9b2f8c9f64653db7b14274da1cb6e9d0571f6d250a4ec838214be6e59affea`, 경제수역 `b2659a0365516db7758083e732801c4d597f165a13238c5f890486d08c0df8b2`(서버가 요청마다 압축해 값이 달라질 수 있다).
+- 가공: 경계 단순화(미국·비재래형·석탄 약 0.03도, 해외 약 0.02도), 소수 3자리. NAD83은 WGS84로 보았다(차이 약 1m). 베이징 1954, Indian 1975, Krasovsky 좌표는 변환했다. 옛 소련 석탄은 날짜변경선에서 나눴다.
+
 ## 에너지 믹스·수입 상대국·해협
 
 `supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
