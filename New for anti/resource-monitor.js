@@ -49,7 +49,7 @@
     const MENU = [
         { key: 'energy', label: '에너지', items: [...goods('energy'), { c: 'oil_gas', v: 'pipes', l: '파이프라인' }, { c: 'oil_gas', v: 'power', l: '발전소' }] },
         { key: 'mine', label: '광산', rows: [['광석', goods('ore')], ['금속', goods('metal')]] },
-        { key: 'plant', label: '공장', items: [{ c: 'steel', l: '제철소' }, { c: 'oil', t: 'oil_refinery', l: '정유소' }], note: '금속 제련소는 광산 › 금속에서 품목을 고르면 함께 나옵니다.' },
+        { key: 'plant', label: '정유·제철', items: [{ c: 'oil', t: 'oil_refinery', l: '정유소' }, { c: 'steel', l: '제철소' }], note: '금속 제련소는 광산 › 금속에서 품목을 고르면 함께 나옵니다.' },
         { key: 'port', label: '항만', items: [['oil_gas', '원유·가스'], ['coal', '석탄'], ['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['copper', '구리'], ['nickel', '니켈'], ['aluminum', '알루미늄']].map(([c, l]) => ({ c, v: 'ports', l })) },
         { key: 'risk', label: '수급 위험', items: [['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'risk', s, l: S.SEG[s] })) },
     ];
@@ -724,7 +724,7 @@
             ${reviewBanner()}
             <p class="rm-summary"><b>${esc(label)}</b> 시설이 있는 국가 <b>${rows.length}</b>곳 · ${countWord} <b>${total.toLocaleString('ko-KR')}</b>곳${ui.commodity === 'oil_gas' ? '' : '<span class="rm-dim"> (복수 품목 시설은 품목마다 한 번씩 셉니다)</span>'}</p>
             <p class="rm-dim rm-small">지도의 국가를 누르거나 아래 목록에서 고르면 그 나라 시설이 지도에 찍힙니다.
-                출처에 기록된 시설 없음: ${(statusCounts.none_in_source || 0) + (statusCounts.other_type || 0)}개국 · 자료 미확보: ${statusCounts.not_covered || 0}개국${ui.commodity === 'oil_gas' ? '<br>정유소는 공장 › 정유소에 있습니다.' : ''}</p>
+                출처에 기록된 시설 없음: ${(statusCounts.none_in_source || 0) + (statusCounts.other_type || 0)}개국 · 자료 미확보: ${statusCounts.not_covered || 0}개국${ui.commodity === 'oil_gas' ? '<br>정유소는 정유·제철 › 정유소에 있습니다.' : ''}</p>
             ${P.worldHtml(ui.commodity, ui.showPipes)}
             <ol class="rm-rank">
                 ${rows.map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}">
@@ -960,11 +960,11 @@
     };
 
     const tabsNow = () => {
-        if (ui.view === 'risk') return [['overview', '한눈에'], ['imports', '수입']];
+        if (ui.view === 'risk') return [['overview', '개요'], ['imports', '수입']];
         if (ui.view !== 'facilities') return [];
         const energy = groupOf(ui.commodity) === 'energy';
-        return [...(energy ? [['overview', '한눈에']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
-            ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발']];
+        return [...(energy ? [['overview', '개요']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
+            ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계']];
     };
     const homeTab = () => TAB_OF[ui.view] || (groupOf(ui.commodity) === 'energy' && !ui.plantType ? 'overview' : 'facilities');
     const countryHtml = (iso) => {
@@ -1017,7 +1017,7 @@
                 ${tabsNow().map(([k, l]) => `<button type="button" role="tab" class="rm-tab${k === ui.tab ? ' is-on' : ''}" aria-selected="${k === ui.tab}" data-rm-tab="${k}">${l}</button>`).join('')}
             </div>` : ''}
             ${facilityTab ? coverageLine : ''}
-            ${refineries && facilityTab ? `<p class="rm-small">정유소 ${refineries.toLocaleString('ko-KR')}곳은 공장 › 정유소에 있습니다.<button type="button" class="rm-link" data-rm-refineries>정유소 보기</button></p>` : ''}
+            ${refineries && facilityTab ? `<p class="rm-small">정유소 ${refineries.toLocaleString('ko-KR')}곳은 정유·제철 › 정유소에 있습니다.<button type="button" class="rm-link" data-rm-refineries>정유소 보기</button></p>` : ''}
             ${ui.tab === 'production' ? `
             ${X.nationalMonthlyHtml(manifest, iso, ui.commodity, ui.months)}
             ${nationalHtml(iso)}
@@ -1713,7 +1713,7 @@
             if (saved && COMMODITY_KO[saved]) ui.commodity = saved;
         } catch (_) { /* private mode */ }
         document.body.classList.add('rm-mode');
-        host.setHeader('자원 모니터', '에너지·광산·공장·항만의 위치와 실적, 나라별 에너지 믹스와 수입처');
+        host.setHeader('자원 모니터', '에너지·광산·정유·제철·항만 현황과 국가별 에너지 수급');
         host.setPanels();
         if (ui.panel) ui.panel.innerHTML = '<p class="ec-empty">불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
         host.setMap([], onMapClick, onMapHover);

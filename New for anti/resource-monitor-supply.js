@@ -1,4 +1,4 @@
-// 자원 모니터 › 한눈에·수입·수급 위험 (window.ResourceMonitorSupply)
+// 자원 모니터 › 개요·수입·수급 위험 (window.ResourceMonitorSupply)
 //
 // Data: resource_supply_v1.json (scripts/resource_monitor/supply_risk.py): energy
 // mix, reported imports by origin, and the straits their modelled lanes pass.
@@ -67,7 +67,7 @@
             }
             const top = m.from[0];
             if (top && top.pct >= RULE.origin) out.push({ seg, level: top.pct >= RULE.originHigh ? 'high' : 'mid', score: top.pct * 0.4, kind: 'origin', id: top.iso,
-                text: `${SEG[seg]} 수입의 <b>${pct(top.pct)}</b>가 ${esc(nameOf(top.iso))} 한 나라에서 옵니다.` });
+                text: `${SEG[seg]} 수입의 <b>${pct(top.pct)}</b>가 ${esc(nameOf(top.iso))} 한 나라에 집중돼 있습니다.` });
         }
         // Two straits on one route (Suez and Bab el-Mandeb) are one problem.
         const seen = new Set();
@@ -82,7 +82,7 @@
         if (!list.length) return '<p class="rm-small rm-dim">기준에 걸린 항목이 없습니다. 안전하다는 뜻은 아닙니다.</p>';
         return `<ul class="rm-alerts">${list.slice(0, limit).map((n) => `<li class="is-${n.level}"><span class="rm-alert-k">${n.level === 'high' ? '높음' : '주의'}</span><span>${n.text}</span></li>`).join('')}</ul>
             <p class="rm-small rm-dim">수입 구조는 ${[...new Set(Object.values(of(iso).imports).flatMap((m) => m.years))].sort().join('·')}년 신고 기준입니다. 그 뒤 바뀐 구매처는 반영되지 않았습니다.</p>
-            <details class="rm-sources"><summary>알림 기준</summary><p class="rm-small rm-dim">수입의 ${RULE.strait}% 이상이 통항이 평소의 ${RULE.slow * 100}% 아래로 줄어든 해협을 지나거나, ${RULE.origin}% 이상이 한 나라에서 올 때 알립니다. ${RULE.high}%를 넘으면(한 나라 의존은 ${RULE.originHigh}%) "높음"입니다. 연 100만 톤이 안 되는 수입은 뺐습니다.
+            <details class="rm-sources"><summary>판단 기준</summary><p class="rm-small rm-dim">수입의 ${RULE.strait}% 이상이 통항이 평소의 ${RULE.slow * 100}% 아래로 줄어든 해협을 지나거나, ${RULE.origin}% 이상이 한 나라에서 올 때 표시합니다. ${RULE.high}%를 넘으면(한 나라 의존은 ${RULE.originHigh}%) "높음"입니다. 연 100만 톤이 안 되는 수입은 뺐습니다.
             통항은 선박 위치 신호로 추정한 값이라 신호를 끈 배가 빠져 실제보다 낮을 수 있습니다. 재고와 송유관 우회도 계산에 넣지 않았습니다.</p></details>`;
     };
 
@@ -101,7 +101,7 @@
     const mixHtml = (iso) => {
         const c = of(iso);
         return `<section class="rm-sec"><h4>에너지 믹스 <span class="rm-tag rm-tag-nat">국가 단위</span></h4>
-            ${barHtml('전체 에너지(1차 에너지 소비)', c?.energy)}${barHtml('전기를 만드는 연료', c?.power)}
+            ${barHtml('1차 에너지 구성', c?.energy)}${barHtml('발전원 구성', c?.power)}
             <p class="rm-small rm-dim">출처 <a href="${esc(data.energy.url)}" target="_blank" rel="noopener">${esc(data.energy.name)}</a></p></section>`;
     };
 
@@ -125,8 +125,8 @@
         if (data === undefined) return wait;
         if (data === null) return failed;
         const segs = segsOf(iso).filter((s) => FUEL[s] || s === 'lpg');
-        return `<section class="rm-sec"><h4>수급 알림</h4>${noticeHtml(iso, nameOf)}</section>${mixHtml(iso)}
-            <section class="rm-sec"><h4>어디서 사 오나 <span class="rm-tag">연간 수입</span></h4>
+        return `<section class="rm-sec"><h4>수급 위험 요인</h4>${noticeHtml(iso, nameOf)}</section>${mixHtml(iso)}
+            <section class="rm-sec"><h4>주요 수입 상대국 <span class="rm-tag">연간 수입</span></h4>
             ${segs.length ? `${segs.map((s) => stripHtml(iso, s, nameOf)).join('')}<p class="rm-small rm-dim">막대는 상위 3개국입니다. 누르면 전체 상대국이 나옵니다.</p>` : '<p class="rm-small rm-dim">상대국별 수입 자료를 확보하지 못했습니다(미확보 · 0이 아님).</p>'}</section>`;
     };
     const straitRows = (m, seg) => Object.entries(m.via).filter(([, v]) => v >= 1).map(([id, v]) => {
@@ -137,17 +137,17 @@
         if (data === undefined) return wait;
         if (data === null) return failed;
         const segs = segsOf(iso);
-        if (!segs.length) return '<section class="rm-sec"><h4>어디서</h4><p class="rm-small rm-dim">이 나라의 상대국별 수입 물동량을 확보하지 못했습니다(미확보 · 0이 아님).</p></section>';
+        if (!segs.length) return '<section class="rm-sec"><h4>수입 상대국</h4><p class="rm-small rm-dim">이 나라의 상대국별 수입 물동량을 확보하지 못했습니다(미확보 · 0이 아님).</p></section>';
         const s = segs.includes(seg) ? seg : segs[0];
         const m = of(iso).imports[s];
         const max = m.from[0].t;
         return `<div class="ec-filters rm-types" role="group" aria-label="수입 품목">${segs.map((x) => `<button type="button" class="ec-filter${x === s ? ' is-on' : ''}" data-rm-import="${x}">${SEG[x]}</button>`).join('')}</div>
-            <section class="rm-sec"><h4>어디서 · ${SEG[s]} <span class="rm-tag">연간 물동량</span></h4>
+            <section class="rm-sec"><h4>수입 상대국 · ${SEG[s]} <span class="rm-tag">연간 물동량</span></h4>
             <p class="rm-small">확인된 상대국 ${m.from.length}곳 합계 <b>${tons(m.t)}</b> <span class="rm-dim">${m.years.join('·')}년</span></p>${gapHtml(m)}
             <ul class="rm-dest">${m.from.slice(0, 15).map((x) => `<li><span class="rm-dest-h"><b>${esc(nameOf(x.iso))}</b><span>${tons(x.t)} · ${pct(x.pct)}</span></span>
                 <span class="rm-dest-bar"><i style="width:${Math.max(1, (x.t / max) * 100).toFixed(1)}%"></i></span>
                 ${x.via.length ? `<span class="rm-dim">${x.via.map((v) => esc(straitKo(v))).join(', ')}</span>` : ''}</li>`).join('')}</ul></section>
-            <section class="rm-sec"><h4>어느 해협을 지나나 <span class="rm-tag">모형 항로</span></h4>
+            <section class="rm-sec"><h4>경유 해협 <span class="rm-tag">모형 항로</span></h4>
             ${straitRows(m, s) || '<p class="rm-small rm-dim">주요 해협을 지나는 물량이 거의 없습니다.</p>'}
             <p class="rm-small rm-dim">한 배가 여러 해협을 지나므로 비중을 더하지 않습니다.${m.not_sea_pct >= 1 ? ` 수입의 ${pct(m.not_sea_pct)}는 바닷길이 아닙니다(송유관·철도 등).` : ''}${s === 'lng' ? ' 파이프라인으로 들어오는 가스는 여기에 없습니다.' : ''}</p></section>
             <p class="rm-small rm-dim">출처 <a href="${esc(data.trade.url)}" target="_blank" rel="noopener">${esc(data.trade.name)}</a>. 상대국을 밝히지 않은 수입은 빠져 있습니다.</p>`;
@@ -185,10 +185,10 @@
         const ratio = r?.ratio?.[SHIP[seg]];
         const what = st.kind === 'strait' ? straitKo(st.strait) : nameOf(st.origin);
         const chip = (on, attr, label, warn) => `<button type="button" class="ec-filter${on ? ' is-on' : ''}" ${attr}>${label}${warn ? '<span class="rm-warn">●</span>' : ''}</button>`;
-        return `<h4 class="rm-q">어디에 문제가 생기면?</h4>
+        return `<h4 class="rm-q">공급 차질 시나리오</h4>
             <div class="ec-filters rm-types"><span class="rm-chip-l">해협</span>${Object.keys(data.straits).map((id) => chip(st.kind === 'strait' && st.strait === id, `data-rm-risk-strait="${id}"`, esc(straitKo(id).replace(/ (해협|운하)$/, '')), slow(id, seg) != null)).join('')}</div>
             <div class="ec-filters rm-types"><span class="rm-chip-l">나라</span>${list.map((iso) => chip(st.kind === 'origin' && st.origin === iso, `data-rm-risk-origin="${iso}"`, esc(nameOf(iso)))).join('')}</div>
-            <p class="rm-summary"><b>${esc(what)}</b>에 문제가 생기면 <b>${SEG[seg]}</b> 수입이 영향을 받는 나라 <b>${rows.length}</b>곳</p>
+            <p class="rm-summary"><b>${esc(what)}</b>의 공급·통항 차질 시 <b>${SEG[seg]}</b> 수입에 영향을 받는 국가 <b>${rows.length}</b>곳</p>
             ${Number.isFinite(ratio) ? `<p class="rm-small ${ratio < RULE.slow ? 'rm-warn' : 'rm-dim'}">최근 1년(${r.window[0]}~${r.window[1]}) ${SHIP_KO[SHIP[seg]]} 통항이 평소의 ${pct(ratio * 100)}입니다. 신호를 끈 배는 빠져 실제보다 낮을 수 있습니다.</p>` : ''}
             ${st.kind === 'strait' ? `<p class="rm-small rm-dim">${DETOUR[st.strait] || ''}</p>` : ''}
             <ol class="rm-rank">${rows.map(([iso, x], i) => `<li><button type="button" class="ec-country" data-rm-iso="${iso}"><span class="rm-rank-n">${i + 1}</span>
