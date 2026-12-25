@@ -14,7 +14,7 @@ COMMODITIES = {"copper": {"copper"}, "oil_gas": {"oil", "gas", "ngl"}}
 FIELDS = {"name", "iso3", "kind", "assessed_year", "offshore", "identified", "undiscovered",
           "not_assessed", "source_url"}
 # Territories without a file in resource_provinces.
-OTHER_CODES = {"PRI", "VGB", "GUF", "ESH"}
+OTHER_CODES = {"PRI", "VGB", "GUF", "ESH", "FLK", "FRO", "SJM"}
 
 
 def load(name):
