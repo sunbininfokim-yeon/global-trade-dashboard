@@ -90,7 +90,7 @@ SCHEMA = {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["key", "type
 def ask(items, api_key=None, post=None, report=print):
     """items: [{"key", "title"}] -> key -> (type, impact). Missing keys mean no answer. Never raises."""
     api_key = os.environ.get("GEMINI_API_KEY", "") if api_key is None else api_key
-    post, out, model = post or gemini._post, {}, None
+    post, out, model, used = post or gemini._post, {}, None, [0, 0]
     if not api_key:
         return out
     for at in range(0, len(items), BATCH):
@@ -109,6 +109,9 @@ def ask(items, api_key=None, post=None, report=print):
         if payload is None:
             report("gemini: no model answered")
             return out
+        usage = payload.get("usageMetadata") or {}
+        used[0] += usage.get("promptTokenCount") or 0
+        used[1] += (usage.get("candidatesTokenCount") or 0) + (usage.get("thoughtsTokenCount") or 0)
         try:
             rows = json.loads(payload["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, TypeError, ValueError):
@@ -118,7 +121,7 @@ def ask(items, api_key=None, post=None, report=print):
             if isinstance(row, dict) and row.get("key") in keys and row.get("type") in TYPES:
                 out[row["key"]] = (row["type"], row.get("impact") if row.get("impact") in IMPACTS else "unclear")
     if out:
-        report(f"gemini {model}: {len(out)}/{len(items)} headlines")
+        report(f"gemini {model}: {len(out)}/{len(items)} headlines, tokens in {used[0]:,} out {used[1]:,}")
     return out
 
 
