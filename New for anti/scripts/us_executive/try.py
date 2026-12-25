@@ -1,27 +1,13 @@
-import os,re,json,html,time,urllib.request,urllib.parse
-from concurrent.futures import ThreadPoolExecutor
+import re,json,html,urllib.request,urllib.parse
 UA={'User-Agent':'Mozilla/5.0 (compatible; Chokemonitor/1.0; public-reference-collector)'}
-def get(u,n=20_000_000):
+def get(u,data=None,h={}):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40) as r: return r.status,r.read(n).decode('utf-8','replace')
+        with urllib.request.urlopen(urllib.request.Request(u,headers={**UA,**h},data=data),timeout=50) as r: return r.status,r.read(40_000_000).decode('utf-8','replace')
     except Exception as e: return type(e).__name__+str(e)[:70],''
-b='https://www.opm.gov/about-us/open-government/plum-reporting/plum-data/'
-s,t=get(b); c=sorted({m for m in re.findall(r'(?:href|src|data-[a-z-]+)="([^"]+)"',t) if re.search(r'csv|xls|json|plum',m,re.I)}); print('PLUM',s,len(t),c[:40]); print([m for m in re.findall(r'["\'](https?://[^"\']+|/[^"\']+)["\']',t) if re.search('csv|json|xls|api',m)][:20])
-for m in c:
-    if re.search(r'\.(csv|json|xlsx?)',m):
-        u=urllib.parse.urljoin(b,m); s2,x=get(u); print('FILE',u,s2,len(x)); print(x[:700]); 
-        L=x.split('\n'); print(len(L)); [print('  R',l[:260]) for l in L if re.search(r'BUREAU OF LAND|GEOLOGICAL|FOREIGN ASSETS|Foreign Agricultural|BUREAU OF INDUSTRY',l,re.I) ][:60]
-N=['Marco Rubio','Pete Hegseth','Todd Blanche','Doug Burgum','Brooke Rollins','Howard Lutnick','Keith Sonderling','Robert F. Kennedy Jr.','Scott Turner','Sean Duffy','Chris Wright','Linda McMahon','Doug Collins','Markwayne Mullin','Jamieson Greer','Russell Vought','Francis Brooke','Christopher Landau','Troy Edgar','Steve Feinberg','Paul Dabbar','James Danly','Stephen Vaden','Katharine MacGregor','Andrew Hughes','Steven Bradbury','Paul Lawrence','Jeffrey Kessler','Erin Browne','Rick Switzer','Jeff Goettman','Julie Callahan','Lee Zeldin','Kelly Loeffler']
-def wd(n):
-    q=f'SELECT ?p ?h ?d WHERE {{ ?p rdfs:label "{n}"@en; wdt:P31 wd:Q5. OPTIONAL{{?p wdt:P2002 ?h}} OPTIONAL{{?p schema:description ?d FILTER(lang(?d)="en")}} }} LIMIT 12'
-    time.sleep(1); s,t=get('https://query.wikidata.org/sparql?format=json&query='+urllib.parse.quote(q))
-    try: return n,[(r.get('h',{}).get('value'),r.get('d',{}).get('value','')[:60]) for r in json.loads(t)['results']['bindings']]
-    except Exception: return n,s
-for n in N: print('WD',*wd(n))
-H='SecRubio SecScottBessent SecWar AGToddBlanche DAGToddBlanche SecretaryBurgum SecRollins howardlutnick SecKennedy SecTurnerHUD SecDuffy SecretaryWright EDSecMcMahon SecVetAffairs SecMullin SecMullinDHS USTradeRep jamiesongreer russvought DepSecState DepSecLandau SecSonderling Sonderling DepSecWar EPALeeZeldin epaleezeldin SBA_Kelly nosuchacct_zz91'.split()
-for h in H: s,t=get('https://publish.twitter.com/oembed?omit_script=1&url='+urllib.parse.quote('https://x.com/'+h)); print('OE',h,s,t[:160])
-def gn(n):
-    last=n.replace(' Jr.','').split()[-1]; q=f'intitle:"{last}" "{n}" when:45d'
-    s,t=get('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+urllib.parse.quote(q)); return n,s,re.findall(r'<item><title>(.*?)</title>.*?<pubDate>(.*?)</pubDate>.*?<source url="(.*?)"',t,re.S)
-with ThreadPoolExecutor(4) as p:
-    for n,s,r in p.map(gn,N): print('GN',n,s,len(r)); [print('G|',n,'|',d[5:16],'|',src,'|',html.unescape(x)[:190]) for x,d,src in r]
+s,t=get('https://www.opm.gov/about-us/open-government/plum-reporting/plum-data/')
+for m in re.finditer(r'pbpub|serviceUrl|baseUrl|\$\.ajax|\.csv|fetch\(',t): print('CTX',m.start(),re.sub(r'\s+',' ',t[max(0,m.start()-250):m.start()+450]))
+for q in('site:x.com/SecRollins','site:x.com SecRollins when:30d','site:x.com "@SecScottBessent" when:30d','site:x.com/SecRubio when:14d','site:x.com/USTradeRep','site:x.com/howardlutnick'):
+    s,t=get('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+urllib.parse.quote(q)); ti=re.findall(r'<item><title>(.*?)</title>.*?<pubDate>(.*?)</pubDate>.*?<source url="(.*?)"',t,re.S); print('GX',q,s,len(ti)); [print('   ',d[5:16],u,html.unescape(x)[:200]) for x,d,u in ti[:12]]
+for u in('https://www.c-span.org/person/scott-bessent/','https://www.c-span.org/robots.txt','https://x.com/robots.txt','https://www.doi.gov/our-leadership','https://www.doi.gov/about','https://www.energy.gov/about-us','https://www.energy.gov/organization-chart','https://www.justice.gov/ag','https://www.bis.gov/about-bis/leadership','https://www.irs.gov/about-irs/todays-irs-organization','https://www.usgs.gov/about','https://home.treasury.gov/about/general-information/officials'):
+    s,t=get(u); b=re.sub(r'(?s)<(script|style|nav|header).*?</\1>',' ',t); b=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>','|',b))); b=re.sub(r'(\| ?)+','|',b); print('PG',u,s,b[600:3300] if 'robots' not in u else t[:900])
+    if 'leader' in u or 'about' in u: print('  LINKS',sorted({l for l in re.findall(r'href="([^"]+)"',t) if re.search('leader|official|director|secretary',l,re.I)})[:30])
