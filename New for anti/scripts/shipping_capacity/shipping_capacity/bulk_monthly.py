@@ -7,7 +7,7 @@ commodity). The screen scales the annual pair, its ports and ship sizes to the c
 split over ports stays the annual one.
 
 A month neither side has filed is ``null``, never a twelfth of the year. So is a month where only
-the side that sees little of the pair has filed (Australia hides coal partners, for example).
+the side that sees little of the pair has filed (an exporter that hides its partners, for example).
 """
 
 from __future__ import annotations
@@ -186,14 +186,15 @@ def sides(config: dict[str, Any], rows: list[dict[str, Any]], period_key: str) -
     return out, unweighed
 
 
-def month_tonnes(own: float | None, mirror: float | None, year_own: float, year_mirror: float) -> float | None:
-    """The annual rule (the larger report) for one month; None when what was filed cannot tell."""
-    if own is not None and mirror is not None:
-        return max(own, mirror)
-    value, year = (own, year_own) if own is not None else (mirror, year_mirror)
-    if value is None or year < SEES_ENOUGH * max(year_own, year_mirror, 1):
-        return None
-    return value
+def sees_enough(years: dict[str, tuple[float, float]], basis_own: bool) -> bool:
+    """Can the other side stand in for the one the annual figure rests on?
+
+    Compared over the years both filed: a cargo that sails in December lands in January, so one
+    year alone can look far off."""
+    both = [v for v in years.values() if v[0] > 0 and v[1] > 0]
+    own, mirror = sum(v[0] for v in both), sum(v[1] for v in both)
+    basis, other = (own, mirror) if basis_own else (mirror, own)
+    return bool(both) and other >= SEES_ENOUGH * basis
 
 
 def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict[str, Any]], rows: list[dict[str, Any]], meta: dict[str, Any],
@@ -216,11 +217,22 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
         return tonnes.get(key, 0.0)
 
     pairs: dict[str, list[int | None]] = {}
+    other_side: dict[str, int] = {}  # pair -> first month taken from the other country's report
+    years = {r["year"] for r in annual_rows}
     for p in annual_pairs:
-        yo, ym = (year_sides.get((p["year"], p["segment"], p["origin"], p["destination"], f), 0.0) for f in ("X", "M"))
-        values = [month_tonnes(side(m, p, "X"), side(m, p, "M"), yo, ym) for m in periods]
+        # One side throughout, the one the annual figure rests on. Taking the larger side month by month
+        # would count a cargo twice when it sails in one month and lands in the next (+11% on wheat).
+        key, own = f"{p['segment']}|{p['origin']}|{p['destination']}", p["basis"] == "origin_exports"
+        first, second = ("X", "M") if own else ("M", "X")
+        stand_in = sees_enough({y: tuple(year_sides.get((y, p["segment"], p["origin"], p["destination"], f), 0.0) for f in ("X", "M")) for y in years}, own)
+        values = [side(m, p, first) for m in periods]
+        for i, m in enumerate(periods):
+            if values[i] is None and stand_in:
+                values[i] = side(m, p, second)
+                if values[i] is not None:
+                    other_side.setdefault(key, i)
         if any(v is not None for v in values):
-            pairs[f"{p['segment']}|{p['origin']}|{p['destination']}"] = [None if v is None else round(v) for v in values]
+            pairs[key] = [None if v is None else round(v) for v in values]
 
     coverage, checks = {}, {}
     for seg in SEGMENTS:
@@ -259,7 +271,7 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
         "segments": list(SEGMENTS), "months": [f"{m[:4]}-{m[4:]}" for m in periods], "coverage": coverage, "checks": checks,
         "last_filed": {k: f"{v[:4]}-{v[4:]}" for k, v in sorted(last.items())},
         "never_filed": sorted(k for k in codes if k not in last),
-        "pairs": pairs, "ports": observed, "port_latest": (port_months or {}).get("latest_date"), "weight_repairs": len(repaired),
+        "pairs": pairs, "other_side": other_side, "ports": observed, "port_latest": (port_months or {}).get("latest_date"), "weight_repairs": len(repaired),
     }
 
 

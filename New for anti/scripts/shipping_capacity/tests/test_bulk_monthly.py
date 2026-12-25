@@ -16,20 +16,20 @@ class MonthlyTests(unittest.TestCase):
     def test_window_is_full_months_across_a_year(self):
         self.assertEqual(m.window(date(2026, 2, 3), 3), ["202511", "202512", "202601"])
 
-    def test_one_side_alone_counts_only_when_it_sees_the_pair(self):
-        self.assertEqual(m.month_tonnes(5, 7, 100, 100), 7)
-        self.assertEqual(m.month_tonnes(5, None, 100, 90), 5)
-        self.assertIsNone(m.month_tonnes(0, None, 10, 100))   # the exporter hides this partner
-        self.assertIsNone(m.month_tonnes(None, None, 100, 100))
+    def test_the_other_side_stands_in_only_when_it_sees_the_pair(self):
+        self.assertTrue(m.sees_enough({"2024": (27, 22), "2025": (8, 17)}, False))  # sails in one year, lands in the next
+        self.assertFalse(m.sees_enough({"2024": (15, 9)}, True))
+        self.assertFalse(m.sees_enough({"2024": (0, 26)}, False))  # the exporter hides this partner
 
     def test_unfiled_month_is_null_and_filed_month_without_trade_is_zero(self):
-        annual = {"pairs": [{"segment": "soybean", "origin": "BRA", "destination": "CHN", "t": 300, "year": "2025", "mix": [{}]}]}
+        annual = {"pairs": [{"segment": "soybean", "origin": "BRA", "destination": "CHN", "t": 300, "year": "2025", "basis": "origin_exports", "mix": [{}]}]}
         year = [{**row("", "76", "156", "X", 300), "year": "2025"}, {**row("", "156", "76", "M", 290), "year": "2025"}]
         rows = [row("202504", "76", "156", "X", 100), row("202504", "156", "76", "M", 120), row("202505", "76", "156", "X", 0)]
         meta = {"periods": ["202504", "202505", "202506", "202507"], "filed": {"202504": ["76", "156"], "202505": ["76"], "202506": ["76"]}}
         out = m.build(CONFIG, annual, year, rows, meta, None, None, datetime(2026, 1, 1, tzinfo=timezone.utc))
-        # both filed: the larger; a value without a weight: unknown; filed, nothing shipped: zero; nobody filed: unknown
-        self.assertEqual(out["pairs"]["soybean|BRA|CHN"], [120, None, 0, None])
+        # both filed: the exporter, as in the year; a value without a weight: unknown; filed, nothing shipped: zero; nobody filed: unknown
+        self.assertEqual(out["pairs"]["soybean|BRA|CHN"], [100, None, 0, None])
+        self.assertEqual(out["other_side"], {})
         self.assertEqual(out["coverage"]["soybean"], [1.0, 0.0, 1.0, 0.0])
 
     def test_fetch_keeps_who_filed_and_uses_kg_quantities(self):
