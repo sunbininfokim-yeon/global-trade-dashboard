@@ -24,7 +24,7 @@
   "MOZ": "모잠비크",
   "MWI": "말라위"
  },
- "owner_basis_ko": "최대 주주는 회사에 직접 투자한 주주 가운데 가장 큰 곳이고, 국적은 그 최종 모회사의 본국입니다. 모회사가 여럿인 합작사는 등록지로 적고 비고에 밝혔습니다. 자금을 빌려주거나 공사를 맡은 곳은 주주가 아니라 따로 적습니다.",
+ "owner_basis_ko": "최대 주주는 회사에 직접 투자한 주주 가운데 가장 큰 곳이고, 국적은 그 최종 모회사의 본국입니다. 합작사는 한 나라 주주들의 몫이 절반을 넘으면 그 나라, 아니면 등록지로 적고 비고에 밝혔습니다. 자금을 빌려주거나 공사를 맡은 곳은 주주가 아니라 따로 적습니다.",
  "routes": {
   "zaf-coal-richards-bay": {
    "owners": [
@@ -205,12 +205,14 @@
       {
        "name": "앵글로아메리칸(사만코르를 통해 간접 보유)",
        "country": "GBR",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "흑인경제육성(B-BBEE) 주주들",
        "country": "ZAF",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2025-12-31",
@@ -264,12 +266,14 @@
       {
        "name": "모타엔질",
        "country": "PRT",
-       "share_pct": null
+       "share_pct": null,
+       "equal": true
       },
       {
        "name": "벡투리스",
        "country": "BEL",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2022-11",
@@ -289,12 +293,14 @@
       {
        "name": "모타엔질",
        "country": "PRT",
-       "share_pct": null
+       "share_pct": null,
+       "equal": true
       },
       {
        "name": "벡투리스",
        "country": "BEL",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2022-11",
@@ -314,12 +320,14 @@
       {
        "name": "쯔진마이닝",
        "country": "CHN",
-       "share_pct": 49.5
+       "share_pct": 49.5,
+       "equal": true
       },
       {
        "name": "크리스털리버",
        "country": null,
-       "share_pct": 1.0
+       "share_pct": 1.0,
+       "equal": false
       }
      ],
      "as_of": "2026-03-31",
@@ -366,7 +374,8 @@
       {
        "name": "잠비아 정부",
        "country": "ZMB",
-       "share_pct": null
+       "share_pct": null,
+       "equal": true
       }
      ],
      "as_of": "2026-12",
@@ -386,7 +395,8 @@
       {
        "name": "중국 광산·물류 회사들",
        "country": "CHN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2026-04",
@@ -420,12 +430,14 @@
       {
        "name": "AD포츠",
        "country": "ARE",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "아다니 포츠",
        "country": "IND",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2026-08",
@@ -463,20 +475,22 @@
      "other_holders": [
       {
        "name": "위닝 컨소시엄 시만두(WCS)",
-       "country": "SGP",
-       "share_pct": 42.5
+       "country": "CHN",
+       "share_pct": 42.5,
+       "equal": true
       },
       {
        "name": "기니 정부",
        "country": "GIN",
-       "share_pct": 15.0
+       "share_pct": 15.0,
+       "equal": false
       }
      ],
      "as_of": "2023-12-06",
      "source_title": "Rio Tinto: Simandou iron ore project update",
      "source_url": "https://www.investegate.co.uk/announcement/rns/rio-tinto--rio/simandou-iron-ore-project-update/7924083",
      "verified": true,
-     "note_ko": "심페르와 WCS는 지분 같음. 심페르 저지는 리오틴토 53%, 중국알루미늄이 이끄는 중국 국유기업 합작사(CIOH) 47%입니다. WCS에는 중국 바오우가 49%로 들어와 있습니다. 국적은 심페르는 리오틴토의 영국, WCS는 지주회사가 등록된 싱가포르 기준입니다. 공사가 끝난 시설을 넘겨받아 소유합니다. 리오틴토는 2026년 7월에도 장래의 소유·운영사로 적어, 이전이 끝났는지는 확인하지 못했습니다."
+     "note_ko": "심페르와 WCS는 지분 같음. 심페르 저지는 리오틴토 53%, 중국알루미늄이 이끄는 중국 국유기업 합작사(CIOH) 47%입니다. WCS는 중국 바오우가 49%, WCS홀딩스가 51%이고, WCS홀딩스는 싱가포르 위닝과 중국 웨이차오(훙차오 그룹)가 50%씩 가집니다. 중국 쪽 몫을 합치면 절반이 넘어 WCS는 중국으로 적었습니다. WCS의 지주회사 등록지는 싱가포르입니다. WCS의 내부 지분은 리오틴토 2026년 2분기 생산 실적에 나온 값입니다. 공사가 끝난 시설을 넘겨받아 소유합니다. 리오틴토는 2026년 7월에도 장래의 소유·운영사로 적어, 이전이 끝났는지는 확인하지 못했습니다."
     },
     {
      "role": "operator",
@@ -488,20 +502,22 @@
      "other_holders": [
       {
        "name": "위닝 컨소시엄 시만두(WCS)",
-       "country": "SGP",
-       "share_pct": 42.5
+       "country": "CHN",
+       "share_pct": 42.5,
+       "equal": true
       },
       {
        "name": "기니 정부",
        "country": "GIN",
-       "share_pct": 15.0
+       "share_pct": 15.0,
+       "equal": false
       }
      ],
      "as_of": "2023-12-06",
      "source_title": "Rio Tinto: Simandou iron ore project update",
      "source_url": "https://www.investegate.co.uk/announcement/rns/rio-tinto--rio/simandou-iron-ore-project-update/7924083",
      "verified": true,
-     "note_ko": "심페르와 WCS는 지분 같음. 심페르 저지는 리오틴토 53%, 중국알루미늄이 이끄는 중국 국유기업 합작사(CIOH) 47%입니다. WCS에는 중국 바오우가 49%로 들어와 있습니다. 국적은 심페르는 리오틴토의 영국, WCS는 지주회사가 등록된 싱가포르 기준입니다. 시설을 넘겨받은 뒤의 운영사입니다."
+     "note_ko": "심페르와 WCS는 지분 같음. 심페르 저지는 리오틴토 53%, 중국알루미늄이 이끄는 중국 국유기업 합작사(CIOH) 47%입니다. WCS는 중국 바오우가 49%, WCS홀딩스가 51%이고, WCS홀딩스는 싱가포르 위닝과 중국 웨이차오(훙차오 그룹)가 50%씩 가집니다. 중국 쪽 몫을 합치면 절반이 넘어 WCS는 중국으로 적었습니다. WCS의 지주회사 등록지는 싱가포르입니다. WCS의 내부 지분은 리오틴토 2026년 2분기 생산 실적에 나온 값입니다. 시설을 넘겨받은 뒤의 운영사입니다."
     },
     {
      "role": "port",
@@ -514,7 +530,8 @@
       {
        "name": "바오우(중국 국유기업)",
        "country": "CHN",
-       "share_pct": 49.0
+       "share_pct": 49.0,
+       "equal": false
       }
      ],
      "as_of": "2026-07-15",
@@ -534,7 +551,8 @@
       {
        "name": "기니 정부",
        "country": "GIN",
-       "share_pct": 15.0
+       "share_pct": 15.0,
+       "equal": false
       }
      ],
      "as_of": "2026-07-15",
@@ -554,7 +572,8 @@
       {
        "name": "바오우(중국 국유기업)",
        "country": "CHN",
-       "share_pct": 49.0
+       "share_pct": 49.0,
+       "equal": false
       }
      ],
      "as_of": "2026-07-15",
@@ -594,14 +613,15 @@
       {
        "name": "기니 정부",
        "country": "GIN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2025-12-31",
      "source_title": "Alcoa Form 10-K 2025",
      "source_url": "https://www.sec.gov/Archives/edgar/data/1675149/000119312526077167/aa-20251231.htm",
      "verified": false,
-     "note_ko": "할코는 알코아(미국)와 리오틴토(영국)의 지분 같음(원문 미확인)인 합작사이고 다드코도 참여합니다. 할코가 등록된 미국 기준으로 적었습니다."
+     "note_ko": "할코는 알코아(미국)와 리오틴토(영국)가 같은 몫을 가진 합작사이고 다드코도 참여합니다(원문 미확인). 할코가 등록된 미국 기준으로 적었습니다."
     },
     {
      "role": "port",
@@ -628,14 +648,15 @@
       {
        "name": "기니 정부",
        "country": "GIN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2025-12-31",
      "source_title": "Alcoa Form 10-K 2025",
      "source_url": "https://www.sec.gov/Archives/edgar/data/1675149/000119312526077167/aa-20251231.htm",
      "verified": false,
-     "note_ko": "할코는 알코아(미국)와 리오틴토(영국)의 지분 같음(원문 미확인)인 합작사이고 다드코도 참여합니다. 할코가 등록된 미국 기준으로 적었습니다."
+     "note_ko": "할코는 알코아(미국)와 리오틴토(영국)가 같은 몫을 가진 합작사이고 다드코도 참여합니다(원문 미확인). 할코가 등록된 미국 기준으로 적었습니다."
     }
    ],
    "funders": [],
@@ -654,7 +675,8 @@
       {
        "name": "중국훙차오",
        "country": "CHN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2025-05-22",
@@ -674,17 +696,20 @@
       {
        "name": "위닝 인터내셔널",
        "country": "SGP",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "옌타이항 그룹",
        "country": "CHN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "UMS(기니에 있는 프랑스계 회사)",
        "country": "FRA",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2021-06",
@@ -704,7 +729,8 @@
       {
        "name": "중국훙차오",
        "country": "CHN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12-31",
@@ -724,22 +750,26 @@
       {
        "name": "중국훙차오",
        "country": "CHN",
-       "share_pct": 22.5
+       "share_pct": 22.5,
+       "equal": false
       },
       {
        "name": "위닝 인터내셔널",
        "country": "SGP",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "옌타이항 그룹",
        "country": "CHN",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "UMS(기니에 있는 프랑스계 회사)",
        "country": "FRA",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12-31",
@@ -779,12 +809,14 @@
       {
        "name": "메리디암",
        "country": "FRA",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       },
       {
        "name": "가봉 정부",
        "country": "GAB",
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2026-07",
@@ -859,7 +891,8 @@
       {
        "name": "아랍권 금융·광업 기관들",
        "country": null,
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12",
@@ -879,7 +912,8 @@
       {
        "name": "아랍권 금융·광업 기관들",
        "country": null,
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12",
@@ -899,7 +933,8 @@
       {
        "name": "아랍권 금융·광업 기관들",
        "country": null,
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12",
@@ -919,7 +954,8 @@
       {
        "name": "아랍권 금융·광업 기관들",
        "country": null,
-       "share_pct": null
+       "share_pct": null,
+       "equal": false
       }
      ],
      "as_of": "2024-12",

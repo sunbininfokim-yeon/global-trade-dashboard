@@ -45,7 +45,7 @@ ROUTES = [
     {"key": "zaf-manganese-gqeberha", "group": "af-south", "name_ko": "호타젤 → 포트엘리자베스(그케베하)", "via_ko": "킴벌리·데아르·크래독 경유", "countries": ["ZAF"], "commodities": ["manganese"],
      "start": "icmm:ICMM17783", "start_ko": "호타젤 광산", "rule_ko": "이 노선이 시작하는 광산", "via": ["Kimberley", "De Aar", "Cradock"], "port": "port948", "port_ko": "포트엘리자베스"},
     {"key": "lobito", "group": "af-central", "name_ko": "콜웨지 → 로비토", "via_ko": "딜롤로·루에나·우암부 경유", "countries": ["AGO", "COD"], "commodities": ["copper", "cobalt"],
-     "start": "usgs:COD0031", "start_ko": "카모아 카쿨라 광산", "rule_ko": "이 노선으로 구리를 보냈다고 회사가 공시한 광산. 광석은 콜웨지까지 트럭으로 옮긴다", "via": ["Kasaji", "Luena", "Huambo"], "port": "port656", "port_ko": "로비토"},
+     "start": "usgs:COD0031", "start_ko": "카모아 카쿨라 광산", "rule_ko": "이 노선으로 구리를 보냈다고 회사가 공시한 광산. 구리는 콜웨지까지 트럭으로 옮긴다", "via": ["Kasaji", "Luena", "Huambo"], "port": "port656", "port_ko": "로비토"},
     {"key": "tazara", "group": "af-central", "name_ko": "코퍼벨트 → 다르에스살람", "via_ko": "카피리음포시·음베야 경유(타자라)", "countries": ["ZMB", "TZA"], "commodities": ["copper"],
      "start": "usgs:ZMB0050", "start_ko": "참비시 제련소", "rule_ko": "잠비아 코퍼벨트의 구리 시설 가운데 직접 고른 곳. 이 시설이 타자라를 쓰는지는 확인하지 못함", "via": ["Kapiri Mposhi", "Mbeya"], "port": "port278", "port_ko": "다르에스살람"},
     {"key": "gin-simandou", "group": "af-west", "name_ko": "시만두 → 모레바야", "via_ko": "트랜스기니 철도", "countries": ["GIN"], "commodities": ["iron_ore"], "no_track": True,
@@ -109,7 +109,7 @@ def draw(graph, route, at, port, towns):
     gaps = []
     for name, gap in ((route["start_ko"], start_gap), (f"{route['port_ko']}항", end_gap)):
         if gap > GAP_KM:
-            gaps.append({"at": name, "km": round(gap), "ko": f"자료 없음: {name}에서 직선거리 약 {round(gap)} km 구간은 원본 자료에 철로가 없어 그리지 않았습니다."})
+            gaps.append({"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."})
     return path, gaps
 
 
@@ -136,9 +136,11 @@ def check(inputs):
                 bad.append(f"{at}: figure on an unopened source")
             if o["largest_holder"] is None and (o["holder_country"] or o["share_pct"] or not o["note_ko"]):
                 bad.append(f"{at}: unknown holder needs only a note")
-            tied = o["share_pct"] is not None and any(h["share_pct"] == o["share_pct"] for h in o["other_holders"])
-            if tied and "지분 같음" not in o["note_ko"]:
+            tied = [h for h in o["other_holders"] if h["equal"]]
+            if bool(tied) != ("지분 같음" in o["note_ko"]) or any(h["share_pct"] != o["share_pct"] for h in tied):
                 bad.append(f"{at}: equal holders not said")
+            if o["share_pct"] and any((h["share_pct"] or 0) >= o["share_pct"] and not h["equal"] for h in o["other_holders"]):
+                bad.append(f"{at}: largest holder is not the largest")
         for f in r["funders"]:
             if set(f) != FUNDER_KEYS or f["kind"] not in ("자금", "건설") or (not f["verified"] and re.search(FIGURE, f["note_ko"])):
                 bad.append(f"{key}/funder/{f.get('name')}")
