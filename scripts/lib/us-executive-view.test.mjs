@@ -92,7 +92,7 @@ test('officials: account links, posts and interviews have their own tabs', () =>
   assert.ok(!view.departmentMarkup({...data, voices:null}).includes('data-ux-tab="posts"'));
   const latest = {posts:[{...post, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], interviews:[{...talk, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], status:{}};
   view.useData(index, latest);
-  assert.match(view.boardMarkup(), /장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
+  assert.match(view.boardMarkup(), /대통령·장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
   view.useData(index);
   assert.ok(!view.boardMarkup().includes('국장급 발언'));
 });

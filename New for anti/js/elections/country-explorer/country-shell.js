@@ -8,7 +8,8 @@ import {
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
 } from './special/usa-politics-news.js?v=usgeo9';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
-import { usaExecutive } from './special/usa-executive.js?v=usgeo9';
+import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
+import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';
 import { japanOfficeView } from './special/jpn-politics-view.js?v=3';
 import { chinaOfficeView } from './special/chn-office-view.js?v=2';
 import { russianOfficeCards } from './special/rus-politics-view.js';
@@ -425,7 +426,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (relatedInstitution) {
             const modalRoot = host?.roots?.modal;
             const officeView = modalRoot?.querySelector('[data-politics-office-view]');
-            if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
+            if (country.iso3 === 'USA') { mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
             mountUsaPoliticsRelated(modalRoot?.querySelector('[data-usa-politics-related]'), relatedInstitution, country.iso3, (data) => {
                 if (!ukWestminster && officeView?.isConnected && data.office_rosters) {
                     if (country.iso3 === 'FRA') {
@@ -454,7 +455,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                         officeView.innerHTML = sectionContent(chinaOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
-                        if (country.iso3 === 'USA') mountUsaPoliticsFocus(officeView);
+                        if (country.iso3 === 'USA') { mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
                     }
                 }
             });

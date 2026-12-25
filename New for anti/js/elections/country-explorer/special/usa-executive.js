@@ -1,6 +1,7 @@
 import { escapeHtml } from '../../ui.js';
 import { card, orgBox, noteLine } from './org-chart.js?v=4';
 import { usaPoliticsInstitutionSlot, usaPoliticsNewsButton, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
+import { usaPresidentVoiceSlot } from './usa-president-voice.js?v=1';
 
 // The EOP org chart (대통령 → 비서실 → 위원회 → 실·국) is institutional
 // structure, not a synced dataset: which councils and offices exist changes
@@ -343,6 +344,7 @@ export const usaExecutive = (country) => {
             usaPoliticsInstitutionSlot({ office: 'EXECUTIVE' }) + executiveNewsAction([row]));
     }).join('') || '<p class="elections-muted">확보된 공개 명부가 없습니다.</p>'}
         </div>
+        ${usaPresidentVoiceSlot()}
 
         <p class="section-title">2 · 대통령 직속 위원회</p>
         <div class="elections-org-grid">${councils}</div>

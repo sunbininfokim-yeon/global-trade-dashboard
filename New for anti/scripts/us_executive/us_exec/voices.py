@@ -120,10 +120,22 @@ def interview_query(names: List[str], window: str) -> str:
     return f"{head} {MARKERS} {window}"
 
 
+OWN_RECORD = ("Roll Call", "C-SPAN", "The White House")  # outlets that carry the president's press sessions whole
+
+
+def president_queries(window: str) -> List[str]:
+    """Everybody writes about the president, so his press sessions come from places that record them and his interviews need the word in the headline."""
+    return [f'intitle:Trump ("press gaggle" OR "press conference" OR "news conference" OR "press briefing" OR "to reporters") (site:rollcall.com OR site:c-span.org OR site:whitehouse.gov) {window}',
+            f'intitle:Trump intitle:interview (transcript OR "full interview" OR "exclusive interview" OR "interviews Donald Trump" OR site:rollcall.com) {window}']
+
+
 def interviews(rows: Iterable[dict], person: dict) -> List[dict]:
     kept = []
     for row in rows:
         kind = interview_kind(row["title"], person["name"])
+        if person["rank"] == "president" and (kind == "testimony" or re.search(r"\bTrump,? Jr", row["title"])
+                                              or (kind == "press" and not row["outlet"].startswith(OWN_RECORD) and not any(o in row["outlet"] for o in OWN_RECORD))):
+            continue
         if kind and "x.com" not in row["site"]:
             key = hashlib.sha1(f"{person['id']}|{row['title'].lower()}".encode()).hexdigest()[:12]
             kept.append({"id": f"i{key}", "person": person["id"], "kind": kind, "title": row["title"], "outlet": row["outlet"],

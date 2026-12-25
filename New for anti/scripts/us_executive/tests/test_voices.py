@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import date
 
-from us_exec import korean, officials, text, voices
+from us_exec import korean, officials, text, truth, voices
 import voices as run
 
 FEED = b"""<rss><channel><item><title>Trade chief Greer speaks with 'Squawk Box' - CNBC</title><link>https://news.google.com/rss/articles/a</link>
@@ -150,6 +150,26 @@ class Tasks(unittest.TestCase):
         self.assertEqual([t[3] for t in found], [["x:abee"], ["n:c", "n:e"], ["b:c:2026-01-01", "b:e:2026-01-01"], ["n:a"]])
         self.assertTrue(found[3][2].endswith("when:3d"))
         self.assertNotIn("post", [t[0] for t in run.tasks(self.PEOPLE, state, date(2026, 12, 25), True)])
+
+    def test_the_president_has_searches_of_his_own_and_leaves_room_for_others(self):
+        boss = {"id": "donald-trump", "name": "Donald Trump", "rank": "president", "truth": "realDonaldTrump"}
+        found = run.tasks([boss, *self.PEOPLE], {"checked": {}}, date(2026, 12, 25), True)
+        marks = [t[3][0] for t in found if t[1] == ["donald-trump"]]
+        self.assertTrue({"n:donald-trump", "i:donald-trump", "b:donald-trump:2026-01-01", "bi:donald-trump:2026-01-01"} <= set(marks))
+        self.assertFalse(any("donald-trump" in t[1] and len(t[1]) > 1 for t in found))
+        rows = [{"title": t, "outlet": o, "site": "", "date": "2026-12-01", "link": "l"} for t, o in
+                [("Press Gaggle: Donald Trump Speaks to Reporters Before Marine One Departure", "Roll Call"), ("Trump press conference: 5 takeaways", "Vox"),
+                 ("Full transcript: President Trump interview with NBC", "NBC News"), ("Donald Trump Jr. interview on Newsmax", "Newsmax")]]
+        self.assertEqual([r["outlet"] for r in voices.interviews(rows, boss)], ["Roll Call", "NBC News"])
+
+    def test_truth_feed(self):
+        def item(number, kind="original", said="&lt;p&gt;TARIFFS are &amp;amp; will be great!&lt;/p&gt;&lt;p&gt;Thank you&lt;/p&gt;"):
+            return (f'<item><title>x</title><pubDate>Fri, 25 Dec 2026 00:07:33 +0000</pubDate><description>{said}</description><dc:creator>Donald J. Trump</dc:creator>'
+                    f'<ts:originalId>{number}</ts:originalId><ts:originalUrl>https://truthsocial.com/@realDonaldTrump/{number}</ts:originalUrl><a:postType>{kind}</a:postType><a:removed>false</a:removed></item>')
+        feed = ('<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ts="https://truthsocial.com/ns" xmlns:a="https://www.trumpstruth.org/rss-extensions"><channel>'
+                + item(1) + item(2, "repost") + item(3, said="https://t.co/x").replace("<title>x</title>", "<title>[No Title]</title>") + "</channel></rss>")
+        [row] = truth.parse(feed.encode())
+        self.assertEqual((row["id"], row["text"], row["at"]), ("t1", "TARIFFS are & will be great!\nThank you", "2026-12-25T00:07:33+00:00"))
 
     def test_whole_translation(self):
         def post(model, body, key):
