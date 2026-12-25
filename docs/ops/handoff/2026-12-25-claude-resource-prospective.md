@@ -4,7 +4,7 @@
 
 - 자료: `New for anti/public/data/resource_prospective/` (`index.json`, 층별 파일)
 - 코드: `scripts/resource_monitor/prospective.py`, 테스트 `tests/test_prospective.py`
-- 다시 만들기: `python prospective.py --fetch copper`
+- 다시 만들기: `python prospective.py --fetch` (원본은 `~/.cache/resource_monitor/prospective/`)
 
 ## 읽는 법
 
@@ -24,6 +24,7 @@
 - 반암의 나머지 4곳(142pCu7301a, 7301c, 7301d, 7304b)은 나뉜 구역의 일부다. 원문이 주 구역(7301b, 7304a)에만 수치를 적어 빈 배열로 두고 `not_assessed`에 주 구역 코드를 적었다.
 - 평가 연도는 반암 2005~2015, 퇴적암형 1998~2012다. 값은 지하 1~2.5km까지의 매장 상태 금속량(t)이며 경제성은 따지지 않는다.
 - `iso3`는 원문 Country 칸을 저장소의 `country_crosswalk.json`으로 바꿨다. "Virgin Islands"(003pCu4001)는 도형이 영국령과 미국령을 모두 덮어 VGB와 VIR로 적었다.
+- 원문은 나뉜 구역에도 상위 구역의 나라를 그대로 적은 곳이 있다. 도형에서 1도 넘게 떨어진 나라는 뺐다: 142pCu8502(KGZ), 8506(PRK, RUS), 8508b(MNG), 9005b(ARM, AZE, IRN), 9017a(AFG, ARM, AZE, GEO, IRN, PAK, RUS).
 - `offshore`는 원문에 칸이 없어 모두 null이다.
 - `source_url`: 우랄 3곳(미발간 자료)과 그린란드 10곳(GEUS 보고서, 웹 주소 없음)은 종합 자료 주소를 넣었다.
 - 도형: 정점 507만 개를 줄여 1.9MB다. 겹치지 않는 구역끼리 묶어 `coverage_simplify`로 함께 단순화했다. 서로 겹치는 구역은 다른 묶음이라 경계가 최대 몇 km 어긋날 수 있다. 원본이 이미 날짜변경선에서 나뉘어 있다.
@@ -48,3 +49,80 @@
 - 반암은 구역 코드가 같은 184곳을 모두 비교했다. 173곳이 두 자리까지 같고 11곳은 확인 자원이 다르다. 두 발간물 사이의 갱신으로 보이지만 원문에서 이유를 확인하지는 못했다.
 - 보고서가 합쳐 적은 Chuquicamata(210), Luzon(31), Sierra Madre(1.4 Mt)도 미발견 평균이 같다. Chuquicamata의 확인 자원은 GIS 340, 보고서 320 Mt다. 142pCu8005는 보고서 표에서 찾지 못했다.
 - 미발견 평균이 다른 곳은 둘이다. **Mongol-Sayan(142pCu8504)은 GIS 100, 요약 보고서 38 Mt다.** 원보고서 5090-X에 두 값이 다 있다. Cu-Mo 모형이 100, 일반 모형이 38이고 원보고서와 GIS는 100을 택했다. 파일은 GIS 값이다. East Uralian(142pCu8203)은 GIS 22, 보고서 24 Mt다.
+
+## 석유·가스 (DDS 69-FF)
+
+- 평가 단위 339곳: 세계 270곳(2009-2011 사업 경계)과 북극 69곳(CARA, 같은 GDB에 들어 있다). 북극 00010201은 원본에 두 행이라 하나로 합쳤다. 추정치가 있는 곳은 313곳, 없는 곳은 26곳이다.
+- 추정치는 평가 단위 코드로만 연결했다. 표에만 있고 도형이 없는 단위가 하나 있다(50780101 Chukchi Borderland, 정량 평가 안 함).
+- **규격 추가:** `undiscovered` 항목에 `field_type`(`oil_field` 유전, `gas_field` 가스전)이 있다. USGS가 가스와 NGL을 유전 속 양과 가스전 속 양으로 나눠 추정하기 때문이다. 그래서 한 구역에 gas와 ngl이 두 번 나온다. 합치지 말고 나란히 보인다.
+- 단위: 석유 `MMBO`(백만 배럴), 가스 `BCFG`(십억 세제곱피트), NGL `MMBNGL`, 가스전 액체 `MMBL`(백만 배럴). 아직 찾지 못했고 기술로 캘 수 있는 재래형 자원이다. 셰일은 아니다.
+- 값이 0인 분위는 원문 값이다. 유전이 없을 위험을 반영해 p95나 p50이 0이고 평균은 양수인 구역이 있다.
+- `identified`는 원본에 없어 모두 빈 배열이다.
+- `offshore`: 원문 해상 면적이 100%면 true, 0%면 false다. 걸친 곳과 원문이 빈 곳은 null이다(67 / 79 / 193곳).
+- 평가 연도는 평가 양식의 날짜다(2003~2012).
+- `38170103`은 원문에 사유 없이 추정치만 비어 있다. 나머지 25곳은 "Not quantitatively assessed"다.
+
+### 나라 코드
+
+- 원문의 Country 1~7(육상 배분) 칸을 썼다. "Sudan"은 남수단 독립 전 기준이라 도형이 덮는 SDN, SSD로 나눴다. "Israel and Palestinian Territories"는 ISR과 PSE다.
+- 52080103(캐나다 북동부)은 원문이 Greenland라고 적었지만 도형은 캐나다에 있어 CAN을 더했다.
+- 칸이 빈 구역은 `resource_provinces/`의 나라 도형과 겹침(구역 면적의 0.5% 이상)으로 계산했다.
+- **76곳은 바다에만 있어 `iso3`가 비어 있다.** 브라질 Santos·Campos 심해, 북해, 레반트 등 큰 구역이 들어 있다. 나라를 골라 거르면 이 구역들이 빠지므로 세계 지도에서는 거르지 말고 그려야 한다. 채우려면 배타적경제수역 경계(VLIZ Marine Regions, `geo.vliz.be`)가 필요한데 이번에 허용된 호스트가 아니라 받지 않았다.
+
+### 고친 원본 오류
+
+원본 GIS에서 세 쌍의 도형이 서로의 코드에 붙어 있다. 바꿔 달았다.
+
+| 쌍 | 근거 |
+|---|---|
+| 38050101 Bintuni / 38050102 Sulawati | 평가 양식의 면적과 해상 비율이 엇갈려 맞고, Fact Sheet 2012-3029 지도에서도 Bintuni가 동쪽이다 |
+| 71920101 Agbada / 71920102 Akata (나이저 삼각주) | 면적과 해상 비율이 엇갈려 맞는다 |
+| 60350101 Turbidites / 60350102 Carbonates (Campos) | 면적이 엇갈려 맞는다. 둘 다 전부 해상이라 다른 근거는 없다 |
+
+`corrected()`가 만들 때마다 이 관계를 확인하고, 원본이 고쳐지면 멈춘다. 60550102, 60980102, 60980103, 60980106은 양식과 도형의 면적이 3~46% 다르지만 짝이 없어 그대로 두었다.
+
+### 도형
+
+- 1.1 MB. 북극은 극 투영에서 바꾸며 날짜변경선에서 나눴다. 극을 둘러싼 구역은 위도 90도와 경도 ±180도에 잘린 변이 있으니 외곽선을 그릴 때 그 변은 빼는 편이 낫다.
+- 같은 자리에 깊이가 다른 단위가 겹쳐 있다. 누르면 여러 구역이 잡힌다.
+
+### 빠진 지역
+
+- 미국 본토. 원문이 "exclusive of the United States"라고 적었다. 알래스카는 북극 평가에 든 부분만 있다.
+- 한국, 북한, 일본, 대만, 몽골, 방글라데시, 폴란드, 루마니아, 스페인, 아일랜드, 소말리아, 우간다는 `iso3`에 나오지 않는다. 이 사업이 고른 171개 지질 구역 밖이거나 바다에만 있는 구역이다. 자원이 없다는 뜻이 아니다.
+
+### 대조
+
+| 항목 | 단위 평균의 합(점검용, 파일에 없음) | Fact Sheet 2012-3042 |
+|---|---:|---:|
+| 석유 | 565,297 MMBO | 565,298 |
+| 가스 | 5,605,625 BCFG | 5,606조 세제곱피트 |
+| NGL | 166,669 MMBNGL | 166,668 |
+
+- 지역 합: Santos 석유 59,689, East Barents 석유 7,406.49와 가스 317,557.97이 인쇄값과 같다.
+- 구역별로 원문 표에서 p95, p50, p5, 평균을 찾아 맞춘 큰 구역 13곳: 20300101, 20300201 Zagros, 20240101 Mesopotamian, 39480101(호주 북서부), 11120103 Turkmen, 20710104 Red Sea, 71920101 Agbada, 71920102 Akata, 72030401 Kwanza-Namibe, 73430101, 73730101(동아프리카), 38050101 Bintuni, 20350102 Nile Cone. p50만 1~2 다른 곳이 있다.
+- Santos·Campos와 북극의 개별 구역은 Fact Sheet에 지역 합만 있어 합으로만 확인했다.
+
+## 북한
+
+- 구리: **142pCu8509 Manchuride** 하나다. 북한 면적의 약 18%를 덮는다. 구역 전체(중국, 몽골, 러시아 포함)의 확인 자원은 780만 t, 미발견 평균은 8,100만 t(p90 200만, p50 3,700만, p10 2억 2,000만)이다. 북한 부분은 구역의 1.4%뿐이라 **이 값을 북한 자원으로 쓰면 안 된다.** 원문 GIS는 평가 연도를 2010년으로 적었다.
+- 142pCu8506 Oyu Tolgoi는 원문 나라 칸에 북한이 있지만 도형이 7도 넘게 떨어져 있어 뺐다.
+- 석유·가스: 없다. 서한만과 안주 분지는 평가 단위가 아니다.
+
+## 다음 단계 후보 (조사만)
+
+전 세계를 구역 단위로 평가한 공개 자료는 다섯 광물 모두 찾지 못했다. 구리 같은 전 세계 지도를 만들 수는 없고, 나라별 자료를 붙이거나 광상 점으로 보여야 한다. "검색"은 원문을 열지 못하고 검색 결과로만 본 것이다.
+
+| 광물 | 자료 | 기관 | 범위 | 연도 | 이용 조건 | 호스트 | 확인 |
+|---|---|---|---|---|---|---|---|
+| 리튬, 코발트, 흑연, 희토류 등 | [Global Distribution of Selected Mines, Deposits, and Districts of Critical Minerals](https://doi.org/10.5066/F7GH9GQR) | USGS | 전 세계. 점 2,121개와 면 4개라 유망 구역이 아니라 광상 위치다. 리튬, 코발트, 흑연이 있다. 북한 흑연 2곳(Yonghung-Kaechon, Songjin) | 2017 | 접근 제한 none, 지역 축척에서만 쓸 것 | `www.sciencebase.gov` | 파일 |
+| 니켈, 코발트 | [OFR 2011-1058 Ni-Co laterite](https://pubs.usgs.gov/of/2011/1058/) | USGS | 전 세계 광상 약 120곳(점) | 2011 | 미확인 | `pubs.usgs.gov` | 검색 |
+| 코발트, 흑연, 리튬, 희토류 등 11종 | [Focus areas of 11 critical minerals](https://data.usgs.gov/datacatalog/data/USGS:5f344f1882cee144fb32e391) | USGS | 미국 | 2020 | 미확인 | `www.sciencebase.gov`(응답 없음) | 검색 |
+| 니켈 | [Prospectivity model for magmatic nickel deposits](https://open.canada.ca/data/en/dataset/d6407ecb-5989-1376-8b3b-a2c354275cf1) | 캐나다 지질조사국 | 캐나다, 상위 20% 격자 | 2022 | Open Government Licence - Canada | `open.canada.ca`, `maps-cartes.services.geo.ca` | 목록 원문 |
+| 니켈 | [Intrusion-hosted Ni-Cu-PGE potential](https://data.gov.au/data/dataset/potential-for-intrusion-hosted-ni-cu-pge-sulfide-deposits-in-australia-a-continental-scale-anal) | 호주 지질과학원 | 호주 | 미확인 | 미확인 | `ecat.ga.gov.au`, `data.gov.au` | 검색 |
+| 희토류 | [Carbonatite-related REE potential](https://data.gov.au/data/dataset/33ec6d16-43cd-45a2-aa78-eec5220b3e74) | 호주 지질과학원 | 호주 | 2023 | 미확인 | 위와 같음 | 검색 |
+| 리튬, 흑연, 희토류 | [유럽 핵심 원료 유망도](https://repositorio.lneg.pt/bitstreams/9b6366da-cb9f-4438-9008-5c71452bf712/download) (EGDI) | 유럽 지질조사 기관 | 유럽 | 미확인 | 미확인 | EGDI 주소 확인 필요 | 검색 |
+
+권하는 순서: 캐나다 니켈(이용 조건이 분명하다), 호주 희토류와 니켈(이용 조건 확인 뒤), 미국 핵심 광물. 전 세계 점 자료는 지금 있는 시설 층과 겹치는지 먼저 본다.
+
+`open.canada.ca`의 목록 정보는 허용 호스트가 아닌데 이용 조건을 확인하려고 한 번 조회했다. 자료 파일은 받지 않았다.

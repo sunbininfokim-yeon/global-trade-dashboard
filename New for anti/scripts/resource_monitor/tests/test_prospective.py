@@ -2,6 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
+import pyproj
 import shapely
 from shapely.geometry import shape
 
@@ -13,7 +14,7 @@ COMMODITIES = {"copper": {"copper"}, "oil_gas": {"oil", "gas", "ngl"}}
 FIELDS = {"name", "iso3", "kind", "assessed_year", "offshore", "identified", "undiscovered",
           "not_assessed", "source_url"}
 # Territories without a file in resource_provinces.
-OTHER_CODES = {"PRI", "VGB"}
+OTHER_CODES = {"PRI", "VGB", "GUF", "ESH"}
 
 
 def load(name):
@@ -33,7 +34,7 @@ class ProspectiveTests(unittest.TestCase):
 
     def test_index(self):
         self.assertEqual(self.index["schema_version"], "prospective_v1")
-        self.assertIn("copper", self.layers)
+        self.assertEqual(list(self.layers), ["copper", "oil_gas"])
         for e in self.index["layers"]:
             self.assertEqual(e["count"], len(self.layers[e["key"]]["features"]))
             self.assertEqual(self.layers[e["key"]]["schema_version"], "prospective_v1")
@@ -78,14 +79,16 @@ class ProspectiveTests(unittest.TestCase):
                 self.assertEqual(set(e), {"commodity", "value", "unit", "note"})
                 self.assertTrue(is_number(e["value"]) and e["value"] >= 0 and e["unit"] and e["note"])
             for e in p["undiscovered"]:
-                self.assertEqual(set(e), {"commodity", "mean", "unit", *prospective.QUANTILES})
+                extra = {"field_type"} if key == "oil_gas" else set()
+                self.assertEqual(set(e), {"commodity", "mean", "unit", *prospective.QUANTILES, *extra})
+                self.assertIn(e.get("field_type"), (None, "oil_field", "gas_field"))
                 self.assertIn(e["commodity"], COMMODITIES[key])
                 self.assertTrue(is_number(e["mean"]) and e["unit"])
                 present = [e[q] for q in prospective.QUANTILES if e[q] is not None]
                 self.assertTrue(all(is_number(v) and v >= 0 for v in present))
                 # Exceedance: a higher probability means a smaller amount.
                 self.assertEqual(present, sorted(present), f["id"])
-            names = [e["commodity"] for e in p["undiscovered"]]
+            names = [(e["commodity"], e.get("field_type")) for e in p["undiscovered"]]
             self.assertEqual(len(names), len(set(names)))
             self.assertEqual(bool(p["undiscovered"]), p["not_assessed"] is None, f["id"])
 
@@ -103,7 +106,29 @@ class ProspectiveTests(unittest.TestCase):
         self.assertEqual(rows["142pCu8507"]["identified"][0]["value"], 0)
         self.assertEqual(rows["142pCu7201"]["identified"], [])
         self.assertIn("142pCu7301b", rows["142pCu7301a"]["not_assessed"])
-        self.assertEqual({k for k, p in rows.items() if "PRK" in p["iso3"]}, {"142pCu8506", "142pCu8509"})
+        self.assertEqual({k for k, p in rows.items() if "PRK" in p["iso3"]}, {"142pCu8509"})
+        self.assertEqual(rows["142pCu8506"]["iso3"], ["CHN", "MNG"])
+
+    def test_oil_source_values(self):
+        rows = {f["id"]: f["properties"] for f in self.layers["oil_gas"]["features"]}
+        self.assertEqual(len(rows), 339)
+        self.assertEqual(sum(not p["undiscovered"] for p in rows.values()), 26)
+        santos = rows["60360103"]
+        self.assertTrue(santos["offshore"])
+        self.assertEqual(santos["undiscovered"][0], dict(
+            commodity="oil", mean=45736.76, p95=19838.32, p90=santos["undiscovered"][0]["p90"],
+            p50=42548.88, p10=santos["undiscovered"][0]["p10"], p5=82511.87, unit="MMBO",
+            field_type="oil_field"))
+        self.assertTrue(all(p["identified"] == [] for p in rows.values()))
+        self.assertEqual(rows["71460101"]["iso3"], ["TCD", "CAF", "SDN", "SSD", "KEN", "TZA", "ETH"])
+        self.assertNotIn("PRK", {c for p in rows.values() for c in p["iso3"]})
+
+    def test_polygons_filed_under_the_wrong_code(self):
+        shapes = {f["id"]: shape(f["geometry"]) for f in self.layers["oil_gas"]["features"]}
+        # Fact Sheet 2012-3029, figure 1: Bintuni lies east of Sulawati.
+        self.assertGreater(shapes["38050101"].centroid.x, shapes["38050102"].centroid.x)
+        self.assertGreater(shapes["60350101"].area, shapes["60350102"].area)
+        self.assertGreater(shapes["71920102"].area, shapes["71920101"].area)
 
     def test_missing_code_is_not_a_value(self):
         self.assertIsNone(prospective.number(-9999.0))
@@ -118,6 +143,22 @@ class ProspectiveTests(unittest.TestCase):
         self.assertLess(shapely.get_num_coordinates(a), 60)
         self.assertEqual(a.intersection(b).area, 0)
         self.assertAlmostEqual(a.union(b).area, 4)
+
+    def test_polar_polygons_are_cut_at_the_date_line(self):
+        ring = [(lon, 85) for lon in range(-180, 180, 10)]
+        crs = "+proj=stere +lat_0=90 +lat_ts=75 +lon_0=0 +ellps=WGS84"
+        to_polar = pyproj.Transformer.from_crs("EPSG:4326", crs, always_xy=True)
+        cap = prospective.polar_to_lonlat(shapely.Polygon([to_polar.transform(*p) for p in ring]), crs)
+        self.assertEqual(cap.geom_type, "Polygon")
+        x0, y0, x1, y1 = cap.bounds
+        self.assertEqual((x0, x1, y1), (-180, 180, 90))
+        self.assertAlmostEqual(y0, 85, places=3)
+        self.assertGreater(cap.area, 360 * 4.9)
+        # A square across the date line becomes one part on each side.
+        box = [(175, 70), (-175, 70), (-175, 72), (175, 72)]
+        parts = prospective.polar_to_lonlat(shapely.Polygon([to_polar.transform(*p) for p in box]), crs)
+        self.assertEqual(shapely.get_num_geometries(parts), 2)
+        self.assertLess(parts.area, 25)
 
 
 if __name__ == "__main__":
