@@ -67,3 +67,21 @@ test('a focus area lists its topics, filters by them and says which feeds failed
   assert.match(html, /이번 실패 1곳[\s\S]*실패<\/span> MSHA/);
   view.useData(index);
 });
+
+test('officials: account links, posts and interviews have their own tabs', () => {
+  const people = [{id:'scott-bessent', rank:'secretary', name:'Scott Bessent', office:'재무장관', x:'SecScottBessent', posts:1, interviews:1, basis:{label:'공식 약력', url:'https://home.treasury.gov/'}},
+    {id:'erin-browne', rank:'bureau', name:'Erin Browne', office:'국제문제 차관', agency_x:'USTreasury', posts:0, interviews:0, basis:null}];
+  const post = {id:'x1', person:'scott-bessent', handle:'SecScottBessent', text:'<i>Real GDP</i>', ko:'실질 GDP', at:'2026-12-21T15:30:00+00:00', url:'https://x.com/SecScottBessent/status/1'};
+  const talk = {id:'i1', person:'scott-bessent', kind:'interview', title:'Bessent tells CNBC', outlet:'CNBC', date:'2026-12-20', url:'https://news.google.com/x', direct:false};
+  const voices = {generated_at:index.generated_at, counts:{people:2, posts:1, interviews:1}, people, posts:[post], interviews:[talk]};
+  const html = view.departmentMarkup({...data, voices}, {tab:'posts'});
+  assert.match(html, /https:\/\/x\.com\/SecScottBessent"[\s\S]*본인 계정 미확인[\s\S]*기관 @USTreasury[\s\S]*재직 재확인 필요/);
+  assert.ok(html.includes('2026-12-22 00:30') && html.includes('&lt;i&gt;Real GDP') && !html.includes('<i>'));
+  assert.match(view.departmentMarkup({...data, voices}, {tab:'interviews'}), /Bessent tells CNBC[\s\S]*구글 뉴스 경유/);
+  assert.ok(!view.departmentMarkup({...data, voices:null}).includes('data-ux-tab="posts"'));
+  const latest = {posts:[{...post, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], interviews:[{...talk, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], status:{}};
+  view.useData(index, latest);
+  assert.match(view.boardMarkup(), /장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
+  view.useData(index);
+  assert.ok(!view.boardMarkup().includes('국장급 발언'));
+});

@@ -11,8 +11,10 @@ const ROLE = {directed:'지시 대상', consulted:'협의 기관', mentioned:'�
 const ORIGIN = {cmr:'의회 제출 의무 보고서', oversight:'감찰관 보고서', record:'의회 제출 보고서'};
 const ABSTRACT = {feed:'발행기관 요약', page:'발표문 첫머리', description:'페이지 설명', pdf:'보고서 본문 발췌', tables:'수록 표 목록', record:'의회기록 접수 문구', catalogue:'발행기관 초록', 'federal register':'연방관보 초록'};
 const PAGE = 12;
+const tabChoice = new Map(); // 첫 화면의 발언에서 부처의 해당 탭으로 바로 간다.
 const topicChoice = new Map(); // 첫 화면에서 고른 주제를 부처 화면으로 넘긴다.
 
+let voicesData = null;
 let indexData = null, ordersPromise = null, stylePromise = null;
 const deptCache = new Map();
 
@@ -24,15 +26,15 @@ async function json(name) {
 function loadStyle() {
   return stylePromise ||= new Promise((resolve, reject) => {
     const el = document.createElement('link');
-    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=2', import.meta.url).href;
+    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=3', import.meta.url).href;
     el.onload = resolve;
     el.onerror = () => { el.remove(); stylePromise = null; reject(new Error('행정부 화면 스타일을 불러오지 못했습니다.')); };
     document.head.appendChild(el);
   });
 }
 export async function prepare() {
-  const [data] = await Promise.all([indexData || json('index'), loadStyle()]);
-  indexData = data;
+  const [data, voices] = await Promise.all([indexData || json('index'), voicesData || json('voices_index').catch(() => null), loadStyle()]);
+  indexData = data; voicesData = voices;
 }
 export const departmentFor = key => indexData?.departments.find(d => d.id === key || d.agency_ids.includes(key))
   || (indexData?.focus || []).find(d => d.id === key) || null;
@@ -41,7 +43,7 @@ export async function loadDepartment(key) {
   await prepare();
   const dept = departmentFor(key);
   if (!dept) return null;
-  if (!deptCache.has(dept.id)) deptCache.set(dept.id, json(dept.id).catch(err => { deptCache.delete(dept.id); throw err; }));
+  if (!deptCache.has(dept.id)) deptCache.set(dept.id, Promise.all([json(dept.id), dept.agency_ids ? json(`voices_${dept.id}`).catch(() => null) : null]).then(([data, voices]) => ({...data, voices})).catch(err => { deptCache.delete(dept.id); throw err; }));
   return deptCache.get(dept.id);
 }
 
@@ -67,9 +69,56 @@ function bodyText(row, original, label) {
   return `<p class="ux-body">${esc(row.body_ko)}</p><details class="ux-source"><summary>AI 번역 · 영어 원문 보기</summary><p lang="en">${esc(original)}</p><p class="ux-muted">${esc(label)}</p></details>`;
 }
 
+/* ---------------------------------------------- X posts and interviews */
+
+const RANK = {secretary:'장관급', deputy:'부장관급', bureau:'차관·국장급'};
+const TALK = {interview:'인터뷰', press:'기자회견'};
+const xUrl = handle => `https://x.com/${encodeURIComponent(handle)}`;
+const clip = (text, size) => { const all = [...String(text || '')]; return all.length > size ? `${all.slice(0, size).join('').trimEnd()}…` : all.join(''); };
+const kst = value => new Date(value).toLocaleString('sv-SE', {timeZone:'Asia/Seoul'}).slice(0, 16);
+const who = r => `<button type="button" class="ux-chip" data-ux-dept="${esc(r.dept)}" data-ux-open-tab="${r.text ? 'posts' : 'interviews'}">${esc(name(r.dept))}</button><b>${esc(r.name)}</b><span>${esc(r.office)}</span>`;
+
+function voicesPanels(voices) {
+  if (!voices) return '';
+  const line = (r, day, title, original) => `<li><p class="ux-meta"><time>${esc(day)}</time>${who(r)}${r.kind ? `<span class="ux-badge">${esc(TALK[r.kind])}</span><span lang="en">${esc(r.outlet)}</span>` : ''}</p>
+    <a class="ux-row-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer" title="${esc(original)}">${esc(title)} ↗</a></li>`;
+  return `<h3 class="ux-section">장관·부장관·국장급 발언</h3><div class="ux-cols">
+    <section class="ux-panel"><h3>X 게시물</h3><ul class="ux-list">${voices.posts.slice(0, 8).map(r => line(r, kst(r.at).slice(5), clip(r.ko || r.text, 140), r.text)).join('') || `<li>${none('수집된 게시물이 없습니다.')}</li>`}</ul></section>
+    <section class="ux-panel"><h3>언론 인터뷰·기자회견</h3><ul class="ux-list">${voices.interviews.slice(0, 8).map(r => line(r, r.date.slice(5), r.ko || r.title, r.title)).join('') || `<li>${none('수집된 인터뷰가 없습니다.')}</li>`}</ul></section></div>`;
+}
+
+function rosterMarkup(voices, tab, active) {
+  return Object.entries(RANK).map(([rank, label]) => {
+    const people = voices.people.filter(p => p.rank === rank);
+    if (!people.length) return '';
+    return `<h4>${label}</h4><div class="ux-people">${people.map(p => `<div class="ux-person"><p><strong>${esc(p.name)}</strong> <span class="ux-muted">${esc(p.office)}</span></p>
+      <p class="ux-links">${p.x ? ext(xUrl(p.x), `@${p.x}`) : p.agency_x ? `<span class="ux-muted">본인 계정 미확인</span>${ext(xUrl(p.agency_x), `기관 @${p.agency_x}`)}` : ''}</p>
+      <p class="ux-meta">${p[tab] ? `<button type="button" class="ux-chip" data-ux-type="${esc(p.id)}" aria-pressed="${active === p.id}">${tab === 'posts' ? '게시물' : '인터뷰'} ${p[tab]}</button>` : ''}${p.basis ? ext(p.basis.url, p.basis.label) : '<span class="ux-money">재직 재확인 필요</span>'}</p></div>`).join('')}</div>`;
+  }).join('');
+}
+const postCard = (r, person) => `<article class="ux-card"><p class="ux-meta"><time>${esc(kst(r.at))}</time><b>${esc(person?.name || r.author)}</b><span>${esc(person?.office || '')}</span>${ext(xUrl(r.handle), `@${r.handle}`)}</p>
+  <p class="ux-body ux-post">${esc(r.ko || r.text)}</p>${r.ko ? `<details class="ux-source"><summary>AI 번역 · 영어 원문 보기</summary><p class="ux-post" lang="en">${esc(r.text)}</p></details>` : ''}<p class="ux-links">${ext(r.url, 'X에서 보기')}</p></article>`;
+const talkCard = (r, person) => `<article class="ux-card"><p class="ux-meta"><time>${esc(r.date)}</time><span class="ux-badge">${esc(TALK[r.kind])}</span><b>${esc(person?.name || '')}</b><span>${esc(person?.office || '')}</span><span lang="en">${esc(r.outlet)}</span></p>
+  <strong class="ux-title">${esc(r.ko || r.title)}</strong>${r.ko ? `<span class="ux-original" lang="en">${esc(r.title)}</span>` : ''}<p class="ux-links">${ext(r.url, r.direct ? '기사·녹취록' : '구글 뉴스 경유')}</p></article>`;
+
+function voicesMarkup(data, tab, filter, shown) {
+  const voices = data.voices;
+  if (!voices) return none('발언 자료를 불러오지 못했습니다.');
+  const people = new Map(voices.people.map(p => [p.id, p])), all = voices[tab], rows = filter ? all.filter(r => r.person === filter) : all;
+  const button = (key, label, count) => `<button type="button" data-ux-type="${esc(key)}" aria-pressed="${key === filter}">${esc(label)} <span>${count}</span></button>`;
+  const total = voices.counts[tab];
+  const grok = voicesData?.status?.posts_from === 'grok';
+  return `<details class="ux-feeds ux-roster" ${tab === 'posts' ? 'open' : ''}><summary>직위자 ${voices.people.length}명과 X 계정</summary>${rosterMarkup(voices, tab, filter)}</details>
+    <div class="ux-filters" role="group" aria-label="사람">${button('', '전체', all.length)}${voices.people.map(p => [p, all.filter(r => r.person === p.id).length]).filter(([, n]) => n).map(([p, n]) => button(p.id, p.name, n)).join('')}</div>
+    ${total > all.length ? `<p class="ux-muted">전체 ${total}건 중 최근 ${all.length}건</p>` : ''}
+    <div class="ux-cards">${rows.slice(0, shown).map(r => (tab === 'posts' ? postCard : talkCard)(r, people.get(r.person))).join('') || none(tab === 'posts' ? '수집된 게시물이 없습니다. 위 계정에서 직접 확인하세요.' : '수집된 인터뷰가 없습니다.')}</div>
+    ${rows.length > shown ? `<button type="button" class="ux-more" data-ux-more>더 보기 (${rows.length - shown})</button>` : ''}
+    <p class="ux-muted">${tab === 'posts' ? `${grok ? '그록(xAI)으로 찾은' : '구글 뉴스 색인에 오른'} 게시물 가운데 X 공식 서비스에서 원문을 확인한 것만 싣습니다. 모든 게시물을 담지는 않습니다.` : '2026년 1월부터 제목에 인터뷰나 기자회견임이 드러난 보도와 녹취록만 모읍니다. 의회 증언은 넣지 않습니다.'} 수집 ${esc(stamp(voices.generated_at))} KST</p>`;
+}
+
 /* ------------------------------------------------------------ landing */
 
-export function boardMarkup({type = '', side = 'house'} = {}, data = indexData) {
+export function boardMarkup({type = '', side = 'house'} = {}, data = indexData, voices = voicesData) {
   const rows = data.latest_reports.filter(r => !type || (type === 'flagship' ? r.flagship : r.type === type));
   const decisions = side === 'congress' ? data.laws : data.decisions;
   const tile = d => `<button type="button" class="ux-dept" data-ux-dept="${esc(d.id)}">
@@ -88,6 +137,7 @@ export function boardMarkup({type = '', side = 'house'} = {}, data = indexData) 
     ${failed.length ? `<p class="ux-warn">${esc(failed.map(k => labels[k]).join('·'))} 수집이 이번에 실패해 이전 결과를 표시합니다.</p>` : ''}
     ${data.focus?.length ? `<h3 class="ux-section">중심 분야</h3><div class="ux-cols ux-focuses">${data.focus.map(focusCard).join('')}</div><h3 class="ux-section">전체 부처</h3>` : ''}
     <div class="ux-depts">${data.departments.map(tile).join('')}</div>
+    ${voicesPanels(voices)}<h3 class="ux-section">보고서와 결정</h3>
     <div class="ux-cols">
       <section class="ux-panel"><h3>최근 보고서</h3>
         <div class="ux-filters" role="group" aria-label="보고서 분류">${typeFilters(data.latest_reports, type)}</div>
@@ -157,7 +207,9 @@ function budgetMarkup(b) {
     <p class="ux-links"><button type="button" data-ux-open="budget">예산 화면 열기</button></p>`;
 }
 
-const TABS = [['reports','보고서'], ['directives','백악관 지시'], ['rules','연방관보 규제'], ['legislation','의회 법안·법률'], ['budget','예산']];
+const TABS = [['reports','보고서'], ['directives','백악관 지시'], ['rules','연방관보 규제'], ['legislation','의회 법안·법률'], ['budget','예산'],
+  ['posts','X 계정·게시물'], ['interviews','언론 인터뷰']];
+const SPOKEN = new Set(['posts', 'interviews']);
 const TAB_FILTERS = {
   directives: [['', '전체'], ['directed', '지시 대상'], ['money', '예산 문구']],
   rules: [['', '전체'], ['order', '행정명령 후속'], ['final', '최종규칙'], ['proposed', '규칙안']],
@@ -175,10 +227,11 @@ export function filterRows(tab, rows, key) {
   return rows.filter(test);
 }
 export function departmentMarkup(data, {tab = 'reports', filter = '', shown = PAGE} = {}) {
-  const focus = data.kind === 'focus', tabs = focus ? TABS.filter(([k]) => k !== 'budget') : TABS;
+  const focus = data.kind === 'focus', tabs = TABS.filter(([k]) => focus ? k !== 'budget' && !SPOKEN.has(k) : data.voices || !SPOKEN.has(k));
   const cards = {reports: reportCard, directives: directiveCard, rules: ruleCard, legislation: billCard};
   let body;
   if (tab === 'budget') body = budgetMarkup(data.budget);
+  else if (SPOKEN.has(tab)) body = voicesMarkup(data, tab, filter, shown);
   else {
     const all = data[tab], rows = filterRows(tab, all, filter);
     const filters = tab === 'reports' ? (data.topics ? topicFilters(data, filter) : typeFilters(all, filter))
@@ -190,7 +243,7 @@ export function departmentMarkup(data, {tab = 'reports', filter = '', shown = PA
       ${rows.length > shown ? `<button type="button" class="ux-more" data-ux-more>더 보기 (${rows.length - shown})</button>` : ''}${tab === 'reports' ? sourcesMarkup(data.sources) : ''}`;
   }
   return `<div class="ux"><header class="ux-head"><h2>${esc(data.name_ko)} <span lang="en">${esc(data.name_en)}</span></h2><small>수집 ${esc(stamp(data.generated_at))} KST</small></header>
-    <div class="ux-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-ux-tab="${k}" aria-selected="${k === tab}">${l}${k === 'budget' ? '' : ` <span>${data.counts[k]}</span>`}</button>`).join('')}</div>
+    <div class="ux-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-ux-tab="${k}" aria-selected="${k === tab}">${l}${k === 'budget' ? '' : ` <span>${SPOKEN.has(k) ? data.voices.counts[k] : data.counts[k]}</span>`}</button>`).join('')}</div>
     <div role="tabpanel">${body}</div></div>`;
 }
 
@@ -211,7 +264,7 @@ function wire(root, navigate, state, paint) {
     const hit = event.target.closest('button');
     if (!hit || !root.contains(hit)) return;
     const d = hit.dataset;
-    if (d.uxDept) { if (d.uxTopic) topicChoice.set(d.uxDept, d.uxTopic); navigate('department', d.uxDept); return; }
+    if (d.uxDept) { if (d.uxTopic) topicChoice.set(d.uxDept, d.uxTopic); if (d.uxOpenTab) tabChoice.set(d.uxDept, d.uxOpenTab); navigate('department', d.uxDept); return; }
     if (d.uxOpen) { navigate(d.uxOpen, d.uxId); return; }
     if (d.uxTab) Object.assign(state, {tab: d.uxTab, filter: '', shown: PAGE});
     else if (d.uxType !== undefined) Object.assign(state, {type: d.uxType, filter: d.uxType, shown: PAGE});
@@ -237,6 +290,8 @@ export function mountDepartment(root, data, navigate) {
   const state = tabMemory.get(data.id) || {tab: 'reports', filter: '', shown: PAGE};
   const topic = topicChoice.get(data.id);
   if (topic) { Object.assign(state, {tab: 'reports', filter: `topic:${topic}`, shown: PAGE}); topicChoice.delete(data.id); }
+  const wanted = tabChoice.get(data.id);
+  if (wanted) { Object.assign(state, {tab: wanted, filter: '', shown: PAGE}); tabChoice.delete(data.id); }
   tabMemory.set(data.id, state);
   const paint = () => { root.innerHTML = departmentMarkup(data, state); };
   paint();
@@ -251,4 +306,4 @@ export function mountOrder(root, number, navigate) {
   const off = wire(root, navigate, {}, () => {});
   return () => { active = false; off(); };
 }
-export const useData = data => { indexData = data; }; // tests
+export const useData = (data, voices = null) => { indexData = data; voicesData = voices; }; // tests
