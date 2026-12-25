@@ -183,7 +183,7 @@ _PDF_BOILER = re.compile(
     r"^in this report, the u\.s\. energy|^data in this report are|is prepared by the bureau of the fiscal|publication is based on data provided|"
     r"annual report will (?:also )?use|operating indicates the|operating status of|no data reported|embargoed until|^see tables? |^note:|"
     r"functions independently from all other|lapse in (?:federal )?(?:funding|appropriations)|government auditing standards|"
-    r"^this (?:report|document) (?:references|is available|and all other)|issn|all rights reserved|supersede|^for additional|a dataset of all|not released by the time|published to meet the needs|modified cash basis|deductions from gross|final survey is conducted|ginners are asked|soma do not directly|^additionally, buybacks|liquidity support buybacks|cash management buyback|major information sources|triad of treasury|collected by telephone|bales ginned are estimated|not updated in this week|estimated cost of (?:this |the )?report|meant to be illustrative|^\*|marketable borrowing estimates are|shaded area|"
+    r"^this (?:report|document) (?:references|is available|and all other)|issn|all rights reserved|supersede|^for additional|\bFY\d\d FY\d\d|^\$ bn|subject: |^dear m|\bdear mr|^for the purposes of this investigation|largest survey efforts|a dataset of all|not released by the time|published to meet the needs|modified cash basis|deductions from gross|final survey is conducted|ginners are asked|soma do not directly|^additionally, buybacks|liquidity support buybacks|cash management buyback|major information sources|triad of treasury|collected by telephone|bales ginned are estimated|not updated in this week|estimated cost of (?:this |the )?report|meant to be illustrative|^\*|marketable borrowing estimates are|shaded area|"
     r"is issued pursuant to|under contract to the|we publish this report to|^section [ivx]+ |chemical symbol and abbreviation|^\W?schedule b\W|^table \d", re.I)
 _END = re.compile(r"[.!?:;][\"”’)]*\d{0,2}$")
 
@@ -244,7 +244,7 @@ def _is_prose(sentence: str, first: bool, numeric: bool = False) -> bool:
     figures = sum(c.isdigit() for c in sentence) / size
     lower = sum(w[:1].islower() for w in words) / len(words)
     return not broken and readable > .93 and figures < .22 and lower > (.3 if numeric and "percent" in sentence else .45) and not re.search(r"\.{4}|\. \. \.| \| ", sentence) \
-        and not re.match(r"\d+ ?[A-Z(]|[•▪]", sentence) and not (first and (sentence[:1].islower() or sentence[:1] in "([:;,–—-*" or re.match(r"(?:These|This|Such|It|They|However|In addition|Among its|For example|Conversely|Therefore|Thus)\b(?! (?:report|month|review|audit|inspection|evaluation|week|year|quarter|paper|document|analysis|notice))", sentence)))
+        and not re.match(r"\d+ ?[A-Z(]|[•▪]", sentence) and not (first and (sentence[:1].islower() or sentence[:1] in "([:;,–—-*" or re.match(r"(?:These|This|Such|It|They|However|In addition|Among its|For example|Conversely|Therefore|Thus|Meanwhile|In contrast|In addition|Both programs)\b(?! (?:report|month|review|audit|inspection|evaluation|week|year|quarter|paper|document|analysis|notice))", sentence)))
 
 
 def prose_from(raw: str, numeric: bool = False) -> Optional[str]:
@@ -340,6 +340,7 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
     """Fill abstract and date from the document itself. Marks the row tried either way."""
     if time.monotonic() > deadline:
         return row
+    read_before = bool(row.get("tried") and not row.get("again") and not row.get("fetch_error"))
     row = dict(row, tried=True)
     target = row.get("landing_url") or row["url"]
     try:
@@ -354,6 +355,10 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
                 if inside[:5] == b"%PDF-" and len(inside) <= MAX_PDF:
                     found = {**pdf_abstract(inside), "date": found["date"]}
     except Exception as exc:  # noqa: BLE001
+        if read_before:  # only a newer parser asked for it: what the last reading found stands, and the next run asks again
+            row["reread"] = row.get("reread", 0) + 1
+            return {**row, "parser": PARSER} if row["reread"] > RETRIES or not (isinstance(exc, web.HostBusy) or _BUSY.search(f"{type(exc).__name__}: {exc}")) else row
+        row["parser"] = PARSER
         row["date"] = row.get("date") or row.get("year")
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         row["gone"] = "404" in str(exc) or "410" in str(exc) or bool(row.get("guessed"))
@@ -363,6 +368,7 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         return row
     row.pop("fetch_error", None)
     row.pop("again", None)
+    row.pop("reread", None)
     month = row.get("year") or ""
     if (found["date"] or "") > date.today().isoformat() or (len(month) == 7 and not (found["date"] or "").startswith(month)):
         found["date"] = None  # a deadline named in the text, not the day it came out
@@ -882,7 +888,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             for row in found:
                 old = known.get(row["id"])
                 if old:  # keep what an earlier run read from the document
-                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "again", "fetch_error", "parser", "ko", "deep") if old.get(k)}}
+                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "again", "fetch_error", "parser", "reread", "ko", "deep") if old.get(k)}}
                 rows.setdefault(row["id"], row)
     # A list page only shows the newest; what has scrolled off stays in the archive.
     live = {s["id"]: s for s in sources}
@@ -895,6 +901,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
 
     pending = [r for r in rows.values() if (not r.get("tried") and not (r.get("abstract") and r.get("date"))) or 0 < r.get("again", 0) <= RETRIES]
     behind = [r for r in rows.values() if r.get("tried") and not r.get("again") and r.get("parser", 1) < PARSER
+              and "PDF too large" not in r.get("fetch_error", "")
               and (r.get("abstract_source") in _FROM_PDF or (not r.get("abstract") and r["url"].lower().split("?")[0].endswith(".pdf")))]
     pending.sort(key=lambda r: (r["flagship"], r["origin"] in ("feed", "list"), r["date"] or ""), reverse=True)
     with ThreadPoolExecutor(12) as pool:

@@ -164,6 +164,7 @@ class Sources(unittest.TestCase):
         with mock.patch.object(reports, "from_feed", return_value=[]), mock.patch.object(reports, "pdf_abstract", return_value=fresh):
             with mock.patch.object(reports.web, "get", side_effect=OSError("HTTP Error 403: Forbidden")):
                 self.assertEqual(reports.collect([source], [old])["rows"][0]["abstract"], "Old.")
+                self.assertEqual(reports.collect([source], [{**old, "guessed": True}])["rows"][0]["abstract"], "Old.")
             with mock.patch.object(reports.web, "get", return_value=b"%PDF-") as get:
                 row = reports.collect([source], [old])["rows"][0]
                 self.assertEqual((row["abstract"], row["date"]), ("New.", "2026-10-01"))
