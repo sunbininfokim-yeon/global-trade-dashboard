@@ -28,7 +28,8 @@ python3 build.py --publish-only     # 수집 없이 state/ 로 화면 파일만 
 - **부처 연결에는 근거 문장이 있어야 한다.** `text.affected_departments` 가 공식 명칭을 찾은 문장을 `evidence` 로 남긴다. 부처 명칭은 `config/departments.json` 이 정본이고, VA·State 같은 약칭은 주 이름과 겹쳐 넣지 않는다.
 - 명령 끝의 상용구(게재 비용 부담 부처, OMB 권한 조항)는 영향으로 세지 않는다.
 - 행정명령과 규제는 **제목이나 초록이 명령 번호를 인용할 때만** 잇는다. 본문 인용은 상용구가 많아 쓰지 않는다.
-- 초록은 발행기관의 글이다. `abstract_source` 가 출처(feed·page·description·pdf·record·catalogue)를 말한다. 없으면 비워 둔다.
+- 초록은 발행기관의 글이다. `abstract_source` 가 출처(feed·page·description·pdf·tables·record·catalogue)를 말한다. 없으면 비워 둔다.
+- PDF 초록은 요약·주요 내용 제목 아래의 첫 문장부터 가져온다. 문장 없이 표만 실은 통계는 수록 표 제목을 싣고(`tables`), 안내문·각주는 싣지 않는다. 문장이 작성 방법 설명뿐인 간행물은 출처 설정에 `"numeric": "tables"` 를 준다.
 - 자동 접근을 거부하는 사이트는 우회하지 않는다. CMR과 `pinned` 링크로 채운다. 이런 문서는 초록이 비어 있을 수 있다.
 - 엔진이 실패하거나 결과가 절반 아래로 줄면 `state/` 의 이전 결과를 유지하고 `index_v1.json` 의 `status` 에 남긴다.
 
@@ -48,7 +49,7 @@ python3 build.py --publish-only     # 수집 없이 state/ 로 화면 파일만 
 
 GAO 월별 목록은 부처 표시가 없어서 제목에 부처나 소관 사업 이름이 있는 것만 `match` 정규식으로 나눈다. 의회기록(`record`)은 부처가 하원에 보고서를 제출했다는 기록이며 보고서 원문이 아니다. 화면에도 그렇게 표시한다. 무기 수출 통보와 규칙 제출은 뺀다.
 
-제목이나 초록 처리 방식을 고쳤을 때는 `state/reports.json` 에서 해당 출처의 행을 지워야 다시 읽는다. 백악관 문서는 `directives.PARSER` 를 올리면 다시 읽는다.
+제목이나 초록 처리 방식을 고쳤을 때는 `state/reports.json` 에서 해당 출처의 행을 지워야 다시 읽는다. PDF 초록 규칙(`prose_from`·`tables_of`)을 고쳤을 때는 `reports.PARSER` 를 올리면 이미 읽은 PDF를 새 글 다음 순서로 다시 읽고, 바뀐 초록은 번역도 다시 한다. 다시 읽지 못하면 이전 초록을 유지한다. 백악관 문서는 `directives.PARSER` 를 올리면 다시 읽는다.
 
 ## 출력
 
