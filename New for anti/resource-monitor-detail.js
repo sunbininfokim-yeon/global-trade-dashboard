@@ -59,14 +59,16 @@
         africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
         cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
         northeast_asia: ['northeast_asia_monthly_v1'],
-        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [], europe: [],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [], europe: ['europe_monthly_v1'],
     };
     const REGION_WELLS = {
         mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
-        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [], europe: [],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [], europe: ['europe'],
     };
     // National statistics offices' own monthly files (states / provinces inside).
     const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
+    // Eurostat and Sodir, one small file per country. No file for the United Kingdom and Kosovo (reuse terms).
+    for (const iso of 'ALB AUT BEL BGR BIH CYP CZE DEU DNK ESP EST FIN FRA GRC HRV HUN IRL ISL ITA LTU LUX LVA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR'.split(' ')) DOMESTIC[iso] = `europe_domestic/${iso}`;
     const domesticPath = (iso) => (DOMESTIC[iso] ? `energy_production/${DOMESTIC[iso]}.json` : null);
     const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
     const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
@@ -125,6 +127,14 @@
         mx_gold: { ko: '금', unit: 'kg/월' }, mx_silver: { ko: '은', unit: 'kg/월' }, mx_lead: { ko: '납', unit: '톤/월' }, mx_copper: { ko: '구리', unit: '톤/월' },
         mx_zinc: { ko: '아연', unit: '톤/월' }, mx_coal: { ko: '비점결탄', unit: '톤/월' }, mx_iron_ore: { ko: '철광석 펠릿', unit: '톤/월' },
         mx_manganese: { ko: '망간', unit: '톤/월' }, mx_graphite: { ko: '흑연', unit: '톤/월' },
+        eu_crude: { ko: '원유 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'oil', note: '무게 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.' },
+        eu_gas: { ko: '천연가스 국내 생산(Eurostat)', unit: '백만 m³/월', kind: 'gas' },
+        eu_hard_coal: { ko: '경질탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal', note: '갈탄과 열량이 달라 더하지 않습니다.' },
+        eu_brown_coal: { ko: '갈탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal' },
+        no_oil: { ko: '원유 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의·단위가 달라 더하지 않습니다.' },
+        no_gas: { ko: '천연가스 판매 가능량(노르웨이 Sodir)', unit: '십억 Sm³/월', kind: 'gas', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의가 달라 더하지 않습니다.' },
+        no_ngl: { ko: '천연가스액 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
+        no_condensate: { ko: '콘덴세이트 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
     };
     const DOM_AREA = { USA: '주', CAN: '주·준주' };
     const domesticSeries = (iso, commodity) => (peek(domesticPath(iso))?.series || [])
@@ -141,7 +151,7 @@
     const domesticCard = (iso, s) => {
         const d = DOM[s.key] || {};
         const hidden = s.withheld?.[s.national]?.length;
-        const note = [d.note, s.preliminary_from ? `${s.preliminary_from}부터 잠정치입니다.` : '', hidden ? `출처가 공개하지 않은 달 ${hidden}개는 비워 두었습니다(0이 아님).` : ''].filter(Boolean).join(' ');
+        const note = [d.note, s.note_ko, s.preliminary_from ? `${s.preliminary_from}부터 잠정치입니다.` : '', hidden ? `출처가 공개하지 않은 달 ${hidden}개는 비워 두었습니다(0이 아님).` : ''].filter(Boolean).join(' ');
         return { key: `dom-${s.key}`, kind: d.kind, color: COLOR[d.kind] || '#94a3b8', title: d.ko || s.basis, unit: d.unit || s.unit, source: domesticSource(iso, s), note: note || null, points: areaPoints(s, s.national) };
     };
     /** Latest value of every state or province. Suppressed is said, not zero. */
@@ -177,7 +187,7 @@
             <p class="rm-small rm-dim">출처에 좌표가 없어 지도와 시설 목록에는 연결하지 않았습니다. 출처 ${esc(domesticSource(iso, { source: m.source }))}</p></details>`;
     };
     const domesticTables = (iso, commodity) => domesticSeries(iso, commodity).map((s) => (s.frequency === 'A' ? domesticAnnualHtml(iso, s) : domesticAreasHtml(iso, s))).join('') + domesticMinesHtml(iso, commodity);
-    /** Coal and metals: only these three countries have a monthly national file. */
+    /** Coal and metals, for the countries with a monthly national file. */
     const domesticOnlyHtml = (iso, commodity, months) => {
         if (!DOMESTIC[iso]) return '';
         const doc = peek(domesticPath(iso));
@@ -221,7 +231,7 @@
             seen.add(title);
             extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
         };
-        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl, get('south_asia_monthly_v1')?.ngpl]) {
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl, get('south_asia_monthly_v1')?.ngpl, get('europe_monthly_v1')?.ngpl]) {
             addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
         }
         const ru = get('russia_monthly_v1');
@@ -484,6 +494,8 @@
                 add('active', '정부 유정 목록(활동 표기)', dir, (k) => k.startsWith(`${iso}/active`), '수집 시점 표기');
                 add('other', '정부 유정 목록(그 밖)', dir, (k) => k.startsWith(`${iso}/other`), '수집 시점 표기');
                 add('inventory', '정부 유정 목록', dir, (k) => k.startsWith(`${iso}/inventory`), '수집 시점 표기');
+                const sum = peek(`wells/${dir}/index.json`)?.summaries?.[iso];
+                if (sum) out.push({ key: 'summary', label: sum.label_ko, count: sum.count, paths: [], blocked: sum.note_ko });
                 const named = peek(`wells/${dir}/index.json`)?.named_wells;
                 if (named?.path?.startsWith(`${iso}/`)) out.push({ key: 'named', label: '명칭 확인 시추공(USGS)', asOf: '2022년 자료', cls: 'hist', paths: [`wells/${dir}/${named.path}`], count: named.count });
             }
@@ -873,7 +885,7 @@
             });
             return { official: true, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), tidal: berths.some((b) => b.tidal), basis: berths.some((b) => b.v.max_draft) ? '항만 공식 문서' : '항만 공식 문서의 부두 수심(흘수 한도는 적혀 있지 않음)' };
         }
-        if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.km <= 10)) return null;
+        if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.manual || L.match.km <= 10)) return null;
         // A class gets in if either the harbour or the offshore terminal takes it.
         const lims = [wpiLimit(L, family), family === 'tanker' ? offshoreLimit(L) : null].filter(Boolean).sort((a, b) => b.draft - a.draft);
         if (!lims.length) return null;
@@ -924,8 +936,8 @@
         }
         for (const r of file.review || []) if (r.portid === p.portid && r.code === 'official_condition' && r.reason_ko) out.push(`<p class="rm-small rm-warn">조건: ${esc(r.reason_ko)}</p>`);
         const berths = berthsOf(L);
-        if (berths.length) {
-            const ways = (L.official || []).filter((o) => o.waterway);
+        const ways = (L.official || []).filter((o) => o.waterway);
+        if (berths.length || ways.length) {
             const row = (b) => `<tr><td>${esc(b.name)}${b.cargo ? `<br><b>${esc(CARGO_KO[b.cargo] || b.cargo)}</b>` : ''}</td><td>${Object.entries(b.v).map(([k, v]) => itemText(k, v)).join('<br>')}${b.tidal ? '<br><span class="rm-dim">만조 이용</span>' : ''}</td><td class="rm-dim">${esc(b.as_of || '')}${b.url ? `<br><a href="${esc(b.url)}" target="_blank" rel="noopener">원문</a>` : ''}</td></tr>`;
             out.push(`<table class="rm-metrics"><thead><tr><th>선석·취급 상품</th><th>한도</th><th>기준</th></tr></thead><tbody>${berths.map(row).join('')}${ways.map((o) => `<tr><td>${esc(o.terminal)}<br><span class="rm-dim">수로</span></td><td>${itemText(o.item, o.value)}</td><td class="rm-dim">${esc(o.as_of || '')}</td></tr>`).join('')}</tbody></table>`);
         }
@@ -938,6 +950,10 @@
         if (wpi) {
             const warn = doubted(file, p.portid) ? '<p class="rm-small rm-warn">이 항만은 목록의 값이 서로 맞지 않거나 항만 문서와 달라 판정에 쓰지 않았습니다.</p>' : '';
             out.push(berths.length ? `<details class="rm-table"><summary>세계 항만 목록 값</summary>${wpi}${warn}</details>` : wpi + warn);
+        }
+        if (L.wpi_parts?.length) {
+            const depths = (e) => Object.entries(DEPTH_KO).filter(([k]) => e.depth_m?.[k]).map(([k, t]) => `${t} ${fmt(e.depth_m[k])}m${e.coded?.includes(k) ? ' 이상' : ''}`).join('<br>');
+            out.push(L.wpi_parts.map((e) => kv(esc(e.wpi_name), depths(e) || '값 없음')).join('') + '<p class="rm-small rm-dim">세계 항만 목록이 이 항만을 여러 구역으로 나눠 적어 구역별로 보여줍니다. 구역마다 달라 선박 판정은 하지 않습니다.</p>');
         }
         const s = file.sources?.wpi;
         return `${head}${out.join('') || '<p class="rm-small rm-dim">출처에 수심이나 선박 제한 값이 없습니다.</p>'}

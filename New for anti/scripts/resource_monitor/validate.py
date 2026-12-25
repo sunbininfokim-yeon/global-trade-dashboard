@@ -17,7 +17,7 @@ import oceania
 import north_america
 import prospects
 import mena_sea
-from usgs import map_entry, LINKS as USGS_LINKS, MARKS, NATIONAL_PRODUCTS, NOT_PUBLISHED, SCOPE
+from usgs import map_entry, LINKS as USGS_LINKS, MARKED, MARKS, NATIONAL_PRODUCTS, NOT_PUBLISHED, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
@@ -188,7 +188,7 @@ def validate_record(f, iso):
                     require(separate or m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
                             and m["row"] != m["paired_row"] and m["basis"].startswith("Coal mined / Clean coal"), fid)
                 elif kind == "steel_plant":
-                    require(m["basis"] == "Mass of output materials / Crude steel", fid)
+                    require(m["basis"] in ("Mass of output materials / Crude steel", "Mass of output materials / Raw steel"), fid)
                 else:
                     require(kind == "ore_mine" and m["basis"] in {"Concentrate / Iron ore concentrate",
                             "Ore mined / Ferrous ore", "Mass of output materials / Iron ore pellets"}, fid)
@@ -285,10 +285,10 @@ def validate_summary(data, records, audit):
                     rows.add(ident)
                     counts[field] += 1
             marks = entry.get("not_published", [])
-            require(("not_published" in entry) == (iso in REGIONS["north_america"] + REGIONS["south_asia"]), (iso, product, "not published"))
+            require(("not_published" in entry) == (iso in REGIONS["north_america"] + MARKED), (iso, product, "not published"))
             for m in marks:
                 ident = (m["source"], m["row"])
-                allowed = MARKS if iso in REGIONS["south_asia"] else NOT_PUBLISHED
+                allowed = MARKS if iso in MARKED else NOT_PUBLISHED
                 require(ident not in rows and allowed.get(m["raw"]) == m["meaning"]
                         and m.get("kind", "production") in ("production", "reserves")
                         and "value" not in m and string(m["basis"]) and string(m["unit"]), ident)
@@ -368,7 +368,7 @@ def validate(bundle):
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST", "SOM", "HRV", "LBN", "TGO"}, "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK", "EST", "SOM", "LBN", "TGO"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)
@@ -488,7 +488,7 @@ def main():
     require(max(parts) < PART_LIMIT, "oversize facility detail part")
     if args.cache:
         expected = generate(args.cache, bundle["country_crosswalk.json"])
-        require(expected.keys() == bundle.keys() - {PORT_CARGO}, "stale or missing files")
+        require(expected.keys() == {k for k in bundle if not k.startswith("updates/")} - {PORT_CARGO}, "stale or missing files")
         for name, obj in split(expected).items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
@@ -509,6 +509,8 @@ def main():
         validate_northeast_asia()
         from refresh_south_asia import validate_public as validate_south_asia
         validate_south_asia()
+        from refresh_europe import validate_public as validate_europe
+        validate_europe()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

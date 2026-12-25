@@ -550,3 +550,24 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - **베트남**: 통계청 사이트는 저작권 보유와 출처 표시만 적고 재배포를 허가하지 않는다. 검색 결과로만 확인했다.
 - **좌표 없는 유·가스전 29곳**: USGS 인도태평양 GIS 전체에서 이름을 찾았으나 맞는 유전이 없었다. GeoNames, Wikidata, 호주 정부 자료는 접속이 허용되지 않아 확인하지 못했다.
 - **시추공(BRN LAO MMR SGP)**: IHFC에 채택할 지점이 없다. USGS의 미얀마 기록 33건은 광구 대표점이라 시추공으로 쓰지 않았다.
+
+## 유럽·튀르키예 · 2026-12-24
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [EIA International](https://www.eia.gov/international/data/world) 연간·월간 CSV | 원유·건성 가스·석탄 40개국, 월간 원유 39개국, NGPL. 기존 고정판과 해시가 같다. 노르웨이·영국은 2008-01부터 쓴다. 그 이전과 네덜란드·덴마크 일부 달은 원출처가 IEA라서 비웠다. | 미국 정부 저작물 |
+| [USGS MYB III 2024](https://doi.org/10.5066/P1KEQASH), [MCS 2026](https://doi.org/10.5066/P1WKQ63T) | 국가 생산량, 매장량, 시설 참조와 지분 | CC0 1.0 |
+| [ICMM Global Mining Dataset v2](https://www.icmm.com/global-datasets/mining-metals-facilities) | 제련소 47곳과 가공 시설 2곳 추가, 집단명 | CC BY 4.0 |
+| [Climate TRACE](https://climatetrace.org/terms) | 정유소 98곳의 처리용량과 소유주. 지분율과 기준일은 없다. 10곳의 용량 0은 출처 값이다. | CC BY 4.0 |
+| [Jasansky 외](https://zenodo.org/records/7368443) | 금속 시설 23곳 318건과 제철소 14곳 161건의 연도별 실적. 미국 기업 보고서의 raw steel은 원문 표기를 유지한다. | CC BY 4.0 |
+| [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 16개국의 과거 탄화수소 시추 지점 751곳 | CC BY 4.0 |
+| [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
+| [Eurostat nrg_cb_oilm, nrg_cb_gasm, nrg_cb_sffm](https://ec.europa.eu/eurostat/help/copyright-notice) | 월간 국내 생산(IPRD) 35개국. 원유·석탄은 천 톤, 가스는 백만 m³. | "Reuse of statistical data ... for commercial or non-commercial purposes is authorised provided the source is acknowledged." |
+| [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수 | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
+| [NLOG 시추공 목록](https://www.nlog.nl/en/data-overview/gis-data-live-datalinks/) (`www.gdngeoservices.nl`) | 네덜란드 석유·가스 시추공 개수 요약. 암염·지열·석탄 등은 제외했다. | [Disclaimer](https://www.nlog.nl/en/disclaimer): "Provided that the source is acknowledged, the information and/or design may also be copied, reproduced or modified." |
+
+넣지 않은 자료(2026-12-24에 이용 조건 원문을 읽었다):
+
+- **Eurostat의 영국·코소보**: EU·EFTA·가입 후보국이 아닌 나라의 자료는 비상업적 이용만 허용한다("may not be reused for commercial purposes"). 싣지 않았다.
+- **영국 NSTA**: [User Agreement](https://www.nstauthority.co.uk/media/u51lhvio/nsta-user-agreeement-june-2023.pdf)는 "exploit the Information non-commercially"만 허용한다. 목록 API는 로그인을 요구했고 자료 서버에는 연결되지 않았다.
+- **튀르키예 MAPEG**: `www.mapeg.gov.tr`이 두 번 다 응답하지 않아(연결 끊김, 504) 이용 조건과 통계를 읽지 못했다. 월간 생산은 Eurostat로 실었다.

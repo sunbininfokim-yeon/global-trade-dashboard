@@ -11,12 +11,12 @@ Sources: cboe_vol_indices, finra_short, yahoo_spot_options_fallback
 - vol_down: quiet heat=0.0 kr=[]
 
 ## Hit-rate (overnight open, any driver ≤−2%)
-- alert days: 107 / 248
-- frac_neg alert=0.729 vs baseline=0.4758 (lift=0.2532)
-- mean alert R=-0.020677 baseline=0.005521
+- alert days: 107 / 249
+- frac_neg alert=0.729 vs baseline=0.4699 (lift=0.2591)
+- mean alert R=-0.020677 baseline=0.00558
 
 ## Recalibration suggestions
-- downside_hit_rate_mean=0.8094
+- downside_hit_rate_mean=0.8043
 - keep_downside_emphasis=True
 
 ## Regime-proxy backtest (downside overnight)

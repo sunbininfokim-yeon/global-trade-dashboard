@@ -19,6 +19,8 @@ CONTEXT_TERMS = [
     # Coal mines and coal ports: compounds, so no other commodity is affected.
     "coal mine", "coal mines", "coal handling", "coal transshipment", "coal transhipment",
     "перевалка угля", "перевалку угля", "перевалки угля",
+    "перевозка угля", "перевозку угля", "перевозки угля", "перевозок угля", "экспорта угля",
+    "ржд", "coal rail", "rail tariff", "rail freight", "railway tariff", "railways",
     "production", "producer", "output", "harvest", "crop", "yield", "acreage",
     "planting", "planted", "sown", "supply", "demand", "stocks", "inventory",
     "inventories", "export", "exports", "import", "imports", "shipment",
@@ -48,6 +50,26 @@ CONTEXT_TERMS = [
     "ส่งออก", "ราคา", "ผลผลิต", "xuất khẩu", "sản lượng", "giá cả",
     "出口", "进口", "产量", "价格", "库存",
 ]
+
+
+# "Indonesia orders safety checks at all mines" names no commodity and concerns every one.
+MINE_WIDE = re.compile(
+    r"\bmine safety\b|\b(?:all|every|nationwide|illegal|[0-9][0-9,.]*)\s+(?:\w+\s+)?mines\b|\bmines (?:nationwide|across)\b|\bmine sites\b"
+    r"|\bmining (?:permits?|licen[cs]es?|concessions?|sector|operations|companies|safety|activit(?:y|ies))\b"
+    r"|\bkeselamatan (?:tambang|pertambangan)\b|\binspeksi tambang\b|\b(?:seluruh|semua) tambang\b|\bizin (?:usaha )?(?:tambang|pertambangan)\b|\bizin usaha pertambangan\b"
+    r"|非煤矿山|矿山安全|全国矿山", re.I)
+MINE_STEP = re.compile(
+    r"\b(?:safety|inspect|audit|crackdown|suspen|halt|revok|cancel|moratorium|shut)\w*|\b(?:keselamatan|inspeksi|pengawasan|penertiban|dicabut|cabut|dihentikan|dibekukan)\b"
+    r"|检查|整治|停产|监察", re.I)
+NOT_MINES = re.compile(r"\b(?:bitcoin|crypto\w*|data mining|land ?mines?|naval|sea mines?|minesweep\w*|minefield|Hormuz)\b", re.I)
+# What set the step off is not what it covers: "... after China coal mine disaster".
+CAUSE = re.compile(r"\b(?:after|following|in (?:the )?wake of|amid|usai|setelah|pasca|menyusul)\b", re.I)
+
+
+def mine_wide_head(title: str) -> str:
+    """The part of the headline that states a mining-wide step, or ''."""
+    head = CAUSE.split(title or "", maxsplit=1)[0].strip()
+    return head if MINE_WIDE.search(head) and MINE_STEP.search(head) and not NOT_MINES.search(title) else ""
 
 
 def compile_terms(terms: Sequence[str]) -> List[re.Pattern[str]]:

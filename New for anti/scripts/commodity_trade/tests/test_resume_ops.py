@@ -246,6 +246,26 @@ class HealthTests(unittest.TestCase):
             self.assertEqual(result['coverage_status'],'partial_observed_not_global_coverage')
             self.assertEqual(result['run_kind'],'resume')
 
+    def full_run(self, **changes):
+        with tempfile.TemporaryDirectory() as d:
+            def stage(name,argv,status,*_):
+                status['stages'].append({'stage':name,'status':'completed','exit_code':0,**changes.get(name,{})})
+                return True
+            with patch.object(refresh_pipeline,'PUBLIC',Path(d)),patch.object(refresh_pipeline,'run_stage',side_effect=stage),patch.object(refresh_pipeline,'observation_health',return_value={}),patch.dict(os.environ,{'TRADE_CHECKPOINT':str(Path(d)/'checkpoint.json')},clear=True),patch.object(sys,'argv',['refresh_pipeline.py','--batch','0']):
+                self.assertEqual(refresh_pipeline.main(),0)
+            return json.loads((Path(d)/'commodity_trade_refresh_status_v1.json').read_text())
+
+    def test_source_request_failures_warn_without_failing_execution(self):
+        s=self.full_run(national_THA={'status':'partial','source_failures':72})
+        self.assertEqual((s['status'],s['last_full_execution_status']),('partial','completed'))
+        self.assertEqual(check_status(s),[])
+        self.assertIn({'series':'national_THA','issue':'source_request_failures','count':72},observation_warnings(s))
+
+    def test_crashed_stage_still_fails_execution(self):
+        s=self.full_run(saudi_bulletin={'status':'failed','exit_code':2})
+        self.assertEqual(s['last_full_execution_status'],'failed')
+        self.assertIn('collection_partial_or_failed',check_status(s))
+
 
 if __name__=='__main__':
     unittest.main()

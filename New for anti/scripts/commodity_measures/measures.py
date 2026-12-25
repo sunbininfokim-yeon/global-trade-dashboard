@@ -34,14 +34,14 @@ LABELS = {
         "resource": "자원 보존", "market_order": "시장 질서·과잉 공급", "supply_security": "국내 공급",
         "compliance": "불법 단속", "revenue": "재정", "labour": "노동 쟁의", "water": "물 부족", "contract": "계약·투자 불이행",
         "court": "법원 판결", "referendum": "국민투표", "disease": "병해 방지",
-        "farm_income": "농가 소득", "productivity": "노후목 교체", "domestic_industry": "국내 산업 육성", "unstated": "명분 미확인",
+        "farm_income": "농가 소득", "productivity": "노후목 교체", "domestic_industry": "국내 산업 육성", "industry_aid": "업계 경영난", "unstated": "명분 미확인",
     },
     "lever": {
         "inspection": "점검·감찰", "suspension": "조업 정지", "permit": "허가 심사", "quota": "생산 쿼터",
         "output_target": "생산 목표", "seizure": "환수·압류", "domestic_obligation": "국내 공급 의무",
         "emission_limit": "배출 한도", "royalty": "로열티", "port_handling": "항만 취급 제한", "closure": "영구 폐쇄",
         "farming_limit": "영농 제한", "area_cap": "재배면적 상한", "strike": "파업",
-        "eradication": "병든 나무 제거", "harvest_limit": "벌채 상한", "blend_mandate": "의무 혼합", "support": "생산·재식재 지원",
+        "transport": "운송 요금", "eradication": "병든 나무 제거", "harvest_limit": "벌채 상한", "blend_mandate": "의무 혼합", "support": "생산·재식재 지원",
     },
     "effect": {"increase": "공급 증가", "decrease": "공급 감소", "mixed": "양방향", "unclear": "영향 불명", "deferred": "제한 연기"},
     "pact_kind": {"private": "민간 협약", "public_private": "민관 협약"},
@@ -82,7 +82,7 @@ LEVERS = (
     ("suspension", r"\b(?:suspend|suspension|halt|shut ?down|shutter|stoppage)\w*|\b(?:orders?|forc\w+)\b.{0,40}\b(?:close|closure|stop)\w*|\bdihentikan\b|\bdibekukan\b|\bpenghentian\b|停产|关停|停工"),
     ("permit", r"\b(?:revok|cancel|withdr[ae]w)\w*\b.{0,40}\b(?:licen[cs]e|permit|concession)|\b(?:licen[cs]e|permit|concession)s?\b.{0,40}\b(?:revok|cancel|denied|reject)|\bizin\b.{0,30}\bdicabut|\bcabut\b.{0,30}\bizin|吊销"),
     ("quota", r"\b(?:quotas?|output cap|production cap|output curbs?|production curbs?|ore curbs?)\b|\bRKAB\b|\bkuota produksi\b|\bpembatasan produksi\b|限产|压减|总量控制"),
-    ("inspection", r"\b(?:inspections?|safety audits?|crackdown|safety review)\b|\bpenertiban\b|\brazia\b|督察|监察|核查|排查|整治"),
+    ("inspection", r"\b(?:inspections?|safety audits?|safety checks?|crackdown|safety review)\b|\bpengawasan\b.{0,20}\bkeselamatan\b|\binspeksi\b|\bpenertiban\b|\brazia\b|督察|监察|核查|排查|整治"),
 )
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
@@ -109,6 +109,14 @@ EASING = re.compile(
 DEFERRAL = re.compile(r"\b(?:postpon|delay|defer|push(?:es|ed)? back|put off)\w*\b.{0,60}\b(?:ban|curbs?|restrictions?|closure|suspension|limits?|phase-?out)\b"
                       r"|\b(?:ban|curbs?|restrictions?|phase-?out)\b.{0,60}\b(?:postponed|delayed|deferred|pushed back)\b"
                       r"|(?:отлож|перенес|растянул|отсроч)\w*.{0,40}запре|запре\w+.{0,80}(?:отлож|перенес|растянул|отсроч)", re.I)
+# A rail tariff is a cost of getting the goods out, not a customs tariff, so it is read before TRADE.
+RAIL = re.compile(r"\b(?:railways?|railroads?|rail (?:freight|tariffs?|rates?|transport|shipments?|discounts?)|RZD)\b|РЖД|железнодорож|перевозк\w* угля|угольн\w+ перевоз|ж/д|铁路", re.I)
+RAIL_PRICE = re.compile(r"\b(?:tariffs?|freight rates?|discounts?|rail rates?)\b|скидк|тариф|运价|运费", re.I)
+RAIL_END = re.compile(r"\b(?:end|scrap|cancel|remov|lose|withdraw)\w*\b.{0,40}\b(?:discount|support)|отмен\w+.{0,40}скид|без скид", re.I)
+RAIL_DOWN = re.compile(r"\b(?:cut|lower|reduc|slash|discount)\w*|скидк|сни[жз]|下调|优惠", re.I)
+RAIL_UP = re.compile(r"\b(?:rais|hik|increas)\w*|индекс|повы[шс]|вырос|上调", re.I)
+# Named bodies that place a headline when no country name does.
+ACTORS = (("RUS", re.compile(r"\bRZD\b|\bRussian Railways\b|РЖД")), ("IDN", re.compile(r"\b(?:ESDM|Bahlil|Minerba)\b")))
 PACT_EXIT = re.compile(r"\b(?:quit|leav|withdr[ae]w|exit|abandon|pull(?:s|ed|ing)? out|drops? out|resign|ditch)\w*|\b(?:left|collaps\w+)\b|\b(?:keluar|mundur) dari\b|\bdeixa\w*|退出", re.I)
 PACT_FIELDS = {"id", "commodities", "iso3s", "kind", "status", "name_ko", "name_local", "since", "promise_ko", "summary_ko",
                "member_note_ko", "members", "changes", "sources", "match"}
@@ -175,6 +183,8 @@ def check(doc, iso3, commodities):
         for event in m["events"]:
             if not is_event_date(event.get("date")):
                 bad("event date must be YYYY-MM-DD or YYYY-MM")
+            if "supply_effect" in event and event["supply_effect"] not in LABELS["effect"]:
+                bad(f"event supply_effect {event['supply_effect']!r} not allowed")
             if event.get("action") not in ACTIONS:
                 bad(f"event action {event.get('action')!r} not allowed")
             if event.get("basis") not in BASES:
@@ -266,6 +276,9 @@ def pact_news(reports, agreements, previous=(), today=None):
 
 def subject_countries(item, names):
     """Countries the headline is about. 'Anglo American' is not the United States."""
+    for iso, rx in ACTORS:
+        if rx.search(item["title"]["original"]):
+            return [iso]
     tagged = item.get("countries", [])
     if len(tagged) < 2:
         return tagged
@@ -278,6 +291,11 @@ def classify(title, measures=(), country=""):
     """Read one headline. None when it is not a government step on output."""
     # In China "production curbs" are the local government's, even inside a price report.
     curbs = country == "China" and re.search(r"\bproduction curbs?\b", title, re.I)
+    if RAIL.search(title) and RAIL_PRICE.search(title) and not NOISE.search(title):
+        effect = ("decrease" if RAIL_END.search(title) else "increase" if RAIL_DOWN.search(title)
+                  else "decrease" if RAIL_UP.search(title) else "unclear")
+        return {"lever": "transport", "grounds": ["unstated"], "supply_effect": effect,
+                "measure_ids": [m["id"] for m in measures if any(re.search(p, title, re.I) for p in m["match"])]}
     if TRADE.search(title) or (NOISE.search(title) and not curbs):
         return None
     known = [m for m in measures if any(re.search(p, title, re.I) for p in m["match"])]
@@ -287,7 +305,7 @@ def classify(title, measures=(), country=""):
         return None
     # "Chile orders suspension": the country itself is the authority. A smelter
     # that halts on its own is not.
-    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?|postpones?|delays?|defers?|restricts?)"
+    acts = r"(?:orders?|bans?|suspends?|halts?|revokes?|lifts?|seizes?|cuts?|curbs?|postpones?|delays?|defers?|restricts?|tightens?|launches|steps? up)"
     named = bool(country) and re.search(rf"\b{re.escape(country)}\b(?:[’']s|:)?\s+(?:\w+\s+)?{acts}\b", title, re.I)
     if not known and not named and not curbs and not AUTHORITY.search(title) and not re.search(r"\bsafety audits?\b", title, re.I):
         return None
@@ -309,6 +327,7 @@ def signals(reports, catalogue, previous=(), today=None):
     rows = {}
     for old in previous:
         rows[old["id"]] = {k: old[k] for k in ("id", "date", "iso3", "country_ko", "commodities", "title", "title_ko", "url", "agency", "news")}
+        rows[old["id"]]["mine_wide"] = bool(old.get("mine_wide"))
     for item in reports.get("items", []):
         found = subject_countries(item, names)
         rows.pop(item["id"], None)
@@ -319,6 +338,7 @@ def signals(reports, catalogue, previous=(), today=None):
             "country_ko": names.get(found[0], {}).get("name_ko") or found[0], "commodities": item["commodities"],
             "title": item["title"]["original"], "title_ko": item["title"].get("ko"), "url": item["url"],
             "agency": item.get("agency_ko") or item.get("agency") or item["source_id"], "news": item.get("publisher_type") == "news",
+            "mine_wide": bool(item.get("mine_wide")),
         }
     out = []
     for row in rows.values():

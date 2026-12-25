@@ -51,3 +51,18 @@
 1. JDIH에 36·37·38/2026 전문이 올라오면 대조.
 2. 로스브론세스 10일 정지 뒤 연장 여부 확인 (12월 말).
 3. 열리지 않은 원문 재시도. 보도만 있는 30건은 이번 범위 밖.
+
+## 석탄 로드맵 세션과 역할 분담 (2026-12-25)
+
+사용자 지시로 겹치지 않게 나눴다. PR은 합치지 않는다.
+
+| 담당 | 파일 |
+|---|---|
+| 원문 확인 세션 (이 문서) | `commodity_measures/catalogue/*.json`의 `official_unread` 대조와 `basis`·`status`, `export_controls/*.json` 본문의 원문 대조 |
+| 석탄 로드맵 세션 | `measures.py` 분류 규칙·정답 자료, `commodity_reports`, `coal-policy.js`와 `coal_policy_v1.json`, 카드 화면 |
+
+- 새 사건은 로드맵 세션이 `reported`로 올리고, 원문을 찾으면 `official_unread`로 표시한다. `official`로 올리는 일은 원문 확인 세션이 한다.
+- `commodity_measures_v1.json`은 생성물이다. 충돌하면 텍스트로 합치지 말고 main 것을 받은 뒤 `measures.py build`를 다시 돌린다.
+- 순서: #1486(원문 대조)과 #1513(분류기)은 어느 쪽이 먼저여도 된다. 나중 것이 main을 받아 다시 빌드한다.
+- 이번에 #1485와의 충돌을 풀었다. NADI 절차·수수료(보도)는 `pending_update`로, 로스브론세스 15영업일 추가 정지는 보도 사건으로 남겼다.
+- 다음 원문 대조 대상: `coal_policy_v1.json`의 `official_unread` 8건.

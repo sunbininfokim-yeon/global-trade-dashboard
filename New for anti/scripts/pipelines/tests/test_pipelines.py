@@ -6,8 +6,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import build_korea as kr  # noqa: E402
 import build_pipelines as b  # noqa: E402
-from routes_src import CAPACITY_REVIEW, MANUAL, ROUTES  # noqa: E402
+import geometry as geo  # noqa: E402
+from routes_src import CAPACITY_REVIEW, ROUTES  # noqa: E402
 
 DATA = b.OUT
 
@@ -22,21 +24,35 @@ class Published(unittest.TestCase):
         cls.top = load("routes_v1.json")
         cls.shards = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (DATA / "countries").glob("*.json")}
 
-    def test_every_line_is_labelled_schematic(self):
-        self.assertEqual({r["geometry"] for r in self.top["routes"]}, {"schematic"})
-        self.assertIn("개략 경로", self.top["note_ko"])
-
-    def test_paths_are_valid_and_joined(self):
+    def lines(self):
         for r in self.top["routes"]:
             for leg in r["legs"]:
-                self.assertGreaterEqual(len(leg["path"]), 2, r["key"])
-                for lon, lat in leg["path"]:
-                    self.assertTrue(-180 <= lon <= 180 and -60 <= lat <= 80, r["key"])
-                for (x1, _), (x2, _) in zip(leg["path"], leg["path"][1:]):
-                    self.assertLess(abs(x1 - x2), 40, r["key"])
-            spec = next(s for s in ROUTES if s["key"] == r["key"])
-            for a, c in zip(r["legs"][:len(spec["legs"])], r["legs"][1:len(spec["legs"])]):
-                self.assertEqual(a["path"][-1], c["path"][0], r["key"])
+                yield r["key"], r["accuracy"], leg["sea"], leg["path"]
+        for r in self.top["others"] + [r for rows in self.shards.values() for r in rows]:
+            for sea, path in r.get("legs", []):
+                yield r["id"], r["accuracy"], sea, path
+
+    def test_paths_are_valid(self):
+        for key, accuracy, sea, path in self.lines():
+            self.assertIn(accuracy, b.ACC_ORDER, key)
+            self.assertGreaterEqual(len(path), 2, key)
+            self.assertTrue(all(-180 <= x <= 180 and -60 <= y <= 84 for x, y in path), key)
+            self.assertTrue(all(abs(p[0] - q[0]) < 180 for p, q in zip(path, path[1:])), key)
+
+    def test_straight_guesses_are_never_called_subsea(self):
+        self.assertFalse([k for k, acc, sea, _ in self.lines() if acc == "very_low" and sea])
+
+    def test_known_crossings(self):
+        """Published subsea lengths, km. Guards the coastline repair."""
+        sea = {r["key"]: sum(geo.km(p, q) for x in r["legs"] if x["sea"] for p, q in zip(x["path"], x["path"][1:])) for r in self.top["routes"]}
+        for key, real in {"nord-stream-1": 1224, "turkstream": 1860, "blue-stream": 396, "greenstream": 520, "tap": 105, "medgaz": 210, "langeled": 1166, "bbl": 235}.items():
+            self.assertAlmostEqual(sea[key], real, delta=real * .1, msg=key)
+        for key in ("druzhba-trunk", "espo", "trans-alaska", "yamal-europe", "urengoy-uzhgorod", "gasbol", "cpc"):
+            self.assertEqual(sea[key], 0, key)
+
+    def test_geometry_counts(self):
+        for iso, rows in self.shards.items():
+            self.assertEqual(self.top["geometry_counts"][iso], sum("legs" in r for r in rows))
 
     def test_counts_and_shards_agree(self):
         self.assertEqual(set(self.shards), set(self.top["country_counts"]))
@@ -71,12 +87,11 @@ class Published(unittest.TestCase):
 
 
 class Builder(unittest.TestCase):
-    def test_places_resolve(self):
-        places = json.loads((HERE.parent / "places.json").read_text(encoding="utf-8"))
-        for r in ROUTES:
-            for _, pts in r["legs"] + r.get("extra", []):
-                for p in pts:
-                    self.assertTrue(not isinstance(p, str) or p in MANUAL or p in places, p)
+    def test_zero_in_the_source_is_not_shown_as_a_capacity(self):
+        for path in (b.OUT / "countries").glob("*.json"):
+            for r in json.loads(path.read_text(encoding="utf-8")):
+                if r.get("capacity") == 0:
+                    self.assertEqual(r["capacity_review"], b.ZERO_CAPACITY)
 
     def test_blank_capacity_is_missing_not_zero(self):
         row = {"ProjectID": "X", "PipelineName": "n", "Status": "idled", "Capacity": None, "CapacityUnits": "bpd", "CapacityBcm/y": "--", "CapacityBOEd": "--", "Owner": "unknown [unknown %]"}
@@ -86,6 +101,35 @@ class Builder(unittest.TestCase):
 
     def test_review_list_is_used(self):
         self.assertTrue(set(CAPACITY_REVIEW) <= {i for r in ROUTES for i in r["ids"]})
+
+
+class Korea(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.d = load("korea_v1.json")
+
+    def test_published_file_is_what_the_builder_makes(self):
+        self.assertEqual(self.d, json.loads(json.dumps(kr.build())))
+
+    def test_schematic_and_without_capacity(self):
+        for r in self.d["routes"]:
+            self.assertEqual((r["accuracy"], r["countries"]), ("low", ["KOR"]))
+            self.assertFalse({"capacity", "bcm", "boed"} & set(r), r["key"])
+
+    def test_stays_in_south_korea(self):
+        for r in self.d["routes"]:
+            for leg in r["legs"]:
+                self.assertTrue(all(126 < x < 129.7 and 33.1 < y < 38.6 for x, y in leg["path"]), r["key"])
+
+    def test_known_places_are_on_the_network(self):
+        """Goseong, Mokpo, Gangneung, Busan, Jeju: ends of the network, within 12 km."""
+        pts = [p for leg in self.d["routes"][0]["legs"] for p in leg["path"]]
+        for name, at in {"goseong": (128.47, 38.38), "mokpo": (126.39, 34.81), "gangneung": (128.88, 37.75), "busan": (129.00, 35.12), "seogwipo": (126.51, 33.27)}.items():
+            self.assertLess(min(geo.km(at, p) for p in pts), 12, name)
+
+    def test_drawn_length_is_below_the_official_total(self):
+        km = sum(geo.km(p, q) for leg in self.d["routes"][0]["legs"] for p, q in zip(leg["path"], leg["path"][1:]))
+        self.assertTrue(3800 < km < self.d["totals"]["trunk_km"], km)
 
 
 if __name__ == "__main__":

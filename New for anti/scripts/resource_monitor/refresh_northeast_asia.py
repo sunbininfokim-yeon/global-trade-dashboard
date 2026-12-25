@@ -33,7 +33,7 @@ TAIWAN_COLUMNS = {"crude": "自產能源_原油(數值)", "natural_gas": "自產
 ANNUAL_FILES = ("petroleum_annual", "naturalgas_annual", "coal-prod_annual")
 
 
-def energy(folder):
+def energy(folder, scope=NORTHEAST_ASIA):
     """Rebuild both shared EIA files from the pinned originals and compare every other country."""
     national = read(ROOT / ANNUAL)
     for key, info in national["sources"]["eia_intl"]["inputs"].items():
@@ -55,7 +55,7 @@ def energy(folder):
     crude = production(folder / "eiao")
     for path, new in ((ANNUAL, annual), (CRUDE, crude)):
         for iso, rows in read(ROOT / path)["countries"].items():
-            if iso not in NORTHEAST_ASIA and new["countries"].get(iso) != rows:
+            if iso not in scope and new["countries"].get(iso) != rows:
                 raise ValueError(("Another country changed", str(path), iso))
     return {ANNUAL: annual, CRUDE: crude}
 

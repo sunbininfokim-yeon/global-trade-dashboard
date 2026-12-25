@@ -8,7 +8,7 @@ from unittest.mock import patch
 from macro_monitor.cpi.pre_release_archive import carry_forward
 from macro_monitor.cpi.focus_ppi import SERIES as PPI_SERIES, observation as ppi_observation, parse_csv
 from refresh_us_cpi_watch import (
-    CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, next_release, plan, promotion,
+    CALENDAR, CALENDAR_ICS, ENERGY, ZORI_DATA, energy_obs, ical_releases, confirm, fred_cpi_day, next_release, nyfed_cpi_day, plan, promotion,
     rate_events, refresh, releases, save, shift,
     weekly_points, seasonal_energy_obs,
 )
@@ -240,3 +240,35 @@ class WatchRefreshTests(unittest.TestCase):
         self.assertEqual(result["briefing"]["news_ids"], ["eia_gasoline"])
         self.assertEqual(result["briefing"]["alerts"], [])
         self.assertEqual(result["external_prices"][2]["observation"]["status"], "source_unavailable")
+
+
+class CalendarCrossCheck(unittest.TestCase):
+    NYFED = ("<p>PREVIOUS MONTH January 2027 NEXT MONTH</p> Monday Tuesday Wednesday Thursday Friday 01 "
+             "12 Trade balance (08:30) 13 NAR Sales (10:00) Consumer Price Index (08:30) 14 Initial Claims (08:30)")
+    FRED = "Release Calendar Wednesday January 13, 2027 Updated 7:30 am Consumer Price Index Thursday February 11, 2027 Updated 7:30 am Consumer Price Index"
+
+    def fetch(self, nyfed=None, fred=None):
+        def get(url):
+            page = nyfed if "newyorkfed" in url else fred if "stlouisfed" in url else None
+            if page is None:
+                raise OSError("403")
+            return page
+        return get
+
+    def test_both_calendars_are_read(self):
+        jan = date(2027, 1, 1)
+        self.assertEqual((nyfed_cpi_day(self.NYFED, jan), fred_cpi_day(self.FRED, jan)), (date(2027, 1, 13), date(2027, 1, 13)))
+        self.assertIsNone(nyfed_cpi_day(self.NYFED.replace("Consumer Price Index", ""), jan))
+        self.assertEqual(confirm(date(2027, 1, 13), self.fetch(self.NYFED, self.FRED)), ["nyfed", "fred"])
+
+    def test_another_day_is_an_error(self):
+        with self.assertRaises(ValueError):
+            confirm(date(2027, 1, 14), self.fetch(self.NYFED))
+
+    def test_confirmed_date_outlives_the_review_and_an_unconfirmed_one_does_not(self):
+        saved = {"source_url": "bls", "checked_on": "2026-11-01", "releases": {"2026-12": "2027-01-13"}}
+        with patch("refresh_us_cpi_watch.read_json", return_value=saved):
+            got = next_release(date(2027, 1, 4), True, self.fetch(self.NYFED))
+            self.assertEqual(got[1:4], ("2026-12", date(2027, 1, 13), "confirmed:nyfed"))
+            with self.assertRaises(ValueError):
+                next_release(date(2027, 1, 4), True, self.fetch())

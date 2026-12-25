@@ -164,8 +164,8 @@ class PortSplitTests(unittest.TestCase):
         big = b.port_pairs(aus, chn, "iron_ore", 50_000_000)
         self.assertEqual(len(big), 4 * 9)
         self.assertAlmostEqual(sum(s for *_, s in big), 1.0)
-        self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_TS", 1.0)])
-        self.assertEqual(b.port_pairs(aus, chn, "lng", 50_000_000), [("AUS_NWS", "CHN", 1.0)])
+        self.assertEqual(b.port_pairs(aus, chn, "iron_ore", 1_000_000), [("AUS_PHE", "CHN_YZ", 1.0)])
+        self.assertEqual(b.port_pairs(aus, self.countries["PAK"], "lng", 50_000), [("AUS_GLA", "PAK", 1.0)])
 
     def test_split_can_depend_on_the_partner(self):
         def loading(origin, dest):
@@ -215,6 +215,64 @@ class PortSplitTests(unittest.TestCase):
         cargo = b.classes(CONFIG)["vlcc"]["cargo_t"]
         row = b.calibrate_sizes(CONFIG, items, {("SAU", "tanker"): {"t_per_call": cargo / 2, "calls": 500, "tonnes": 5_000_000, "portwatch": ["x"]}})[0]
         self.assertEqual((row["skipped"], row["bias"]), ("reference", 2.0))
+
+    def test_lng_leaves_from_the_plant_that_makes_it(self):
+        def loading(o, d):
+            return {a for a, *_ in b.port_pairs(self.countries[o], self.countries[d], "lng", 5_000_000)}
+        self.assertEqual(loading("RUS", "JPN"), {"RUS_SAK"})      # Sakhalin, not the coal port at Vostochny
+        self.assertIn("RUS_YAM", loading("RUS", "FRA"))
+        self.assertIn("AUS_GLA", loading("AUS", "CHN"))
+        self.assertEqual(len({p for _, p, _ in b.port_pairs(self.countries["QAT"], self.countries["KOR"], "lng", 5_000_000)}), 7)
+
+    def test_terminals_sit_behind_the_port_they_serve(self):
+        data = {"ports": {"x": [
+            {"id": "a", "name": "Sabine Pass LNG Terminal", "cargo": "lng", "iso3": "USA", "coordinates": [-93.9, 29.8], "units": [
+                {"id": "1", "status": "operating", "direction": ["export"], "capacity": {"value": 30}},
+                {"id": "2", "status": "operating", "direction": ["import"], "capacity": {"value": 30.4}}]},
+            {"id": "b", "name": "Senboku 2 LNG Terminal", "cargo": "lng", "iso3": "JPN", "coordinates": [135.4, 34.5], "units": [
+                {"id": "3", "status": "operating", "direction": ["import"], "capacity": {"value": 10}}]},
+            {"id": "c", "name": "Sendai LNG Terminal", "cargo": "lng", "iso3": "JPN", "coordinates": [140.7, 36.2], "units": [
+                {"id": "4", "status": "operating", "direction": ["import"], "capacity": {"value": 90}}]},
+            {"id": "d", "name": "Planned LNG Terminal", "cargo": "lng", "iso3": "JPN", "coordinates": [135.4, 34.5], "units": [
+                {"id": "5", "status": "proposed", "direction": ["import"], "capacity": {"value": 5}}]}]}}
+        used = {"lng": {"USA_SAB": {"export"}, "JPN_SET": {"import"}, "JPN_NGO": {"import"}, "JPN_KSM": {"import"}}}
+        out = b.terminals_by_port(CONFIG, data, used)["lng"]
+        self.assertEqual(out["USA_SAB"][0], {"name": "Sabine Pass", "mt": 30})
+        self.assertEqual(out["JPN_SET"], [{"name": "Senboku 2", "mt": 10}])  # Osaka Bay, though Nagoya's port is nearer
+        self.assertEqual(out["JPN_KSM"], [{"name": "Sendai"}])                # 90 Mt is a slip: no number shown
+
+    def test_us_ports_follow_the_corps_of_engineers(self):
+        """The published US split stays near the 2023 port-by-commodity tonnes."""
+        data = json.loads(b.OUTPUT_PATH.read_text(encoding="utf-8"))
+        def share(seg, flow, port):
+            side, end = ("destination", "to_port") if flow == "import" else ("origin", "from_port")
+            rows = [(m.get(end, p[end]), m["sea_t"]) for p in data["pairs"] if p["segment"] == seg and p[side] == "USA" for m in p.get("mix", [])]
+            return sum(t for q, t in rows if q == port) / sum(t for _, t in rows)
+        self.assertAlmostEqual(share("crude", "export", "USA_CRP"), 0.57, delta=0.03)
+        self.assertAlmostEqual(share("crude", "import", "USA_LAX"), 0.28, delta=0.05)
+        self.assertAlmostEqual(share("coal", "export", "USA_BAL"), 0.32, delta=0.04)
+
+    def test_observed_port_total_goes_to_the_nearest_port_once(self):
+        data = {"countries": [{"iso3": "CHN", "ports": [
+            {"name": "Dongjiakou", "coordinates": [119.8, 35.6], "year": {"dry_bulk": {"import_t": 80_000_000, "export_t": 0}}},
+            {"name": "Qingdao Port", "coordinates": [120.2, 36.0], "year": {"dry_bulk": {"import_t": 55_000_000, "export_t": 6_000_000}}},
+            {"name": "Far inland", "coordinates": [100.0, 30.0], "year": {"dry_bulk": {"import_t": 9_000_000}}}]}]}
+        out = b.observed_ports(CONFIG, data)
+        self.assertEqual(sum(v.get("dry_bulk_import", 0) for v in out.values()), 135.0)
+        self.assertEqual(out["CHN_QD"]["dry_bulk_import"], 135.0)
+        self.assertEqual(out["CHN_QD"]["names"], ["Dongjiakou", "Qingdao Port"])
+
+    def test_no_chinese_port_gets_more_dry_bulk_than_it_handled(self):
+        data = json.loads(b.OUTPUT_PATH.read_text(encoding="utf-8"))
+        dry = {s["id"] for s in CONFIG["segments"] if s["group"] == "dry_bulk"}
+        used = {}
+        for p in data["pairs"]:
+            if p["destination"] == "CHN" and p["segment"] in dry:
+                for m in p.get("mix", []):
+                    q = m.get("to_port", p["to_port"])
+                    used[q] = used.get(q, 0) + m["sea_t"] / 1e6
+        for port, t in used.items():
+            self.assertLess(t, 1.15 * data["port_observed"]["ports"][port]["dry_bulk_import"], port)
 
     def test_oil_declared_at_a_silly_price_is_reweighed(self):
         rows = [row("2025", "2709", str(i), "156", "X", 1_000_000, usd=500_000_000) for i in range(1, 11)]
@@ -321,7 +379,7 @@ class SizeMixTests(unittest.TestCase):
 class BuildTests(unittest.TestCase):
     def test_build_routes_counts_and_exposes_corridors(self):
         lanes = {"corridors": [{"id": "malacca", "name_ko": "말라카", "closure_detour": {"via_ko": "순다"}}],
-                 "lanes": [{"key": "AUS_PHE|CHN_TS", "a": "AUS_PHE", "b": "CHN_TS", "distance_nm": 3100, "corridors": ["malacca"],
+                 "lanes": [{"key": "AUS_PHE|CHN_YZ", "a": "AUS_PHE", "b": "CHN_YZ", "distance_nm": 3100, "corridors": ["malacca"],
                             "closure_detours": {"malacca": {"no_alternative": False, "extra_nm": 400}}, "path": [[0, 0], [1, 1]]}]}
         rows = [row("2025", "2601", "36", "156", "X", 1_700_000), row("2025", "2601", "36", "999", "X", 300_000),
                 row("2025", "2601", "36", "410", "X", 1_000)]

@@ -152,6 +152,9 @@ def validate_document(doc, universe, today=None):
             for field in ("date", "checked_at"):
                 if not _parse_day(pending.get(field)):
                     err(f"pending_update {field} must be YYYY-MM-DD")
+            points = pending.get("points_ko", [])
+            if not isinstance(points, list) or any(not isinstance(x, str) or not x for x in points):
+                err("pending_update points_ko must be a list of text")
             links = pending.get("sources") or []
             if not links or any(not s.get("label") or urlsplit(s.get("url") or "").scheme != "https" for s in links):
                 err("pending_update needs https sources with labels")

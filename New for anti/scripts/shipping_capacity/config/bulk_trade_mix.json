@@ -507,6 +507,10 @@
      "role": "import",
      "ports": [
       {
+       "port": "CHN_YZ",
+       "share": 0.2
+      },
+      {
        "port": "CHN_TS",
        "share": 0.18
       },
@@ -515,35 +519,31 @@
        "share": 0.13
       },
       {
-       "port": "CHN_LN",
-       "share": 0.06
-      },
-      {
-       "port": "CHN_QD",
-       "share": 0.14
-      },
-      {
        "port": "CHN_RZ",
        "share": 0.12
       },
       {
-       "port": "CHN_LYG",
-       "share": 0.06
+       "port": "CHN_QD",
+       "share": 0.09
       },
       {
-       "port": "CHN_YZ",
-       "share": 0.15
+       "port": "CHN_ZJ",
+       "share": 0.09
       },
       {
        "port": "CHN",
        "share": 0.07
       },
       {
-       "port": "CHN_ZJ",
-       "share": 0.09
+       "port": "CHN_LN",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_LYG",
+       "share": 0.06
       }
      ],
-     "basis_ko": "탕산·칭다오·르자오·닝보·톈진·잔장은 2025년 1~11월 항만별 하역량(반체로 코스타), 황화·랴오닝·롄윈강·양쯔강·팡청은 PortWatch 건화물 관측으로 나눈 값(석탄 등이 섞여 더 거칠음)"
+     "basis_ko": "탕산·칭다오·르자오·닝보·톈진·잔장은 2025년 1~11월 항만별 하역량(반체로 코스타), 황화·랴오닝·롄윈강·양쯔강·팡청은 PortWatch 건화물 관측으로 나눈 값(석탄 등이 섞여 더 거칠음). 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함: 칭다오 수치에 둥자커우가 이미 들어 있는 것으로 보고 겹친 몫을 양쯔강으로 옮김"
     },
     {
      "segment": "coal",
@@ -767,7 +767,7 @@
      "ports": [
       {
        "port": "CHN_YAN",
-       "share": 0.35
+       "share": 0.39
       },
       {
        "port": "CHN_ZJ",
@@ -775,10 +775,6 @@
       },
       {
        "port": "CHN_RZ",
-       "share": 0.12
-      },
-      {
-       "port": "CHN_QD",
        "share": 0.12
       },
       {
@@ -790,11 +786,15 @@
        "share": 0.1
       },
       {
+       "port": "CHN_QD",
+       "share": 0.08
+      },
+      {
        "port": "CHN_LYG",
        "share": 0.05
       }
      ],
-     "basis_ko": "옌타이항은 2024년 수입 보크사이트 5,000만t 이상 보도(전국의 약 3분의 1). 나머지 항만은 공개 수치를 찾지 못해 알루미나 공장 위치(산둥·광시·허베이·산시)로 어림한 가정"
+     "basis_ko": "옌타이항은 2024년 수입 보크사이트 5,000만t 이상 보도(전국의 약 3분의 1). 나머지 항만은 공개 수치를 찾지 못해 알루미나 공장 위치(산둥·광시·허베이·산시)로 어림한 가정. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함"
     },
     {
      "segment": "crude",
@@ -806,7 +806,7 @@
       },
       {
        "port": "CHN_QD",
-       "share": 0.16
+       "share": 0.145
       },
       {
        "port": "CHN_RZ",
@@ -838,7 +838,7 @@
       },
       {
        "port": "CHN_YZ",
-       "share": 0.03
+       "share": 0.045
       }
      ],
      "basis_ko": "2025년 1~7월 항만별 하역량(닝보·저우산 44.2, 란산 31.3, 둥자커우 22.4, 다롄 19.9, 칭다오 19.7, 잔장 12.8, 후이저우 12.0백만t, 반체로 코스타). 이름이 없는 항만은 어림함"
@@ -898,6 +898,94 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 수입 관측으로 어림한 가정(원유가 섞임)"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "CHN_GZ",
+       "share": 0.19
+      },
+      {
+       "port": "CHN_YZ",
+       "share": 0.15
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.13
+      },
+      {
+       "port": "CHN_TS",
+       "share": 0.11
+      },
+      {
+       "port": "CHN",
+       "share": 0.11
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.06
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_LYG",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_LN",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판)으로 나눔(톈진 12, 산둥 11, 탕산 15, 루둥 10, 다펑 7.7, 푸젠 6.3백만t 등). 닝보·저우산·다롄은 용량 자료가 없어 어림함"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "CHN",
+       "share": 0.22
+      },
+      {
+       "port": "CHN_GZ",
+       "share": 0.2
+      },
+      {
+       "port": "CHN_YZ",
+       "share": 0.18
+      },
+      {
+       "port": "CHN_YAN",
+       "share": 0.12
+      },
+      {
+       "port": "CHN_QD",
+       "share": 0.1
+      },
+      {
+       "port": "CHN_TJ",
+       "share": 0.08
+      },
+      {
+       "port": "CHN_FJ",
+       "share": 0.05
+      },
+      {
+       "port": "CHN_ZJ",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "프로판 탈수소(PDH) 공장이 있는 저장·장쑤·산둥·광둥 위주로 어림한 가정"
     }
    ]
   },
@@ -941,7 +1029,11 @@
      "ports": [
       {
        "port": "JPN_SET",
-       "share": 0.36
+       "share": 0.28
+      },
+      {
+       "port": "JPN_OIT",
+       "share": 0.16
       },
       {
        "port": "JPN",
@@ -958,13 +1050,9 @@
       {
        "port": "JPN_HOK",
        "share": 0.13
-      },
-      {
-       "port": "JPN_OIT",
-       "share": 0.08
       }
      ],
-     "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율"
+     "basis_ko": "제철소·발전소 항만의 PortWatch 건화물 수입 관측에서 철광석 추정분을 뺀 비율. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함: 세토내해를 낮추고 규슈를 높임"
     },
     {
      "segment": "wheat",
@@ -1068,7 +1156,7 @@
      "ports": [
       {
        "port": "JPN",
-       "share": 0.38
+       "share": 0.32
       },
       {
        "port": "JPN_SET",
@@ -1079,19 +1167,19 @@
        "share": 0.16
       },
       {
+       "port": "JPN_OIT",
+       "share": 0.1
+      },
+      {
        "port": "JPN_KSM",
        "share": 0.07
       },
       {
        "port": "JPN_HOK",
        "share": 0.07
-      },
-      {
-       "port": "JPN_OIT",
-       "share": 0.04
       }
      ],
-     "basis_ko": "정유소 정제설비 용량으로 어림한 가정"
+     "basis_ko": "정유소 정제설비 용량으로 어림한 가정. 규슈는 기이레 원유 비축기지(탱커 관측 1,370만t)를 반영해 높임"
     },
     {
      "segment": "products",
@@ -1152,6 +1240,74 @@
       }
      ],
      "basis_ko": "수입은 나프타가 많아 석유화학 단지 위치로 어림한 가정"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "JPN",
+       "share": 0.41
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.21
+      },
+      {
+       "port": "JPN_SET",
+       "share": 0.18
+      },
+      {
+       "port": "JPN_OIT",
+       "share": 0.07
+      },
+      {
+       "port": "JPN_NII",
+       "share": 0.07
+      },
+      {
+       "port": "JPN_KSM",
+       "share": 0.03
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.03
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판): 도쿄만 5곳 87, 이세만 6곳 43, 오사카만·세토내해 7곳 38, 규슈 북부 3곳 15, 니가타 쪽 3곳 15백만t. 센다이는 용량 값이 이상해 뺌"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "JPN",
+       "share": 0.35
+      },
+      {
+       "port": "JPN_SET",
+       "share": 0.3
+      },
+      {
+       "port": "JPN_NGO",
+       "share": 0.1
+      },
+      {
+       "port": "JPN_KSM",
+       "share": 0.1
+      },
+      {
+       "port": "JPN_OIT",
+       "share": 0.1
+      },
+      {
+       "port": "JPN_HOK",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "수입 기지 위치로 어림한 가정"
     }
    ]
   },
@@ -1219,26 +1375,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "corn",
@@ -1247,26 +1403,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "soybean",
@@ -1275,26 +1431,26 @@
      "ports": [
       {
        "port": "KOR_INC",
-       "share": 0.35
-      },
-      {
-       "port": "KOR_ULS",
-       "share": 0.2
+       "share": 0.4
       },
       {
        "port": "KOR_KUN",
-       "share": 0.18
+       "share": 0.22
       },
       {
-       "port": "KOR_DJN",
+       "port": "KOR_ULS",
        "share": 0.15
       },
       {
        "port": "KOR_BUS",
        "share": 0.12
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.11
       }
      ],
-     "basis_ko": "항만별 공개 수치를 찾지 못해 양곡부두가 있는 항만의 PortWatch 관측(인천 15, 군산 6, 울산 6, 부산 3백만t, 다른 화물 포함)으로 어림함"
+     "basis_ko": "항만별 곡물 수치를 찾지 못한 가정. 곡물이 주요 품목군에 드는 항만(인천·군산·부산, PortWatch 항만 등록부)을 높이고 건화물 관측(인천 15, 군산 6.2, 울산 6.1, 부산 2.9백만t)으로 나눔"
     },
     {
      "segment": "crude",
@@ -1362,6 +1518,66 @@
       }
      ],
      "basis_ko": "수입은 대부분 나프타라 석유화학 단지(여수·대산·울산) 규모로 어림함"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "KOR_INC",
+       "share": 0.27
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.23
+      },
+      {
+       "port": "KOR_TNG",
+       "share": 0.15
+      },
+      {
+       "port": "KOR_BRY",
+       "share": 0.13
+      },
+      {
+       "port": "KOR",
+       "share": 0.12
+      },
+      {
+       "port": "KOR_DHE",
+       "share": 0.08
+      },
+      {
+       "port": "KOR_ULS",
+       "share": 0.02
+      }
+     ],
+     "basis_ko": "2025년 가스공사 73.4%, 민간 26.6%. 가스공사 몫은 인천·평택·통영·삼척 기지의 송출 설비(시간당 6,270·4,950·3,030·1,320t)와 저장 용량으로, 민간 몫은 보령·광양·울산 터미널 설비 용량(GEM 2026년 10월판)으로 나눔"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "KOR_ULS",
+       "share": 0.35
+      },
+      {
+       "port": "KOR",
+       "share": 0.3
+      },
+      {
+       "port": "KOR_DJN",
+       "share": 0.25
+      },
+      {
+       "port": "KOR_INC",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "수입사 기지와 석유화학 단지(울산·여수·평택·대산·인천) 위치로 어림한 가정"
     }
    ]
   },
@@ -1434,6 +1650,26 @@
       }
      ],
      "basis_ko": "마이랴오 정유소(포모사)와 가오슝(중유공사) 규모로 어림함"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "TWN",
+       "share": 0.48
+      },
+      {
+       "port": "TWN_TXG",
+       "share": 0.37
+      },
+      {
+       "port": "TWN_TAO",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판)(융안 10.5, 타이중 8, 타오위안 3백만t)"
     }
    ]
   },
@@ -1463,7 +1699,7 @@
       },
       {
        "port": "IDN_SUM",
-       "share": 0.13
+       "share": 0.09
       },
       {
        "port": "IDN_TJB",
@@ -1476,9 +1712,13 @@
       {
        "port": "IDN_BER",
        "share": 0.1
+      },
+      {
+       "port": "IDN_LAM",
+       "share": 0.04
       }
      ],
-     "basis_ko": "2024년 항만별 선적량 보도(타보네오 100.8, 탄중바라 41.7, 무아라베라우 40.1, 발릭파판 39.8, 무아라바뉴아신 39.2, 무아라판타이 37.1백만t). 부나티·사마린다는 PortWatch 관측"
+     "basis_ko": "2024년 항만별 선적량 보도(타보네오 100.8, 탄중바라 41.7, 무아라베라우 40.1, 발릭파판 39.8, 무아라바뉴아신 39.2, 무아라판타이 37.1백만t). 부나티·사마린다는 PortWatch 관측. 타라한은 설비 용량(연 2,500만t)과 PortWatch로 어림함"
     },
     {
      "segment": "wheat",
@@ -1547,6 +1787,74 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 수입 관측(자카르타·므락 일대, 투반·그레식, 발릭파판)으로 어림함"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "IDN_TAN",
+       "share": 0.7
+      },
+      {
+       "port": "IDN_BON",
+       "share": 0.15
+      },
+      {
+       "port": "IDN_DSL",
+       "share": 0.15
+      }
+     ],
+     "basis_ko": "2025년 생산 전망(탕구 184카고, 본탕 53.8카고)과 내수 몫, 동기-세노로 설비 용량(GEM 2026년 10월판)으로 어림함"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_JKT",
+       "share": 0.6
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "탄중세콩과 동자바 터미널로 나눈 가정"
+    },
+    {
+     "segment": "coal",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_MOR",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "니켈·제철 단지가 있는 모로왈리(건화물 수입 관측 2,340만t)로 봄"
+    },
+    {
+     "segment": "crude",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IDN_CIL",
+       "share": 0.4
+      },
+      {
+       "port": "IDN_SUB",
+       "share": 0.3
+      },
+      {
+       "port": "IDN_BPN",
+       "share": 0.3
+      }
+     ],
+     "basis_ko": "PortWatch 탱커 수입 관측(칠라찹 6, 투반 6, 발릭파판 3백만t)과 정유소 위치"
     }
    ],
    "port_overrides": [
@@ -1747,14 +2055,31 @@
      ],
      "basis_ko": "PortWatch 탱커 수입 관측(사이공 10, 까이멥 5백만t)"
     }
-   ]
+   ],
+   "ports": {
+    "iron_ore": "VNM_C"
+   }
   },
   {
    "iso3": "THA",
    "m49": "764",
    "name_ko": "태국",
    "group": "southeast_asia",
-   "port": "THA"
+   "port": "THA",
+   "port_splits": [
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "THA",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "맙타풋 터미널"
+    }
+   ]
   },
   {
    "iso3": "PHL",
@@ -1790,23 +2115,23 @@
      "ports": [
       {
        "port": "IND_E",
-       "share": 0.23
+       "share": 0.2
       },
       {
        "port": "IND_MUN",
-       "share": 0.2
+       "share": 0.18
+      },
+      {
+       "port": "IND_KRI",
+       "share": 0.18
       },
       {
        "port": "IND_VIZ",
        "share": 0.16
       },
       {
-       "port": "IND_KRI",
-       "share": 0.15
-      },
-      {
        "port": "IND_HAZ",
-       "share": 0.1
+       "share": 0.12
       },
       {
        "port": "IND_GOA",
@@ -1817,7 +2142,7 @@
        "share": 0.06
       }
      ],
-     "basis_ko": "2025년 1~9월 항만별 석탄 하역량(문드라 22.5, 파라딥 17.9, 담라 16.5, 크리슈나파트남 16.4, 강가바람 11.3, 하지라 10.9백만t)과 동해안 60%·구자라트 30% 보도(반체로 코스타). 나머지 항만은 이 비율에 맞춰 채움"
+     "basis_ko": "2025년 1~9월 항만별 석탄 하역량(문드라 22.5, 파라딥 17.9, 담라 16.5, 크리슈나파트남 16.4, 강가바람 11.3, 하지라 10.9백만t)과 동해안 60%·구자라트 30% 보도(반체로 코스타). 나머지 항만은 이 비율에 맞춰 채움. 항만 관측 총량(PortWatch 최근 1년)을 상한으로 삼아 조정함"
     },
     {
      "segment": "crude",
@@ -1885,6 +2210,74 @@
       }
      ],
      "basis_ko": "항만별 공개 수치를 찾지 못한 가정"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "IND_HAZ",
+       "share": 0.68
+      },
+      {
+       "port": "IND_BOM",
+       "share": 0.08
+      },
+      {
+       "port": "IND_E",
+       "share": 0.07
+      },
+      {
+       "port": "IND_W",
+       "share": 0.06
+      },
+      {
+       "port": "IND_COK",
+       "share": 0.06
+      },
+      {
+       "port": "IND_KRI",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판) 기준(다헤즈 22.5백만t, 나머지 각 5백만t). 가동률 차이를 반영해 다헤즈를 높임"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "IND_W",
+       "share": 0.3
+      },
+      {
+       "port": "IND_COK",
+       "share": 0.2
+      },
+      {
+       "port": "IND_BOM",
+       "share": 0.13
+      },
+      {
+       "port": "IND_HAZ",
+       "share": 0.12
+      },
+      {
+       "port": "IND_E",
+       "share": 0.1
+      },
+      {
+       "port": "IND_VIZ",
+       "share": 0.08
+      },
+      {
+       "port": "IND_KRI",
+       "share": 0.07
+      }
+     ],
+     "basis_ko": "수입 터미널 위치로 어림한 가정"
     }
    ]
   },
@@ -1996,6 +2389,43 @@
       }
      ],
      "basis_ko": "제다·얀부 등 홍해 쪽 수입이 많다고 본 가정"
+    },
+    {
+     "segment": "lpg",
+     "role": "export",
+     "min_t": 1000000,
+     "partners": [
+      "east_asia",
+      "southeast_asia",
+      "south_asia"
+     ],
+     "ports": [
+      {
+       "port": "SAU",
+       "share": 0.8
+      },
+      {
+       "port": "SAU_YAN",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "아시아행은 주아이마 위주로 본 가정"
+    },
+    {
+     "segment": "lpg",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "SAU_YAN",
+       "share": 0.8
+      },
+      {
+       "port": "SAU",
+       "share": 0.2
+      }
+     ],
+     "basis_ko": "홍해 얀부 위주로 본 가정"
     }
    ]
   },
@@ -2359,6 +2789,18 @@
       }
      ],
      "basis_ko": "지중해 쪽 화물은 알렉산드리아 위주로 본 가정"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "EGY_RED",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "아인소크나·수메드 부유식 터미널 기준"
     }
    ]
   },
@@ -2367,7 +2809,25 @@
    "m49": "528",
    "name_ko": "네덜란드",
    "group": "europe",
-   "port": "NLD"
+   "port": "NLD",
+   "port_splits": [
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "NLD",
+       "share": 0.65
+      },
+      {
+       "port": "NLD_EEM",
+       "share": 0.35
+      }
+     ],
+     "basis_ko": "로테르담 게이트와 에임스하번 설비 규모로 어림함"
+    }
+   ]
   },
   {
    "iso3": "BEL",
@@ -2436,6 +2896,26 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 관측(르아브르·덩케르크·몽투아르와 포스)"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "FRA_DKK",
+       "share": 0.38
+      },
+      {
+       "port": "FRA_FOS",
+       "share": 0.33
+      },
+      {
+       "port": "FRA_MON",
+       "share": 0.29
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판)(덩케르크 13, 포스 11.5, 몽투아르 10백만t)"
     }
    ]
   },
@@ -2515,6 +2995,22 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 수출 관측(밀퍼드헤이븐 9, 티스포트 9, 이밍엄 5, 폴리 4백만t)"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "GBR",
+       "share": 0.63
+      },
+      {
+       "port": "GBR_GRN",
+       "share": 0.37
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판)(사우스훅·드래곤 25, 그레인 14.8백만t)"
     }
    ]
   },
@@ -2655,10 +3151,36 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 관측(알헤시라스, 바르셀로나·타라고나, 카르타헤나, 빌바오·라코루냐)"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "ESP_TAR",
+       "share": 0.38
+      },
+      {
+       "port": "ESP_COR",
+       "share": 0.26
+      },
+      {
+       "port": "ESP_ALG",
+       "share": 0.18
+      },
+      {
+       "port": "ESP",
+       "share": 0.18
+      }
+     ],
+     "basis_ko": "터미널 설비 용량(GEM 2026년 10월판)(바르셀로나·사군토, 빌바오·무가르도스·히혼, 우엘바, 카르타헤나)"
     }
    ],
    "ports": {
-    "bauxite": "ESP_COR"
+    "bauxite": "ESP_COR",
+    "iron_ore": "ESP_COR",
+    "coal": "ESP_COR"
    }
   },
   {
@@ -2726,6 +3248,22 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 관측(아우구스타·사로크·밀라초, 제노바, 트리에스테)"
+    },
+    {
+     "segment": "lng",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "ITA",
+       "share": 0.6
+      },
+      {
+       "port": "ITA_TRI",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "서부(피옴비노·리보르노·파니갈리아)와 아드리아해(로비고·라벤나) 터미널로 나눈 가정"
     }
    ]
   },
@@ -2804,7 +3342,7 @@
      "ports": [
       {
        "port": "RUS_BAL",
-       "share": 0.5
+       "share": 0.38
       },
       {
        "port": "RUS_PAC",
@@ -2812,10 +3350,14 @@
       },
       {
        "port": "RUS_BLK",
-       "share": 0.2
+       "share": 0.22
+      },
+      {
+       "port": "RUS_MUR",
+       "share": 0.1
       }
      ],
-     "basis_ko": "인도행이 어느 바다에서 떠나는지 공개 비율을 찾지 못해 둔 가정(발트해 50·극동 30·흑해 20%)"
+     "basis_ko": "인도행이 어느 바다에서 떠나는지 공개 비율이 없어, 터미널 설비 용량(우스트루가 52, 타만 50, 무르만스크 18백만t, GEM 2024년 12월판)과 극동 물량으로 어림한 가정"
     },
     {
      "segment": "crude",
@@ -2932,6 +3474,60 @@
       }
      ],
      "basis_ko": "발트해 항만(프리모르스크·우스트루가·비소츠크·상트페테르부르크) 월 약 500만t, 2025년 전체 약 1억 700만t 보도로 어림함"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "partners": [
+      "JPN",
+      "KOR",
+      "TWN"
+     ],
+     "ports": [
+      {
+       "port": "RUS_SAK",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "일본·한국·대만행은 사할린-2로 봄"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "partners": [
+      "east_asia",
+      "southeast_asia",
+      "south_asia"
+     ],
+     "ports": [
+      {
+       "port": "RUS_YAM",
+       "share": 0.65
+      },
+      {
+       "port": "RUS_SAK",
+       "share": 0.35
+      }
+     ],
+     "basis_ko": "사할린-2 물량에서 일본·한국행을 뺀 나머지가 중국행이고, 그 밖은 야말·북극 LNG 2라고 본 가정(2025년 1~8월 사할린 650만t, 야말 1,200만t)"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "RUS_YAM",
+       "share": 0.95
+      },
+      {
+       "port": "RUS_BAL",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "유럽행은 대부분 야말. 발트해는 비소츠크·포르토바야 소형 설비"
     }
    ]
   },
@@ -3021,6 +3617,102 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 수입 관측(더반 12백만t)을 바탕으로 한 가정"
+    },
+    {
+     "segment": "lpg",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ZAF_SAL",
+       "share": 0.5
+      },
+      {
+       "port": "ZAF_RB",
+       "share": 0.5
+      }
+     ],
+     "basis_ko": "살다냐베이와 리처즈베이 수입 터미널로 나눈 가정"
+    },
+    {
+     "segment": "coal",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ZAF_RB",
+       "share": 0.95
+      },
+      {
+       "port": "ZAF_DUR",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "2025년 리처즈베이 석탄터미널 5,766만t, 전국 약 6,460만t 보도. 나머지는 리처즈베이의 나비트레이드·건화물 부두와 더반"
+    },
+    {
+     "segment": "wheat",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "ZAF_DUR",
+       "share": 0.6
+      },
+      {
+       "port": "ZAF_CPT",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "더반과 케이프타운 곡물 부두로 나눈 가정"
+    },
+    {
+     "segment": "corn",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "ZAF_DUR",
+       "share": 0.6
+      },
+      {
+       "port": "ZAF_CPT",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "더반과 케이프타운 곡물 부두로 나눈 가정"
+    },
+    {
+     "segment": "soybean",
+     "role": "import",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "ZAF_DUR",
+       "share": 0.6
+      },
+      {
+       "port": "ZAF_CPT",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "더반과 케이프타운 곡물 부두로 나눈 가정"
+    },
+    {
+     "segment": "crude",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "ZAF_DUR",
+       "share": 0.5
+      },
+      {
+       "port": "ZAF_SAL",
+       "share": 0.5
+      }
+     ],
+     "basis_ko": "더반 앞바다 하역 부이와 살다냐베이 원유 터미널로 나눈 가정"
     }
    ]
   },
@@ -3032,7 +3724,21 @@
    "port": "NGA",
    "ports": {
     "products": "NGA_LOS"
-   }
+   },
+   "port_splits": [
+    {
+     "segment": "crude",
+     "role": "import",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "NGA_LOS",
+       "share": 1.0
+      }
+     ],
+     "basis_ko": "라고스 당고테 정유소 기준"
+    }
+   ]
   },
   {
    "iso3": "AGO",
@@ -3078,22 +3784,23 @@
      "ports": [
       {
        "port": "USA_E",
-       "share": 0.38
+       "share": 0.4
       },
       {
        "port": "USA_BAL",
-       "share": 0.3
+       "share": 0.32
       },
       {
        "port": "USA_MOB",
-       "share": 0.2
+       "share": 0.14
       },
       {
        "port": "USA_NOLA",
-       "share": 0.12
+       "share": 0.14
       }
      ],
-     "basis_ko": "PortWatch 건화물 수출 관측(노퍽·뉴포트뉴스 30, 볼티모어 24, 모빌 16, 플라크민즈 9백만t). 모빌·미시시피강은 다른 화물이 섞임"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(노퍽·뉴포트뉴스 37%, 볼티모어 30%, 미시시피강 13%, 모빌 12%, 오대호 등 제외)",
+     "min_t": 300000
     },
     {
      "segment": "wheat",
@@ -3217,14 +3924,15 @@
      "ports": [
       {
        "port": "USA_CRP",
-       "share": 0.5
+       "share": 0.57
       },
       {
        "port": "USA_G",
-       "share": 0.5
+       "share": 0.43
       }
      ],
-     "basis_ko": "코퍼스크리스티와 휴스턴이 수출의 약 85%라는 보도(Kpler)로 반씩 나눔. 휴스턴에 보몬트·루프(LOOP)를 합침"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(코퍼스크리스티 57%, 휴스턴 31%, 보몬트·포트아서 8%, 미시시피강 3%). 코퍼스크리스티를 뺀 걸프는 휴스턴에 합침",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3240,7 +3948,8 @@
        "share": 1.0
       }
      ],
-     "basis_ko": "멕시코만 정유소로 가는 것으로 봄"
+     "basis_ko": "멕시코만 정유소로 가는 것으로 봄",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3269,7 +3978,8 @@
        "share": 0.1
       }
      ],
-     "basis_ko": "서부·걸프 정유소로 나눈 가정"
+     "basis_ko": "출발지별 배분은 가정이지만, 합치면 미 육군 공병단 2023년 항만별 품목 물량(서부 28%, 동부 12%, 걸프 60%)과 비슷하게 맞춤",
+     "min_t": 300000
     },
     {
      "segment": "crude",
@@ -3284,12 +3994,13 @@
        "share": 0.4
       }
      ],
-     "basis_ko": "서아프리카·유럽산은 동부 정유소 위주로 본 가정"
+     "basis_ko": "서아프리카·유럽산. 미 육군 공병단 2023년 항만별 품목 물량의 동부 비중(12%)에 맞춰 나눔",
+     "min_t": 300000
     },
     {
      "segment": "products",
      "role": "export",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "east_asia",
       "southeast_asia",
@@ -3302,39 +4013,55 @@
      "ports": [
       {
        "port": "USA_G",
-       "share": 0.55
+       "share": 0.32
+      },
+      {
+       "port": "USA_SAB",
+       "share": 0.21
       },
       {
        "port": "USA_NOLA",
-       "share": 0.25
+       "share": 0.17
+      },
+      {
+       "port": "USA_CRP",
+       "share": 0.13
       },
       {
        "port": "USA_LAX",
-       "share": 0.2
+       "share": 0.17
       }
      ],
-     "basis_ko": "EIA 2025년 제품 수출: 걸프 하루 559만, 동부 37만, 서부 36만 배럴(LPG 포함). 태평양 쪽으로 가는 화물은 서부 몫을 크게 본 가정"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유·경유·등유·나프타 합계: 휴스턴 36%, 보몬트·포트아서·레이크찰스 24%, 미시시피강·모빌 19%, 코퍼스크리스티 14%, 서부 4%). 태평양 쪽 화물만 서부 몫을 높임"
     },
     {
      "segment": "products",
      "role": "export",
-     "min_t": 1500000,
+     "min_t": 300000,
      "ports": [
       {
        "port": "USA_G",
-       "share": 0.75
+       "share": 0.39
+      },
+      {
+       "port": "USA_SAB",
+       "share": 0.25
       },
       {
        "port": "USA_NOLA",
-       "share": 0.25
+       "share": 0.2
+      },
+      {
+       "port": "USA_CRP",
+       "share": 0.16
       }
      ],
-     "basis_ko": "EIA 2025년 제품 수출: 걸프 하루 559만, 동부 37만, 서부 36만 배럴(LPG 포함). 텍사스와 루이지애나는 PortWatch 탱커 수출 관측으로 나눔"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유·경유·등유·나프타 합계: 휴스턴 36%, 보몬트·포트아서·레이크찰스 24%, 미시시피강·모빌 19%, 코퍼스크리스티 14%, 서부 4%)에서 서부를 뺀 비율"
     },
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "east_asia",
       "southeast_asia",
@@ -3355,7 +4082,7 @@
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "partners": [
       "MEX"
      ],
@@ -3370,18 +4097,74 @@
     {
      "segment": "products",
      "role": "import",
-     "min_t": 1500000,
+     "min_t": 300000,
      "ports": [
       {
        "port": "USA_PHI",
-       "share": 0.7
+       "share": 0.6
       },
       {
        "port": "USA_G",
-       "share": 0.3
+       "share": 0.27
+      },
+      {
+       "port": "USA_NOLA",
+       "share": 0.13
       }
      ],
-     "basis_ko": "동부가 제품 수입의 중심이라고 본 가정"
+     "basis_ko": "미 육군 공병단 2023년 항만별 품목 물량(휘발유는 동부 73%, 경유는 휴스턴 23%·동부 21%·미시시피강 21%)"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "USA_SAB",
+       "share": 0.5
+      },
+      {
+       "port": "USA_PLQ",
+       "share": 0.15
+      },
+      {
+       "port": "USA_CRP",
+       "share": 0.15
+      },
+      {
+       "port": "USA_FRE",
+       "share": 0.14
+      },
+      {
+       "port": "USA_COV",
+       "share": 0.06
+      }
+     ],
+     "basis_ko": "2025년 수출 1억 1,100만t, 플라크민스 1,640만t 보도. 나머지는 터미널 설비 용량(GEM 2026년 10월판)으로 나눔"
+    },
+    {
+     "segment": "lpg",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "USA_G",
+       "share": 0.5
+      },
+      {
+       "port": "USA_SAB",
+       "share": 0.25
+      },
+      {
+       "port": "USA_FRE",
+       "share": 0.15
+      },
+      {
+       "port": "USA_PHI",
+       "share": 0.1
+      }
+     ],
+     "basis_ko": "2025년 회사별 비중(에너지트랜스퍼 35%, 엔터프라이즈 34%, 타르가 15%, 필립스66 14%, OPIS). 휴스턴, 네덜란드(사빈 인근), 프리포트, 마커스훅으로 옮겨 나눔. 미 육군 공병단 2023년 항만별 품목 물량의 액화가스(휴스턴 28%, 보몬트·포트아서·레이크찰스 33%, 프리포트 17%, 필라델피아 5%, LNG 포함)와 맞음"
     }
    ]
   },
@@ -3962,7 +4745,7 @@
      "ports": [
       {
        "port": "AUS_NEW",
-       "share": 0.51
+       "share": 0.49
       },
       {
        "port": "AUS_HAY",
@@ -3975,6 +4758,10 @@
       {
        "port": "AUS_ABB",
        "share": 0.08
+      },
+      {
+       "port": "AUS_KEM",
+       "share": 0.02
       }
      ],
      "basis_ko": "뉴캐슬 1.49억t, 퀸즐랜드 4개 항만 합계 1.95억t, 글래드스톤 약 6,400만~6,600만t(2025년 보도), 나머지는 월별 선적량으로 나눔"
@@ -4104,6 +4891,50 @@
       }
      ],
      "basis_ko": "PortWatch 탱커 수입 관측(브리즈번 8, 시드니 7, 질롱 6, 프리맨틀 5, 글래드스톤 3백만t, 서북부 광산 항만)"
+    },
+    {
+     "segment": "lng",
+     "role": "export",
+     "min_t": 500000,
+     "ports": [
+      {
+       "port": "AUS_GLA",
+       "share": 0.3
+      },
+      {
+       "port": "AUS_GOR",
+       "share": 0.3
+      },
+      {
+       "port": "AUS_NWS",
+       "share": 0.24
+      },
+      {
+       "port": "AUS_DRW",
+       "share": 0.11
+      },
+      {
+       "port": "AUS_PRE",
+       "share": 0.05
+      }
+     ],
+     "basis_ko": "2025년 글래드스톤 2,346만t, 다윈 1~10월 630만t, 호주 전체 약 7,700만t 보도. 서호주 안은 터미널 설비 용량(GEM 2026년 10월판)으로 나눔"
+    },
+    {
+     "segment": "lpg",
+     "role": "export",
+     "min_t": 1000000,
+     "ports": [
+      {
+       "port": "AUS_NWS",
+       "share": 0.6
+      },
+      {
+       "port": "AUS_DRW",
+       "share": 0.4
+      }
+     ],
+     "basis_ko": "노스웨스트셸프와 익시스 기준"
     }
    ]
   },
@@ -4145,7 +4976,9 @@
     "soybean",
     "bauxite",
     "crude",
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ]
   },
   {
@@ -4162,7 +4995,8 @@
     "corn",
     "soybean",
     "bauxite",
-    "products"
+    "products",
+    "lpg"
    ]
   },
   {
@@ -4178,8 +5012,12 @@
     "wheat",
     "corn",
     "soybean",
-    "bauxite"
-   ]
+    "bauxite",
+    "lng"
+   ],
+   "ports": {
+    "lng": "MRT_GTA"
+   }
   },
   {
    "iso3": "SLE",
@@ -4228,7 +5066,8 @@
     "soybean",
     "bauxite",
     "crude",
-    "products"
+    "products",
+    "lpg"
    ]
   },
   {
@@ -4245,7 +5084,8 @@
     "corn",
     "soybean",
     "bauxite",
-    "products"
+    "products",
+    "lpg"
    ]
   },
   {
@@ -4281,7 +5121,8 @@
     "wheat",
     "corn",
     "soybean",
-    "bauxite"
+    "bauxite",
+    "lng"
    ]
   },
   {
@@ -4299,13 +5140,17 @@
     "soybean",
     "bauxite",
     "crude",
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ],
    "note_ko": "키루나 철광석은 철도로 노르웨이 나르비크에 가서 배에 실립니다.",
    "ports": {
     "iron_ore": "SWE",
     "crude": "SWE_GOT",
-    "products": "SWE_GOT"
+    "products": "SWE_GOT",
+    "lng": "SWE_GOT",
+    "lpg": "SWE_GOT"
    }
   },
   {
@@ -4322,10 +5167,12 @@
     "corn",
     "soybean",
     "bauxite",
-    "products"
+    "products",
+    "lpg"
    ],
    "ports": {
-    "products": "IRL_DUB"
+    "products": "IRL_DUB",
+    "lpg": "IRL_DUB"
    }
   },
   {
@@ -4342,7 +5189,8 @@
     "corn",
     "soybean",
     "bauxite",
-    "products"
+    "products",
+    "lpg"
    ]
   },
   {
@@ -4366,7 +5214,8 @@
    "reports": false,
    "segments": [
     "crude",
-    "products"
+    "products",
+    "lpg"
    ]
   },
   {
@@ -4377,7 +5226,8 @@
    "port": "COG",
    "reports": false,
    "segments": [
-    "crude"
+    "crude",
+    "lng"
    ]
   },
   {
@@ -4400,10 +5250,12 @@
    "reports": false,
    "segments": [
     "crude",
-    "products"
+    "products",
+    "lng"
    ],
    "ports": {
-    "products": "SEN_DKR"
+    "products": "SEN_DKR",
+    "lng": "SEN_GTA"
    }
   },
   {
@@ -4427,7 +5279,9 @@
    "reports": false,
    "segments": [
     "crude",
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ]
   },
   {
@@ -4439,7 +5293,9 @@
    "reports": false,
    "segments": [
     "crude",
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ]
   },
   {
@@ -4451,7 +5307,8 @@
    "reports": false,
    "segments": [
     "crude",
-    "products"
+    "products",
+    "lng"
    ]
   },
   {
@@ -4475,7 +5332,9 @@
    "reports": false,
    "segments": [
     "coal",
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ]
   },
   {
@@ -4563,7 +5422,9 @@
    "port": "DOM",
    "reports": false,
    "segments": [
-    "products"
+    "products",
+    "lng",
+    "lpg"
    ]
   },
   {
@@ -4585,7 +5446,8 @@
    "port": "MLT",
    "reports": false,
    "segments": [
-    "products"
+    "products",
+    "lng"
    ]
   },
   {
@@ -4607,7 +5469,74 @@
    "port": "LTU",
    "reports": false,
    "segments": [
-    "products"
+    "products",
+    "lng"
+   ]
+  },
+  {
+   "iso3": "PNG",
+   "m49": "598",
+   "name_ko": "파푸아뉴기니",
+   "group": "oceania",
+   "port": "PNG",
+   "reports": false,
+   "segments": [
+    "lng"
+   ]
+  },
+  {
+   "iso3": "TTO",
+   "m49": "780",
+   "name_ko": "트리니다드토바고",
+   "group": "latin_america",
+   "port": "TTO",
+   "reports": false,
+   "segments": [
+    "lng"
+   ]
+  },
+  {
+   "iso3": "BRN",
+   "m49": "96",
+   "name_ko": "브루나이",
+   "group": "southeast_asia",
+   "port": "BRN",
+   "reports": false,
+   "segments": [
+    "lng"
+   ]
+  },
+  {
+   "iso3": "GNQ",
+   "m49": "226",
+   "name_ko": "적도기니",
+   "group": "africa",
+   "port": "GNQ",
+   "reports": false,
+   "segments": [
+    "lng"
+   ]
+  },
+  {
+   "iso3": "CMR",
+   "m49": "120",
+   "name_ko": "카메룬",
+   "group": "africa",
+   "port": "CMR",
+   "reports": false,
+   "segments": [
+    "lng"
+   ]
+  },
+  {
+   "iso3": "HRV",
+   "m49": "191",
+   "name_ko": "크로아티아",
+   "group": "europe",
+   "port": "HRV",
+   "reports": false,
+   "segments": [
+    "lng"
    ]
   }
  ],
@@ -4827,6 +5756,16 @@
    "basin": "pac"
   },
   {
+   "id": "JPN_NII",
+   "iso3": "JPN",
+   "port_ko": "니가타·조에쓰",
+   "coordinates": [
+    138.8,
+    38.0
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "KOR",
    "iso3": "KOR",
    "port_ko": "광양·여수",
@@ -4917,6 +5856,16 @@
    "basin": "pac"
   },
   {
+   "id": "KOR_TNG",
+   "iso3": "KOR",
+   "port_ko": "통영",
+   "coordinates": [
+    128.4,
+    34.7
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "TWN",
    "iso3": "TWN",
    "port_ko": "가오슝",
@@ -4933,6 +5882,16 @@
    "coordinates": [
     120.4,
     24.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "TWN_TAO",
+   "iso3": "TWN",
+   "port_ko": "타오위안",
+   "coordinates": [
+    121.0,
+    25.1
    ],
    "basin": "pac"
   },
@@ -5073,6 +6032,59 @@
    "coordinates": [
     104.6,
     1.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_TAN",
+   "iso3": "IDN",
+   "port_ko": "탕구(서파푸아)",
+   "coordinates": [
+    132.9,
+    -2.4
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_DSL",
+   "iso3": "IDN",
+   "port_ko": "동기-세노로(술라웨시)",
+   "coordinates": [
+    122.6,
+    -1.2
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_LAM",
+   "iso3": "IDN",
+   "port_ko": "타라한(람풍)",
+   "coordinates": [
+    105.4,
+    -5.8
+   ],
+   "class_caps": {
+    "coal": "panamax"
+   },
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_MOR",
+   "iso3": "IDN",
+   "port_ko": "모로왈리(술라웨시)",
+   "coordinates": [
+    122.2,
+    -2.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "IDN_CIL",
+   "iso3": "IDN",
+   "port_ko": "칠라찹",
+   "coordinates": [
+    109.0,
+    -7.8
    ],
    "basin": "pac"
   },
@@ -5504,6 +6516,16 @@
    "basin": "atl"
   },
   {
+   "id": "NLD_EEM",
+   "iso3": "NLD",
+   "port_ko": "에임스하번",
+   "coordinates": [
+    6.6,
+    53.5
+   ],
+   "basin": "atl"
+  },
+  {
    "id": "BEL",
    "iso3": "BEL",
    "port_ko": "앤트워프·제브뤼헤",
@@ -5540,6 +6562,26 @@
    "coordinates": [
     4.9,
     43.3
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "FRA_DKK",
+   "iso3": "FRA",
+   "port_ko": "덩케르크",
+   "coordinates": [
+    2.1,
+    51.1
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "FRA_MON",
+   "iso3": "FRA",
+   "port_ko": "몽투아르",
+   "coordinates": [
+    -2.4,
+    47.2
    ],
    "basin": "atl"
   },
@@ -5584,6 +6626,16 @@
    "basin": "atl"
   },
   {
+   "id": "GBR_GRN",
+   "iso3": "GBR",
+   "port_ko": "그레인(템스강)",
+   "coordinates": [
+    1.0,
+    51.5
+   ],
+   "basin": "atl"
+  },
+  {
    "id": "ESP",
    "iso3": "ESP",
    "port_ko": "카르타헤나",
@@ -5606,7 +6658,7 @@
   {
    "id": "ESP_COR",
    "iso3": "ESP",
-   "port_ko": "라코루냐(북서부)",
+   "port_ko": "북서부(히혼·빌바오·라코루냐)",
    "coordinates": [
     -8.5,
     43.4
@@ -5756,7 +6808,7 @@
   {
    "id": "RUS_YAM",
    "iso3": "RUS",
-   "port_ko": "야말 LNG (무르만스크 환적지)",
+   "port_ko": "야말·북극 LNG 2 (무르만스크 환적지)",
    "coordinates": [
     33.7,
     69.4
@@ -5803,6 +6855,16 @@
     "crude": "suezmax"
    },
    "basin": "atl"
+  },
+  {
+   "id": "RUS_SAK",
+   "iso3": "RUS",
+   "port_ko": "사할린-2(프리고로드노예)",
+   "coordinates": [
+    142.9,
+    46.4
+   ],
+   "basin": "pac"
   },
   {
    "id": "UKR",
@@ -6080,6 +7142,46 @@
    "class_caps": {
     "crude": "suezmax"
    },
+   "basin": "atl"
+  },
+  {
+   "id": "USA_SAB",
+   "iso3": "USA",
+   "port_ko": "사빈·레이크찰스(포트아서·캐머런)",
+   "coordinates": [
+    -93.6,
+    29.5
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_PLQ",
+   "iso3": "USA",
+   "port_ko": "플라크민스",
+   "coordinates": [
+    -89.6,
+    28.9
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_FRE",
+   "iso3": "USA",
+   "port_ko": "프리포트(텍사스)",
+   "coordinates": [
+    -95.1,
+    28.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "USA_COV",
+   "iso3": "USA",
+   "port_ko": "코브포인트·엘바섬(동부)",
+   "coordinates": [
+    -75.9,
+    36.9
+   ],
    "basin": "atl"
   },
   {
@@ -6510,7 +7612,7 @@
   {
    "id": "AUS_NWS",
    "iso3": "AUS",
-   "port_ko": "카라사(노스웨스트셸프)",
+   "port_ko": "카라사(노스웨스트셸프·플루토)",
    "coordinates": [
     116.75,
     -20.55
@@ -6633,6 +7735,46 @@
    "basin": "pac"
   },
   {
+   "id": "AUS_DRW",
+   "iso3": "AUS",
+   "port_ko": "다윈(익시스 포함)",
+   "coordinates": [
+    130.7,
+    -12.3
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_GOR",
+   "iso3": "AUS",
+   "port_ko": "고르곤·휘트스톤",
+   "coordinates": [
+    115.1,
+    -20.9
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_PRE",
+   "iso3": "AUS",
+   "port_ko": "프릴루드 해상",
+   "coordinates": [
+    123.3,
+    -13.8
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "AUS_KEM",
+   "iso3": "AUS",
+   "port_ko": "포트켐블라",
+   "coordinates": [
+    151.0,
+    -34.5
+   ],
+   "basin": "pac"
+  },
+  {
    "id": "VEN",
    "iso3": "VEN",
    "port_ko": "호세 터미널",
@@ -6689,6 +7831,16 @@
    "coordinates": [
     -17.1,
     20.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "MRT_GTA",
+   "iso3": "MRT",
+   "port_ko": "토르튀 해상(GTA)",
+   "coordinates": [
+    -17.3,
+    16.1
    ],
    "basin": "atl"
   },
@@ -6883,6 +8035,16 @@
    "basin": "atl"
   },
   {
+   "id": "SEN_GTA",
+   "iso3": "SEN",
+   "port_ko": "토르튀 해상(GTA)",
+   "coordinates": [
+    -17.3,
+    16.1
+   ],
+   "basin": "atl"
+  },
+  {
    "id": "AZE",
    "iso3": "AZE",
    "port_ko": "제이한(튀르키예 항구)",
@@ -7059,6 +8221,66 @@
    "coordinates": [
     20.9,
     55.7
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "PNG",
+   "iso3": "PNG",
+   "port_ko": "포트모르즈비",
+   "coordinates": [
+    146.8,
+    -9.6
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "TTO",
+   "iso3": "TTO",
+   "port_ko": "포인트포틴",
+   "coordinates": [
+    -61.9,
+    10.2
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "BRN",
+   "iso3": "BRN",
+   "port_ko": "루뭇(브루나이)",
+   "coordinates": [
+    114.2,
+    5.0
+   ],
+   "basin": "pac"
+  },
+  {
+   "id": "GNQ",
+   "iso3": "GNQ",
+   "port_ko": "비오코",
+   "coordinates": [
+    8.6,
+    3.8
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "CMR",
+   "iso3": "CMR",
+   "port_ko": "크리비",
+   "coordinates": [
+    9.8,
+    2.9
+   ],
+   "basin": "atl"
+  },
+  {
+   "id": "HRV",
+   "iso3": "HRV",
+   "port_ko": "크르크",
+   "coordinates": [
+    14.4,
+    45.1
    ],
    "basin": "atl"
   }
@@ -9251,5 +10473,88 @@
  ],
  "size_reference_family": {
   "tanker": "dirty"
+ },
+ "terminal_segments": [
+  "coal",
+  "lng"
+ ],
+ "terminals_extra": [
+  {
+   "port": "USA_SAB",
+   "segment": "lng",
+   "names": [
+    "Cameron"
+   ]
+  },
+  {
+   "port": "USA_CRP",
+   "segment": "lng",
+   "names": [
+    "Corpus Christi"
+   ]
+  },
+  {
+   "port": "KOR_INC",
+   "segment": "lng",
+   "names": [
+    "Incheon"
+   ]
+  },
+  {
+   "port": "AUS_DRW",
+   "segment": "lng",
+   "names": [
+    "Ichthys"
+   ]
+  },
+  {
+   "port": "AUS_PRE",
+   "segment": "lng",
+   "names": [
+    "Prelude FLNG"
+   ]
+  },
+  {
+   "port": "CHN",
+   "segment": "lng",
+   "names": [
+    "Zhejiang Ningbo",
+    "Zhoushan",
+    "Liuheng"
+   ]
+  },
+  {
+   "port": "CHN_LN",
+   "segment": "lng",
+   "names": [
+    "Dalian"
+   ]
+  },
+  {
+   "port": "CHN_TJ",
+   "segment": "lng",
+   "names": [
+    "Tianjin (Sinopec)",
+    "Tianjin (Beijing Gas)"
+   ]
+  },
+  {
+   "port": "RUS_YAM",
+   "segment": "lng",
+   "names": [
+    {
+     "name": "Yamal",
+     "mt": 17.4
+    },
+    {
+     "name": "Arctic LNG 2",
+     "mt": 13.2
+    }
+   ]
+  }
+ ],
+ "terminals_assign": {
+  "Senboku": "JPN_SET",
+  "Sakai LNG": "JPN_SET"
  }
 }
