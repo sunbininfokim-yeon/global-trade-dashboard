@@ -24,8 +24,8 @@ from us_exec import korean, officials, text, voices
 
 SINCE = date(2026, 1, 1)
 POST_DAYS = 120  # older posts leave the page
-RESOLVE = {"posts": (int(os.environ.get("RESOLVE_POSTS", "160")), 260), "interviews": (int(os.environ.get("RESOLVE_INTERVIEWS", "60")), 110)}  # how many, seconds
-SEARCHES = int(os.environ.get("NEWS_SEARCHES", "150"))
+RESOLVE = {"posts": (int(os.environ.get("RESOLVE_POSTS", "450")), 420), "interviews": (int(os.environ.get("RESOLVE_INTERVIEWS", "120")), 150)}  # how many, seconds
+SEARCHES = int(os.environ.get("NEWS_SEARCHES", "90"))
 SHOWN = {"posts": 120, "interviews": 150, "latest": 40}
 QUARTERS = [("2026-01-01", "2026-04-01"), ("2026-04-01", "2026-07-01"), ("2026-07-01", "2026-10-01"), ("2026-10-01", "2027-01-01")]
 
@@ -34,26 +34,60 @@ def key_of(link: str) -> str:
     return hashlib.sha1(link.encode()).hexdigest()[:12]
 
 
+def chunks(rows: list, size: int) -> list:
+    return [rows[i:i + size] for i in range(0, len(rows), size)]
+
+
 def tasks(people: list, state: dict, today: date, grok: bool) -> list:
-    """The searches of this run: recent ones first (longest unchecked ahead), then the year's backfill."""
+    """The searches of this run: recent ones first (longest unchecked ahead), then the year's backfill.
+    Secretaries are searched one by one, the rest four to a search. Each task: kind, who, query, marks."""
     checked, recent, history = state["checked"], [], []
 
-    def window(key: str, first: int) -> str:
-        last = checked.get(key)
-        days = (today - date.fromisoformat(last[:10])).days + 2 if last else first
+    def window(marks: list, first: int = 30) -> str:
+        last = [checked.get(m) for m in marks]
+        days = max((today - date.fromisoformat(x[:10])).days + 2 if x else first for x in last)
         return f"when:{min(days, first)}d"
 
+    def by_age(rows: list, mark) -> list:
+        return sorted(rows, key=lambda r: checked.get(mark(r), ""))
+
     if not grok:
-        recent += [("post", h, f"site:x.com/{h} {window('x:' + h, 30)}", f"x:{h}") for h in sorted({p["x"] for p in people if p.get("x")})]
-    recent += [("news", p["id"], voices.interview_query(p["name"], window("n:" + p["id"], 30)), f"n:{p['id']}") for p in people]
-    for p in people:
-        spans = QUARTERS if p["rank"] == "secretary" else [("2026-01-01", "2027-01-01")]
-        for start, end in spans:
-            mark = f"b:{p['id']}:{start}"
-            if start <= today.isoformat() and mark not in checked:
-                history.append(("news", p["id"], voices.interview_query(p["name"], f"after:{start} before:{min(end, (today + timedelta(1)).isoformat())}"), mark))
-    recent.sort(key=lambda t: checked.get(t[3], ""))
+        # accounts read before together, new ones alone: one search returns at most 100 rows
+        handles = by_age(sorted({p["x"] for p in people if p.get("x")}), lambda h: f"x:{h}")
+        known = [h for h in handles if f"x:{h}" in checked]
+        for group in [[h] for h in handles if h not in known] + chunks(known, 4):
+            marks = [f"x:{h}" for h in group]
+            recent.append(("post", group, f"({' OR '.join('site:x.com/' + h for h in group)}) {window(marks)}", marks))
+    heads = [p for p in people if p["rank"] == "secretary"]
+    rest = [p for p in people if p["rank"] != "secretary"]
+    for group in [[p] for p in heads] + chunks(by_age(rest, lambda p: f"n:{p['id']}"), 4):
+        marks = [f"n:{p['id']}" for p in group]
+        recent.append(("news", [p["id"] for p in group], voices.interview_query([p["name"] for p in group], window(marks)), marks))
+    recent.sort(key=lambda t: min(checked.get(m, "") for m in t[3]))
+    until = (today + timedelta(1)).isoformat()
+
+    def past(group: list, start: str, end: str) -> None:
+        marks = [f"b:{p['id']}:{start}" for p in group]
+        history.append(("news", [p["id"] for p in group], voices.interview_query([p["name"] for p in group], f"after:{start} before:{min(end, until)}"), marks))
+
+    for start, end in reversed(QUARTERS):
+        if start <= today.isoformat():
+            for p in heads:
+                if f"b:{p['id']}:{start}" not in checked:
+                    past([p], start, end)
+    for group in chunks([p for p in rest if f"b:{p['id']}:2026-01-01" not in checked], 4):
+        past(group, "2026-01-01", "2027-01-01")
     return recent + history
+
+
+def judge(talks: dict, people: list) -> str:
+    by_id = {p["id"]: p for p in people}
+    asked = [{"key": r["id"], "official": f"{by_id[r['person']]['name']}, {by_id[r['person']]['office_en']}", "headline": r["title"], "outlet": r["outlet"]}
+             for r in talks.values() if "ok" not in r and r["person"] in by_id]
+    answers = korean.judge(asked)
+    for found, spoke in answers.items():
+        talks[found]["ok"] = spoke
+    return f"{len(answers)}/{len(asked)}, {sum(answers.values())} kept"
 
 
 def collect(people: list, state: dict, now: datetime) -> dict:
@@ -81,7 +115,7 @@ def collect(people: list, state: dict, now: datetime) -> dict:
     # 2. news searches
     done = failed = 0
     queue = tasks(people, state, today, grok)
-    for kind, who, query, mark in queue[:SEARCHES]:
+    for kind, who, query, marks in queue[:SEARCHES]:
         try:
             rows = voices.search(query)
         except voices.Refused as exc:
@@ -92,16 +126,17 @@ def collect(people: list, state: dict, now: datetime) -> dict:
             note["search_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
             continue
         done += 1
-        state["checked"][mark] = now.isoformat()
+        state["checked"].update(dict.fromkeys(marks, now.isoformat()))
         if kind == "post":
             for row in rows:
                 found = key_of(row["link"])
                 if found not in state["seen"]:
-                    waiting[found] = {"handle": who, "link": row["link"], "date": row["date"]}
+                    waiting[found] = {"handle": who[0], "link": row["link"], "date": row["date"]}
         else:
-            for row in voices.interviews(rows, by_id[who]):
-                if row["date"] >= SINCE.isoformat():
-                    talks.setdefault(row["id"], row)
+            for person in who:
+                for row in voices.interviews(rows, by_id[person]):
+                    if row["date"] >= SINCE.isoformat():
+                        talks.setdefault(row["id"], row)
     note["searches"] = {"done": done, "failed": failed, "left": max(0, len(queue) - done - failed)}
 
     # 3. open Google's addresses: newest first, every account in turn
@@ -142,8 +177,9 @@ def collect(people: list, state: dict, now: datetime) -> dict:
                 note["oembed_error"] = error
     note["new_posts"] = sum(f"x{n}" in posts for n in new)
 
-    # 5. publishers' addresses for interviews
-    indirect = sorted((r for r in talks.values() if not r["direct"] and r.get("tries", 0) < 3), key=lambda r: r["date"], reverse=True)[: RESOLVE["interviews"][0]]
+    # 5. did the official themself speak? then the publishers' addresses
+    note["judged"] = judge(talks, people)
+    indirect = sorted((r for r in talks.values() if r.get("ok") and not r["direct"] and r.get("tries", 0) < 3), key=lambda r: r["date"], reverse=True)[: RESOLVE["interviews"][0]]
     opened = voices.resolve([r["url"] for r in indirect], RESOLVE["interviews"][1])
     for row in indirect:
         if row["url"] in opened and opened[row["url"]].startswith("https://"):
@@ -162,7 +198,7 @@ def collect(people: list, state: dict, now: datetime) -> dict:
 
 def translate(state: dict) -> dict:
     memory = load(STATE / "voices_ko.json", {})
-    rows = [(p["at"], p["id"], p["text"]) for p in state["posts"].values()] + [(r["date"], r["id"], r["title"]) for r in state["interviews"].values()]
+    rows = [(p["at"], p["id"], p["text"]) for p in state["posts"].values()] + [(r["date"], r["id"], r["title"]) for r in state["interviews"].values() if r.get("ok")]
     queue = [{"key": k, "title": t, "body": ""} for _, k, t in sorted(rows, reverse=True) if k not in memory]
     result = korean.translate(queue, calls=int(os.environ.get("TRANSLATE_CALLS", "24")))
     memory.update({k: v["title"] for k, v in result["done"].items()})
@@ -175,13 +211,13 @@ def translate(state: dict) -> dict:
 
 def publish(people: list, state: dict, ko: dict, note: dict, now: str) -> dict:
     def shown(row: dict, **extra) -> dict:
-        return {**{k: v for k, v in row.items() if k != "tries"}, **({"ko": ko[row["id"]]} if row["id"] in ko else {}), **extra}
+        return {**{k: v for k, v in row.items() if k not in ("tries", "ok")}, **({"ko": ko[row["id"]]} if row["id"] in ko else {}), **extra}
 
     by_handle = {p["x"].lower(): p for p in people if p.get("x")}
     by_id = {p["id"]: p for p in people}
     posts = sorted((shown(r, person=by_handle[r["handle"].lower()]["id"]) for r in state["posts"].values() if r["handle"].lower() in by_handle),
                    key=lambda r: r["at"], reverse=True)
-    talks = sorted((shown(r) for r in state["interviews"].values() if r["person"] in by_id), key=lambda r: (r["date"], r["id"]), reverse=True)
+    talks = sorted((shown(r) for r in state["interviews"].values() if r["person"] in by_id and r.get("ok")), key=lambda r: (r["date"], r["id"]), reverse=True)
     depts = []
     for dept in text.DEPARTMENTS:
         mine = [p for p in people if p["dept"] == dept["id"]]
@@ -235,7 +271,7 @@ def main() -> int:
         for r in index["posts"][:25]:
             print("POST", r["at"][:10], r["handle"], r["text"][:110].replace("\n", " "), "|", (r.get("ko") or "")[:60])
         for r in sorted(state["interviews"].values(), key=lambda r: r["date"], reverse=True):
-            print("TALK", r["date"], r["kind"], r["person"], "|", r["title"][:150], "|", r["outlet"], "| direct" if r["direct"] else "|")
+            print("TALK" if r.get("ok") else "DROP", r["date"], r["kind"], r["person"], "|", r["title"][:150], "|", r["outlet"], "| direct" if r["direct"] else "|")
     return 1 if failed else 0
 
 

@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import date
 
-from us_exec import officials, voices
+from us_exec import korean, officials, voices
 import voices as run
 
 FEED = b"""<rss><channel><item><title>Trade chief Greer speaks with 'Squawk Box' - CNBC</title><link>https://news.google.com/rss/articles/a</link>
@@ -86,13 +86,60 @@ class Roster(unittest.TestCase):
         self.assertEqual(len(handles), len(set(handles)))
 
 
+class Lists(unittest.TestCase):
+    RAW = """{|
+|-
+| rowspan="2" | Attorney General
+| [[Todd Blanche]]
+| August 10, 2026<br />{{small|(Confirmed August 8, 2026, 50-49)}}
+|
+|-
+| Deputy Attorney General
+| [[Todd Blanche]]
+| March 6, 2025
+| August 10, 2026
+|-
+| Civil Rights
+| [[File:Harmeet Dhillon 2025.jpg|75px]]<br />[[Harmeet Dhillon]]
+| April 7, 2025
+| November 5, 2026
+|-
+| Financial Markets
+| George Hunter McMaster II
+| TBD<br />{{small|(Confirmed* August 7, 2026, 51-47)}}
+|
+|}
+"""
+
+    def test_terms(self):
+        self.assertIn(None, officials.terms(self.RAW, "Todd Blanche"))
+        self.assertEqual(officials.terms(self.RAW, "Harmeet Dhillon"), ["2026-11-05"])
+        self.assertEqual(officials.terms(self.RAW, "George Hunter McMaster II"), [None])
+        self.assertEqual(officials.terms(self.RAW, "Kash Patel"), [])
+
+    def test_someone_who_left_is_marked_even_when_plum_still_lists_them(self):
+        plum = officials.read_plum("Agency,Position Title,Position Status,First Name,Last Name,Begin Date,Vacate Date\nDOJ,AAG,Filled,HARMEET,DHILLON,04/06/2025,\n")
+        config = {"officials": [{"dept": "justice", "rank": "bureau", "office": "민권 차관보", "office_en": "x", "name": "Harmeet Dhillon"}]}
+        person = officials.roster(config, plum, {}, {"justice": self.RAW})[0]
+        self.assertEqual((person["basis"], person["left"]), (None, "2026-11-05"))
+
+
 class Tasks(unittest.TestCase):
-    def test_grok_replaces_the_account_searches_and_old_checks_come_first(self):
-        people = [{"id": "a", "name": "A Bee", "rank": "bureau", "x": "abee"}, {"id": "c", "name": "C Dee", "rank": "bureau"}]
-        state = {"checked": {"n:a": "2026-12-24T00:00:00", "b:a:2026-01-01": "x"}}
-        kinds = [t[3] for t in run.tasks(people, state, date(2026, 12, 25), False)]
-        self.assertEqual(kinds, ["x:abee", "n:c", "n:a", "b:c:2026-01-01"])
-        self.assertNotIn("x:abee", [t[3] for t in run.tasks(people, state, date(2026, 12, 25), True)])
+    PEOPLE = [{"id": "a", "name": "A Bee", "rank": "secretary", "x": "abee"}, {"id": "c", "name": "C Dee", "rank": "bureau"}, {"id": "e", "name": "E Eff", "rank": "bureau"}]
+
+    def test_secretaries_alone_others_together_and_grok_replaces_account_searches(self):
+        done = {f"b:a:{q[0]}": "x" for q in run.QUARTERS}
+        state = {"checked": {"n:a": "2026-12-24T00:00:00", **done}}
+        found = run.tasks(self.PEOPLE, state, date(2026, 12, 25), False)
+        self.assertEqual([t[3] for t in found], [["x:abee"], ["n:c", "n:e"], ["n:a"], ["b:c:2026-01-01", "b:e:2026-01-01"]])
+        self.assertTrue(found[2][2].endswith("when:3d"))
+        self.assertNotIn("post", [t[0] for t in run.tasks(self.PEOPLE, state, date(2026, 12, 25), True)])
+
+    def test_judge_keeps_only_answered_items(self):
+        def post(model, body, key):
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps([{"key": "1", "spoke": True}, {"key": "9", "spoke": True}])}]}}]}
+        self.assertEqual(korean.judge([{"key": "1"}, {"key": "2"}], key="k", post=post), {"1": True})
+        self.assertEqual(korean.judge([{"key": "1"}], key="", post=post), {})
 
 
 if __name__ == "__main__":

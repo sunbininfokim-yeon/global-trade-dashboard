@@ -26,7 +26,7 @@ OEMBED = "https://publish.twitter.com/oembed"
 XAI = "https://api.x.ai/v1/responses"
 XAI_MODEL = "grok-4.7"
 XAI_HANDLES = 10  # per request; the tool accepts 20
-GAP = 1.5  # seconds between news searches; faster than that Google answers 429
+GAP = 4  # seconds between news searches; at 1.5 Google answered 429 after 45 of them
 STATUS = re.compile(r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d{15,20})")
 
 SHOWS = (r"Squawk (?:Box|on the Street|Pod)|Face the Nation|Meet the Press|Fox News Sunday|Fox (?:&|and) Friends|State of the Union|Sunday Morning Futures"
@@ -83,7 +83,7 @@ def parse_feed(body: bytes) -> List[dict]:
 
 def names_person(title: str, name: str) -> bool:
     """The surname alone counts only when no other given name stands before it (Judy Greer, Jensen Huang)."""
-    words = [w for w in name.replace("Jr.", "").replace(",", "").split()]
+    words = [w for w in name.replace("Jr.", "").replace(" II", "").replace(",", "").split()]
     given, last = words[0], words[-1]
     if re.search(rf"\b{re.escape(given)}\b.{{0,6}}\b{re.escape(last)}\b", title, re.I):
         return True
@@ -105,10 +105,14 @@ def interview_kind(title: str, name: str) -> Optional[str]:
     return "interview" if INTERVIEW.search(title) else None
 
 
-def interview_query(name: str, window: str) -> str:
-    last = name.replace(" Jr.", "").split()[-1]
-    return (f'intitle:"{last}" "{name.replace(" F.", "").replace(" Jr.", "")}" (interview OR transcript OR podcast OR "press conference" OR "press briefing" OR "news conference" '
-            f'OR "remarks to the press" OR reporters OR CNBC OR "Fox News" OR "Fox Business" OR Bloomberg OR "Face the Nation" OR "Meet the Press" OR "This Week") {window}')
+MARKERS = ('(interview OR transcript OR podcast OR "press conference" OR "press briefing" OR "news conference" OR "remarks to the press" OR reporters '
+           'OR CNBC OR "Fox News" OR "Fox Business" OR Bloomberg OR "Face the Nation" OR "Meet the Press" OR "This Week")')
+
+
+def interview_query(names: List[str], window: str) -> str:
+    who = " OR ".join(f'"{n.replace(" F.", "").replace(" Jr.", "").replace(" II", "")}"' for n in names)
+    head = f'intitle:"{names[0].replace(" Jr.", "").split()[-1]}" {who}' if len(names) == 1 else f"({who})"
+    return f"{head} {MARKERS} {window}"
 
 
 def interviews(rows: Iterable[dict], person: dict) -> List[dict]:
