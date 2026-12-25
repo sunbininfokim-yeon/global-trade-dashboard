@@ -1,0 +1,99 @@
+import json
+import unittest
+from datetime import date
+
+from us_exec import officials, voices
+import voices as run
+
+FEED = b"""<rss><channel><item><title>Trade chief Greer speaks with 'Squawk Box' - CNBC</title><link>https://news.google.com/rss/articles/a</link>
+<pubDate>Thu, 12 Nov 2026 13:00:00 GMT</pubDate><source url="https://www.cnbc.com">CNBC</source></item></channel></rss>"""
+
+
+class Interviews(unittest.TestCase):
+    def kind(self, title, name="Jamieson Greer"):
+        return voices.interview_kind(title, name)
+
+    def test_feed_drops_the_outlet_from_the_title(self):
+        row = voices.parse_feed(FEED)[0]
+        self.assertEqual((row["title"], row["outlet"], row["date"]), ("Trade chief Greer speaks with 'Squawk Box'", "CNBC", "2026-11-12"))
+
+    def test_interviews_and_press_conferences(self):
+        self.assertEqual(self.kind("Trump trade chief Greer speaks with 'Squawk Box' as tariff threats rise"), "interview")
+        self.assertEqual(self.kind("Watch CNBC's full interview with Energy Secretary Chris Wright", "Chris Wright"), "interview")
+        self.assertEqual(self.kind('Transcript: Attorney General Todd Blanche on "Face the Nation with Margaret Brennan"', "Todd Blanche"), "interview")
+        self.assertEqual(self.kind("Secretary of State Marco Rubio Remarks to the Press", "Marco Rubio"), "press")
+
+    def test_not_an_interview(self):
+        self.assertIsNone(self.kind("Greer says Trump tariffs refunds should go to workers"))
+        self.assertIsNone(self.kind("Senate Wants Bessent, Greer to Testify Next"))
+        self.assertIsNone(self.kind("Lutnick calls on Financial Times to retract Samsung stake story", "Howard Lutnick"))
+        self.assertIsNone(self.kind("Under-fire DHS boss Markwayne Mullin sidelined by White House after disastrous TV interviews", "Markwayne Mullin"))
+
+    def test_someone_else_with_the_surname(self):
+        self.assertIsNone(self.kind("Judy Greer interview: Being a stepmom helped her"))
+        self.assertIsNone(self.kind("Q&A: Greer Stothers, author"))
+
+
+class Posts(unittest.TestCase):
+    def test_the_number_carries_the_time(self):
+        self.assertEqual(voices.posted_at("20" + "0" * 17).year, 2025)
+
+    def test_only_our_accounts(self):
+        text = 'see https:\\/\\/x.com\\/secrollins\\/status\\/2135746933436158398 and https://x.com/other/status/2135746933436158399'
+        self.assertEqual(voices.statuses(text, ["SecRollins"]), {"2135746933436158398": "SecRollins"})
+
+    def test_oembed_text(self):
+        row = voices.read_oembed({"author_name": "Secretary Brooke Rollins", "author_url": "https://x.com/SecRollins",
+                                  "html": '<blockquote><p lang="en">Cotton &amp; corn<br>today <a href="https://t.co/ab">https://t.co/ab</a></p>&mdash; x</blockquote>'})
+        self.assertEqual((row["handle"], row["text"]), ("SecRollins", "Cotton & corn\ntoday"))
+
+    def test_grok_supplies_addresses_only(self):
+        sent = {}
+
+        def post(url, **kw):
+            sent.update(json.loads(kw["data"]), auth=kw["headers"]["Authorization"])
+            return json.dumps({"output": [{"content": [{"text": "He said X. https://x.com/SecRollins/status/2135746933436158398 https://x.com/SecRollins/status/1135746933436158398"}]}]}).encode()
+
+        found = voices.ask_grok(["SecRollins"], date(2026, 12, 20), date(2026, 12, 26), "k", post=post)
+        self.assertEqual(found, {"2135746933436158398": "SecRollins"})  # the invented old number falls outside the period
+        self.assertEqual(sent["tools"][0]["allowed_x_handles"], ["SecRollins"])
+        self.assertEqual(sent["auth"], "Bearer k")
+
+
+class Roster(unittest.TestCase):
+    CONFIG = {"officials": [{"dept": "treasury", "rank": "secretary", "office": "재무장관", "office_en": "x", "name": "Scott Bessent", "x": "SecScottBessent"},
+                            {"dept": "interior", "rank": "bureau", "office": "지질조사국장", "office_en": "x", "name": "Ned Mamula"}]}
+    PLUM = officials.read_plum("Agency,Position Title,Position Status,First Name,Last Name,Begin Date,Vacate Date\nDOI,DIRECTOR,Historical,NED,MAMULA,10/14/2025,05/01/2026\n")
+
+    def test_new_secretary_loses_the_old_account(self):
+        cabinet = {"us_cabinet": {"offices": [{"office_id": "cabinet:treasury", "name": "Jane Doe", "source_url": "https://home.treasury.gov/"}]}}
+        person = officials.roster(self.CONFIG, self.PLUM, cabinet)[0]
+        self.assertEqual((person["name"], person.get("x"), person["changed"]), ("Jane Doe", None, True))
+
+    def test_departure_is_noticed(self):
+        person = officials.roster(self.CONFIG, self.PLUM, {})[1]
+        self.assertIsNone(person["basis"])
+        self.assertEqual(person["left"], "2026-05-01")
+
+    def test_names_compare_across_sources(self):
+        self.assertEqual(officials.plain("Robert F. Kennedy Jr."), officials.plain("ROBERT KENNEDY"))
+
+    def test_config_is_complete(self):
+        rows = json.loads(officials.CONFIG.read_text("utf-8"))["officials"]
+        self.assertEqual(len({r["dept"] for r in rows}), 17)
+        self.assertTrue(all(sum(r["dept"] == d and r["rank"] == "secretary" for r in rows) for d in {r["dept"] for r in rows}))
+        handles = [r["x"].lower() for r in rows if r.get("x")]
+        self.assertEqual(len(handles), len(set(handles)))
+
+
+class Tasks(unittest.TestCase):
+    def test_grok_replaces_the_account_searches_and_old_checks_come_first(self):
+        people = [{"id": "a", "name": "A Bee", "rank": "bureau", "x": "abee"}, {"id": "c", "name": "C Dee", "rank": "bureau"}]
+        state = {"checked": {"n:a": "2026-12-24T00:00:00", "b:a:2026-01-01": "x"}}
+        kinds = [t[3] for t in run.tasks(people, state, date(2026, 12, 25), False)]
+        self.assertEqual(kinds, ["x:abee", "n:c", "n:a", "b:c:2026-01-01"])
+        self.assertNotIn("x:abee", [t[3] for t in run.tasks(people, state, date(2026, 12, 25), True)])
+
+
+if __name__ == "__main__":
+    unittest.main()

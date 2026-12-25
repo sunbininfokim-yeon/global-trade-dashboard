@@ -1,0 +1,51 @@
+name: Refresh US officials statements
+
+# 정책 › 미국 › 행정부: X posts and press interviews of secretaries, deputies and bureau heads.
+# Script: New for anti/scripts/us_executive/voices.py (README there)
+# Output: New for anti/public/data/us_executive/voices_*.json
+# XAI_API_KEY is optional: with it Grok finds the posts, without it the Google News index does.
+
+on:
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+  push: # TEMP
+    branches: [claude/officials-voice-17981879353410]
+    paths: ['New for anti/scripts/us_executive/us_exec/voices.py', 'New for anti/scripts/us_executive/config/officials.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-executive-voices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install --quiet beautifulsoup4 'pypdf[crypto]' playwright
+          playwright install --with-deps chromium-headless-shell
+      - name: Unit tests
+        working-directory: New for anti/scripts/us_executive
+        run: python -m unittest discover -s tests -v
+      - name: Collect
+        working-directory: New for anti/scripts/us_executive
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        run: python voices.py --inspect
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/us_executive/voices_*.json' 'New for anti/scripts/us_executive/state/voices.json' 'New for anti/scripts/us_executive/state/voices_ko.json'
+          git commit -m 'chore: refresh US officials statements' || exit 0
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
