@@ -6,6 +6,9 @@
 (() => {
     const DIR = '/public/data/resource_provinces';
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Natural Earth gives two Russian regions the same Korean name, and few people know the Kuzbass as 케메로보.
+    const NAME = { 'RU-ALT': '알타이 지방', 'RU-KEM': '케메로보(쿠즈바스)' };
+    const label = (p) => NAME[p.code] || p.name_ko || p.name;
     let index = null;
     const cache = new Map(); // iso -> data | null once settled
     const pending = new Map();
@@ -23,6 +26,7 @@
     };
     const ready = (iso) => !!cache.get(iso);
     const settled = (iso) => cache.has(iso);
+    const features = (iso) => cache.get(iso)?.features || [];
 
     const inRing = (x, y, ring) => {
         let hit = false;
@@ -51,10 +55,11 @@
     const isLayer = (info) => info?.layer?.id === 'resource-monitor-provinces' && !!info.object?.properties;
     // facilities = the points on the map now, or null when the map shows something else.
     const tooltip = (info, facilities) => {
-        const { name, name_ko: ko } = info.object.properties;
+        const { name } = info.object.properties;
+        const ko = label(info.object.properties);
         const n = facilities && facilities.filter((f) => contains(info.object.geometry, f.location.lon, f.location.lat)).length;
         return `<div class="tooltip-title">${esc(ko || name)}</div>${ko && name && ko !== name ? `<div class="tooltip-stat"><span>${esc(name)}</span></div>` : ''}${
             facilities ? `<div class="tooltip-stat"><span>지도에 표시된 시설</span><span>${n.toLocaleString('ko-KR')}곳</span></div>` : ''}`;
     };
-    window.ResourceMonitorProvinces = { load, ready, settled, layers, isLayer, tooltip, contains };
+    window.ResourceMonitorProvinces = { load, ready, settled, features, label, layers, isLayer, tooltip, contains };
 })();
