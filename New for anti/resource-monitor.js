@@ -35,6 +35,7 @@
     const G = window.ResourceMonitorRegions;
     const S = window.ResourceMonitorSupply;
     const V = window.ResourceMonitorPotential;
+    const N = window.ResourceMonitorNews;
     const U = window.ResourceMonitorUpdates; // checked status, output and reserves, laid over the published records
 
     const GROUPS = [
@@ -717,12 +718,19 @@
                 <span class="ec-name">${esc(nameOf(iso))}<span class="ec-iso">${iso}</span> <span class="rm-dim">${x.n}곳</span></span><span class="rm-count">${x.t ? X.tons(x.t) : '미확보'}</span></button></li>`).join('')}</ol>
             <p class="rm-small rm-dim">출처 IMF PortWatch</p>`;
     };
+    /** Market articles for what is on screen: the supply-risk segment, else the commodity. */
+    const newsHtml = () => {
+        const segment = ui.view === 'risk' ? ui.riskSeg : null;
+        const label = segment ? S.SEG[segment] : COMMODITY_KO[ui.commodity];
+        return N.listHtml(ui.commodity, { segment, iso: ui.iso }, ui.iso ? `${nameOf(ui.iso)} ${label}` : label);
+    };
+
     const worldHtml = () => {
         if (ui.view === 'pipes') return `${menuHtml()}${P.worldHtml(ui.commodity, true, true)}`;
         if (ui.view === 'power') return `${menuHtml()}${W.worldHtml(nameOf)}`;
-        if (ui.view === 'ports') return `${menuHtml()}${portsWorldHtml()}`;
+        if (ui.view === 'ports') return `${menuHtml()}${portsWorldHtml()}${newsHtml()}`;
         if (ui.view === 'potential') return `${menuHtml()}${V.listHtml(ui.commodity, null, nameOf, ui.listLimit)}`;
-        if (ui.view === 'risk') return `${menuHtml()}${S.worldHtml(ui.riskSeg, nameOf)}`;
+        if (ui.view === 'risk') return `${menuHtml()}${S.worldHtml(ui.riskSeg, nameOf)}${newsHtml()}`;
         const rows = Object.keys(index || {})
             .map((iso) => ({ iso, ...coverage(iso) }))
             .filter((r) => r.status === 'ok' && r.count > 0)
@@ -747,6 +755,7 @@
             <p class="rm-summary"><b>${esc(label)}</b> 시설이 있는 국가 <b>${rows.length}</b>곳 · ${countWord} <b>${total.toLocaleString('ko-KR')}</b>곳${ui.commodity === 'oil_gas' ? '' : '<span class="rm-dim"> (복수 품목 시설은 품목마다 한 번씩 셉니다)</span>'}</p>
             <p class="rm-dim rm-small">지도의 국가를 누르거나 아래 목록에서 고르면 그 나라 시설이 지도에 찍힙니다.
                 출처에 기록된 시설 없음: ${(statusCounts.none_in_source || 0) + (statusCounts.other_type || 0)}개국 · 자료 미확보: ${statusCounts.not_covered || 0}개국${ui.commodity === 'oil_gas' ? '<br>정유소는 정유·제련·제철 › 정유소에 있습니다.' : ''}</p>
+            ${newsHtml()}
             ${P.worldHtml(ui.commodity, ui.showPipes)}
             <ol class="rm-rank">
                 ${rows.map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}">
@@ -1086,6 +1095,7 @@
                     <ul>${refs.map((r) => `<li><b>${esc(r.name)}</b>${r.operator ? ` · ${esc(r.operator)}` : ''}${r.location_text ? ` · ${esc(r.location_text)}` : ''} <span class="rm-dim">${esc(r.status_raw || '')}</span></li>`).join('')}</ul></details>` : ''}
             </section>
             ${prospects ? `${refHtml(iso)}${X.projectsHtml(manifest, iso, ui.commodity)}${X.areasHtml(manifest, iso, ui.commodity)}` : ''}`}
+            ${powerOn() || ['pipes', 'potential'].includes(ui.tab) ? '' : newsHtml()}
             ${powerOn() ? '' : `<details class="rm-sources"><summary>출처·라이선스</summary>${citationHtml(ui.allInCountry ? Object.keys(manifest?.sources || {}).filter((k) => k !== 'world') : sourceKeysForCommodity(ui.commodity))}</details>`}`;
     };
 
@@ -1805,6 +1815,7 @@
             return;
         }
         if (!host.isActive()) return;
+        if (!N.ready()) N.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
         const iso = opts.iso && index?.[opts.iso] ? opts.iso : null;
         if (iso) selectCountry(iso);
         else { ui.iso = null; redraw(); }
