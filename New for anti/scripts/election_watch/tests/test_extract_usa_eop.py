@@ -3,6 +3,9 @@ import unittest
 from election_watch.extract_usa_eop import (
     CABINET_OFFICIAL_URLS,
     CORE_OFFICIAL_URLS,
+    apply_changes,
+    apply_official,
+    load_changes,
     parse_administration_html,
     parse_cabinet_html,
     parse_staff_pdf_text,
@@ -116,6 +119,30 @@ class ExtractUsaEopTests(unittest.TestCase):
             CABINET_OFFICIAL_URLS["Keith Sonderling"],
             CABINET_OFFICIAL_URLS["Keith E. Sonderling"],
         )
+
+    def test_appointments_since_the_payroll_survive_a_refresh_and_yield_to_a_newer_payroll(self):
+        eop = {"payroll_as_of": "2026-07-01", "core": [{"id": "wh_chief_of_staff", "name_en": "Susan S. Wiles", "official_url": "wh"}],
+               "assistants_to_the_president": [{"id": "press_secretary", "name_en": "Karoline C. Leavitt"}]}
+        rows = [{"match": {"id": "wh_chief_of_staff"}, "since": "2026-11-09", "source": "president", "set": {"name_en": "Stephen Miller", "official_url": "news"}},
+                {"match": {"id": "press_secretary"}, "since": "2026-10-16", "source": "press", "set": {"name_en": None, "status": "공석"}},
+                {"match": {"id": "press_secretary"}, "since": "2027-01-01", "source": "president", "set": {"name_en": "Mike Waltz"}}]
+        chief, press = eop["core"][0], eop["assistants_to_the_president"][0]
+        apply_changes(eop, rows, "2026-12-25")
+        self.assertEqual((chief["name_en"], press["name_en"], press["status"]), ("Stephen Miller", None, "공석"))
+        payroll = lambda as_of, name: {"as_of": as_of, "assistants": {"wh_chief_of_staff": {"name_en": name}, "press_secretary": {"name_en": "Karoline C. Leavitt"}}}
+        apply_official(eop, cabinet=[], admin={}, staff=payroll("2026-07-01", "Susan S. Wiles"), cabinet_as_of="2027-01-01", staff_source_id=None)
+        apply_changes(eop, rows, "2027-01-01")
+        self.assertEqual((chief["name_en"], press["name_en"], press.get("status")), ("Stephen Miller", "Mike Waltz", None))
+        apply_official(eop, cabinet=[], admin={}, staff=payroll("2027-07-01", "Someone New"), cabinet_as_of="2027-08-01", staff_source_id=None)
+        apply_changes(eop, rows, "2027-08-01")
+        self.assertEqual((chief["name_en"], chief["official_url"], "since" in chief), ("Someone New", "wh", False))
+
+    def test_every_recorded_change_finds_its_seat(self):
+        import json
+        from pathlib import Path
+        eop = json.loads((Path(__file__).parents[1] / "config/extracted/usa_eop.json").read_text(encoding="utf-8"))
+        eop["payroll_as_of"] = "2026-07-01"
+        self.assertEqual([line for line in apply_changes(eop, load_changes(), "2027-01-02") if "no such seat" in line], [])
 
 
 if __name__ == "__main__":

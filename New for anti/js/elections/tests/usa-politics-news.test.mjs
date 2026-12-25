@@ -218,6 +218,7 @@ test('the president panel shows only the president, translated first, with the o
         interviews: [{ person: 'donald-trump', kind: 'press', date: '2026-12-24', title: 'Press Gaggle', outlet: 'Roll Call', url: 'javascript:alert(1)' }],
     });
     assert.ok(html.includes('100% 관세') && html.includes('A &lt;b&gt;100%') && html.includes('12-25 09:07'));
+    assert.match(html, /<details[^>]*data-usa-president-posts>\s*<summary>트럼프 소셜 게시물 1건/);
     assert.ok(!html.includes('Miller post') && !html.includes('javascript:'));
 });
 

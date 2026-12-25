@@ -145,6 +145,7 @@ const whStaffExtraRows = (whiteHouse) => {
             name_en: row.name_en || null,
             official_url: row.official_url || null,
             note_ko: row.note_ko || null,
+            ...(row.status === '공석' ? { display_person: '공석', vacant: true } : { status: row.status || null }),
         }));
     const deputies = (whiteHouse?.deputy_chiefs_of_staff || []).map((row, index) => ({
         abbr: `WH_DCOS_${index}`,
@@ -152,6 +153,8 @@ const whStaffExtraRows = (whiteHouse) => {
         org_ko: row.office_ko || '부비서실장',
         name_en: row.name_en || null,
         official_url: row.official_url || null,
+        status: row.status || null,
+        note_ko: row.note_ko || null,
     }));
     return [...assistants, ...deputies];
 };
@@ -203,8 +206,9 @@ const scaffoldRows = (scaffold, supplied, live, consumed) => {
         ko: row.org_ko || row.abbr,
         en: row.org_en || '',
         title: row.head_title_ko,
-        person: personText(row),
+        person: row.display_person ?? personText(row),
         personUrl: row.official_url || null,
+        vacant: row.vacant === true,
         note: row.note_ko,
         action: usaPoliticsInstitutionSlot({ office: row.scope_key || row.abbr }) + usaPoliticsPersonSlot(row.name_en),
     }));
