@@ -588,6 +588,22 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 원본은 커밋하지 않는다. SHA256: 구리 GIS(69,609,908 bytes) `37c57c2d9b1ff6b07b65eaf6556ad514c85a4e35ac886dbe62a48c29d853af21`, 석유·가스 GIS(3,229,721) `119989548760b89b7fcb49bcb9a9585f493dafb5d9a4eb568c676cad9369eba5`, tabtables(923,449) `84f6fc05e94095b929a3f83e45dd56b0a9b7c14b30098098040925e164c79353`.
 - 가공: 경계 단순화(구리 약 0.03도, 석유·가스 약 0.02도), 소수 3자리, 0.002제곱도 미만 섬과 0.004제곱도 미만 구멍 제외. 북극 도형은 극 투영에서 WGS84로 바꾸고 날짜변경선에서 나눴다.
 
+### 금속·광물 (구리 제외) · 2026-12-25
+
+`prospective_metals.py`(인쇄된 표는 `deposit_tables.py`)가 같은 폴더에 쓰고 목록은 `index.metals.json`에 둔다. 읽는 법과 한계는 `docs/ops/handoff/2026-12-25-claude-resource-prospective-metals.md`에 있다.
+
+| 자료 | 사용 범위 | 이용 조건(원문) |
+|---|---|---|
+| [USGS SIR 2010-5090-Q](https://pubs.usgs.gov/publication/sir20105090Q) (2014) | 남아공·짐바브웨 백금족 구역 6곳 | `accconst: None`. "not meant to be used or displayed at any scale larger than 1:1,000,000" |
+| [USGS SIR 2010-5090-S](https://pubs.usgs.gov/publication/sir20105090S) (2014), [AA](https://pubs.usgs.gov/publication/sir20105090AA) (2016), [BB](https://pubs.usgs.gov/publication/sir20105090BB) (2017) | 칼륨 구역 84곳 | "There are no use limitations for this item." AA와 BB는 `accconst`와 `useconst` 모두 None |
+| USGS 애팔래치아 리튬 [남부](https://doi.org/10.5066/P13VBE4Q), [북부](https://doi.org/10.5066/P1B8UATM) (2026) | 평가 영역 6곳과 등급 구역 5개 | CC0 1.0 |
+| [USGS Earth MRI focus areas 2.0](https://doi.org/10.5066/P9DIZ9N8) (2024) | 미국 구역 851곳 | `accconst: None`. 출처 표시를 권하고 자료를 왜곡하지 않아야 한다 |
+| [USGS·캐나다·호주 납·아연 격자](https://doi.org/10.5066/P970GDD5) (2023) | 미국, 캐나다, 호주 | `accconst: None`. 보증 없음 |
+| 캐나다 천연자원부 유망도 격자 5종 ([니켈](https://open.canada.ca/data/en/dataset/2b2a4b5f-46bf-b535-bb97-e849f879c21f), [납·아연](https://open.canada.ca/data/en/dataset/a80d8df7-0f44-c350-ed6d-005eb00b6b1e), [흑연](https://open.canada.ca/data/en/dataset/b9c088d0-d514-bca5-afff-89d246b4913e), [리튬](https://open.canada.ca/data/en/dataset/b4d667c1-27db-d36a-e038-f8d93309b15f), [희토류](https://open.canada.ca/data/en/dataset/3d1019fd-ced9-f38e-7c36-b4e5bbdb57ab)) | 캐나다 | [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). 화면에 "Contains information licensed under the Open Government Licence – Canada."를 표시한다 |
+| 광상 점 여섯 자료: [OFR 2005-1294](https://pubs.usgs.gov/of/2005/1294/), [F7GH9GQR](https://doi.org/10.5066/F7GH9GQR), [F7DR2TN4](https://doi.org/10.5066/F7DR2TN4), [OFR 2011-1058](https://pubs.usgs.gov/of/2011/1058/), [OFR 2009-1297](https://pubs.usgs.gov/of/2009/1297/), [P13YWFSF](https://doi.org/10.5066/P13YWFSF) | 알려진 광상 3,375곳 | OFR 2005-1294, 2009-1297, 2011-1058은 "this report is in the public domain"이고 남의 저작물이 든 부분만 예외다. F7GH9GQR과 F7DR2TN4는 접근 제한 없음, P13YWFSF는 CC0 1.0. |
+
+- 원본은 커밋하지 않는다. SHA256 앞 16자리: q_gis.zip `dc1aab446bc945b7`, potash_gis.zip `3cb4b000142f86e5`, aa_gis.zip `43d756a6b917aa4a`, bb_gis.zip `d84f756250846211`, li_sapp.zip `b737d8e11c76f9b6`, li_napp.zip `12673b7244b18903`, li_napp_sim.zip `c6925622dedd5afd`, emri_gdb.zip `cfdee368bd606678`, na_mvt.zip `6f9ff44552f08f20`, aus_mvt.zip `ee248ffd89205d92`, na_cd.zip `af586c6378e119eb`, aus_cd.zip `1d995513c15be939`, ca_ni.zip `41c61c23fef80a3b`, ca_mvt.zip `0063a91ff192a2a0`, ca_graphite.zip `ec170e08a5156d91`, ca_li.gpkg `e0fb63d4fa377833`, ca_ree.gpkg `3cf569152f85a20d`, ofr1294a.pdf `5981c8fb0efa05e2`, ofr1294b.pdf `236c1d7f3b4dd8fc`, ofr1294d.pdf `e240f1d68eacb4cb`, ofr1294e.pdf `e23225344ac4d93f`, ofc.zip `79f0708a1388d871`, critmin_shp.zip `441b009107c1e7f3`, ree_shp.zip `52bea477ebe2230f`, nico_shp.zip `6f91736cf1aff878`, of1297.pdf `afc8e28a472a4f20`, lipeg.csv `d3a65ace82db6191`.
+
 ## 에너지 믹스·수입 상대국·해협
 
 `supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
