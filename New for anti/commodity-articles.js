@@ -11,6 +11,12 @@
     const URL_DATA = '/public/data/commodity_articles_v1.json';
     const SHOWN = 12;
     const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력' };
+    const TYPE_ORDER = ['issue', 'outlook', 'status', 'price', 'other'];
+    const NOTE = {
+        issue: '생산 중단, 사고, 쿼터, 관세처럼 공급·수요·교역을 바꾸는 일', outlook: '앞으로의 수급과 가격 예측', status: '이미 집계된 생산, 재고, 교역 수치와 정기 보고서',
+        price: '가격 움직임과 시장 분위기', other: '투자, 탐사, 기술, 행사 등 수급에 바로 영향이 없는 소식',
+    };
+    const IMPACT = { tighter: ['decrease', '↓ 공급 감소'], looser: ['increase', '↑ 공급 증가'] };
     const ARROW = { increase: '↑', decrease: '↓', mixed: '↕', unclear: '·', deferred: '→' };
     let doc = null;
     let failed = false;
@@ -34,9 +40,11 @@
     function rowHtml(d, r, iso, chips) {
         const seen = new Set();
         const sites = chips ? (r.facilities || []).filter((f) => f.iso3 === iso && !seen.has(f.name) && seen.add(f.name)) : [];
-        const effect = r.supply_effect ? `<span class="cm-pill cm-${esc(r.supply_effect)}">${ARROW[r.supply_effect] || ''} ${esc(d.effects[r.supply_effect] || r.supply_effect)}</span>` : '';
+        const [impact, impactKo] = IMPACT[r.impact] || [];
+        const edge = r.supply_effect || impact;
+        const effect = !r.supply_effect && impact ? `<span class="cm-pill cm-${impact}">${impactKo}</span>` : r.supply_effect ? `<span class="cm-pill cm-${esc(r.supply_effect)}">${ARROW[r.supply_effect] || ''} ${esc(d.effects[r.supply_effect] || r.supply_effect)}</span>` : '';
         const title = esc(r.title_ko || r.title);
-        return `<li class="cm-news${r.supply_effect ? ` cm-edge cm-edge-${esc(r.supply_effect)}` : ''}">
+        return `<li class="cm-news${edge ? ` cm-edge cm-edge-${esc(edge)}` : ''}">
             <div class="cm-top">${effect}<span class="cm-when">${esc(r.date)}</span><span class="cm-country">${KIND[r.kind] || ''}</span></div>
             ${/^https?:\/\//.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}
             <span class="cm-meta">${esc(r.agency)}</span>${sites.map((f) => `<button type="button" class="ec-filter" data-rm-fac="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</li>`;
@@ -48,18 +56,51 @@
     }
     const waiting = () => (failed ? '<p class="rm-small rm-dim">기사를 불러오지 못했습니다.</p>' : '<p class="ec-empty">기사를 불러오는 중…</p>');
 
-    /** Country tab of the resource monitor. */
-    function countryHtml(iso, key, d = doc) {
-        const rows = d ? forCountry(d, iso, key) : [];
-        return `<section class="rm-sec"><h4>기사·발표${d ? ` ${rows.length}건` : ''}</h4>
-            ${!d ? waiting() : rows.length ? listHtml(d, rows, iso, true) : '<p class="rm-small rm-dim">모아 둔 기사가 없습니다. 소식이 없다는 뜻은 아닙니다.</p>'}
-            <p class="rm-small rm-dim">무역 화면과 같은 자료입니다. 공급 방향은 해석입니다. 수출 규제 공고는 수출통제 모니터에 있습니다.</p></section>`;
+    /**
+     * Right pane of the resource monitor: one list per kind of news, supply events first.
+     * v: { iso, key, type, facility: { id, name } | null, who, what }
+     */
+    function panelHtml(v, d = doc) {
+        const goods = d && new Set(goodsOf(d, v.key));
+        const rows = !d ? [] : v.iso ? forCountry(d, v.iso, v.key) : d.items.filter((r) => r.commodities.some((c) => goods.has(c)));
+        const count = (t) => rows.filter((r) => r.type === t).length;
+        const type = v.type && count(v.type) ? v.type : TYPE_ORDER.find(count) || TYPE_ORDER[0];
+        const shown = rows.filter((r) => r.type === type);
+        const site = d && v.facility ? forFacility(d, v.facility.id) : [];
+        return `<div class="cm-card"><p class="section-title">${esc(v.who)} ${esc(v.what)} 기사·보고서</p>
+            ${!d ? waiting() : `${site.length ? `<p class="cm-head">${esc(v.facility.name)} 관련 ${site.length}건</p>${listHtml(d, site, v.iso, false)}` : ''}
+            <div class="ec-filters" role="group" aria-label="기사 종류">${TYPE_ORDER.map((t) => `<button type="button" class="ec-filter${t === type ? ' is-on' : ''}" aria-pressed="${t === type}" data-ca-type="${t}"${count(t) ? '' : ' disabled'}>${esc(d.types[t])}<span>${count(t)}</span></button>`).join('')}</div>
+            <p class="cm-meta">${NOTE[type]}</p>
+            ${shown.length ? listHtml(d, shown, v.iso, !!v.iso) : '<p class="rm-small rm-dim">모아 둔 자료가 없습니다. 소식이 없다는 뜻은 아닙니다.</p>'}
+            <p class="rm-small rm-dim">제목만 보고 자동으로 나눈 결과라 틀릴 수 있습니다. 공급 방향은 해석입니다. 수출 규제 공고는 수출통제 모니터에 있습니다.</p>`}</div>`;
     }
-    /** Facility page. Nothing linked means no section. */
-    function facilityHtml(id, iso, d = doc) {
-        const rows = d ? forFacility(d, id) : [];
-        return rows.length ? `<section class="rm-sec"><h4>이 시설 관련 기사 ${rows.length}건</h4>${listHtml(d, rows, iso, false)}
-            <p class="rm-small rm-dim">제목의 이름, 국가, 품목이 모두 맞을 때만 자동으로 연결합니다.</p></section>` : '';
+
+    let host = null; // { el, view(): v, pick(facilityId) }
+    let picked = null;
+    let last = '';
+    /** Repaint when the country, commodity or facility on the left has changed. */
+    function paint(force = false) {
+        if (!host) return;
+        const v = { ...host.view(), type: picked };
+        const now = JSON.stringify([v.iso, v.key, v.facility?.id, picked, !!doc, failed]);
+        if (now === last && !force) return;
+        last = now;
+        host.el.innerHTML = panelHtml(v);
+        host.el.closest('.right-pane')?.scrollTo?.(0, 0);
     }
-    window.CommodityArticles = { load, ready: () => !!doc, countryHtml, facilityHtml };
+    function mount(el, view, pick) {
+        host = { el, view, pick };
+        last = '';
+        if (!el.dataset.wired) {
+            el.dataset.wired = '1';
+            el.addEventListener('click', (e) => {
+                const b = e.target.closest('button');
+                if (b?.dataset.caType) { picked = b.dataset.caType; paint(); }
+                else if (b?.dataset.rmFac) host?.pick(b.dataset.rmFac);
+            });
+        }
+        if (!doc) load().then(() => paint());
+    }
+    const unmount = () => { host = null; };
+    window.CommodityArticles = { mount, unmount, paint, panelHtml };
 }());

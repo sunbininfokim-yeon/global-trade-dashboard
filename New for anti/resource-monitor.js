@@ -961,11 +961,11 @@
     };
 
     const tabsNow = () => {
-        if (ui.view === 'risk') return [['overview', '개요'], ['imports', '수입'], ['news', '기사']];
+        if (ui.view === 'risk') return [['overview', '개요'], ['imports', '수입']];
         if (ui.view !== 'facilities') return [];
         const energy = groupOf(ui.commodity) === 'energy';
         return [...(energy ? [['overview', '개요']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
-            ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계'], ['news', '기사']];
+            ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계']];
     };
     const homeTab = () => TAB_OF[ui.view] || (groupOf(ui.commodity) === 'energy' && !ui.plantType ? 'overview' : 'facilities');
     const countryHtml = (iso) => {
@@ -1026,7 +1026,6 @@
             ${X.isEnergy(ui.commodity) ? X.compareHtml(manifest, iso, ui.commodity, rigCount, X.rigLabel(manifest, iso, ui.host?.isoLabel(iso)), ui.months) : ''}`
             : powerOn() ? W.countryHtml(iso, 'all', { limit: ui.listLimit })
             : ui.tab === 'overview' ? S.overviewHtml(iso, nameOf)
-            : ui.tab === 'news' ? N.countryHtml(iso, ui.commodity)
             : ui.tab === 'imports' ? S.importsHtml(iso, importSegNow(), nameOf)
             : ui.tab === 'pipes' ? P.countryHtml(iso, ui.commodity, { show: null, limit: ui.listLimit })
             : ui.tab === 'exports' ? `${X.exportsHtml(iso, ui.commodity, segmentNow(), nameOf)}${X.portCargoListHtml(manifest, iso, ui.commodity)}`
@@ -1179,7 +1178,6 @@
                 ${f.detail?.projects?.length ? `<div class="rm-kv"><span>소속 프로젝트</span><span>${f.detail.projects.map((p) => esc(p.name)).join('<br>')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${f.update ? U.facilityHtml(f.update) : ''}
-                ${N.facilityHtml(f.id, f.country_iso3)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
                 ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
                 ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
@@ -1259,10 +1257,16 @@
             html = worldHtml();
         }
         ui.panel.innerHTML = html;
+        N.paint();
         ui.panel.scrollTop = ui.keepScroll ? scroll : 0;
         ui.keepScroll = false;
     };
 
+    /** What the right pane should be about: the place and commodity on the left. */
+    const newsView = () => {
+        const f = ui.iso && ui.facilityId ? findFacility(ui.facilityId) : null;
+        return { iso: ui.iso, key: ui.commodity, who: ui.iso ? nameOf(ui.iso) : '세계', what: COMMODITY_KO[ui.commodity], facility: f ? { id: f.id, name: f.name } : null };
+    };
     const redraw = () => {
         renderPanel();
         renderLegend();
@@ -1282,7 +1286,6 @@
 
     /** Fetch the extra files a country needs, then repaint if still there. */
     const loadCountryDetail = (iso) => {
-        if (!N.ready()) N.load().then(() => { if (ui.host.isActive() && ui.iso === iso && (ui.tab === 'news' || ui.facilityId)) { ui.keepScroll = true; redraw(); } });
         if (!X.portsReady()) X.loadPorts().then(() => { if (ui.host.isActive() && ui.iso === iso) { ui.keepScroll = true; redraw(); } });
         const paths = X.pathsFor(manifest, iso, ui.commodity);
         if (paths.every((p) => X.peek(p))) return;
@@ -1719,6 +1722,7 @@
         document.body.classList.add('rm-mode');
         host.setHeader('자원 모니터', '에너지·광산·정유·제철·항만 현황과 국가별 에너지 수급');
         host.setPanels();
+        N.mount(document.getElementById('resource-news-content'), newsView, (id) => { if (ui.iso) selectFacility(id); });
         if (ui.panel) ui.panel.innerHTML = '<p class="ec-empty">불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
         host.setMap([], onMapClick, onMapHover);
         try {
@@ -1737,6 +1741,7 @@
         document.body.classList.remove('rm-mode');
         ui.legend?.classList.add('hidden');
         ui.host?.hideTooltip();
+        N.unmount();
         ui.iso = null;
         ui.facilityId = null;
         ui.wellId = null;
