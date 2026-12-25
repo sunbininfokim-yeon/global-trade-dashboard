@@ -587,3 +587,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 
 - 원본은 커밋하지 않는다. SHA256: 구리 GIS(69,609,908 bytes) `37c57c2d9b1ff6b07b65eaf6556ad514c85a4e35ac886dbe62a48c29d853af21`, 석유·가스 GIS(3,229,721) `119989548760b89b7fcb49bcb9a9585f493dafb5d9a4eb568c676cad9369eba5`, tabtables(923,449) `84f6fc05e94095b929a3f83e45dd56b0a9b7c14b30098098040925e164c79353`.
 - 가공: 경계 단순화(구리 약 0.03도, 석유·가스 약 0.02도), 소수 3자리, 0.002제곱도 미만 섬과 0.004제곱도 미만 구멍 제외. 북극 도형은 극 투영에서 WGS84로 바꾸고 날짜변경선에서 나눴다.
+
+## 에너지 믹스·수입 상대국·해협
+
+`supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
+
+- 에너지 믹스: Energy Institute Statistical Review(1차 에너지, 79개국)와 Ember(발전, 205개국). [Our World in Data](https://github.com/owid/energy-data) 가공본(CC BY 4.0). 원자료 권리는 각 기관에 있다.
+- 수입 상대국과 해협: 해운 화면이 쓰는 `bulk_trade_mix_v1.json`(UN Comtrade)과 `bulk_lanes_v1.json`(모형 항로). 비중은 신고된 수입 중 비중이며 소비 중 비중이 아니다.
+- 최근 통항: `chokepoint_regimes_v1.json`(IMF PortWatch). 화면이 직접 읽는다.
