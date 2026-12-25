@@ -116,17 +116,19 @@
     const holderNations = (data, o) => (o.largest_holder
         ? [...new Set([o.holder_country, ...o.other_holders.filter((x) => x.equal).map((x) => x.country)])].map((c) => nation(data, c)).join('·')
         : '확인하지 못함');
+    const pct = (n) => (n == null ? '지분율 미확인' : `${fmt(n, 1)}%`);
+    // The largest holder of a widely held company does not run it; its flag alone would say it does.
+    const minor = (o) => o.share_pct != null && o.share_pct < 20;
     /** The operator's largest holder in one line, for the list and the tooltip. */
     const operatorLine = (data, r) => {
         const o = r.owners?.find((x) => x.role === 'operator');
         if (!o) return '';
         const tie = o.other_holders.some((x) => x.equal);
-        return `운영사 최대 주주: ${esc(holderNations(data, o))}${tie ? ' (지분 같음)' : ''}${o.verified ? '' : ' · 원문 미확인'}`;
+        return `운영사 최대 주주: ${esc(holderNations(data, o))}${tie ? ' (지분 같음)' : minor(o) ? ` ${pct(o.share_pct)}(지배 지분 아님)` : ''}${o.verified ? '' : ' · 원문 미확인'}`;
     };
-    const pct = (n) => (n == null ? '지분율 미확인' : `${fmt(n, 1)}%`);
     const cited = (x) => `<a href="${esc(safeUrl(x.source_url))}" target="_blank" rel="noopener">${esc(x.source_title)}</a>`;
     const owner = (data, o) => `<li><b>${esc(o.company)}</b> ${o.verified ? '' : review}
-        <span class="rm-cite-text">최대 주주 <b>${o.largest_holder ? `${esc(o.largest_holder)} · ${esc(nation(data, o.holder_country))}` : '확인하지 못함'}</b>${o.largest_holder ? ` · ${pct(o.share_pct)}` : ''}
+        <span class="rm-cite-text">최대 주주 <b>${o.largest_holder ? `${esc(o.largest_holder)} · ${esc(nation(data, o.holder_country))}` : '확인하지 못함'}</b>${o.largest_holder ? ` · ${pct(o.share_pct)}${minor(o) ? '(지배 지분 아님)' : ''}` : ''}
         <br>${o.state_owned == null ? '국영 여부 미확인' : o.state_owned ? '국영' : '국영 아님'}
         ${o.other_holders.length ? `<br>다른 주주: ${o.other_holders.map((x) => `${esc(x.name)}${x.country ? ` · ${esc(nation(data, x.country))}` : ''}${x.share_pct == null ? '' : ` · ${pct(x.share_pct)}`}${x.equal ? ' (최대 주주와 지분 같음)' : ''}`).join(', ')}` : ''}
         ${o.note_ko ? `<br>${esc(o.note_ko)}` : ''}<br>${esc(o.as_of)} 기준 · ${cited(o)}</span></li>`;
