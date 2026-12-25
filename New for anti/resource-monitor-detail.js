@@ -760,6 +760,11 @@
             && !listed.some((q) => kmBetween(p.coordinates, q.coordinates) < 60));
         return [...listed, ...reps.map((p) => ({ ...p, _t: null }))];
     };
+    /** Every port that loads this commodity's ship types, largest first. */
+    const worldPorts = (commodity) => {
+        const kinds = shipKinds(commodity);
+        return allPorts().map((p) => ({ ...p, _t: portExport(p, kinds) })).filter((p) => p._t > 0).sort((x, y) => y._t - x._t);
+    };
     const findPort = (id) => allPorts().find((p) => p.portid === id) || repPorts().find((p) => p.portid === id);
     const LANDLOCKED = new Set('AFG AND ARM AUT AZE BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KAZ KGZ LAO LIE LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SMR SRB SSD SVK SWZ TCD TJK TKM UGA UZB VAT XKX ZMB ZWE'.split(' '));
     const kmBetween = (a, b) => {
@@ -1148,7 +1153,7 @@
 
     window.ResourceMonitorDetail = {
         portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
-        loadPorts, loadTrade, allPorts, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
+        loadPorts, loadTrade, allPorts, worldPorts, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
         load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
         wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,

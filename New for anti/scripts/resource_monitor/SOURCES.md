@@ -575,3 +575,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 ## 도·주 경계
 
 [Natural Earth 1:10m Admin 1](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) (public domain). `provinces.py`가 나라별로 자르고 단순화해 `public/data/resource_provinces/`에 쓴다. 참고용 경계이며 법적 경계가 아니다. 크림과 세바스토폴은 ISO 3166-2 코드(UA-43, UA-40)에 따라 우크라이나에 둔다.
+
+## 에너지 믹스·수입 상대국·해협
+
+`supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
+
+- 에너지 믹스: Energy Institute Statistical Review(1차 에너지, 79개국)와 Ember(발전, 205개국). [Our World in Data](https://github.com/owid/energy-data) 가공본(CC BY 4.0). 원자료 권리는 각 기관에 있다.
+- 수입 상대국과 해협: 해운 화면이 쓰는 `bulk_trade_mix_v1.json`(UN Comtrade)과 `bulk_lanes_v1.json`(모형 항로). 비중은 신고된 수입 중 비중이며 소비 중 비중이 아니다.
+- 최근 통항: `chokepoint_regimes_v1.json`(IMF PortWatch). 화면이 직접 읽는다.
