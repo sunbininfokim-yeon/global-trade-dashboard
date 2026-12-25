@@ -239,6 +239,19 @@
 .ec-filter .rm-warn { color: #f87171; margin-left: 4px; font-size: 9px; }
 .rm-count-pot { color: #c4b5fd; white-space: nowrap; padding-left: 8px; }
 .rm-tag-pot { color: #ddd6fe; background: rgba(139, 92, 246, .18); border-color: rgba(139, 92, 246, .45); }
+
+/* grouped by province (resource-monitor-regions.js) */
+.rm-view { display: flex; gap: 5px; margin: 0 0 8px; }
+.rm-regions { list-style: none; margin: 6px 0 0; padding: 0; }
+.rm-region { display: block; width: 100%; text-align: left; font: inherit; color: #cbd5e1; cursor: pointer; padding: 7px 9px; margin-bottom: 4px;
+    border-radius: 6px; background: rgba(15, 23, 42, .55); border: 1px solid rgba(148, 163, 184, .14); }
+.rm-region:hover { border-color: rgba(125, 211, 252, .5); }
+.rm-region:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.rm-region-h { display: flex; gap: 8px; color: #f1f5f9; }
+.rm-region-bar { display: flex; gap: 1px; height: 5px; margin: 5px 0; }
+.rm-region-bar i { background: #38bdf8; border-radius: 2px; }
+.rm-region-bar .is-rest { background: rgba(148, 163, 184, .45); }
+.rm-region-now { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: #f1f5f9; }
 .rm-news-l { list-style: none; margin: 0; padding: 0; }
 .rm-news { padding: 8px 0; border-top: 1px solid rgba(148, 163, 184, .14); font-size: 11px; line-height: 1.5; }
 .rm-news:first-child { border-top: 0; }
