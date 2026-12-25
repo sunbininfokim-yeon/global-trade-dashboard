@@ -1,7 +1,7 @@
 {
   "schema_version": "investor-price-levels-v1",
   "as_of": "2026-12-25",
-  "fetched_at": "2026-12-25T17:09:05.601100+00:00",
+  "fetched_at": "2026-12-25T19:17:05.593733+00:00",
   "market": "KOSPI",
   "data_policy_ko": "공개 실측 수량·가격 기반. 개별주 원화 금액은 수량×종가 추정값. 코스피 시장 순매수 금액은 출처 거래대금. demo/시드/합성 금지. 실패=missing.",
   "universe": "kospi_marcap_top10_plus_high_vol_in_top100",
@@ -53,7 +53,7 @@
         }
       ],
       "quality": "observed",
-      "source": "FinanceDataReader StockListing(KOSPI) Marcap (live)"
+      "source": "Naver 증권 시가총액 순위 (m.stock.naver.com marketValue) Marcap (live)"
     },
     "high_vol_in_marcap_top": {
       "pairs": [
@@ -127,7 +127,7 @@
           "ticker": "000150",
           "label_ko": "두산",
           "realized_vol_ann": 1.1917,
-          "marcap_rank_in_pool": 65,
+          "marcap_rank_in_pool": 62,
           "pool": 100
         },
         {
@@ -143,7 +143,7 @@
           "ticker": "307950",
           "label_ko": "현대오토에버",
           "realized_vol_ann": 1.0523,
-          "marcap_rank_in_pool": 49,
+          "marcap_rank_in_pool": 48,
           "pool": 100
         },
         {
@@ -183,7 +183,7 @@
           "ticker": "064400",
           "label_ko": "LG씨엔에스",
           "realized_vol_ann": 0.9875,
-          "marcap_rank_in_pool": 61,
+          "marcap_rank_in_pool": 60,
           "pool": 100
         }
       ],
@@ -204,10 +204,10 @@
     "step": 250.0,
     "method_ko": "실측 코스피 종가(KS11) 레벨(심리적 step)에 실측 시장 개인·외인·기관 순매수(억원)를 귀속.",
     "flow_source": "naver",
-    "fetched_at": "2026-12-25T17:09:05.600989+00:00",
+    "fetched_at": "2026-12-25T19:17:05.593643+00:00",
     "flow_date_end": "2026-12-24",
-    "carried_forward_days": 0,
-    "fetch_note_ko": null,
+    "carried_forward_days": 250,
+    "fetch_note_ko": "KS11 거래일 조회 실패: KeyError",
     "scope_ko": "유가증권시장 주식 투자자별 순매수 (ETF·ETN 제외).",
     "source": [
       "https://m.stock.naver.com/api/index/KOSPI/trend",
