@@ -31,6 +31,7 @@
     const X = window.ResourceMonitorDetail;
     const P = window.ResourceMonitorPipes;
     const W = window.ResourceMonitorPower;
+    const R = window.ResourceMonitorProvinces;
     const U = window.ResourceMonitorUpdates; // checked status, output and reserves, laid over the published records
 
     const GROUPS = [
@@ -129,6 +130,7 @@
         wellId: null,
         showAreas: true,
         showPorts: true,
+        showProvinces: true,
         portId: null,
         showPipes: true,
         pipeKey: null,
@@ -425,6 +427,9 @@
     // ---- map layers -----------------------------------------------------
     // The export tab draws sea lanes; two sets of lines at once read as one.
     const pipesOn = () => ui.showPipes && P.applies(ui.commodity) && !(ui.iso && (ui.tab === 'exports' || ui.tab === 'power'));
+    const provincesOn = () => !!(ui.iso && R && ui.showProvinces);
+    const provincesReady = () => { if (ui.host.isActive() && ui.iso) { ui.host.updateLayers(layers()); renderLegend(); } };
+    const provinceHtml = (info) => R.tooltip(info, powerOn() ? null : facilitiesFor(ui.iso).filter(isDrawable).filter((f) => passFilter(f)));
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     // The consumption tab shows power plants in place of mines and fields.
     const powerOn = () => !!ui.iso && ui.tab === 'power';
@@ -457,6 +462,7 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
+        if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
         if (powerOn()) return [...out, ...W.layers(h, { iso: ui.iso, commodity: ui.commodity, id: ui.powerId, hover: ui.hoverId })];
         if (ui.iso) {
@@ -956,6 +962,7 @@
             <section class="rm-sec">
                 <h4>${prospects ? '개발 단계별 시설' : '시설'} <span class="rm-tag rm-tag-fac">개별 시설</span></h4>
                 <label class="rm-toggle"><input type="checkbox" data-rm-all ${ui.allInCountry ? 'checked' : ''}> 이 나라 전체 품목 시설 보기</label>
+                ${R && (R.ready(iso) || !R.settled(iso)) ? `<label class="rm-toggle"><input type="checkbox" data-rm-provinces ${ui.showProvinces ? 'checked' : ''}> 도·주 경계 표시 <span class="rm-dim">가리키거나 누르면 이름과 시설 수</span></label>` : ''}
                 ${prospects ? '' : `<label class="rm-toggle"><input type="checkbox" data-rm-ports ${ui.showPorts ? 'checked' : ''}> 수출 항만 표시 <span class="rm-dim">${X.portsFor(iso, ui.commodity).length ? `${X.portsFor(iso, ui.commodity).length}곳 · 누르면 가까운 시설` : X.portsReady() ? '이 나라 자료 미확보' : '불러오는 중'}</span></label>`}
                 ${list.length ? `
                 ${prospects ? '' : `<p class="rm-small rm-typeline">${typeLine}</p>
@@ -1124,6 +1131,7 @@
                 ${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
                 <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사·정확도 미상 위치</span>
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
+                ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
                 ${pipesOn() ? P.legendHtml(ui.commodity) : ''}
                 ${ui.showPorts && X.portsFor(ui.iso, ui.commodity).length ? '<span><i class="rm-dot rm-dot-port"></i>수출 항만(크기 = 연간 수출)</span>' : ''}
                 ${ui.tab === 'exports' && X.lanesFor(ui.iso, segmentNow()).length ? '<span><i class="rm-sw rm-sw-lane"></i>대표 항로(모형)</span>' : ''}
@@ -1463,6 +1471,7 @@
             wellGate = '';
             syncWells();
         } else if (e.target.matches('[data-rm-pipes]')) { ui.showPipes = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
+        else if (e.target.matches('[data-rm-provinces]')) { ui.showProvinces = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-ports]')) { ui.showPorts = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-areas]')) { ui.showAreas = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-refs]')) { ui.showRefs = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
@@ -1483,6 +1492,8 @@
         if (isWellLayer(info)) { ui.facilityId = null; ui.pipeKey = null; ui.powerId = null; ui.portId = null; ui.wellId = info.object.id; redraw(); return; }
         if (info.layer?.id === 'resource-monitor-areas') { ui.facilityId = null; ui.wellId = null; ui.pipeKey = null; ui.powerId = null; ui.tab = 'prospects'; resetFilters(); redraw(); return; }
         if (info.layer?.id === 'resource-monitor-refs') return;
+        // Touch screens have no hover, so a tap shows the province name.
+        if (R?.isLayer(info)) { ui.host.showTooltip(info, provinceHtml(info)); return; }
         if (isNoCoordsLayer(info)) {
             ui.facilityId = null;
             ui.wellId = null;
@@ -1556,6 +1567,7 @@
             return;
         }
         if (ui.hoverId) { ui.hoverId = null; h.updateLayers(layers()); }
+        if (R?.isLayer(info)) { h.showTooltip(info, provinceHtml(info)); return; }
         const iso = h.resolveIso3(info.object);
         if (ui.iso) { h.hideTooltip(); return; }
         const c = coverage(iso);

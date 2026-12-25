@@ -571,3 +571,7 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - **Eurostat의 영국·코소보**: EU·EFTA·가입 후보국이 아닌 나라의 자료는 비상업적 이용만 허용한다("may not be reused for commercial purposes"). 싣지 않았다.
 - **영국 NSTA**: [User Agreement](https://www.nstauthority.co.uk/media/u51lhvio/nsta-user-agreeement-june-2023.pdf)는 "exploit the Information non-commercially"만 허용한다. 목록 API는 로그인을 요구했고 자료 서버에는 연결되지 않았다.
 - **튀르키예 MAPEG**: `www.mapeg.gov.tr`이 두 번 다 응답하지 않아(연결 끊김, 504) 이용 조건과 통계를 읽지 못했다. 월간 생산은 Eurostat로 실었다.
+
+## 도·주 경계
+
+[Natural Earth 1:10m Admin 1](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) (public domain). `provinces.py`가 나라별로 자르고 단순화해 `public/data/resource_provinces/`에 쓴다. 참고용 경계이며 법적 경계가 아니다. 크림과 세바스토폴은 ISO 3166-2 코드(UA-43, UA-40)에 따라 우크라이나에 둔다.
