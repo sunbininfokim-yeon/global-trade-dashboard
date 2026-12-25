@@ -2,11 +2,13 @@
  "as_of": "2026-12-25",
  "country_names": {
   "CHN": "중국",
+  "MNG": "몽골",
   "AUS": "호주",
   "GBR": "영국",
   "JPN": "일본",
   "USA": "미국",
-  "IND": "인도"
+  "IND": "인도",
+  "RUS": "러시아"
  },
  "owner_basis_ko": "최대 주주는 회사에 직접 투자한 주주 가운데 가장 큰 곳이고, 국적은 그 최종 모회사의 본국입니다. 합작사는 한 나라 주주들의 몫이 절반을 넘으면 그 나라, 아니면 등록지로 적고 비고에 밝혔습니다. 자금을 빌려주거나 공사를 맡은 곳은 주주가 아니라 따로 적습니다.",
  "routes": {
@@ -766,6 +768,125 @@
    ],
    "funders": [],
    "missing": []
+  },
+  "mng-tavantolgoi-gantsmod": {
+   "owners": [
+    {
+     "role": "track",
+     "company": "타반톨고이 철도(Tavantolgoi Railway)",
+     "largest_holder": null,
+     "holder_country": null,
+     "share_pct": null,
+     "state_owned": null,
+     "other_holders": [],
+     "as_of": "2026-06",
+     "source_title": "CAREC: Mongolia Railway",
+     "source_url": "https://carecprogram.org/uploads/Session-2-Mongolia-Railway.pdf",
+     "verified": false,
+     "note_ko": "타반톨고이~가순수하이트 구간은 운행 중이고, 가순수하이트~간치마오두 국경 구간은 공사 중입니다. 국영으로 소개한 자료가 있으나 주주 구성은 확인하지 못했습니다."
+    },
+    {
+     "role": "mine",
+     "company": "에르데네스 타반톨고이(ETT)",
+     "largest_holder": "에르데네스 몽골",
+     "holder_country": "MNG",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [
+      {
+       "name": "몽골 정부",
+       "country": "MNG",
+       "share_pct": null,
+       "equal": false
+      }
+     ],
+     "as_of": "2026-12",
+     "source_title": "Erdenes Tavan Tolgoi JSC (GEM wiki)",
+     "source_url": "https://www.gem.wiki/E100000120430",
+     "verified": false,
+     "note_ko": "몽골 국영 지주회사가 최대 주주이고 정부와 국민이 나머지를 가진다고 소개한 자료입니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [
+    {
+     "kind": "건설",
+     "name": "중국철도건설(CRCC)",
+     "country": "CHN",
+     "as_of": "2026-12-08",
+     "source_title": "Global Times: 2nd China-Mongolia cross-border railway",
+     "source_url": "https://www.globaltimes.cn/page/202612/1375870.shtml",
+     "verified": false,
+     "note_ko": "국경 구간의 시공사입니다. 궤도를 까는 일을 마쳤다고 보도됐고 개통은 아직입니다."
+    }
+   ],
+   "missing": [
+    "operator",
+    "port"
+   ]
+  },
+  "mng-erdenet-erenhot": {
+   "owners": [
+    {
+     "role": "track",
+     "company": "울란바토르철도(UBTZ)",
+     "largest_holder": "몽골 정부",
+     "holder_country": "MNG",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [
+      {
+       "name": "러시아 정부(러시아철도가 관리)",
+       "country": "RUS",
+       "share_pct": null,
+       "equal": true
+      }
+     ],
+     "as_of": "2026-12",
+     "source_title": "Ulaanbaatar Railway",
+     "source_url": "https://en.wikipedia.org/wiki/Ulaanbaatar_Railway",
+     "verified": false,
+     "note_ko": "몽골과 러시아 정부가 함께 가진 합작회사라고 소개한 자료입니다. 두 나라는 지분 같음. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    },
+    {
+     "role": "operator",
+     "company": "울란바토르철도(UBTZ)",
+     "largest_holder": "몽골 정부",
+     "holder_country": "MNG",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [
+      {
+       "name": "러시아 정부(러시아철도가 관리)",
+       "country": "RUS",
+       "share_pct": null,
+       "equal": true
+      }
+     ],
+     "as_of": "2026-12",
+     "source_title": "Ulaanbaatar Railway",
+     "source_url": "https://en.wikipedia.org/wiki/Ulaanbaatar_Railway",
+     "verified": false,
+     "note_ko": "몽골과 러시아 정부가 함께 가진 합작회사라고 소개한 자료입니다. 두 나라는 지분 같음. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    },
+    {
+     "role": "mine",
+     "company": "에르데네트 광업",
+     "largest_holder": "몽골 정부",
+     "holder_country": "MNG",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "몽골 내각 공지(에르데네트)",
+     "source_url": "https://cabinet.gov.mn/en/?p=10890",
+     "verified": false,
+     "note_ko": "내각 공지가 국영기업이라고 적은 광산입니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "port"
+   ]
   }
  },
  "news": {
@@ -1237,6 +1358,122 @@
     ],
     "routes": [
      "aus-hunter-newcastle"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "mmc-2025h1",
+    "title": "Mongolian Mining Corporation 2025 Interim Results",
+    "title_from": "page",
+    "title_ko": "몽골광업: 가순수하이트~간치마오두 국경 철도 착공",
+    "outlet": "Mongolian Mining Corporation",
+    "date": "2025-08-28",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0828/2025082800834.pdf",
+    "summary_ko": "2025년 5월 14일 국경 철도 공사가 시작됐고 22개월 안에 끝낼 계획이라는 회사 보고서입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "MNG",
+     "CHN"
+    ],
+    "routes": [
+     "mng-tavantolgoi-gantsmod"
+    ],
+    "agency": null,
+    "verified": true,
+    "figures": [
+     {
+      "label": "국경 철도 길이",
+      "value": "32.6",
+      "unit": "km",
+      "as_of": "2025-05-14",
+      "agency": null
+     },
+     {
+      "label": "광궤 연간 수송 능력(설계)",
+      "value": "30",
+      "unit": "Mt",
+      "as_of": "2025-05-14",
+      "agency": null
+     },
+     {
+      "label": "표준궤 연간 수송 능력(설계)",
+      "value": "10",
+      "unit": "Mt",
+      "as_of": "2025-05-14",
+      "agency": null
+     }
+    ]
+   },
+   {
+    "id": "people-gantsmod-20261208",
+    "title": "Track laying completed on 2nd China-Mongolia cross-border railway",
+    "title_from": "page",
+    "title_ko": "중국·몽골 두 번째 국경 철도, 궤도 부설 마침",
+    "outlet": "People's Daily Online",
+    "date": "2026-12-08",
+    "url": "https://en.people.cn/n3/2026/1208/c90000-20527313.html",
+    "summary_ko": "간치마오두~가순수하이트 국경 철도의 궤도 부설이 끝났다는 기사입니다. 개통 소식은 아닙니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "MNG",
+     "CHN"
+    ],
+    "routes": [
+     "mng-tavantolgoi-gantsmod"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "intellinews-ub-bypass",
+    "title": "Mongolia pushes to complete rail bypass around Ulaanbaatar",
+    "title_from": "page",
+    "title_ko": "몽골, 울란바토르 우회 철도 공사 서둘러",
+    "outlet": "bne IntelliNews",
+    "date": null,
+    "url": "https://www.intellinews.com/mongolia-pushes-to-complete-rail-bypass-around-ulaanbaatar-461948/",
+    "summary_ko": "종단철도의 화물이 수도를 비켜 가도록 우회선을 짓고 있다는 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "copper"
+    ],
+    "countries": [
+     "MNG"
+    ],
+    "routes": [
+     "mng-erdenet-erenhot"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "smm-erdenet-smelter",
+    "title": "Mongolia Sets November Deadline for Erdenet Smelter Talks; Planned Cathode Capacity at 124,000 Tonnes a Year",
+    "title_from": "page",
+    "title_ko": "몽골, 에르데네트 구리 제련소 협상 시한 정해",
+    "outlet": "SMM",
+    "date": null,
+    "url": "https://news.metal.com/newscontent/104162182-mongolia-sets-november-deadline-for-erdenet-smelter-talks-planned-cathode-capacity-at-124000-tonnes-a-year",
+    "summary_ko": "지금은 정광으로 내보내는 구리를 에르데네트에서 제련하는 사업의 협상 일정을 다룬 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "copper"
+    ],
+    "countries": [
+     "MNG"
+    ],
+    "routes": [
+     "mng-erdenet-erenhot"
     ],
     "agency": null,
     "verified": false,

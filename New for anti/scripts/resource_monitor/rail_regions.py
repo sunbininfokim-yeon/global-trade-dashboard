@@ -40,6 +40,10 @@ ASIA_OCEANIA = [
      "start": "gem-gcmt:M0035", "start_ko": "드레이크 탄광", "rule_ko": "콜린스빌 근처에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳", "via": ["Bowen"], "port": "port0", "port_ko": "애벗포인트"},
     {"key": "aus-hunter-newcastle", "group": "au-nsw", "name_ko": "헌터밸리 → 뉴캐슬", "via_ko": "싱글턴·메이틀랜드 경유", "countries": ["AUS"], "commodities": ["coal"],
      "start": "gem-gcmt:M0075", "start_ko": "마운트아서 탄광", "rule_ko": "머스웰브룩·싱글턴 일대에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳", "via": ["Singleton", "Maitland"], "port": "port816", "port_ko": "뉴캐슬"},
+    {"key": "mng-tavantolgoi-gantsmod", "group": "mn", "name_ko": "타반톨고이 → 가순수하이트 → 간치마오두", "via_ko": "국경 구간은 공사 중", "countries": ["MNG", "CHN"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0736", "start_ko": "타반톨고이 탄광", "rule_ko": "이 노선이 시작하는 탄광", "via": [], "port": None, "port_ko": "간치마오두(중국 국경)"},
+    {"key": "mng-erdenet-erenhot", "group": "mn", "name_ko": "에르데네트 → 자민우드 → 얼롄", "via_ko": "몽골 종단철도, 울란바토르 경유", "countries": ["MNG", "CHN"], "commodities": ["copper"],
+     "start": "icmm:ICMM13442", "start_ko": "에르데네트 광산", "rule_ko": "구리 정광을 이 철도로 내보내는 광산", "via": ["Ulaanbaatar", "Buyant-Uhaa"], "port": None, "end_town": "Erenhot", "port_ko": "얼롄(중국 국경)"},
 ]
 BRAZIL = [
     {"key": "bra-carajas-sao-luis", "group": "br-north", "name_ko": "카라자스 → 상루이스(폰타다마데이라)", "via_ko": "카라자스 철도, 마라바 경유", "countries": ["BRA"], "commodities": ["iron_ore"],
