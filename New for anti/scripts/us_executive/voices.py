@@ -207,11 +207,11 @@ def collect(people: list, state: dict, now: datetime) -> dict:
 def translate(state: dict) -> dict:
     memory = load(STATE / "voices_ko.json", {})
     # a Korean text far shorter than the post lost sentences: ask again
-    memory = {k: v for k, v in memory.items() if len(v) >= 0.25 * len((state["posts"].get(k) or {}).get("text", ""))}
+    memory = {k: v for k, v in memory.items() if len(v) >= 0.3 * len((state["posts"].get(k) or {}).get("text", ""))}
     rows = [(p["at"], p["id"], p["text"]) for p in state["posts"].values()] + [(r["date"], r["id"], r["title"]) for r in state["interviews"].values() if r.get("ok")]
-    queue = [{"key": k, "title": t, "body": ""} for _, k, t in sorted(rows, reverse=True) if k not in memory]
-    result = korean.translate(queue, calls=int(os.environ.get("TRANSLATE_CALLS", "40")), prompt=korean.SAID)
-    memory.update({k: v["title"] for k, v in result["done"].items()})
+    queue = [{"key": k, "text": t} for _, k, t in sorted(rows, reverse=True) if k not in memory]
+    result = korean.whole(queue, calls=int(os.environ.get("TRANSLATE_CALLS", "80")))
+    memory.update(result["done"])
     live = {k for _, k, _ in rows}
     memory = {k: v for k, v in sorted(memory.items()) if k in live}
     dump(STATE / "voices_ko.json", memory)

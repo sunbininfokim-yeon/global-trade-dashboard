@@ -151,6 +151,11 @@ class Tasks(unittest.TestCase):
         self.assertTrue(found[3][2].endswith("when:3d"))
         self.assertNotIn("post", [t[0] for t in run.tasks(self.PEOPLE, state, date(2026, 12, 25), True)])
 
+    def test_whole_translation(self):
+        def post(model, body, key):
+            return {"candidates": [{"content": {"parts": [{"text": json.dumps([{"key": "1", "ko": "하나. 둘."}, {"key": "9", "ko": "x"}])}]}}]}
+        self.assertEqual(korean.whole([{"key": "1", "text": "One. Two."}], key="k", post=post), {"done": {"1": "하나. 둘."}, "error": None})
+
     def test_judge_keeps_only_answered_items(self):
         def post(model, body, key):
             return {"candidates": [{"content": {"parts": [{"text": json.dumps([{"key": "1", "spoke": True}, {"key": "9", "spoke": True}])}]}}]}
