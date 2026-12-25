@@ -166,42 +166,146 @@ def page_abstract(body: bytes, title: str) -> Dict[str, Optional[str]]:
     return {"date": published, "abstract": None, "abstract_source": None}
 
 
-_SUMMARY_HEAD = re.compile(r"\b(?:EXECUTIVE SUMMARY|Executive Summary|ABSTRACT|Abstract|HIGHLIGHTS|Highlights|INTRODUCTION|Introduction|"
-                           r"What We Found|Why We Did This|OVERVIEW|Overview|PURPOSE|Purpose|BACKGROUND|Background)\b")
+_HEAD_FIRST = re.compile(r"(?:\w+ 20\d\d )?(?:executive summary|abstract|(?:report |key )?highlights|(?!weekly).{4,60} highlights|results in brief|summary)", re.I)
+_HEAD_FOUND = re.compile(r"what (?:we|gao|oig|the oig) found|summary of findings", re.I)
+_HEAD_NEXT = re.compile(r"(?:\d\.?\d?\s+|[IV]+\.\s+)?(?:introduction(?: and approach)?|overview|purpose|background|why (?:we|gao|oig|the oig) did this(?: \w+)?)", re.I)
+_PDF_BOILER = re.compile(
+    r"independent of approval by any other|data collection is currently underway|previous issues of this report|^definitions for|in the glossary|"
+    r"haver analytics|views in this report|should not be construed|statistics board|will survey|copies of this|this report was approved|"
+    r"contact .{0,60}@|reports are available|available (?:on|at) the .{0,30}website|equal opportunity|sum of components|due to (?:independent )?rounding|"
+    # USGS survey workbooks: how to read the tables, not what they show
+    r"this publication is provided by|includes data available through|nmic data included|comprehensive data releases|granular footnotes|significant digits|"
+    r"data may include revisions|year-to-date indicates|marked with a superscript|not available\.|trade data are sourced|harmonized tariff schedule of|"
+    r"imports for consumption|export valuation|import valuation|industry surveys, please|only the leading trade partners|data release file|"
+    r"removetextbutton|text button|excel|double click|enable content|click here|govdelivery|email subscription|"
+    # how a statistic is made, and what an office is
+    r"data are collected on|withheld to avoid|survey procedure|this news release presents statistics|for more information about the concepts|"
+    r"^in this report, the u\.s\. energy|^data in this report are|is prepared by the bureau of the fiscal|publication is based on data provided|"
+    r"annual report will (?:also )?use|operating indicates the|operating status of|no data reported|embargoed until|^see tables? |^note:|"
+    r"functions independently from all other|lapse in (?:federal )?(?:funding|appropriations)|government auditing standards|"
+    r"^this (?:report|document) (?:references|is available|and all other)|issn|all rights reserved|supersede|^for additional|\bFY\d\d FY\d\d|^\$ bn|subject: |^dear m|\bdear mr|^for the purposes of this investigation|largest survey efforts|there is increasing international recognition|financing estimates released by|assumed buyback amounts|\bsoma\b|omb.s borrowing|^parties as relevant|[”\x22]\)\.?$|submit your responses|even if you are not scheduled|a dataset of all|not released by the time|published to meet the needs|modified cash basis|deductions from gross|final survey is conducted|ginners are asked|soma do not directly|^additionally, buybacks|liquidity support buybacks|cash management buyback|major information sources|triad of treasury|collected by telephone|bales ginned are estimated|not updated in this week|estimated cost of (?:this |the )?report|meant to be illustrative|^\*|marketable borrowing estimates are|shaded area|"
+    r"is issued pursuant to|under contract to the|we publish this report to|^section [ivx]+ |chemical symbol and abbreviation|^\W?schedule b\W|^table \d", re.I)
+_END = re.compile(r"[.!?:;][\"”’)]*\d{0,2}$")
 
 
-_PDF_BOILER = re.compile(r"independent of approval by any other|data collection is currently underway|previous issues of this report|"
-                         r"^definitions for|in the glossary|haver analytics|views in this report|should not be construed|"
-                         r"statistics board|will survey|copies of this|this report was approved|contact .{0,40}@|reports are available|"
-                         r"available (?:on|at) the .{0,30}website|equal opportunity|sum of components|due to (?:independent )?rounding", re.I)
+_JOINING = {"of", "the", "and", "for", "in", "to", "a", "an", "on", "by", "with", "from", "at", "or", "as", "is", "was", "are", "were", "that"}
+
+
+def blocks_of(raw: str) -> List[str]:
+    """Paragraphs of a PDF's text. A heading gets a block of its own, so that it does not spoil the sentence after it."""
+    lines = [re.sub(r"\s+", " ", line).strip() for line in raw.replace("\u00ad", "").splitlines()]
+    out: List[str] = []
+    current = ""
+
+    def close():
+        nonlocal current
+        if current:
+            out.append(current)
+        current = ""
+
+    for n, line in enumerate(lines):
+        if not line:
+            following = next((x for x in lines[n + 1:n + 4] if x), "")
+            if not (current and not _END.search(current) and following[:1].islower()):  # a blank inside a sentence
+                close()
+            continue
+        letters = [c for c in line if c.isalpha()]
+        words = line.split()
+        after = next((x for x in lines[n + 1:n + 3] if x), "")
+        capitals = len(letters) > 3 and sum(c.isupper() for c in letters) / len(letters) > .8
+        titled = len(line) < 90 and not _END.search(line) and not line.endswith((",", "-", "–", "—")) and not re.match(r"[a-z(]", after) \
+            and words[-1].lower() not in _JOINING and not re.search(rf"[a-z]\. [A-Z]|\b(?:{_MONTHS})$", line) and line.count("(") == line.count(")") \
+            and not (len(words) > 5 and words[0] in ("The", "A", "An", "In", "For", "On", "From", "During", "According", "As", "Under", "Total", "U.S.")) \
+            and sum(w[:1].islower() for w in words) / len(words) < .5 and (not current or _END.search(current))
+        if any(h.fullmatch(line.rstrip(" :.")) for h in (_HEAD_FOUND, _HEAD_FIRST, _HEAD_NEXT)):
+            close()
+            out.append(line)
+        elif capitals and not (current and not _END.search(current) and after[:1].islower()):
+            close()
+            out.append(line)
+        elif titled:
+            close()
+            out.append(line)
+        elif current.endswith("-") and line[:1].islower() and not re.search(r"\d-$", current):
+            current = current[:-1] + line
+        else:
+            current = f"{current} {line}".strip()
+    close()
+    return out
+
+
+def _is_prose(sentence: str, first: bool, numeric: bool = False) -> bool:
+    words = sentence.split()
+    size = max(1, len(sentence))
+    if not 8 <= len(words) <= 90 or not re.search(r"[.!?][\"”’)]*\d{0,2}$", sentence) or _PDF_BOILER.search(sentence):
+        return False
+    broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"\b[a-z]+[A-Z][a-z]*[A-Z]|[a-z] (?:The|An|In|This|These) [a-z]", sentence)
+    readable = sum(c.isalnum() or c in " ,.%-–—$()'’" for c in sentence) / size
+    figures = sum(c.isdigit() for c in sentence) / size
+    lower = sum(w[:1].islower() for w in words) / len(words)
+    return not broken and readable > .93 and figures < .22 and lower > (.3 if numeric and "percent" in sentence else .45) and not re.search(r"\.{4}|\. \. \.| \| ", sentence) \
+        and not re.match(r"\d+ ?[A-Z(]|[•▪]", sentence) and not (first and (sentence[:1].islower() or sentence[:1] in "([:;,–—-*" or re.match(r"(?:These|This|Such|It|They|However|In addition|Among its|For example|Conversely|Therefore|Thus|Meanwhile|In contrast|In addition|Both programs)\b(?! (?:report|month|review|audit|inspection|evaluation|week|year|quarter|paper|document|analysis|notice))", sentence)))
 
 
 def prose_from(raw: str, numeric: bool = False) -> Optional[str]:
-    """First run of real sentences after a summary heading (or from the top)."""
-    raw = re.sub(r"-\n(?=[a-z])", "", raw)
-    raw = re.sub(r"\s+", " ", raw)
-    raw = re.sub(r"Prepared by [^\[]{3,80}\[[^\]]*\]|\(Data in [^)]{5,160}\)", " ", raw)  # the desk's phone and mail
-    starts = [m.end() for m in _SUMMARY_HEAD.finditer(raw)] + [0]
-    for start in starts:
+    """The first run of real sentences: under a summary heading, else from the top, else under an introduction."""
+    raw = re.sub(r"Prepared by [^\[]{3,80}\[[^\]]*\]|[(\[]Data in [^)\]]{5,160}(?:\([^)]*\)[^)\]]{0,80})?[)\]]", "\n", raw)  # the desk's phone and mail
+    blocks = blocks_of(raw)
+
+    def under(pattern: re.Pattern) -> List[int]:
+        return [n + 1 for n, block in enumerate(blocks) if pattern.fullmatch(block.rstrip(" :.")) ]
+
+    best = None
+    for start in under(_HEAD_FOUND) + under(_HEAD_FIRST) + ([0] if numeric else []) + under(_HEAD_NEXT) + [0]:
         picked: List[str] = []
-        for sentence in text.sentences(raw[start:start + 6000]):
-            words = sentence.split()
-            letters = sum(c.isalpha() or c == " " or (numeric and (c.isdigit() or c in ",.%-")) for c in sentence) / max(1, len(sentence))
-            lower = sum(w[:1].islower() for w in words) / max(1, len(words))
-            broken = sum(len(w) == 1 and w.isalpha() and w not in "aAI" for w in words) > 1 or re.search(r"[a-z][A-Z][a-z]*[A-Z]", sentence)
-            good = not broken and not _PDF_BOILER.search(sentence) and 8 <= len(words) <= 90 and letters > .86 and lower > .5 and "...." not in sentence and ". . ." not in sentence and " | " not in sentence \
-                and not re.match(r"\d+ [A-Z]", sentence) and (picked or not sentence[:1].islower())  # footnotes, half sentences
-            if good:
-                picked.append(sentence)
-                if sum(map(len, picked)) > ABSTRACT:
-                    break
-            elif len(picked) >= 2:
+        seen = 0
+        for block in blocks[start:start + 400]:
+            seen += len(block)
+            if seen > 14000:
                 break
+            if not _END.search(block) and len(block) < 120 and not re.search(r"\d{3}", block):
+                continue  # a heading between two paragraphs
+            for sentence in text.sentences(block):
+                sentence = re.sub(r"^(?:[•▪●]\s*|(?i:executive summary|abstract)\s*[:—-]\s*)|(?<=\w)\s*[•▪●](?=\s)", "", sentence)
+                if _is_prose(sentence, not picked, numeric):
+                    picked.append(sentence)
+                elif len(picked) >= 2 and sum(map(len, picked)) > 160:
+                    break
+                elif not _PDF_BOILER.search(sentence) and len(sentence) > 60:
+                    best = best or (picked if picked else None)
+                    picked = []
             else:
-                picked = []
-        if len(picked) >= 2:
+                if sum(map(len, picked)) <= ABSTRACT:
+                    continue
+            break
+        if len(picked) >= 2 and sum(map(len, picked)) > 160:
             return text.clip(" ".join(picked), ABSTRACT)
-    return None
+        best = best or picked or None
+    return text.clip(" ".join(best), ABSTRACT) if best and len(" ".join(best)) > 90 else None
+
+
+def subject_of(title: str) -> Optional[str]:
+    """The country in "Report: Malaysia's Acts, Policies, and Practices ..."."""
+    found = re.match(r"Report: (?:The )?(.{3,40}?)['’]s? Acts, Policies", title)
+    return found and found.group(1)
+
+
+def untitled(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Some agencies' page descriptions open by repeating the title."""
+    body, title = row.get("abstract") or "", row["title"]
+    if row.get("abstract_source") in ("page", "description") and re.match(re.escape(title) + r"\s+[A-Z]", body) and len(body) > len(title) + 60:
+        return {**row, "abstract": body[len(title):].strip()}
+    return row
+
+
+def tables_of(raw: str) -> Optional[str]:
+    """A publication that is all tables says what it holds in its captions."""
+    found = {}
+    for number, caption in re.findall(r"(?m)^\s*T(?:able|ABLE) (\d+)[.—:-]+\s*([A-Z][^\n]{10,170}(?:\n[a-z][^\n]{3,120})?)", raw):
+        caption = re.sub(r"\s+", " ", caption).strip()
+        if "...." not in caption and "Continued" not in caption:
+            found.setdefault(int(number), re.sub(r"(?<!U\.S)\.?\d?$", "", caption).removesuffix(" an"))
+    return text.clip("Tables: " + "; ".join(v for _, v in sorted(found.items())) + ".", ABSTRACT) if found else None
 
 
 def month_of(raw: str) -> Optional[str]:
@@ -210,12 +314,21 @@ def month_of(raw: str) -> Optional[str]:
     return datetime.strptime(f"{match.group(1)} {match.group(2)}", "%B %Y").strftime("%Y-%m") if match else None
 
 
-def pdf_abstract(body: bytes, pages: int = 6, numeric: bool = False) -> Dict[str, Optional[str]]:
+def pdf_abstract(body: bytes, pages: int = 6, numeric: Any = False, subject: Optional[str] = None) -> Dict[str, Optional[str]]:
     read = pdftext.read(body, pages)
     raw, made = read["text"], read["made"]  # made: when the file was created
-    found = prose_from(raw, numeric)
+    workbook = re.search(r"this workbook includes \d+ tables?|RemoveTextButton", raw, re.I)
+    # numeric "tables": the publication's only sentences explain how it is made
+    if subject:  # sister reports share their opening pages; what each says about its own subject does not
+        names = re.compile(rf"\b(?:{re.escape(subject)}{'|EU' if subject == 'European Union' else ''})\b")
+        own = [b for b in blocks_of(raw) if len(b) > 160 and names.search((text.sentences(b) or [""])[0]) and "initiated" not in b[:260]]
+        raw = "\n\n".join(own) if prose_from("\n\n".join(own)) else raw
+    found, tables = None if numeric == "tables" else prose_from(raw, numeric), tables_of(raw) if numeric else None
+    if workbook and tables and not re.search(r"\d(?:%|-? ?percent) (?:increase|decrease|more|less|higher|lower)|(?:creased|up|down) (?:by )?[\d.]+(?:%|-? ?percent)", found or ""):  # its only sentences are notes to the tables
+        found = None
+    tables = None if found else tables
     return {"date": parse_date(raw[:1500]) or made or month_of(raw[:1500]),
-            "made": made, "abstract": found, "abstract_source": "pdf" if found else None}
+            "made": made, "abstract": found or tables, "abstract_source": "pdf" if found else "tables" if tables else None}
 
 
 def attached_pdf(body: bytes, base: str) -> Optional[str]:
@@ -227,6 +340,8 @@ def attached_pdf(body: bytes, base: str) -> Optional[str]:
     return links[0].replace(" ", "%20") if 1 <= len(links) <= 3 else None
 
 
+PARSER = 2  # raise it when prose_from or tables_of change: PDFs already read are then read again, a run's worth at a time
+_FROM_PDF = ("pdf", "tables")
 _BUSY = re.compile(r"timed? ?out|HTTP Error (?:429|50[0234])|reset|Remote end|too slow|IncompleteRead", re.I)
 RETRIES = 5  # runs that ask again for a document its server was too busy to give
 
@@ -235,13 +350,14 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
     """Fill abstract and date from the document itself. Marks the row tried either way."""
     if time.monotonic() > deadline:
         return row
+    read_before = bool(row.get("tried") and not row.get("again") and not row.get("fetch_error"))
     row = dict(row, tried=True)
     target = row.get("landing_url") or row["url"]
     try:
         body = web.get(target, timeout=25, retries=0)
         if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
             raise ValueError("PDF too large to read")
-        found = pdf_abstract(body, 24 if row["flagship"] else 6, bool(row.get("numeric"))) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
+        found = pdf_abstract(body, 24 if row["flagship"] else 6, row.get("numeric"), subject_of(row["title"])) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
         if not found["abstract"] and row["type"] == "oversight" and body[:5] != b"%PDF-":  # an audit's page may only link its PDF
             link = attached_pdf(body, target)
             if link:
@@ -249,6 +365,10 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
                 if inside[:5] == b"%PDF-" and len(inside) <= MAX_PDF:
                     found = {**pdf_abstract(inside), "date": found["date"]}
     except Exception as exc:  # noqa: BLE001
+        if read_before:  # only a newer parser asked for it: what the last reading found stands, and the next run asks again
+            row["reread"] = row.get("reread", 0) + 1
+            return {**row, "parser": PARSER} if row["reread"] > RETRIES or not (isinstance(exc, web.HostBusy) or _BUSY.search(f"{type(exc).__name__}: {exc}")) else row
+        row["parser"] = PARSER
         row["date"] = row.get("date") or row.get("year")
         row["fetch_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         row["gone"] = "404" in str(exc) or "410" in str(exc) or bool(row.get("guessed"))
@@ -258,12 +378,14 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         return row
     row.pop("fetch_error", None)
     row.pop("again", None)
+    row.pop("reread", None)
     month = row.get("year") or ""
     if (found["date"] or "") > date.today().isoformat() or (len(month) == 7 and not (found["date"] or "").startswith(month)):
         found["date"] = None  # a deadline named in the text, not the day it came out
     row["date"] = row.get("date") or (row.get("period_dated") and found.get("made")) or found["date"] or row.get("year")
-    if not row.get("abstract") and found["abstract"]:
+    if found["abstract_source"] in _FROM_PDF or row.get("abstract_source") in _FROM_PDF or not row.get("abstract"):
         row["abstract"], row["abstract_source"] = found["abstract"], found["abstract_source"]
+    row["parser"] = PARSER
     return row
 
 
@@ -359,7 +481,7 @@ def list_page(source: dict, url: str) -> List[dict]:
             continue
         seen.add(target)
         row = item(source, title, target, date=when, **({"year": source["year"]} if source.get("year") else {}),
-                   **{k: True for k in ("period_dated", "numeric") if source.get(k)})  # the cover shows the period covered, not the release
+                   **{k: source[k] for k in ("period_dated", "numeric") if source.get(k)})  # the cover shows the period covered, not the release
         if source.get("landing"):
             row["landing_url"] = re.sub(source["landing"]["match"], source["landing"]["to"], target)
         out.append(row)
@@ -700,7 +822,7 @@ def from_current(source: dict) -> List[dict]:
 def from_monthly(source: dict) -> List[dict]:
     """Files named by month. A month whose file is not there (yet) is dropped when the document is read."""
     return [item(source, f"{source['name']}, {date(year, month, 1):%B %Y}", source["url"].format(yyyymm=f"{year}{month:02d}"),
-                 period_dated=True, guessed=True, numeric=True) for year, month in months_since(source["first"])[:-1]]
+                 period_dated=True, guessed=True, numeric=source.get("numeric", True)) for year, month in months_since(source["first"])[:-1]]
 
 
 def expand(sources: List[dict]) -> List[dict]:
@@ -716,6 +838,7 @@ def expand(sources: List[dict]) -> List[dict]:
             url = source["url"].replace("{slug}", pub["slug"])
             out.append({**base, "id": f"{source['id']}-{pub['slug']}", "url": url, "name": pub["name"],
                         "series": [{"match": ".", "name_ko": pub["name_ko"], "type": source["fixed_type"]}],
+                        **({"numeric": pub["numeric"]} if pub.get("numeric") else {}),
                         **({"name_date": "%B %-d, %Y"} if pub.get("weekly") else {}),
                         "pages": {"url": url + "?page={n}", "from": 0, "count": pub.get("pages", 2)}})
     return out
@@ -775,7 +898,7 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             for row in found:
                 old = known.get(row["id"])
                 if old:  # keep what an earlier run read from the document
-                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "again", "fetch_error", "ko", "deep") if old.get(k)}}
+                    row = {**row, **{k: old[k] for k in ("date", "abstract", "abstract_source", "tried", "again", "fetch_error", "parser", "reread", "ko", "deep") if old.get(k)}}
                 rows.setdefault(row["id"], row)
     # A list page only shows the newest; what has scrolled off stays in the archive.
     live = {s["id"]: s for s in sources}
@@ -787,13 +910,18 @@ def collect(sources: List[dict], previous: List[dict], *, api_key: str = "", lim
             rows[key] = row
 
     pending = [r for r in rows.values() if (not r.get("tried") and not (r.get("abstract") and r.get("date"))) or 0 < r.get("again", 0) <= RETRIES]
+    behind = [r for r in rows.values() if r.get("tried") and not r.get("again") and r.get("parser", 1) < PARSER
+              and "PDF too large" not in r.get("fetch_error", "")
+              and (r.get("abstract_source") in _FROM_PDF or (not r.get("abstract") and r["url"].lower().split("?")[0].endswith(".pdf")))]
     pending.sort(key=lambda r: (r["flagship"], r["origin"] in ("feed", "list"), r["date"] or ""), reverse=True)
     with ThreadPoolExecutor(12) as pool:
         deadline = time.monotonic() + ENRICH_SECONDS
-        for row in pool.map(lambda r: enrich(r, deadline), pending[:limit]):
+        for row in pool.map(lambda r: enrich(r, deadline), (pending + behind)[:limit]):
             rows[row["id"]] = row
 
     cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
-    kept = [r for r in rows.values() if not r.get("gone") and (r["flagship"] or (r["date"] or "9") >= cutoff)]
+    kept = [untitled(r) for r in rows.values() if not r.get("gone") and (r["flagship"] or (r["date"] or "9") >= cutoff)]
     kept.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
-    return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") or bool(rows[r["id"]].get("again")) for r in pending if r["id"] in rows)}
+    print(f"  parser {PARSER}: {len(behind)} older PDFs to read again", flush=True)
+    return {"rows": kept, "status": status, "pending": sum(not rows[r["id"]].get("tried") or bool(rows[r["id"]].get("again")) for r in pending if r["id"] in rows),
+            "behind": sum(rows[r["id"]].get("parser", 1) < PARSER for r in behind)}
