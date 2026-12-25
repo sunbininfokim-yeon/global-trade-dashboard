@@ -52,7 +52,13 @@ jobs:
       - name: Shared article pool
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_articles
+        # Gemini sorts the headlines the rules cannot (수급 이슈·전망·현황·시황).
+        # Each headline is sent once; without the key the rules' guess stands.
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
         run: |
+          # A manual run also scores rules and Gemini against the answer sheet.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then python classify.py evaluate --llm; fi
           python build.py
           python -m unittest discover -s tests
           # Staged here; the commit step below takes it along.

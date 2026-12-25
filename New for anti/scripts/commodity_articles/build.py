@@ -20,6 +20,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import classify
+
 DATA = Path(__file__).resolve().parents[2] / "public" / "data"
 OUT = DATA / "commodity_articles_v1.json"
 SCHEMA = "commodity_articles_v1"
@@ -100,7 +102,7 @@ def collect(reports, measures):
         if i["id"] in hidden or not i.get("commodities") or not i.get("published_at"):
             continue
         rows.append(article("news" if i.get("publisher_type") == "news" else "official", i["id"], i["published_at"][:10], i["title"]["original"],
-                            i["title"].get("ko"), i["url"], i.get("agency_ko") or i.get("agency"), i["commodities"], i.get("countries") or []))
+                            i["title"].get("ko"), i["url"], i.get("agency_ko") or i.get("agency"), i["commodities"], i.get("countries") or [], source=i["source_id"]))
     for s in measures["signals"]:
         rows.append(article("news" if s.get("news") else "official", s["id"], s["date"], s["title"], s.get("title_ko"), s["url"], s["agency"],
                             s["commodities"], [s["iso3"]], supply_effect=s["supply_effect"], measure_ids=s["measure_ids"]))
@@ -149,7 +151,7 @@ def link(rows, facilities, places):
     return rows
 
 
-def build(data=DATA):
+def build(data=DATA, previous=(), answer=classify.ask):
     read = lambda p: json.loads((data / p).read_text(encoding="utf-8"))
     reports, measures = read("commodity_reports_v1.json"), read("commodity_measures_v1.json")
     facilities = [f for p in sorted((data / "resource_monitor/countries").glob("*.json")) for f in json.loads(p.read_bytes())]
@@ -157,16 +159,22 @@ def build(data=DATA):
     places |= {("new", "caledonia"), ("jordan",), ("georgia",), ("niger",), ("chad",), ("guinea",), ("south", "africa"), ("western", "australia"),
                ("queensland",), ("ontario",), ("quebec",), ("alberta",), ("texas",), ("nevada",), ("utah",), ("alaska",), ("arizona",), ("siberia",)}
     rows = link(merge(collect(reports, measures)), facilities, places)
-    return {"schema_version": SCHEMA, "generated_at": reports["generated_at"], "goods": GOODS, "effects": measures["labels"]["effect"], "items": rows}
+    classify.sort_articles(rows, previous, answer)
+    return {"schema_version": SCHEMA, "types": classify.TYPES, "generated_at": reports["generated_at"], "goods": GOODS, "effects": measures["labels"]["effect"], "items": rows}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
-    doc = build()
+    previous = json.loads(args.out.read_text(encoding="utf-8"))["items"] if args.out.exists() else []
+    doc = build(previous=previous)
     args.out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(doc['items'])} articles, {sum('facilities' in r for r in doc['items'])} linked to a facility")
+    counts = {}
+    for r in doc["items"]:
+        counts[r["type"], r["type_by"]] = counts.get((r["type"], r["type_by"]), 0) + 1
+    print(", ".join(f"{t}/{by} {n}" for (t, by), n in sorted(counts.items())))
     return 0
 
 

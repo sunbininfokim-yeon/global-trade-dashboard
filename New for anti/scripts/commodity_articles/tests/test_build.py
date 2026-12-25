@@ -1,6 +1,10 @@
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import classify as C  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("commodity_articles_build", Path(__file__).resolve().parents[1] / "build.py")
 B = importlib.util.module_from_spec(spec)
@@ -50,7 +54,7 @@ class Pool(unittest.TestCase):
 
     def test_real_pool_has_no_repeat_and_no_export_notice(self):
         import json
-        doc = B.build()
+        doc = B.build(answer=lambda items: {})
         reports = json.loads((B.DATA / "commodity_reports_v1.json").read_text(encoding="utf-8"))
         board = {i for ids in reports["boards"].values() for i in ids}
         self.assertTrue(doc["items"])
@@ -58,6 +62,38 @@ class Pool(unittest.TestCase):
         urls = [r["url"] for r in doc["items"] if r["kind"] != "measure"]
         self.assertEqual(len(urls), len(set(urls)))
         self.assertFalse(any("names" in r for r in doc["items"]))
+
+
+class Sort(unittest.TestCase):
+    def row(self, title, **more):
+        return {"id": title, "kind": "news", "title": title, **more}
+
+    def test_only_unclear_headlines_are_asked_and_answers_are_carried(self):
+        asked = []
+
+        def answer(items):
+            asked.append([i["key"] for i in items])
+            return {i["key"]: ("issue", "tighter") for i in items}
+        rows = lambda: [self.row("Oil Outlook"), self.row("Mine strike"), self.row("Halt", supply_effect="decrease")]
+        first = C.sort_articles(rows(), (), answer)
+        self.assertEqual([(r["type"], r["type_by"]) for r in first], [("outlook", "rule"), ("issue", "gemini"), ("issue", "measure")])
+        self.assertEqual(first[1]["impact"], "tighter")
+        again = C.sort_articles(rows(), first, answer)
+        self.assertEqual(again, first)
+        self.assertEqual(asked, [["Mine strike"], []])
+
+    def test_without_an_answer_the_guess_stands_and_says_so(self):
+        row = C.sort_articles([self.row("Mine strike", source="x")], (), lambda items: {})[0]
+        self.assertEqual((row["type"], row["type_by"]), ("issue", "guess"))
+        self.assertNotIn("source", row)
+
+    def test_a_failing_or_odd_reply_is_never_an_error(self):
+        def broken(*_):
+            raise OSError("down")
+        quiet = lambda *_: None
+        self.assertEqual(C.ask([{"key": "a", "title": "t"}], "k", broken, quiet), {})
+        reply = lambda *_: {"candidates": [{"content": {"parts": [{"text": '[{"key":"a","type":"nonsense"},{"key":"zz","type":"issue"},{"key":"b","type":"price"}]'}]}}]}
+        self.assertEqual(C.ask([{"key": "a", "title": "t"}, {"key": "b", "title": "t"}], "k", reply, quiet), {"b": ("price", "unclear")})
 
 
 if __name__ == "__main__":
