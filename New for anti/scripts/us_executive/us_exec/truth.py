@@ -20,7 +20,8 @@ _TS, _EXT, _DC = "{https://truthsocial.com/ns}", "{https://www.trumpstruth.org/r
 
 def _text(markup: str) -> str:
     markup = re.sub(r"(?i)<br\s*/?>|</p>", "\n", html.unescape(markup or ""))
-    lines = [re.sub(r"[ \t\xa0]+", " ", line).strip() for line in html.unescape(re.sub(r"<[^>]+>", " ", markup)).split("\n")]
+    lines = [re.sub(r"[ \t\xa0]+", " ", line).strip() for line in html.unescape(re.sub(r"<[^>]+>", "", markup)).split("\n")]
+    lines = [line for line in lines if not re.fullmatch(r"(?:View (?:image|video|link|media)s?\s*)+", line, re.I)]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 

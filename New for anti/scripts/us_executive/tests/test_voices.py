@@ -159,11 +159,11 @@ class Tasks(unittest.TestCase):
         self.assertFalse(any("donald-trump" in t[1] and len(t[1]) > 1 for t in found))
         rows = [{"title": t, "outlet": o, "site": "", "date": "2026-12-01", "link": "l"} for t, o in
                 [("Press Gaggle: Donald Trump Speaks to Reporters Before Marine One Departure", "Roll Call"), ("Trump press conference: 5 takeaways", "Vox"),
-                 ("Full transcript: President Trump interview with NBC", "NBC News"), ("Donald Trump Jr. interview on Newsmax", "Newsmax")]]
+                 ("Full transcript: President Trump interview with NBC", "NBC News"), ("FULL INTERVIEW President Trump Youngstown", "YouTube"), ("Donald Trump Jr. interview on Newsmax", "Newsmax")]]
         self.assertEqual([r["outlet"] for r in voices.interviews(rows, boss)], ["Roll Call", "NBC News"])
 
     def test_truth_feed(self):
-        def item(number, kind="original", said="&lt;p&gt;TARIFFS are &amp;amp; will be great!&lt;/p&gt;&lt;p&gt;Thank you&lt;/p&gt;"):
+        def item(number, kind="original", said="&lt;p&gt;TARIFFS are &amp;amp; will be great!&lt;/p&gt;&lt;p&gt;Thank &lt;a&gt;&lt;span&gt;yo&lt;/span&gt;&lt;span&gt;u&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;View image&lt;/p&gt;"):
             return (f'<item><title>x</title><pubDate>Fri, 25 Dec 2026 00:07:33 +0000</pubDate><description>{said}</description><dc:creator>Donald J. Trump</dc:creator>'
                     f'<ts:originalId>{number}</ts:originalId><ts:originalUrl>https://truthsocial.com/@realDonaldTrump/{number}</ts:originalUrl><a:postType>{kind}</a:postType><a:removed>false</a:removed></item>')
         feed = ('<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ts="https://truthsocial.com/ns" xmlns:a="https://www.trumpstruth.org/rss-extensions"><channel>'

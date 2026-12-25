@@ -121,6 +121,15 @@ def interview_query(names: List[str], window: str) -> str:
 
 
 OWN_RECORD = ("Roll Call", "C-SPAN", "The White House")  # outlets that carry the president's press sessions whole
+PRESS_NAMES = re.compile(r"(?:Roll Call|C-SPAN|The White House|CNBC|NBC News|CBS News|ABC News|PBS|NPR|BBC|CNN|Fox News|Fox Business|Newsmax|NewsNation|Bloomberg|Reuters|AP News|Associated Press"
+                         r"|The New York Times|The Wall Street Journal|WSJ|The Washington Post|TIME|Time Magazine|Politico|Axios|New York Post|The Atlantic|Financial Times|Semafor|Breitbart|The Daily Caller|USA Today|The Hill|Rev)\b.{0,60}", re.I)
+
+
+def president_row(kind: str, title: str, outlet: str) -> bool:
+    """Uploads of old clips and other people's posts carry the president's name too; only the press itself counts."""
+    if re.search(r"\bTrump,? Jr|coronavirus|\b20(?:0\d|1\d|2[0-5])\b", title, re.I) or not PRESS_NAMES.fullmatch(outlet):
+        return False
+    return kind == "interview" or (kind == "press" and any(o in outlet for o in OWN_RECORD))
 
 
 def president_queries(window: str) -> List[str]:
@@ -133,8 +142,7 @@ def interviews(rows: Iterable[dict], person: dict) -> List[dict]:
     kept = []
     for row in rows:
         kind = interview_kind(row["title"], person["name"])
-        if person["rank"] == "president" and (kind == "testimony" or re.search(r"\bTrump,? Jr", row["title"])
-                                              or (kind == "press" and not row["outlet"].startswith(OWN_RECORD) and not any(o in row["outlet"] for o in OWN_RECORD))):
+        if kind and person["rank"] == "president" and not president_row(kind, row["title"], row["outlet"]):
             continue
         if kind and "x.com" not in row["site"]:
             key = hashlib.sha1(f"{person['id']}|{row['title'].lower()}".encode()).hexdigest()[:12]
