@@ -223,7 +223,7 @@ def fetch_port_sizes(config: dict[str, Any], today: date, sleep: Callable[[float
 
 # --------------------------------------------------------------------- matrix
 
-def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]], min_kg: float = UNIT_CHECK_MIN_KG) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Rows whose weight cannot be right, re-weighed from their value.
 
     Oil and gas have one world price, so a big flow declared at a fifth of the year's median
@@ -232,7 +232,7 @@ def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[
 
     seg_of, check = hs_to_segment(config), set(config.get("unit_value_check", []))
     price: dict[tuple[str, str], list[float]] = defaultdict(list)
-    usable = lambda r: seg_of.get(r["hs"]) in check and r["net_wgt_kg"] >= UNIT_CHECK_MIN_KG and r["value_usd"] > 0
+    usable = lambda r: seg_of.get(r["hs"]) in check and r["net_wgt_kg"] >= min_kg and r["value_usd"] > 0
     for r in rows:
         if usable(r):
             price[(r["hs"], r["year"])].append(r["value_usd"] / r["net_wgt_kg"])

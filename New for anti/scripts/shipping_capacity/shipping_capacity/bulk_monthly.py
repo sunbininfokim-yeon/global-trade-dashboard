@@ -1,0 +1,299 @@
+"""Month-by-month tonnes behind the bulk cargo map: grain, coal and LNG between economies.
+
+The annual map (``bulk_trade_mix``) says how much moves in a year. Crops, heating coal and LNG
+are seasonal, so this gives each country pair its months from UN Comtrade's monthly HS trade, and
+each port its months of dry bulk and tanker tonnes from IMF PortWatch (whole port, never one
+commodity). The screen scales the annual pair, its ports and ship sizes to the chosen month: the
+split over ports stays the annual one.
+
+A month neither side has filed is ``null``, never a twelfth of the year. So is a month where only
+the side that sees little of the pair has filed (Australia hides coal partners, for example).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from shipping_capacity import bulk_trade_mix as bulk
+from shipping_capacity.country_ports import DAILY, SAFE_ISO3, SAFE_PORT_ID, PortWatchPortsClient, _as_date
+
+SEGMENTS = ("wheat", "corn", "soybean", "coal", "lng")
+MONTHLY_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
+RAW_PATH = bulk.ROOT / "generated" / "bulk_monthly_raw.csv.gz"
+META_PATH = bulk.ROOT / "generated" / "bulk_monthly_meta.json"
+PORTS_PATH = bulk.ROOT / "generated" / "bulk_port_months.json"
+OUTPUT_PATH = bulk.DATA / "bulk_trade_monthly_v1.json"
+FIELDS = ["period", "hs", "reporter", "partner", "flow", "net_wgt_kg", "value_usd"]
+WINDOW = 27  # months back from the last full one: two years to compare, plus the reporting lag
+PERIODS_PER_CALL = 3
+MIN_KG = 500_000  # a smaller month between two economies is dropped (it reads as zero)
+MIN_USD = 200_000  # a row without a weight above this value makes the month unknown, not zero
+SEES_ENOUGH = 0.7  # one side alone counts when it saw this much of the pair's annual tonnes
+UNIT_CHECK_MIN_KG = 20_000_000
+PORT_FIELDS = ("import_dry_bulk", "export_dry_bulk", "import_tanker", "export_tanker")
+PORT_BATCH = 10
+PORT_ROW_LIMIT = 1000  # ArcGIS page size: a full page means a cut answer
+
+
+def window(today: date, count: int = WINDOW) -> list[str]:
+    """The last ``count`` full months, oldest first, as YYYYMM."""
+    last = today.year * 12 + today.month - 2
+    return [f"{i // 12}{i % 12 + 1:02d}" for i in range(last - count + 1, last + 1)]
+
+
+def hs_codes(config: dict[str, Any]) -> dict[str, str]:
+    return {hs: seg for hs, seg in bulk.hs_to_segment(config).items() if seg in SEGMENTS}
+
+
+# ---------------------------------------------------------------------- fetch
+
+class ComtradeMonthly:
+    def __init__(self, api_key: str, timeout_seconds: int = 180) -> None:
+        self.api_key, self.timeout_seconds, self.calls = api_key, timeout_seconds, 0
+
+    def monthly(self, *, hs: str, periods: list[str], reporters: list[str]) -> list[dict[str, Any]]:
+        params = {"reporterCode": ",".join(reporters), "period": ",".join(periods), "cmdCode": hs, "flowCode": "X,M",
+                  "partner2Code": "0", "customsCode": "C00", "motCode": "0", "includeDesc": "false"}
+        request = urllib.request.Request(MONTHLY_URL + "?" + urllib.parse.urlencode(params), headers={
+            "Ocp-Apim-Subscription-Key": self.api_key, "User-Agent": "global-trade-dashboard/1.0", "Accept": "application/json"})
+        self.calls += 1
+        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            body = json.load(response)
+        if not isinstance(body, dict) or body.get("error") or not isinstance(body.get("data"), list):
+            raise RuntimeError(f"Comtrade error: {str(body.get('error') if isinstance(body, dict) else body)[:200]}")
+        if body.get("mayBeTruncated"):
+            raise RuntimeError(f"Comtrade response may be truncated ({hs} {periods})")
+        return body["data"]
+
+
+def fetch(config: dict[str, Any], client: Any, periods: list[str], sleep: Callable[[float], None] = time.sleep) -> tuple[list[dict[str, Any]], dict[str, list[str]]]:
+    """Rows between two economies, and which reporters filed anything at all per month."""
+    reporters = sorted(bulk.reporter_codes(config).values(), key=int)
+    rows: list[dict[str, Any]] = []
+    filed: dict[str, set[str]] = defaultdict(set)
+    for hs in sorted(hs_codes(config)):
+        for i in range(0, len(periods), PERIODS_PER_CALL):
+            for attempt in range(4):
+                sleep(2.5)
+                try:
+                    data = client.monthly(hs=hs, periods=periods[i:i + PERIODS_PER_CALL], reporters=reporters)
+                    break
+                except urllib.error.HTTPError as exc:
+                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                        raise
+                    sleep(15 * (attempt + 1))
+            for r in data:
+                period, reporter, partner = str(r.get("period")), str(r.get("reporterCode")), str(r.get("partnerCode"))
+                filed[period].add(reporter)
+                if partner == "0":
+                    continue
+                kg, usd = bulk._num(r.get("netWgt")) or 0, bulk._num(r.get("primaryValue")) or 0
+                if not kg and r.get("qtyUnitCode") == 8:  # the quantity itself is in kg
+                    kg = bulk._num(r.get("qty")) or 0
+                if kg >= MIN_KG or (not kg and usd >= MIN_USD):
+                    rows.append({"period": period, "hs": hs, "reporter": reporter, "partner": partner, "flow": r.get("flowCode"),
+                                 "net_wgt_kg": round(kg), "value_usd": round(usd)})
+    return rows, {p: sorted(v, key=int) for p, v in sorted(filed.items())}
+
+
+def fetch_ports(iso3: list[str], periods: list[str], client: Any, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    """portid -> month -> [dry in, dry out, tanker in, tanker out] in tonnes."""
+    if not all(SAFE_ISO3.match(c) for c in iso3):
+        raise ValueError("unsafe ISO3")
+    stats = [{"statisticType": "sum", "onStatisticField": f, "outStatisticFieldName": f"s_{f}"} for f in PORT_FIELDS]
+    stats.append({"statisticType": "max", "onStatisticField": "date", "outStatisticFieldName": "latest"})
+    ports: dict[str, dict[str, list[int]]] = defaultdict(dict)
+    latest = ""
+    for period in periods:
+        y, m = int(period[:4]), int(period[4:])
+        start, end = date(y, m, 1), date(y + m // 12, m % 12 + 1, 1)
+        for i in range(0, len(iso3), PORT_BATCH):
+            params = {"where": "ISO3 IN (" + ",".join(f"'{c}'" for c in iso3[i:i + PORT_BATCH]) + f") AND date >= DATE '{start}' AND date < DATE '{end}'",
+                      "groupByFieldsForStatistics": "portid", "outStatistics": json.dumps(stats)}
+            for attempt in range(4):
+                sleep(0.3)
+                try:
+                    rows = client._query(DAILY, params)
+                    break
+                except Exception:  # noqa: BLE001 — retried, then raised
+                    if attempt == 3:
+                        raise
+                    sleep(8 * (attempt + 1))
+            if len(rows) >= PORT_ROW_LIMIT:
+                raise RuntimeError("PortWatch answer may be cut")
+            for r in rows:
+                if not SAFE_PORT_ID.match(str(r.get("portid", ""))):
+                    continue
+                latest = max(latest, _as_date(r.get("latest")) or "")
+                values = [round(r.get(f"s_{f}") or 0) for f in PORT_FIELDS]
+                if any(values):
+                    ports[r["portid"]][period] = values
+    return {"source": "IMF PortWatch Daily_Ports_Data (monthly sums)", "latest_date": latest, "periods": periods,
+            "ports": {k: ports[k] for k in sorted(ports, key=lambda p: int(p[4:]))}}
+
+
+# ---------------------------------------------------------------------- build
+
+def sides(config: dict[str, Any], rows: list[dict[str, Any]], period_key: str) -> tuple[dict[tuple, float], set[tuple]]:
+    """(period, segment, origin, destination, 'X' or 'M') -> tonnes, and the cells whose weight is missing."""
+    seg_of, iso = hs_codes(config), bulk.code_to_iso(config)
+    name = lambda code: iso.get(code, f"m:{code}")
+    hidden = set(config.get("hidden_partner_codes", []))
+    hidden_by = {r: set(v) for r, v in config.get("hidden_by_reporter", {}).items()}
+    excluded = {(e["reporter"], e["segment"]) for e in config.get("excluded", [])}
+    out: dict[tuple, float] = defaultdict(float)
+    unweighed: set[tuple] = set()
+    for r in rows:
+        seg = seg_of.get(r["hs"])
+        if not seg or r["flow"] not in ("X", "M") or r["partner"] in hidden:
+            continue
+        reporter, partner = name(r["reporter"]), name(r["partner"])
+        if r["flow"] == "X" and r["partner"] in hidden_by.get(reporter, set()):
+            continue
+        origin, dest = (reporter, partner) if r["flow"] == "X" else (partner, reporter)
+        if origin == dest or (origin, seg) in excluded:
+            continue
+        key = (r[period_key], seg, origin, dest, r["flow"])
+        if r["net_wgt_kg"] > 0:
+            out[key] += r["net_wgt_kg"] / 1000
+        else:
+            unweighed.add(key)
+    return out, unweighed
+
+
+def month_tonnes(own: float | None, mirror: float | None, year_own: float, year_mirror: float) -> float | None:
+    """The annual rule (the larger report) for one month; None when what was filed cannot tell."""
+    if own is not None and mirror is not None:
+        return max(own, mirror)
+    value, year = (own, year_own) if own is not None else (mirror, year_mirror)
+    if value is None or year < SEES_ENOUGH * max(year_own, year_mirror, 1):
+        return None
+    return value
+
+
+def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict[str, Any]], rows: list[dict[str, Any]], meta: dict[str, Any],
+          port_months: dict[str, Any] | None, ports_year: dict[str, Any] | None, now: datetime) -> dict[str, Any]:
+    periods = meta["periods"]
+    as_year = [{**r, "year": r["period"]} for r in rows]
+    fixed, repaired = bulk.repair_weights(config, as_year, UNIT_CHECK_MIN_KG)
+    tonnes, unweighed = sides(config, fixed, "period")
+    codes = bulk.reporter_codes(config)
+    filed = {p: set(v) for p, v in meta["filed"].items()}
+    annual_pairs = [p for p in annual["pairs"] if p["segment"] in SEGMENTS and p.get("mix")]
+    year_rows, _ = bulk.repair_weights(config, [r for r in annual_rows if r["hs"] in hs_codes(config)])
+    year_sides, _ = sides(config, year_rows, "year")
+
+    def side(period: str, p: dict[str, Any], flow: str) -> float | None:
+        reporter = codes.get(p["origin"] if flow == "X" else p["destination"])
+        key = (period, p["segment"], p["origin"], p["destination"], flow)
+        if reporter not in filed.get(period, set()) or key in unweighed:
+            return None
+        return tonnes.get(key, 0.0)
+
+    pairs: dict[str, list[int | None]] = {}
+    for p in annual_pairs:
+        yo, ym = (year_sides.get((p["year"], p["segment"], p["origin"], p["destination"], f), 0.0) for f in ("X", "M"))
+        values = [month_tonnes(side(m, p, "X"), side(m, p, "M"), yo, ym) for m in periods]
+        if any(v is not None for v in values):
+            pairs[f"{p['segment']}|{p['origin']}|{p['destination']}"] = [None if v is None else round(v) for v in values]
+
+    coverage, checks = {}, {}
+    for seg in SEGMENTS:
+        mine = [p for p in annual_pairs if p["segment"] == seg]
+        total = sum(p["t"] for p in mine) or 1
+        have = lambda p, i: (pairs.get(f"{seg}|{p['origin']}|{p['destination']}") or [None] * len(periods))[i] is not None
+        coverage[seg] = [round(sum(p["t"] for p in mine if have(p, i)) / total, 3) for i in range(len(periods))]
+        # Twelve months against the same year's annual figure: how well the two sources close.
+        year_t = month_t = 0.0
+        for p in mine:
+            v = [pairs.get(f"{seg}|{p['origin']}|{p['destination']}", [None] * len(periods))[i] for i, m in enumerate(periods) if m[:4] == p["year"]]
+            if len(v) == 12 and None not in v:
+                year_t += p["t"]
+                month_t += sum(v)
+        checks[seg] = {"annual_t": round(year_t), "months_t": round(month_t), "ratio": round(month_t / year_t, 3) if year_t else None}
+
+    observed: dict[str, dict[str, list[float | None]]] = {}
+    if port_months and ports_year:
+        kinds = [("dry_bulk", "import"), ("dry_bulk", "export"), ("tanker", "import"), ("tanker", "export")]
+        for i, m in enumerate(periods):
+            if m[:4] + "-" + m[4:] >= (port_months.get("latest_date") or "")[:7]:  # the last month seen may be half a month
+                continue
+            data = {"countries": [{"iso3": c["iso3"], "ports": [{**q, "year": {
+                "dry_bulk": {"import_t": v[0], "export_t": v[1]}, "tanker": {"import_t": v[2], "export_t": v[3]}}}
+                for q in c.get("ports", []) if (v := port_months["ports"].get(q["portid"], {}).get(m))]} for c in ports_year["countries"]]}
+            for pid, cell in bulk.observed_ports(config, data).items():
+                for kind, flow in kinds:
+                    if f"{kind}_{flow}" in cell:
+                        observed.setdefault(pid, {}).setdefault(f"{kind}_{flow}", [None] * len(periods))[i] = cell[f"{kind}_{flow}"]
+
+    iso_of = {v: k for k, v in codes.items()}
+    last = {iso_of[c]: max(m for m in periods if c in filed.get(m, set())) for c in {c for v in filed.values() for c in v} if c in iso_of}
+    return {
+        "schema_version": "bulk_trade_monthly_v1", "generated_at": now.isoformat(timespec="seconds"), "fetched_at": meta.get("fetched_at"),
+        "source": "UN Comtrade monthly HS trade (net weight); IMF PortWatch Daily_Ports_Data (whole port, monthly sums)",
+        "segments": list(SEGMENTS), "months": [f"{m[:4]}-{m[4:]}" for m in periods], "coverage": coverage, "checks": checks,
+        "last_filed": {k: f"{v[:4]}-{v[4:]}" for k, v in sorted(last.items())},
+        "never_filed": sorted(k for k in codes if k not in last),
+        "pairs": pairs, "ports": observed, "port_latest": (port_months or {}).get("latest_date"), "weight_repairs": len(repaired),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--fetch", action="store_true")
+    args = parser.parse_args(argv)
+    config = json.loads(bulk.CONFIG_PATH.read_text(encoding="utf-8"))
+    now = datetime.now(timezone.utc)
+    if args.fetch:
+        key = os.environ.get("COMTRADE_API_KEY")
+        if not key:
+            print("COMTRADE_API_KEY missing", file=sys.stderr)
+            return 1
+        periods, client = window(now.date()), ComtradeMonthly(key)
+        rows, filed = fetch(config, client, periods)
+        if not rows:
+            print("Comtrade returned no monthly rows; keeping the previous file", file=sys.stderr)
+            return 1
+        with gzip.open(RAW_PATH, "wt", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+        META_PATH.write_text(json.dumps({"periods": periods, "filed": filed, "fetched_at": now.isoformat(timespec="seconds"),
+                                         "rows": len(rows), "calls": client.calls}, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"fetched {len(rows)} rows in {client.calls} calls", file=sys.stderr)
+        try:
+            ports = fetch_ports(sorted({c["iso3"] for c in config["countries"]}), periods, PortWatchPortsClient(120))
+            PORTS_PATH.write_text(json.dumps(ports, separators=(",", ":")) + "\n", encoding="utf-8")
+            print(f"fetched PortWatch months for {len(ports['ports'])} ports", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001 — trade months stand on their own
+            print(f"warning: PortWatch months not refreshed: {exc!r}"[:400], file=sys.stderr)
+    meta, annual = bulk._load(META_PATH), bulk._load(bulk.OUTPUT_PATH)
+    if not meta or not annual or not RAW_PATH.exists():
+        print("no monthly cache; run with --fetch", file=sys.stderr)
+        return 1
+    with gzip.open(RAW_PATH, "rt", encoding="utf-8") as f:
+        rows = [{**r, "net_wgt_kg": float(r["net_wgt_kg"]), "value_usd": float(r["value_usd"] or 0)} for r in csv.DictReader(f)]
+    ports = bulk._load(PORTS_PATH)
+    if ports and ports["periods"] != meta["periods"]:  # kept from an earlier window: months still match by name
+        print("note: PortWatch months are from an earlier run", file=sys.stderr)
+    out = build(config, annual, bulk.read_raw(), rows, meta, ports, bulk._load(bulk.PORTS_YEAR_PATH), now)
+    OUTPUT_PATH.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"wrote {OUTPUT_PATH.name}: {len(out['pairs'])} pairs, {len(out['ports'])} ports; closure {({k: v['ratio'] for k, v in out['checks'].items()})}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
