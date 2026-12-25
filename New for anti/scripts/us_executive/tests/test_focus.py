@@ -156,6 +156,14 @@ class Sources(unittest.TestCase):
             found = reports.pdf_abstract(b"", 6, True)
         self.assertEqual((found["abstract"], found["abstract_source"]), ("Tables: Mine production of gold in the United States, by states; Gold prices.", "tables"))
 
+    def test_sister_reports_open_with_their_own_country(self):
+        self.assertEqual(reports.subject_of("Report: The European Union's Acts, Policies, and Practices Relating to X"), "European Union")
+        raw = ("INTRODUCTION\n\nBecause demand is finite at any given point in time, structural excess capacity and production limit and deter investment in the United States. "
+               "This harm is felt by workers across the country and in many industries.\n\nMalaysia implements multiple mechanisms that together sustain structural excess capacity and "
+               "production. Most notably, these mechanisms include subsidies to the electronics sector and preferential loans to state firms.\n")
+        with mock.patch.object(pdftext, "read", return_value={"text": raw, "made": None}):
+            self.assertTrue(reports.pdf_abstract(b"", 6, None, "Malaysia")["abstract"].startswith("Malaysia implements"))
+
     def test_an_improved_parser_reads_old_pdfs_again_and_keeps_them_when_it_cannot(self):
         source = {"id": "s", "dept": "treasury", "adapter": "feed"}
         old = {"id": "x", "source_id": "s", "origin": "feed", "url": "https://x/a.pdf", "title": "T", "type": "statistics", "flagship": False, "date": "2026-10-01",

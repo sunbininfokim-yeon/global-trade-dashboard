@@ -183,7 +183,7 @@ _PDF_BOILER = re.compile(
     r"^in this report, the u\.s\. energy|^data in this report are|is prepared by the bureau of the fiscal|publication is based on data provided|"
     r"annual report will (?:also )?use|operating indicates the|operating status of|no data reported|embargoed until|^see tables? |^note:|"
     r"functions independently from all other|lapse in (?:federal )?(?:funding|appropriations)|government auditing standards|"
-    r"^this (?:report|document) (?:references|is available|and all other)|issn|all rights reserved|supersede|^for additional|\bFY\d\d FY\d\d|^\$ bn|subject: |^dear m|\bdear mr|^for the purposes of this investigation|largest survey efforts|there is increasing international recognition|financing estimates released by|assumed buyback amounts|submit your responses|even if you are not scheduled|a dataset of all|not released by the time|published to meet the needs|modified cash basis|deductions from gross|final survey is conducted|ginners are asked|soma do not directly|^additionally, buybacks|liquidity support buybacks|cash management buyback|major information sources|triad of treasury|collected by telephone|bales ginned are estimated|not updated in this week|estimated cost of (?:this |the )?report|meant to be illustrative|^\*|marketable borrowing estimates are|shaded area|"
+    r"^this (?:report|document) (?:references|is available|and all other)|issn|all rights reserved|supersede|^for additional|\bFY\d\d FY\d\d|^\$ bn|subject: |^dear m|\bdear mr|^for the purposes of this investigation|largest survey efforts|there is increasing international recognition|financing estimates released by|assumed buyback amounts|\bsoma\b|omb.s borrowing|^parties as relevant|submit your responses|even if you are not scheduled|a dataset of all|not released by the time|published to meet the needs|modified cash basis|deductions from gross|final survey is conducted|ginners are asked|soma do not directly|^additionally, buybacks|liquidity support buybacks|cash management buyback|major information sources|triad of treasury|collected by telephone|bales ginned are estimated|not updated in this week|estimated cost of (?:this |the )?report|meant to be illustrative|^\*|marketable borrowing estimates are|shaded area|"
     r"is issued pursuant to|under contract to the|we publish this report to|^section [ivx]+ |chemical symbol and abbreviation|^\W?schedule b\W|^table \d", re.I)
 _END = re.compile(r"[.!?:;][\"”’)]*\d{0,2}$")
 
@@ -284,6 +284,12 @@ def prose_from(raw: str, numeric: bool = False) -> Optional[str]:
     return text.clip(" ".join(best), ABSTRACT) if best and len(" ".join(best)) > 90 else None
 
 
+def subject_of(title: str) -> Optional[str]:
+    """The country in "Report: Malaysia's Acts, Policies, and Practices ..."."""
+    found = re.match(r"Report: (?:The )?(.{3,40}?)['’]s? Acts, Policies", title)
+    return found and found.group(1)
+
+
 def untitled(row: Dict[str, Any]) -> Dict[str, Any]:
     """Some agencies' page descriptions open by repeating the title."""
     body, title = row.get("abstract") or "", row["title"]
@@ -308,11 +314,14 @@ def month_of(raw: str) -> Optional[str]:
     return datetime.strptime(f"{match.group(1)} {match.group(2)}", "%B %Y").strftime("%Y-%m") if match else None
 
 
-def pdf_abstract(body: bytes, pages: int = 6, numeric: Any = False) -> Dict[str, Optional[str]]:
+def pdf_abstract(body: bytes, pages: int = 6, numeric: Any = False, subject: Optional[str] = None) -> Dict[str, Optional[str]]:
     read = pdftext.read(body, pages)
     raw, made = read["text"], read["made"]  # made: when the file was created
     workbook = re.search(r"this workbook includes \d+ tables?|RemoveTextButton", raw, re.I)
     # numeric "tables": the publication's only sentences explain how it is made
+    if subject:  # sister reports share their opening pages; what each says about its own subject does not
+        own = [b for b in blocks_of(raw) if subject in b and len(b) > 160 and "initiated" not in b[:260]]
+        raw = "\n\n".join(own) if prose_from("\n\n".join(own)) else raw
     found, tables = None if numeric == "tables" else prose_from(raw, numeric), tables_of(raw) if numeric else None
     if workbook and tables and not re.search(r"\d(?:%|-? ?percent) (?:increase|decrease|more|less|higher|lower)|(?:creased|up|down) (?:by )?[\d.]+(?:%|-? ?percent)", found or ""):  # its only sentences are notes to the tables
         found = None
@@ -347,7 +356,7 @@ def enrich(row: dict, deadline: float = float("inf")) -> dict:
         body = web.get(target, timeout=25, retries=0)
         if body[:5] == b"%PDF-" and len(body) > (MAX_FLAGSHIP_PDF if row["flagship"] else MAX_PDF):
             raise ValueError("PDF too large to read")
-        found = pdf_abstract(body, 24 if row["flagship"] else 6, row.get("numeric")) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
+        found = pdf_abstract(body, 24 if row["flagship"] else 6, row.get("numeric"), subject_of(row["title"])) if body[:5] == b"%PDF-" else page_abstract(body, row["title"])
         if not found["abstract"] and row["type"] == "oversight" and body[:5] != b"%PDF-":  # an audit's page may only link its PDF
             link = attached_pdf(body, target)
             if link:
