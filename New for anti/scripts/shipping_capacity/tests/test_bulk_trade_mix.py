@@ -274,6 +274,12 @@ class PortSplitTests(unittest.TestCase):
         for port, t in used.items():
             self.assertLess(t, 1.15 * data["port_observed"]["ports"][port]["dry_bulk_import"], port)
 
+    def test_qatar_lng_follows_the_importer(self):
+        rows = [row("2024", "271111", "634", "410", "X", 15_100_000), row("2025", "271111", "410", "634", "M", 7_000_000), row("2024", "271111", "634", "50", "X", 3_800_000)]
+        pairs = b.matrix(CONFIG, rows)["pairs"]
+        self.assertEqual(pairs[("lng", "QAT", "KOR")]["t"], 7_000_000)
+        self.assertEqual(pairs[("lng", "QAT", "BGD")]["t"], 3_800_000)  # no importer report
+
     def test_oil_declared_at_a_silly_price_is_reweighed(self):
         rows = [row("2025", "2709", str(i), "156", "X", 1_000_000, usd=500_000_000) for i in range(1, 11)]
         bad = row("2025", "2709", "764", "360", "M", 43_000_000, usd=1_400_000_000)      # 33 USD/t
