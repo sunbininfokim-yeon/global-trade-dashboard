@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import date
 
-from us_exec import korean, officials, voices
+from us_exec import korean, officials, text, voices
 import voices as run
 
 FEED = b"""<rss><channel><item><title>Trade chief Greer speaks with 'Squawk Box' - CNBC</title><link>https://news.google.com/rss/articles/a</link>
@@ -84,6 +84,20 @@ class Roster(unittest.TestCase):
         self.assertTrue(all(sum(r["dept"] == d and r["rank"] == "secretary" for r in rows) for d in {r["dept"] for r in rows}))
         handles = [r["x"].lower() for r in rows if r.get("x")]
         self.assertEqual(len(handles), len(set(handles)))
+
+
+class Congress(unittest.TestCase):
+    def test_testimony_is_its_own_kind(self):
+        self.assertEqual(voices.interview_kind("Bessent testifies before Senate Finance Committee", "Scott Bessent"), "testimony")
+        self.assertEqual(voices.interview_kind("Treasury Secretary Bessent House Financial Services Committee hearing", "Scott Bessent"), "testimony")
+        self.assertIsNone(voices.interview_kind("Bessent to testify next week", "Scott Bessent"))
+
+    def test_reports_for_congress(self):
+        row = lambda title, origin="list", kind="other": text.to_congress({"title": title, "origin": origin, "type": kind})  # noqa: E731
+        self.assertTrue(row("CFIUS Annual Report to Congress, Calendar Year 2025"))
+        self.assertTrue(row("National Strategy", "cmr"))
+        self.assertFalse(row("Multimodal Freight Office: DOT Should Report to Congress on Progress", "gao", "oversight"))
+        self.assertFalse(row("Treasury Bulletin"))
 
 
 class Lists(unittest.TestCase):

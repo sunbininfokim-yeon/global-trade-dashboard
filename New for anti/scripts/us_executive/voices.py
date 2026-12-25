@@ -80,13 +80,16 @@ def tasks(people: list, state: dict, today: date, grok: bool) -> list:
     return recent + history
 
 
+JUDGED = 2  # raise it when the question changes: every headline is asked again
+
+
 def judge(talks: dict, people: list) -> str:
     by_id = {p["id"]: p for p in people}
     asked = [{"key": r["id"], "official": f"{by_id[r['person']]['name']}, {by_id[r['person']]['office_en']}", "headline": r["title"], "outlet": r["outlet"]}
-             for r in talks.values() if "ok" not in r and r["person"] in by_id]
+             for r in talks.values() if ("ok" not in r or r.get("judged") != JUDGED) and r["person"] in by_id]
     answers = korean.judge(asked)
     for found, spoke in answers.items():
-        talks[found]["ok"] = spoke
+        talks[found].update(ok=spoke, judged=JUDGED)
     return f"{len(answers)}/{len(asked)}, {sum(answers.values())} kept"
 
 
@@ -213,26 +216,29 @@ def translate(state: dict) -> dict:
 
 def publish(people: list, state: dict, ko: dict, note: dict, now: str) -> dict:
     def shown(row: dict, **extra) -> dict:
-        return {**{k: v for k, v in row.items() if k not in ("tries", "ok")}, **({"ko": ko[row["id"]]} if row["id"] in ko else {}), **extra}
+        return {**{k: v for k, v in row.items() if k not in ("tries", "ok", "judged")}, **({"ko": ko[row["id"]]} if row["id"] in ko else {}), **extra}
 
     by_handle = {p["x"].lower(): p for p in people if p.get("x")}
     by_id = {p["id"]: p for p in people}
     posts = sorted((shown(r, person=by_handle[r["handle"].lower()]["id"]) for r in state["posts"].values() if r["handle"].lower() in by_handle),
                    key=lambda r: r["at"], reverse=True)
     talks = sorted((shown(r) for r in state["interviews"].values() if r["person"] in by_id and r.get("ok")), key=lambda r: (r["date"], r["id"]), reverse=True)
+    heard = [r for r in talks if r["kind"] == "testimony"]
+    talks = [r for r in talks if r["kind"] != "testimony"]
     depts = []
     for dept in text.DEPARTMENTS:
         mine = [p for p in people if p["dept"] == dept["id"]]
         ids = {p["id"] for p in mine}
+        sworn = [r for r in heard if r["person"] in ids]
         said, told = [r for r in posts if r["person"] in ids], [r for r in talks if r["person"] in ids]
         roster = [{**p, "posts": sum(r["person"] == p["id"] for r in said), "interviews": sum(r["person"] == p["id"] for r in told)} for p in mine]
-        counts = {"people": len(mine), "posts": len(said), "interviews": len(told)}
+        counts = {"people": len(mine), "posts": len(said), "interviews": len(told), "testimony": len(sworn)}
         dump(OUT / f"voices_{dept['id']}_v1.json", {"schema_version": "us-executive-voices-v1", "generated_at": now, "id": dept["id"], "counts": counts,
-                                                    "people": roster, "posts": said[: SHOWN["posts"]], "interviews": told[: SHOWN["interviews"]]})
+                                                    "people": roster, "posts": said[: SHOWN["posts"]], "interviews": told[: SHOWN["interviews"]], "testimony": sworn[: SHOWN["interviews"]]})
         depts.append({"id": dept["id"], "counts": counts})
     names = lambda r: {"name": by_id[r["person"]]["name"], "office": by_id[r["person"]]["office"], "dept": by_id[r["person"]]["dept"]}  # noqa: E731
     result = {"schema_version": "us-executive-voices-index-v1", "generated_at": now, "since": SINCE.isoformat(), "departments": depts, "status": note,
-              "posts": [{**r, **names(r)} for r in posts[: SHOWN["latest"]]], "interviews": [{**r, **names(r)} for r in talks[: SHOWN["latest"]]]}
+              "posts": [{**r, **names(r)} for r in posts[: SHOWN["latest"]]], "interviews": [{**r, **names(r)} for r in talks[: SHOWN["latest"]]], "testimony": [{**r, **names(r)} for r in heard[: SHOWN["latest"]]]}
     dump(OUT / "voices_index_v1.json", result)
     return result
 
@@ -246,6 +252,9 @@ def main() -> int:
     now = datetime.now(timezone.utc).replace(microsecond=0)
     state = {"people": [], "posts": {}, "interviews": {}, "waiting": {}, "seen": {}, "checked": {}, "note": {}, **load(STATE / "voices.json", {})}
     failed = False
+    if state.get("asks") != 2:  # the news query changed (testimony): look back over the year again
+        state["checked"] = {k: v for k, v in state["checked"].items() if k.startswith("x:")}
+        state["asks"] = 2
     if not args.publish_only:
         started, note = time.monotonic(), {}
         try:

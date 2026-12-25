@@ -38,6 +38,7 @@ INTERVIEW = re.compile(rf"\binterview(?:s|ed)?\b|\bone-on-one\b|\bsits? down wit
                        rf"|\b(?:tells?|told|speaks? (?:with|to)|talks? (?:with|to)|joins?|appears? on|on) (?:the )?[‘’“\"']?(?:{SHOWS})\b"
                        rf"|\btranscript\b.*(?:{SHOWS}|This Week)|(?:{SHOWS}|This Week).{{0,3}} transcript\b|on [‘“\"']This Week", re.I)
 # Congress is not the press, and a story about somebody's interviews is not an interview.
+TESTIMONY = re.compile(r"(?<!to )(?<!will )\btestif(?:y|ies|ied)\b|\btestimony\b|\bopening statement\b|\b(?:senate|house|congress\w*|committee|subcommittee)\b.*\bhearing\b", re.I)
 NOT_PRESS = re.compile(r"\btestif|\btestimony\b|\bhearing\b|\bsubpoena|\bjob interview|\bintervie\w+ (?:candidates|for)\b|\b(?:after|following|over|amid|during|from|since)\b[^,:]*\binterviews?\b"
                        r"|\bcalls? on\b|\breacts?\b|\bmocks?\b|\bfact.?check|\bslams?\b|\bfallout\b|\bopinion\b|\banalysis\b", re.I)
 TITLE_WORDS = set("""secretary sec secy deputy under assistant attorney general ag ustr rep representative ambassador amb administrator commissioner director chief chair chairman
@@ -98,7 +99,11 @@ def names_person(title: str, name: str) -> bool:
 
 
 def interview_kind(title: str, name: str) -> Optional[str]:
-    if not names_person(title, name) or NOT_PRESS.search(title):
+    if not names_person(title, name):
+        return None
+    if TESTIMONY.search(title):
+        return "testimony"
+    if NOT_PRESS.search(title):
         return None
     if PRESS.search(title):
         return "press"
@@ -106,7 +111,7 @@ def interview_kind(title: str, name: str) -> Optional[str]:
 
 
 MARKERS = ('(interview OR transcript OR podcast OR "press conference" OR "press briefing" OR "news conference" OR "remarks to the press" OR reporters '
-           'OR CNBC OR "Fox News" OR "Fox Business" OR Bloomberg OR "Face the Nation" OR "Meet the Press" OR "This Week")')
+           'OR CNBC OR "Fox News" OR "Fox Business" OR Bloomberg OR "Face the Nation" OR "Meet the Press" OR "This Week" OR testifies OR testimony)')
 
 
 def interview_query(names: List[str], window: str) -> str:

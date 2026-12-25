@@ -68,6 +68,17 @@ test('a focus area lists its topics, filters by them and says which feeds failed
   view.useData(index);
 });
 
+test('reports for Congress and testimony share a tab apart from reports', () => {
+  const sent = {...report, id:'c', title:'CFIUS Annual Report to Congress', url:'https://home.treasury.gov/c'};
+  const heard = {id:'i2', person:'scott-bessent', kind:'testimony', title:'Bessent testifies before Senate Finance', outlet:'C-SPAN', date:'2026-12-01', url:'https://www.c-span.org/x', direct:true};
+  const page = {...data, congress:[sent], voices:{people:[{id:'scott-bessent', name:'Scott Bessent', office:'재무장관'}], counts:{posts:0, interviews:0}, posts:[], interviews:[], testimony:[heard]}};
+  assert.ok(!view.departmentMarkup(page).includes('CFIUS'));
+  const html = view.departmentMarkup(page, {tab:'congress'});
+  assert.match(html, /의회 보고·증언 <span>2<\/span>/);
+  assert.match(html, /의회 증언[\s\S]*Bessent testifies[\s\S]*CFIUS/);
+  assert.ok(!view.departmentMarkup(page, {tab:'congress', filter:'testimony'}).includes('CFIUS'));
+});
+
 test('officials: account links, posts and interviews have their own tabs', () => {
   const people = [{id:'scott-bessent', rank:'secretary', name:'Scott Bessent', office:'재무장관', x:'SecScottBessent', posts:1, interviews:1, basis:{label:'공식 약력', url:'https://home.treasury.gov/'}},
     {id:'erin-browne', rank:'bureau', name:'Erin Browne', office:'국제문제 차관', agency_x:'USTreasury', posts:0, interviews:0, basis:null}];
