@@ -18,5 +18,3 @@ jobs:
           TWITTER_BEARER_TOKEN: ${{ secrets.TWITTER_BEARER_TOKEN }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
-      - run: npm i playwright >/dev/null 2>&1; npx playwright install chromium >/dev/null 2>&1; node r.cjs
-        working-directory: New for anti/scripts/us_executive
