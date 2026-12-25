@@ -595,3 +595,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 에너지 믹스: Energy Institute Statistical Review(1차 에너지, 79개국)와 Ember(발전, 205개국). [Our World in Data](https://github.com/owid/energy-data) 가공본(CC BY 4.0). 원자료 권리는 각 기관에 있다.
 - 수입 상대국과 해협: 해운 화면이 쓰는 `bulk_trade_mix_v1.json`(UN Comtrade)과 `bulk_lanes_v1.json`(모형 항로). 비중은 신고된 수입 중 비중이며 소비 중 비중이 아니다.
 - 최근 통항: `chokepoint_regimes_v1.json`(IMF PortWatch). 화면이 직접 읽는다.
+
+## 러시아 석탄 철도 노선
+
+`rail_russia.py`가 `public/data/resource_rail/russia_coal_v1.json`을 쓴다. 기사 목록 `news_v1.json`은 손으로 고른다.
+
+- 철로·도시·지역 경계: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 10m v5.1.2(퍼블릭 도메인). 원본은 커밋하지 않고 SHA256을 JSON의 `source.sha256`에 적는다.
+- 가공: 정해 둔 도시를 차례로 잇는 최단 경로, 0.01도 단순화. 다른 나라 땅 위의 철로는 뺐고, 크림은 ISO 코드대로 우크라이나로 본다.
+- OpenStreetMap은 쓰지 않았다. ODbL 1.0이라 출처 표시("© OpenStreetMap contributors")가 필요하고, 가공한 데이터베이스를 공개하면 그 데이터베이스도 ODbL로 내놓아야 한다. 쓰게 되면 다른 자료와 섞지 않고 별도 파일로 두는 편이 안전하다.
