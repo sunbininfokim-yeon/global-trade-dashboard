@@ -74,7 +74,7 @@
     const newsFor = (r) => (news?.items || []).filter((n) => n.routes.includes(r.group) || n.routes.includes('all'))
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const cite = (n) => (n.agency ? `${esc(n.agency)} 인용, ${esc(n.outlet)}` : esc(n.outlet));
-    const article = (n) => `<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title_ko)}</a>
+    const article = (n) => `<li><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener" title="${esc(n.title)}">${esc(n.title_ko)}</a>
         ${n.verified ? '' : '<span class="rm-badge rm-badge-review">원문 미확인</span>'}
         <span class="rm-cite-text">${cite(n)} · ${n.date ? esc(n.date) : '날짜 미확인'}${n.routes.includes('all') ? ' · 러시아 철도 전체' : ''}<br>${esc(n.summary_ko)}
         ${n.verified ? n.figures.map((f) => `<br>${esc(f.label)} <b>${esc(f.value)} ${esc(f.unit)}</b> · ${esc(f.as_of)} 기준${f.agency ? ` · ${esc(f.agency)}` : ''}`).join('') : ''}</span></li>`;
@@ -85,7 +85,7 @@
         const empty = byTopic.filter(([, list]) => !list.length).map(([t]) => t);
         return `${byTopic.filter(([, list]) => list.length).map(([t, list]) => `<h4>${esc(t)}</h4><ul class="rm-cites">${list.map(article).join('')}</ul>`).join('')}
             ${empty.length ? `<p class="rm-small rm-dim">아직 등록한 기사가 없는 주제: ${empty.map(esc).join(', ')}</p>` : ''}
-            ${rows.some((n) => !n.verified) ? '<p class="rm-small rm-dim"><b>원문 미확인</b>은 검색 결과로만 본 기사입니다. 제목의 수치도 확인한 값이 아닙니다.</p>' : ''}
+            ${rows.some((n) => !n.verified) ? '<p class="rm-small rm-dim"><b>원문 미확인</b>은 검색 결과로만 본 기사입니다. 수치는 싣지 않았습니다. 링크에 마우스를 올리면 원제가 나옵니다.</p>' : ''}
             <p class="rm-small rm-dim">${esc(news.as_of)} 기준 목록</p>`;
     };
     const sourceHtml = () => {
