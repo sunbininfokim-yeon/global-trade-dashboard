@@ -26,7 +26,7 @@ async function json(name) {
 function loadStyle() {
   return stylePromise ||= new Promise((resolve, reject) => {
     const el = document.createElement('link');
-    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=3', import.meta.url).href;
+    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=4', import.meta.url).href;
     el.onload = resolve;
     el.onerror = () => { el.remove(); stylePromise = null; reject(new Error('행정부 화면 스타일을 불러오지 못했습니다.')); };
     document.head.appendChild(el);

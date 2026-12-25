@@ -86,10 +86,11 @@ def roster(config: dict, plum: Dict[str, List[dict]], cabinet: dict, lists: Opti
     heads = {d: next(o["office"] for o in config["officials"] if o["dept"] == d and o["rank"] == "secretary") for d in current}
     people = []
     for item in config["officials"]:
-        person = {k: v for k, v in item.items() if k not in ("plum_name", "source", "source_label")}
+        person = {k: v for k, v in item.items() if k not in ("plum_name", "source", "source_label", "since")}
         office = current.get(item["dept"]) if item["office"] == heads.get(item["dept"]) else None
         posts = plum.get(plain(item.get("plum_name") or item["name"]), [])
         held = terms(lists[item["dept"]], item["name"]) if (lists or {}).get(item["dept"]) else []
+        held = [t for t in held if not t or t >= item.get("since", "")]  # an earlier term of someone who came back
         if office and plain(office["name"]).split()[-1:] != plain(item["name"]).split()[-1:]:
             # A new secretary: the name follows the White House page at once, the personal account waits for a check.
             person.update(name=office["name"], changed=True)

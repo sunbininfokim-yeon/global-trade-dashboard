@@ -136,6 +136,8 @@ class Lists(unittest.TestCase):
         config = {"officials": [{"dept": "justice", "rank": "bureau", "office": "민권 차관보", "office_en": "x", "name": "Harmeet Dhillon"}]}
         person = officials.roster(config, plum, {}, {"justice": self.RAW})[0]
         self.assertEqual((person["basis"], person["left"]), (None, "2026-11-05"))
+        config["officials"][0].update(since="2026-12-01", source="https://www.justice.gov/crt")
+        self.assertEqual(officials.roster(config, plum, {}, {"justice": self.RAW})[0]["basis"]["url"], "https://www.justice.gov/crt")
 
 
 class Tasks(unittest.TestCase):
