@@ -2,7 +2,8 @@
 //
 // Data: public/data/resource_rail/. index.json lists the bundles and which
 // country and commodity each answers for: russia_coal_v1.json (rail_russia.py)
-// and africa_v1.json (rail_africa.py, with who owns each railway). A bundle is
+// and africa_v1.json (rail_africa.py, with who owns each railway), then
+// asia_oceania_v1.json and brazil_v1.json (rail_regions.py). A bundle is
 // fetched the first time it is needed. Lines follow Natural Earth tracks and
 // are representative, never a train's actual path; where the source has no
 // track the line stops, or (line_status "no_track") there is only text.
@@ -12,6 +13,8 @@
     const COLOR = {
         east: [96, 165, 250], west: [52, 211, 153], south: [251, 146, 60],
         'af-south': [251, 146, 60], 'af-central': [96, 165, 250], 'af-west': [52, 211, 153],
+        cn: [96, 165, 250], mn: [251, 146, 60], 'au-pilbara': [251, 146, 60], 'au-qld': [96, 165, 250], 'au-nsw': [52, 211, 153],
+        'br-north': [52, 211, 153], 'br-southeast': [251, 146, 60],
     };
     const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트' };
     const LAYER = 'resource-monitor-rail';
@@ -200,7 +203,7 @@
         ${r.countries ? `<div class="rm-kv"><span>지나는 나라</span><span>${r.countries.map((c) => esc(nation(data, c))).join(', ')}</span></div>` : ''}
         <div class="rm-kv"><span>경유</span><span>${esc(r.via_ko)}</span></div>
         <div class="rm-kv"><span>출발</span><span>${esc(o.name_ko)} <span class="rm-dim">${place ? `${esc(place)}<br>` : ''}${esc(o.rule_ko)}</span></span></div>
-        <div class="rm-kv"><span>도착</span><span>${esc(r.port.name_ko)}항</span></div>
+        <div class="rm-kv"><span>도착</span><span>${esc(r.port.name_ko)}${r.port.id ? '항' : ''}</span></div>
         ${r.path.length ? `<div class="rm-kv"><span>선 길이</span><span>약 ${fmt(r.km)} km <span class="rm-dim">지도에 그린 선의 길이. 운임 거리가 아님</span></span></div>`
         : '<div class="rm-kv"><span>노선 그림</span><span class="rm-review-t">자료 없음: 원본 철로 자료에 이 철도가 없어 지도에 그리지 않았습니다.</span></div>'}
         ${r.gaps.map((g) => `<div class="rm-kv"><span>끊긴 구간</span><span class="rm-review-t">${r.line_status ? `${esc(g.at)}: ` : ''}${esc(g.ko)}</span></div>`).join('')}

@@ -13,6 +13,8 @@ Owners, funders and articles are written by hand in rail_africa_inputs.json.
 `check` holds the rules they have to meet; build and tests both run it.
 
     python rail_africa.py --cache DIR     # DIR holds (or receives) the sources
+
+rail_regions.py builds the other regions with the functions here.
 """
 import argparse
 import json
@@ -37,6 +39,8 @@ FIGURE = r"\d[\d.,]*\s*(%|퍼센트|프로\b|달러|유로|랜드|만 톤|억|�
 # `start` is a facility id, a Natural Earth town, or None. `via` fixes which
 # line is meant. `begin` drops everything before the junction where the line to
 # the port leaves the one to the second town; the track before it is missing.
+# `until` (three towns) ends the line where the way from the first to the
+# second leaves the way to the third: the track beyond it is missing.
 ROUTES = [
     {"key": "zaf-coal-richards-bay", "group": "af-south", "name_ko": "음푸말랑가 → 리처즈베이", "via_ko": "프리헤이트·울룬디 경유", "countries": ["ZAF"], "commodities": ["coal"],
      "start": "gem-gcmt:M0897", "start_ko": "음푸말랑가", "rule_ko": "음푸말랑가주에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳", "via": ["Vryheid", "Ulundi"], "port": "port1099", "port_ko": "리처즈베이"},
@@ -65,13 +69,13 @@ ROUTES = [
 ]
 
 
-def network(features):
+def network(features, box=BOX):
     graph = defaultdict(dict)
     for f in features:
         g = f["geometry"]
         for line in [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]:
             pts = [tuple(p[:2]) for p in line]
-            if any(BOX[0] <= x <= BOX[2] and BOX[1] <= y <= BOX[3] for x, y in pts):
+            if any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for x, y in pts):
                 for a, b in zip(pts, pts[1:]):
                     if a != b:
                         graph[a][b] = graph[b][a] = km(a, b)
@@ -82,6 +86,11 @@ def junction(graph, a, b, c):
     """Where the line from a to b parts from the line from a to c."""
     shared = set(shortest(graph, a, c))
     return [p for p in shortest(graph, a, b) if p in shared][-1]
+
+
+def port_label(port_id, name_ko):
+    """Only a PortWatch port is called one; other lines end at a border or inland town."""
+    return f"{name_ko}항" if port_id else name_ko
 
 
 def draw(graph, route, at, port, towns):
@@ -102,23 +111,26 @@ def draw(graph, route, at, port, towns):
         start_gap = km(start, at)
     else:
         start, start_gap = nearest(main, at)
+    if "until" in route:
+        end = junction(graph, *(nearest(main, towns[n])[0] for n in route["until"]))
+        end_gap = km(end, port)
     stops, path = [start, *via, end], [start]
     for a, b in zip(stops, stops[1:]):
         path += shortest(graph, a, b)[1:]
     path = trim(path)
     gaps = []
-    for name, gap in ((route["start_ko"], start_gap), (f"{route['port_ko']}항", end_gap)):
+    for name, gap in ((route["start_ko"], start_gap), (port_label(route["port"], route["port_ko"]), end_gap)):
         if gap > GAP_KM:
             gaps.append({"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."})
     return path, gaps
 
 
-def check(inputs):
+def check(inputs, routes=ROUTES):
     """Rules for the hand-written part. Returns what breaks them."""
     bad, names = [], inputs["country_names"]
-    keys = {r["key"] for r in ROUTES}
+    keys = {r["key"] for r in routes}
     if set(inputs["routes"]) != keys:
-        bad.append("routes differ from ROUTES")
+        bad.append("routes differ from the script's")
     for key, r in inputs["routes"].items():
         for o in r["owners"]:
             at = f"{key}/{o.get('role')}/{o.get('company')}"
@@ -152,20 +164,22 @@ def check(inputs):
     return bad
 
 
-def build(rail, places, ports, facilities, inputs):
-    graph = network(rail)
+def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=GROUPS, box=BOX):
+    graph = network(rail, box)
     towns, size = {}, {}
-    wanted = {c for r in ROUTES for c in r["countries"]}
+    wanted = {c for r in wanted_routes for c in r["countries"]}
     for f in places:
         p = f["properties"]
         name = (p["adm0_a3"], p["nameascii"])
         if name[0] in wanted and p["pop_max"] > size.get(name, -1):
             towns[name], size[name] = tuple(f["geometry"]["coordinates"][:2]), p["pop_max"]
     routes = []
-    for r in ROUTES:
+    for r in wanted_routes:
         # The Congos and Gabon each have a Moanda: only the route's own countries count.
         near = {name: at for (iso, name), at in towns.items() if iso in r["countries"]}
-        port, facility = ports[r["port"]], facilities.get(r["start"])
+        facility = facilities.get(r["start"])
+        # `end_town` is for a line that ends where there is no port; neither one means no known position.
+        port = ports[r["port"]] if r["port"] else {"name": r.get("end_town"), "coordinates": list(near[r["end_town"]]) if "end_town" in r else None}
         if r["start"] and ":" in r["start"]:
             at = (facility["location"]["lon"], facility["location"]["lat"])
             origin = {"facility_id": facility["id"], "facility": facility["name"], "at": list(at), "accuracy": facility["location"]["accuracy"], "source": facility["source"]["dataset"]}
@@ -186,7 +200,7 @@ def build(rail, places, ports, facilities, inputs):
                     "path": [[round(x, 3), round(y, 3)] for x, y in LineString(path).simplify(TOLERANCE).coords]}
         routes.append(row | inputs["routes"][r["key"]])
     return {
-        "schema_version": "resource_rail_v2", "as_of": inputs["as_of"], "groups": GROUPS, "roles": ROLES, "country_names": inputs["country_names"],
+        "schema_version": "resource_rail_v2", "as_of": inputs["as_of"], "groups": groups, "roles": ROLES, "country_names": inputs["country_names"],
         "note_ko": NOTE,
         "method_ko": "Natural Earth 철도 선을 따라 주요 도시를 차례로 잇는 가장 짧은 길입니다. 자료에 철로가 없는 곳은 잇지 않고 자료 없음으로 적었습니다.",
         "owner_basis_ko": inputs["owner_basis_ko"],
@@ -199,45 +213,62 @@ def build(rail, places, ports, facilities, inputs):
     }
 
 
-def index(africa):
-    """Which bundle answers for a country and commodity."""
-    scope = defaultdict(set)
-    for r in africa["routes"]:
-        for iso in r["countries"]:
-            scope[iso].update(r["commodities"])
-    scope = {iso: sorted(c) for iso, c in sorted(scope.items())}
-    return {"schema_version": "resource_rail_index_v1", "bundles": [
-        {"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json"},
-        {"key": "africa", "name_ko": "아프리카 원자재 철도", "countries": list(scope), "commodities": sorted({c for v in scope.values() for c in v}), "scope": scope, "file": "africa_v1.json", "news": "africa_news_v1.json"},
-    ]}
+REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도"}
+
+
+def index(published):
+    """Which bundle answers for a country and commodity. `published`: region key -> its data."""
+    bundles = [{"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json"}]
+    for key, name in REGIONS.items():
+        if key not in published:
+            continue
+        scope = defaultdict(set)
+        for r in published[key]["routes"]:
+            for iso in r["countries"]:
+                scope[iso].update(r["commodities"])
+        scope = {iso: sorted(c) for iso, c in sorted(scope.items())}
+        bundles.append({"key": key, "name_ko": name, "countries": list(scope), "commodities": sorted({c for v in scope.values() for c in v}), "scope": scope, "file": f"{key}_v1.json", "news": f"{key}_news_v1.json"})
+    return {"schema_version": "resource_rail_index_v1", "bundles": bundles}
 
 
 def write(name, data, **style):
     (OUT / name).write_text(json.dumps(data, ensure_ascii=False, **style) + "\n", encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", type=Path, required=True)
-    cache = parser.parse_args().cache
-    inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
-    if bad := check(inputs):
-        raise SystemExit("\n".join(bad))
-    loaded = {name: source(cache, name) for name in (RAIL, PLACES)}
-    isos = {c for r in ROUTES for c in r["countries"]}
-    ports = {p["portid"]: p for c in json.loads((DATA / "resource_ports_v1.json").read_text(encoding="utf-8"))["countries"] if c["iso3"] in isos for p in c["ports"]}
-    facilities = {}
+def load_facilities(isos):
+    """Facilities by id. A big country keeps the source of each one in facility_details/."""
+    out = {}
     for iso in isos:
         path = DATA / f"resource_monitor/countries/{iso}.json"
         if path.exists():
-            facilities |= {f["id"]: f for f in json.loads(path.read_text(encoding="utf-8"))}
-    out = build(loaded[RAIL][0], loaded[PLACES][0], ports, facilities, inputs)
+            out |= {f["id"]: f for f in json.loads(path.read_text(encoding="utf-8"))}
+        for part in sorted((DATA / f"resource_monitor/facility_details/{iso}").glob("*.json")):
+            for key, more in json.loads(part.read_text(encoding="utf-8")).items():
+                if key in out:
+                    out[key] = more | out[key]
+    return out
+
+
+def publish(key, cache, inputs, routes=ROUTES, groups=GROUPS, box=BOX):
+    """Check the hand-written part, draw the lines, write the region's files and the index."""
+    if bad := check(inputs, routes):
+        raise SystemExit("\n".join(bad))
+    loaded = {name: source(cache, name) for name in (RAIL, PLACES)}
+    isos = {c for r in routes for c in r["countries"]}
+    ports = {p["portid"]: p for c in json.loads((DATA / "resource_ports_v1.json").read_text(encoding="utf-8"))["countries"] if c["iso3"] in isos for p in c["ports"]}
+    out = build(loaded[RAIL][0], loaded[PLACES][0], ports, load_facilities(isos), inputs, routes, groups, box)
     out["source"]["sha256"] = {name: digest for name, (_, digest) in loaded.items()}
-    write("africa_v1.json", out, separators=(",", ":"))
-    write("africa_news_v1.json", inputs["news"], indent=1)
-    write("index.json", index(out), indent=1)
+    write(f"{key}_v1.json", out, separators=(",", ":"))
+    write(f"{key}_news_v1.json", inputs["news"], indent=1)
+    write("index.json", index({k: json.loads(path.read_text(encoding="utf-8")) for k in REGIONS if (path := OUT / f"{k}_v1.json").exists()}), indent=1)
     for r in out["routes"]:
         print(r["key"], r["line_status"], r["km"], "km", len(r["path"]), "points", [(g["at"], g["km"]) for g in r["gaps"]])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", type=Path, required=True)
+    publish("africa", parser.parse_args().cache, json.loads(INPUTS.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":
