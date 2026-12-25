@@ -32,6 +32,7 @@
     const P = window.ResourceMonitorPipes;
     const W = window.ResourceMonitorPower;
     const R = window.ResourceMonitorProvinces;
+    const N = window.CommodityArticles; // the article pool shared with the trade screens
     const U = window.ResourceMonitorUpdates; // checked status, output and reserves, laid over the published records
 
     const GROUPS = [
@@ -945,7 +946,7 @@
         return `
             ${head}
             <div class="rm-tabs rm-subtabs" role="tablist" aria-label="보기">
-                ${[['facilities', '시설'], ['production', X.isEnergy(ui.commodity) ? '생산량·리그' : '국가 생산량'], ['exports', '수출'], ...(P.applies(ui.commodity) ? [['pipes', '파이프라인']] : []), ...(W.applies(ui.commodity) ? [['power', '소비']] : []), ['prospects', '개발 단계']].map(([k, l]) => `<button type="button" role="tab" class="rm-tab${ui.tab === k ? ' is-on' : ''}" aria-selected="${ui.tab === k}" data-rm-tab="${k}">${l}</button>`).join('')}
+                ${[['facilities', '시설'], ['production', X.isEnergy(ui.commodity) ? '생산량·리그' : '국가 생산량'], ['exports', '수출'], ...(P.applies(ui.commodity) ? [['pipes', '파이프라인']] : []), ...(W.applies(ui.commodity) ? [['power', '소비']] : []), ['prospects', '개발 단계'], ['news', '기사']].map(([k, l]) => `<button type="button" role="tab" class="rm-tab${ui.tab === k ? ' is-on' : ''}" aria-selected="${ui.tab === k}" data-rm-tab="${k}">${l}</button>`).join('')}
             </div>
             ${powerOn() ? '' : coverageLine}
             ${refineries && !powerOn() ? `<p class="rm-small">정유소 ${refineries.toLocaleString('ko-KR')}곳은 원유 탭에 있습니다.<button type="button" class="rm-link" data-rm-refineries>정유소 보기</button></p>` : ''}
@@ -955,6 +956,7 @@
             ${rigHtml(iso)}
             ${X.isEnergy(ui.commodity) ? X.compareHtml(manifest, iso, ui.commodity, rigCount, X.rigLabel(manifest, iso, ui.host?.isoLabel(iso)), ui.months) : ''}`
             : powerOn() ? W.countryHtml(iso, ui.commodity, { limit: ui.listLimit })
+            : ui.tab === 'news' ? N.countryHtml(iso, ui.commodity)
             : ui.tab === 'pipes' ? P.countryHtml(iso, ui.commodity, { show: ui.showPipes, limit: ui.listLimit })
             : ui.tab === 'exports' ? `${X.exportsHtml(iso, ui.commodity, segmentNow(), nameOf)}${X.portCargoListHtml(manifest, iso, ui.commodity)}`
             : `
@@ -1105,6 +1107,7 @@
                 ${f.detail?.projects?.length ? `<div class="rm-kv"><span>소속 프로젝트</span><span>${f.detail.projects.map((p) => esc(p.name)).join('<br>')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${f.update ? U.facilityHtml(f.update) : ''}
+                ${N.facilityHtml(f.id, f.country_iso3)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
                 ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
                 ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
@@ -1197,6 +1200,7 @@
 
     /** Fetch the extra files a country needs, then repaint if still there. */
     const loadCountryDetail = (iso) => {
+        if (!N.ready()) N.load().then(() => { if (ui.host.isActive() && ui.iso === iso && (ui.tab === 'news' || ui.facilityId)) { ui.keepScroll = true; redraw(); } });
         if (!X.portsReady()) X.loadPorts().then(() => { if (ui.host.isActive() && ui.iso === iso) { ui.keepScroll = true; redraw(); } });
         const paths = X.pathsFor(manifest, iso, ui.commodity);
         if (paths.every((p) => X.peek(p))) return;
