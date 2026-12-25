@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import faulthandler
+import hashlib
 import json
 import logging
 import os
@@ -57,6 +58,10 @@ def run_engine(name: str, state: dict) -> dict:
     return reports.collect(sources, previous, api_key=os.environ.get("DATA_GOV_API_KEY", ""))
 
 
+def fingerprint(value) -> str:
+    return hashlib.sha1((value or "").encode()).hexdigest()[:8]
+
+
 def translate(state: dict) -> dict:
     """Reports first, then orders, laws and rules; whatever does not fit waits for the next run."""
     memory = load(STATE / "ko.json", {})
@@ -70,10 +75,12 @@ def translate(state: dict) -> dict:
             rows = sorted(rows, key=lambda r: (r["flagship"], r["date"] or ""), reverse=True)
         for row in rows:
             known = memory.get(row["id"])
-            if not known or (name == "reports" and row.get(body) and not known["body"]):
+            stale = known and name == "reports" and (known["of"] != fingerprint(row[body]) if known.get("of") else row.get("parser", 1) > 1)
+            if not known or stale or (name == "reports" and row.get(body) and not known["body"]):
                 queue.append({"key": row["id"], "title": row["title"], "body": (row.get(body) or "") if body else ""})
     result = korean.translate(queue, calls=int(os.environ.get("TRANSLATE_CALLS", "24")))
-    memory.update(result["done"])
+    texts = {q["key"]: q["body"] for q in queue}
+    memory.update({k: {**v, "of": fingerprint(texts[k])} for k, v in result["done"].items()})
     live = {r["id"] for name in ENGINES for r in state[name].get("rows", [])}
     memory = {k: v for k, v in sorted(memory.items()) if k in live}
     dump(STATE / "ko.json", memory)
@@ -87,6 +94,8 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
 
     def with_ko(row: dict) -> dict:
         found = ko.get(row["id"])
+        if found and found.get("of") and "abstract" in row and found["of"] != fingerprint(row["abstract"]):
+            return {**row, "title_ko": found["title"]}  # the abstract was replaced; its translation follows
         return {**row, "title_ko": found["title"], "body_ko": found["body"]} if found else row
 
     def mine(row: dict, dept: str) -> dict:
@@ -102,7 +111,7 @@ def publish(state: dict, ko: dict, status: dict, now: str) -> dict:
         for number in rule["orders"]:
             rules_by_order.setdefault(number, []).append(rule)
 
-    hidden = ("tried", "fetch_error", "gone", "landing_url", "year", "ko", "deep", "current", "period_dated", "numeric", "guessed", "again")
+    hidden = ("tried", "fetch_error", "gone", "landing_url", "year", "ko", "deep", "current", "period_dated", "numeric", "guessed", "again", "parser")
 
     def shown(row: dict, area: dict = None) -> dict:
         topic = focus.topic_of(area, row) if area else None

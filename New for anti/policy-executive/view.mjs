@@ -9,7 +9,7 @@ const KIND = {eo:'행정명령', memo:'각서', determination:'결정', proclama
 const ruleKind = k => k === 'notice' ? '공고' : (KIND[k] || k);
 const ROLE = {directed:'지시 대상', consulted:'협의 기관', mentioned:'언급'};
 const ORIGIN = {cmr:'의회 제출 의무 보고서', oversight:'감찰관 보고서', record:'의회 제출 보고서'};
-const ABSTRACT = {feed:'발행기관 요약', page:'발표문 첫머리', description:'페이지 설명', pdf:'보고서 본문 발췌', record:'의회기록 접수 문구', catalogue:'발행기관 초록', 'federal register':'연방관보 초록'};
+const ABSTRACT = {feed:'발행기관 요약', page:'발표문 첫머리', description:'페이지 설명', pdf:'보고서 본문 발췌', tables:'수록 표 목록', record:'의회기록 접수 문구', catalogue:'발행기관 초록', 'federal register':'연방관보 초록'};
 const PAGE = 12;
 const topicChoice = new Map(); // 첫 화면에서 고른 주제를 부처 화면으로 넘긴다.
 
