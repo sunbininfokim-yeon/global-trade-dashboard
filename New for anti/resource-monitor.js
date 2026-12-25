@@ -36,6 +36,7 @@
     const S = window.ResourceMonitorSupply;
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
+    const T = window.ResourceMonitorRail; // Russian coal railways
     const U = window.ResourceMonitorUpdates; // checked status, output and reserves, laid over the published records
 
     const GROUPS = [
@@ -164,6 +165,8 @@
         region: null,     // province opened from that list
         portId: null,
         showPipes: false,
+        showRail: false,  // coal railway lines (Russia only)
+        railKey: null,
         pipeKey: null,
         powerId: null,    // power plant opened from the consumption tab
         segment: null,    // export tab: which cargo the lanes show
@@ -467,6 +470,8 @@
     const provincesOn = () => !!(ui.iso && R && (ui.showProvinces || (ui.byRegion && G?.enabled(ui.iso))));
     const provincesReady = () => { if (ui.host.isActive() && ui.iso) { if (ui.byRegion) { ui.keepScroll = true; renderPanel(); } ui.host.updateLayers(layers()); renderLegend(); } };
     const provinceHtml = (info) => regionsOn() ? G.tooltip(ui.iso, info, regionGroups()) : R.tooltip(info, powerOn() ? null : facilitiesFor(ui.iso).filter(isDrawable).filter((f) => passFilter(f)));
+    const railApplies = () => ui.iso === 'RUS' && ui.commodity === 'coal' && ui.view === 'facilities' && ui.tab === 'facilities';
+    const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     const portLayer = (ports) => {
         const max = Math.max(1, ...ports.map((p) => p._t || 0));
@@ -526,6 +531,7 @@
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
+        if (railOn()) out.push(...T.layers(h, { route: ui.railKey, onReady: pipesReady }));
         if (powerOn()) return [...out, ...W.layers(h, { iso: ui.iso, commodity: 'all', id: ui.powerId, hover: ui.hoverId })];
         if (!ui.iso && ui.view === 'ports') { const ports = X.worldPorts(ui.commodity).slice(0, 400); if (ports.length) out.push(portLayer(ports)); return out; }
         if (ui.view === 'potential') return [...out, ...V.layers(h, { commodity: ui.commodity, iso: ui.iso, id: ui.zoneId })];
@@ -1070,6 +1076,7 @@
                 <label class="rm-toggle"><input type="checkbox" data-rm-all ${ui.allInCountry ? 'checked' : ''}> 이 나라 전체 품목 시설 보기</label>
                 ${R && (R.ready(iso) || !R.settled(iso)) ? `<label class="rm-toggle"><input type="checkbox" data-rm-provinces ${ui.showProvinces ? 'checked' : ''}> 도·주 경계 표시 <span class="rm-dim">가리키거나 누르면 이름과 시설 수</span></label>` : ''}
                 ${!prospects && P.applies(ui.commodity) ? `<label class="rm-toggle"><input type="checkbox" data-rm-pipes ${ui.showPipes ? 'checked' : ''}> 파이프라인 함께 보기</label>` : ''}
+                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 석탄 철도 노선 보기 <span class="rm-dim">노선을 누르면 관련 기사</span></label>${railOn() ? (T.ready() ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml()}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
                 ${prospects ? '' : `<label class="rm-toggle"><input type="checkbox" data-rm-ports ${ui.showPorts ? 'checked' : ''}> 수출 항만 표시 <span class="rm-dim">${X.portsFor(iso, ui.commodity).length ? `${X.portsFor(iso, ui.commodity).length}곳 · 누르면 가까운 시설` : X.portsReady() ? '이 나라 자료 미확보' : '불러오는 중'}</span></label>`}
                 ${list.length ? `
                 ${prospects ? '' : `<p class="rm-small rm-typeline">${typeLine}</p>
@@ -1255,6 +1262,7 @@
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
                 ${pipesOn() ? P.legendHtml(ui.commodity) : ''}
+                ${railOn() ? T.legendHtml() : ''}
                 ${ui.showPorts && X.portsFor(ui.iso, ui.commodity).length ? '<span><i class="rm-dot rm-dot-port"></i>수출 항만(크기 = 연간 수출)</span>' : ''}
                 ${ui.tab === 'exports' && X.lanesFor(ui.iso, segmentNow()).length ? '<span><i class="rm-sw rm-sw-lane"></i>대표 항로(모형)</span>' : ''}
                 ${ui.showAreas && X.isEnergy(ui.commodity) && X.areasFor(manifest, ui.iso).some((x) => x.geometry) ? '<span><i class="rm-sw rm-sw-area"></i>공동개발·입찰 구역(참고용 경계)</span>' : ''}
@@ -1279,9 +1287,12 @@
         const well = ui.iso && ui.wellId ? findWell() : null;
         const port = ui.iso && ui.portId ? X.findPort(ui.portId) : null;
         const pipe = ui.pipeKey ? P.find(ui.pipeKey) : null;
+        const rail = railOn() && ui.railKey ? T.find(ui.railKey) : null;
         const zone = ui.view === 'potential' && ui.zoneId ? V.find(ui.commodity, ui.zoneId) : null;
         if (zone) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${V.detailHtml(zone, ui.commodity, nameOf)}`;
+        } else if (rail) {
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${T.detailHtml(rail)}`;
         } else if (pipe) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${P.detailHtml(pipe, nameOf)}`;
         } else if (powerOn() && ui.powerId && W.find(ui.iso, ui.powerId)) {
@@ -1355,7 +1366,7 @@
         if (!p) return;
         ui.facilityId = null;
         ui.wellId = null;
-        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         ui.portId = id;
         redraw();
         ui.host.panTo(p.coordinates[0], p.coordinates[1], Math.max(zoomNow(), 4.5));
@@ -1371,6 +1382,15 @@
         if (ui.iso && ui.tab !== 'pipes') { ui.view = 'pipes'; ui.tab = 'pipes'; }
         redraw();
         ui.host.fitBounds(P.bounds(r));
+    };
+    const selectRail = (key) => {
+        const r = T.find(key);
+        if (!r) return;
+        ui.facilityId = null;
+        ui.portId = null;
+        ui.railKey = key;
+        redraw();
+        ui.host.fitBounds(T.bounds(r));
     };
     const openPipes = () => {
         const iso = ui.iso;
@@ -1433,7 +1453,7 @@
         ui.facilityId = null;
         ui.wellId = null;
         ui.portId = null;
-        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         ui.segment = null;
         ui.importSeg = null;
         ui.wellSets.clear();
@@ -1502,7 +1522,7 @@
     const selectFacility = (id) => {
         ui.facilityId = id || null;
         ui.portId = null;
-        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         ui.wellId = null;
         const f = id ? findFacility(id) : null;
         if (f && wholeFacility(f) === null) loadFacility(f); // retry after a failure
@@ -1521,7 +1541,7 @@
         ui.view = view;
         ui.plantType = type;
         ui.importSeg = null;
-        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         if (moved || !tabsNow().some(([k]) => k === ui.tab)) ui.tab = homeTab();
         W.reset();
         ui.facilityId = null;
@@ -1585,7 +1605,7 @@
         else if (t.hasAttribute('data-rm-back')) selectCountry(null);
         else if (t.dataset.rmFac) selectFacility(t.dataset.rmFac);
         else if (t.hasAttribute('data-rm-close')) {
-            const zone = !!ui.zoneId;
+            const zone = !!ui.zoneId || !!ui.railKey;
             ui.keepScroll = false;
             selectFacility(null);
             if (zone) { if (ui.iso) flyToCountry(ui.iso); else ui.host.resetView(); }
@@ -1620,6 +1640,7 @@
             redraw();
         }
         else if (t.dataset.rmPipe) selectPipe(t.dataset.rmPipe);
+        else if (t.dataset.rmRail) selectRail(t.dataset.rmRail);
         else if (t.dataset.rmPort) selectPort(t.dataset.rmPort);
         else if (t.dataset.rmSegment) { ui.segment = t.dataset.rmSegment; ui.keepScroll = true; redraw(); fitExports(); }
         else if (t.dataset.rmRange !== undefined) { ui.months = Number(t.dataset.rmRange); ui.keepScroll = true; renderPanel(); }
@@ -1661,6 +1682,12 @@
             wellGate = '';
             syncWells();
         } else if (e.target.matches('[data-rm-pipes]')) { ui.showPipes = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
+        else if (e.target.matches('[data-rm-rails]')) {
+            ui.showRail = e.target.checked;
+            ui.railKey = null;
+            ui.keepScroll = true;
+            redraw();
+        }
         else if (e.target.matches('[data-rm-provinces]')) { ui.showProvinces = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-ports]')) { ui.showPorts = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-areas]')) { ui.showAreas = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
@@ -1683,9 +1710,10 @@
         }
         if (info.layer?.id === 'resource-monitor-lanes') return;
         if (P.routeOf(info)) { selectPipe(P.routeOf(info).key); return; }
+        if (T.routeOf(info)) { selectRail(T.routeOf(info).key); return; }
         if (W.plantOf(info)) { selectPower(W.plantOf(info).id); return; }
-        if (isWellLayer(info)) { ui.facilityId = null; ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.portId = null; ui.wellId = info.object.id; redraw(); return; }
-        if (info.layer?.id === 'resource-monitor-areas') { ui.facilityId = null; ui.wellId = null; ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.view = 'facilities'; ui.tab = 'prospects'; resetFilters(); redraw(); return; }
+        if (isWellLayer(info)) { ui.facilityId = null; ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null; ui.portId = null; ui.wellId = info.object.id; redraw(); return; }
+        if (info.layer?.id === 'resource-monitor-areas') { ui.facilityId = null; ui.wellId = null; ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null; ui.view = 'facilities'; ui.tab = 'prospects'; resetFilters(); redraw(); return; }
         if (info.layer?.id === 'resource-monitor-refs') return;
         // Touch screens have no hover, so a tap shows the province name.
         if (R?.isLayer(info)) {
@@ -1698,7 +1726,7 @@
             ui.facilityId = null;
             ui.wellId = null;
             ui.portId = null;
-            ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+            ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
             ui.tab = 'facilities';
             ui.flagFilter = '__nocoords';
             ui.listLimit = PAGE;
@@ -1725,6 +1753,7 @@
             return;
         }
         if (P.routeOf(info)) { h.showTooltip(info, P.tooltip(info)); return; }
+        if (T.routeOf(info)) { h.showTooltip(info, T.tooltip(info)); return; }
         if (W.plantOf(info)) {
             const p = W.plantOf(info);
             if (ui.hoverId !== p.id) { ui.hoverId = p.id; h.updateLayers(layers()); }
@@ -1829,7 +1858,7 @@
         ui.facilityId = null;
         ui.wellId = null;
         ui.portId = null;
-        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null;
+        ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         ui.wellSets.clear();
         ui.worldType = null;
         ui.showRefs = true;
@@ -1850,7 +1879,7 @@
         setCommodity: (key) => setCommodity(key),
         menu: (id) => choose(id),
         onZoom: () => syncWells(),
-        state: () => ({ commodity: ui.commodity, iso: ui.iso, facilityId: ui.facilityId, wellId: ui.wellId, pipeKey: ui.pipeKey, powerId: ui.powerId, tab: ui.tab, view: ui.view }),
+        state: () => ({ commodity: ui.commodity, iso: ui.iso, facilityId: ui.facilityId, wellId: ui.wellId, pipeKey: ui.pipeKey, railKey: ui.railKey, powerId: ui.powerId, tab: ui.tab, view: ui.view }),
         _isMappable: isMappable,
         _isDrawable: isDrawable,
         _related: () => related,
