@@ -21,14 +21,14 @@ export const usaPresidentVoiceSlot = () => '<div data-usa-president-voice role="
 export const presidentVoiceHtml = (data) => {
     const mine = (rows) => (rows || []).filter((row) => row.person === PERSON).slice(0, SHOWN);
     const posts = mine(data.posts).map((row) => `<li><time>${escapeHtml(kst(row.at))}</time>
-        ${link(row.url, clip(row.ko || row.text, 180), row.text)}</li>`);
+        ${link(row.url, clip(String(row.ko || row.text).replace(/https?:\/\/\S+/g, '').replace(/[:\s]+$/, '') || row.text, 180), row.text)}</li>`);
     const talks = mine(data.interviews).map((row) => `<li><time>${escapeHtml(row.date.slice(5))}</time> <span>${escapeHtml(KIND[row.kind] || '')} · ${escapeHtml(row.outlet)}</span>
         ${link(row.url, row.ko || row.title, row.title)}</li>`);
     return `<div class="usa-politics-related-grid usa-president-voice">
         <div class="elections-card"><div class="elections-card-label">트럼프 트루스소셜</div>${list(posts, '수집된 게시물이 없습니다.')}</div>
         <div class="elections-card"><div class="elections-card-label">트럼프 언론 인터뷰·기자회견</div>${list(talks, '수집된 인터뷰가 없습니다.')}</div>
     </div>
-    <p class="elections-panel-note">한국어는 AI 번역입니다. <a href="/policy/us/department/white-house">정책 › 백악관에서 모두 보기</a></p>`;
+    <p class="elections-panel-note usa-president-voice-note">한국어는 AI 번역입니다. <a href="/policy/us/department/white-house">정책 › 백악관에서 모두 보기</a></p>`;
 };
 
 const ensureStyle = () => {

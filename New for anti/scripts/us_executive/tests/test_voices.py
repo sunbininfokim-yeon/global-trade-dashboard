@@ -167,7 +167,7 @@ class Tasks(unittest.TestCase):
             return (f'<item><title>x</title><pubDate>Fri, 25 Dec 2026 00:07:33 +0000</pubDate><description>{said}</description><dc:creator>Donald J. Trump</dc:creator>'
                     f'<ts:originalId>{number}</ts:originalId><ts:originalUrl>https://truthsocial.com/@realDonaldTrump/{number}</ts:originalUrl><a:postType>{kind}</a:postType><a:removed>false</a:removed></item>')
         feed = ('<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ts="https://truthsocial.com/ns" xmlns:a="https://www.trumpstruth.org/rss-extensions"><channel>'
-                + item(1) + item(2, "repost") + item(3, said="https://t.co/x").replace("<title>x</title>", "<title>[No Title]</title>") + "</channel></rss>")
+                + item(1) + item(2, "repost") + item(3, said="https://t.co/x").replace("<title>x</title>", "<title>Video post from December 24, 2026</title>") + "</channel></rss>")
         [row] = truth.parse(feed.encode())
         self.assertEqual((row["id"], row["text"], row["at"]), ("t1", "TARIFFS are & will be great!\nThank you", "2026-12-25T00:07:33+00:00"))
 

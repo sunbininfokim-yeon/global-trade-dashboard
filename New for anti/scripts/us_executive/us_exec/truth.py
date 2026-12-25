@@ -34,7 +34,7 @@ def parse(body: bytes) -> List[dict]:
                 or not re.fullmatch(rf"https://truthsocial\.com/@{HANDLE}/(?:posts/)?{number}", original, re.I)):
             continue
         said = _text(item.findtext("description") or "") or _text(item.findtext("title") or "")
-        if not re.search(r"[A-Za-z]{2}", re.sub(r"https?://\S+", "", said)) or said.startswith("[No Title]"):
+        if not re.search(r"[A-Za-z]{2}", re.sub(r"https?://\S+", "", said)) or re.match(r"\[No Title\]|(?:Video|Image|Photo|Media|Link)s? post from ", said):
             continue  # a picture or a bare link
         try:
             at = parsedate_to_datetime(item.findtext("pubDate") or "").astimezone(timezone.utc).replace(microsecond=0)
