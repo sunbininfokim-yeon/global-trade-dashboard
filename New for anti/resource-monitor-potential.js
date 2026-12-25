@@ -152,7 +152,7 @@
         if (g === 'focus') return [...FOCUS, on ? 110 : 38];
         if (g === 'coal') return [...COAL, on ? 220 : 130];
         const r = f.properties.rating;
-        if (r) return [...RATED, on ? 200 : g === 'rank' || !HIGH.includes(r.value) ? 70 : 135];
+        if (r) return [...RATED, on ? 200 : g === 'rank' ? 125 : HIGH.includes(r.value) ? 135 : 70];
         return [148, 163, 184, on ? 90 : 28];
     };
     const line = (f, c) => (colour(f, c) ? [221, 214, 254, 150] : f.layer.group === 'focus' ? [...FOCUS, 150] : f.layer.group === 'coal' ? [...COAL, 220] : f.properties.rating ? [...RATED, 190] : [148, 163, 184, 130]);
@@ -213,7 +213,7 @@
         const shown = g === 'dep' ? [] : areas(c, null);
         const parts = [];
         if (shown.some((f) => colour(f, c))) parts.push(RAMP.map((k, i) => sw(k, 1, i === 0 ? `${amount(e[0], u)} 미만` : `${amount(e[i - 1], u)}${i === 4 ? ' 이상' : '~'}`)).join(''));
-        if (g === 'rank') parts.push(sw(RATED, 0.4, '상대적으로 높은 곳'), sw(RATED, 0.8, '그중 더 높은 곳'));
+        if (g === 'rank') parts.push(sw(RATED, 0.5, '상대적으로 높은 곳'), sw(RATED, 0.85, '그중 더 높은 곳'));
         if (g === 'est' && shown.some((f) => f.properties.rating)) parts.push(sw(RATED, 0.7, '높은 등급'), sw(RATED, 0.35, '그 밖의 등급'));
         if (g === 'est' && shown.some((f) => !colour(f, c) && !f.properties.rating)) parts.push('<span><i class="rm-sw rm-sw-empty"></i>평가값 없음</span>');
         if (g === 'focus') parts.push(sw(FOCUS, 0.5, '조사 대상 구역'));
