@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
+import { presidentVoiceHtml } from '../country-explorer/special/usa-president-voice.js';
 import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
 import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
 import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
@@ -207,6 +208,18 @@ test('the real executive roster exposes department and EOP institution actions a
         assert.ok(html.includes(name_en), name_en);
     }
     assert.match(html, /usa-politics-cabinet-grid/);
+    assert.match(html, /대통령·부통령·비서실[\s\S]*data-usa-president-voice[\s\S]*대통령 직속 위원회/);
+});
+
+test('the president panel shows only the president, translated first, with the original one hover away', () => {
+    const html = presidentVoiceHtml({
+        posts: [{ person: 'donald-trump', at: '2026-12-25T00:07:33+00:00', text: 'A <b>100%</b> Tariff', ko: '100% 관세', url: 'https://truthsocial.com/@realDonaldTrump/posts/1' },
+            { person: 'stephen-miller', at: '2026-12-25T00:00:00+00:00', text: 'Miller post', url: 'https://x.com/StephenM/status/1' }],
+        interviews: [{ person: 'donald-trump', kind: 'press', date: '2026-12-24', title: 'Press Gaggle', outlet: 'Roll Call', url: 'javascript:alert(1)' }],
+    });
+    assert.ok(html.includes('100% 관세') && html.includes('A &lt;b&gt;100%') && html.includes('12-25 09:07'));
+    assert.match(html, /<details[^>]*data-usa-president-posts>\s*<summary>트럼프 소셜 게시물 1건/);
+    assert.ok(!html.includes('Miller post') && !html.includes('javascript:'));
 });
 
 test('France links the president and prime minister cards and keeps gazette, releases and reporting filters distinct', () => {
