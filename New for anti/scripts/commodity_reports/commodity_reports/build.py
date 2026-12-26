@@ -342,8 +342,8 @@ def _collect_live(
     searches = [s["id"] for s in sources if "//news.google.com/" in (s.get("url") or "")]
     waiting = set() if turn is None else {sid for n, sid in enumerate(searches) if n % 2 != turn}
     for s in sources:
-        if s["id"] in waiting:
-            kept = carried.get(s["id"]) or []
+        kept = carried.get(s["id"]) or []
+        if s["id"] in waiting and kept:  # a search with nothing yet does not wait
             raw.extend(kept)
             status.append({"source_id": s["id"], "ok": True, "count": 0, "error": None, "mode": "waiting", "carried_over": len(kept)})
             continue

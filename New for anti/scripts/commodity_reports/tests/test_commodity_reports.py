@@ -1322,9 +1322,9 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             asked.append(s["id"])
             return {"source_id": s["id"], "ok": True, "count": 0, "error": None, "items": []}
         with mock.patch.object(build_mod, "fetch_source", fetch):
-            raw, status = build_mod._collect_live(sources, ua="t", timeout=1, max_per=1, carried={"g1": ["kept"]}, turn=0)
-        self.assertEqual((asked, raw), (["g0", "g2", "own"], ["kept"]))
-        self.assertEqual([s["mode"] for s in status], ["live", "waiting", "live", "waiting", "live"])
+            raw, status = build_mod._collect_live(sources, ua="t", timeout=1, max_per=1, carried={"g1": ["kept"]}, turn=0)  # g3 is new: nothing to keep, so it asks
+        self.assertEqual((asked, raw), (["g0", "g2", "g3", "own"], ["kept"]))
+        self.assertEqual([s["mode"] for s in status], ["live", "waiting", "live", "live", "live"])
 
     def test_manganese_ore_still_lands_in_manganese(self):
         self.assertIn("manganese", self.tagger.tag("Gabon manganese ore exports to China"))
