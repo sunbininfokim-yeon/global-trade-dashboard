@@ -176,6 +176,9 @@ jobs:
       group: production-worker-deploy
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    # A normal deploy takes about two minutes. On 2026-12-26 a hung checkout held
+    # the group for 17+ minutes; without a limit it would block every deploy for 6 hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
