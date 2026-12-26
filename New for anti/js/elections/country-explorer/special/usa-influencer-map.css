@@ -1,0 +1,21 @@
+.us-influence-summary { margin: 0 0 20px; line-height: 1.6; }
+.us-influence-target { padding: 12px 0; border-top: 1px solid #1e293b; }
+.us-influence-target h3 { margin: 0 0 8px; font-size: 15px; }
+.us-influence-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 20px; }
+.us-influence ul { list-style: none; margin: 0; padding: 0; }
+.us-influence-side { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #94a3b8; }
+.us-influence-side.is-for { color: var(--for); }
+.us-influence-side.is-against { color: var(--against); }
+.us-influence-stance { padding: 6px 0 6px 10px; border-left: 3px solid #64748b; margin-bottom: 6px; font-size: 13px; }
+.us-influence-stance.is-for { border-color: var(--for); }
+.us-influence-stance.is-against { border-color: var(--against); }
+.us-influence-stance summary { cursor: pointer; color: #e2e8f0; list-style: none; }
+.us-influence-stance summary::-webkit-details-marker { display: none; }
+.us-influence-stance summary:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.us-influence-stance summary small { display: block; font-size: 11px; color: #94a3b8; }
+.us-influence-stance em { font-style: normal; color: #fbbf24; }
+.us-influence-stance p { margin: 6px 0; }
+.us-influence-news li { padding: 6px 0; border-top: 1px solid #1e293b; font-size: 13px; }
+.us-influence-news small { display: block; font-size: 11px; color: #94a3b8; }
+@media (max-width: 480px) { .us-influence .us-opinion-tabs { grid-template-columns: 1fr 1fr; } }
+.us-influence [data-influence-panel] > .elections-detail-section { margin-top: 28px; }
