@@ -1,6 +1,6 @@
 {
   "schema_version": "gas_storage_v1",
-  "fetched_at": "2026-12-26T02:11:05.334556+00:00",
+  "fetched_at": "2026-12-26T02:35:30.932430+00:00",
   "as_of": "2026-12-26",
   "status": "partial",
   "sources": [
@@ -21,8 +21,8 @@
       "evidence": [
         {
           "url": "https://nemweb.com.au/Reports/Current/GBB/GasBBActualFlowStorageLast31.CSV",
-          "sha256": "e25d9cbf5d14f67f249765f81b2a79348bd54ac28076657277456ac3593663ba",
-          "bytes": 625800
+          "sha256": "adad0ebc3290bf6dca43aeeebef3a6264df2fed28a6745ba890d940331fb67ab",
+          "bytes": 628419
         }
       ]
     },
@@ -44,8 +44,8 @@
     },
     {
       "provider": "eia_v2_backfill",
-      "status": "error",
-      "error_code": "http_403"
+      "status": "ok",
+      "added": 280
     },
     {
       "provider": "agsi",
@@ -2269,7 +2269,7 @@
           "period": "2026-12-25",
           "value": 622.543,
           "cushion_gas_tj": 27.889,
-          "source_updated_at": "2026/12/26 10:46:54",
+          "source_updated_at": "2026/12/26 11:46:52",
           "source_quality": "operator_reported"
         }
       ],
@@ -2278,7 +2278,7 @@
         "period": "2026-12-25",
         "value": 622.543,
         "cushion_gas_tj": 27.889,
-        "source_updated_at": "2026/12/26 10:46:54",
+        "source_updated_at": "2026/12/26 11:46:52",
         "source_quality": "operator_reported"
       },
       "change": 4.034,
@@ -6201,35 +6201,35 @@
           "period": "2026-12-21",
           "value": 5772.1,
           "cushion_gas_tj": 0.0,
-          "source_updated_at": "2026/12/26 10:00:02",
+          "source_updated_at": "2026/12/26 11:32:55",
           "source_quality": "operator_reported"
         },
         {
           "period": "2026-12-22",
           "value": 5769.6,
           "cushion_gas_tj": 0.0,
-          "source_updated_at": "2026/12/26 10:00:02",
+          "source_updated_at": "2026/12/26 11:32:55",
           "source_quality": "operator_reported"
         },
         {
           "period": "2026-12-23",
           "value": 5767.4,
           "cushion_gas_tj": 0.0,
-          "source_updated_at": "2026/12/26 10:00:02",
+          "source_updated_at": "2026/12/26 11:32:55",
           "source_quality": "operator_reported"
         },
         {
           "period": "2026-12-24",
           "value": 5766.1,
           "cushion_gas_tj": 0.0,
-          "source_updated_at": "2026/12/26 10:00:02",
+          "source_updated_at": "2026/12/26 11:32:55",
           "source_quality": "operator_reported"
         },
         {
           "period": "2026-12-25",
           "value": 5764.8,
           "cushion_gas_tj": 0.0,
-          "source_updated_at": "2026/12/26 10:00:02",
+          "source_updated_at": "2026/12/26 11:32:55",
           "source_quality": "operator_reported"
         }
       ],
@@ -6238,7 +6238,7 @@
         "period": "2026-12-25",
         "value": 5764.8,
         "cushion_gas_tj": 0.0,
-        "source_updated_at": "2026/12/26 10:00:02",
+        "source_updated_at": "2026/12/26 11:32:55",
         "source_quality": "operator_reported"
       },
       "change": -1.3,
@@ -81239,28 +81239,8 @@
       "stale_after_days": 10,
       "source": "EIA",
       "source_url": "https://www.eia.gov/dnav/ng/hist/rngwhhda.htm",
-      "status": "error",
+      "status": "ok",
       "observations": [
-        {
-          "period": "2025-12-03",
-          "value": 4.86
-        },
-        {
-          "period": "2025-12-04",
-          "value": 4.89
-        },
-        {
-          "period": "2025-12-05",
-          "value": 5.19
-        },
-        {
-          "period": "2025-12-08",
-          "value": 5.19
-        },
-        {
-          "period": "2025-12-09",
-          "value": 4.76
-        },
         {
           "period": "2025-12-10",
           "value": 4.62
@@ -82280,13 +82260,37 @@
         {
           "period": "2026-12-15",
           "value": 3.29
+        },
+        {
+          "period": "2026-12-16",
+          "value": 3.55
+        },
+        {
+          "period": "2026-12-17",
+          "value": 3.26
+        },
+        {
+          "period": "2026-12-18",
+          "value": 3.22
+        },
+        {
+          "period": "2026-12-21",
+          "value": 2.99
+        },
+        {
+          "period": "2026-12-22",
+          "value": 2.7
         }
       ],
       "latest": {
-        "period": "2026-12-15",
-        "value": 3.29
+        "period": "2026-12-22",
+        "value": 2.7
       },
-      "error_code": "http_403"
+      "evidence": {
+        "url": "https://www.eia.gov/dnav/ng/hist/rngwhhda.htm",
+        "sha256": "152d9cad99880f32b3998c1b0c1df1e084f064c6719f45049e9d0d47e2de0460",
+        "bytes": 73812
+      }
     },
     {
       "id": "ttf",
@@ -82601,6 +82605,57 @@
         }
       },
       "DE": {
+        "power": {
+          "from": "2026-12-16",
+          "through": "2026-12-22",
+          "net_twh": -0.0358,
+          "neighbors": [
+            {
+              "label": "Austria",
+              "net_twh": -0.1643
+            },
+            {
+              "label": "Belgium",
+              "net_twh": 0.0484
+            },
+            {
+              "label": "Czech Republic",
+              "net_twh": -0.1126
+            },
+            {
+              "label": "Denmark",
+              "net_twh": 0.0346
+            },
+            {
+              "label": "France",
+              "net_twh": 0.5091
+            },
+            {
+              "label": "Luxembourg",
+              "net_twh": -0.0613
+            },
+            {
+              "label": "Netherlands",
+              "net_twh": 0.0521
+            },
+            {
+              "label": "Norway",
+              "net_twh": 0.008
+            },
+            {
+              "label": "Poland",
+              "net_twh": -0.2313
+            },
+            {
+              "label": "Sweden",
+              "net_twh": 0.0202
+            },
+            {
+              "label": "Switzerland",
+              "net_twh": -0.1387
+            }
+          ]
+        },
         "atc_initial": {
           "period": "2026-12-25",
           "slots": 96,
@@ -82648,6 +82703,28 @@
               "positive_slots": 96
             }
           ]
+        },
+        "pipe": {
+          "label": "Dornum / NETRA (OGE)",
+          "period": "2026-12-25",
+          "gwh_day": {
+            "physical": 596.219466,
+            "technical": 416.592,
+            "available": 107.557176
+          },
+          "flow_status": "Provisional",
+          "observed_days": 7
+        },
+        "storage": {
+          "label": "Etzel (DE) ESE (EGS) / UGS Etzel ESE (GUD)",
+          "period": "2026-12-24",
+          "gwh_day": {
+            "physical": 0.0,
+            "technical": 0.0,
+            "available": 0.0
+          },
+          "flow_status": "Provisional",
+          "observed_days": 6
         },
         "atc": {
           "period": "2026-12-25",
@@ -82733,92 +82810,19 @@
             }
           ]
         },
-        "pipe": {
-          "label": "Dornum / NETRA (OGE)",
-          "period": "2026-12-25",
-          "gwh_day": {
-            "physical": 596.219466,
-            "technical": 416.592,
-            "available": 107.557176
-          },
-          "flow_status": "Provisional",
-          "observed_days": 7
-        },
-        "storage": {
-          "label": "Etzel (DE) ESE (EGS) / UGS Etzel ESE (GUD)",
-          "period": "2026-12-24",
-          "gwh_day": {
-            "physical": 0.0,
-            "technical": 0.0,
-            "available": 0.0
-          },
-          "flow_status": "Provisional",
-          "observed_days": 6
-        },
-        "power": {
-          "from": "2026-12-16",
-          "through": "2026-12-22",
-          "net_twh": -0.0358,
-          "neighbors": [
-            {
-              "label": "Austria",
-              "net_twh": -0.1643
-            },
-            {
-              "label": "Belgium",
-              "net_twh": 0.0484
-            },
-            {
-              "label": "Czech Republic",
-              "net_twh": -0.1126
-            },
-            {
-              "label": "Denmark",
-              "net_twh": 0.0346
-            },
-            {
-              "label": "France",
-              "net_twh": 0.5091
-            },
-            {
-              "label": "Luxembourg",
-              "net_twh": -0.0613
-            },
-            {
-              "label": "Netherlands",
-              "net_twh": 0.0521
-            },
-            {
-              "label": "Norway",
-              "net_twh": 0.008
-            },
-            {
-              "label": "Poland",
-              "net_twh": -0.2313
-            },
-            {
-              "label": "Sweden",
-              "net_twh": 0.0202
-            },
-            {
-              "label": "Switzerland",
-              "net_twh": -0.1387
-            }
-          ]
-        },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 66.8,
-            "quality": "E",
-            "week_average": 294.71,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 373.2,
             "quality": "E",
             "week_average": 421.26,
+            "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 66.8,
+            "quality": "E",
+            "week_average": 294.71,
             "days": 7
           }
         }
@@ -82851,41 +82855,72 @@
           ]
         },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 98.2,
-            "quality": "E",
-            "week_average": 98.61,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 401.5,
             "quality": "C",
             "week_average": 558.19,
             "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 98.2,
+            "quality": "E",
+            "week_average": 98.61,
+            "days": 7
           }
         }
       },
       "EU27_2020": {
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 2453.5,
-            "quality": "E",
-            "week_average": 3241.47,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 3934.1,
             "quality": "E",
             "week_average": 4406.17,
             "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 2453.5,
+            "quality": "E",
+            "week_average": 3241.47,
+            "days": 7
           }
         }
       },
       "FR": {
+        "power": {
+          "from": "2026-12-16",
+          "through": "2026-12-22",
+          "net_twh": -1.9863,
+          "neighbors": [
+            {
+              "label": "Belgium",
+              "net_twh": -0.2328
+            },
+            {
+              "label": "Germany",
+              "net_twh": -0.5091
+            },
+            {
+              "label": "Italy",
+              "net_twh": -0.5463
+            },
+            {
+              "label": "Spain",
+              "net_twh": 0.1592
+            },
+            {
+              "label": "Switzerland",
+              "net_twh": -0.4461
+            },
+            {
+              "label": "United Kingdom",
+              "net_twh": -0.4111
+            }
+          ]
+        },
         "atc_initial": {
           "period": "2026-12-25",
           "slots": 96,
@@ -82905,6 +82940,28 @@
               "positive_slots": 84
             }
           ]
+        },
+        "pipe": {
+          "label": "Dunkerque",
+          "period": "2026-12-24",
+          "gwh_day": {
+            "physical": 532.162778,
+            "technical": 568.521843,
+            "available": 288.357843
+          },
+          "flow_status": "Provisional",
+          "observed_days": 6
+        },
+        "storage": {
+          "label": "Lussagnet",
+          "period": "2026-12-24",
+          "gwh_day": {
+            "physical": 53.513692,
+            "technical": 580.00999,
+            "available": 2e-06
+          },
+          "flow_status": "Provisional",
+          "observed_days": 6
         },
         "atc": {
           "period": "2026-12-25",
@@ -82938,72 +82995,19 @@
             }
           ]
         },
-        "pipe": {
-          "label": "Dunkerque",
-          "period": "2026-12-24",
-          "gwh_day": {
-            "physical": 532.162778,
-            "technical": 568.521843,
-            "available": 288.357843
-          },
-          "flow_status": "Provisional",
-          "observed_days": 6
-        },
-        "storage": {
-          "label": "Lussagnet",
-          "period": "2026-12-24",
-          "gwh_day": {
-            "physical": 53.513692,
-            "technical": 580.00999,
-            "available": 2e-06
-          },
-          "flow_status": "Provisional",
-          "observed_days": 6
-        },
-        "power": {
-          "from": "2026-12-16",
-          "through": "2026-12-22",
-          "net_twh": -1.9863,
-          "neighbors": [
-            {
-              "label": "Belgium",
-              "net_twh": -0.2328
-            },
-            {
-              "label": "Germany",
-              "net_twh": -0.5091
-            },
-            {
-              "label": "Italy",
-              "net_twh": -0.5463
-            },
-            {
-              "label": "Spain",
-              "net_twh": 0.1592
-            },
-            {
-              "label": "Switzerland",
-              "net_twh": -0.4461
-            },
-            {
-              "label": "United Kingdom",
-              "net_twh": -0.4111
-            }
-          ]
-        },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 566.3,
-            "quality": "C",
-            "week_average": 656.86,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 543.0,
             "quality": "C",
             "week_average": 828.34,
+            "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 566.3,
+            "quality": "C",
+            "week_average": 656.86,
             "days": 7
           }
         }
@@ -83226,23 +83230,50 @@
           ]
         },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 752.8,
-            "quality": "C",
-            "week_average": 883.03,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 752.9,
             "quality": "E",
             "week_average": 589.26,
             "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 752.8,
+            "quality": "C",
+            "week_average": 883.03,
+            "days": 7
           }
         }
       },
       "NL": {
+        "power": {
+          "from": "2026-12-16",
+          "through": "2026-12-22",
+          "net_twh": -0.2736,
+          "neighbors": [
+            {
+              "label": "Belgium",
+              "net_twh": -0.1131
+            },
+            {
+              "label": "Denmark",
+              "net_twh": -0.0435
+            },
+            {
+              "label": "Germany",
+              "net_twh": -0.0521
+            },
+            {
+              "label": "Norway",
+              "net_twh": -0.0269
+            },
+            {
+              "label": "United Kingdom",
+              "net_twh": -0.038
+            }
+          ]
+        },
         "atc_initial": {
           "period": "2026-12-25",
           "slots": 96,
@@ -83262,6 +83293,28 @@
               "positive_slots": 84
             }
           ]
+        },
+        "pipe": {
+          "label": "Emden (EPT1) (GTS)",
+          "period": "2026-12-24",
+          "gwh_day": {
+            "physical": 138.427726,
+            "technical": 878.4,
+            "available": 953.392392
+          },
+          "flow_status": "Provisional",
+          "observed_days": 6
+        },
+        "storage": {
+          "label": "Bergermeer",
+          "period": "2026-12-24",
+          "gwh_day": {
+            "physical": 0.0,
+            "technical": 596.835624,
+            "available": 477.363624
+          },
+          "flow_status": "Provisional",
+          "observed_days": 6
         },
         "atc": {
           "period": "2026-12-25",
@@ -83295,73 +83348,55 @@
             }
           ]
         },
-        "pipe": {
-          "label": "Emden (EPT1) (GTS)",
-          "period": "2026-12-24",
-          "gwh_day": {
-            "physical": 138.427726,
-            "technical": 878.4,
-            "available": 953.392392
-          },
-          "flow_status": "Provisional",
-          "observed_days": 6
-        },
-        "storage": {
-          "label": "Bergermeer",
-          "period": "2026-12-24",
-          "gwh_day": {
-            "physical": 0.0,
-            "technical": 596.835624,
-            "available": 477.363624
-          },
-          "flow_status": "Provisional",
-          "observed_days": 6
-        },
-        "power": {
-          "from": "2026-12-16",
-          "through": "2026-12-22",
-          "net_twh": -0.2736,
-          "neighbors": [
-            {
-              "label": "Belgium",
-              "net_twh": -0.1131
-            },
-            {
-              "label": "Denmark",
-              "net_twh": -0.0435
-            },
-            {
-              "label": "Germany",
-              "net_twh": -0.0521
-            },
-            {
-              "label": "Norway",
-              "net_twh": -0.0269
-            },
-            {
-              "label": "United Kingdom",
-              "net_twh": -0.038
-            }
-          ]
-        },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 445.3,
-            "quality": "E",
-            "week_average": 537.47,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 747.5,
             "quality": "C",
             "week_average": 749.01,
             "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 445.3,
+            "quality": "E",
+            "week_average": 537.47,
+            "days": 7
           }
         }
       },
       "PL": {
+        "power": {
+          "from": "2026-12-16",
+          "through": "2026-12-22",
+          "net_twh": -0.0008,
+          "neighbors": [
+            {
+              "label": "Czech Republic",
+              "net_twh": -0.1608
+            },
+            {
+              "label": "Germany",
+              "net_twh": 0.2313
+            },
+            {
+              "label": "Lithuania",
+              "net_twh": 0.0285
+            },
+            {
+              "label": "Slovakia",
+              "net_twh": -0.1175
+            },
+            {
+              "label": "Sweden",
+              "net_twh": 0.0376
+            },
+            {
+              "label": "Ukraine",
+              "net_twh": -0.0199
+            }
+          ]
+        },
         "atc_initial": {
           "period": "2026-12-25",
           "slots": 96,
@@ -83388,6 +83423,28 @@
               "positive_slots": 96
             }
           ]
+        },
+        "pipe": {
+          "label": "Faxe",
+          "period": "2026-12-25",
+          "gwh_day": {
+            "physical": 209.07316,
+            "technical": 321.864,
+            "available": 21.969408
+          },
+          "flow_status": "Provisional",
+          "observed_days": 7
+        },
+        "storage": {
+          "label": "GIM Kawerna",
+          "period": "2026-12-25",
+          "gwh_day": {
+            "physical": 0.0,
+            "technical": 307.56,
+            "available": 307.56
+          },
+          "flow_status": "Provisional",
+          "observed_days": 7
         },
         "atc": {
           "period": "2026-12-25",
@@ -83434,72 +83491,19 @@
             }
           ]
         },
-        "pipe": {
-          "label": "Faxe",
-          "period": "2026-12-25",
-          "gwh_day": {
-            "physical": 209.07316,
-            "technical": 321.864,
-            "available": 21.969408
-          },
-          "flow_status": "Provisional",
-          "observed_days": 7
-        },
-        "storage": {
-          "label": "GIM Kawerna",
-          "period": "2026-12-25",
-          "gwh_day": {
-            "physical": 0.0,
-            "technical": 307.56,
-            "available": 307.56
-          },
-          "flow_status": "Provisional",
-          "observed_days": 7
-        },
-        "power": {
-          "from": "2026-12-16",
-          "through": "2026-12-22",
-          "net_twh": -0.0008,
-          "neighbors": [
-            {
-              "label": "Czech Republic",
-              "net_twh": -0.1608
-            },
-            {
-              "label": "Germany",
-              "net_twh": 0.2313
-            },
-            {
-              "label": "Lithuania",
-              "net_twh": 0.0285
-            },
-            {
-              "label": "Slovakia",
-              "net_twh": -0.1175
-            },
-            {
-              "label": "Sweden",
-              "net_twh": 0.0376
-            },
-            {
-              "label": "Ukraine",
-              "net_twh": -0.0199
-            }
-          ]
-        },
         "gie": {
-          "withdrawal": {
-            "period": "2026-12-24",
-            "gwh_day": 42.6,
-            "quality": "C",
-            "week_average": 67.39,
-            "days": 7
-          },
           "sendout": {
             "period": "2026-12-24",
             "gwh_day": 253.9,
             "quality": "C",
             "week_average": 253.9,
+            "days": 7
+          },
+          "withdrawal": {
+            "period": "2026-12-24",
+            "gwh_day": 42.6,
+            "quality": "C",
+            "week_average": 67.39,
             "days": 7
           }
         }
