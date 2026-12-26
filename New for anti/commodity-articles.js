@@ -14,7 +14,7 @@
     const URL_DATA = '/public/data/commodity_articles_v1.json';
     const SHOWN = 12;
     const EVENTS_SHOWN = 8;
-    const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력' };
+    const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력', control: '수출통제' };
     const TYPE_ORDER = ['issue', 'outlook', 'status', 'price', 'other'];
     const NOTE = {
         issue: '생산 중단, 사고, 쿼터, 관세처럼 공급·수요·교역을 바꾸는 일을 사건별로 묶었습니다.', outlook: '앞으로의 수급과 가격 예측', status: '이미 집계된 생산, 재고, 교역 수치와 정기 보고서',
@@ -75,13 +75,16 @@
         const lead = e.stage === 'ended' ? null : mainEffect(e, v.iso);
         const edge = lead ? (lead.dir === 'down' ? 'decrease' : 'increase') : null;
         const effects = (e.effects || []).map((x) => `<span class="cm-pill cm-${x.side === 'supply' ? (x.dir === 'down' ? 'decrease' : 'increase') : 'active'}">${esc(place(d, v, x.where))} ${x.side === 'supply' ? '공급' : '수요'} ${x.dir === 'down' ? '↓' : '↑'}</span>`).join('');
+        const control = rows.find((r) => r.kind === 'control');
+        const news = rows.filter((r) => r !== control);
         const one = (r) => `<li><span class="cm-when">${esc(r.date)}</span> ${link(r)} <span class="cm-basis">${esc(r.agency)}</span></li>`;
         const site = rows.find((r) => r.facilities?.length);
         return `<article class="cm-news${edge ? ` cm-edge cm-edge-${edge}` : ''}">
             <div class="cm-top"><span class="cm-pill">${esc(d.stages[e.stage])}</span><b class="cm-name">${esc(e.name_ko)}</b></div>
-            <span class="cm-meta">${esc([v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
+            <span class="cm-meta">${esc([v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', control ? '수출통제 모니터 등재' : '', e.told ? `최근 보도는 ‘${d.stages[e.told]}’` : '', control && !news.length ? `시작 ${e.last}` : `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
             ${effects ? `<div class="cm-top">${effects}</div>` : ''}${site ? sitesHtml(site, v.iso) : ''}
-            <details class="cm-more"><summary>기사 ${rows.length}건</summary><ul class="cm-events">${rows.map(one).join('')}</ul></details></article>`;
+            ${control ? `<details class="cm-more"><summary>조치 내용</summary><p class="cm-text">${esc(control.summary_ko)}</p><p class="cm-meta">${control.basis === 'reported' ? '보도 기준 · ' : ''}출처 ${link({ ...control, title: control.agency, title_ko: null })}</p></details>` : ''}
+            ${news.length ? `<details class="cm-more"><summary>기사 ${news.length}건</summary><ul class="cm-events">${news.map(one).join('')}</ul></details>` : ''}</article>`;
     }
     function issuesHtml(d, rows, v) {
         const byEvent = new Map();

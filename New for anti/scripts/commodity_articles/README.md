@@ -8,9 +8,10 @@
 | `facility_news_v1.json` | `scripts/facility_news` (시설에 연결된 뉴스) |
 | `resource_news_v1.json` | 사람이 고른 시장 기사 |
 | `commodity_measures_v1.json` | `scripts/commodity_measures` (정부 조치 이력) |
+| `export_controls/*.json` | 수출통제 모니터의 정리된 조치 |
 
 출력은 `commodity_articles_v1.json`, 화면은 `commodity-articles.js`(자원 모니터 우측 대시보드)다.
-수출통제 공고(`boards`)는 넣지 않는다. 새 소스는 위 수집기에 추가하고, 화면이 뉴스 파일을 따로 읽지 않게 한다.
+정리된 수출통제 조치(`export_controls/*.json`)는 사건으로 넣고 관련 뉴스를 그 아래 묶는다(2026-12-26 사용자 지시). 규제기관 공고 목록(`boards`)은 넣지 않는다. 새 소스는 위 수집기에 추가하고, 화면이 뉴스 파일을 따로 읽지 않게 한다.
 
 ## 분류
 

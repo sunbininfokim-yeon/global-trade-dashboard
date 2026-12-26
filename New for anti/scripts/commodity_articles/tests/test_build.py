@@ -32,7 +32,7 @@ class Pool(unittest.TestCase):
         board = {i for ids in reports["boards"].values() for i in ids}
         self.assertTrue(doc["items"])
         self.assertFalse(board & {r["id"] for r in doc["items"]})
-        urls = [r["url"] for r in doc["items"] if r["kind"] != "measure"]
+        urls = [r["url"] for r in doc["items"] if r["kind"] not in ("measure", "control")]
         self.assertEqual(len(urls), len(set(urls)))
         self.assertFalse(any(k in r for r in doc["items"] for k in ("source", "action")))
         self.assertTrue(any(r.get("facilities") for r in doc["items"]))
@@ -127,6 +127,19 @@ class Events(unittest.TestCase):
         rows = [self.row("a", "t", goods=("copper",), countries=("CHL",), measure_ids=["chl-x"], action="issued", type_by="measure")]
         found = E.group(rows, [m], today=self.TODAY, ask=lambda prompt: self.fail("asked"))
         self.assertEqual((found[0]["id"], found[0]["cause"], found[0]["stage"], found[0]["effects"][0]["dir"]), ("m:chl-x", "disruption", "in_force", "down"))
+
+    def test_an_export_control_is_an_event_and_news_joins_it(self):
+        labels = {"lithium": "리튬"}
+        base = dict(country_ko="짐바브웨", iso="ZWE", measure_type="ban", measure_ko="본문", url="https://x.org/c", source="정부", verified_at="2026-12-20", basis="official")
+        controls = B.controls_in([{"controls": [dict(base, id="zwe-li", commodities=["lithium"], level="restricted", effective_from="2029-01-01"),
+                                                dict(base, id="zwe-tea", commodities=["tea"], level="prohibited", effective_from="2020-01-01")]}], labels)
+        self.assertEqual([(c["name_ko"], c["date"]) for c in controls], [("짐바브웨 리튬 수출 금지", "2026-12-20")])
+        rows = B.collect({"items": []}, {"signals": [], "measures": []}, controls=controls) + [self.row("a", "Ban may slip")]
+        C.sort_articles(rows, (), lambda items: {})
+        ask = lambda prompt: [dict(n=0, flows=True, country="ZWE", cause="trade", move="export_curb", stage="considered", size="", name_ko="정광 금지 연기")]
+        found = E.group(rows, [], today=self.TODAY, ask=ask, merge=lambda prompt: [{"same": [0, 1], "name_ko": "다른 이름"}], controls=controls)
+        self.assertEqual([(e["id"], e["name_ko"], e["count"], e["stage"], e["effects"][1]["dir"]) for e in found], [("x:zwe-li", "짐바브웨 리튬 수출 금지", 2, "in_force", "down")])
+        self.assertEqual(found[0]["told"], "considered")
 
     def test_the_monthly_limit_stops_the_calls(self):
         purse = budget.Budget({"2026-12": {"in": 0, "out": 10 ** 6, "calls": 9}}, "2026-12")

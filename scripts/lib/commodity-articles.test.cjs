@@ -56,3 +56,11 @@ test('text and links from the data are escaped', () => {
     const html = A.panelHtml(view({}), doc([row({ title: '<img src=x>', url: 'javascript:alert(1)', event: 'e1' })], [event({ name_ko: '<b>x</b>' })]));
     assert.ok(!html.includes('<img') && !html.includes('javascript:') && !html.includes('<b>x'));
 });
+
+test('an export control shows its text apart from the news about it', () => {
+    const d = doc([row({ id: 'x', kind: 'control', event: 'e1', title: '제목', summary_ko: '조치 본문', agency: '정부 고시' }), row({ event: 'e1', title: 'News' })], [event({})]);
+    const html = A.panelHtml(view({}), d);
+    assert.match(html, /수출통제 모니터 등재/);
+    assert.match(html, /조치 내용[\s\S]*조치 본문[\s\S]*정부 고시/);
+    assert.match(html, /기사 1건/);
+});

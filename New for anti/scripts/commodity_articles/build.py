@@ -9,9 +9,12 @@ Nothing is collected here. The pool joins what other steps already wrote:
   resource_news_v1.json       market articles picked by hand
   commodity_measures_v1.json  dated government steps and the headlines about them
 
+  export_controls/*.json      export bans, quotas and duties in force (the curated rows)
+
 An article is stored once, by address and then by headline. The boards of
-commodity_reports (export-control notices) stay out: they belong to the export
-controls monitor. classify.py then says what kind of news each is, and
+commodity_reports (every regulator's export-control and sanctions notices) stay
+out: most name no commodity. The curated control rows do come in, so that a ban
+and the news about it read as one supply event (user, 2026-12-26). classify.py then says what kind of news each is, and
 events.py sorts supply issues into events.
 """
 import argparse
@@ -51,7 +54,33 @@ def article(kind, id_, date, title, title_ko, url, agency, commodities, countrie
     return row
 
 
-def collect(reports, measures, facility_news=None, picked=None):
+# Goods the controls name more finely than the articles do. Goods with no counterpart are left to their own monitor.
+CONTROL_GOODS = {"petroleum_products": "light_oils", "jet_fuel": "light_oils", "rapeseed": "canola", "coal": "thermal_coal"}
+CONTROL_WORDS = {"ban": "수출 금지", "quota": "수출 쿼터", "duty": "수출세", "licensing": "수출 허가제", "state_trading": "국영 수출 창구", "levy": "수출 부담금", "min_price": "최저수출가"}
+# Where the control covers only part of a commodity, the name has to say which part.
+CONTROL_PART = {"idn-nickel-ore": "니켈 원광·정광", "idn-bauxite": "보크사이트 원광·정광", "idn-copper-ore-concentrate": "구리 원광·정광", "idn-tin-ore-ingot": "주석",
+                "idn-manganese-chromium-ore": "망간·크롬 원광·정광", "tza-raw-minerals": "금속 원광·정광", "zwe-lithium-ore-concentrates": "리튬 원광·정광",
+                "gab-manganese": "망간 원광", "rus-fuel-products": "휘발유·경유 등", "rus-jet-fuel": "제트연료", "chn-refined-fuels": "정제유", "chn-fuel-products": "정제유",
+                "chn-fertilizer": "비료", "chn-rare-earths": "중희토류 7종", "cod-cobalt": "채굴 코발트"}
+CONTROL_STAGE = {"watch": "considered", "lifted": "ended"}
+
+
+def controls_in(modules, labels):
+    """Curated export controls that touch a commodity the articles know."""
+    out = []
+    for c in (c for m in modules for c in m["controls"]):
+        goods = [g for g in dict.fromkeys(CONTROL_GOODS.get(x, x) for x in c["commodities"]) if g in labels]
+        if goods:
+            names = "·".join(labels[g] for g in goods[:3]) + (" 등" if len(goods) > 3 else "")
+            word = CONTROL_PART.get(c["id"], names)
+            out.append({"id": c["id"], "name_ko": f"{c['country_ko']} {word} {CONTROL_WORDS[c['measure_type']]}", "commodities": goods, "iso3": c["iso"],
+                        "stage": CONTROL_STAGE.get(c["level"], "in_force"), "text": c["measure_ko"], "url": c["url"], "source": c["source"],
+                        # A ban dated ahead is news of the day it was checked, not of a day to come.
+                        "date": min(c.get("lifted_at") or c["effective_from"], c["verified_at"]), "reported": c.get("basis") != "official"})
+    return out
+
+
+def collect(reports, measures, facility_news=None, picked=None, controls=()):
     hidden = {i for ids in reports.get("boards", {}).values() for i in ids}
     rows = []
     for i in reports["items"]:
@@ -75,17 +104,20 @@ def collect(reports, measures, facility_news=None, picked=None):
         for n, e in enumerate(m["events"]):
             rows.append(article("measure", f"{m['id']}:{e['date']}:{n}", e["date"], e["title_ko"], e["title_ko"], e["url"], m["name_ko"], m["commodities"],
                                 [m["iso3"]], supply_effect=e.get("supply_effect") or m["supply_effect"], measure_ids=[m["id"]], basis=e["basis"], action=e["action"]))
+    for c in controls:
+        rows.append(article("control", "x:" + c["id"], c["date"], c["name_ko"], c["name_ko"], c["url"], c["source"], c["commodities"], [c["iso3"]],
+                            summary_ko=c["text"], control=c["id"], basis="reported" if c["reported"] else "official"))
     return rows
 
 
 def merge(rows):
     """Same address or same headline is one article. The dated government step names it best."""
-    rank = {"measure": 0, "official": 1, "news": 2}
+    rank = {"control": 0, "measure": 0, "official": 1, "news": 2}
     out, seen = [], {}
     # The reports' own id comes first so that an answer already paid for is found again.
     for row in sorted(rows, key=lambda r: (rank[r["kind"]], r["id"].startswith(("f:", "p:")))):
         # One page can record several steps of one measure; those stay apart.
-        keys = [("url", row["url"], row["date"] if row["kind"] == "measure" else ""), ("title", " ".join(fold(row["title"])), "")]
+        keys = [("url", row["url"], row["date"] if row["kind"] == "measure" else row["id"] if row["kind"] == "control" else ""), ("title", " ".join(fold(row["title"])), "")]
         old = next((seen[k] for k in keys if k in seen), None)
         if old is None:
             out.append(row)
@@ -114,9 +146,10 @@ def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     reports, measures = read("commodity_reports_v1.json"), read("commodity_measures_v1.json")
     today = reports["generated_at"][:10]
     purse = budget.Budget(previous.get("usage"), today[:7])
-    rows = merge(collect(reports, measures, maybe("facility_news_v1.json"), maybe("resource_news_v1.json")))
+    controls = controls_in([m for m in (maybe(f"export_controls/{n}.json") for n in ("agri", "energy", "minerals")) if m], reports["commodity_labels"])
+    rows = merge(collect(reports, measures, maybe("facility_news_v1.json"), maybe("resource_news_v1.json"), controls))
     classify.sort_articles(rows, previous.get("items", ()), answer or (lambda items: classify.ask(items, purse)), patient)
-    found = events.group(rows, measures["measures"], previous, purse, today, detail, detail, patient)
+    found = events.group(rows, measures["measures"], previous, purse, today, detail, detail, patient, controls)
     names = {k: v["name_ko"] for k, v in reports.get("country_names", {}).items() if v.get("name_ko")}
     return {"schema_version": SCHEMA, "types": classify.TYPES, "causes": events.CAUSES, "stages": events.STAGES, "generated_at": reports["generated_at"],
             "goods": GOODS, "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse

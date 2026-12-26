@@ -141,7 +141,7 @@ def sort_articles(rows, previous=(), answer=ask, patient=False):
     todo = []
     for row in rows:
         source = row.pop("source", None)
-        if row["kind"] == "measure" or row.get("supply_effect"):
+        if row["kind"] in ("measure", "control") or row.get("supply_effect"):
             row.update(type="issue", type_by="measure")
             continue
         old = known.get((row["id"], row["title"]))

@@ -3,7 +3,7 @@
 
   events.py evaluate      score Gemini on tests/gold_events.json (needs GEMINI_API_KEY)
 
-Curated measures are events already: their own steps and the headlines tied to
+Curated measures and export controls are events already: their own steps and the headlines tied to
 them join without asking. The other issue headlines go to Gemini once each.
 A second, short question then merges the events that are the same thing told
 again. Answers are checked before use: events merge only when they share a
@@ -112,13 +112,18 @@ def from_measures(measures):
     return out
 
 
-def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=None, patient=False):
+def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=None, patient=False, controls=()):
     """Attach detail and event to issue rows; return the events that have articles, most important first.
 
     patient: leave a short queue for a later run, so the fixed part of the prompt is not paid six times a day.
     """
     previous = previous or {}
     events = from_measures(measures)
+    for c in controls:
+        events["x:" + c["id"]] = {"id": "x:" + c["id"], "name_ko": c["name_ko"], "commodities": c["commodities"], "countries": [c["iso3"]], "curated": True,
+                                  "cause": "trade", "effects": effects_of("export_curb", c["iso3"]), "stage": c["stage"]}
+    # News may already be grouped under a name of its own when a measure or control arrives.
+    arrived = {"x:" + c["id"] for c in controls} - {e["id"] for e in previous.get("events", [])}
     oldest = back(today, REMEMBER_DAYS)
     for e in previous.get("events", []):
         if not e.get("curated") and "move" in e and e.get("last", "") >= oldest:
@@ -131,7 +136,10 @@ def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=
             continue
         tied = next(("m:" + i for i in row.get("measure_ids", []) if "m:" + i in events), None)
         old = known.get((row["id"], row["title"]))
-        if tied:
+        if row.get("control"):
+            row["event"] = "x:" + row["control"]
+            row["detail"] = {"stage": events[row["event"]]["stage"]}
+        elif tied:
             row["event"] = tied
             row["detail"] = {"stage": {"postponed": "delayed", "ended": "ended"}.get(action, "in_force") if action else "unclear"}
         elif old:
@@ -177,8 +185,8 @@ def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=
                 fresh.add(key)
             event["last"] = max(event.get("last", ""), row["date"])
             row["event"] = event["id"]
-    if fresh:
-        join(rows, events, fresh, merge)
+    if fresh or (arrived and not patient):
+        join(rows, events, fresh | arrived, merge)
     return summarise(rows, events, today, oldest)
 
 
@@ -196,7 +204,7 @@ def join(rows, events, fresh, merge):
             # One wrong member must not spoil a group: whatever does not fit the first lead gets its own.
             while len(chosen) > 1:
                 # A curated measure keeps its place, then an event already on the list, then the first.
-                lead = min(chosen, key=lambda e: (not e.get("curated"), e["id"] in fresh))
+                lead = min(chosen, key=lambda e: (not e["id"].startswith("x:"), not e.get("curated"), e["id"] in fresh))
                 joined = [e for e in chosen if e is not lead and not e.get("curated") and kin(e, lead)]
                 chosen = [e for e in chosen if e is not lead and e not in joined]
                 for e in joined:
@@ -205,7 +213,7 @@ def join(rows, events, fresh, merge):
                     if not lead.get("curated"):
                         for field in ("commodities", "countries"):
                             lead[field] = list(dict.fromkeys(lead[field] + e[field]))
-                if joined and lead["id"] in fresh and squeeze(g.get("name_ko") or ""):
+                if joined and not lead.get("curated") and lead["id"] in fresh and squeeze(g.get("name_ko") or ""):
                     lead["name_ko"] = squeeze(g["name_ko"])[:60]
     for old in moved:
         del events[old]
@@ -237,6 +245,12 @@ def summarise(rows, events, today, oldest):
         details = [r["detail"] for r in own]
         e = dict(e, count=len(own), first=own[-1]["date"], last=own[0]["date"],
                  stage=next((d["stage"] for d in details if d.get("stage", "unclear") != "unclear"), "unclear"))
+        if e["id"].startswith("x:"):
+            # What the control row says was checked against the text; headlines only add to it.
+            told = next((r["detail"]["stage"] for r in own if r["kind"] != "control" and r["detail"].get("stage", "unclear") != "unclear"), None)
+            e["stage"] = events[key]["stage"]
+            if told and told != e["stage"]:
+                e["told"] = told
         e.setdefault("cause", None)
         votes = [d["cause"] for d in details if d.get("cause")]
         if votes and not e.get("curated"):
