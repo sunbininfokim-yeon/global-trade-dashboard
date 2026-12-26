@@ -49,3 +49,9 @@ test('poll text is escaped', () => {
     const html = policyPollHtml(row, data);
     assert.doesNotMatch(html, /<img|javascript:/);
 });
+
+test('an undecided answer never becomes the front-runner headline', () => {
+    const row = { ...data.primaries_2028.GOP[0], answers: [{ name: 'Not sure', pct: 40 }, { name: 'Marco Rubio', pct: 20 }] };
+    const html = usaOpinionPollsHtml({ ...data, primaries_2028: { GOP: [row], DEM: [] } });
+    assert.match(html, /차기 대선<\/b><span>루비오<\/span>/);
+});
