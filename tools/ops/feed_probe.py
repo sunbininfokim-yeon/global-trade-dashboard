@@ -477,6 +477,9 @@ def main() -> int:
     ap.add_argument("--json-out")
     args = ap.parse_args()
     targets = json.loads(Path(args.targets).read_text(encoding="utf-8"))["targets"]
+    # "skip": true keeps a target on file (what was checked, and how) without
+    # fetching it again on every push.
+    targets = [t for t in targets if not t.get("skip")]
     if args.only:
         groups = set(args.only.split(","))
         targets = [t for t in targets if t.get("group") in groups]
