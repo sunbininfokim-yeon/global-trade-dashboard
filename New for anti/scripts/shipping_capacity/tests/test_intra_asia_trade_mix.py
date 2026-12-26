@@ -391,6 +391,72 @@ class BehindReporterTests(unittest.TestCase):
         self.assertEqual(out["status"], "partial_with_fallback")
 
 
+class SteadySideTests(unittest.TestCase):
+    """2026-12-25: US October declarations moved Hong Kong->US from $57B to $0.7B in one run."""
+
+    CONFIG = {**SMALL, "lookback_months": 12}
+
+    class Sides(FakeComtrade):
+        """Korea's exports and Vietnam's imports each stop at their own month."""
+
+        def __init__(self, origin_to, dest_to, fail=()):
+            super().__init__(fail)
+            self.last = {"410": origin_to, "704": dest_to}
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if str(r["period"]) <= self.last[reporter]]
+
+    def side(self, client, previous=None, config=None):
+        return pair(run(client=client, previous=previous, config=config or self.CONFIG), "KOR", "VNM")
+
+    def test_a_month_newer_on_the_other_side_does_not_swap(self):
+        good = run(client=self.Sides("202607", "202606"), config=self.CONFIG)
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "origin_exports_fob")
+        newer = self.Sides("202607", "202608")
+        self.assertEqual(self.side(newer)["basis"], "mirror_destination_imports_cif")  # no history: freshest
+        kept = self.side(newer, good)
+        self.assertEqual((kept["status"], kept["basis"], kept["period_to"]), ("fresh", "origin_exports_fob", "202607"))
+
+    def test_the_mirror_side_is_kept_as_well(self):
+        good = run(client=self.Sides("202606", "202607"), config=self.CONFIG)
+        self.assertEqual(self.side(self.Sides("202608", "202607"), good)["basis"], "mirror_destination_imports_cif")
+
+    def test_a_side_more_than_three_months_behind_is_dropped(self):
+        good = run(client=self.Sides("202604", "202604"), config=self.CONFIG)
+        for dest_to, basis in (("202607", "origin_exports_fob"), ("202608", "mirror_destination_imports_cif")):
+            self.assertEqual(self.side(self.Sides("202604", dest_to), good)["basis"], basis, dest_to)
+
+    def test_a_thin_side_is_not_kept(self):
+        # One month against the partner's twelve: annualizing it is worse than a change of side.
+        good = run(client=self.Sides("202608", "202607"), config=self.CONFIG)
+
+        class Thin(self.Sides):
+            def fetch(self, **kwargs):
+                return [r for r in super().fetch(**kwargs) if kwargs["reporter"] != "410" or str(r["period"]) == "202608"]
+
+        self.assertEqual(self.side(Thin("202608", "202608"), good)["basis"], "mirror_destination_imports_cif")
+
+    def test_one_outage_does_not_swap_the_side(self):
+        good = run(client=self.Sides("202607", "202606"), config=self.CONFIG)
+        out = self.side(self.Sides("202607", "202608", fail=("410",)), good)
+        self.assertEqual((out["status"], out["basis"]), ("stale_fallback", "origin_exports_fob"))
+
+    def test_a_mirror_only_pair_never_uses_the_origin(self):
+        config = {**self.CONFIG, "mirror_only_pairs": [{"origin": "KOR", "destination": "VNM"}]}
+        client = self.Sides("202608", "202604")
+        good = run(client=client, config=config)
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "mirror_destination_imports_cif")
+        # A previous file on the other side does not hold it back; an outage keeps last figures.
+        self.assertEqual(self.side(client, run(client=client, config=self.CONFIG), config)["basis"], "mirror_destination_imports_cif")
+        out = self.side(self.Sides("202608", "202604", fail=("704",)), good, config)
+        self.assertEqual((out["status"], out["basis"]), ("stale_fallback", "mirror_destination_imports_cif"))
+
+    def test_hong_kong_to_the_us_is_read_from_the_us(self):
+        config = json.loads((ROOT / "config" / "global_trade_mix.json").read_text(encoding="utf-8"))
+        self.assertIn(("HKG", "USA"), {(p["origin"], p["destination"]) for p in config["mirror_only_pairs"]})
+
+
 class ChapterClassTests(unittest.TestCase):
     def test_coffee_counts_as_container_cargo_on_both_screens(self):
         root = Path(__file__).resolve().parents[1] / "config"

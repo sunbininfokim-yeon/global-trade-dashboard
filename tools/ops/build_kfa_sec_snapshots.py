@@ -14,8 +14,9 @@ submissions record (SIC code, fiscal-year end), then:
   * stores the FY / LTM denominators for the browser's market multiples.
 
 Output: New for anti/public/data/kfa_pecr/us_<TICKER>_v1.json and index entries
-keyed us_<TICKER> (industry kit from the SIC code). Segment breakdowns are not
-available: companyfacts carries no dimensional facts.
+keyed us_<TICKER> (industry kit from the SIC code). companyfacts carries no
+dimensional facts, so segments / operating figures come from the original 10-K,
+for selected companies only (--detail).
 
 Universe: Naver's NASDAQ / NYSE 시가총액 ranking (no key), mapped to CIKs with
 SEC's company_tickers.json. Filers without US-GAAP 10-K facts (20-F foreign
@@ -46,7 +47,7 @@ OUT_DIR = ROOT / 'New for anti' / 'public' / 'data' / 'kfa_pecr'
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-BUILDER_VERSION = '2026-12-24.us4'   # us4: industry_kpi (산업별 핵심). us3: investor_metrics.history (카드 연도별 추이)
+BUILDER_VERSION = '2026-12-25.us5'   # us5: 주당 배당금, 고른 회사의 10-K 원본 부문·운영 지표. us4: industry_kpi (산업별 핵심). us3: investor_metrics.history (카드 연도별 추이)
 UA = os.environ.get('SEC_USER_AGENT') or 'global-trade-dashboard research client'
 NAVER_US = 'https://api.stock.naver.com/stock/exchange/{market}/marketValue?page={page}&pageSize=100'
 DEFAULT = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'BAC', 'WMT', 'COST', 'LLY', 'JNJ',
@@ -139,6 +140,62 @@ def merge_predecessor(facts: dict, cik10: str, cache: Path) -> tuple[dict, list[
     return facts, merged_from
 
 
+def annual_filing(ciks: list[str], fye: str, cache: Path) -> dict | None:
+    """회계연도 말이 fye 인 10-K 의 폴더 주소와 파일 이름 (정정본 10-K/A 는 쓰지 않는다)."""
+    for cik in ciks:
+        subm = json.loads(fetch(f'https://data.sec.gov/submissions/CIK{cik}.json', cache / f'subm_{cik}.json'))
+        pages = [subm['filings']['recent']]
+        for extra in [None, *(subm['filings'].get('files') or [])[:2]]:
+            r = pages[0] if extra is None else json.loads(fetch(f"https://data.sec.gov/submissions/{extra['name']}", cache / extra['name']))
+            i = next((i for i, f in enumerate(r['form']) if f == '10-K' and r['reportDate'][i] == fye), None)
+            if i is not None:
+                acc = r['accessionNumber'][i]
+                return {'accession': acc, 'document': r['primaryDocument'][i],
+                        'base': f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}"}
+    return None
+
+
+def filing_detail(ciks: list[str], fye: str, sic, cache: Path) -> dict:
+    """10-K 원본에서 부문·제품·지역·고객(segments)과 운영 지표(operating)를 읽는다. companyfacts 에는 없는 값이다."""
+    from dart_kfa.sec_industry import profile  # noqa: E402
+    from dart_kfa.sec_operating import PROFILES, sec_operating  # noqa: E402
+    from dart_kfa.sec_segments import labels_from_linkbase, sec_segments  # noqa: E402
+    filing = annual_filing(ciks, fye, cache)
+    if not filing:
+        return {'segments': None, 'segments_input': 'no_10k_for_fiscal_year', 'operating_metrics': None}
+    acc, base = filing['accession'], filing['base']
+    names = [f['name'] for f in json.loads(fetch(f'{base}/index.json', cache / f'{acc}_index.json'))['directory']['item']]
+    pick = lambda *ends: next((n for e in ends for n in names if n.endswith(e)), None)  # noqa: E731
+    url = f"{base}/{filing['document']}"
+    seg = None
+    if pick('_htm.xml'):
+        lab = pick('_lab.xml', '.xsd')      # 라벨을 스키마 안에 넣는 회사도 있다 (Microsoft)
+        labels = labels_from_linkbase(fetch(f'{base}/{lab}', cache / f'{acc}_{lab}').decode('utf-8', 'ignore')) if lab else {}
+        seg = sec_segments(fetch(f"{base}/{pick('_htm.xml')}", cache / f'{acc}_htm.xml'), fiscal_year_end=fye, labels=labels,
+                           accession=acc, source_url=url)
+    pid, operating = profile(sic)[0], None
+    if pid in PROFILES:
+        operating = sec_operating(fetch(url, cache / f'{acc}.htm').decode('utf-8', 'ignore'), pid, int(fye[:4]))
+        if operating:
+            operating.update(receipt=acc, url=url)
+    return {'segments': seg, 'segments_input': 'sec_10k_instance' if seg else 'not_tagged_in_10k', 'operating_metrics': operating}
+
+
+def add_detail(snap: dict, cache: Path, wanted: bool, old: dict | None) -> None:
+    """원본 10-K 는 크기가 커서 고른 회사(--detail 또는 이미 붙어 있는 회사)만 읽는다. 실패하면 같은 회계연도의 이전 값을 지키고 알린다."""
+    keys = ('segments', 'segments_input', 'operating_metrics')
+    had = bool(old and (old.get('segments') or old.get('operating_metrics')))
+    if not (wanted or had):
+        snap.update(segments=None, segments_input='not_selected', operating_metrics=None)
+        return
+    same = had and old.get('fiscal_year_end') == snap['fiscal_year_end']
+    try:
+        snap.update(filing_detail([snap['cik'], *(snap.get('predecessor_ciks') or [])], snap['fiscal_year_end'], snap['sic'], cache))
+    except Exception as exc:  # noqa: BLE001 -- the financial snapshot still publishes
+        print(f"  detail {snap['ticker']}: {type(exc).__name__}: {exc}"[:300], file=sys.stderr)
+        snap.update({k: old.get(k) for k in keys} if same else {'segments': None, 'segments_input': 'fetch_failed', 'operating_metrics': None})
+
+
 def build_one(ticker: str, cik: str, reuters: str | None, cache: Path, today: dt.date) -> dict:
     from build_pe_cr import build  # noqa: E402
     from dart_kfa.financial_kpis import financial_kpis  # noqa: E402
@@ -210,6 +267,8 @@ def build_one(ticker: str, cik: str, reuters: str | None, cache: Path, today: dt
                                 issued_common=(extras.get('dilution') or {}).get('issued_common'),
                                 lease_in_net_debt=True, ebitda=ebitda, ebitda_card='sec_op_plus_da',
                                 kit=result.get('industry'))
+    if investor.get('shareholder') is not None:
+        investor['shareholder']['dividends'] = sec_rows.us_dividends(facts, ends)
     quarterly = None
     try:
         from dart_kfa.quarterly import series  # noqa: E402
@@ -236,17 +295,19 @@ def build_one(ticker: str, cik: str, reuters: str | None, cache: Path, today: dt
         'market_input': 'naver_us_daily', 'pe_cr': result, 'valuation_bases': bases, 'investor_metrics': investor,
         'industry_kpi': sec_industry(facts, sic, fye),
         'order_backlog': extras.get('backlog'), 'note_items': extras.get('note_items'), 'financial_kpis': fin,
-        'segments': None, 'segments_input': 'not_in_sec_companyfacts', 'quarterly': quarterly,
+        'segments': None, 'segments_input': 'not_selected', 'operating_metrics': None, 'quarterly': quarterly,
     }
 
 
-def refresh_industry(cache: Path, today: dt.date) -> int:
-    """이미 있는 us_ 스냅샷의 산업 지표만 다시 쓴다. CIK 가 스냅샷에 있어 data.sec.gov 의 companyfacts 만 부른다."""
+def refresh_industry(cache: Path, today: dt.date, detail: set[str] = frozenset(), only: set[str] | None = None) -> int:
+    """이미 있는 us_ 스냅샷의 산업 지표·주당 배당금과, 고른 회사의 10-K 원본 값만 다시 쓴다. CIK 가 스냅샷에 있어 data.sec.gov 의 companyfacts 만 부른다."""
     from dart_kfa import sec_rows  # noqa: E402
     from dart_kfa.sec_industry import sec_industry  # noqa: E402
     done = 0
     for path in sorted(OUT_DIR.glob('us_*_v1.json')):
         snap = json.loads(path.read_text())
+        if only is not None and snap['ticker'] not in only:
+            continue
         facts = json.loads(fetch(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{snap['cik']}.json", cache / f"facts_{snap['cik']}.json"))
         if snap.get('predecessor_ciks'):
             facts, _ = merge_predecessor(facts, snap['cik'], cache)
@@ -254,6 +315,10 @@ def refresh_industry(cache: Path, today: dt.date) -> int:
         snap['industry_kpi'] = sec_industry(facts, snap.get('sic'), ends[-1]) if ends else None
         if snap['industry_kpi']:
             snap['industry_kpi']['generated_at'] = today.isoformat()
+        sh = (snap.get('investor_metrics') or {}).get('shareholder')
+        if sh is not None and ends:
+            sh['dividends'] = sec_rows.us_dividends(facts, [e for e in ends if e <= snap['fiscal_year_end']])
+        add_detail(snap, cache, snap['ticker'] in detail, json.loads(json.dumps(snap)))
         path.write_text(json.dumps(snap, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n')
         done += bool(snap['industry_kpi'])
         print(f"{path.stem}: {(snap['industry_kpi'] or {}).get('core')}", file=sys.stderr)
@@ -269,15 +334,20 @@ def main() -> int:
     ap.add_argument('--cache', type=Path, default=Path(os.environ.get('TMPDIR', '/tmp')) / 'kfa_sec_cache')
     ap.add_argument('--skip-fresh', action='store_true', help='skip when the newest SEC filing is unchanged')
     ap.add_argument('--industry-only', action='store_true', help='refresh industry_kpi of the existing us_ snapshots (data.sec.gov only)')
+    ap.add_argument('--detail', default='', help='tickers (comma separated) whose original 10-K is read for segments and operating figures; '
+                                                 'companies that already have them are kept up to date without this')
     args = ap.parse_args()
+    detail = {t.strip().upper() for t in args.detail.split(',') if t.strip()}
     today = dt.date.today()
     if args.industry_only:
-        return refresh_industry(args.cache, today)
+        return refresh_industry(args.cache, today, detail, {t.upper() for t in args.tickers} or None)
     tickers = json.loads(fetch('https://www.sec.gov/files/company_tickers.json', args.cache / 'company_tickers.json'))
     cik_by = {v['ticker'].upper(): str(v['cik_str']) for v in tickers.values()}
     targets = [(t.upper(), None) for t in (args.tickers or ([] if args.universe else DEFAULT))]
     if args.universe:
         targets += universe(args.universe)
+        # 순위 밖으로 밀렸거나 따로 추가한 회사(FCX, BTU)도 새 공시가 나오면 갱신한다
+        targets += [(p.name[3:-8], None) for p in sorted(OUT_DIR.glob('us_*_v1.json'))]
     seen, built, failed, skipped = set(), {}, {}, 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for ticker, reuters in targets:
@@ -298,7 +368,9 @@ def main() -> int:
                 if old.get('builder_version') == BUILDER_VERSION and newest == old.get('latest_filing'):
                     skipped += 1
                     continue
+            old = json.loads(path.read_text()) if path.exists() else None
             snap = slim(build_one(t, cik, reuters, args.cache, today))
+            add_detail(snap, args.cache, t in detail, old)
         except Exception as exc:  # noqa: BLE001 -- one filer must not stop the batch
             failed[t] = f'{type(exc).__name__}: {exc}'[:200]
             print(f'FAIL {t}: {failed[t]}', file=sys.stderr)
