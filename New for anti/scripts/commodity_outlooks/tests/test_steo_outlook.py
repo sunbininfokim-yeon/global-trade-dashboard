@@ -9,10 +9,11 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import steo_outlook as so  # noqa: E402
 
-PRICES = {"brent": (91.4, 91.9), "henry_hub": (4.0, 5.0)}
+PRICES = {"brent": (91.4, 91.9), "henry_hub": (4.0, 5.0), "gasoline": (3.0, 4.0), "diesel": (4.0, 5.0)}
 NOW = datetime(2027, 1, 12, 18, tzinfo=timezone.utc)
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-LEVELS = {"BREPUUS": 90, "PATC_WORLD": 100, "NGHHUUS": 3, "NGEXPUS_LNG": 18, "COPRPUS": 14, "CLPRPUS_TON": 40}
+LEVELS = {"BREPUUS": 90, "PATC_WORLD": 100, "NGHHUUS": 3, "NGEXPUS_LNG": 18, "COPRPUS": 14, "CLPRPUS_TON": 40,
+          "MGWHUUS_$": 2, "DSWHUUS_$": 3, "WWTCBUS": 0.1}
 
 
 def workbook(title="January 2027", drop=None, levels=None):
@@ -25,8 +26,8 @@ def workbook(title="January 2027", drop=None, levels=None):
     ws.append([None, None] + MONTHS * 3)
     for code, level in {**LEVELS, **(levels or {})}.items():
         if code != drop:
-            # one more each year, so a change is exactly 1
-            ws.append([code, "x"] + [level + y for y in range(3) for _ in range(12)])
+            # one more each year (a tenth for wood), so a change is exactly 1
+            ws.append([code, "x"] + [level + y * (1 if level >= 1 else 0.1) for y in range(3) for _ in range(12)])
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()
@@ -56,7 +57,8 @@ class SteoOutlook(unittest.TestCase):
     def test_printed_prices(self):
         row = " ".join(f"{n}.00" for n in range(1, 16))
         text = f"Brent Spot Average ........ {row}\nHenry Hub Spot (dollars per million Btu) .... {row}\n"
-        self.assertEqual(so.printed_prices(text), {"brent": (14.0, 15.0), "henry_hub": (14.0, 15.0)})
+        text += f"Gasoline .... {row}\nDiesel Fuel .... {row}\nGasoline Regular Grade (b) .... {row.replace('14.00', '99.00')}\n"
+        self.assertEqual(so.printed_prices(text), dict.fromkeys(("brent", "henry_hub", "gasoline", "diesel"), (14.0, 15.0)))
         with self.assertRaises(ValueError):
             so.printed_prices(text.replace(" 15.00", ""))
 
