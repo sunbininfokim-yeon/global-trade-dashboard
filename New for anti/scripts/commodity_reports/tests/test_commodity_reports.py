@@ -908,7 +908,7 @@ class ExportControlTranslationTests(unittest.TestCase):
         self.assertEqual(magnet["title"]["ko"], "네오디뮴 영구자석 품목 수출통제 공고")
         # Not a dashboard commodity -- kept for the export-controls window anyway.
         self.assertEqual(tellurium["commodities"], [])
-        self.assertEqual(tellurium["control"]["items"], ["tellurium", "bismuth"])
+        self.assertEqual(tellurium["control"]["items"], ["bismuth", "tellurium"])
         self.assertEqual(tellurium["control"]["measure"], "export_restriction")
         self.assertEqual(tellurium["control"]["issuer"], "CHN")
         self.assertEqual(tellurium["control"]["extracted_by"], "gemini")
