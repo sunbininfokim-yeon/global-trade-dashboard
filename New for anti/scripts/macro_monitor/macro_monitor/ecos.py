@@ -59,6 +59,8 @@ def period_to_date(time_s: str, cycle: str) -> str:
     of its first month (the convention the FRED-fed cards use)."""
     if cycle == "D" and len(time_s) == 8:
         return f"{time_s[:4]}-{time_s[4:6]}-{time_s[6:]}"
+    if cycle == "A" and len(time_s) == 4:
+        return f"{time_s}-01-01"
     if cycle == "M" and len(time_s) == 6:
         return f"{time_s[:4]}-{time_s[4:]}-01"
     if cycle == "Q" and len(time_s) == 6 and time_s[4] == "Q":
@@ -70,6 +72,8 @@ def window(cycle: str, today: date, years: int = 11) -> tuple[str, str]:
     y0 = today.year - years
     if cycle == "D":
         return f"{y0}0101", today.strftime("%Y%m%d")
+    if cycle == "A":
+        return str(y0), str(today.year)
     if cycle == "M":
         return f"{y0}01", today.strftime("%Y%m")
     if cycle == "Q":
