@@ -1730,7 +1730,18 @@
         }
         else if (e.target.matches('[data-rm-provinces]')) { ui.showProvinces = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
         else if (e.target.matches('[data-rm-ports]')) { ui.showPorts = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
-        else if (e.target.matches('[data-rm-areas]')) { ui.showAreas = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
+        else if (e.target.matches('[data-rm-areas]')) {
+            ui.showAreas = e.target.checked;
+            renderLegend();
+            ui.host.updateLayers(layers());
+            // Field outlines show only close up; with no sea area to see, go to the largest group of them.
+            if (ui.showAreas && zoomNow() < 5 && !X.areasFor(manifest, ui.iso).some((x) => x.geometry)) {
+                const o = X.outlinesFor(manifest);
+                const f = facilitiesFor(ui.iso).filter(isDrawable).filter((x) => passFilter(x) && o[x.id]);
+                const near = (a) => f.filter((b) => Math.abs(a.location.lon - b.location.lon) < 3 && Math.abs(a.location.lat - b.location.lat) < 3).length;
+                if (f.length) { const c = f.reduce((a, b) => (near(b) > near(a) ? b : a)); ui.host.panTo(c.location.lon, c.location.lat, 5.6); }
+            }
+        }
         else if (e.target.matches('[data-rm-refs]')) { ui.showRefs = e.target.checked; renderLegend(); ui.host.updateLayers(layers()); }
     };
     const onPanelToggle = (e) => { if (e.target.matches?.('.rm-layers')) ui.layersOpen = e.target.open; };

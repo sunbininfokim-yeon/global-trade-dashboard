@@ -124,6 +124,22 @@ def _value(facts, concepts, end, flow):
     return None, None
 
 
+MINORITY_INCOME = ["NetIncomeLossAttributableToNoncontrollingInterest", "MinorityInterestInNetIncomeLossOfConsolidatedEntities"]
+TO_COMMON = ["NetIncomeLossAvailableToCommonStockholdersBasic"]
+
+
+def _parent_income(facts, end):
+    """주주 몫 순이익. NetIncomeLoss 태그를 쓰지 않는 회사(FCX, IBKR, SCCO…)는 전체 순이익에서 비지배 몫을 뺀다.
+    전체 순이익을 그대로 쓰면 비지배 몫이 큰 회사의 이익이 몇 배로 부풀려진다."""
+    v, c = _value(facts, ["NetIncomeLoss"], end, True)
+    if v is not None:
+        return v, c
+    total, minority = _value(facts, ["ProfitLoss"], end, True)[0], _value(facts, MINORITY_INCOME, end, True)[0]
+    if total is not None and minority is not None:
+        return total - minority, "derived:ProfitLoss-NoncontrollingInterest"
+    return _value(facts, TO_COMMON, end, True)
+
+
 def annual_rows(facts, ends: list[str]) -> dict:
     """{fiscal_year: rows} like OpenDART FY reports: the report for year Y holds
     Y (thstrm), Y-1 (frmtrm) and Y-2 (bfefrmtrm). Two reports cover five years."""
@@ -137,7 +153,8 @@ def annual_rows(facts, ends: list[str]) -> dict:
         for sj, target, concepts in MAP:
             vals, used = [], None
             for e in years:
-                v, c = _value(facts, concepts, e, sj != "BS") if e else (None, None)
+                v, c = (None, None) if not e else _parent_income(facts, e) if target == "ifrs-full_ProfitLossAttributableToOwnersOfParent" \
+                    else _value(facts, concepts, e, sj != "BS")
                 vals.append(v)
                 used = used or c
             if all(v is None for v in vals):
@@ -233,12 +250,19 @@ def ltm(facts, fiscal_year_end: str) -> dict | None:
 
     out = {}
     for key, concepts in (("revenue", MAP[0][2]), ("operating_income", ["OperatingIncomeLoss"]),
-                          ("net_income_parent", ["NetIncomeLoss"]), ("net_income", ["ProfitLoss", "NetIncomeLoss"])):
+                          ("net_income_parent", ["NetIncomeLoss"]), ("net_income", ["ProfitLoss", "NetIncomeLoss"]),
+                          ("_minority", MINORITY_INCOME), ("_to_common", TO_COMMON)):
         fy, _ = _value(facts, concepts, fiscal_year_end, True)
         cur, prior = ytd_pairs(concepts)
         if fy is not None and cur and prior:
             out[key] = fy + float(cur["val"]) - float(prior["val"])
             out["period_end"] = cur["end"]
+    minority, to_common = out.pop("_minority", None), out.pop("_to_common", None)
+    if "net_income_parent" not in out:
+        if minority is not None and "net_income" in out:
+            out["net_income_parent"] = out["net_income"] - minority
+        elif to_common is not None:
+            out["net_income_parent"] = to_common
     if not out.get("period_end"):
         return None
     for key, concepts in (("parent_equity", ["StockholdersEquity"]),
@@ -247,6 +271,50 @@ def ltm(facts, fiscal_year_end: str) -> dict | None:
         if pts:
             out[key] = float(max(pts, key=lambda p: p.get("filed") or "")["val"])
     out["report"] = "10-Q"
+    return out
+
+
+DPS = ["CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"]
+
+
+def us_dividends(facts, ends: list[str]) -> dict | None:
+    """Yearly dividend per share (한국 스냅샷의 dividends 와 같은 모양) from full-year 10-K facts.
+
+    A quarter tagged in the 10-K never passes (`_value` takes 350-380 day durations only) and the newest filing wins,
+    so earlier years are on that filing's split basis. A split after the last 10-K is not in it: shares outstanding
+    that jumped since then set `split_after_fy`, and the screen warns instead of using a stale per-share amount.
+    """
+    years = ends[-3:]
+    if not years:
+        return None
+    # 연도마다 태그를 섞지 않는다: 최근 연도 값이 있는 태그 하나로 전부 읽는다 (선언 기준과 지급 기준은 다를 수 있다)
+    for concept in DPS:
+        dps = {e[:4]: v for e in years if (v := _value(facts, [concept], e, True)[0]) is not None}
+        if years[-1][:4] in dps:
+            break
+    else:
+        dps, concept = {}, None
+    paid = {e[:4]: v for e in years
+            if (v := _value(facts, ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"], e, True)[0]) is not None}
+    fy = years[-1][:4]
+    if fy not in dps and paid.get(fy):
+        status = "dps_not_tagged"       # 배당은 했는데 주당 금액 태그가 없다
+    elif fy not in dps:
+        status = "no_dividend_reported"
+    else:
+        status = "reported"
+    out = {"dps_common": dps, "dps_preferred": {}, "cash_dividends_total": paid, "payout_ratio": {}, "dividend_yield_reported": {},
+           "stock_dividend_total": {}, "none_paid": status == "no_dividend_reported" or (bool(dps) and not any(dps.values())),
+           "status": status, "concept": concept, "source": "SEC 10-K (주당 배당금 태그)"}
+    pts = [p for u in ((facts.get("facts") or {}).get("dei") or {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).values()
+           for p in u if p.get("val")]
+    annual = [p for p in pts if (p.get("form") or "").startswith("10-K") and p["end"] >= years[-1]]
+    if annual:
+        base = min(annual, key=lambda p: p["end"])
+        last = max(pts, key=lambda p: (p["end"], p.get("filed") or ""))
+        ratio = last["val"] / base["val"]
+        if ratio >= 1.4 or ratio <= 0.7:
+            out["split_after_fy"] = {"ratio": round(ratio, 3), "as_of": last["end"]}
     return out
 
 

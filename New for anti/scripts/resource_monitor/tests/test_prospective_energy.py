@@ -96,8 +96,8 @@ class PublishedFiles(unittest.TestCase):
         self.assertTrue(all(not c.startswith("50") or len(c) < 8 for c in self.by_id["oil_gas_update"]))
         self.assertFalse(set(energy.SUPERSEDED) & (set(self.by_id["oil_gas_us"]) | set(self.by_id["unconventional"])))
         # The 2016 results whose codes went to other units in 2025 stay out.
-        self.assertNotIn("50490118", self.by_id["oil_gas_us"])
-        self.assertNotIn("50490163", self.by_id["unconventional"])
+        self.assertEqual(self.by_id["oil_gas_us"]["50490118"]["name"], "Bossier Conventional Oil and Gas")
+        self.assertEqual(self.by_id["unconventional"]["50490163"]["name"], "Bossier Interplatform Shale Gas")
 
     def test_replaced_units(self):
         old = {f["id"] for f in load("oil_gas.json")["features"]}
@@ -110,6 +110,8 @@ class PublishedFiles(unittest.TestCase):
         shapes = {f["id"]: shape(f["geometry"]) for f in self.layers["oil_gas_update"]}
         self.assertGreater(shapes["38050101"].centroid.x, shapes["38050102"].centroid.x)  # Bintuni is east
         self.assertGreater(shapes["31440501"].area, shapes["31440401"].area)
+        self.assertGreater(shapes["52080107"].centroid.y, shapes["52080106"].centroid.y)  # Northwest Greenland
+        self.assertGreater(shapes["60590101"].centroid.x, shapes["60590102"].centroid.x)  # the Andes are west
 
     def test_offshore_units_have_countries(self):
         record = load("maritime_claims.json")
