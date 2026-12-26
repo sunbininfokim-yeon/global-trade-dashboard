@@ -392,7 +392,7 @@ const loadCompany = async (out, inst) => {
     // (tools/ops/build_kfa_sec_snapshots.py), keyed us_<TICKER>.
     let engineView = null;
     const usKey = `us_${sym.replace(/[.\s]/g, '-')}`;
-    const engine = { pecr: await pecrLoad(usKey).catch(() => null), pecrPeers: null };
+    const engine = { pecr: await pecrLoad(usKey).catch(() => null), pecrPeers: null, meta: { currency: data.currency, stock_code: usKey } };
     if (!engine.pecr) pecrRequest({ ticker: sym });
     CO_DCF.growth = null;      // 새 기업이면 그 기업의 이력에서 다시 잡는다
     CO_STRUCT_OPEN = null;
@@ -415,12 +415,12 @@ const loadCompany = async (out, inst) => {
                     ${finEsc(L.label)}
                 </button>`).join('')}
         </div>
-        ${engine.pecr ? `<div class="pf-mode co-engine-views" role="tablist" aria-label="엔진 분석">
+        <div class="pf-mode co-engine-views" role="tablist" aria-label="엔진 분석">
             <span class="fin-note">엔진 분석</span>
-            ${[['metrics', '투자지표'], ['gov', '지분·이사'], ['cr', 'CR(구조조정)'], ['pe', 'PE·LBO'], ['deal', '딜·밸류에이션']]
-                .filter(([v]) => !(engine.pecr.pe_cr?.industry === 'financial' && (v === 'pe')) && (v !== 'gov' || engine.pecr.governance))
+            ${[['metrics', '투자지표'], ['gov', '지분·이사'], ['cr', 'CR(구조조정)'], ['pe', 'PE·LBO'], ['deal', '딜·밸류에이션'], ['dividend', '배당 계산기']]
+                .filter(([v]) => v === 'dividend' || (engine.pecr && !(engine.pecr.pe_cr?.industry === 'financial' && (v === 'pe')) && (v !== 'gov' || engine.pecr.governance)))
                 .map(([v, l]) => `<button type="button" class="pf-mode-btn ${engineView === v ? 'on' : ''}" data-engine-view="${v}">${l}</button>`).join('')}
-        </div>` : ''}
+        </div>
         ${engineView ? pecrViewHtml(engine, engineView) : `
         ${level === 'health' && engine.pecr?.industry_kpi ? kfaIndustryHtml(engine.pecr.industry_kpi, engine.pecr) : ''}
         <p class="fin-note co-blurb">${finEsc(CO_LEVELS.find((L) => L.id === level).blurb)}</p>
@@ -433,7 +433,7 @@ const loadCompany = async (out, inst) => {
         if (engineView) {
             KFA_VIEW = engineView;          // pecrBind loads deal-tab peers off KFA_VIEW
             pecrBind(out, engine);
-            kfaDecorateHistory(out, engine.pecr);
+            if (engine.pecr) kfaDecorateHistory(out, engine.pecr);
         }
 
         out.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => {
@@ -502,10 +502,10 @@ const loadCompany = async (out, inst) => {
 // whichever view the payload's own view_presets describe. No card copy comes
 // from the engine, so the Korean label/plain-text for each metric key lives
 // here, same as CO_LEVELS does for the SEC calculator.
-const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션',
+const KFA_VIEW_LABELS = { basic: '기본', metrics: '투자지표', investor: '투자자', cr: 'CR(구조조정)', pe: 'PE·LBO', deal: '딜·밸류에이션', dividend: '배당 계산기',
     filings: '공시', supply: '공급망 (고객사·공급사)', industry: '산업 연관 (원청·하청)', struct: '지배구조', gov: '지분·이사' };
 // 탭 순서 (사용자 지정): 기본 → 투자지표 → PE → CR → 딜 → 공시 → 공급망 → 산업 연관 → 지배구조 → 지분·이사
-const KFA_VIEW_ORDER = ['basic', 'metrics', 'investor', 'pe', 'cr', 'deal', 'filings', 'supply', 'industry', 'struct', 'gov'];
+const KFA_VIEW_ORDER = ['basic', 'metrics', 'investor', 'pe', 'cr', 'deal', 'dividend', 'filings', 'supply', 'industry', 'struct', 'gov'];
 // 화면 아래 따로 그려 둔 패널(#co-filings 등)을 보여 주기만 하는 탭
 const KFA_PANEL_VIEWS = { filings: '#co-filings', supply: '#co-supply', industry: '#co-industry' };
 let KFA_PANEL_PENDING = {};
@@ -519,7 +519,7 @@ const kfaShowPanels = (view) => {
 };
 // Views drawn by calculator-pecr.js from the PE/CR engine snapshot instead of
 // from view_presets card keys.
-const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'gov', 'struct', 'filings', 'supply', 'industry']);
+const KFA_PECR_VIEWS = new Set(['metrics', 'cr', 'pe', 'deal', 'dividend', 'gov', 'struct', 'filings', 'supply', 'industry']);
 
 const KFA_CARD_META = {
     revenue: { label: '매출', unit: 'money', plain: '한 해 동안 벌어들인 전체 매출입니다.' },
@@ -1317,6 +1317,7 @@ const renderKfaResult = (out, data) => {
     const viewIds = Object.keys(views);
     if (data.pecr?.governance && !viewIds.includes('gov')) viewIds.push('gov');
     ['filings', 'supply', 'industry', 'struct'].forEach((v) => { if (!viewIds.includes(v)) viewIds.push(v); });
+    if (data.meta?.listed !== false && !viewIds.includes('dividend')) viewIds.push('dividend');
     viewIds.sort((a, b) => (KFA_VIEW_ORDER.indexOf(a) + 1 || 99) - (KFA_VIEW_ORDER.indexOf(b) + 1 || 99));
     if (!viewIds.includes(KFA_VIEW)) KFA_VIEW = data.view_presets?.default_view || viewIds[0] || 'basic';
     const cardKeys = (views[KFA_VIEW] && views[KFA_VIEW].cards) || [];

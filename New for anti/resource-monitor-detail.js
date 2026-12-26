@@ -423,9 +423,12 @@
     };
 
     // Thailand: DMF source groups. One line per source row group and block.
-    const thaiGroupSeries = (product, name) => {
+    // records: the CSV record numbers (last column) reviewed as this one field;
+    // the same group name also holds rows of other blocks.
+    const thaiGroupSeries = (product, name, records) => {
         const d = peek(`energy_production/${TH[product]}.json`);
-        const rows = d?.groups?.[name];
+        const only = records && new Set(records);
+        const rows = d?.groups?.[name]?.filter((r) => !only || only.has(r[5]));
         if (!rows) return [];
         const by = new Map();
         for (const r of rows) {
@@ -435,13 +438,17 @@
             if (Number.isFinite(v)) by.get(k).push([r[0], v]);
         }
         const out = [];
-        for (const [block, pts] of by) {
-            pts.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-            // Two rows for one month in one block: the source does not say
-            // which is right, so that line is not drawn.
-            if (!pts.length || new Set(pts.map((p) => p[0])).size !== pts.length) continue;
+        for (const [block, all] of by) {
+            // Two rows for one month in one block (e.g. 23 days and 7 days): the
+            // source gives no monthly figure, so that month stays empty.
+            const seen = new Map();
+            for (const [m] of all) seen.set(m, (seen.get(m) || 0) + 1);
+            const split = [...seen].filter(([, n]) => n > 1).map(([m]) => m).sort();
+            const pts = all.filter(([m]) => seen.get(m) === 1).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+            if (!pts.length) continue;
+            const note = [d.rate_basis ? '' : '일 단위인지 월 단위인지 출처에 적혀 있지 않습니다.', split.length ? `${split.join(', ')}은 출처에 값이 두 개라 비웠습니다.` : ''].filter(Boolean).join(' ');
             const ko = { oil: '원유', gas: '천연가스', cond: '콘덴세이트' }[product];
-            out.push({ key: `th-${product}-${name}-${block}`, kind: product === 'gas' ? 'gas' : 'oil', title: `${ko} · ${name.trim()}${block ? ` (${block})` : ''}`, unit: d.unit === 'barrels' ? '배럴(출처 표기)' : d.unit, source: '태국 광물연료국(DMF)', note: d.rate_basis ? null : '일 단위인지 월 단위인지 출처에 적혀 있지 않습니다.', points: pts });
+            out.push({ key: `th-${product}-${name}-${block}`, kind: product === 'gas' ? 'gas' : 'oil', title: `${ko} · ${name.trim()}${block ? ` (${block})` : ''}`, unit: d.unit === 'barrels' ? '배럴(출처 표기)' : d.unit, source: '태국 광물연료국(DMF)', note: note || null, points: pts });
         }
         return out;
     };
@@ -672,9 +679,9 @@
         if (f.country_iso3 === 'THA') {
             for (const p of Object.keys(TH)) {
                 const d = peek(`energy_production/${TH[p]}.json`);
-                const names = [...Object.entries(d?.field_refs || {}).filter(([, id]) => id === f.id).map(([n]) => n),
-                    ...Object.entries(d?.block_refs || {}).filter(([, r]) => r.id === f.id).map(([n]) => n)];
-                for (const n of names) for (const s of thaiGroupSeries(p, n)) out.push(seriesCard(s, months));
+                const links = [...Object.entries(d?.field_refs || {}).filter(([, id]) => id === f.id).map(([n]) => [n]),
+                    ...Object.entries(d?.block_refs || {}).filter(([, r]) => r.id === f.id).map(([n, r]) => [n, r.csv_records])];
+                for (const [n, records] of links) for (const s of thaiGroupSeries(p, n, records)) out.push(seriesCard(s, months));
             }
         }
         if (f.country_iso3 === 'ARG' && lat?.lithium) {
@@ -731,39 +738,71 @@
         return file ? portCache.all : [];
     };
     const portExport = (p, kinds) => kinds.reduce((s, k) => s + (p.year?.[k]?.export_t || 0), 0);
-    // Representative loading ports of the sea-lane model: a position and the
-    // cargoes the model loads there, no tonnage. They fill in where PortWatch's
-    // port list is missing; once the full list covers the country they drop out.
-    let repCache = { mix: null, lanes: null, list: [] };
-    const repPorts = () => {
+    // ---- what is loaded where, by commodity -------------------------------
+    // bulk_trade_mix splits each country pair's reported tonnes over the loading and
+    // unloading ports it knows, and bulk_lanes has the sea path of every such leg. So
+    // every port drawn for a commodity has a tonnage of that commodity and lanes of its
+    // own. The split is an estimate: no public record says which port a cargo used.
+    // PortWatch counts ships, not cargoes, and cannot tell coal from iron ore; it is
+    // used only where there is no such split (copper, nickel ...), and says so.
+    const legCache = new Map(); // segment -> legs, dropped when either file changes
+    let legFiles = null;
+    const legsOf = (seg) => {
         const mix = peek(MIX);
-        const lanes = peek(LANES);
-        if (!mix || !lanes) return [];
-        if (repCache.mix !== mix || repCache.lanes !== lanes) {
-            const cargo = new Map();
-            for (const p of mix.pairs) if (p.from_port && p.sea_t > 0) cargo.set(p.from_port, (cargo.get(p.from_port) || new Set()).add(p.segment));
-            repCache = { mix, lanes, list: lanes.ports.map((p) => ({
-                portid: `lane:${p.id}`, name: p.port_ko, iso3: p.iso3, coordinates: p.coordinates, rep: true, members: Object.values(p.portwatch || {}).flat(),
-                cargo: [...(cargo.get(p.id) || [])].filter((s) => SEG_KO[s] && (!p.portwatch || p.portwatch[segKind(s)])),
-            })).filter((p) => p.cargo.length) };
+        const L = peek(LANES);
+        if (!mix || !L || !SEG_KO[seg]) return [];
+        if (legFiles?.mix !== mix || legFiles?.L !== L) { legFiles = { mix, L, ports: new Map(L.ports.map((q) => [q.id, q])), lanes: new Map(L.lanes.map((l) => [l.key, l])) }; legCache.clear(); }
+        if (!legCache.has(seg)) {
+            const by = new Map();
+            for (const p of mix.pairs) {
+                if (p.segment !== seg || !(p.sea_t > 0)) continue;
+                for (const x of p.mix?.length ? p.mix : [p]) {
+                    const lane = legFiles.lanes.get(x.lane);
+                    const from = legFiles.ports.get(x.from_port);
+                    // Some legs name only the lane; its other end is the unloading port.
+                    const to = legFiles.ports.get(x.to_port || (lane?.a === x.from_port ? lane?.b : lane?.a));
+                    if (!lane || !from || !to) continue;
+                    const key = `${x.from_port}>${x.lane}>${p.origin}>${p.destination}`;
+                    const leg = by.get(key) || { key, lane, from, to, origin: p.origin, destination: p.destination, year: p.year, t: 0 };
+                    leg.t += x.sea_t;
+                    by.set(key, leg);
+                }
+            }
+            legCache.set(seg, [...by.values()].sort((a, b) => b.t - a.t));
         }
-        return repCache.list;
+        return legCache.get(seg);
     };
-    const portsFor = (iso, commodity) => {
-        const kinds = shipKinds(commodity);
-        const real = allPorts().filter((p) => p.iso3 === iso);
-        const listed = real.filter((p) => portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) })).sort((a, b) => b._t - a._t);
-        if (portsComplete() && real.length) return listed;
-        const names = new Set(real.map((p) => p.name));
-        const reps = repPorts().filter((p) => p.iso3 === iso && p.cargo.some((s) => (SEGMENTS[commodity] || []).includes(s)) && !p.members.some((m) => names.has(m))
-            // A lane port right beside a listed one is the same harbour.
-            && !listed.some((q) => kmBetween(p.coordinates, q.coordinates) < 60));
-        return [...listed, ...reps.map((p) => ({ ...p, _t: null }))];
+    const laneId = (p) => `lane:${p.id}`;
+    /** Ports that load a segment (or any of several), largest first, with estimated tonnes. */
+    const cargoPorts = (segs, iso) => {
+        const by = new Map();
+        for (const seg of segs) for (const g of legsOf(seg)) {
+            if (iso && g.origin !== iso) continue;
+            const p = by.get(g.from.id) || { portid: laneId(g.from), name: g.from.port_ko, iso3: g.from.iso3, coordinates: g.from.coordinates, rep: true, members: [...new Set(Object.values(g.from.portwatch || {}).flat())], cargo: [], _t: 0 };
+            if (!p.cargo.includes(seg)) p.cargo.push(seg);
+            p._t += g.t;
+            by.set(g.from.id, p);
+        }
+        return [...by.values()].sort((a, b) => b._t - a._t);
     };
-    /** Every port that loads this commodity's ship types, largest first. */
-    const worldPorts = (commodity) => {
+    const repPorts = () => cargoPorts(Object.keys(SEG_KO));
+    /** Sea-borne exports of a segment per country, largest first, with the main buyer. */
+    const exportRank = (seg) => {
+        const by = new Map();
+        for (const p of peek(MIX)?.pairs || []) {
+            if (p.segment !== seg || !(p.sea_t > 0)) continue;
+            const r = by.get(p.origin) || { iso: p.origin, t: 0, to: [], years: new Set() };
+            r.t += p.sea_t;
+            r.years.add(p.year);
+            r.to.push(p);
+            by.set(p.origin, r);
+        }
+        return [...by.values()].map((r) => ({ ...r, top: r.to.sort((a, b) => b.sea_t - a.sea_t)[0], ports: cargoPorts([seg], r.iso).length })).sort((a, b) => b.t - a.t);
+    };
+    const portsFor = (iso, commodity, seg) => {
+        if (SEGMENTS[commodity]) return cargoPorts(seg ? [seg] : SEGMENTS[commodity], iso);
         const kinds = shipKinds(commodity);
-        return allPorts().map((p) => ({ ...p, _t: portExport(p, kinds) })).filter((p) => p._t > 0).sort((x, y) => y._t - x._t);
+        return allPorts().filter((p) => p.iso3 === iso && portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) })).sort((a, b) => b._t - a._t);
     };
     const findPort = (id) => allPorts().find((p) => p.portid === id) || repPorts().find((p) => p.portid === id);
     const LANDLOCKED = new Set('AFG AND ARM AUT AZE BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KAZ KGZ LAO LIE LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SMR SRB SSD SVK SWZ TCD TJK TKM UGA UZB VAT XKX ZMB ZWE'.split(' '));
@@ -974,29 +1013,40 @@
         const kinds = shipKinds(commodity);
         const own = portsFor(f.country_iso3, commodity);
         if (!own.length && !(LANDLOCKED.has(f.country_iso3) && portsComplete())) {
-            return `${head}<p class="rm-small rm-dim">${LANDLOCKED.has(f.country_iso3) ? '바다가 없는 나라입니다. 이웃 나라 항만 목록이 아직 불완전해 표시하지 않습니다.' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`;
+            return `${head}<p class="rm-small rm-dim">${LANDLOCKED.has(f.country_iso3) ? '바다가 없는 나라입니다. 이웃 나라 항만 목록이 아직 불완전해 표시하지 않습니다.' : SEGMENTS[commodity] ? '이 나라에서 이 품목이 배로 나가는 물량이 확인되지 않았습니다.' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`;
         }
-        const pool = own.length ? own : allPorts().filter((p) => portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) }));
+        const pool = own.length ? own : SEGMENTS[commodity] ? cargoPorts(SEGMENTS[commodity]) : allPorts().filter((p) => portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) }));
         // A few hundred tonnes a year is a passing call, not an export port.
         const real = pool.filter((p) => p.rep || p._t >= 1e4);
         const near = (real.length ? real : pool).map((p) => ({ p, km: kmBetween([L.lon, L.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 3);
         if (!near.length) return `${head}<p class="rm-small rm-dim">항만 자료를 확보하지 못했습니다.</p>`;
         return `${head}${own.length ? '' : `<p class="rm-small">바다가 없는 나라라 다른 나라 항만에서 찾았습니다.</p>`}
-            <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>항만 전체 수출(연)</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}${shipLine(p, kinds) ? `<br>${shipLine(p, kinds)}` : ''}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${p.rep ? '<span class="rm-dim">물량 미확보</span>' : `${tons(p._t)} <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
-            <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐이며, 연 수출 1만 톤 미만 항만은 뺐습니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${own.some((p) => p.rep) ? ' 대표 선적항만 있는 나라라 더 가까운 항만이 빠졌을 수 있습니다.' : portsNote()}</p>`;
+            <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>${SEGMENTS[commodity] ? '추정 선적량(연)' : '항만 전체 수출(연)'}</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}${shipLine(p, kinds) ? `<br>${shipLine(p, kinds)}` : ''}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${tons(p._t)}${p.rep ? '' : ` <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
+            <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐이며, 연 수출 1만 톤 미만 항만은 뺐습니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${SEGMENTS[commodity] ? ' 이 품목을 싣는 것으로 추정되는 항만만 비교했습니다.' : portsNote()}</p>`;
     };
 
-    const portHtml = (p, facilities, commodity) => {
+    /** Where a loading port's cargo goes, one block per commodity it loads. */
+    const outboundHtml = (p, seg, nameOf) => {
+        const order = [...p.cargo].sort((a, b) => (b === seg) - (a === seg));
+        return order.map((s) => {
+            const legs = legsOf(s).filter((g) => laneId(g.from) === p.portid);
+            const by = {};
+            for (const g of legs) by[g.destination] = (by[g.destination] || 0) + g.t;
+            const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+            const total = rows.reduce((a, r) => a + r[1], 0);
+            const list = `<ul class="rm-dest">${rows.slice(0, 8).map(([iso, t]) => `<li><span class="rm-dest-h"><b>${esc(nameOf(iso))}</b><span>${tons(t)} · ${(t / total * 100).toFixed(1)}%</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, t / rows[0][1] * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>`;
+            return s === seg || order.length === 1 ? `<h4>${SEG_KO[s]} 행선지 <span class="rm-tag">추정 ${tons(total)}</span></h4>${list}` : `<details class="rm-refs"><summary>${SEG_KO[s]} 행선지 · 추정 ${tons(total)}</summary>${list}</details>`;
+        }).join('') + `<p class="rm-small rm-dim">${LOAD_NOTE} 출처 UN Comtrade 가공</p>`;
+    };
+    const portHtml = (p, facilities, commodity, seg, nameOf = (x) => x) => {
+        const real = p.rep ? allPorts().filter((q) => q.iso3 === p.iso3 && p.members.includes(q.name)) : [];
         const near = facilities.filter((f) => Number.isFinite(f.location?.lon) && f.geo_check)
             .map((f) => ({ f, km: kmBetween([f.location.lon, f.location.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 10);
         return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot rm-dot-port"></i>항만</p><h3>${esc(p.name)}</h3>
             ${p.industries?.length ? `<div class="rm-kv"><span>주요 취급 품목군</span><span>${p.industries.map((x) => esc(INDUSTRY_KO[x] || x)).join(', ')}<br><span class="rm-dim">교역 비중 상위 순, 수출입 합산</span></span></div>` : ''}
-            ${p.rep ? `<div class="rm-kv"><span>취급 화물</span><span>${p.cargo.map((s) => SEG_KO[s]).join(', ')}<br><span class="rm-dim">항로 모형이 이 항만에서 싣는 것으로 둔 화물</span></span></div>
-            ${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
-            <p class="rm-small rm-dim">항로 계산에 쓰는 대표 지점입니다. 이 항만의 물량은 확보하지 못했습니다(0이 아님).</p>` : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>`}
-            ${p.rep ? '' : shipsHtml(p)}
-            ${p.rep ? '' : terminalsHtml(p)}
-            ${p.rep ? '' : limitsHtml(p)}
+            ${p.rep ? `${outboundHtml(p, seg, nameOf)}${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
+            ${real.map((q) => `<details class="rm-refs"><summary>${esc(q.name)} 입항 선박·시설·수심</summary>${shipsHtml(q)}${terminalsHtml(q)}${limitsHtml(q)}<p class="rm-small rm-dim">배의 흘수로 추정한 항만 전체 물량입니다. 출처 IMF PortWatch</p></details>`).join('')}`
+            : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>${shipsHtml(p)}${terminalsHtml(p)}${limitsHtml(p)}`}
             <h4>가까운 시설 <span class="rm-tag">직선거리</span></h4>
             ${near.length ? `<ul class="rm-facs">${near.map(({ f, km }) => `<li><button type="button" class="rm-fac" data-rm-fac="${esc(f.id)}"><span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span><span class="rm-fac-sub">${fmt(Math.round(km))} km${f.operator ? ` · ${esc(f.operator)}` : ''}</span></span></button></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">이 품목의 시설이 없습니다.</p>'}
             <p class="rm-small rm-dim">가깝다는 뜻이며, 이 항만으로 수출한다는 확인은 아닙니다.</p></div>`;
@@ -1029,7 +1079,6 @@
 
     const pairsFor = (iso, seg) => (peek(MIX)?.pairs || []).filter((p) => p.origin === iso && p.segment === seg).sort((a, b) => b.t - a.t);
     const segmentsFor = (iso, commodity) => (SEGMENTS[commodity] || []).filter((s) => pairsFor(iso, s).length);
-    const segKind = (seg) => (['coal', 'iron_ore', 'bauxite'].includes(seg) ? 'dry_bulk' : 'tanker');
     const unwrap = (path) => {
         let off = 0;
         return path.map(([x, y], i) => {
@@ -1037,23 +1086,24 @@
             return [x + off, y];
         });
     };
-    /** Sea lanes to the ten largest destinations. A lane whose model port is
-        known for another ship type only (Newcastle for crude) is left out. */
-    const lanesFor = (iso, seg) => {
-        const L = peek(LANES);
-        if (!L || !seg) return [];
-        const ports = new Map(L.ports.map((p) => [p.id, p]));
-        const by = new Map(L.lanes.map((l) => [l.key, l]));
-        const max = Math.max(1, ...pairsFor(iso, seg).map((p) => p.sea_t || 0));
-        return pairsFor(iso, seg).filter((p) => p.sea_t > 0).slice(0, 10).map((p) => {
-            const lane = by.get(p.lane);
-            const from = ports.get(p.from_port);
-            if (!lane || !from || (from.portwatch && !from.portwatch[segKind(seg)])) return null;
-            return { path: unwrap(lane.a === p.from_port ? lane.path : lane.path.slice().reverse()), pair: p, from, to: ports.get(p.to_port), corridors: lane.corridors || [], w: 1.5 + 6 * Math.sqrt(p.sea_t / max) };
-        }).filter(Boolean);
+    /** Sea lanes of a segment: of the world, one country, one loading port, or one strait. */
+    const lanesOut = (seg, { iso, port, strait, limit = 40 } = {}) => {
+        const by = new Map();
+        for (const g of legsOf(seg)) {
+            if ((iso && g.origin !== iso) || (port && laneId(g.from) !== port) || (strait && !(g.lane.corridors || []).includes(strait))) continue;
+            const key = `${g.from.id}>${g.lane.key}`;
+            const x = by.get(key);
+            if (x) x.t += g.t; else by.set(key, { ...g, t: g.t });
+        }
+        const top = [...by.values()].sort((a, b) => b.t - a.t).slice(0, limit);
+        const max = Math.max(1, top[0]?.t || 0);
+        return top.map((g) => ({ path: unwrap(g.lane.a === g.from.id ? g.lane.path : g.lane.path.slice().reverse()), from: g.from, to: g.to, corridors: g.lane.corridors || [], w: (iso || port ? 1.2 : 0.7) + 5 * Math.sqrt(g.t / max),
+            pair: { segment: seg, origin: g.origin, destination: g.destination, year: g.year, sea_t: g.t, distance_nm: g.lane.distance_nm } }));
     };
+    const lanesFor = (iso, seg, port) => (seg ? lanesOut(seg, { iso, port, limit: port ? 25 : 30 }) : []);
     const corridorKo = (id) => peek(LANES)?.corridors?.find((c) => c.id === id)?.name_ko || id;
 
+    const LOAD_NOTE = '나라 사이 교역량(공식 통계)을 선적항 비율로 나눈 추정이며 항만이 발표한 실적이 아닙니다.';
     const exportsHtml = (iso, commodity, seg, nameOf) => {
         if (!tradeReady(commodity)) return '<p class="rm-small rm-dim">수출 자료를 불러오는 중…</p>';
         const segs = segmentsFor(iso, commodity);
@@ -1064,8 +1114,7 @@
             const total = list.reduce((s, p) => s + p.t, 0);
             const top = list.slice(0, 12);
             const lanes = lanesFor(iso, seg);
-            const byDest = new Map(lanes.map((l) => [l.pair.destination, l]));
-            const from = [...new Set(lanes.map((l) => l.from.port_ko))];
+            const byDest = new Map(lanes.slice().reverse().map((l) => [l.pair.destination, l])); // the largest leg wins
             const hidden = (peek(MIX).hidden_exports || []).find((h) => h.segment === seg && h.reporter === iso);
             out.push(`<section class="rm-sec"><h4>수출 상대국 · ${SEG_KO[seg]} <span class="rm-tag">연간 물동량</span></h4>
                 <p class="rm-small">확인된 상대국 ${list.length}곳 합계 <b>${tons(total)}</b></p>
@@ -1076,7 +1125,7 @@
                         <span class="rm-dest-bar"><i style="width:${Math.max(1, p.t / list[0].t * 100).toFixed(1)}%"></i></span>
                         <span class="rm-dim">${p.year}년 ${p.basis === 'origin_exports' ? '수출국 신고' : '수입국 신고'}${p.distance_nm && l ? ` · 약 ${fmt(p.distance_nm)}해리` : ''}${via ? ` · ${esc(via)}` : ''}${p.sea_t > 0 ? '' : ` · 해상 아님${p.sea_note_ko ? `(${esc(p.sea_note_ko)})` : ''}`}</span></li>`;
                 }).join('')}</ul>
-                <p class="rm-small rm-dim">${lanes.length ? `지도의 항로는 대표 선적항(${esc(from.join(', '))}) 한 곳을 기준으로 계산한 모형이며 실제 운항 기록이 아닙니다. 선 굵기는 물동량입니다.` : '이 품목의 대표 선적항이 확인되지 않아 항로는 그리지 않았습니다.'}
+                <p class="rm-small rm-dim">${lanes.length ? '지도의 항로는 나라 사이 교역량을 선적항과 하역항 비율로 나눠 계산한 추정이며 실제 운항 기록이 아닙니다. 선 굵기는 물동량입니다.' : '바다로 나가는 물량이 확인되지 않아 항로는 그리지 않았습니다.'}
                 ${hidden ? ` 수출국이 상대국을 밝히지 않은 물량 ${tons(hidden.t)}이 따로 있습니다.` : ''} 출처 UN Comtrade</p></section>`);
         } else if (SEGMENTS[commodity]) {
             out.push('<section class="rm-sec"><h4>수출 상대국</h4><p class="rm-small rm-dim">이 나라의 상대국별 수출 물동량을 확보하지 못했습니다(미확보 · 0이 아님).</p></section>');
@@ -1090,12 +1139,14 @@
                 <p class="rm-small rm-dim">HS ${e.hs} 총중량이며 금속 함량이 아닙니다. 한 달 자료라 연간으로 늘려 읽지 마세요. 출처 UN Comtrade</p></section>`);
         }
         if (!SEGMENTS[commodity] && !bilateralEntries(iso, commodity).length) out.push('<section class="rm-sec"><h4>수출 상대국</h4><p class="rm-small rm-dim">이 나라·품목의 상대국별 수출 자료를 확보하지 못했습니다(미확보 · 0이 아님).</p></section>');
-        const ports = portsFor(iso, commodity);
+        const known = !!SEGMENTS[commodity];
+        const ports = portsFor(iso, commodity, seg);
         const kinds = shipKinds(commodity);
-        out.push(`<section class="rm-sec"><h4>수출 항만 <span class="rm-tag">${kinds.map((k) => SHIP_KO[k]).join('·')} 기준</span></h4>
-            ${ports.length ? `<ul class="rm-dest">${ports.slice(0, 15).map((p) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button><span>${p.rep ? '<span class="rm-dim">대표 선적항 · 물량 미확보</span>' : tons(p._t)}</span></span>${p.rep ? '' : `<span class="rm-dest-bar"><i style="width:${Math.max(1, p._t / ports[0]._t * 100).toFixed(1)}%"></i></span>`}${shipLine(p, kinds)}${cargoLine(p)}</li>`).join('')}</ul>
-            <p class="rm-small rm-dim">최근 1년 항만 전체 수출 추정량입니다. 다른 화물도 들어 있어 이 품목의 수출량이 아닙니다.${portsNote()} 출처 IMF PortWatch</p>`
-            : '<p class="rm-small rm-dim">이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).</p>'}</section>`);
+        const max = Math.max(1, ports[0]?._t || 0);
+        out.push(`<section class="rm-sec"><h4>${known ? `${SEG_KO[seg] || ''} 선적 항만` : '수출 항만'} <span class="rm-tag">${known ? '추정 선적량' : `${kinds.map((k) => SHIP_KO[k]).join('·')} 기준`}</span></h4>
+            ${ports.length ? `<ul class="rm-dest">${ports.slice(0, 15).map((p) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button><span>${tons(p._t)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, p._t / max * 100).toFixed(1)}%"></i></span>${known ? '' : `${shipLine(p, kinds)}${cargoLine(p)}`}</li>`).join('')}</ul>
+            <p class="rm-small rm-dim">${known ? `${LOAD_NOTE} 항만을 누르면 그 항만에서 나가는 항로만 남습니다. 출처 UN Comtrade 가공` : `최근 1년 항만 전체 수출 추정량입니다. 다른 화물도 들어 있어 이 품목의 수출량이 아닙니다. 어느 항만에서 이 품목을 싣는지 자료가 없어 항로도 그리지 않습니다.${portsNote()} 출처 IMF PortWatch`}</p>`
+            : `<p class="rm-small rm-dim">${known ? '이 나라에서 배로 나가는 물량이 확인되지 않았습니다(0이라는 뜻이 아님).' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`}</section>`);
         return out.join('');
     };
 
@@ -1153,12 +1204,12 @@
 
     window.ResourceMonitorDetail = {
         portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
-        loadPorts, loadTrade, allPorts, worldPorts, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
+        loadPorts, loadTrade, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
         load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
         wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,
         STAGE_KO, stagesOf, areasFor, outlinesFor, refPoints, projectsHtml, areasHtml, AREA_KIND,
-        historyHtml, registryHtml, facilitySeriesHtml,
+        historyHtml, registryHtml, facilitySeriesHtml, thaiGroupSeries,
         onChartMove, clearHover, resetCharts: () => charts.clear(),
     };
 })();
