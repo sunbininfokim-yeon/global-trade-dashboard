@@ -79,12 +79,12 @@ Examples:
 "Palm Oil Exports Fall 34.8% in October 2026, Stocks Rise" -> status, unclear
 "Rio Tinto invests US$518 million in autonomous trains for Pilbara iron ore rail network" -> other, unclear
 
-Headlines may be in any language. Return a JSON array with one object per item, carrying its "key".
+Headlines may be in any language. Return a JSON array with one object per item, carrying its number "n".
 
 Items:
 {items}"""
-SCHEMA = {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["key", "type", "impact"], "properties": {
-    "key": {"type": "STRING"}, "type": {"type": "STRING", "enum": list(TYPES)}, "impact": {"type": "STRING", "enum": list(IMPACTS)}}}}
+SCHEMA = {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["n", "type", "impact"], "properties": {
+    "n": {"type": "INTEGER"}, "type": {"type": "STRING", "enum": list(TYPES)}, "impact": {"type": "STRING", "enum": list(IMPACTS)}}}}
 
 
 def call(prompt, schema, budget, state, api_key=None, post=None, report=print):
@@ -125,17 +125,17 @@ def ask(items, budget=None, **kw):
     out, state = {}, {}
     for at in range(0, len(items), BATCH):
         batch = items[at:at + BATCH]
-        rows = call(PROMPT.replace("{items}", json.dumps(batch, ensure_ascii=False)), SCHEMA, budget, state, **kw)
+        rows = call(PROMPT.replace("{items}", json.dumps([{"n": n, "title": i["title"]} for n, i in enumerate(batch)], ensure_ascii=False)), SCHEMA, budget, state, **kw)
         if rows is None:
             break
-        keys = {i["key"] for i in batch}
         for row in rows:
-            if row.get("key") in keys and row.get("type") in TYPES:
-                out[row["key"]] = (row["type"], row.get("impact") if row.get("impact") in IMPACTS else "unclear")
+            n = row.get("n")
+            if isinstance(n, int) and 0 <= n < len(batch) and row.get("type") in TYPES:
+                out[batch[n]["key"]] = (row["type"], row.get("impact") if row.get("impact") in IMPACTS else "unclear")
     return out
 
 
-def sort_articles(rows, previous=(), answer=ask):
+def sort_articles(rows, previous=(), answer=ask, patient=False):
     """Set type, type_by and, where known, impact on every row."""
     known = {(r["id"], r["title"]): r for r in previous if r.get("type_by") == "gemini"}
     todo = []
@@ -152,7 +152,7 @@ def sort_articles(rows, previous=(), answer=ask):
         row.update(type=kind, type_by="rule" if sure else "guess")
         if not sure:
             todo.append(row)
-    answers = answer([{"key": r["id"], "title": r["title"]} for r in todo[:MAX_PER_RUN]])
+    answers = {} if patient and len(todo) < BATCH else answer([{"key": r["id"], "title": r["title"]} for r in todo[:MAX_PER_RUN]])
     for row in todo:
         if row["id"] in answers:
             row["type"], impact = answers[row["id"]]

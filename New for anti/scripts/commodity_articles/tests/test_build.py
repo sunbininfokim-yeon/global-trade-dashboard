@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -26,7 +27,6 @@ class Pool(unittest.TestCase):
         self.assertEqual(len(B.merge(steps)), 2)
 
     def test_real_pool_has_no_repeat_and_no_export_notice(self):
-        import json
         doc, _ = B.build(answer=lambda items: {}, detail=lambda prompt: None)
         reports = json.loads((B.DATA / "commodity_reports_v1.json").read_text(encoding="utf-8"))
         board = {i for ids in reports["boards"].values() for i in ids}
@@ -66,7 +66,7 @@ class Sort(unittest.TestCase):
             raise OSError("down")
         quiet = lambda *_: None
         self.assertEqual(C.ask([{"key": "a", "title": "t"}], api_key="k", post=broken, report=quiet), {})
-        reply = lambda *_: {"candidates": [{"content": {"parts": [{"text": '[{"key":"a","type":"nonsense"},{"key":"zz","type":"issue"},{"key":"b","type":"price"}]'}]}}]}
+        reply = lambda *_: {"candidates": [{"content": {"parts": [{"text": '[{"n":0,"type":"nonsense"},{"n":9,"type":"issue"},{"n":1,"type":"price"}]'}]}}]}
         self.assertEqual(C.ask([{"key": "a", "title": "t"}, {"key": "b", "title": "t"}], api_key="k", post=reply, report=quiet), {"b": ("price", "unclear")})
 
 
@@ -76,35 +76,51 @@ class Events(unittest.TestCase):
     def row(self, id_, title, goods=("lithium",), countries=("ZWE",), date="2026-12-20", **more):
         return {"id": id_, "kind": "news", "title": title, "date": date, "commodities": list(goods), "countries": list(countries), "type": "issue", "type_by": "gemini", **more}
 
-    def reply(self, **by_key):
-        base = dict(flows=True, country="ZWE", cause="trade", stage="considered", effects=[], size="", event="new", name_ko="리튬 수출 금지")
-        return lambda prompt: [{**base, "key": k, **v} for k, v in by_key.items()]
+    def group(self, rows, answers, same=(), previous=None):
+        """answers: title -> fields that differ from the usual reply. same: names the second question puts together."""
+        base = dict(flows=True, country="ZWE", cause="trade", move="export_curb", stage="considered", size="", name_ko="리튬 수출 금지")
+        items = lambda prompt: json.loads(prompt[prompt.rindex("\n[") + 1:])
+
+        def ask(prompt):
+            return [{**base, "n": i["n"], **answers[i["title"]]} for i in items(prompt)]
+
+        def merge(prompt):
+            return [{"same": [i["n"] for i in items(prompt) if i["name"] in same], "name_ko": "합친 이름"}]
+        return E.group(rows, [], previous, today=self.TODAY, ask=ask, merge=merge)
 
     def test_same_event_gathers_and_the_newest_stage_wins(self):
         rows = [self.row("a", "Ban on 5 firms", date="2026-12-10"), self.row("b", "Ban weighed", date="2026-12-22")]
-        found = E.group(rows, [], today=self.TODAY, ask=self.reply(a=dict(stage="announced", size="5 firms"), b={}))
+        found = self.group(rows, {"Ban on 5 firms": dict(stage="announced", size="5 firms"), "Ban weighed": {}})
         self.assertEqual([(e["name_ko"], e["count"], e["stage"], e["size"]) for e in found], [("리튬 수출 금지", 2, "considered", "5 firms")])
 
-    def test_an_event_is_not_joined_across_country_or_commodity(self):
-        rows = [self.row("a", "x"), self.row("b", "y", countries=("CHL",)), self.row("c", "z", goods=("gold",))]
-        E.group(rows, [], today=self.TODAY, ask=self.reply(a={}, b=dict(country="CHL"), c={}))
-        self.assertEqual(len({r["event"] for r in rows}), 3)
+    def test_the_second_question_merges_only_within_country_and_commodity(self):
+        rows = [self.row("a", "x"), self.row("b", "y"), self.row("c", "z", countries=("CHL",))]
+        found = self.group(rows, {"x": dict(name_ko="가"), "y": dict(name_ko="나"), "z": dict(name_ko="다", country="CHL")}, same=("가", "나", "다"))
+        self.assertEqual([(e["name_ko"], e["count"]) for e in found], [("합친 이름", 2), ("다", 1)])
+        self.assertEqual(rows[0]["event"], rows[1]["event"])
 
-    def test_unrelated_news_leaves_the_list_and_invented_sizes_are_dropped(self):
+    def test_direction_follows_from_the_measure(self):
+        self.assertEqual([(x["where"], x["dir"]) for x in E.effects_of("export_curb", "ZWE")], [("ZWE", "up"), ("WLD", "down")])
+        self.assertEqual([(x["where"], x["dir"]) for x in E.effects_of("import_curb", "BRA")], [("BRA", "down")])
+        self.assertEqual(E.effects_of("none", "BRA"), [])
+
+    def test_unrelated_news_leaves_the_list_and_only_real_sizes_stay(self):
         rows = [self.row("a", "Rescue goes on"), self.row("b", "Mine cuts output")]
-        found = E.group(rows, [], today=self.TODAY, ask=self.reply(a=dict(flows=False), b=dict(size="40%")))
+        found = self.group(rows, {"Rescue goes on": dict(flows=False), "Mine cuts output": dict(size="40%")})
         self.assertEqual((rows[0]["type"], "event" in rows[0]), ("other", False))
         self.assertNotIn("size", found[0])
+        kept = lambda s: E.clean({"size": s}, f"x {s} y").get("size")
+        self.assertEqual([kept(s) for s in ("250 Juta Ton", "70%", "45 producers", "2027", "January 1st", "33", "$1 billion")], ["250 Juta Ton", "70%", "45 producers", None, None, None, None])
 
     def test_answers_are_carried_not_asked_again(self):
-        rows = [self.row("a", "x"), self.row("b", "Rescue")]
-        first = E.group(rows, [], today=self.TODAY, ask=self.reply(a={}, b=dict(flows=False)))
-
-        def never(prompt):
-            raise AssertionError("asked again")
-        again = [self.row("a", "x"), self.row("b", "Rescue")]
-        second = E.group(again, [], {"events": first, "items": rows}, today=self.TODAY, ask=never)
+        fresh = lambda: [self.row("a", "x"), self.row("b", "Rescue")]
+        rows, again = fresh(), fresh()
+        first = self.group(rows, {"x": {}, "Rescue": dict(flows=False)})
+        second = self.group(again, {}, previous={"events": first, "items": rows})
         self.assertEqual((again[0]["event"], again[1]["type"], second), (rows[0]["event"], "other", first))
+
+    def test_a_short_queue_can_wait(self):
+        E.group([self.row("a", "x")], [], today=self.TODAY, ask=lambda prompt: self.fail("asked"), patient=True)
 
     def test_curated_measures_are_events_without_asking(self):
         m = {"id": "chl-x", "name_ko": "광산 정지", "commodities": ["copper"], "iso3": "CHL", "kind": "government_measure", "lever": "suspension", "scope": "site", "supply_effect": "decrease"}

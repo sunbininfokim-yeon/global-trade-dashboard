@@ -66,8 +66,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
           SCORE: ${{ inputs.articles_only }}
         run: |
-          if [ "$SCORE" = true ]; then python classify.py evaluate --llm; python events.py evaluate; fi
-          python build.py
+          if [ "$SCORE" = true ]; then
+            python classify.py evaluate --llm; python events.py evaluate; python build.py --now
+          else
+            python build.py
+          fi
           python -m unittest discover -s tests
           # Staged here; the commit step below takes it along.
           git add ../../public/data/commodity_articles_v1.json

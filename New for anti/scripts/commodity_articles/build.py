@@ -15,6 +15,7 @@ controls monitor. classify.py then says what kind of news each is, and
 events.py sorts supply issues into events.
 """
 import argparse
+import datetime as dt
 import json
 import re
 import unicodedata
@@ -27,6 +28,7 @@ import events
 DATA = Path(__file__).resolve().parents[2] / "public" / "data"
 OUT = DATA / "commodity_articles_v1.json"
 SCHEMA = "commodity_articles_v1"
+ASK_HOURS = {8, 9, 10, 11, 20, 21, 22, 23}  # UTC
 # Resource-monitor commodity -> commodities the articles are tagged with.
 GOODS = {"oil": ["oil", "light_oils"], "gas": ["gas"], "coal": ["thermal_coal", "met_coal"], "uranium_ore": ["uranium_ore", "uranium"],
          "steel": ["steel", "steel_hrc", "steel_crc", "steel_coated", "steel_plate", "steel_long", "steel_pipe", "steel_stainless", "steel_semi"]}
@@ -105,7 +107,7 @@ def merge(rows):
     return sorted(out, key=lambda r: (r["date"], r["id"]), reverse=True)
 
 
-def build(data=DATA, previous=None, answer=None, detail=None):
+def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     read = lambda p: json.loads((data / p).read_text(encoding="utf-8"))
     maybe = lambda p: read(p) if (data / p).exists() else None
     previous = previous or {}
@@ -113,8 +115,8 @@ def build(data=DATA, previous=None, answer=None, detail=None):
     today = reports["generated_at"][:10]
     purse = budget.Budget(previous.get("usage"), today[:7])
     rows = merge(collect(reports, measures, maybe("facility_news_v1.json"), maybe("resource_news_v1.json")))
-    classify.sort_articles(rows, previous.get("items", ()), answer or (lambda items: classify.ask(items, purse)))
-    found = events.group(rows, measures["measures"], previous, purse, today, detail)
+    classify.sort_articles(rows, previous.get("items", ()), answer or (lambda items: classify.ask(items, purse)), patient)
+    found = events.group(rows, measures["measures"], previous, purse, today, detail, detail, patient)
     names = {k: v["name_ko"] for k, v in reports.get("country_names", {}).items() if v.get("name_ko")}
     return {"schema_version": SCHEMA, "types": classify.TYPES, "causes": events.CAUSES, "stages": events.STAGES, "generated_at": reports["generated_at"],
             "goods": GOODS, "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
@@ -123,9 +125,12 @@ def build(data=DATA, previous=None, answer=None, detail=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--now", action="store_true", help="ask Gemini even for a short queue")
     args = parser.parse_args(argv)
     previous = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else None
-    doc, purse = build(previous=previous)
+    # Six runs a day, but a short queue waits for one of these two (05:40 and 17:40 KST).
+    hour = dt.datetime.now(dt.timezone.utc).hour
+    doc, purse = build(previous=previous, patient=previous is not None and not args.now and hour not in ASK_HOURS)
     args.out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     counts = {}
     for r in doc["items"]:
