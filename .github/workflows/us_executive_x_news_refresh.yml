@@ -1,0 +1,48 @@
+name: Refresh US officials X reports
+
+# 정책 › 미국 › 행정부 and 정치 › 미국 › 뉴스: reports about what secretaries wrote on X, one or two per subject.
+# Script: New for anti/scripts/us_executive/x_news.py (README there). No X or xAI access, so no cost.
+# Output: New for anti/public/data/us_executive/x_news_v1.json
+
+on:
+  schedule:
+    - cron: '47 4,10,16,22 * * *'
+  workflow_dispatch:
+  push: # TEMP
+    branches: ['claude/x-news-*']
+    paths: ['.github/workflows/us_executive_x_news_refresh.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-executive-x-news-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install --quiet beautifulsoup4 'pypdf[crypto]' playwright
+          playwright install --with-deps chromium-headless-shell
+      - name: Unit tests
+        working-directory: New for anti/scripts/us_executive
+        run: python -m unittest discover -s tests -v
+      - name: Collect
+        working-directory: New for anti/scripts/us_executive
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        run: python x_news.py --inspect
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/us_executive/x_news_v1.json' 'New for anti/scripts/us_executive/state/x_news.json' 'New for anti/scripts/us_executive/state/x_news_ko.json'
+          git commit -m 'chore: refresh US officials X reports' || exit 0
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
