@@ -160,6 +160,15 @@ export default {
             return Response.redirect(new URL(`/policy/eu${url.search}`, url.origin).toString(), 301);
         }
 
+        // 정책 > 원자재 보고서 lives at /policy/commodities (page in commodity-outlook/).
+        if (url.pathname === '/policy/commodities') {
+            const page = new URL('/commodity-outlook/', url.origin);
+            return serveAsset(new Request(page.toString(), request), env);
+        }
+        if (['/policy/commodities/', '/commodity-outlook', '/commodity-outlook/', '/commodity-outlook/index.html'].includes(url.pathname)) {
+            return Response.redirect(new URL(`/policy/commodities${url.search}`, url.origin).toString(), 301);
+        }
+
         // Default: Serve Static Assets
         return serveAsset(request, env);
     },
