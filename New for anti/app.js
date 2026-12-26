@@ -154,10 +154,6 @@ window.initApp = function() {
     }
 };
 
-if (window.MacroData) {
-    window.initApp();
-}
-
 // ==========================================
 // 「오늘 신호」 panel (home right pane)
 // ==========================================
@@ -7272,6 +7268,10 @@ const loadTicker = async () => {
         + '<span class="ticker-divider">·</span>'
         + parts.join('<span class="ticker-divider">·</span>');
 };
+
+// data.js 의 지표 자료가 이 파일보다 먼저 도착했을 때의 첫 그리기. 위쪽의 const 들이
+// 모두 만들어진 뒤여야 한다 -- 파일 앞에서 부르면 app.js 전체가 멈춘다 (2026-12-26).
+if (window.MacroData) window.initApp();
 
 // Initialize from the URL path (e.g. a shared /macro_monitor link). Falls
 // back to the old #/shipping_x deep-link format for links shared before
