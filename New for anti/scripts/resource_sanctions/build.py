@@ -44,10 +44,14 @@ LEGAL = re.compile(r"\b(?:public joint[- ]stock company|open joint[- ]stock comp
 # How the lists' programmes name a country without its name. "ukr" is the EU's code for the Russia measures.
 PROGRAMME = {"RUS": ["ukr", "russia", "ukraine", "russian"], "IRN": ["irn", "iran", "ifsr"], "BLR": ["blr", "belarus"], "MMR": ["mmr", "burma", "myanmar"], "SYR": ["syr", "syria"], "PRK": ["prk", "dprk"], "VEN": ["ven", "venezuela"], "CUB": ["cuba"], "ZWE": ["zimbabwe", "zwe"]}
 # Everyday words that many unrelated firms carry: never enough.
-GENERIC = {"carbon", "resurs", "omega", "progress", "alliance energy", "energy", "ministry of energy", "ministry of defense", "ministry of national defence", "national development", "investment", "invest", "kristall", "vector", "vektor", "atlant", "titan", "monolit", "sirius", "status", "standard", "garant"}
+GENERIC = {"atlas", "carbon", "resurs", "omega", "progress", "alliance energy", "energy", "ministry of energy", "ministry of defense", "ministry of national defence", "national development", "investment", "invest", "kristall", "vector", "vektor", "atlant", "titan", "monolit", "sirius", "status", "standard", "garant"}
 
 # One company in the world goes by this name, checked by hand: counts wherever the site is.
 KNOWN = {"evraz", "cnooc", "china national offshore oil", "china general nuclear power", "united wa state army", "zarubezhneft", "slavneft", "belorusneft"}
+
+# Looked at by hand: shares only an abbreviation with a company of ours. "LLC UGMK" is the
+# Southern Mining and Metallurgical Complex, not Ural Mining and Metallurgical (UMMC, also UGMK).
+NAMESAKES = re.compile(r"Southern Mining and Metallurgical Complex", re.I)
 
 
 def norm(name: str) -> str:
@@ -70,11 +74,15 @@ def parties(raw: str) -> List[Tuple[str, Optional[float]]]:
 
 def facilities():
     """(id, iso, [(company, role, share)])"""
+    path = DATA / "facility_owners_v1.json"
+    found = json.loads(path.read_text(encoding="utf-8"))["facilities"] if path.exists() else {}
     for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
         for f in json.loads(path.read_text(encoding="utf-8")):
             got = [(n, "operator", None) for n, _ in parties(f.get("operator") or "")]
             for o in f.get("owners") or []:
                 got += [(n, "owner", o.get("share_pct") if o.get("share_pct") is not None else s) for n, s in parties(o["name"])]
+            if not f.get("owners") and f["id"] in found:
+                got += [(name, "owner", share) for name, share in found[f["id"]]["owners"]]
             got += [(n, "parent", s) for n, s in parties((f.get("detail") or {}).get("parents_raw") or "")]
             yield f["id"], f["country_iso3"], f["name"], got
     for path in sorted((DATA / "power_plants/countries").glob("*.json")):
@@ -107,7 +115,7 @@ def build(read: Dict[str, Tuple[List[Dict[str, Any]], Optional[str]]]) -> Tuple[
     sdn = {e["ref"] for e in read.get("US", ([], None))[0]}
     for key, (entries, _) in read.items():
         for e in entries:
-            if key == "US_CONS" and e["ref"] in sdn:
+            if key == "US_CONS" and e["ref"] in sdn or NAMESAKES.search(" ".join(e["names"])):
                 continue
             for n in {norm(x) for x in e["names"]}:
                 if len(n) >= 3:
