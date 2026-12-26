@@ -81,6 +81,41 @@ class AliasTest(unittest.TestCase):
         self.assertIn("MOZ", [r["iso3"] for r in rows])
 
 
+class TierTest(unittest.TestCase):
+    MIX = {"observed_check": {"corridors": [{"id": "bab_el_mandeb", "vs_baseline": 0.07}, {"id": "hormuz", "vs_baseline": 0.6}]},
+           "closures": [{"id": "bab_el_mandeb", "avg_extra_nm": 3949}, {"id": "hormuz", "avg_extra_nm": None}]}
+    EVENTS = [{"event_id": "hormuz_conflict_2026", "chokepoint_id": "hormuz", "start_date": "2026-03-01", "end_date": "2026-06-18",
+               "qualitative_behavior_constraints": ["no safe transit"], "sources": [{"name": "IMO", "url": "u"}]}]
+    TREND = [{"chokepoint_id": "hormuz", "metric_key": "tanker", "yoy_pct": [-99.0] * 14, "latest_yoy_pct": -99.0, "latest_date": "2026-12-20"},
+             {"chokepoint_id": "bosporus", "metric_key": "all", "yoy_pct": [-38.0] * 14, "latest_yoy_pct": -38.0, "latest_date": "2026-12-20"}]
+
+    def tiers(self, today):
+        areas = [{"id": "gulf_hormuz", "listed": True, "corridors": ["hormuz"]},
+                 {"id": "red_sea", "listed": True, "corridors": ["bab_el_mandeb"]},
+                 {"id": "black_sea", "listed": True, "corridors": []},
+                 {"id": "libya", "listed": True, "corridors": []},
+                 {"id": "taiwan", "listed": False, "corridors": ["taiwan_strait"]}]
+        src = [{"id": "gulf_hormuz", "signal_chokepoints": ["hormuz"]}, {"id": "red_sea"},
+               {"id": "black_sea", "signal_chokepoints": ["bosporus"], "cover_tier_override": 3}, {"id": "libya"}, {"id": "taiwan"}]
+        si.apply_cover_tiers(areas, src, self.EVENTS, self.TREND, self.MIX, today)
+        return {a["id"]: a for a in areas}
+
+    def test_rules(self):
+        from datetime import date
+        a = self.tiers(date(2026, 12, 26))
+        self.assertEqual((a["gulf_hormuz"]["cover_tier"], a["gulf_hormuz"]["cover_tier_basis"]), (3, "auto"))
+        self.assertEqual(a["gulf_hormuz"]["signals"]["reasons"], ["ais_drop", "event_recent"])
+        self.assertEqual(a["red_sea"]["signals"]["reasons"], ["structural_low"])
+        self.assertEqual((a["black_sea"]["cover_tier"], a["black_sea"]["cover_tier_basis"], a["black_sea"]["auto_tier"]), (3, "override", 2))
+        self.assertEqual(a["libya"]["cover_tier"], 2)
+        self.assertEqual(a["taiwan"]["cover_tier"], 1)
+
+    def test_event_ages_out(self):
+        from datetime import date
+        a = self.tiers(date(2027, 7, 1))
+        self.assertNotIn("event_recent", a["gulf_hormuz"]["signals"]["reasons"])
+
+
 class PdfTest(unittest.TestCase):
     def test_boundary_pages_skipped_and_date_found(self):
         listing = "JWC Listed Areas Africa Benin Europe Belarus south of horizontal line at 52° 30' N JWLA-035 16th September 2026"
