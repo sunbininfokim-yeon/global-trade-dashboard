@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en" data-submit-url="/cf-2026-8jd6abw3" data-server-ts="1798288698" data-ref-id="N4-6B2FB53A-786891-894AE"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Checking your connection</title>
+<link rel="preconnect" href="https://challenges.cloudflare.com">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async="" defer=""></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#212438;display:flex;flex-direction:column;min-height:100vh}
+a{color:#2f6bdb;text-decoration:none}a:hover{text-decoration:underline}
+.bar{background:#212529;height:64px}
+.bar .in{max-width:1170px;margin:0 auto;padding:0 20px;height:100%;display:flex;align-items:center}
+.sxl{display:flex;align-items:center;gap:8px;color:#fff;font:300 21px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:4px}
+main{flex:1;width:100%;max-width:600px;margin:0 auto;padding:13vh 20px 40px}
+.host{font-size:34px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px;word-break:break-all}
+h1{font-size:30px;line-height:1.25;font-weight:700;margin-bottom:10px}
+.def h1{font-size:22px;font-weight:600}
+.sub{color:#71738b;font-size:17px;margin-bottom:28px}
+.turnstile-wrapper{min-height:65px;margin-bottom:20px}
+.status-message{display:none;align-items:flex-start;gap:8px;font-size:15px;line-height:20px;color:#71738b}
+.status-message.active{display:flex}
+.status-icon{display:none}
+.status-message::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%207.2v4.3%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%224.8%22%20r%3D%22.95%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%207.2v4.3%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%224.8%22%20r%3D%22.95%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.status-message[data-kind=error]{color:#c5221f}
+.status-message[data-kind=error]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%204.4v4.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2211.3%22%20r%3D%22.95%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%227%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%204.4v4.5%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2211.3%22%20r%3D%22.95%22%2F%3E%3C%2Fsvg%3E")}
+.status-message[data-kind=progress]::before{width:14px;height:14px;margin:3px 1px 0;background:none;-webkit-mask:none;mask:none;border:2px solid #d1d1d6;border-top-color:#71738b;border-radius:50%;animation:st-spin .9s linear infinite}
+@keyframes st-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.status-message[data-kind=progress]::before{animation:none}}
+footer{border-top:1px solid #e4e5ed;font-size:13px;color:#71738b}
+footer .in{max-width:1170px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+code{font:12.5px ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark) and (pointer:coarse){body{background:#212529;color:#fff}a{color:#6aa6ff}.sub,footer,.status-message{color:#a5a6b7}.status-message[data-kind=error]{color:#ff8a80}.status-message[data-kind=progress]::before{border-color:#4a4f57;border-top-color:#a5a6b7}footer{border-top-color:#000}.bar{background-color:#212529;border-bottom:1px solid #000}}
+@media (max-width:640px){main{padding-top:9vh}h1{font-size:25px}.sub{font-size:16px}.bar{height:56px}.bar img{max-height:30px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in"><a href="/" aria-label="Phys.org home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAABKCAMAAABwzzoeAAAC7lBMVEVHcEwAbdAAb9YAassCb9QAXLcActcActcAbs8DbtIAcdcAcNUAbM4DeOUDZcEAd+MAcNUBdt4Ac9oEX8AAeeUAbtXW+v8AgPQAeeUAcdkActsBe+gAe+oAgfUJSI8AVqYAVqYAVqYAVqcAV6YAVqcAfvAAfvAAV6cAYboAWakAXrQAWKgAVqYAVqYAVqYAWKgAg/kAa8sAW68AV6UAVqYAfu8Bg/kAbdAAV6cAhf0AV6gBhPoAg/kNiPgAWKgAg/gCg/YAV6YLiv0Eif8AWKgAh/8AWqsAVqYBgPgAV6YKifwBgvcMjP8DiP8Dif8KjP8Rj/8Qj/8clP8FhfgVjv4AWKcEj/8Rj/8WlP8dlv8BfvAAW68AWKgkmf8qnP8CgfQAWKkFfu0qlvo3nvpBpf5Dp/82oP85ov8vnv8AV6YAe+1Zsf9Jqv8ciOgAd+IAV6f///////////////////////////////////////////////////////////////93vfyQzP94wf9jtv81oP8AZL///////////////////////////////vz///////////////////////////////////////////////////////////////+Lz/9zvv9Bpv8AcdgEfOYAc9v//////////////////////////////////////////////vz///////////82l+8Add4AYLcAV6cAd+IBa8oAWakAWKj///////////////////////8IcM8AXrQAV6YAb9T///////8AYbkIiPsAa8wAbdAAWKj///////8AZ8Vfsvxmtv1Qrf8zmPMAacgAZ8MAWKkAVaWAxP+h2P+Yz/8TifMAY7sAYLb///////////////8BXbBvvP1suv8AbM0AZsIim/8AXa8AXbEAV6YAWaoAV6YAWKg7keBst/lIpPOIyP8AWKkAcNUAXbH/w5IAXrMAV6YActkAWKkBZsJE3xn8AAAA+nRSTlMACzZddAUhGzBCZpqwEQd8iK/AA/8oAf+cPRbk/zkBHUJnfIY3ctQya454Xk9KbJb/TToOPP9nVRf/KbDyJKzb6sUg2P///3MspZzD4fL///XNto9CVf////9a/87//4Sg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" alt="Phys.org" style="height:40px;width:auto"></a></div></header>
+<main>
+  <h1>Just a quick check</h1>
+  <p class="sub">We’re checking your connection to prevent automated abuse</p>
+  <div class="turnstile-wrapper" id="turnstileWrapper"><div id="turnstile-container"><div><div></div><input type="hidden" name="cf-turnstile-response" id="cf-chl-widget-ty6jp_response"></div></div></div>
+  <div class="status-message" id="statusMessage" role="alert" aria-live="polite"><span class="status-icon" id="statusIcon"></span><span class="status-text" id="statusText"></span></div>
+</main>
+<footer><div class="in">
+  <span>Reference ID: <code>N4-6B2FB53A-786891-894AE</code></span>
+  <a href="https://sciencex.com/help/antibot/">Why am I seeing this?</a>
+  <a href="https://sciencex.com/help/feedback/">Having problems? Contact support</a>
+</div></footer>
+<script>
+        (function () {
+            'use strict';
+
+            var FETCH_TIMEOUT_MS = 10000;
+
+            var widgetId = null;
+            var isVerifying = false;
+            var interactiveStart = null;
+            var interactiveMs = 0;
+
+            var turnstileWrapper = document.getElementById('turnstileWrapper');
+            var statusIcon = document.getElementById('statusIcon');
+            var statusText = document.getElementById('statusText');
+            var statusMessage = document.getElementById('statusMessage');
+
+            /* ── Status helpers ── */
+
+            function showStatus(icon, text) {
+                statusIcon.textContent = icon;
+                statusMessage.setAttribute('data-kind', icon === '\u23F3' ? 'progress' : (icon === '\u2139\uFE0F' ? 'info' : 'error'));
+                statusText.textContent = text;
+                statusMessage.classList.add('active');
+            }
+
+            function hideStatus() {
+                statusMessage.classList.remove('active');
+            }
+
+            /* ── Reset back to widget after a failed attempt ── */
+
+            function resetToWidget() {
+                isVerifying = false;
+                interactiveStart = null;
+                interactiveMs = 0;
+                turnstileWrapper.style.display = '';
+                if (widgetId !== null) {
+                    turnstile.reset(widgetId);
+                }
+            }
+
+            /* ── STEP 1: Render Turnstile immediately on load ── */
+
+            window.onTurnstileLoad = function () {
+                try {
+                    widgetId = turnstile.render('#turnstile-container', {
+                        sitekey: '0x4AAAAAACBj8bb1uwzC4vtL',
+                        theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark) and (pointer: coarse)').matches) ? 'dark' : 'light',
+                        size: 'flexible',
+                        appearance: 'always',
+                        callback: onTurnstileSuccess,
+                        'error-callback': onTurnstileError,
+                        'expired-callback': onTurnstileExpired,
+                        'before-interactive-callback': function () {
+                            interactiveStart = Date.now();
+                        },
+                        'after-interactive-callback': function () {
+                            if (interactiveStart !== null) {
+                                interactiveMs = Date.now() - interactiveStart;
+                                interactiveStart = null;
+                            }
+                        }
+                    });
+                } catch (err) {
+                    console.error('Turnstile render error:', err);
+                    showStatus('\u26A0\uFE0F', 'Could not load security check. Please refresh the page.');
+                }
+            };
+
+            async function collectFingerprint() {
+                const start = performance.now()
+                const signals = {}
+
+                signals.webgl = (() => {
+                    try {
+                        const gl = document.createElement('canvas').getContext('webgl')
+                        const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+                        return {
+                            renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null,
+                            vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null,
+                        }
+                    } catch (e) { return { error: e.constructor.name } }
+                })();
+
+                signals.hardware = (() => {
+                    try {
+                        return {
+                            cores: navigator.hardwareConcurrency ?? null,
+                            memory: navigator.deviceMemory ?? null,
+                            maxTouchPoints: navigator.maxTouchPoints ?? null,
+                            screen: {
+                                w: screen.width,
+                                h: screen.height,
+                                availW: screen.availWidth,
+                                availH: screen.availHeight,
+                                colorDepth: screen.colorDepth,
+                                pixelRatio: window.devicePixelRatio ?? null,
+                                outerW: window.outerWidth,
+                                outerH: window.outerHeight,
+                                outerHeightZero: window.outerHeight === 0,
+                                screenX: window.screenX != null ? window.screenX : (window.screenLeft != null ? window.screenLeft : null),
+                                screenY: window.screenY != null ? window.screenY : (window.screenTop != null ? window.screenTop : null),
+                                orientationType: screen.orientation ? screen.orientation.type : null,
+                            },
+                        }
+                    } catch (e) { return { error: e.constructor.name } }
+                })();
+
+                signals.fonts = (() => {
+                    try {
+                        const ctx = document.createElement('canvas').getContext('2d')
+                        const TEST = 'mmmmmmmmmmlli'
+                        const BASES = ['monospace', 'serif', 'sans-serif']
+                        const baseWidths = BASES.map(b => { ctx.font = `72px ${b}`; return ctx.measureText(TEST).width })
+
+                        if (baseWidths[0] === 0 || baseWidths.every(w => w === baseWidths[0])) {
+                            return { error: 'CanvasMeasurementSuppressed' }
+                        }
+
+                        const present = font => {
+                            const results = BASES.map((b, i) => {
+                                ctx.font = `72px '${font}', ${b}`
+                                return ctx.measureText(TEST).width !== baseWidths[i]
+                            })
+                            return results.filter(Boolean).length >= 2
+                        };
+
+                        return {
+                            'SegoeUI': present('Segoe UI'),
+                            'Cantarell': present('Cantarell'),
+                            'HiraginoSans': present('Hiragino Sans'),
+                            'Roboto': present('Roboto'),
+                            'DroidSans': present('Droid Sans Fallback'),
+                        }
+                    } catch (e) { return { error: e.constructor.name } }
+                })();
+
+
+                try {
+                    signals.uaData = navigator.userAgentData
+                        ? await navigator.userAgentData.getHighEntropyValues([
+                            'platform', 'platformVersion', 'architecture', 'fullVersionList', 'mobile'
+                        ]).then(hints => ({
+                            brands: hints.fullVersionList ?? null,
+                            platform: hints.platform ?? null,
+                            platformVersion: hints.platformVersion ?? null,
+                            architecture: hints.architecture ?? null,
+                            mobile: hints.mobile ?? null,
+                            uaString: navigator.userAgent,
+                            languages: navigator.languages ? navigator.languages.length : 0,
+                        }))
+                        : null
+                } catch { signals.uaData = null }
+
+                signals.collectionTimeMs = Math.round(performance.now() - start)
+
+                return signals
+            }
+
+            /* ── STEP 2: Token received — fire verification immediately ── */
+
+            function onTurnstileSuccess(token) {
+                if (isVerifying) return;
+                isVerifying = true;
+                hideStatus();
+
+                Promise.race([
+                    collectFingerprint(),
+                    new Promise(function (resolve) { setTimeout(function () { resolve({}); }, 3000); })
+                ])
+                    .catch(function () { return {}; })
+                    .then(function (fingerprint) { verifyToken(token, fingerprint); });
+            }
+
+            function onTurnstileError() {
+                var isFirefox = navigator.userAgent.indexOf('Firefox') !== -1;
+                var msg = isFirefox
+                    ? 'Security check failed. If you use Firefox with Strict tracking protection or have DevTools open, please disable them and reload.'
+                    : 'Security check failed. Please reload the page.';
+                showStatus('\u26A0\uFE0F', msg);
+            }
+
+            function onTurnstileExpired() {
+                showStatus('\u2139\uFE0F', 'Verification expired. Resetting\u2026');
+                resetToWidget();
+            }
+
+            /* ── STEP 3: Server-side token verification, then reload ── */
+
+            function verifyToken(token, fingerprint) {
+                var submitUrl = document.documentElement.getAttribute('data-submit-url')
+                    || window.location.pathname.replace(/\/$/, '');
+
+                var controller = new AbortController();
+                var timeoutId = setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS);
+
+                fetch(submitUrl, {
+                    method: 'POST',
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-turnstile-token': token,
+                        'x-request-ts': document.documentElement.getAttribute('data-server-ts') || '',
+                        'x-interactive-solve-ms': String(interactiveMs),
+                        'x-ref-id': document.documentElement.getAttribute('data-ref-id') || ''
+                    },
+                    body: JSON.stringify(fingerprint || {})
+                })
+                    .then(function (response) {
+                        clearTimeout(timeoutId);
+
+                        if (response.ok) {
+                            setTimeout(function () {
+                                turnstileWrapper.style.display = 'none';
+                                showStatus('\u23F3', 'Redirecting\u2026');
+                            }, 1500);
+                            window.location.reload();
+                            return;
+                        }
+
+                        var msg = response.status === 422
+                            ? 'Verification was rejected. Please try again.'
+                            : 'Server error (' + response.status + '). Please try again.';
+
+                        handleVerificationError(msg);
+                    })
+                    .catch(function (err) {
+                        clearTimeout(timeoutId);
+
+                        var msg = err.name === 'AbortError'
+                            ? 'Request timed out. Please check your connection and try again.'
+                            : 'Network error. Please check your connection and try again.';
+
+                        console.error('Verification fetch error:', err);
+                        handleVerificationError(msg);
+                    });
+            }
+
+            /* ── Error handling ── */
+
+            function handleVerificationError(msg) {
+                isVerifying = false;
+                showStatus('\u26A0\uFE0F', msg);
+                if (widgetId !== null) {
+                    turnstile.remove(widgetId);
+                }
+            }
+
+        })();
+    </script>
+
+
+</body></html>
