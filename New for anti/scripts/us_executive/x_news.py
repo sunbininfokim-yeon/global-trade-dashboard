@@ -171,7 +171,7 @@ def main() -> int:
     state = {"articles": {}, "posts": {}, "checked": {}, "note": {}, **load(STATE / "x_news.json", {})}
     if state.get("rules") != x_news.RULES:
         for row in state["articles"].values():
-            for field in ("ok", "direct", "story", "post"):
+            for field in ("ok", "tells", "story", "post"):
                 row.pop(field, None)
         state["rules"] = x_news.RULES
     failed = not people
@@ -188,10 +188,11 @@ def main() -> int:
         for s in rows:
             print("STORY", s["date"], s["person"]["name"], "| outlets", s["outlets"], "| post", (s["post"] or {}).get("text", "-")[:120].replace("\n", " "))
             for r in sorted(s["all"], key=x_news.score):
-                print("   ", "SHOW" if r in s["articles"] else "more", r["date"], r["outlet"], "|", r["title"][:140])
+                print("   ", "SHOW" if r in s["articles"] else "more", r["tells"], r["date"], r["outlet"], "|", r["title"][:140])
+        used = {r["id"] for s in rows for r in s["all"]}
         for r in sorted(state["articles"].values(), key=lambda r: r["date"], reverse=True):
-            if not r.get("ok"):
-                print("DROP", r["date"], r["person"], "|", r["outlet"], "|", r["title"][:110], "|", "judged" if "ok" in r else "no mention" if r.get("read") else "unread", "|", (r.get("said") or "")[:140])
+            if r["id"] not in used:
+                print("DROP", r["date"], r["person"], "|", r["outlet"], "|", r["title"][:110], "|", r.get("tells") or "judged" if "ok" in r else "no mention" if r.get("read") else "unread", "|", (r.get("said") or "")[:140])
     return 1 if failed else 0
 
 

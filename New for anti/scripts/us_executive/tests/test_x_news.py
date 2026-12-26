@@ -11,7 +11,7 @@ BESSENT = {"id": "scott-bessent", "name": "Scott Bessent", "rank": "secretary", 
 
 
 def report(key, title, outlet="Local Paper", day="2026-12-20", **more):
-    return {"id": key, "person": "scott-bessent", "title": title, "outlet": outlet, "date": day, "url": "https://a.example/" + key, "direct": True, **more}
+    return {"id": key, "person": "scott-bessent", "title": title, "outlet": outlet, "date": day, "url": "https://a.example/" + key, "tells": "says", **more}
 
 
 class Evidence(unittest.TestCase):
@@ -61,7 +61,7 @@ class Stories(unittest.TestCase):
         self.assertNotIn("ok", rows[0])
 
     def test_a_headline_about_something_else_never_represents_the_post(self):
-        rows = [report("a", "Bessent faces calls to resign", "Reuters", direct=False), report("b", "Bessent says truce is extended")]
+        rows = [report("a", "Bessent faces calls to resign", "Reuters", tells="other"), report("b", "Bessent says truce is extended")]
         self.assertEqual([r["id"] for r in x_news.pick(rows, BESSENT)], ["b"])
         self.assertEqual(x_news.pick(rows[:1], BESSENT), [])
 
@@ -69,7 +69,7 @@ class Stories(unittest.TestCase):
         rows = [report("a", "Bessent says coal tariff will boost mines", "Yahoo Finance", "2026-12-19"), report("b", "Bessent says coal tariff will boost miners", "Local Paper", "2026-12-19"),
                 report("c", "Bessent says coal tariff to boost mines", "Reuters")]
         self.assertEqual([r["id"] for r in x_news.pick(rows, BESSENT)], ["c"])
-        rows.append(report("d", "Steelmakers warn of higher costs after Treasury message", "Bloomberg"))
+        rows.append(report("d", "Steelmakers warn of higher costs after Treasury message", "Bloomberg", tells="adds"))
         self.assertEqual([r["id"] for r in x_news.pick(rows, BESSENT)], ["c", "d"])
         self.assertEqual(len(x_news.pick([dict(r, title="Bessent says coal tariff will boost mines") for r in rows], BESSENT)), 1)
 
