@@ -181,7 +181,7 @@ def _load(aliases: Dict[str, List[str]]) -> List[Target]:
     return out
 
 
-NATIONS = re.compile(r"(?:indian|african|american|canadian|australian|russian|chinese|ukrainian|iranian|iraqi|saudi|brazilian|mexican|chilean|peruvian|indonesian|korean|japanese|turkish|egyptian|nigerian|asian|european|carolina|dakota|virginia|zealand|guinea|lanka|africa|arabia|korea|sudan|wales)")
+NATIONS = re.compile(r"(?:indian|african|american|canadian|australian|russian|chinese|ukrainian|iranian|iraqi|saudi|brazilian|mexican|chilean|peruvian|indonesian|korean|japanese|turkish|egyptian|nigerian|asian|european|carolina|dakota|virginia|zealand|guinea|lanka|africa|arabia|korea|sudan|wales|january|february|march|april|may|june|july|august|september|october|november|december|alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|ohio|oklahoma|oregon|pennsylvania|tennessee|texas|utah|vermont|washington|wisconsin|wyoming|alberta|ontario|quebec|manitoba|saskatchewan|queensland|tasmania|victoria)")
 # Companies whose name holds a country's.
 NAMED_AFTER = re.compile(r"Anglo[- ]American|American (?:Eagle|Electric Power|Water)|Indian Oil|South32|US Steel|U\.S\. Steel|Nippon Steel|China Molybdenum|Vedanta Zambia", re.I)
 # "South Carolina" is not "Carolina", "New Hope" is not "Hope".

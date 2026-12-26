@@ -41,14 +41,14 @@ UA = "Mozilla/5.0 (compatible; global-trade-dashboard facility news)"
 KEEP_DAYS = 365
 PER_FACILITY = 30
 SKIP_SOURCES = {"us_ofac", "us_bis", "cn_mofcom"}
-SKIP_TITLE = re.compile(r"stock(?:s| price)?\b.*(?:buy|sell|rating)|shares? (?:jump|slump|rise|fall)|market (?:size|report|forecast)|horoscope|obituar|football|soccer|cricket|\bvs\.?\b|concert|parade|weather forecast", re.I)
+SKIP_TITLE = re.compile(r"stock(?:s| price)?\b.*(?:buy|sell|rating)|shares? (?:jump|slump|rise|fall)|market (?:size|report|forecast)|horoscope|obituar|football|soccer|cricket|\bvs\.?\b|concert|parade|weather forecast|child crisis|기부|기탁|김장|떡국|봉사|장학|발전기금|나눔|축제|공연|무대|포토뉴스|문화 예술|콘서트|헌혈|캠페인|바자회", re.I)
 
 _PROMPT = """You check whether news headlines are about specific industrial sites.
 
 Each item has a headline and one or more candidate sites (id, name, kind, country, owner).
 For each item return:
 - "ko": a faithful Korean translation of the headline. Do not add facts. If the headline is already Korean, return it unchanged.
-- "about": the ids of the candidate sites the headline is really about, i.e. something that happened at, or was decided for, that very site or its expansion. Leave out a site when the headline means a town, a person, a company, a region, or another site with a similar name, or when you are not sure. When the headline names a specific part (a phase, a block), pick only that part; when it names the whole and all candidates are parts of it, return all of them.
+- "about": the ids of the candidate sites the headline is really about, i.e. something that happened at, or was decided for, that very site or its expansion. Leave out a site when the headline means a town, a person, a company, a region, or another site with a similar name, when it is about charity, culture, sport or local politics that has nothing to do with running the site, or when you are not sure. When the headline names a specific part (a phase, a block), pick only that part; when it names the whole and all candidates are parts of it, return all of them.
 - "topic": one of accident, labor, output, investment, ownership, permit, environment, price_trade, other.
 
 Return a JSON array with one object per item, each carrying its "key".
@@ -171,6 +171,21 @@ def decide(row: Dict[str, Any], answer: Optional[Dict[str, Any]]) -> List[str]:
     return [t.id for t, why in row["hits"] if why != match.WEAK]
 
 
+def recheck(old: List[Dict[str, Any]], m: match.Matcher) -> List[Dict[str, Any]]:
+    """Yesterday's rows pass today's rules too, so a tightened rule also cleans what is already published.
+    Titles in other languages were matched on a translation that is not kept: they stay."""
+    out = []
+    for r in old:
+        if SKIP_TITLE.search(r["title"]):
+            continue
+        if r["lang"] in ("en", "ko"):
+            hits = {t.id for t, _ in m.match(r["title"])}
+            r = {**r, "facilities": [f for f in r["facilities"] if f in hits]}
+        if r["facilities"]:
+            out.append(r)
+    return out
+
+
 def merge(old: Iterable[Dict[str, Any]], new: Iterable[Dict[str, Any]], known: Any, today: datetime) -> List[Dict[str, Any]]:
     """One row per story and site set, newest first, at most PER_FACILITY for a site."""
     floor = (today - timedelta(days=KEEP_DAYS)).date().isoformat()
@@ -207,6 +222,7 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     old = load(args.out)["items"] if args.out.exists() else []
     m = matcher(cfg)
+    old = recheck(old, m)
     trusted = {newsfilter.registrable_domain(d) for d in load(HERE.parent / "commodity_reports/config/news_outlets.json")["trusted_domains"] + cfg["outlets_extra"]}
     stats: Counter = Counter()
     unlisted: Counter = Counter()
