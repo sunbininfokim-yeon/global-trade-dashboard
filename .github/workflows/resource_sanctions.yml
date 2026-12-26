@@ -1,0 +1,22 @@
+name: Resource sanctions probe
+
+on:
+  push:
+    branches: [claude/resource-sanctions]
+    paths: ['New for anti/scripts/resource_sanctions/**', '.github/workflows/resource_sanctions.yml']
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 "New for anti/scripts/resource_sanctions/lists.py" /tmp/raw
+      - name: Keep the raw files on a scratch branch
+        run: |
+          cd /tmp/raw && gzip -9 *
+          git init -q -b claude/sanctions-lists-scratch . && git add -A
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "scratch: raw sanctions lists"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/sanctions-lists-scratch
