@@ -118,6 +118,8 @@ def stories(people: list, state: dict) -> list:
     for story, rows in groups.items():
         person = by_id[rows[0]["person"]]
         shown = x_news.pick(rows, person)
+        if not shown:
+            continue
         numbers = Counter(r["post"] for r in rows if r.get("post") and state["posts"].get(r["post"]))
         post = state["posts"][shown[0]["post"] if shown[0].get("post") in numbers else numbers.most_common(1)[0][0]] if numbers else None
         result.append({"id": story, "person": person, "date": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
@@ -167,6 +169,11 @@ def main() -> int:
     now = datetime.now(timezone.utc).replace(microsecond=0)
     people = load(STATE / "voices.json", {}).get("people") or []
     state = {"articles": {}, "posts": {}, "checked": {}, "note": {}, **load(STATE / "x_news.json", {})}
+    if state.get("rules") != x_news.RULES:
+        for row in state["articles"].values():
+            for field in ("ok", "direct", "story", "post"):
+                row.pop(field, None)
+        state["rules"] = x_news.RULES
     failed = not people
     if not args.publish_only and people:
         started = time.monotonic()
