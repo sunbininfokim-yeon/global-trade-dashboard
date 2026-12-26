@@ -92,7 +92,8 @@ export async function updates(params, get, now = new Date()) {
   const feed = params.get('feed'), code = params.get('code');
   const signal = AbortSignal.timeout(27000);
   async function read(url) {
-    const response = await get(url, { signal, redirect: 'error' });
+    // Workers reject redirect: 'error'; 'manual' leaves a 3xx, which is not ok.
+    const response = await get(url, { signal, redirect: 'manual' });
     if (!response.ok) throw Error('Source unavailable');
     return response.text();
   }
