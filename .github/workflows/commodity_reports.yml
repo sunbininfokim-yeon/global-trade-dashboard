@@ -57,6 +57,14 @@ jobs:
         run: |
           python -m unittest discover -s tests
           python steo_outlook.py
+      # EU and IMO announcements for the same page. Gemini gives the Korean
+      # titles; without the key the English ones are shown.
+      - name: EU and IMO policy announcements
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        run: python policy_news.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -84,7 +92,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
+          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
           git commit -m "chore: refresh commodity report intel" || exit 0
           # Non-fast-forward race: a bare push drops this refresh when another
           # scheduled job lands a commit on main first. Rebase and retry.

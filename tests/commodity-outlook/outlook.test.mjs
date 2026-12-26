@@ -9,6 +9,7 @@ const auto = JSON.parse(read('public/data/commodity_outlooks_auto_v1.json'));
 const doc = o.withAuto(hand, auto);
 const measures = JSON.parse(read('public/data/commodity_measures_v1.json'));
 const { items } = JSON.parse(read('public/data/commodity_reports_v1.json'));
+const notices = JSON.parse(read('public/data/commodity_policy_news_v1.json')).items;
 const st = (patch) => ({ ...o.defaults, ...patch });
 
 test('catalogue is consistent and every commodity key is one the feed tags', () => {
@@ -45,8 +46,8 @@ test('a later edition in the feed replaces the kept one and flags old figures', 
     assert.equal(o.latestEdition(steo, []), steo.latest);
     assert.equal(o.latestEdition(steo, [next]).published, '2099-01-12');
     assert.equal(o.latestEdition(steo, [{ ...next, published_at: '2020-01-01' }]), steo.latest);
-    assert.match(o.forecastsHtml(doc, st({ commodity: 'oil' }), [next]), /이전 호 수치/);
-    assert.doesNotMatch(o.forecastsHtml(doc, st({ commodity: 'oil' }), []), /이전 호 수치/);
+    assert.match(o.blocksHtml(doc, st({ commodity: 'oil' }), [next], '2026-12-26'), /이전 호 수치/);
+    assert.doesNotMatch(o.blocksHtml(doc, st({ commodity: 'oil' }), [], '2026-12-26'), /이전 호 수치/);
 });
 
 test('change: percentage for levels, none for balances, growth or missing values', () => {
@@ -58,12 +59,12 @@ test('change: percentage for levels, none for balances, growth or missing values
 });
 
 test('overdue release is announced until an edition from that date arrives', () => {
-    const only = { ...doc, reports: doc.reports.filter((r) => r.id === 'eia-steo').map((r) => ({ ...r, next_release: '2027-01-12' })) };
-    assert.match(o.reportsHtml(only, st({}), [], '2027-01-20'), /예정일 지남/);
-    assert.doesNotMatch(o.reportsHtml(only, st({}), [], '2027-01-01'), /예정일 지남/);
-    const wasde = { ...doc, reports: doc.reports.filter((r) => r.id === 'usda-wasde').map((r) => ({ ...r, next_release: '2027-01-12' })) };
+    const only = { ...doc, forecasts: [], reports: doc.reports.filter((r) => r.id === 'eia-steo').map((r) => ({ ...r, next_release: '2027-01-12' })) };
+    assert.match(o.blocksHtml(only, st({}), [], '2027-01-20'), /예정일 지남/);
+    assert.doesNotMatch(o.blocksHtml(only, st({}), [], '2027-01-01'), /예정일 지남/);
+    const wasde = { ...doc, forecasts: [], reports: doc.reports.filter((r) => r.id === 'usda-wasde').map((r) => ({ ...r, next_release: '2027-01-12' })) };
     const issue = { source_id: 'us_usda_wasde', title: { original: 'WASDE (January 2027)' }, published_at: '2027-01-01', published_precision: 'month', url: 'https://x.test/', commodities: ['wheat'] };
-    assert.doesNotMatch(o.reportsHtml(wasde, st({ sector: 'grains' }), [issue], '2027-01-20'), /예정일 지남/);
+    assert.doesNotMatch(o.blocksHtml(wasde, st({ sector: 'grains' }), [issue], '2027-01-20'), /예정일 지남/);
 });
 
 test('a series issued per commodity shows the issue for the chosen commodity', () => {
@@ -111,6 +112,39 @@ test('Russia is covered inside the commodities, not as a sector', () => {
     const about = (commodity) => o.reportRows(doc, st({ commodity })).filter((r) => r.about_ko === '러시아').length;
     ['oil', 'gas', 'thermal_coal', 'nickel', 'wheat'].forEach((c) => assert.ok(about(c) > 0, c));
     assert.equal(doc.sectors.length, 5);
+});
+
+test('blocks: every figure and report of a sector is in the block of its commodity', () => {
+    doc.sectors.forEach((s) => {
+        const rows = o.blocks(doc, st({ sector: s.id }), items);
+        const order = s.commodities.filter((c) => rows.some((b) => b.key === c));
+        assert.deepEqual(rows.map((b) => b.key), order);
+        const figures = rows.flatMap((b) => b.groups.flat());
+        assert.equal(figures.length, doc.forecasts.filter((f) => s.commodities.includes(f.commodity)).length);
+        const shown = new Set(rows.flatMap((b) => b.reports.map((r) => r.id)));
+        assert.deepEqual([...shown].sort(), o.reportRows(doc, st({ sector: s.id }), items).map((r) => r.id).sort());
+    });
+});
+
+test('metrics come in one order and the reports behind them first', () => {
+    const [oil] = o.blocks(doc, st({ commodity: 'oil' }), []);
+    const names = oil.groups.map((g) => g[0].metric_ko);
+    const at = (re) => names.findIndex((n) => re.test(n));
+    assert.ok(at(/가격/) === 0 && at(/수요/) > at(/수출가격/) && at(/생산/) > at(/장기 전망/), names.join());
+    const cited = new Set(oil.groups.flat().map((f) => f.report));
+    assert.ok(oil.reports.slice(0, cited.size).every((r) => cited.has(r.id)));
+});
+
+test('EU and IMO headlines: filed under known policies, no export controls, newest shown on the policy', () => {
+    const ids = doc.policies.map((p) => p.id);
+    const config = JSON.parse(read('scripts/commodity_outlooks/config/policy_news.json'));
+    config.topics.forEach((t) => { assert.ok(t.policy === null || ids.includes(t.policy), t.id); t.commodities.forEach((c) => assert.ok(doc.commodity_labels[c], c)); });
+    assert.ok(notices.length > 0 && notices.every((n) => /^https:/.test(n.url) && !/export control|dual-use/i.test(n.title)));
+    const later = { ...notices[0], policies: ['eu-cbam'], commodities: ['steel'], theme: 'decarbon', date: '2099-01-01', title: 'later CBAM step', title_ko: null };
+    const html = (list) => o.policiesHtml(doc, { measures: [], labels: measures.labels }, st({ commodity: 'steel', ground: 'decarbon' }), '', list);
+    assert.match(html([later]), /새 발표[\s\S]*later CBAM step/);
+    assert.doesNotMatch(html([{ ...later, date: '2020-01-01' }]), /later CBAM step/);
+    assert.equal(o.noticeRows(doc, st({ commodity: 'steel', ground: 'sanctions' }), [later]).length, 0);
 });
 
 test('address keeps the selection and ignores unknown values', () => {
