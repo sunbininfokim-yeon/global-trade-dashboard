@@ -171,7 +171,7 @@ def decide(row: Dict[str, Any], answer: Optional[Dict[str, Any]]) -> List[str]:
     return [t.id for t, why in row["hits"] if why != match.WEAK]
 
 
-def merge(old: Iterable[Dict[str, Any]], new: Iterable[Dict[str, Any]], known: set, today: datetime) -> List[Dict[str, Any]]:
+def merge(old: Iterable[Dict[str, Any]], new: Iterable[Dict[str, Any]], known: Any, today: datetime) -> List[Dict[str, Any]]:
     """One row per story and site set, newest first, at most PER_FACILITY for a site."""
     floor = (today - timedelta(days=KEEP_DAYS)).date().isoformat()
     rows, seen_url, stories, count = [], set(), defaultdict(list), Counter()
@@ -264,13 +264,14 @@ def main() -> None:
                 continue
         new.append(dict(id=r["id"], ref=r["id"], title=r["title"], title_ko=(a or {}).get("ko") if r["lang"] != "ko" else None, lang=r["lang"], url=url,
                         outlet=r["outlet"], date=r["date"], topic=(a or {}).get("topic"), checked=a is not None, facilities=ids))
-    known = {t.id for v in m.by_core.values() for t in v} | {t.id for _, t in m.ko}
+    known = {t.id: t for v in m.by_core.values() for t in v} | {t.id: t for _, t in m.ko}
     items = merge(old, new, known, now)
+    sites = {f: [known[f].name, known[f].iso, known[f].kind, known[f].commodities] for f in sorted({f for r in items for f in r["facilities"]})}
     stats["added"] = len(new)
     stats["items"] = len(items)
     stats["facilities"] = len({f for r in items for f in r["facilities"]})
     args.out.write_text(json.dumps(dict(schema_version="facility_news_v1", generated_at=now.isoformat(timespec="seconds"),
-        method_ko="제목에 시설 이름과 함께 나라·회사·시설 종류가 맞을 때만 연결한다. 제목과 링크만 싣는다.", items=items), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        method_ko="제목에 시설 이름과 함께 나라·회사·시설 종류가 맞을 때만 연결한다. 제목과 링크만 싣는다.", sites=sites, items=items), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(dict(stats))
     print("gemini:", asker.model_used, asker.error, asker.calls)
     print("outlets not listed:", unlisted.most_common(40))

@@ -263,7 +263,8 @@
 
     const kv = (k, v) => (v ? `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>` : '');
     const people = (raw, imputed) => (raw ? raw.split('; ').map((x) => esc(x).replace(/^unknown\b/, '미상').replace(/\[([\d.]+)%\]/, (_, n) => `<b>${Number(n)}%</b>`)).join('<br>') + (imputed ? '<br><span class="rm-dim">지분율은 출처의 추정이라 싣지 않음</span>' : '') : '');
-    const detailHtml = (p, nameOf) => {
+    // more(plant, fuels): news and policy, written by the caller
+    const detailHtml = (p, nameOf, more = () => '') => {
         const key = p.id.split(':')[0];
         const src = index?.sources[key];
         const upd = U.plant(p.id);
@@ -298,6 +299,7 @@
                 <br><span class="rm-dim">${[fuelOf(u), techKo(of(u, 'tech')), u.chp ? '열병합' : ''].filter(Boolean).map(esc).join(' · ')}${ownersVary && u.owner ? `<br>소유 ${people(u.owner, of(u, 'owner_imputed'))}` : ''}</span></td></tr>`).join('')}</tbody></table></div>
             <p class="rm-small rm-dim">폐쇄·중단·계획 설비는 싣지 않았습니다.</p>
             ${upd ? U.facilityHtml(upd) : ''}
+            ${more(p, [...new Set(p.units.map((u) => u.category))].filter((c) => ['coal', 'gas', 'oil'].includes(c)))}
             <p class="rm-small rm-src">출처: ${src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.dataset)}</a> · ${esc(src.release)} · ${esc(src.license)} · <a href="${esc((index.wiki || '') + p.wiki)}" target="_blank" rel="noopener">시설 설명</a><br><span class="rm-dim">${esc(src.citation)}</span>` : ''}<br><span class="rm-dim">ID ${esc(p.id)}</span></p></div>`;
     };
 
