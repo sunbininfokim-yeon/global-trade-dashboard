@@ -1,3 +1,5 @@
+import { renderDirectory, route } from './directory.mjs?v=3';
+
 (() => {
   const tabs = document.querySelectorAll('.modes a');
   const productSelect = document.querySelector('#product-select');
@@ -22,6 +24,7 @@
   const caseNote = document.querySelector('#case-note');
   let activeGroup;
   let pendingCase;
+  let exampleMass = false;
   let selectedRule = '';
 
   const shipRoute = document.querySelector('#ship-route');
@@ -43,7 +46,8 @@
     reach: [['cement', '2523 29 00'], ['chemicals', '3812 20'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     clp: [['chemicals', '3812 20'], ['minerals', '2505 10 00']],
     cpr: [['concrete', '3824 50 10'], ['minerals', '2505 90 00'], ['chemicals', '3824 40 00']],
-    sanctions: [['fuel', '2701 12'], ['fuel', '2701 11']],
+    sanctions: [['fuel', '2701 12'], ['fuel', '2701 11'], ['metals', '7601'], ['metals', '7604'], ['metals', '7403 11 00'], ['metals', '7901'], ['steel', '7204']],
+    methane: [['fuel', '2701 12'], ['fuel', '2701 11']],
     sap: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     ppwr: [['cement', '2523 29 00'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     pellets: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
@@ -111,7 +115,10 @@
     renderRegulations();
   }
 
-  mass.addEventListener('input', showMassCheck);
+  mass.addEventListener('input', () => {
+    exampleMass = false;
+    showMassCheck();
+  });
   chromium.addEventListener('input', () => fillCheck(
     chromium, 'chromium-result', 2,
     '2 mg/kg 이하 · 입력한 시험값은 제47항 농도 기준 이내입니다.',
@@ -313,7 +320,14 @@
     const { product, kiln, review } = activeProduct();
     document.querySelector('#product-code').textContent = (product.codeType || 'CN') + ' ' + product.code;
     document.querySelector('#product-name').textContent = product.name;
-    document.querySelector('#coal-origin-field').hidden = kiln || !product.coal;
+    const showOrigin = !kiln && isSanctionsProduct(product);
+    if (exampleMass) {
+      mass.value = '';
+      document.getElementById('mass-result').textContent = '';
+      exampleMass = false;
+    }
+    document.querySelector('#coal-origin-field').hidden = !showOrigin;
+    coalOrigin.value = '';
     document.querySelector('#packaging-field').hidden = review.shipping === true;
     document.querySelector('#shipping-fields').hidden = !review.shipping;
     renderRegulations();
@@ -346,7 +360,14 @@
 
   function renderGroup() {
     const hash = location.hash.slice(1);
-    activeGroup = Object.hasOwn(euProducts, hash) ? hash : 'fuel';
+    const view = route(hash);
+    renderDirectory(view);
+    if (!Object.hasOwn(euProducts, hash)) {
+      setRule('');
+      routeSelect.value = 'import';
+    }
+    activeGroup = view.group;
+    if (!activeGroup) return;
     for (const tab of tabs) {
       if (tab.hash === '#' + activeGroup) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
@@ -371,6 +392,7 @@
     productSelect.value = chosenByGroup.get(activeGroup) ?? '0';
     renderProduct();
     if (selectedCase?.compare) {
+      exampleMass = true;
       mass.value = '1500';
       quarter.value = 'q3';
       const example = ['1000', '0.83', '0.68', '0.75', '0.68'];
@@ -416,10 +438,15 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = product.name;
-      button.addEventListener('click', () => openSelection({ group, code }));
+      button.addEventListener('click', () => openSelection({ group, code, route: group === 'fuel' ? 'import' : undefined }));
       return button;
     }));
   }
+
+  for (const tab of tabs) tab.addEventListener('click', () => {
+    setRule('');
+    if (tab.hash === location.hash) renderRegulations();
+  });
 
   rulePicker.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-rule]');

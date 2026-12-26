@@ -15,7 +15,8 @@ const euSources = {
   cbamDefaults: ['EU 기본 배출계수 정정', 'https://eur-lex.europa.eu/eli/reg_impl/2026/1740/oj/eng'],
   reach: ['ECHA · 등록 면제 및 수입자 의무', 'https://echa.europa.eu/en-GB/web/guest/support/getting-started/enquiry-on-reach-and-clp'],
   chromium: ['REACH 부속서 XVII 제47항', 'https://eur-lex.europa.eu/eli/reg/2009/552/oj/eng'],
-  sanctions: ['EU 대러 제재 · 제3j조 및 부속서 XXII', 'https://eur-lex.europa.eu/eli/reg/2014/833'],
+  methane: ['EU 에너지 부문 메탄 규정 · 제27–29조', 'https://eur-lex.europa.eu/eli/reg/2024/1787/oj/eng'],
+  sanctions: ['EU 대러 제재 · 제3i조 및 부속서 XXI', 'https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32014R0833'],
   taric: ['EU TARIC · 원산지별 조치 조회', 'https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en'],
   cpr: ['EU 건설제품 · 성능선언 및 CE 요건', 'https://single-market-economy.ec.europa.eu/sectors/construction/construction-products-regulation-cpr/ce-marking-and-declaration-performance-and-conformity_en'],
   concreteCn: ['체코 통계청 · 레미콘 CN 3824 50 10', 'https://apl2.czso.cz/iSMS/en/cispol.jsp?ciselid=1123269&kodcis=5585'],
@@ -36,9 +37,9 @@ const coalReview = {
   cbam: 'CN 2701 석탄 자체를 EU로 수입하는 거래는 2026년 CBAM 대상 품목 목록에 들어 있지 않습니다.',
   reach: '화학적으로 변형되지 않은 석탄은 REACH 부속서 V 제7항에 따라 등록 면제에 해당할 수 있습니다. 제품의 가공 여부와 유해성 분류·안전보건자료(SDS) 제공 조건을 확인합니다.',
   otherLabel: '원산지·제재',
-  other: 'CN 2701 석탄이 러시아 원산이거나 러시아에서 수출되는 경우 EU 규정 833/2014 제3j조의 구매·수입·이전 금지 범위를 확인합니다. 제3국 원산으로 러시아를 경유하는 거래는 출항 전 증빙을 갖춰 적용 조항을 별도 검토합니다.',
-  checklist: ['채굴 원산지 증빙, 선하증권·선적 및 경유 항만, 공급자·소유자 정보', '발열량·휘발분·회분 등 품질성적서 및 제품의 가공 이력', 'EU 수입자와 전체 CN 코드, 제재 조항 및 SDS 필요 여부 확인'],
-  sources: ['cn', 'cbam', 'reach', 'sanctions', 'taric'],
+  other: 'CN 2701 석탄이 러시아 원산이거나 러시아에서 수출되는 경우 EU 규정 833/2014 제3i조의 구매·수입·이전 금지 범위를 확인합니다. 제3국 원산으로 러시아를 경유하는 거래는 출항 전 증빙을 갖춰 적용 조항을 별도 검토합니다.',
+  checklist: ['수입 계약일·갱신일 및 생산자별 메탄 배출 측정·보고·검증 자료', '채굴 원산지 증빙, 선하증권·선적 및 경유 항만, 공급자·소유자 정보', '발열량·휘발분·회분 등 품질성적서 및 제품의 가공 이력', 'EU 수입자와 전체 CN 코드, 제재 조항 및 SDS 필요 여부 확인'],
+  sources: ['cn', 'cbam', 'reach', 'sanctions', 'methane', 'taric'],
 };
 
 const cementReview = {
@@ -94,7 +95,7 @@ const aluminiumReview = {
   ...metalReview,
   mass: true,
   cbam: 'CBAM 부속서 I 대상입니다. 알루미늄은 부속서 II에 따라 직접 내재배출을 산정하며, 해당 공정에는 CO₂와 과불화탄소(PFC)가 포함됩니다.',
-  checklist: [...metalReview.checklist, '생산 경로와 공장별 직접 내재배출량, 제품 톤당 무상할당 조정값, 수입 분기'],
+  checklist: [...metalReview.checklist, '원산지·수출국과 계약일, 제재 예외를 주장하는 경우 관련 증빙', '생산 경로와 공장별 직접 내재배출량, 제품 톤당 무상할당 조정값, 수입 분기'],
   sources: [...metalReview.sources, 'cbamAluminium', 'cbamEmissions', 'cbamAmendment'],
 };
 

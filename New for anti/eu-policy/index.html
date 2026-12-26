@@ -3,34 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EU 품목별 규제 · ChokeMonitor</title>
+  <title>유럽 산업 규제 · ChokeMonitor</title>
   <link rel="stylesheet" href="/site-nav.css?v=1">
-  <link rel="stylesheet" href="/eu-policy/eu.css?v=1">
+  <link rel="stylesheet" href="/eu-policy/eu.css?v=3">
   <script src="/auth-config.js?v=1"></script>
   <script defer src="/site-nav.js?v=2"></script>
-  <script defer src="/eu-policy/products.js?v=2"></script>
-  <script defer src="/eu-policy/regulations.js?v=2"></script>
-  <script defer src="/eu-policy/eu.js?v=2"></script>
+  <script defer src="/eu-policy/products.js?v=3"></script>
+  <script defer src="/eu-policy/regulations.js?v=3"></script>
+  <script type="module" src="/eu-policy/eu.js?v=3"></script>
 </head>
 <body>
   <header data-site-nav class="site-nav-fallback"><a href="/">ChokeMonitor</a></header>
   <main>
     <header class="page-head">
-      <p class="crumb">정책 › 유럽연합 · beta</p>
-      <h1>EU 품목별 규제</h1>
-      <p class="intro">규제나 상품을 골라 EU 적용 여부, 예상 부담액과 준비 서류를 확인합니다.</p>
-      <p class="asof">검토 기준 <time datetime="2026-12-01">2026.12.01</time> · 2026년 EU 통관·시장 출시 기준</p>
+      <p class="crumb">정책 › 유럽</p>
+      <h1>유럽 산업 규제</h1>
+      <nav id="regions" aria-label="EU 및 국가 선택"></nav>
     </header>
-    <noscript><p>품목 선택과 기준 확인 기능을 사용하려면 JavaScript를 켜세요.</p></noscript>
+    <noscript>국가·섹터 선택과 품목 검토에는 JavaScript가 필요합니다.</noscript>
+    <nav id="sectors" aria-label="산업 섹터"></nav>
+    <section id="directory" aria-labelledby="directory-title">
+      <div class="directory-head">
+        <h2 id="directory-title"></h2>
+        <a href="#eu/energy" id="eu-link"></a>
+      </div>
+      <ul id="law-list"></ul>
+      <p id="version-info" role="status"></p>
+    </section>
+    <section id="eu-tools" aria-labelledby="tools-title" hidden>
+    <h2 id="tools-title" tabindex="-1">EU 품목별 적용 여부와 예상 부담액</h2>
+    <p class="asof">2026년 EU 통관·시장 출시 기준 · 기존 계산기 검토일 2026.12.01 · 법령 조회로 계산식과 세율이 자동 변경되지는 않습니다.</p>
+    <h3 class="product-title">상품·서비스</h3>
+    <nav class="modes" aria-label="품목군">
+      <a href="#fuel">석탄·연료</a>
+      <a href="#cement">클링커·시멘트</a>
+      <a href="#concrete">레미콘·모르타르</a>
+      <a href="#chemicals">가소제·SAP</a>
+      <a href="#minerals">모래·골재</a>
+      <a href="#shipping">해운</a>
+      <a href="#steel">철강</a>
+      <a href="#metals">비철금속</a>
+    </nav>
     <section class="regulation-picker" aria-labelledby="browse-title">
-      <h2 id="browse-title">규제로 찾기</h2>
+      <h3 id="browse-title">규제 선택</h3>
       <div id="regulation-options" role="group" aria-label="규제 선택">
         <button type="button" data-rule="" aria-pressed="true">전체</button>
         <button type="button" data-rule="cbam" aria-pressed="false">CBAM</button>
         <button type="button" data-rule="reach" aria-pressed="false">REACH</button>
         <button type="button" data-rule="clp" aria-pressed="false">CLP</button>
         <button type="button" data-rule="cpr" aria-pressed="false">건설제품</button>
-        <button type="button" data-rule="sanctions" aria-pressed="false">대러 석탄 제재</button>
+        <button type="button" data-rule="sanctions" aria-pressed="false">대러 석탄·금속 제재</button>
+        <button type="button" data-rule="methane" aria-pressed="false">메탄 보고</button>
         <button type="button" data-rule="sap" aria-pressed="false">SAP 반덤핑</button>
         <button type="button" data-rule="ppwr" aria-pressed="false">포장재</button>
         <button type="button" data-rule="pellets" aria-pressed="false">펠릿 유실</button>
@@ -42,11 +65,9 @@
       </div>
       <div id="related-products" role="group" aria-label="관련 상품·서비스" hidden></div>
     </section>
-    <section class="case-library" aria-labelledby="case-title">
-      <div>
-        <h2 id="case-title">거래 예시로 검토하기</h2>
-        <p id="case-help">가상의 거래와 입력값을 불러옵니다.</p>
-      </div>
+    <details class="case-library">
+      <summary>거래 예시로 검토하기</summary>
+      <p id="case-help">가상의 거래와 입력값을 불러옵니다.</p>
       <div>
         <label class="sr-only" for="case-select">거래 예시</label>
         <select id="case-select" aria-describedby="case-help">
@@ -60,18 +81,7 @@
           <option value="shipping">벌크선 EU 기항 · 해운 EU ETS 비용</option>
         </select>
       </div>
-    </section>
-    <h2 class="product-title">상품·서비스로 찾기</h2>
-    <nav class="modes" aria-label="품목군">
-      <a href="#fuel">석탄·연료</a>
-      <a href="#cement">클링커·시멘트</a>
-      <a href="#concrete">레미콘·모르타르</a>
-      <a href="#chemicals">가소제·SAP</a>
-      <a href="#minerals">모래·골재</a>
-      <a href="#shipping">해운</a>
-      <a href="#steel">철강</a>
-      <a href="#metals">비철금속</a>
-    </nav>
+    </details>
     <section class="workspace" aria-label="품목별 규제 검토">
       <div class="picker">
         <label for="product-select">품목 선택</label>
@@ -85,7 +95,7 @@
         </div>
         <p id="group-context"></p>
         <div id="coal-origin-field" class="transaction-field" hidden>
-          <label for="coal-origin">석탄 원산지·선적 경로</label>
+          <label for="coal-origin">원산지·선적 경로</label>
           <select id="coal-origin">
             <option value="">정보 미확정</option>
             <option value="russia">러시아 원산</option>
@@ -225,6 +235,7 @@
           <footer id="sources" aria-label="공식 근거"></footer>
         </article>
       </div>
+    </section>
     </section>
   </main>
 </body>
