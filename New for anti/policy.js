@@ -1398,7 +1398,7 @@
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
     const pollSlot = host.querySelector('[data-policy-polls]');
     if (pollSlot) {
-      import('/js/elections/country-explorer/special/usa-opinion-polls.js?v=1')
+      import('/js/elections/country-explorer/special/usa-opinion-polls.js?v=2')
         .then((module) => module.mountPolicyPolls(pollSlot, { billId: view === 'bill' ? id : null, area: pollSlot.dataset.policyArea }))
         .catch(() => {}); // 보조 블록이다. 실패하면 숨은 채로 두고 법안 화면은 그대로 쓴다.
     }

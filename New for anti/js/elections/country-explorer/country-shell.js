@@ -1,7 +1,7 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=5';
-import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=1';
+import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=2';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
 import { influenceCases } from './special/usa-influencers.js?v=3';
 import { usaLegislature } from './special/usa-legislature.js?v=26';
