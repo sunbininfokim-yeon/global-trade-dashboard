@@ -110,12 +110,11 @@ class CompareTest(unittest.TestCase):
     def test_candidates(self):
         body = self.run_build(PAGES)
         self.assertEqual(body["status"], "ok")
-        statuses = {c["url"]: c["status"] for c in body["recent"]}
-        # 58호 is cited by chn-rare-earths (on another URL) -> known, not a candidate.
-        self.assertEqual(statuses["https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_a07d112c0b994050900d5de039df828a.html"], "update")
-        # ... because the headline also names 2025年第55号 etc., which the catalogue
-        # does not cite, and it says 继续暂停 (a change). It points at the rows that cite 58호.
-        c58 = next(c for c in body["candidates"] if "2026-58" in c["numbers"])
+        statuses = {c["url"]: c for c in body["recent"]}
+        # 58호 is cited by chn-rare-earths (on another section's URL): its own
+        # number is known, so it is not a candidate though it names 继续暂停.
+        c58 = statuses["https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_a07d112c0b994050900d5de039df828a.html"]
+        self.assertEqual(c58["status"], "known")
         self.assertIn("chn-rare-earths", c58["row_ids"])
         # A suspension on rare earths with a new number -> update for the rare-earth row.
         c1 = next(c for c in body["candidates"] if "2027-1" in c["numbers"])
@@ -138,6 +137,34 @@ class CompareTest(unittest.TestCase):
         self.assertFalse(any("中德出口管制交流" in c["title"] for c in body["candidates"]))
         # Disabled customs shows as disabled, and does not make the run partial.
         self.assertEqual([s["status"] for s in body["sources"] if s["id"] == "customs_gg"], ["disabled"])
+
+    def test_baseline_dedupe_and_acknowledged(self):
+        cfg = {**CONFIG, "baseline_on": "2026-12-20", "acknowledged": [
+            {"url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc4036b0e6b046e0a84c5579ce09e5b0.html", "row_ids": ["chn-gallium"]}]}
+        dup = AQ_HTML.replace("</body>", '<li><a href="https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html">'
+                                       "商务部公告2026年第68号 公布将德国辛德豪瑟材料有限公司移出出口管制管控名单</a></li></body>")
+        now = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
+        statuses, items = watch.collect(cfg, fetcher=fake_fetcher({**PAGES, "aqygzj_home": dup}), sleep=lambda s: None, today=now.date())
+        body = watch.build(cfg, self.doc, statuses, items, None, now)
+        recent = {c["url"]: c for c in body["recent"]}
+        c68 = next(c for c in body["recent"] if "2026-68" in c["numbers"])
+        # One entry for 68호, the other section's URL kept as also_at; dated
+        # before the baseline, no commodity, not about the US -> baseline.
+        self.assertEqual(sum("2026-68" in c["numbers"] for c in body["recent"]), 1)
+        self.assertEqual(c68["status"], "baseline")
+        # The acknowledged URL is known.
+        self.assertEqual(recent["https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc4036b0e6b046e0a84c5579ce09e5b0.html"]["status"], "known")
+        # A US-targeted order before the baseline is still a candidate.
+        self.assertTrue(any("order-2026-4" in c["numbers"] for c in body["candidates"]))
+
+    def test_us_china_sources_count_as_cited(self):
+        uscn = {"events": [{"title_ko": "상무부령 2026년 4호", "sources": [
+            {"label": "상무부령 2026년 4호", "url": "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_8c23705c60ee412586404b0c3cdf2836.html"}]}]}
+        index = watch.catalogue_index(self.doc, us_china=uscn)
+        self.assertIn("order-2026-4", index["numbers"])
+        item = watch.classify({"title": "中华人民共和国商务部令二〇二六年第4号 关于继续暂停", "url": "https://aqygzj.mofcom.gov.cn/x/art/2026/art_c.html"})
+        self.assertEqual(item["own_number"], "order-2026-4")
+        self.assertEqual(watch.compare(item, index)["status"], "known")
 
     def test_mofcom_unreachable_is_said_not_hidden(self):
         body = self.run_build({"mof_tariff_commission": TARIFF_HTML})

@@ -1,6 +1,6 @@
 {
   "schema_version": "export-controls-watch-sources-v1",
-  "note_ko": "중국 수출통제 공고 감시(watch.py)가 읽는 목록 페이지. 2026-12-26 Actions 러너 feed_probe로 접속과 구조를 확인했다. 한 번에 한 페이지씩, delay_seconds 간격으로 요청한다.",
+  "note_ko": "중국 수출통제 공고 감시(watch.py)가 읽는 목록 페이지. 2026-12-26 Actions 러너 feed_probe로 접속과 구조를 확인했다. 한 번에 한 페이지씩, delay_seconds 간격으로 요청한다. baseline_on 이전의 공고는 원자재(희토류 등)나 대미 공고가 아니면 후보로 올리지 않는다(감시 시작 전 그해 목록). acknowledged는 사람이 원문을 읽고 카탈로그·타임라인이 인용한 공고와 같다고 확인한 URL이다.",
   "delay_seconds": 6,
   "keep_days": 120,
   "recent_max": 40,
@@ -21,7 +21,9 @@
       "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/{prev_year}/index.html",
       "item_href_re": "/zcfb/blgg/gg/\\d{4}/art/\\d{4}/art_[0-9a-f]+\\.html",
       "max_items": 80,
-      "months": [1],
+      "months": [
+        1
+      ],
       "probe_ko": "연초에 전년 12월 공고가 당해 목록에 없을 수 있어 1월에만 함께 읽는다."
     },
     {
@@ -40,7 +42,7 @@
       "url": "https://gss.mof.gov.cn/gzdt/zhengcefabu/index.htm",
       "item_href_re": "/gzdt/zhengcefabu/\\d{6}/t\\d{8}_\\d+\\.htm",
       "date_from_url_re": "/t(\\d{4})(\\d{2})(\\d{2})_",
-      "title_re": "加征关税|反制|对原产于美国|关税措施",
+      "title_re": "美国",
       "max_items": 30,
       "probe_ko": "2026-12-26: 200, 링크 11개. 2026-11-09 「대미 수입상품 추가관세 조치 조정 공고」가 보인다."
     },
@@ -52,6 +54,18 @@
       "item_href_re": "/customs/.+\\.html",
       "enabled": false,
       "probe_ko": "2026-12-26: urllib·브라우저 헤더·curl_cffi 모두 412(봇 차단). 자동 접속 불가. 상무부·해관총서 공동 공고는 상무부 목록에서 잡힌다."
+    }
+  ],
+  "baseline_on": "2026-12-26",
+  "acknowledged": [
+    {
+      "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc4036b0e6b046e0a84c5579ce09e5b0.html",
+      "row_ids": [
+        "chn-gallium",
+        "chn-graphite",
+        "chn-antimony-superhard"
+      ],
+      "note_ko": "「公布继续调整实施商务部公告2024年第46号的决定」 = 2026년 59호(카탈로그가 다른 섹션 URL로 인용). 2026-12-26 원문 확인."
     }
   ]
 }

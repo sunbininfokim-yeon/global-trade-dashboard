@@ -83,7 +83,7 @@ NUMBER_RE = re.compile(r"(20\d\d)\s*年\s*第\s*(\d{1,3})\s*号")
 KO_NUMBER_RES = (re.compile(r"(20\d\d)\s*년\s*(\d{1,3})\s*호"), re.compile(r"공고\s*(\d{1,3})\s*/\s*(20\d\d)"))
 DATE_RE = re.compile(r"(20\d\d)[-./年]\s*(\d{1,2})[-./月]\s*(\d{1,2})")
 # Dialogue meetings, trainings and conferences carry control words but change nothing.
-NOISE_RE = re.compile(r"举行|召开|对话机制|交流活动|工作组|培训|宣讲|座谈|会见|会谈")
+NOISE_RE = re.compile(r"举行|召开|对话机制|交流活动|工作组|培训|宣讲|座谈|会见|会谈|发证机构")
 # 商务部令二〇二六年第4号 (a ministerial order, numbered in Chinese numerals).
 ORDER_RE = re.compile(r"商务部令\s*([〇零一二三四五六七八九]{4})\s*年\s*第\s*(\d{1,3})\s*号")
 _CN_DIGITS = {c: str(i) for i, c in enumerate("〇一二三四五六七八九")}
@@ -214,6 +214,22 @@ def numbers_in(text: str) -> List[str]:
     return sorted(out)
 
 
+def own_number(title: str) -> Optional[str]:
+    """The notice's own number: the first one, when the headline opens with it
+    (商务部公告2026年第58号 ...), not one it cites further on (公布继续调整实施
+    商务部公告2024年第46号的决定 has no own number)."""
+    def opens(m):
+        head = (title or "")[: m.start()]
+        return len(head) <= 30 and not re.search(r"公布|关于|实施|调整|暂停|决定|继续", head)
+    m = NUMBER_RE.search(title or "")
+    if m and opens(m):
+        return f"{m.group(1)}-{int(m.group(2))}"
+    m = ORDER_RE.search(title or "")
+    if m and opens(m):
+        return f"order-{''.join(_CN_DIGITS[c] for c in m.group(1))}-{int(m.group(2))}"
+    return None
+
+
 def commodities_in(text: str) -> List[str]:
     found: List[str] = []
     for word, slug in COMMODITY_WORDS:
@@ -232,6 +248,7 @@ def classify(item: Dict[str, Any]) -> Dict[str, Any]:
         "control": bool(words.search(title)) and not NOISE_RE.search(title),
         "change": bool(CHANGE_RE.search(title)),
         "numbers": numbers_in(title),
+        "own_number": own_number(title),
         "commodities": commodities_in(title),
         "targets_us": bool(TARGET_US_RE.search(title)),
     }
@@ -244,11 +261,38 @@ def _norm_url(url: str) -> str:
     return f"{parts.netloc.lower().removeprefix('www.')}{parts.path}".rstrip("/")
 
 
-def catalogue_index(doc: Dict[str, Any], country: str = "CHN") -> Dict[str, Any]:
-    """What the catalogue already cites: URLs, notice numbers, rows by commodity."""
+def _ko_numbers(text: str) -> List[str]:
+    out = []
+    for rx in KO_NUMBER_RES:
+        for a, b in rx.findall(text or ""):
+            y, n = (a, b) if len(a) == 4 else (b, a)
+            out.append(f"{y}-{int(n)}")
+    for y, n in re.findall(r"(?:상무부령|令)\s*(20\d\d)\s*년\s*(\d{1,3})\s*호", text or ""):
+        out.append(f"order-{y}-{int(n)}")
+    return out
+
+
+def catalogue_index(doc: Dict[str, Any], country: str = "CHN", us_china: Optional[Dict[str, Any]] = None,
+                    acknowledged: Iterable[Dict[str, Any]] = ()) -> Dict[str, Any]:
+    """What the catalogue already cites: URLs, notice numbers, rows by commodity.
+
+    The 미국 vs 중국 card's originals (us_china.json) and the URLs a person
+    marked as read in watch_sources.json (`acknowledged`, the same notice
+    posted under another section) count as cited too; they point at no row.
+    """
     urls: Dict[str, List[str]] = {}
     numbers: Dict[str, List[str]] = {}
     by_commodity: Dict[str, List[str]] = {}
+    for entry in list((us_china or {}).get("events") or []) + list((us_china or {}).get("truces") or []):
+        rows = entry.get("catalogue_row_ids") or []
+        texts = [entry.get("title_ko", "")]
+        for src in entry.get("sources") or []:
+            urls.setdefault(_norm_url(src.get("url", "")), []).extend(rows)
+            texts.append(src.get("label", ""))
+        for n in _ko_numbers(" ".join(texts)):
+            numbers.setdefault(n, []).extend(rows)
+    for ack in acknowledged:
+        urls.setdefault(_norm_url(ack.get("url", "")), []).extend(ack.get("row_ids") or [])
     for row in doc.get("controls") or []:
         rid = row.get("id")
         texts = [row.get("measure_ko", ""), row.get("source", "")]
@@ -264,11 +308,8 @@ def catalogue_index(doc: Dict[str, Any], country: str = "CHN") -> Dict[str, Any]
             urls.setdefault(_norm_url(link), []).append(rid)
         if row.get("iso") != country:
             continue
-        joined = " ".join(texts)
-        for rx in KO_NUMBER_RES:
-            for a, b in rx.findall(joined):
-                y, n = (a, b) if len(a) == 4 else (b, a)
-                numbers.setdefault(f"{y}-{int(n)}", []).append(rid)
+        for n in _ko_numbers(" ".join(texts)):
+            numbers.setdefault(n, []).append(rid)
         for slug in row.get("commodities") or []:
             by_commodity.setdefault(slug, []).append(rid)
     dedup = lambda d: {k: sorted(set(v)) for k, v in d.items()}  # noqa: E731
@@ -278,8 +319,11 @@ def catalogue_index(doc: Dict[str, Any], country: str = "CHN") -> Dict[str, Any]
 def compare(item: Dict[str, Any], index: Dict[str, Any]) -> Dict[str, Any]:
     """known / update / new / other, and the catalogue rows it touches."""
     cited = index["urls"].get(_norm_url(item["url"]))
-    if cited:
+    if cited is not None:
         return {"status": "known", "row_ids": cited}
+    if item.get("own_number") and item["own_number"] in index["numbers"]:
+        # The notice itself is cited, under another section's URL.
+        return {"status": "known", "row_ids": index["numbers"][item["own_number"]]}
     cited_number = any(n in index["numbers"] for n in item["numbers"])
     if not item["control"] and not cited_number:
         return {"status": "other", "row_ids": []}
@@ -396,17 +440,23 @@ def deadlines(doc: Dict[str, Any], today: date, window: int = 30) -> List[Dict[s
 
 
 def build(config: Dict[str, Any], doc: Dict[str, Any], statuses: List[Dict[str, Any]],
-          items: List[Dict[str, Any]], previous: Optional[Dict[str, Any]], now: datetime) -> Dict[str, Any]:
+          items: List[Dict[str, Any]], previous: Optional[Dict[str, Any]], now: datetime,
+          us_china: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     today = now.date().isoformat()
-    index = catalogue_index(doc)
+    index = catalogue_index(doc, us_china=us_china, acknowledged=config.get("acknowledged") or [])
+    baseline = config.get("baseline_on") or ""
     prev_seen = {c["url"]: c for c in (previous or {}).get("candidates", [])}
     prev_first = (previous or {}).get("first_seen") or {}
     merged: Dict[str, Dict[str, Any]] = {}
     for raw in items:
         it = classify(raw)
-        if it["url"] in merged:  # same notice under two sections
+        # The same notice under two sections (公告 list and the bureau's
+        # 规章 page): one entry, keyed by its own number when it has one.
+        key = it["own_number"] or it["url"]
+        if key in merged:
+            merged[key].setdefault("also_at", []).append(it["url"])
             continue
-        merged[it["url"]] = it
+        merged[key] = it
     candidates, recent = [], []
     first_seen = dict(prev_first)
     for it in merged.values():
@@ -420,8 +470,16 @@ def build(config: Dict[str, Any], doc: Dict[str, Any], statuses: List[Dict[str, 
             "change": it["change"], "status": verdict["status"], "row_ids": verdict["row_ids"],
             "first_seen": first_seen[it["url"]],
         }
+        if it.get("also_at"):
+            entry["also_at"] = it["also_at"]
+        # Before the watch began, only notices that touch a watched commodity
+        # or target the US are candidates; the rest of that year's backlog
+        # (entity lists for Japan or the EU, robots, drones) is listed as seen.
+        if (verdict["status"] == "new" and baseline and (it.get("date") or first_seen[it["url"]]) < baseline
+                and not it["commodities"] and not it["targets_us"]):
+            entry["status"] = "baseline"
         recent.append(entry)
-        if verdict["status"] in ("new", "update"):
+        if entry["status"] in ("new", "update"):
             prev = prev_seen.get(it["url"])
             entry_c = {**entry, "pending_update_draft": (prev or {}).get("pending_update_draft") or pending_draft(it, today)}
             candidates.append(entry_c)
@@ -505,12 +563,18 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     out = Path(args.out)
     previous = json.loads(out.read_text(encoding="utf-8")) if out.exists() else None
     statuses, items = collect(config, html_dir=Path(args.html_dir) if args.html_dir else None)
-    body = build(config, doc, statuses, items, previous, datetime.now(timezone.utc))
+    uscn_path = CATALOGUE_DIR / "us_china.json"
+    us_china = json.loads(uscn_path.read_text(encoding="utf-8")) if uscn_path.exists() else None
+    body = build(config, doc, statuses, items, previous, datetime.now(timezone.utc), us_china)
     md = markdown(body)
     print(md)
     changed = not previous or previous.get("digest") != body["digest"]
     print(f"changed={str(changed).lower()} status={body['status']} candidates={len(body['candidates'])}")
     if args.dry_run:
+        # The runner's log is where a try-out's full result can be read.
+        print("WATCH_JSON_BEGIN")
+        print(json.dumps(body, ensure_ascii=False))
+        print("WATCH_JSON_END")
         return 0
     if changed:
         out.write_text(json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -7,6 +7,7 @@ a news homepage. The script prints one line per problem and exits 1.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from datetime import date
@@ -228,6 +229,89 @@ def validate_trade_scope(scope, export_ids):
     return errors
 
 
+US_CHINA_FILE = "us_china.json"
+USCN_SIDES = {"USA", "CHN", "both"}
+USCN_KINDS = {"export_control", "entity_list", "tariff", "sanction", "countermeasure",
+              "suspension", "extension", "talks", "investigation"}
+USCN_VERIFY = {"primary_text_checked", "pending_original"}
+
+
+def _gov_host(url):
+    """A government original: *.gov, *.gov.cn (MOFCOM, MOF), federalregister/govinfo."""
+    host = _host(url)
+    return host.endswith(".gov") or host.endswith(".gov.cn") or host in {"federalregister.gov", "govinfo.gov"}
+
+
+def validate_us_china(body, export_ids):
+    """The 미국 vs 중국 card. Every entry has a government original; an entry
+    whose original was not read says so (pending_original)."""
+    errors = []
+    if body.get("schema_version") != "us-china-clash-v1":
+        return ["us_china: schema_version must be us-china-clash-v1"]
+    if not _parse_day(body.get("checked_on")):
+        errors.append("us_china: checked_on must be YYYY-MM-DD")
+
+    def check_common(x, prefix):
+        if x.get("side") not in USCN_SIDES:
+            errors.append(f"{prefix}: side must be one of {sorted(USCN_SIDES)}")
+        if not (x.get("title_ko") or "").strip() or not (x.get("summary_ko") or "").strip():
+            errors.append(f"{prefix}: needs title_ko and summary_ko")
+        if x.get("verification") not in USCN_VERIFY:
+            errors.append(f"{prefix}: verification must be one of {sorted(USCN_VERIFY)}")
+        if x.get("verification") == "primary_text_checked" and not _parse_day(x.get("checked_on")):
+            errors.append(f"{prefix}: a checked original needs checked_on")
+        sources = x.get("sources") or []
+        if not sources:
+            errors.append(f"{prefix}: needs at least one government source")
+        for s in sources:
+            url = s.get("url") or ""
+            if not s.get("label") or not url.startswith("https://"):
+                errors.append(f"{prefix}: source needs a label and an https url")
+            elif not _gov_host(url):
+                errors.append(f"{prefix}: {_host(url)} is not a government host")
+        for rid in x.get("catalogue_row_ids") or []:
+            if rid not in export_ids:
+                errors.append(f"{prefix}: unknown catalogue row {rid}")
+
+    events = body.get("events") or []
+    if not events:
+        errors.append("us_china: no events")
+    by_id = {}
+    for i, e in enumerate(events):
+        prefix = f"us_china event {e.get('id') or i}"
+        if not ID.match(e.get("id") or ""):
+            errors.append(f"{prefix}: bad id")
+        elif e["id"] in by_id:
+            errors.append(f"{prefix}: duplicate id")
+        by_id[e.get("id")] = e
+        if not _parse_day(e.get("date")):
+            errors.append(f"{prefix}: date must be YYYY-MM-DD")
+        if e.get("kind") not in USCN_KINDS:
+            errors.append(f"{prefix}: kind must be one of {sorted(USCN_KINDS)}")
+        check_common(e, prefix)
+    for e in events:
+        for ref in e.get("responds_to") or []:
+            other = by_id.get(ref)
+            if not other:
+                errors.append(f"us_china event {e.get('id')}: responds_to unknown {ref}")
+            elif (other.get("date") or "") > (e.get("date") or ""):
+                errors.append(f"us_china event {e.get('id')}: responds to a later event {ref}")
+    seen = set()
+    for i, t in enumerate(body.get("truces") or []):
+        prefix = f"us_china truce {t.get('id') or i}"
+        if not ID.match(t.get("id") or "") or t.get("id") in seen:
+            errors.append(f"{prefix}: bad or duplicate id")
+        seen.add(t.get("id"))
+        # A notice that says "for 2 months from 2026-11-10" gives no end date;
+        # it is kept as written (until_ko) rather than computed.
+        if not _parse_day(t.get("until")) and not (t.get("until") is None and (t.get("until_ko") or "").strip()):
+            errors.append(f"{prefix}: until must be YYYY-MM-DD, or null with until_ko")
+        if t.get("from") and not _parse_day(t["from"]):
+            errors.append(f"{prefix}: from must be YYYY-MM-DD")
+        check_common(t, prefix)
+    return errors
+
+
 def main(argv=None):
     catalogue_path = CATALOGUE
     if argv:
@@ -240,6 +324,13 @@ def main(argv=None):
             errors.extend(validate_trade_scope(scope, {row["id"] for row in doc["controls"]}))
         except (OSError, ValueError) as e:
             errors.append(f"trade scope: {e}")
+    uscn = Path(catalogue_path) / US_CHINA_FILE
+    if uscn.exists():
+        try:
+            body = json.loads(uscn.read_text(encoding="utf-8"))
+            errors.extend(validate_us_china(body, {row["id"] for row in doc["controls"]}))
+        except (OSError, ValueError) as e:
+            errors.append(f"us_china: {e}")
     if errors:
         print(f"{len(errors)} problem(s) in {catalogue_path}")
         for line in errors:
