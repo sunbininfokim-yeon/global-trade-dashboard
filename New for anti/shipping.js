@@ -4642,23 +4642,35 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       // month's tonnes; a month nobody filed drops the pair and is named on screen, never filled in.
       const months = asArray(monthly?.months);
       const monthlySegs = new Set(asArray(monthly?.segments));
-      const monthOf = (p, i) => monthly?.pairs?.[`${p.segment}|${p.origin}|${p.destination}`]?.[i] ?? null;
+      // Coal by kind (HS 270111 / 270112 / 270119): the pair keeps its ports and ships and takes the kind's tonnes.
+      const coalKinds = monthly?.coal_kinds;
+      let kind = 'all';
+      const pairKey = p => `${p.segment}|${p.origin}|${p.destination}`;
+      const kindOn = () => coalKinds && kind !== 'all' && segsNow().length === 1 && segsNow()[0] === 'coal' ? kind : null;
+      const kindAt = id => asArray(coalKinds?.list).findIndex(k => k.id === id);
+      const kindName = id => coalKinds?.list?.[kindAt(id)]?.name_ko || id;
+      const kindYear = (p, id) => coalKinds?.annual?.[pairKey(p)]?.[kindAt(id)] ?? 0;
+      const kindMonth = (p, id, i) => coalKinds?.months?.[pairKey(p)]?.[kindAt(id)]?.[i] ?? null;
+      const yearOf = p => kindOn() ? kindYear(p, kindOn()) : p.t;
+      const monthOf = (p, i) => kindOn() ? kindMonth(p, kindOn(), i) : monthly?.pairs?.[pairKey(p)]?.[i] ?? null;
       const daysIn = m => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0)).getUTCDate();
       let volMonth = null; // '2026-03', or null for the year
       let sets = annual;   // what is on screen: the year, or the chosen month
       const monthSets = new Map();
       const setsFor = m => {
-        if (!m) return annual;
-        if (!monthSets.has(m)) {
-          const i = months.indexOf(m), pace = 365 / daysIn(m);
-          monthSets.set(m, rowSets(annual.pairs.filter(p => monthlySegs.has(p.segment) && p.mix && monthOf(p, i) > 0).map(p => {
-            const f = monthOf(p, i) / p.t;
+        if (!m && !kindOn()) return annual;
+        const id = `${m}|${kindOn()}`;
+        if (!monthSets.has(id)) {
+          const i = m ? months.indexOf(m) : null, pace = m ? 365 / daysIn(m) : 1;
+          const amount = p => m ? monthOf(p, i) : yearOf(p);
+          monthSets.set(id, rowSets(annual.pairs.filter(p => monthlySegs.has(p.segment) && p.mix && amount(p) > 0).map(p => {
+            const f = amount(p) / p.t;
             const x = { ...p, t: p.t * f, sea_t: p.sea_t * f, voyages: p.voyages * f, ships: p.ships * f * pace };
             x.mix = p.mix.map(q => ({ ...q, sea_t: q.sea_t * f, voyages: q.voyages * f, ships: q.ships * f * pace }));
             return x;
           })));
         }
-        return monthSets.get(m);
+        return monthSets.get(id);
       };
       const monthName = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
       const monthOn = () => volMonth && segsNow().every(id => monthlySegs.has(id)) ? volMonth : null;
@@ -4782,7 +4794,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         if (type !== 'all') parts.push(shipTypes.find(x => x.id === type)?.name_ko);
         if (subsOf(type) && sub !== 'all') parts.push(subsOf(type).find(x => x.id === sub)?.name_ko);
         if (cls !== 'all') parts.push(clsOf(cls)?.class_ko);
-        if (cargo !== 'all') parts.push(segOf(cargo)?.name_ko);
+        if (cargo !== 'all') parts.push(kindOn() ? kindName(kind) : segOf(cargo)?.name_ko);
         if (baltic) parts.push(`${routeOf(baltic)?.code ? `${routeOf(baltic).code} ` : ''}${routeOf(baltic)?.name_ko}`);
         if (tc) parts.push(`${tc} ${tcRoutes.find(r => r.id === tc)?.def_ko || ''}`);
         return parts.filter(Boolean).join(' · ') || '전체 벌크';
@@ -5508,10 +5520,36 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         .sort((a, b) => (b.code ? 1 : 0) - (a.code ? 1 : 0));
       const row = (label, html) => `<div class="shipping-observed-type-controls shipping-sim-row gflow-picks" role="group" aria-label="${escapeHtml(label)}"><small style="color:#94a3b8;min-width:52px">${escapeHtml(label)}</small>${html}</div>`;
 
+      // ---- coal by kind: the picker and what each pair is made of
+      const kindRow = () => !coalKinds || cargo !== 'coal' || type !== 'dry_bulk' ? '' : row('석탄 종류', [btn('bflow-kind', 'all', kind === 'all', '전체')]
+        .concat(coalKinds.list.map(k => btn('bflow-kind', k.id, kind === k.id, k.name_ko))).join(''))
+        + (kindOn() && !monthRows().length ? `<div class="shipping-callout"><strong>이 조건에는 ${escapeHtml(kindName(kind))}으로 신고된 물동량이 없습니다.</strong> <button type="button" class="shipping-link-button" data-bflow-kind="all">석탄 전체로 보기</button></div>` : '');
+      const kindPanel = () => {
+        if (!coalKinds || segsNow().length !== 1 || segsNow()[0] !== 'coal') return '';
+        const i = monthOn() ? months.indexOf(volMonth) : null;
+        const total = p => i === null ? p.t : monthly.pairs?.[pairKey(p)]?.[i] ?? null;
+        const parts = p => coalKinds.list.map(k => i === null ? (coalKinds.annual[pairKey(p)] ? kindYear(p, k.id) : null) : kindMonth(p, k.id, i));
+        const all = annual.pairs.filter(inView).map(p => ({ p, t: total(p), v: parts(p) })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
+        if (!all.length) return '';
+        const known = all.filter(x => x.v[0] !== null);
+        const sumT = all.reduce((n, x) => n + x.t, 0);
+        const sums = coalKinds.list.map((k, n) => known.reduce((a, x) => a + x.v[n], 0));
+        const rest = sumT - sums.reduce((a, b) => a + b, 0);
+        const cell = (v, t) => `<td style="text-align:right">${v === null ? '—' : v > 0 ? `${formatMt(v)}<br><small>${v / t < 0.01 ? '1% 미만' : formatPct(v / t * 100, 0)}</small>` : '0'}</td>`;
+        const other = p => coalKinds.other_report[pairKey(p)];
+        const line = p => coalKinds.list.map((k, n) => ({ k, v: other(p)[n] })).filter(x => x.v >= 0.01).sort((a, b) => b.v - a.v).map(x => `${escapeHtml(x.k.name_ko)} ${formatPct(x.v * 100, 0)}`).join(' · ');
+        return panel('COAL BY KIND', `석탄 종류별 — ${origin === ALL ? '큰 국가 쌍' : escapeHtml(name(origin))} (${unit()})`, `
+          <div class="shipping-kpi-grid mix-pair-kpis">${coalKinds.list.map((k, n) => kpi(`${k.name_ko} (${unit()})`, sums[n] > 0 ? formatMt(sums[n]) : '없음', formatPct(sums[n] / sumT * 100, 1))).join('')}${rest / sumT >= 0.005 ? kpi(`구분 없음 (${unit()})`, formatMt(rest), formatPct(rest / sumT * 100, 1)) : ''}</div>
+          ${table(['국가 쌍', { label: '석탄 합계', align: 'right' }].concat(coalKinds.list.map(k => ({ label: k.name_ko, align: 'right' })), ['상대국 신고가 다른 경우']), all.slice(0, 20).map(({ p, t, v }) => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}<br><small style="color:#94a3b8">${escapeHtml(name(p.basis === 'mirror_imports' ? p.destination : p.origin))} 신고 기준</small></td><td style="text-align:right;font-weight:600">${formatMt(t)}</td>${v.map(x => cell(x, t)).join('')}<td><small>${other(p) ? `<span style="color:#fbbf24">분류 다름</span> — ${escapeHtml(name(p.basis === 'mirror_imports' ? p.origin : p.destination))} 신고로는 ${line(p)}` : ''}</small></td></tr>`).join(''))}
+          <p class="shipping-note">${all.length > 20 ? `물동량 상위 20개 · 전체 ${formatNumber(all.length)}개. ` : ''}무연탄은 HS 2701.11, 유연탄은 2701.12, 기타 석탄(아역청탄 등)은 2701.19입니다. <strong>유연탄에는 제철용 원료탄과 발전용 연료탄이 함께 들어 있습니다.</strong> 전 세계 공통 품목 번호로는 둘을 나눌 수 없고, 발열량·유황·회분도 무역 통계에 없습니다. 특히 저열량탄은 나라에 따라 유연탄이나 기타 석탄으로 다르게 신고합니다.</p>
+          <p class="shipping-note">'구분 없음'은 조개탄, 무게를 적지 않은 신고, 종류를 알 수 없는 물량입니다. 두 나라 분류가 다르면 한쪽 신고만 쓰고, 그 나라 신고가 없는 달은 '—'로 비워 둡니다. 종류를 골라도 항구 비율과 배 크기는 석탄 전체의 값을 그대로 씁니다.</p>`,
+          badge('공식 통계', 'observed', 'UN Comtrade HS 6단위'));
+      };
+
       // ---- months: the picker, what is missing, and the bars
       const inView = p => p.mix && segsNow().includes(p.segment) && (origin === ALL || inDirection(p, origin, direction));
-      const monthRows = () => annual.pairs.filter(inView);
-      const coverageOf = (list, i) => { let have = 0, all = 0; list.forEach(p => { all += p.t; if (monthOf(p, i) !== null) have += p.t; }); return all ? have / all : 0; };
+      const monthRows = () => annual.pairs.filter(p => inView(p) && yearOf(p) > 0);
+      const coverageOf = (list, i) => { let have = 0, all = 0; list.forEach(p => { all += yearOf(p); if (monthOf(p, i) !== null) have += yearOf(p); }); return all ? have / all : 0; };
       const monthsReady = () => monthly && segsNow().every(id => monthlySegs.has(id));
       // The months worth offering: at least half of the year's trade in view has been filed.
       const offered = () => { const list = monthRows(); return months.filter((m, i) => coverageOf(list, i) >= 0.5); };
@@ -5532,7 +5570,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const monthGaps = () => {
         if (!monthOn()) return '';
         const i = months.indexOf(volMonth), list = monthRows();
-        const gone = list.filter(p => monthOf(p, i) === null).sort((a, b) => b.t - a.t);
+        const gone = list.filter(p => monthOf(p, i) === null).sort((a, b) => yearOf(b) - yearOf(a));
         const some = list.some(p => monthOf(p, i) > 0);
         const share = 1 - coverageOf(list, i);
         return `${some ? '' : `<div class="shipping-callout"><strong>${unit()}에는 이 조건의 물동량이 없거나 자료가 없습니다.</strong> <button type="button" class="shipping-link-button" data-bflow-vol="">연간으로 보기</button></div>`}
@@ -5560,11 +5598,11 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const monthChart = () => {
         if (!monthsReady() || !offered().length) return '';
         const list = monthRows();
-        const cargoName = segsNow().map(id => segOf(id)?.name_ko || id).join('·');
+        const cargoName = kindOn() ? kindName(kind) : segsNow().map(id => segOf(id)?.name_ko || id).join('·');
         const charts = origin === ALL ? [[`세계 ${cargoName} 물동량`, list]]
           : FLOW_DIRS.filter(d => direction === 'both' || direction === d.id).map(d => [`${name(origin)} ${cargoName} ${d.short}`, list.filter(p => dirOf(p, origin) === d.id)]).filter(([, x]) => x.length);
         const one = origin === ALL ? orePair && list.find(p => `${p.segment}|${p.origin}|${p.destination}` === orePair) : dest && list.find(p => flowKey(p, origin) === dest);
-        if (one) charts.push([`${name(one.origin)} → ${name(one.destination)} ${segOf(one.segment)?.name_ko}`, [one]]);
+        if (one) charts.push([`${name(one.origin)} → ${name(one.destination)} ${kindOn() ? kindName(kind) : segOf(one.segment)?.name_ko}`, [one]]);
         const end = Math.max(...months.map((m, i) => coverageOf(list, i) ? i + 1 : 0)); // the charts share one time axis
         const shown = months.map((m, i) => ({ m, i })).filter(x => coverageOf(list, x.i) >= 0.5).slice(-24);
         return `<div class="flow-voyage"><h3 class="mix-pair-title">월별 물동량</h3>
@@ -5632,6 +5670,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             ${row('선종', [btn('bflow-type', 'all', type === 'all', '전체')].concat(shipTypes.map(t => btn('bflow-type', t.id, type === t.id, t.name_ko))).join(''))}
             ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko, null, none({ sub: x.id, cls: 'all' })))).join('')) : ''}
             ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color, none({ cargo: id })))).join('')) : ''}
+            ${kindRow()}
             ${type === 'dry_bulk' && krCoal ? row('바로 가기', krButton()) : ''}
             ${type === 'all' ? '' : row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesShown().map(c => btn('bflow-cls', c.id, cls === c.id, `${c.class_ko}${c.size_short ? ` ${c.size_short}` : ''}`, c.color, none({ cls: c.id })))).join(''))}
             ${type === 'all'
@@ -5665,11 +5704,13 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             </div>
             <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구에서 바다 최단 경로로 이었고, ${escapeHtml(splitNames())}은 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 계산`))}
+          ${kindPanel()}
           ${orePanel()}
+          ${kindOn() && krShown() ? '<p class="shipping-note"><strong>아래 한국행 석탄 표는 종류를 나누지 않은 연간 합계입니다.</strong></p>' : ''}
           ${krPanel()}
           ${tcPanel()}
           ${routePanel()}
-          ${monthOn() ? '<p class="shipping-note"><strong>아래 표부터는 연간 물동량입니다.</strong> 선종·크기별, 해협·회랑별 값은 고른 달에 따라 바뀌지 않습니다.</p>' : ''}
+          ${monthOn() || kindOn() ? '<p class="shipping-note"><strong>아래 표부터는 연간 물동량입니다.</strong> 선종·크기별, 해협·회랑별 값은 고른 달이나 석탄 종류에 따라 바뀌지 않습니다.</p>' : ''}
           ${classPanel()}
           ${sizePanel()}
           ${corridorPanel()}
@@ -5698,6 +5739,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           if (baltic && type !== 'all' && !routesShown().some(r => r.id === baltic)) baltic = null;
           if (tc && type !== 'all' && (type !== 'dry_bulk' || !tcShown().some(r => r.id === tc))) tc = null;
         };
+        mount.querySelectorAll('[data-bflow-kind]').forEach(el => el.addEventListener('click', () => { kind = el.dataset.bflowKind; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-vol]').forEach(el => el.addEventListener('click', () => pickVolume(el.dataset.bflowVol || null)));
         mount.querySelector('[data-bflow-vol-select]')?.addEventListener('change', e => pickVolume(e.target.value || null));
         mount.querySelectorAll('[data-bflow-type]').forEach(el => el.addEventListener('click', () => { type = el.dataset.bflowType; sub = 'all'; cls = 'all'; cargo = 'all'; baltic = null; tc = null; if (type !== 'all') pick = null; reset(); draw(); }));
