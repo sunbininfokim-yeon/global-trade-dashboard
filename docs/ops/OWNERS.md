@@ -39,7 +39,7 @@ Obsidian 연구 노트 원본: `~/Documents/기후 모델링/`
 | `New for anti/public/data/*_yield_forecast.json` | 해당 모델 담당 | DATA_LAYOUT 준수 |
 | `New for anti/public/data/live_override.json` 및 뉴스·유동성·보고서 JSON | Cursor / 해당 파이프라인 담당 | |
 | `.github/workflows/**` | **Claude** | 예측 JSON 생성 워크플로는 담당 모델과 협의 |
-| `docs/literature/**` | Antigravity | 코드 import 금지 |
+| `docs/literature/**` | Antigravity | 코드 import 금지. `commodity_outlooks/packets/*.json`은 `apply_packets.py`가 검사 후 화면 자료에 반영 |
 | `.claude/**` | Claude | 로컬 설정, 커밋 여부 신중 |
 
 ### Claim이 있으면 claim 우선

@@ -830,7 +830,7 @@ function fullNamePattern(names) {
     return new RegExp('(?:^| )(?:' + variants.join('|') + ')(?: |$)');
 }
 
-export function influenceHeadlines(items, row) {
+export function influenceHeadlines(items, row, limit = 3) {
     const seen = new Set();
     const target = row.name && fullNamePattern([row.name, row.target.split(' (')[0]]);
     const voices = fullNamePattern(row.voices.flatMap(([ko, en]) => [ko, en]));
@@ -842,7 +842,14 @@ export function influenceHeadlines(items, row) {
         });
         if (matches) seen.add(item.url);
         return matches;
-    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, 3);
+    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, limit);
+}
+
+// 화면 묶음 하나에 추적 인물 여럿의 최신 기사를 모은다. 동시 언급을 지지로 바꾸지 않는다.
+export async function influenceFeedHtml(voices, limit = 6) {
+    const articles = influenceHeadlines((await load('USA')).items, { voices }, limit);
+    return articles.map(item => `<li><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>
+        <small>${escapeHtml(item.publisher || '')} · ${escapeHtml(dateLabel(item.published_at))}</small></li>`).join('');
 }
 
 export async function mountInfluenceNews(root, cases) {

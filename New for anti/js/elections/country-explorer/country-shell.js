@@ -1,14 +1,15 @@
 import { countryEvents, readableSpectrum, screenStatus } from '../data/selectors.js';
 import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
-import { usaSections } from './special/usa.js?v=5';
+import { usaSections } from './special/usa.js?v=6';
 import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=2';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { influenceCases } from './special/usa-influencers.js?v=3';
-import { usaLegislature } from './special/usa-legislature.js?v=26';
+import { influencerMapHtml, mountInfluencerMap } from './special/usa-influencer-map.js?v=1';
+import { influenceCases } from './special/usa-influencers.js?v=4';
+import { usaLegislature } from './special/usa-legislature.js?v=27';
 import {
     mountInfluenceNews, mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo11';
+} from './special/usa-politics-news.js?v=usgeo12';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
 import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';
@@ -272,6 +273,7 @@ const sourceObject = (country, section) => {
 const specialContent = (country, section) => {
     if ((section === 'politics_news' && hasPoliticsNews(country)) || (section === 'foreign_policy' && country.iso3 === 'USA')) return usaPoliticsNewsPlaceholder();
     if (country.iso3 === 'USA' && section === 'opinion_polls') return usaOpinionPollsPlaceholder();
+    if (country.iso3 === 'USA' && section === 'influencers') return `<div data-usa-influencers>${influencerMapHtml()}</div>`;
     if (country.iso3 === 'ISR' && section === 'election_analysis') return israelAnalysisPlaceholder();
     if (country.iso3 === 'TWN' && section === 'political_analysis') return taiwanPoliticsHtml(country.taiwan_politics);
     if (section === 'power_structure' && isDivided(country)) return dividedAuthorityHtml(country);
@@ -323,7 +325,7 @@ const effectiveStatus = (manifest, country, section) => {
     if (isUsaChamber(country, section)) {
         return country.ui_ready?.congress?.summary ? 'ready' : 'disabled';
     }
-    if (country.iso3 === 'USA' && section === 'opinion_polls') return 'ready';
+    if (country.iso3 === 'USA' && ['opinion_polls', 'influencers'].includes(section)) return 'ready';
     if (country.iso3 === 'USA' && section === 'race_progress') {
         return country.us_election_results_dashboard ? 'partial' : 'disabled';
     }
@@ -464,6 +466,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                 }
             });
         }
+        if (country.iso3 === 'USA' && key === 'influencers') mountInfluencerMap(host?.roots?.modal?.querySelector('[data-usa-influencers]'));
         if (country.iso3 === 'USA' && key === 'opinion_polls') {
             mountUsaOpinionPolls(host?.roots?.modal?.querySelector('[data-usa-opinion-polls]'));
         }
