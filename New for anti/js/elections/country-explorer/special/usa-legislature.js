@@ -1,3 +1,4 @@
+import { influenceHtml } from './usa-influencers.js?v=3';
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js?v=3';
 import { usaPoliticsFocusSlot, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';
@@ -309,6 +310,7 @@ const partyCard = (abbr, { chamber, members, leaders, total, groups, incomingFac
         <p class="elections-party-card-label">계파 분류${term ? ` · ${term}대` : ''}</p>
         ${factionRows(groups, partyMembers, people, chamber)}
         ${incomingFactionRows(incomingFactions, abbr, people)}
+        ${influenceHtml(abbr, usaPoliticsPersonSlot)}
     </article>`;
 };
 

@@ -1,3 +1,5 @@
+import { stateInfluenceHtml, influenceCases } from './special/usa-influencers.js?v=3';
+import { mountInfluenceNews } from './special/usa-politics-news.js?v=usgeo11';
 import { pollOfficePanelsHtml } from './special/usa-poll-panels.js?v=3';
 import { bioguideUrl, escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 // ?v=7: 이전 슈퍼팩 모듈이 배포돼 브라우저에 캐시돼 있을 수 있다. 이 모듈은 내용이 달라졌으므로(MAPPING_* export)
@@ -144,6 +146,7 @@ export const renderUsaStateDashboard = (root, {
             !financeMode && districtMapReady === undefined ? '<span class="inline-spinner" aria-hidden="true"></span>' : ''
         }</p></div>`;
     const bindHeader = () => {
+        mountInfluenceNews(root, influenceCases);
         root.querySelector('[data-election-back-usa]')?.addEventListener('click', onBackToUsa);
         root.querySelector('[data-election-finance-toggle]')?.addEventListener('click', () => onToggleFinance?.());
     };
@@ -241,7 +244,7 @@ export const renderUsaStateDashboard = (root, {
             }
         };
 
-        root.innerHTML = header + skeletonHtml();
+        root.innerHTML = header + stateInfluenceHtml(state.id) + skeletonHtml();
         bindHeader();
         if (!loading) paintBody();
 
@@ -271,7 +274,7 @@ export const renderUsaStateDashboard = (root, {
 
     root.innerHTML = `
         ${header}<div data-district-focus></div>
-        <div data-state-opinion></div>
+        ${stateInfluenceHtml(state.id)}<div data-state-opinion></div>
         <section class="elections-detail-section">
             <p class="section-title">1 · 주 행정부</p>
             <div class="elections-card-grid">
