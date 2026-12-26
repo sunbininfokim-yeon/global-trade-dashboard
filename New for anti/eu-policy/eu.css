@@ -69,10 +69,10 @@ article h3 { font-size: 1.08rem; margin: 16px 0 7px; }
 #sap-help { margin: 6px 0 0; color: #a7b5c8; font-size: .9rem; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.case-library { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; align-items: center; padding: 16px 20px; border: 1px solid #354055; border-radius: 10px; background: #161e2a; }
-.case-library h2 { margin: 0 0 4px; font-size: 1.13rem; }
+.case-library { margin-bottom: 16px; padding: 12px 16px; border: 1px solid #354055; border-radius: 10px; background: #161e2a; }
+.case-library summary { cursor: pointer; font-size: .95rem; font-weight: 650; }
 .case-library p, #cbam-estimate > p { margin: 0; color: #a7b5c8; font-size: .88rem; }
-.case-library select { margin: 0; }
+.case-library select { margin-top: 8px; }
 #case-note { border: 1px solid #486174; border-radius: 6px; background: #162f3d; color: #c9e6f1; padding: 10px 12px; }
 #cbam-estimate summary { cursor: pointer; font-weight: 650; }
 #cbam-estimate[open] summary { margin-bottom: 10px; }
@@ -86,7 +86,7 @@ article h3 { font-size: 1.08rem; margin: 16px 0 7px; }
 #cbam-estimate-result p { margin: 0; }
 #cbam-estimate-result p + p { margin-top: 4px; }
 @media (max-width: 720px) {
-  .case-library, .form-row { grid-template-columns: minmax(0, 1fr); }
+  .form-row { grid-template-columns: minmax(0, 1fr); }
   .case-library { padding: 14px; }
 }
 
@@ -108,7 +108,7 @@ article h3 { font-size: 1.08rem; margin: 16px 0 7px; }
 }
 
 .regulation-picker { margin-bottom: 18px; }
-.regulation-picker h2, .product-title { margin: 14px 0 9px; font-size: 1.05rem; }
+.regulation-picker h3, .product-title { margin: 14px 0 9px; font-size: 1.05rem; }
 #regulation-options { display: flex; flex-wrap: wrap; gap: 6px; }
 #regulation-options button { color: #c7d5e5; background: #182333; border: 1px solid #43516a; padding: 6px 10px; border-radius: 5px; cursor: pointer; font: inherit; font-size: .86rem; }
 #regulation-options button[aria-pressed="true"] { color: #c3edff; background: #224051; border-color: #72bfff; }
@@ -121,3 +121,49 @@ article h3 { font-size: 1.08rem; margin: 16px 0 7px; }
 /* Plain header shown until /site-nav.js swaps in the main site menu. */
 .site-nav-fallback { height: 60px; padding: 0 24px; border-bottom: 1px solid rgba(56, 189, 248, .14); display: flex; align-items: center; }
 .site-nav-fallback a { color: #edf3fa; font-weight: 750; text-decoration: none; }
+
+/* European legislation directory */
+main { padding-top: 28px; }
+.page-head h1 { font-size: clamp(1.75rem, 4vw, 2.3rem); margin: 6px 0 10px; }
+#regions { display: flex; }
+#regions { gap: 4px 22px; flex-wrap: wrap; border-bottom: 1px solid #344153; }
+#regions a, #sectors a { color: #bdcbe0; text-decoration: none; font-weight: 650; }
+#regions a { padding: 10px 2px; border-bottom: 3px solid transparent; }
+#regions a[aria-current] { color: #91d5ff; border-color: currentColor; }
+#sectors { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 18px 0 24px; }
+#sectors a { padding: 12px; border: 1px solid #38485f; border-radius: 7px; background: #151e2b; }
+#sectors a[aria-current] { background: #163346; border-color: #65bae6; color: #b4e7ff; }
+#regions a:hover, #sectors a:hover { color: white; border-color: #a7dbff; }
+#directory small, #sectors small { display: block; color: #a7b5c8; font-size: .76rem; font-weight: 450; margin-top: 3px; }
+.directory-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.directory-head h2, #tools-title { font-size: 1.25rem; margin: 0; scroll-margin-top: 85px; }
+#directory a { font-size: .84rem; text-decoration: none; }
+#directory a:hover { text-decoration: underline; }
+#law-list { list-style: none; padding: 0; margin: 12px 0 8px; border: 1px solid #344153; border-radius: 9px; background: #151d29; }
+#law-list li { padding: 13px 17px; display: grid; grid-template-columns: 24% 1fr auto; align-items: center; gap: 18px; font-size: .9rem; }
+#law-list li + li { border-top: 1px solid #2e3b4f; }
+#law-list li > span { color: #c0ccde; }
+#law-list li > div { display: flex; flex-direction: column; align-items: flex-end; }
+#law-list [data-celex] { min-width: 140px; text-align: right; }
+#law-list [data-celex] a { font-size: .76rem; color: #93cfbf; }
+#version-info { font-size: .8rem; margin: 0; color: #9baec4; }
+#eu-tools { margin-top: 26px; padding-top: 24px; border-top: 1px solid #354357; }
+@media (max-width: 980px) {
+  #sectors { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 720px) {
+  #regions { gap: 0 14px; font-size: .9rem; }
+  #sectors { gap: 6px; margin: 12px 0 20px; }
+  #sectors a { padding: 8px 5px; text-align: center; font-size: .92rem; }
+  #sectors small { display: none; }
+  #law-list li { grid-template-columns: 1fr; gap: 6px; padding: 12px; }
+  #law-list li > div { flex-direction: row; justify-content: space-between; align-items: baseline; }
+  #law-list strong small { display: inline-block; margin: 0 0 0 8px; }
+}
+#recent { margin: 12px 0; padding: 10px 16px; color: #bbddfa; background: #152739; border-radius: 7px; font-size: .88rem; }
+#recent summary { cursor: pointer; font-weight: 650; }
+#recent ul { padding-left: 18px; max-height: 310px; overflow: auto; }
+#recent li + li { margin-top: 10px; }
+#taric-result { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+#customs-estimate button { cursor: pointer; background: #18374a; border: 1px solid #5889a6; color: #bfebff; padding: 9px; border-radius: 5px; }
+#price-source, #sap-source, #taric-result { font-size: .86rem; color: #b6e2fa; }
