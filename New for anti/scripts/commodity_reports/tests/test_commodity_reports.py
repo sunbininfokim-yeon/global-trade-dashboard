@@ -1657,6 +1657,8 @@ class NewsFilterTests(unittest.TestCase):
         self.assertTrue(nf.trusted_outlet("https://www.thejakartapost.com", trusted))
         self.assertFalse(nf.trusted_outlet("https://prnewswire.com", trusted))      # press-release wires are not news
         self.assertFalse(nf.trusted_outlet("https://someblog.example", trusted))
+        self.assertTrue(nf.trusted_outlet("https://www.aa.com.tr", trusted))
+        self.assertFalse(nf.trusted_outlet("https://other.com.tr", trusted))  # one outlet, not a whole country suffix
         self.assertFalse(nf.trusted_outlet(None, trusted))
 
     def test_same_story_needs_most_of_the_words_not_just_the_commodity(self):
