@@ -40,7 +40,39 @@ class MonthlyTests(unittest.TestCase):
         rows, filed = m.fetch(CONFIG, Client(), ["202504"], lambda s: None)
         self.assertEqual(filed, {"202504": ["76"]})
         self.assertEqual({r["net_wgt_kg"] for r in rows}, {2_000_000})
-        self.assertEqual(len(rows), len(m.hs_codes(CONFIG)))
+        self.assertEqual(len(rows), len(m.hs_codes(CONFIG)) + len(m.COAL_KINDS))
+
+    def test_coal_kinds_follow_the_same_report_and_name_a_disagreement(self):
+        annual = {"pairs": [{"segment": "coal", "origin": "IDN", "destination": "CHN", "t": 100, "year": "2025", "basis": "mirror_imports", "mix": [{}]}]}
+        coal = lambda period, who, other, flow, t, hs: row(period, who, other, flow, t, hs)
+        year = [{**coal("", "156", "360", "M", 100, "2701"), "year": "2025"}, {**coal("", "360", "156", "X", 95, "2701"), "year": "2025"}]
+        kinds = [coal("2025", "156", "360", "M", 90, "270119"), coal("2025", "360", "156", "X", 95, "270112")]
+        rows = [coal("202504", "156", "360", "M", 10, "2701"), coal("202504", "156", "360", "M", 9, "270119"),
+                coal("202505", "360", "156", "X", 8, "2701"), coal("202505", "360", "156", "X", 8, "270112")]
+        meta = {"periods": ["202504", "202505"], "filed": {"202504": ["156"], "202505": ["360"]}}
+        out = m.build(CONFIG, annual, year, rows, meta, None, None, datetime(2026, 1, 1, tzinfo=timezone.utc), kinds)
+        k, key = out["coal_kinds"], "coal|IDN|CHN"
+        self.assertEqual(out["pairs"][key], [10, 8])
+        self.assertEqual(k["annual"][key], [0, 0, 90])            # 10 left unspecified
+        self.assertEqual(k["other_report"][key], [0, 1, 0])       # Indonesia calls it bituminous
+        self.assertEqual(k["months"][key], [[0, None], [0, None], [9, None]])  # May rests on Indonesia: no kind
+
+    def test_a_kind_only_one_country_files_is_unknown_not_zero(self):
+        pair = {"segment": "coal", "origin": "AUS", "destination": "KOR", "t": 100, "year": "2025", "basis": "mirror_imports"}
+        kinds = [row("2025", "410", "36", "M", 5, "270111"), row("2025", "410", "36", "M", 95, "270112"), row("2025", "36", "410", "X", 100, "270112")]
+        rows = [row("202601", "36", "410", "X", 9, "270112")]
+        key = "coal|AUS|KOR"
+        k = m.coal_kinds(CONFIG, [pair], kinds, rows, ["202601"], {key: ["X"]}, {key: [9]})
+        self.assertEqual(k["months"][key], [[None], [9], [0]])
+
+    def test_coal_into_india_takes_the_exporters_split(self):
+        pair = {"segment": "coal", "origin": "AUS", "destination": "IND", "t": 100, "year": "2025", "basis": "mirror_imports"}
+        kinds = [row("2025", "699", "36", "M", 100, "270119"), row("2025", "36", "699", "X", 90, "270112")]
+        rows = [row("202504", "36", "699", "X", 7, "270112"), row("202504", "699", "36", "M", 8, "270119")]
+        key = "coal|AUS|IND"
+        k = m.coal_kinds(CONFIG, [pair], kinds, rows, ["202504"], {key: ["M"]}, {key: [8]})
+        self.assertEqual((k["annual"][key], k["months"][key], k["other_report"][key]), ([0, 100, 0], [[0], [8], [0]], [0, 0, 1]))
+        self.assertEqual(k["exporter_split"], [key])
 
     def test_port_months_drop_the_unfinished_month(self):
         class Client:

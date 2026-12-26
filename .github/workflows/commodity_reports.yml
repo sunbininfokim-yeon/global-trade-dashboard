@@ -26,7 +26,7 @@ jobs:
       # curl_cffi is the last-resort Chrome TLS handshake for MOFCOM's
       # export-control bureau (feeds.fetch_text); without it that source just
       # fails on the runs urllib's handshake does.
-      - run: pip install --quiet pypdf curl_cffi
+      - run: pip install --quiet pypdf curl_cffi openpyxl
       - name: Tests
         working-directory: New for anti/scripts/commodity_reports
         run: python -m unittest discover -s tests -v
@@ -48,6 +48,15 @@ jobs:
         run: |
           python -m unittest discover -s tests
           python measures.py build
+      # EIA's monthly outlook figures for 정책 › 원자재 보고서 (keyless). Does
+      # nothing until the release date EIA announced; a failure keeps the
+      # previous figures, which the page then marks as an older issue.
+      - name: EIA outlook figures
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        run: |
+          python -m unittest discover -s tests
+          python steo_outlook.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -75,7 +84,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
+          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
           git commit -m "chore: refresh commodity report intel" || exit 0
           # Non-fast-forward race: a bare push drops this refresh when another
           # scheduled job lands a commit on main first. Rebase and retry.

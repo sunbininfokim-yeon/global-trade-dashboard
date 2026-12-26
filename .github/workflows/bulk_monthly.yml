@@ -1,7 +1,7 @@
 name: Bulk trade by month
 
 # 해운 › 글로벌 화물 흐름: monthly tonnes of grain, coal and LNG between economies
-# (UN Comtrade monthly HS, ~45 calls) and monthly port totals (IMF PortWatch).
+# (UN Comtrade monthly HS, ~80 calls; coal also by kind) and monthly port totals (IMF PortWatch).
 # Reporters file one to several months late, so twice a month picks up the stragglers.
 
 on:
@@ -54,6 +54,7 @@ jobs:
           for f in "New for anti/public/data/bulk_trade_monthly_v1.json" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_monthly_raw.csv.gz" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_monthly_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_coal_kinds_raw.csv.gz" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_port_months.json"; do
             [ -e "$f" ] && git add "$f"
           done
@@ -75,6 +76,7 @@ jobs:
           for f in "New for anti/public/data/bulk_trade_monthly_v1.json" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_monthly_raw.csv.gz" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_monthly_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_coal_kinds_raw.csv.gz" \
                    "New for anti/scripts/shipping_capacity/generated/bulk_port_months.json"; do
             [ -e "$f" ] && git add "$f"
           done

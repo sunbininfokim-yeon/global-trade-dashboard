@@ -8252,3 +8252,11 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .bflow-month-bars button:hover::after, .bflow-month-bars button:focus-visible::after { content: attr(data-tip); position: absolute; z-index: 5; bottom: calc(100% + 4px); left: 0; padding: 5px 8px; background: #0b1220; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .bflow-month-bars button[data-side="left"]:hover::after, .bflow-month-bars button[data-side="left"]:focus-visible::after { left: auto; right: 0; }
 @media (max-width: 700px) { .bflow-month-bars button::after { max-width: 200px; white-space: normal !important; width: max-content; } }
+
+/* 시장 미시구조 › 대장주 → 납품사 (leader-suppliers.js) */
+.ls-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.ls-tile { padding: 10px 14px; border-radius: 10px; background: rgba(148, 163, 184, 0.08); }
+.ls-tile span { display: block; color: #94a3b8; font-size: 12.5px; }
+.ls-tile b { font-size: 19px; }
+@media (max-width: 640px) { .ls-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ls-src { color: #7dd3fc; }

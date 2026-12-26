@@ -2248,7 +2248,7 @@
   const COVER_TIERS = [
     { tier: 1, name: '기본 보험 포함', short: '기본 포함 · 추가 비용 없음', color: '#64748b', text: '지정되지 않은 해역. 연간 선체 전쟁보험에 추가 비용 없이 들어 있습니다.' },
     { tier: 2, name: '지정 해역 · 추가 보험료', short: '지정 · 사전 통지 + 추가 보험료', color: '#f87171', text: '들어가기 전에 보험사에 알리고, 항차마다 추가 보험료를 따로 협의합니다. 보험사는 보통 7일 전 통지로 조건을 다시 매길 수 있어 위험이 커지면 요율이 바로 오릅니다.' },
-    { tier: 3, name: '인수 제한·거절', short: '일부 선박 인수 제한·거절', color: '#e11d48', text: '선박의 국적·소유주·기항지에 따라 인수를 거절하거나 조건을 크게 강화합니다. 민간 보험 대신 정부가 뒷받침하는 보험 시설이 생기기도 합니다.' },
+    { tier: 3, name: '고위험 · 인수 제한 가능', short: '고위험 · 인수 제한 가능', color: '#e11d48', text: '실제 봉쇄·통항 급감 같은 공식 신호가 있는 지정 해역. 보험사가 선박의 국적·소유주·기항지에 따라 인수를 거절하거나 조건을 크게 강화할 수 있고, 정부가 뒷받침하는 보험이 대신하기도 합니다.' },
     { tier: 4, name: '자동 종료', short: '보험 자동 종료 (현재 없음)', color: '#7f1d1d', text: '강대국 사이 전쟁이나 핵무기 사용 시 전쟁위험 보험 자체가 자동으로 끝납니다. 지금 해당하는 해역은 없습니다.' }
   ];
   // Korean names for JWC-listed countries outside the 30 economies.
@@ -2256,6 +2256,10 @@
   const coverTier = n => COVER_TIERS.find(t => t.tier === n) || COVER_TIERS[1];
   // The card leads with what holds now: the circular still lists it (and for how
   // long), and what PortWatch saw pass lately. Background is one line.
+  const EVENT_KO = { military_physical_closure: '군사적 봉쇄', physical_chokepoint_closure: '물리적 폐쇄', commercial_war_risk: '전쟁위험 회피 우회', operational_restriction: '운영 제한' };
+  const REASON_KO = { event_active: '공식 사건 진행 중', event_recent: '1년 안의 공식 사건', ais_drop: 'AIS 통항 급감 지속', structural_low: '1년 통항이 최단 항로 모델의 1/3 미만' };
+  const monthsAgo = days => days >= 60 ? `${Math.round(days / 30.4)}개월` : `${days}일`;
+  const riskEventLine = area => asArray(area?.signals?.events).map(e => `<strong>최근 사건:</strong> ${escapeHtml(formatDate(e.start_date))}~${e.end_date ? escapeHtml(formatDate(e.end_date)) : ''} ${escapeHtml(EVENT_KO[e.event_type] || e.event_type || '')}${e.status === 'active' ? ' — <strong>진행 중</strong>' : ` — 해제 후 ${monthsAgo(e.days_since_end)}`} <small style="color:#94a3b8">(${escapeHtml(asArray(e.sources).map(x => String(x.name || '').split(/[ —-]/)[0]).filter(Boolean).join('·'))})</small>`).join('<br>');
   const riskAreaCard = (ins, area, iso3 = null, countryLabel = '', transitHtml = '') => {
     if (!area) return '';
     const t = coverTier(area.cover_tier);
@@ -2267,15 +2271,17 @@
       <button type="button" class="shipping-link-button" data-gflow-riskclose style="float:right">닫기 ✕</button>
       <strong>${escapeHtml(countryLabel ? `${countryLabel} · ${area.name_ko}` : area.name_ko)}</strong>
       ${asArray(area.risk_types).map(r => `<span class="shipping-chip" style="margin-left:6px">${escapeHtml(r)}</span>`).join('')}
-      <span class="shipping-chip" style="margin-left:6px;border-color:${t.color};color:${t.color}">보험 ${t.tier}단계 · ${escapeHtml(t.name)}</span>
+      <span class="shipping-chip" style="margin-left:6px;border-color:${t.color};color:${t.color}">보험 ${t.tier}단계 · ${escapeHtml(t.name)}${area.cover_tier_basis === 'override' ? ' (편집 판단)' : area.cover_tier_basis === 'auto' ? ' (자동 판정)' : ''}</span>
       <ul style="margin:8px 0 4px 18px;padding:0">
         <li style="margin:2px 0">${now}</li>
+        ${riskEventLine(area) ? `<li style="margin:2px 0">${riskEventLine(area)}</li>` : ''}
         ${transitHtml ? `<li style="margin:2px 0">${transitHtml}</li>` : ''}
+        ${area.cover_tier_basis === 'override' && area.cover_tier_override_reason_ko ? `<li style="margin:2px 0"><strong>${t.tier}단계 근거:</strong> ${escapeHtml(area.cover_tier_override_reason_ko)}</li>` : asArray(area?.signals?.reasons).length && t.tier >= 3 ? `<li style="margin:2px 0"><strong>${t.tier}단계 근거 (자동):</strong> ${escapeHtml(area.signals.reasons.map(r => REASON_KO[r] || r).join(' · '))}</li>` : ''}
         ${area.cover_note_ko ? `<li style="margin:2px 0"><strong>보험:</strong> ${escapeHtml(area.cover_note_ko)}</li>` : ''}
         ${area.background_ko ? `<li style="margin:2px 0;color:#94a3b8"><strong>배경:</strong> ${escapeHtml(area.background_ko)}</li>` : ''}
       </ul>
       ${c?.partial ? `<p class="shipping-note" style="margin:4px 0"><strong>지정 범위:</strong> 나라 전체가 아니라 일부 지역만 — <small>${escapeHtml(String(c.scope_en || '').slice(0, 160))}</small></p>` : ''}
-      <small style="color:#64748b">지정·경계: 회람 원문 자동 · 통항: PortWatch · 단계·배경: 공개 보도 기반 편집 (${escapeHtml(area.notes_as_of || '')})</small>
+      <small style="color:#64748b">지정·경계: 회람 자동 · 사건: IMO·JMIC 기록 · 통항: PortWatch·EIA · 단계: ${area.cover_tier_basis === 'override' ? '편집 판단' : '자동 규칙'} · 배경: 편집 (${escapeHtml(area.notes_as_of || '')})</small>
     </div>`;
   };
 
@@ -3781,10 +3787,15 @@
         const pct = id => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`;
         return `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${low.map(pct).join(' · ')}만 지나고 있습니다.${go.length ? ` ${escapeHtml(go.map(corridorName).join('·'))}는 다른 길로 돌아가는 화물이 많습니다.` : ''}${stuck.length ? ` ${escapeHtml(stuck.map(corridorName).join('·'))}는 우회로가 없어 줄어든 만큼 물동량 자체가 줄었습니다.` : ''}</div>`;
       };
+      const CHOKE_KO = { bosporus: '보스포루스' };
+      const METRIC_KO = { tanker: '탱커', all: '전체', container: '컨테이너' };
+      const fmtOfficial = o => !o?.value ? '' : `${escapeHtml(o.publisher || '')} ${escapeHtml(o.period || '')} ${o.unit === 'barrels_per_day' ? `하루 ${formatNumber(o.value / 1e4, 0)}만 배럴` : formatNumber(o.value)}`;
       const transitLine = area => {
+        const ais = asArray(area?.signals?.ais).filter(a => finite(a.latest_yoy_pct));
+        const aisHtml = ais.length ? `<strong>지금 통항</strong> <small style="color:#94a3b8">(PortWatch AIS 7일 평균, 전년 대비)</small>: ${ais.map(a => `${escapeHtml(CHOKE_KO[a.chokepoint_id] || corridorName(a.chokepoint_id))} ${escapeHtml(METRIC_KO[a.metric] || '')} <strong style="color:${a.latest_yoy_pct <= -50 ? '#fbbf24' : '#cbd5e1'}">${a.latest_yoy_pct > 0 ? '+' : ''}${formatNumber(a.latest_yoy_pct, 1)}%</strong>${a.official?.value ? ` · 공식 추정 ${fmtOfficial(a.official)}` : ''}`).join(' · ')}${ais.some(a => a.latest_yoy_pct <= -90 && a.official?.value) ? ' <small style="color:#94a3b8">— AIS를 끄고 지나는 배가 많아 AIS 수치가 실제보다 크게 낮게 보임</small>' : ''}` : '';
         const rows = asArray(area?.corridors).map(id => [id, observed(id)?.vs_baseline]).filter(([, v]) => finite(v));
-        if (!rows.length) return '';
-        return `<strong>지금 통항</strong> <small style="color:#94a3b8">(PortWatch 최근 1년)</small>: ${rows.map(([id, v]) => `${escapeHtml(corridorName(id))} ${escapeHtml(obsText(id, v))}`).join(' · ')}`;
+        const yearHtml = rows.length ? `<strong>${ais.length ? '1년 통항' : '지금 통항'}</strong> <small style="color:#94a3b8">(최근 1년, 최단 항로 대비)</small>: ${rows.map(([id, v]) => `${escapeHtml(corridorName(id))} ${escapeHtml(obsText(id, v))}`).join(' · ')}` : '';
+        return [aisHtml, yearHtml].filter(Boolean).join('<br>');
       };
       const jwcListed = new Set(asArray(ins?.corridors).filter(c => asArray(c.jwc_listed_areas).length).map(c => c.id));
       const jwc = ids => jwcNote(ins, ids, corridorName);
@@ -4101,7 +4112,7 @@
                 <td><small>${escapeHtml(t.text)}</small>${here.length ? `<br><span style="color:#f1f5f9">${here.map(a => escapeHtml(a.name_ko)).join(' · ')}</span>` : t.tier === 1 ? '<br><span style="color:#cbd5e1">대만해협·말라카·파나마·지브롤터 등</span>' : ''}</td></tr>`;
             }).join('')}
           </tbody></table></div>
-          <p class="shipping-note">1·2단계 구분은 JWC 회람 원문, 3단계 배정은 공개 보도를 바탕으로 한 편집 판단입니다. 지도에서 지역을 누르면 지정 이유가 나옵니다.</p>
+          <p class="shipping-note">2단계는 JWC 회람에서, 3단계는 공식 신호로 매주 자동 판정합니다: 1년 안의 공식 사건(IMO·JMIC 기록), AIS 통항 7일 평균이 전년 대비 −50% 아래로 2주 지속, 또는 1년 통항이 최단 항로 모델의 1/3 미만. 편집 판단으로 정한 곳(흑해)은 그렇게 표시합니다. 4단계는 자동으로 정하지 않습니다.</p>
           <details class="cascade-details"><summary>지정 해역 ${formatNumber(listedAreas.length)}곳과 회람 원문 발췌</summary>
             ${listedAreas.map(a => `<p class="shipping-note"><strong>${escapeHtml(a.name_ko)}</strong> <small style="color:#64748b">'${escapeHtml(a.matched_keyword || '')}'</small><br><small>…${escapeHtml(a.excerpt || '')}…</small></p>`).join('')}
             ${asArray(ins.jwc.listed_countries).length ? `<p class="shipping-note"><strong>회람에 이름이 나온 국가 ${formatNumber(ins.jwc.listed_countries.length)}곳</strong> (지도에 붉게 표시): ${ins.jwc.listed_countries.map(c => `${escapeHtml(RISK_COUNTRY_KO[c.iso3] || c.name_en)}${c.partial ? '<sup>*</sup>' : ''}`).join(', ')}<br><small style="color:#64748b">* 특정 해역·항만·해상시설만 지정된 것으로 보이는 곳. 회람 원문으로 확인.</small></p>` : ''}
@@ -4642,23 +4653,35 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       // month's tonnes; a month nobody filed drops the pair and is named on screen, never filled in.
       const months = asArray(monthly?.months);
       const monthlySegs = new Set(asArray(monthly?.segments));
-      const monthOf = (p, i) => monthly?.pairs?.[`${p.segment}|${p.origin}|${p.destination}`]?.[i] ?? null;
+      // Coal by kind (HS 270111 / 270112 / 270119): the pair keeps its ports and ships and takes the kind's tonnes.
+      const coalKinds = monthly?.coal_kinds;
+      let kind = 'all';
+      const pairKey = p => `${p.segment}|${p.origin}|${p.destination}`;
+      const kindOn = () => coalKinds && kind !== 'all' && segsNow().length === 1 && segsNow()[0] === 'coal' ? kind : null;
+      const kindAt = id => asArray(coalKinds?.list).findIndex(k => k.id === id);
+      const kindName = id => coalKinds?.list?.[kindAt(id)]?.name_ko || id;
+      const kindYear = (p, id) => coalKinds?.annual?.[pairKey(p)]?.[kindAt(id)] ?? 0;
+      const kindMonth = (p, id, i) => coalKinds?.months?.[pairKey(p)]?.[kindAt(id)]?.[i] ?? null;
+      const yearOf = p => kindOn() ? kindYear(p, kindOn()) : p.t;
+      const monthOf = (p, i) => kindOn() ? kindMonth(p, kindOn(), i) : monthly?.pairs?.[pairKey(p)]?.[i] ?? null;
       const daysIn = m => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0)).getUTCDate();
       let volMonth = null; // '2026-03', or null for the year
       let sets = annual;   // what is on screen: the year, or the chosen month
       const monthSets = new Map();
       const setsFor = m => {
-        if (!m) return annual;
-        if (!monthSets.has(m)) {
-          const i = months.indexOf(m), pace = 365 / daysIn(m);
-          monthSets.set(m, rowSets(annual.pairs.filter(p => monthlySegs.has(p.segment) && p.mix && monthOf(p, i) > 0).map(p => {
-            const f = monthOf(p, i) / p.t;
+        if (!m && !kindOn()) return annual;
+        const id = `${m}|${kindOn()}`;
+        if (!monthSets.has(id)) {
+          const i = m ? months.indexOf(m) : null, pace = m ? 365 / daysIn(m) : 1;
+          const amount = p => m ? monthOf(p, i) : yearOf(p);
+          monthSets.set(id, rowSets(annual.pairs.filter(p => monthlySegs.has(p.segment) && p.mix && amount(p) > 0).map(p => {
+            const f = amount(p) / p.t;
             const x = { ...p, t: p.t * f, sea_t: p.sea_t * f, voyages: p.voyages * f, ships: p.ships * f * pace };
             x.mix = p.mix.map(q => ({ ...q, sea_t: q.sea_t * f, voyages: q.voyages * f, ships: q.ships * f * pace }));
             return x;
           })));
         }
-        return monthSets.get(m);
+        return monthSets.get(id);
       };
       const monthName = m => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
       const monthOn = () => volMonth && segsNow().every(id => monthlySegs.has(id)) ? volMonth : null;
@@ -4782,7 +4805,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         if (type !== 'all') parts.push(shipTypes.find(x => x.id === type)?.name_ko);
         if (subsOf(type) && sub !== 'all') parts.push(subsOf(type).find(x => x.id === sub)?.name_ko);
         if (cls !== 'all') parts.push(clsOf(cls)?.class_ko);
-        if (cargo !== 'all') parts.push(segOf(cargo)?.name_ko);
+        if (cargo !== 'all') parts.push(kindOn() ? kindName(kind) : segOf(cargo)?.name_ko);
         if (baltic) parts.push(`${routeOf(baltic)?.code ? `${routeOf(baltic).code} ` : ''}${routeOf(baltic)?.name_ko}`);
         if (tc) parts.push(`${tc} ${tcRoutes.find(r => r.id === tc)?.def_ko || ''}`);
         return parts.filter(Boolean).join(' · ') || '전체 벌크';
@@ -5508,10 +5531,36 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         .sort((a, b) => (b.code ? 1 : 0) - (a.code ? 1 : 0));
       const row = (label, html) => `<div class="shipping-observed-type-controls shipping-sim-row gflow-picks" role="group" aria-label="${escapeHtml(label)}"><small style="color:#94a3b8;min-width:52px">${escapeHtml(label)}</small>${html}</div>`;
 
+      // ---- coal by kind: the picker and what each pair is made of
+      const kindRow = () => !coalKinds || cargo !== 'coal' || type !== 'dry_bulk' ? '' : row('석탄 종류', [btn('bflow-kind', 'all', kind === 'all', '전체')]
+        .concat(coalKinds.list.map(k => btn('bflow-kind', k.id, kind === k.id, k.name_ko))).join(''))
+        + (kindOn() && !monthRows().length ? `<div class="shipping-callout"><strong>이 조건에는 ${escapeHtml(kindName(kind))}으로 신고된 물동량이 없습니다.</strong> <button type="button" class="shipping-link-button" data-bflow-kind="all">석탄 전체로 보기</button></div>` : '');
+      const kindPanel = () => {
+        if (!coalKinds || segsNow().length !== 1 || segsNow()[0] !== 'coal') return '';
+        const i = monthOn() ? months.indexOf(volMonth) : null;
+        const total = p => i === null ? p.t : monthly.pairs?.[pairKey(p)]?.[i] ?? null;
+        const parts = p => coalKinds.list.map(k => i === null ? (coalKinds.annual[pairKey(p)] ? kindYear(p, k.id) : null) : kindMonth(p, k.id, i));
+        const all = annual.pairs.filter(inView).map(p => ({ p, t: total(p), v: parts(p) })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
+        if (!all.length) return '';
+        const sumT = all.reduce((n, x) => n + x.t, 0);
+        const sums = coalKinds.list.map((k, n) => all.reduce((a, x) => a + (x.v[n] || 0), 0));
+        const rest = sumT - sums.reduce((a, b) => a + b, 0);
+        const cell = (v, t) => `<td style="text-align:right">${v === null ? '—' : v > 0 ? `${v < 1000 ? '1천t 미만' : formatMt(v)}<br><small>${v / t < 0.01 ? '1% 미만' : formatPct(v / t * 100, 0)}</small>` : '0'}</td>`;
+        const other = p => coalKinds.other_report[pairKey(p)];
+        const lent = p => asArray(coalKinds.exporter_split).includes(pairKey(p));
+        const line = p => coalKinds.list.map((k, n) => ({ k, v: other(p)[n] })).filter(x => x.v >= 0.01).sort((a, b) => b.v - a.v).map(x => `${escapeHtml(x.k.name_ko)} ${formatPct(x.v * 100, 0)}`).join(' · ');
+        return panel('COAL BY KIND', `석탄 종류별 — ${origin === ALL ? '큰 국가 쌍' : escapeHtml(name(origin))} (${unit()})`, `
+          <div class="shipping-kpi-grid mix-pair-kpis">${coalKinds.list.map((k, n) => kpi(`${k.name_ko} (${unit()})`, sums[n] > 0 ? formatMt(sums[n]) : '없음', formatPct(sums[n] / sumT * 100, 1))).join('')}${rest / sumT >= 0.005 ? kpi(`구분 없음 (${unit()})`, formatMt(rest), formatPct(rest / sumT * 100, 1)) : ''}</div>
+          ${table(['국가 쌍', { label: '석탄 합계', align: 'right' }].concat(coalKinds.list.map(k => ({ label: k.name_ko, align: 'right' })), ['상대국 신고가 다른 경우']), all.slice(0, 20).map(({ p, t, v }) => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}<br><small style="color:#94a3b8">${escapeHtml(name(p.basis === 'mirror_imports' ? p.destination : p.origin))} 신고 기준${lent(p) ? ` · 종류는 ${escapeHtml(name(p.origin))} 신고` : ''}</small></td><td style="text-align:right;font-weight:600">${formatMt(t)}</td>${v.map(x => cell(x, t)).join('')}<td><small>${other(p) ? `<span style="color:#fbbf24">분류 다름</span> — ${escapeHtml(name(p.basis === 'mirror_imports' && !lent(p) ? p.origin : p.destination))} 신고로는 ${line(p)}` : ''}</small></td></tr>`).join(''))}
+          <p class="shipping-note">${all.length > 20 ? `물동량 상위 20개 · 전체 ${formatNumber(all.length)}개. ` : ''}무연탄은 HS 2701.11, 유연탄은 2701.12, 기타 석탄(아역청탄 등)은 2701.19입니다. <strong>유연탄에는 제철용 원료탄과 발전용 연료탄이 함께 들어 있습니다.</strong> 전 세계 공통 품목 번호로는 둘을 나눌 수 없고, 발열량·유황·회분도 무역 통계에 없습니다. 특히 저열량탄은 나라에 따라 유연탄이나 기타 석탄으로 다르게 신고합니다. <strong>인도는 제철용 석탄까지 거의 모두 기타 석탄으로 신고</strong>하므로, 인도행은 수출국 신고의 종류 비율을 씁니다. 러시아처럼 신고가 없는 수출국은 인도 신고를 그대로 써 유연탄이 기타 석탄으로 잡힙니다.</p>
+          <p class="shipping-note">'구분 없음'은 조개탄, 무게를 적지 않은 신고, 종류를 알 수 없는 물량입니다. 두 나라 분류가 다르면 한쪽 신고만 쓰고, 그 나라 신고가 없는 달은 '—'로 비워 둡니다. 종류를 골라도 항구 비율과 배 크기는 석탄 전체의 값을 그대로 씁니다.</p>`,
+          badge('공식 통계', 'observed', 'UN Comtrade HS 6단위'));
+      };
+
       // ---- months: the picker, what is missing, and the bars
       const inView = p => p.mix && segsNow().includes(p.segment) && (origin === ALL || inDirection(p, origin, direction));
-      const monthRows = () => annual.pairs.filter(inView);
-      const coverageOf = (list, i) => { let have = 0, all = 0; list.forEach(p => { all += p.t; if (monthOf(p, i) !== null) have += p.t; }); return all ? have / all : 0; };
+      const monthRows = () => annual.pairs.filter(p => inView(p) && yearOf(p) > 0);
+      const coverageOf = (list, i) => { let have = 0, all = 0; list.forEach(p => { all += yearOf(p); if (monthOf(p, i) !== null) have += yearOf(p); }); return all ? have / all : 0; };
       const monthsReady = () => monthly && segsNow().every(id => monthlySegs.has(id));
       // The months worth offering: at least half of the year's trade in view has been filed.
       const offered = () => { const list = monthRows(); return months.filter((m, i) => coverageOf(list, i) >= 0.5); };
@@ -5532,7 +5581,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const monthGaps = () => {
         if (!monthOn()) return '';
         const i = months.indexOf(volMonth), list = monthRows();
-        const gone = list.filter(p => monthOf(p, i) === null).sort((a, b) => b.t - a.t);
+        const gone = list.filter(p => monthOf(p, i) === null).sort((a, b) => yearOf(b) - yearOf(a));
         const some = list.some(p => monthOf(p, i) > 0);
         const share = 1 - coverageOf(list, i);
         return `${some ? '' : `<div class="shipping-callout"><strong>${unit()}에는 이 조건의 물동량이 없거나 자료가 없습니다.</strong> <button type="button" class="shipping-link-button" data-bflow-vol="">연간으로 보기</button></div>`}
@@ -5560,11 +5609,11 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const monthChart = () => {
         if (!monthsReady() || !offered().length) return '';
         const list = monthRows();
-        const cargoName = segsNow().map(id => segOf(id)?.name_ko || id).join('·');
+        const cargoName = kindOn() ? kindName(kind) : segsNow().map(id => segOf(id)?.name_ko || id).join('·');
         const charts = origin === ALL ? [[`세계 ${cargoName} 물동량`, list]]
           : FLOW_DIRS.filter(d => direction === 'both' || direction === d.id).map(d => [`${name(origin)} ${cargoName} ${d.short}`, list.filter(p => dirOf(p, origin) === d.id)]).filter(([, x]) => x.length);
         const one = origin === ALL ? orePair && list.find(p => `${p.segment}|${p.origin}|${p.destination}` === orePair) : dest && list.find(p => flowKey(p, origin) === dest);
-        if (one) charts.push([`${name(one.origin)} → ${name(one.destination)} ${segOf(one.segment)?.name_ko}`, [one]]);
+        if (one) charts.push([`${name(one.origin)} → ${name(one.destination)} ${kindOn() ? kindName(kind) : segOf(one.segment)?.name_ko}`, [one]]);
         const end = Math.max(...months.map((m, i) => coverageOf(list, i) ? i + 1 : 0)); // the charts share one time axis
         const shown = months.map((m, i) => ({ m, i })).filter(x => coverageOf(list, x.i) >= 0.5).slice(-24);
         return `<div class="flow-voyage"><h3 class="mix-pair-title">월별 물동량</h3>
@@ -5632,6 +5681,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             ${row('선종', [btn('bflow-type', 'all', type === 'all', '전체')].concat(shipTypes.map(t => btn('bflow-type', t.id, type === t.id, t.name_ko))).join(''))}
             ${subsOf(type) ? row('화물', [btn('bflow-sub', 'all', sub === 'all', type === 'gas' ? '전체 가스선' : '전체 탱커')].concat(subsOf(type).map(x => btn('bflow-sub', x.id, sub === x.id, x.name_ko, null, none({ sub: x.id, cls: 'all' })))).join('')) : ''}
             ${type === 'dry_bulk' ? row('화물', [btn('bflow-cargo', 'all', cargo === 'all', '전체 건화물')].concat(dry.segments.map(id => btn('bflow-cargo', id, cargo === id, segOf(id)?.name_ko, segOf(id)?.color, none({ cargo: id })))).join('')) : ''}
+            ${kindRow()}
             ${type === 'dry_bulk' && krCoal ? row('바로 가기', krButton()) : ''}
             ${type === 'all' ? '' : row('크기', [btn('bflow-cls', 'all', cls === 'all', '전체')].concat(classesShown().map(c => btn('bflow-cls', c.id, cls === c.id, `${c.class_ko}${c.size_short ? ` ${c.size_short}` : ''}`, c.color, none({ cls: c.id })))).join(''))}
             ${type === 'all'
@@ -5665,11 +5715,13 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             </div>
             <p class="shipping-note">${escapeHtml(mix.boundary_ko || '')} 화물마다 나라의 대표 항구에서 바다 최단 경로로 이었고, ${escapeHtml(splitNames())}은 주요 항구 여러 곳으로 나눴으며, 그 선형이 만재로 못 지나는 통로(VLCC의 수에즈, 케이프사이즈의 파나마)는 피했습니다. 실제 항차가 아니라 국가 쌍 물동량이 지나는 바닷길입니다.</p>`,
             badge('공식 통계 + 계산', 'estimated', `UN Comtrade · ${formatDate(mix.generated_at)} 계산`))}
+          ${kindPanel()}
           ${orePanel()}
+          ${kindOn() && krShown() ? '<p class="shipping-note"><strong>아래 한국행 석탄 표는 종류를 나누지 않은 연간 합계입니다.</strong></p>' : ''}
           ${krPanel()}
           ${tcPanel()}
           ${routePanel()}
-          ${monthOn() ? '<p class="shipping-note"><strong>아래 표부터는 연간 물동량입니다.</strong> 선종·크기별, 해협·회랑별 값은 고른 달에 따라 바뀌지 않습니다.</p>' : ''}
+          ${monthOn() || kindOn() ? '<p class="shipping-note"><strong>아래 표부터는 연간 물동량입니다.</strong> 선종·크기별, 해협·회랑별 값은 고른 달이나 석탄 종류에 따라 바뀌지 않습니다.</p>' : ''}
           ${classPanel()}
           ${sizePanel()}
           ${corridorPanel()}
@@ -5698,6 +5750,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           if (baltic && type !== 'all' && !routesShown().some(r => r.id === baltic)) baltic = null;
           if (tc && type !== 'all' && (type !== 'dry_bulk' || !tcShown().some(r => r.id === tc))) tc = null;
         };
+        mount.querySelectorAll('[data-bflow-kind]').forEach(el => el.addEventListener('click', () => { kind = el.dataset.bflowKind; reset(); draw(); }));
         mount.querySelectorAll('[data-bflow-vol]').forEach(el => el.addEventListener('click', () => pickVolume(el.dataset.bflowVol || null)));
         mount.querySelector('[data-bflow-vol-select]')?.addEventListener('change', e => pickVolume(e.target.value || null));
         mount.querySelectorAll('[data-bflow-type]').forEach(el => el.addEventListener('click', () => { type = el.dataset.bflowType; sub = 'all'; cls = 'all'; cargo = 'all'; baltic = null; tc = null; if (type !== 'all') pick = null; reset(); draw(); }));
