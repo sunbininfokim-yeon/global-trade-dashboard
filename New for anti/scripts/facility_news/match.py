@@ -61,6 +61,8 @@ power first second third one two three four five six seven eight nine ten capita
 main long short high low deep wide open close trans gold corridor basin plateau ocean pacific atlantic arctic desert coast shore marine naval royal imperial colonial regal majestic noble
 """.split())
 COMPANY_DROP = re.compile(r"\b(?:pt|tbk|persero|ltd|limited|inc|corp(?:oration)?|co|company|plc|llc|jsc|pjsc|ojsc|oao|ao|sa|s\.a\.?|spa|s\.p\.a\.?|nv|bv|ag|gmbh|holdings?|group|pty|sab|cv|de|the|international|resources?|mining|minerals?|energy|coal|power|steel|gold|metals?|petroleum|oil|gas|generation|industries|investments?|development|operating|partners?|lp|asa|ab|oyj|kk|berhad|bhd)\b\.?", re.I)
+# Company names that stand in front of the place in a refinery's or steelworks' name ("Saudi Aramco Ras Tanura").
+BRANDS = """Saudi Aramco|Aramco|Sinopec|PetroChina|CNOOC|CNPC|ExxonMobil|Exxon Mobil|Esso|Shell|BP|Chevron|TotalEnergies|Total|Indian Oil|IOCL|IOC|BPCL|HPCL|MRPL|CPCL|Reliance|Nayara|Pertamina|Petrobras|Pemex|PDVSA|Ecopetrol|YPF|ENI|Eni|Repsol|Cepsa|Galp|Valero|Marathon|Phillips 66|HF Sinclair|PBF|Citgo|Motiva|Flint Hills|Delek|CVR|Suncor|Irving|Imperial|Rosneft|Lukoil|Gazprom Neft|Gazprom|Tatneft|Slavneft|Bashneft|Petronas|ENEOS|JXTG|Idemitsu|Cosmo|GS-Caltex|S-Oil|SK|Hyundai Oilbank|KNPC|ADNOC|NIOC|Sonatrach|Sasol|PKN Orlen|Orlen|MOL|OMV|Rompetrol|Hellenic|Motor Oil|Tupras|SOCAR|POSCO|Hyundai Steel|Dongkuk Steel|ArcelorMittal|Nippon Steel|JFE|Kobe Steel|Tata Steel|JSW|SAIL|Jindal|US Steel|U.S. Steel|Nucor|Cleveland-Cliffs|SSAB|Salzgitter|Thyssenkrupp|Voestalpine|Liberty|Metinvest|Severstal|MMK|NLMK|Evraz|Mechel|Ternium|Gerdau|CSN|Usiminas|Baowu|Baosteel|HBIS|Ansteel|Shougang|Shagang|Hoa Phat|Formosa""".split("|")
 NOT_A_COMPANY = re.compile(r"government|ministry|state of|unknown|other|private|individual|public|natural persons?|n/a|small shareholders", re.I)
 # Export controls and sanctions have a page of their own and stay there.
 CONTROLS = re.compile(r"export (?:ban|curb|control|quota|restriction|halt|suspension|licen[cs]e|dut)|(?:bans?|halts?|suspends?|curbs?|restricts?) (?:\w+ ){0,3}exports?|sanction|entity list|blacklist|OFAC|embargo|수출 ?(?:통제|금지|제한|규제)|제재", re.I)
@@ -83,12 +85,16 @@ class Target:
     region: Optional[str] = None
     size: float = 0.0
     ko: List[str] = field(default_factory=list)
+    alt: List[str] = field(default_factory=list)  # the place left when the company in front is taken off, and names given in config.json
+    brand: Optional[str] = None
 
 
 def core_of(name: str) -> str:
     name = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", fold(name)).split(" / ")[0]
     words = re.findall(r"[A-Za-z0-9'&.-]+", name)
-    keep = [w for w in words if w.lower().strip(".") not in GENERIC and not re.fullmatch(r"[\dIVXivx.-]+|No\.?\d*", w)]
+    # "Port Talbot" is a town; the "Port" of "Port of Yeosu" is only the kind.
+    town = {i for i, w in enumerate(words[:-1]) if w == "Port" and words[i + 1][0].isupper() and words[i + 1].lower() not in GENERIC}
+    keep = [w for i, w in enumerate(words) if i in town or w.lower().strip(".") not in GENERIC and not re.fullmatch(r"[\dIVXivx.-]+|No\.?\d*", w)]
     return " ".join(keep).strip(" .-'&")
 
 
@@ -108,11 +114,46 @@ def companies_of(raw: Iterable[str], core: str) -> List[str]:
     return sorted(out)
 
 
+def split_brand(core: str) -> Tuple[Optional[str], str]:
+    """("Saudi Aramco", "Ras Tanura") from "Saudi Aramco Ras Tanura"."""
+    for b in sorted(BRANDS, key=len, reverse=True):
+        if core.lower().startswith(fold(b).lower() + " "):
+            return b, core[len(b):].strip()
+    return None, core
+
+
 def _ok(core: str) -> bool:
     return len(core.replace(" ", "")) >= 4 and bool(re.search(r"[A-Za-z]{4}", core))
 
 
-def load_targets(aliases: Dict[str, List[str]]) -> List[Target]:
+def load_targets(aliases: Dict[str, List[str]], names_en: Optional[Dict[str, List[str]]] = None) -> List[Target]:
+    out = _load(aliases)
+    for t in out:
+        t.alt = list((names_en or {}).get(t.id, []))
+        if t.kind in ("oil_refinery", "steel_plant", "power"):
+            # The brand comes off the full name: core_of already made "Hyundai Dangjin" of "Hyundai Steel Dangjin".
+            t.brand, rest = split_brand(re.sub(r"^(?:PT|JSC|PJSC|OAO)\s+", "", fold(t.name)))
+            rest = core_of(rest)
+            if t.brand and _ok(rest) and rest.lower() != t.core.lower():
+                t.alt.append(rest)
+        if t.kind in ("oil_refinery", "steel_plant"):
+            # A company nobody listed: the place is what stands last ("Ukrtatnafta Kremenchuk").
+            words = t.core.split()
+            for n in (1, 2):
+                tail = " ".join(words[-n:])
+                if len(words) > n and len(tail) >= 5 and _ok(tail) and words[-n - 1] != "Port":
+                    t.alt.append(tail)
+                    t.brand = t.brand or " ".join(words[:-n])
+        if t.kind == "oil_gas_field":
+            words = t.core.split()  # "Tengiz FGP", "Tengiz SGI-SGP": stages of one field
+            while len(words) > 1 and re.fullmatch(r"[A-Z]{2,4}(?:-[A-Z]{2,4})?", words[-1]):
+                words.pop()
+            if len(words) < len(t.core.split()) and _ok(" ".join(words)):
+                t.alt.append(" ".join(words))
+    return out
+
+
+def _load(aliases: Dict[str, List[str]]) -> List[Target]:
     out: List[Target] = []
     for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
         for f in json.loads(path.read_text(encoding="utf-8")):
@@ -140,12 +181,25 @@ def load_targets(aliases: Dict[str, List[str]]) -> List[Target]:
     return out
 
 
+NATIONS = re.compile(r"(?:indian|african|american|canadian|australian|russian|chinese|ukrainian|iranian|iraqi|saudi|brazilian|mexican|chilean|peruvian|indonesian|korean|japanese|turkish|egyptian|nigerian|asian|european|carolina|dakota|virginia|zealand|guinea|lanka|africa|arabia|korea|sudan|wales)")
+# Companies whose name holds a country's.
+NAMED_AFTER = re.compile(r"Anglo[- ]American|American (?:Eagle|Electric Power|Water)|Indian Oil|South32|US Steel|U\.S\. Steel|Nippon Steel|China Molybdenum|Vedanta Zambia", re.I)
+# "South Carolina" is not "Carolina", "New Hope" is not "Hope".
+LONGER = re.compile(r"\b(?:South|North|East|West|New|Mount|Mt\.?|Port|Fort|Lake|San|Santa|Santo|Los|Las|El|La|Saint|St\.?|Upper|Lower|Greater|Great|Old|Big)[ -]$")
+
+
+WEAK = "후보"
+
+
 class Matcher:
-    def __init__(self, targets: Sequence[Target], countries: Dict[str, List[str]], places: Set[str]):
+    def __init__(self, targets: Sequence[Target], countries: Dict[str, List[str]], places: Set[str], nations: Set[str]):
         self.by_core: Dict[str, List[Target]] = defaultdict(list)
+        # A site named after its country ("Coal Zimbabwe Mine") matches every story from there.
         for t in targets:
-            if t.core:
-                self.by_core[t.core.lower()].append(t)
+            for name in dict.fromkeys([t.core, *t.alt]):
+                low = name.lower()
+                if low and low not in nations and not NATIONS.fullmatch(low):
+                    self.by_core[low].append(t)
         self.first: Dict[str, List[str]] = defaultdict(list)  # first word -> cores, longest first
         for core in self.by_core:
             self.first[core.split()[0]].append(core)
@@ -156,6 +210,7 @@ class Matcher:
         self.ko = [(phrase, t) for t in targets for phrase in t.ko]
 
     def countries_in(self, text: str) -> Set[str]:
+        text = NAMED_AFTER.sub(" ", text)
         return {iso for iso, rx in self.countries.items() if rx.search(text)}
 
     def match(self, title: str, *, stated: Sequence[str] = ()) -> List[Tuple[Target, str]]:
@@ -168,10 +223,11 @@ class Matcher:
         found: Dict[str, Tuple[Target, str]] = {t.id: (t, "이름·시설 종류") for phrase, t in self.ko if phrase in title}
         here = self.countries_in(text) | set(stated)
         taken: List[Tuple[int, int]] = []
-        for core in {c for w in set(words) for c in self.first.get(w.strip(".-'"), ())} if words else ():
+        cores = {c for w in words for c in self.first.get(w.strip(".-'"), ())} | {c for w in words if w.endswith("'s") for c in self.first.get(w[:-2], ())}
+        for core in sorted(cores, key=len, reverse=True):
             m = re.search(rf"(?<![\w-]){re.escape(core)}(?!\w)", low)
             # Written as a name: a lower-case word in running text is not one.
-            if not m or not text[m.start()].isupper() or any(a <= m.start() and m.end() <= b and (b - a) > len(core) for a, b in taken):
+            if not m or not text[m.start()].isupper() or LONGER.search(text[:m.start()]) or any(a <= m.start() and m.end() <= b and (b - a) > len(core) for a, b in taken):
                 continue
             hits = self._settle(core, self.by_core[core], low, m, here)
             if hits:
@@ -181,36 +237,51 @@ class Matcher:
         return list(found.values())
 
     def _settle(self, core: str, group: List[Target], low: str, m: re.Match, here: Set[str]) -> List[Tuple[Target, str]]:
-        plain = core in COMMON or core in self.places or all(w in COMMON for w in core.split())
-        isos = {t.iso for t in group}
-        out = []
+        """Facilities this name may mean. WEAK ones are only candidates: kept when a reader confirms them."""
+        plain = core in COMMON or core in self.places or all(w in COMMON for w in core.split()) or len(core) < 5
         rest = low[:m.start()] + " | " + low[m.end():]
-        # The rest of a longer name: "Mount Isa" is not "Isa", "Gold Fields Tarkwa" is fine.
+        out = []
+        near = set()
         for t in group:
             kind = KIND_WORDS[t.kind]
-            beside = bool(re.match(rf"(?:'s)?(?:[ -](?!in\b|at\b|to\b|and\b|as\b|with\b|for\b)[\w-]+){{0,2}}[ -](?:{kind})\b", low[m.end():])
+            beside = bool(re.match(rf"(?:'s)?(?:[ -](?!in\b|at\b|to\b|and\b|as\b|with\b|for\b)[\w-]+){{0,3}}[ -](?:{kind})\b", low[m.end():])
                           or re.search(rf"\b(?:{kind})(?: at| in| of| near)?(?: the)? $", low[:m.start()]))
+            beside = beside or t.kind == "port" and core.startswith("port ")
             typed = beside or bool(re.search(rf"\b(?:{kind})\b", rest))
             goods = "|".join(COMMODITY_WORDS[c] for c in t.commodities if c in COMMODITY_WORDS)
             traded = bool(goods and re.search(rf"\b(?:{goods})\b", rest))
-            company = next((c for c in t.companies if re.search(rf"(?<!\w){re.escape(c.lower())}(?!\w)", rest)), None)
+            company = next((c for c in t.companies + ([t.brand] if t.brand else []) if re.search(rf"(?<!\w){re.escape(fold(c).lower())}(?!\w)", rest)), None)
             country = t.iso in here
-            if here and not country and not company:
-                continue  # the headline is set in another country
             if t.kind == "port" and not beside:
                 continue  # a port shares its name with the city
-            if plain and not (beside and (country or company)):
+            if here and not country and not company and (plain or not (typed or traded)):
+                continue  # set in another country
+            if plain and not beside and not company:
                 continue
-            if company and (typed or traded or country):
+            if not (typed or traded or company or country):
+                if plain or len(core) < 7:
+                    continue
+            if company and (typed or traded or country) and not (plain and not (beside or country)):
                 why = "이름·회사"
-            elif country and (typed or traded):
+            elif country and (beside or (typed or traded) and not plain):
                 why = "이름·나라"
-            elif beside and len(isos) == 1 and not plain and len(core) >= 5:
-                why = "이름·시설 종류"
             else:
-                continue
+                why = WEAK
+            if beside:
+                near.add(t.id)
             out.append((t, why))
-        if len({t.iso for t, _ in out}) > 1 or len(out) > 4:
-            strong = [x for x in out if x[1] == "이름·회사"]
-            out = strong if strong and len({t.iso for t, _ in strong}) == 1 and len(strong) <= 4 else []
-        return out
+        if near:  # "Rumaila oil field" is not the Rumaila power station
+            out = [x for x in out if x[0].id in near or x[1] == "이름·회사"]
+        if not out:
+            return []
+        strong = [x for x in out if x[1] != WEAK]
+        by_company = [x for x in out if x[1] == "이름·회사"]
+        if by_company:
+            out = by_company
+        elif strong:
+            out = strong
+        # Several sites answer to the name: nothing here says which.
+        if len({(t.iso, t.kind, t.core) for t, _ in out}) > 1:
+            out = [(t, WEAK) for t, _ in out]
+        same = len({(t.iso, t.core) for t, _ in out}) == 1  # phases and blocks of one site
+        return sorted(out, key=lambda x: -x[0].size)[:16 if same else 6]
