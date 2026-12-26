@@ -101,6 +101,11 @@ def collect(people: list, state: dict, now: datetime) -> dict:
         if new:
             asked += len(new)
             x_news.group(new, [r for r in rows if "ok" in r], by_id[person], texts, korean.ask)
+    groups = defaultdict(list)
+    for row in articles.values():
+        if row.get("ok") and row["person"] in by_id:
+            groups[row["story"]].append(row)
+    x_news.headlines(groups, {p["id"]: f"{p['name']}, {p['office_en']}" for p in people}, texts, korean.ask)
     note["judged"] = {"asked": asked, "kept": sum(bool(r.get("ok")) for r in articles.values())}
     cutoff = (now.date() - timedelta(DAYS)).isoformat()
     state["articles"] = {k: v for k, v in articles.items() if v["date"] >= cutoff}
@@ -171,7 +176,7 @@ def main() -> int:
     state = {"articles": {}, "posts": {}, "checked": {}, "note": {}, **load(STATE / "x_news.json", {})}
     if state.get("rules") != x_news.RULES:
         for row in state["articles"].values():
-            for field in ("ok", "tells", "story", "post"):
+            for field in ("ok", "tells", "wrote", "story", "post"):
                 row.pop(field, None)
         state["rules"] = x_news.RULES
     failed = not people
@@ -188,7 +193,7 @@ def main() -> int:
         for s in rows:
             print("STORY", s["date"], s["person"]["name"], "| outlets", s["outlets"], "| post", (s["post"] or {}).get("text", "-")[:120].replace("\n", " "))
             for r in sorted(s["all"], key=x_news.score):
-                print("   ", "SHOW" if r in s["articles"] else "more", r["tells"], r["date"], r["outlet"], "|", r["title"][:140])
+                print("   ", "SHOW" if r in s["articles"] else "more", r.get("tells", "?"), r["date"], r["outlet"], "|", r["title"][:140])
         used = {r["id"] for s in rows for r in s["all"]}
         for r in sorted(state["articles"].values(), key=lambda r: r["date"], reverse=True):
             if r["id"] not in used:

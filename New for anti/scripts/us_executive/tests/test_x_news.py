@@ -65,6 +65,17 @@ class Stories(unittest.TestCase):
         self.assertEqual([r["id"] for r in x_news.pick(rows, BESSENT)], ["b"])
         self.assertEqual(x_news.pick(rows[:1], BESSENT), [])
 
+    def test_headlines_are_compared_with_the_post_story_by_story(self):
+        rows = [report("a", "Bessent says truce is extended", post="1"), report("b", "Bessent was right at 16"), report("c", "Yuan jumps after truce")]
+        for row in rows:
+            del row["tells"]
+        seen = []
+        ask = lambda _p, items, _s: seen.extend(items) or [{"key": "k", "says": [1], "adds": [3]}]  # noqa: E731
+        x_news.headlines({"k": rows}, {"scott-bessent": "Scott Bessent"}, {"1": "Truce extended to July."}, ask)
+        self.assertEqual([r["tells"] for r in rows], ["says", "other", "adds"])
+        self.assertEqual(seen[0]["post"], "Truce extended to July.")
+        self.assertEqual(x_news.headlines({"k": rows}, {}, {}, ask), 0)
+
     def test_one_report_is_shown_and_a_second_only_with_another_angle(self):
         rows = [report("a", "Bessent says coal tariff will boost mines", "Yahoo Finance", "2026-12-19"), report("b", "Bessent says coal tariff will boost miners", "Local Paper", "2026-12-19"),
                 report("c", "Bessent says coal tariff to boost mines", "Reuters")]
