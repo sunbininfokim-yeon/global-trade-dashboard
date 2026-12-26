@@ -2,9 +2,10 @@
 name: US election polls weekly
 run-name: US election polls daily (${{ github.event_name }})
 
+# 2026 중간선거가 끝나 예약 수집을 멈췄다 (2026-12-26). 후보 대결 조사는 12-18 자료로 고정한다.
+# 제공처 API 도 polling.votehub.com 으로 옮겨 형식이 달라졌다. 현재 여론 지표는
+# us_opinion_polls_refresh.yml 이 받는다. PR 검증과 수동 실행은 그대로 둔다.
 on:
-  schedule:
-    - cron: '10 21 * * *' # Daily 06:10 KST; includes post-election health/results refresh
   workflow_dispatch:
   pull_request:
     paths:
