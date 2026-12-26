@@ -223,7 +223,7 @@ def fetch_port_sizes(config: dict[str, Any], today: date, sleep: Callable[[float
 
 # --------------------------------------------------------------------- matrix
 
-def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]], min_kg: float = UNIT_CHECK_MIN_KG) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Rows whose weight cannot be right, re-weighed from their value.
 
     Oil and gas have one world price, so a big flow declared at a fifth of the year's median
@@ -232,7 +232,7 @@ def repair_weights(config: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[
 
     seg_of, check = hs_to_segment(config), set(config.get("unit_value_check", []))
     price: dict[tuple[str, str], list[float]] = defaultdict(list)
-    usable = lambda r: seg_of.get(r["hs"]) in check and r["net_wgt_kg"] >= UNIT_CHECK_MIN_KG and r["value_usd"] > 0
+    usable = lambda r: seg_of.get(r["hs"]) in check and r["net_wgt_kg"] >= min_kg and r["value_usd"] > 0
     for r in rows:
         if usable(r):
             price[(r["hs"], r["year"])].append(r["value_usd"] / r["net_wgt_kg"])
@@ -301,6 +301,8 @@ def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]
         cell[1] += r["value_usd"]
         cell[2] = r["year"]
 
+    # An exporter whose own figures cannot be right: the importer's report wins where there is one.
+    prefer_mirror = {(e["reporter"], e["segment"]) for e in config.get("prefer_importer", [])}
     pairs: dict[tuple[str, str, str], dict[str, Any]] = {}
     for key in set(x) | set(m):
         hs, origin, dest = key
@@ -308,6 +310,8 @@ def matrix(config: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]
             continue
         own, mirror = x.get(key, [0.0, 0.0, ""]), m.get(key, [0.0, 0.0, ""])
         use = own if own[0] >= mirror[0] else mirror
+        if mirror[0] > 0 and (origin, seg_of[hs]) in prefer_mirror:
+            use = mirror
         if use[0] <= 0:
             continue
         cell = pairs.setdefault((seg_of[hs], origin, dest), {"t": 0.0, "usd": 0.0, "own_t": 0.0, "mirror_t": 0.0, "years": set()})
@@ -1057,6 +1061,7 @@ def build(config: dict[str, Any], rows: list[dict[str, Any]], lanes: dict[str, A
         "weight_repairs": mat["repaired"],
         "sea_rules": config.get("sea_share", []),
         "excluded": config.get("excluded", []),
+        "prefer_importer": config.get("prefer_importer", []),
     }
 
 

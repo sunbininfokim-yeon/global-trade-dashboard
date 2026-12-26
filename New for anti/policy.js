@@ -138,13 +138,13 @@
 
   // 예산 (PR #758 handoff): static public data, loads only on entry.
   let budgetPromise = null;
-  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=5')
+  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=6')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { budgetPromise = null; throw err; }));
 
   // 부처별 보고서·지시·규제·의회·예산: static snapshots, no policy API needed.
   let departmentsPromise = null;
-  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=2')
+  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=7')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { departmentsPromise = null; throw err; }));
 

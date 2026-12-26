@@ -41,6 +41,8 @@ on:
       - 'KR to US semiconductor daily'
       - 'Refresh official election results'
       - 'Refresh US executive board'
+      - 'Refresh US officials statements'
+      - 'Refresh US officials X reports'
       - 'Fetch ICRISAT Data'
       - 'FuelEU pool market refresh'
       - 'Fetch ICRISAT India yield snapshot (one-shot)'
@@ -206,6 +208,26 @@ jobs:
             exit 0
           fi
           printf '%s' "$GH_DISPATCH_TOKEN" | npx wrangler secret put GH_DISPATCH_TOKEN
+      # Same single-place rule for the EIA key: gas_storage_daily.yml and the
+      # Worker both use it, and it was rejected in both in 2026-12. A key EIA
+      # does not accept is never copied over the Worker's current one.
+      - name: Sync EIA_API_KEY to the Worker
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          if [ -z "$EIA_API_KEY" ]; then
+            echo "::warning::EIA_API_KEY secret is not set; the Worker keeps its current key"
+            exit 0
+          fi
+          code=$(printf 'url = "https://api.eia.gov/v2/?api_key=%s"\n' "$EIA_API_KEY" \
+            | curl -s -o /dev/null -m 30 -w '%{http_code}' -K -) || true
+          if [ "$code" != "200" ]; then
+            echo "::warning::EIA answered HTTP $code to EIA_API_KEY; the Worker keeps its current key"
+            exit 0
+          fi
+          printf '%s' "$EIA_API_KEY" | npx wrangler secret put EIA_API_KEY
       # 인도네시아 의미검색: the flag ships in wrangler.jsonc; the key is a Worker
       # secret. Logs only whether the secret exists (never its value) and what
       # the live API reports. Never fails the deploy -- data still ships.

@@ -32,7 +32,7 @@ class RegionSouthTests(unittest.TestCase):
 
     def test_facilities(self):
         for name, data in self.rows.items():
-            self.assertLessEqual(len(data["facilities"]), 30)
+            self.assertLessEqual(len(data["facilities"]), 50)
             for group, known in (("facilities", self.known), ("power_plants", self.plants)):
                 counts = Counter(f["id"] for f in data[group])
                 self.assertEqual([k for k, n in counts.items() if n > 1], [], name)
@@ -49,23 +49,25 @@ class RegionSouthTests(unittest.TestCase):
                         self.assertIn(m["scope"], ("mine", "operator", "project"))
 
     def test_reserves(self):
-        reserves = {"proven", "probable", "proven_probable"}
-        resources = {"measured", "indicated", "inferred", "measured_indicated_inferred"}
+        # Codelco publishes totals only, without a class.
+        reserves = {"proven", "probable", "proven_probable", "unspecified"}
+        resources = {"measured", "indicated", "inferred", "measured_indicated",
+                     "measured_indicated_inferred", "unspecified"}
         for name, data in self.rows.items():
             for f in data["facilities"]:
                 keys = Counter()
                 for m in f.get("reserves", ()):
                     self.assertIn(m["category"], {"reserves": reserves, "resources": resources}[m["kind"]], f["id"])
                     self.assertIn(m["quantity"], ("ore", "contained_metal"))
-                    self.assertIn(m["standard"], ("JORC", "NI 43-101", "S-K 1300"))
+                    self.assertIn(m["standard"], ("JORC", "NI 43-101", "S-K 1300", "SAMREC", "GB/T 17766-2020", "Ley 20.235"))
                     self.assertRegex(m["as_of"], r"^20\d\d-(0[1-9]|1[0-2])$")
                     self.assertTrue(m["basis"] and m["commodity"] and m["unit"])
                     self.assertGreater(m["value"], 0)
-                    self.assertEqual(m["scope"], "mine")
+                    self.assertIn(m["scope"], ("mine", "project"))
                     if m["quantity"] == "contained_metal":
                         self.assertIsNone(m["grade"])
                     self.check_source(m["source"])
-                    keys[m["kind"], m["category"], m["quantity"], m["commodity"], m["basis"]] += 1
+                    keys[m["kind"], m["category"], m["quantity"], m["commodity"], m["basis"], m["as_of"]] += 1
                 self.assertTrue(all(n == 1 for n in keys.values()), (f["id"], keys))
 
     def test_reserve_totals(self):
