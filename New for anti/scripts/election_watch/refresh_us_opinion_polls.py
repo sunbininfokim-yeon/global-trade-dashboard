@@ -6,7 +6,11 @@
   - Emerson College 의 공개 RSS: 주별 대통령 지지도. 한 문장 안에 찬반이 함께 있을 때만 받는다.
 나머지(다른 기관의 주별 조사, 법안·정책 문항)는 원문을 대조한 config/usa_polls/opinion_2026.json.
 
-Wave Research(체계적 수집 금지 약관)와 Civiqs(약관 접근 차단)의 50개 주 추정치는 받지 않는다.
+무료 이용 조건을 지킬 수 있는 출처만 쓴다 (사용자 지시 2026-12-26). 기관마다 config 의 source_terms 에
+근거를 적고, 적히지 않은 기관의 줄이 있으면 검사가 멈춘다.
+  - YouGov: CC BY-NC 이고 자동 추출을 금지한다 -> 수치를 싣지 않고 policy_links 로 원문만 연결.
+    (VoteHub 가 CC BY 로 배포하는 목록에 든 YouGov 지지도는 VoteHub 자료로서 쓴다.)
+  - Wave Research(체계적 수집 금지)·Civiqs(약관 접근 차단): 링크만.
 실패하면 마지막 정상 자료를 남기고 비정상 종료한다. 값을 추정해 채우지 않는다.
 """
 import argparse
@@ -28,6 +32,10 @@ CONFIG = ROOT / 'config/usa_polls/opinion_2026.json'
 OUTPUT = ROOT.parent.parent / 'public/data/usa_opinion_polls_v1.json'
 API = 'https://polling.votehub.com/polls'
 EMERSON = 'https://emersoncollegepolling.com/category/state-polls/feed/'
+EMERSON_DELAY = 10  # robots.txt 의 Crawl-delay
+BLOCKED_SOURCES = ('yougov', 'wave research', 'civiqs', 'cbs')
+ELECTION_2026 = '2026-11-03'
+SECTORS = ('president', 'party', 'next', 'mood')
 AVERAGE_DAYS = 21
 MIN_POLLSTERS = 3
 TREND_POLLSTERS = 5  # 기관이 적으면 추세가 기관 구성 변화를 보여 줄 뿐이다.
@@ -222,12 +230,27 @@ def validate_config(config, as_of):
         require(https(row.get('source_url')), f'{label}: source_url')
         require(row.get('pollster') and row.get('checked_on', '') >= row['end'], f'{label}: review')
 
+    terms = config['source_terms']
+    for name, term in terms.items():
+        require(term['status'] in ('licensed', 'citation') and https(term['url']) and term['condition_ko'], f'terms {name}')
+    for row in config['states'] + config['national'] + config['policy']:
+        require(row['pollster'] in terms, f"{row['pollster']}: 무료 이용 조건 미확인")
+        require(not any(name in (row['pollster'] + ' ' + row['source_url']).lower() for name in BLOCKED_SOURCES),
+                f"{row['pollster']}: 이용 조건상 수치를 실을 수 없는 출처")
+        # KFF 는 PDF 직접 링크를 금지한다.
+        require(row['pollster'] != 'KFF' or not row['source_url'].endswith('.pdf'), 'KFF: PDF link')
+    for row in config['policy_links']:
+        require('answers' not in row and row['reason_ko'] and https(row['source_url']), f"link {row['id']}")
+
     for row in config['states']:
         common(row, f"state {row.get('state')}")
         require(row['state'] in STATES, 'state code')
         require(0 < row['approve'] + row['disapprove'] <= 101, f"state {row['state']}: total")
     for row in config['national']:
         common(row, f"national {row.get('topic')}")
+        require(row['sector'] in SECTORS and row['answers'], f"national {row.get('label_ko')}: sector")
+        require(sum(a['pct'] for a in row['answers']) <= 102, f"national {row['label_ko']}: total")
+        require(all(a['side'] in ('for', 'against', 'neutral', 'dem', 'gop') for a in row['answers']), 'national sides')
     ids = set()
     for row in config['policy']:
         label = f"policy {row.get('id')}"
@@ -263,9 +286,13 @@ def build(config, provider, feed_rows, as_of, fetched_at):
     approval_choices = {'Approve': 'approve', 'Disapprove': 'disapprove'}
     fields = ('approve', 'disapprove')
     metrics = {}
-    for key, polls in (('president', provider['president']), ('congress', provider['congress'])):
-        rows = one_per_release([r for r in (normalize(p, approval_choices, as_of) for p in polls) if r])
+    favorable = {'Favorable': 'approve', 'Unfavorable': 'disapprove'}
+    for key, choices in (('president', approval_choices), ('congress', approval_choices), ('vance', favorable)):
+        rows = one_per_release([r for r in (normalize(p, choices, as_of) for p in provider[key]) if r])
         metrics[key] = {'average': average(rows, as_of, fields), 'trend': trend(rows, as_of, fields), 'polls': rows[:20]}
+    # 중간선거는 끝났다. 선거일 직전 평균을 고정값으로 보여 준다.
+    ballot = one_per_release([r for r in (normalize(p, {'Dem': 'dem', 'Rep': 'gop'}, as_of) for p in provider['ballot'] if p['subject'] == '2026') if r])
+    generic = average(ballot, ELECTION_2026, ('dem', 'gop'))
     require(len(metrics['president']['polls']) >= 5, 'too few presidential approval polls')
     return {
         'schema': 'usa_opinion_polls_v1', 'as_of': as_of, 'fetched_at': fetched_at,
@@ -274,12 +301,13 @@ def build(config, provider, feed_rows, as_of, fetched_at):
             f'기관이 {MIN_POLLSTERS}곳보다 적으면 평균을 내지 않습니다.',
             '주별 수치는 각 기관이 발표한 개별 조사입니다. 조사 시점과 대상이 달라 주끼리 순위를 매기지 않습니다.',
             '찬반 비율은 문항 표현에 따라 크게 달라집니다. 법안 이름을 직접 물은 문항과 관련 쟁점 문항을 나눠 표시합니다.'],
-        'sources': [{'name': 'VoteHub', 'url': 'https://votehub.com/polls/', 'license': 'CC BY 4.0', 'role_ko': '전국 지지도·2028 경선 조사 목록'},
+        'sources': [{'name': 'VoteHub', 'url': 'https://votehub.com/polls/', 'license': 'CC BY 4.0', 'license_url': 'https://creativecommons.org/licenses/by/4.0/', 'role_ko': '전국 지지도·2028 경선 조사 목록'},
                     {'name': 'Emerson College Polling', 'url': EMERSON, 'role_ko': '주별 대통령 지지도'}],
         # 약관상 자동 수집하지 않고 링크만 둔다.
         'external_trackers': [{'name': 'Wave Research 주간 추정(50개 주)', 'url': 'https://wavepolling.com/results/'},
                               {'name': 'Civiqs 추적(50개 주)', 'url': 'https://civiqs.com/results/approve_president_trump_2025'}],
         'populations': POPULATIONS, 'metrics': metrics, 'primaries_2028': primaries(provider['primary'], as_of),
+        'generic_ballot_2026': generic, 'source_terms': config['source_terms'], 'policy_links': config['policy_links'],
         'national': config['national'], 'states': build_states(config['states'], feed_rows, as_of), 'policy': config['policy']}
 
 
@@ -299,19 +327,24 @@ def main():
     try:
         provider = {'president': fetch_votehub('approval', since(390), 'Donald Trump'),
                     'congress': fetch_votehub('approval', since(390), 'Congress'),
+                    'vance': fetch_votehub('favorability', since(390), 'JD Vance'),
+                    'ballot': fetch_votehub('generic-ballot', '2026-10-01'),
                     'primary': fetch_votehub('presidential-primary', since(120))}
+        previous = json.loads(args.output.read_text()) if args.output.exists() else {}
+        kept = [{'state': code, **row} for code, rows in previous.get('states', {}).items() for row in rows
+                if row.get('verification') == 'auto_feed']
         feed_status, feed_rows = 'ok', []
         try:
-            for page in range(1, 6):
+            # 새 조사는 앞쪽에 붙는다. 이미 받은 줄은 이전 파일에서 이어 오므로 두 쪽이면 된다.
+            for page in (1, 2):
+                if page > 1:
+                    sleep(EMERSON_DELAY)
                 feed_rows += emerson_state_approval(http_get(EMERSON + (f'?paged={page}' if page > 1 else '')), args.as_of)
         except (OSError, ValueError, ET.ParseError) as exc:
             # 주별 피드가 막혀도 전국 자료는 낸다. 이미 받은 주별 줄은 이전 파일에서 이어 온다.
             feed_status = f'carried_forward:{type(exc).__name__}'
             print('::warning::Emerson state feed unavailable; previous state rows kept')
-            if args.output.exists():
-                previous = json.loads(args.output.read_text())
-                feed_rows = [{'state': code, **row} for code, rows in previous.get('states', {}).items() for row in rows
-                             if row.get('verification') == 'auto_feed']
+        feed_rows = kept + feed_rows
         data = build(config, provider, feed_rows, args.as_of, datetime.now(timezone.utc).isoformat(timespec='seconds'))
         data['state_feed_status'] = feed_status
     except (OSError, ValueError, KeyError, TypeError) as exc:

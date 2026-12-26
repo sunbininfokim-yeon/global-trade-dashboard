@@ -83,6 +83,23 @@ class OpinionPollTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.validate_config(broken, DAY)
 
+    def test_free_use_terms_are_enforced(self):
+        # YouGov 는 자동 추출 금지, 조건 미확인 기관은 추가 불가, KFF 는 PDF 직접 링크 금지.
+        for change in ({'pollster': 'Economist/YouGov'}, {'pollster': 'Unknown Poll'},
+                       {'source_url': 'https://yougov.com/en-us/daily-results/x'}, {'pollster': 'KFF', 'source_url': 'https://files.kff.org/a.pdf'}):
+            broken = json.loads(mod.CONFIG.read_text())
+            broken['policy'][0].update(change)
+            with self.assertRaises(ValueError, msg=str(change)):
+                mod.validate_config(broken, DAY)
+        broken = json.loads(mod.CONFIG.read_text())
+        broken['policy_links'][0]['answers'] = []
+        with self.assertRaises(ValueError):
+            mod.validate_config(broken, DAY)
+
+    def test_every_sector_has_rows(self):
+        config = json.loads(mod.CONFIG.read_text())
+        self.assertEqual({r['sector'] for r in config['national']}, set(mod.SECTORS))
+
     def test_reviewed_state_row_replaces_feed_row(self):
         base = {'state': 'IA', 'pollster': 'E', 'start': '2026-10-01', 'end': '2026-10-02', 'approve': 1, 'disapprove': 2}
         out = mod.build_states([{**base, 'approve': 9}], [base, {**base, 'end': '2024-10-02'}], DAY)

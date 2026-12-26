@@ -38,3 +38,20 @@
 .us-opinion > .elections-detail-section { margin-top: 24px; }
 .us-opinion > .elections-detail-section:first-child { margin-top: 0; }
 .us-opinion .section-title { margin-bottom: 8px; }
+.us-opinion { --dem: #60a5fa; --gop: #f87171; }
+.us-opinion i.is-dem { background: var(--dem); }
+.us-opinion i.is-gop { background: var(--gop); }
+.us-opinion-party { display: inline-block; margin-right: 6px; font-size: 12px; font-weight: 600; }
+.us-opinion-party.is-dem { color: var(--dem); }
+.us-opinion-party.is-gop { color: var(--gop); }
+.us-opinion-tabs { position: sticky; top: -16px; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; margin: 0 0 20px; padding: 8px 0; background: #0f172a; }
+.us-opinion-tabs button { padding: 8px 10px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: #e2e8f0; text-align: left; cursor: pointer; }
+.us-opinion-tabs button:hover { border-color: #64748b; }
+.us-opinion-tabs button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.us-opinion-tabs button[aria-selected="true"] { border-color: #38bdf8; background: #0c3a4d; }
+.us-opinion-tabs b { display: block; font-size: 13px; }
+.us-opinion-tabs span { display: block; font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.us-opinion [data-opinion-panel] > .elections-detail-section { margin-top: 24px; }
+.us-opinion [data-opinion-panel] > .elections-detail-section:first-child { margin-top: 0; }
+.us-opinion > .elections-disclosure { margin-top: 24px; }
+@media (max-width: 480px) { .us-opinion-tabs { position: static; grid-template-columns: repeat(3, 1fr); } }
