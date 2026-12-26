@@ -6,7 +6,7 @@ import { usaLegislature } from './special/usa-legislature.js?v=24';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo9';
+} from './special/usa-politics-news.js?v=usgeo10';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
 import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';

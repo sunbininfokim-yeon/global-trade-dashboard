@@ -213,8 +213,8 @@ const SIGNAL_PAGES = [
         slots: [
             { label: '미 국채 2년', value: 'US2Y', fmt: 'pct2' },
             { label: '미 국채 10년', value: 'US10Y', fmt: 'pct2' },
-            { label: '일본 국채 10년', value: 'JP10Y', fmt: 'pct2', symbol: 'JP10Y' },
-            { label: '영국 길트 10년', value: 'UK10Y', fmt: 'pct2', symbol: 'UK10Y' }
+            { label: '일본 국채 10년', value: 'JP10Y', fmt: 'pct2', symbol: 'fred:IRLTLT01JPM156N' },
+            { label: '영국 길트 10년', value: 'UK10Y', fmt: 'pct2', symbol: 'fred:IRLTLT01GBM156N' }
         ]
     },
     {
@@ -6955,11 +6955,23 @@ const openChartModal = async (indicatorTitle, symbolOverride, withMovingAverage 
     let data = [];
 
     try {
+        // 'fred:<series>' marks a series Yahoo does not carry (JP/UK 10Y);
+        // those are monthly, so 60 rows is the same five-year view.
+        const fredId = symbol.startsWith('fred:') ? symbol.slice(5) : '';
         const query = withMovingAverage ? '&interval=1d&range=2y' : '';
-        const res = await fetch(`/api/macro?source=yfinance&symbol=${symbol}${query}`);
+        const res = await fetch(fredId
+            ? `/api/macro?source=fred&series_id=${fredId}&limit=60`
+            : `/api/macro?source=yfinance&symbol=${symbol}${query}`);
         const result = await res.json();
 
-        if (result.chart && result.chart.result && result.chart.result[0]) {
+        if (fredId) {
+            (result.observations || []).slice().reverse().forEach((o) => {
+                const v = parseFloat(o.value);
+                if (!Number.isFinite(v)) return;
+                labels.push(o.date.slice(0, 7));
+                data.push(v);
+            });
+        } else if (result.chart && result.chart.result && result.chart.result[0]) {
             const chartData = result.chart.result[0];
             const timestamps = chartData.timestamp || [];
             const closePrices = chartData.indicators.quote[0].close || [];
