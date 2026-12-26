@@ -322,3 +322,19 @@
 .israel-government-support header span { color:var(--isr-muted);font-size:10px; }
 .israel-government-support b { display:block;font-size:11px;margin-top:10px; }
 @media(max-width:620px) { .israel-government-summary,.israel-government-factions,.israel-government-support { grid-template-columns:minmax(0,1fr); } }
+
+.israel-stability-members { display:flex;flex-wrap:wrap;gap:7px;margin:16px 0; }
+.israel-stability-members span { background:#192b42;border:1px solid var(--isr-border);border-radius:6px;padding:6px 9px;font-size:11px;color:#becfe3; }
+.israel-government-support article[data-israel-stability-role=outside_support] { border-top-color:#5bd8b3; }
+.israel-government-support article[data-israel-stability-role=abstained] { border-top-color:#ba9bf7; }
+.israel-risk-chain { display:flex;align-items:center;gap:10px;padding:13px;background:#142034;border:1px solid var(--isr-border);border-radius:8px;margin:12px 0 18px;font-size:12px; }
+.israel-risk-chain span { flex:1;min-width:0; }
+.israel-risk-chain b { color:#7aa2c1; }
+.israel-risk-calendar { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+.israel-risk-calendar article { min-width:0;padding:12px;border:1px solid var(--isr-border);border-radius:8px;background:#111e30; }
+.israel-risk-calendar h6 { font-size:13px;margin-bottom:6px; }
+.israel-risk-calendar time { display:block;color:#9ec6e4;font-size:15px; }
+.israel-risk-calendar small { color:var(--isr-muted);font-size:10px; }
+.israel-risk-calendar p { color:#b8c7db;font-size:12px; }
+.israel-risk-calendar footer { font-size:10px; }
+@media(max-width:620px) { .israel-risk-calendar { grid-template-columns:minmax(0,1fr); } .israel-risk-chain { flex-direction:column;align-items:flex-start; } .israel-risk-chain b { transform:rotate(90deg);align-self:center; } }

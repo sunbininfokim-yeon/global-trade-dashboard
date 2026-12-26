@@ -1,0 +1,333 @@
+{
+  "schema": "israel_government_stability_v1",
+  "cycle": "knesset-26",
+  "reviewed_on": "2026-12-26",
+  "status": "sworn_in",
+  "review_status": "reported",
+  "sworn_in_date": "2026-12-10",
+  "prime_minister_ko": "가디 아이젠콧",
+  "opposition_leader_ko": "베냐민 네타냐후",
+  "event_source_ids": [
+    "toi-inauguration",
+    "jpost-inauguration"
+  ],
+  "official_event_verified": false,
+  "vote": {
+    "date": "2026-12-10",
+    "for_votes": 58,
+    "against_votes": 50,
+    "other": 12,
+    "abstentions": null,
+    "absent": null,
+    "source_ids": [
+      "toi-inauguration",
+      "jpost-inauguration"
+    ],
+    "note_ko": "기권·불참 합계 12명. 보도 간 세부 분류가 달라 기권/불참 개별 값은 보류."
+  },
+  "coalition_members": 54,
+  "coalition_factions": [
+    {
+      "id": "isr26:yashar-current",
+      "name_ko": "야샤르 · 합류 6명 포함",
+      "members": 27,
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    },
+    {
+      "id": "isr26:yesh-atid-current",
+      "name_ko": "예시 아티드",
+      "members": 5,
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    },
+    {
+      "id": "isr26:democrats-current",
+      "name_ko": "민주당",
+      "members": 8,
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    },
+    {
+      "id": "isr26:yb-current",
+      "name_ko": "이스라엘 베이테누",
+      "members": 7,
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    },
+    {
+      "id": "isr26:utj-current",
+      "name_ko": "통합토라유다",
+      "members": 7,
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    }
+  ],
+  "outside_roles": [
+    {
+      "list_id": "k26:עם",
+      "name_ko": "라암",
+      "role": "outside_support",
+      "note_ko": "신임 표결 찬성 · 입각 정당으로 확인되지 않음. 예산·안보 법안까지 포괄적으로 약속한 것은 아님.",
+      "source_ids": [
+        "toi-inauguration",
+        "jns-budget"
+      ]
+    },
+    {
+      "list_id": "k26:ודם",
+      "name_ko": "공동명부",
+      "role": "abstained",
+      "note_ko": "신임 표결 기권 보도 · 찬성이나 입각으로 표시하지 않음. 향후 표결 방침은 개별 확인 필요.",
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    }
+  ],
+  "key_ministers": [
+    {
+      "name_ko": "가디 아이젠콧",
+      "office_ko": "총리",
+      "source_ids": [
+        "jpost-inauguration"
+      ]
+    },
+    {
+      "name_ko": "야이르 라피드",
+      "office_ko": "외무",
+      "source_ids": [
+        "jpost-inauguration"
+      ]
+    },
+    {
+      "name_ko": "아비그도르 리버만",
+      "office_ko": "국방",
+      "source_ids": [
+        "jpost-inauguration"
+      ]
+    },
+    {
+      "name_ko": "리란 아비샤르 벤호린",
+      "office_ko": "재무",
+      "source_ids": [
+        "jpost-inauguration"
+      ]
+    },
+    {
+      "name_ko": "야이르 골란",
+      "office_ko": "공공안전",
+      "source_ids": [
+        "jpost-inauguration"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "budget",
+      "title_ko": "예산 미통과 → 조기총선 경로",
+      "signal_ko": "핵심 법적 관문",
+      "facts_ko": "2027년 예산 처리 시한이 정부 존속의 관문으로 보도됩니다.",
+      "trigger_ko": "적용되는 법정 기한까지 예산이 성립하지 않을 때 해산·선거 경로가 문제됩니다.",
+      "watch_ko": "정부 제출·각 독회·법률고문 서한·시한 변경을 확인. 예산안 한 차례 부결을 즉시 해산으로 보지 않음.",
+      "source_ids": [
+        "jns-budget",
+        "knesset-law"
+      ]
+    },
+    {
+      "id": "conscription",
+      "title_ko": "병역법과 예산의 연결",
+      "signal_ko": "정치적 선행조건",
+      "facts_ko": "협약 분석은 취임 후 90일 내 복무 기본법 처리와 예산 최종 처리의 선후 조건을 설명합니다.",
+      "trigger_ko": "복무 기본법 지연·사법 제동이 예산 합의 및 UTJ 지지에 영향을 줄 수 있습니다.",
+      "watch_ko": "협약 조항·표결 진행·판결·UTJ 공식 통보. 90일 약속을 법정 해산일로 해석하지 않음.",
+      "source_ids": [
+        "jpost-agreement"
+      ]
+    },
+    {
+      "id": "defections",
+      "title_ko": "명목 의석과 실제 표의 차이",
+      "signal_ko": "출범 표결에서 관측",
+      "facts_ko": "UTJ 및 기존 야당 블록 소속 일부 의원이 출범 신임에 반대했습니다.",
+      "trigger_ko": "이탈·불참·기권이 다음 주요 법안의 찬반 구조를 바꿀 수 있습니다.",
+      "watch_ko": "최근 기명 표결과 실제 의원 이적 확인. 과거 58표를 현재의 고정 지지로 계산하지 않음.",
+      "source_ids": [
+        "toi-inauguration"
+      ]
+    },
+    {
+      "id": "outside",
+      "title_ko": "외부 지지는 사안별",
+      "signal_ko": "지원 조건 확인 필요",
+      "facts_ko": "라암은 입각 없이 신임을 지지했고 공동명부는 기권했습니다. 라암의 지속 지원 조건이 보도됩니다.",
+      "trigger_ko": "외부 지원이 예산·안보 의제에서 바뀌면 다수 확보가 어려워질 수 있습니다.",
+      "watch_ko": "라암의 서명 합의·공식 입장과 공동명부의 개별 방침. 아랍계 의석을 한 묶음으로 합산하지 않음.",
+      "source_ids": [
+        "jns-budget",
+        "toi-inauguration"
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "service",
+      "label_ko": "복무 기본법 · 취임 후 90일 약속",
+      "date": null,
+      "date_status": "agreement_relative",
+      "official_date_verified": false,
+      "completion_status": "unverified",
+      "note_ko": "협약상 목표 · 법정 해산 기한 아님. 달력 날짜를 자동 산출하지 않음.",
+      "source_ids": [
+        "jpost-agreement"
+      ]
+    },
+    {
+      "id": "budget-submit",
+      "label_ko": "예산안 제출",
+      "date": "2027-03-06",
+      "date_status": "reported",
+      "official_date_verified": false,
+      "completion_status": "unverified",
+      "note_ko": "JNS가 법률고문 서한을 인용한 날짜 · 서한 원문 확인 보류.",
+      "source_ids": [
+        "jns-budget"
+      ]
+    },
+    {
+      "id": "budget-pass",
+      "label_ko": "예산 처리 시한",
+      "date": "2027-05-09",
+      "date_status": "reported",
+      "official_date_verified": false,
+      "completion_status": "unverified",
+      "note_ko": "보도상 날짜 · 현행 법문·휴일 계산·시한 변경 원문 대조 전 확정 법정일로 표시하지 않음.",
+      "source_ids": [
+        "jns-budget"
+      ]
+    }
+  ],
+  "legal_paths": [
+    {
+      "id": "budget",
+      "title_ko": "예산 법정 기한 미준수",
+      "effect_ko": "법정 요건에 따른 의회 해산·조기선거 경로",
+      "source_ids": [
+        "knesset-law"
+      ]
+    },
+    {
+      "id": "no-confidence",
+      "title_ko": "건설적 불신임",
+      "effect_ko": "의원 과반이 대안 정부에 신임을 주는 교체 경로 · 그 자체가 즉시 총선은 아님",
+      "source_ids": [
+        "government-law"
+      ]
+    },
+    {
+      "id": "dissolution",
+      "title_ko": "의회 해산법",
+      "effect_ko": "의회가 해산법을 통과시키는 조기총선 경로 · 정당의 정치적 발언과 법 통과는 별개",
+      "source_ids": [
+        "knesset-law"
+      ]
+    }
+  ],
+  "elections_called": null,
+  "next_election_date": null,
+  "collapse_probability": null,
+  "sources": {
+    "toi-inauguration": {
+      "url": "https://www.timesofisrael.com/gadi-eisenkot-sworn-in-as-israels-15th-prime-minister-ending-netanyahu-era/",
+      "publisher_ko": "타임스 오브 이스라엘",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "12월 10일 출범·58대50, UTJ 참여·일부 반대, 라암 찬성·공동명부 기권을 보도."
+    },
+    "jpost-inauguration": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917786",
+      "publisher_ko": "예루살렘 포스트",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "출범·장관 직책·58대50 확인. 잔여 12명을 기권으로 표현해 기권/불참 세부는 다른 보도와 불일치."
+    },
+    "jpost-agreement": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917848",
+      "publisher_ko": "예루살렘 포스트 협약 분석",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "90일 복무 기본법·예산 최종 처리 선행조건·UTJ 단계적 제재를 설명. 협약 원문 검증과 구분."
+    },
+    "jns-budget": {
+      "url": "https://www.jns.org/analysis/a-second-vote-of-confidence-can-eisenkot-pass-the-budget",
+      "publisher_ko": "JNS 예산 분석",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "12월 21일 보도. 예산 제출 3월 6일·처리 5월 9일과 외부 지지 조건을 설명. 법률고문 서한 원문 미확보."
+    },
+    "crs-mirror": {
+      "url": "https://www.everycrsreport.com/reports/IN12764.html",
+      "publisher_ko": "CRS 보고서 재수록 · 12월 15일",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "원본 의회 사이트는 미열람. 이 URL은 재수록이며 정부 구성·예산/병역 연결 교차 확인에 사용."
+    },
+    "government-law": {
+      "url": "https://main.knesset.gov.il/EN/activity/documents/BasicLawsPDF/BasicLawTheGovernment.pdf",
+      "publisher_ko": "기본법 정부 · 의회 영문 번역",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "제28조 건설적 불신임. 2023년 8월까지 개정 반영 비공식 영문 번역."
+    },
+    "knesset-law": {
+      "url": "https://main.knesset.gov.il/EN/activity/Documents/BasicLawsPDF/BasicLawTheKnesset.pdf",
+      "publisher_ko": "기본법 크네세트 · 의회 영문 번역",
+      "body_opened": true,
+      "evidence_eligible": true,
+      "checked_on": "2026-12-26",
+      "note_ko": "제34·36a조 해산/예산 경로. 2023년 1월까지 개정 반영 비공식 영문 번역."
+    },
+    "official-inauguration-held": {
+      "url": "https://main.knesset.gov.il/news/pressreleases/pages/press10.12.26jj.aspx",
+      "publisher_ko": "의회 출범 보도자료",
+      "body_opened": false,
+      "evidence_eligible": false,
+      "checked_on": "2026-12-26",
+      "note_ko": "열기 결과 읽을 수 있는 본문 0행. 검색 요약을 공식 본문 열람으로 승격하지 않음."
+    },
+    "official-agreement-held": {
+      "url": "https://fs.knesset.gov.il/26/Plenum/26_plm_agr_16870676.pdf",
+      "publisher_ko": "의회 협약 PDF",
+      "body_opened": false,
+      "evidence_eligible": false,
+      "checked_on": "2026-12-26",
+      "note_ko": "PDF는 반환됐으나 읽을 수 있는 텍스트와 조항을 확보하지 못함. 원문 검증 근거로 미채택."
+    },
+    "crs-original-held": {
+      "url": "https://www.congress.gov/crs-product/IN12764",
+      "publisher_ko": "CRS 원본",
+      "body_opened": false,
+      "evidence_eligible": false,
+      "checked_on": "2026-12-26",
+      "note_ko": "본문 접근 실패. 재수록과 원본 접근을 구분."
+    }
+  },
+  "limitations_ko": [
+    "출범·표결은 보도 본문 대조 기준이며 의회 개별 원문 열람은 보류입니다.",
+    "54명은 출범 당시 명목 소속 합계이며 신임 58표와 다른 개념입니다. 현재 실시간 지지 의석으로 보지 않습니다.",
+    "조기총선 확정·예산/병역 처리 완료 여부는 이번 검토에서 확인하지 못했습니다.",
+    "위험 항목은 관측 사실과 조건부 경로입니다. 확률·점수·특정 붕괴일을 만들지 않습니다.",
+    "법령은 의회 사이트의 2023년 반영 비공식 영문 번역입니다. 최신 히브리어 법문·법률고문 서한 검증은 별도입니다."
+  ]
+}

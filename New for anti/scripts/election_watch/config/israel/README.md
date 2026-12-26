@@ -216,3 +216,32 @@ translation incorporating amendments through 15 August 2023. This does not
 promote the old October access receipt or certify the current Hebrew text.
 The president's homepage opened but did not supply a matching event notice;
 it is recorded as ineligible event evidence. Failed AP body access stays held.
+
+## Inauguration and election-risk review (2026-12-26)
+
+New optional `government_stability.json` supersedes the displayed pending stage
+without overwriting `government_formation.json` or earlier input/fixture bytes.
+The December 10 inauguration is media-reported, not promoted to directly opened
+Knesset certification. The official press page returned no readable text; the
+coalition PDF's clauses were not extracted and are not recorded as reviewed.
+The CRS item is an explicitly labelled republication, not an opened Congress page.
+
+58 for + 50 against + 12 other = 120 is a historical confidence vote; separate
+abstention/absence counts stay null because opened accounts disagree. The nominal
+54-member coalition sum is not that vote, a current whip count, or an assurance of
+support for the next bill. Ra'am voted for the government outside the cabinet;
+the Joint List abstained. UTJ is in the coalition despite internal contrary votes.
+
+Risks are sourced facts plus conditional pathways and next checks, without scores,
+probabilities or a claim elections are called. Budget deadline failure and a
+constructive replacement government are different legal paths. A policy defeat
+or party withdrawal alone does not automatically dissolve parliament. The service
+law's 90-day coalition target is not a statutory dissolution deadline. The March 6
+and May 9 budget dates are attributed reported dates with official verification
+false; no date arithmetic or automatic overdue/completion status is applied.
+
+The newest review leads the screen; December 6 formation, October results and
+polling remain dated disclosures. Current Hebrew legislation, legal-adviser
+letter, agreement enforcement, budget/service progress and later roll calls need
+new verification. The law sources are unofficial English translations updated
+through 2023. This is a manually reviewed board, not scheduled monitoring.
