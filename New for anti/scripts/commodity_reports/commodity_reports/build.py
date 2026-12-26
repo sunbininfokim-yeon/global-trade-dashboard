@@ -330,25 +330,54 @@ def previous_raws(
     return out
 
 
+# Google answered 429 in 3 of 8 builds when 25 searches went out back to back (2026-12-26).
+GNEWS_PAUSE = 4.0          # seconds between two searches
+GNEWS_COOL_DOWN = 60.0     # after a refusal, once
+GNEWS_PAUSED = "paused: Google News asked us to slow down"
+
+
+def _asks_google(source: Dict[str, Any]) -> bool:
+    """A Google News search. newsfilter.is_google_news_url knows only the article links inside one."""
+    return "//news.google.com/" in (source.get("url") or "")
+
+
+def google_news_turns(sources: List[Dict[str, Any]], turn: int) -> List[Dict[str, Any]]:
+    """Same sources, but a different Google search goes first each build, so a refusal never hits the same ones."""
+    spots = [i for i, s in enumerate(sources) if _asks_google(s)]
+    out = list(sources)
+    for k, spot in enumerate(spots):
+        out[spot] = sources[spots[(k + turn) % len(spots)]]
+    return out
+
+
 def _collect_live(
     sources: List[Dict[str, Any]], *, ua: str, timeout: float, max_per: int,
-    carried: Optional[Dict[str, List[RawReport]]] = None, turn: Optional[int] = None,
+    carried: Optional[Dict[str, List[RawReport]]] = None,
 ):
-    """turn (0 or 1): Google answers 429 after some twenty searches in a run, so
-    its searches go in two halves, one per run. The other half keeps what it had."""
     raw: List[RawReport] = []
     status: List[Dict[str, Any]] = []
     carried = carried or {}
-    searches = [s["id"] for s in sources if "//news.google.com/" in (s.get("url") or "")]
-    waiting = set() if turn is None else {sid for n, sid in enumerate(searches) if n % 2 != turn}
-    for s in sources:
-        kept = carried.get(s["id"]) or []
-        if s["id"] in waiting and kept:  # a search with nothing yet does not wait
-            raw.extend(kept)
-            status.append({"source_id": s["id"], "ok": True, "count": 0, "error": None, "mode": "waiting", "carried_over": len(kept)})
-            continue
-        res = fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per,
-                           known=carried.get(s["id"]))
+    asked_google, refused = False, 0
+    for s in google_news_turns(sources, int(time.time() // (4 * 3600))):
+        def fetch(s=s):
+            return fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per, known=carried.get(s["id"]))
+
+        if not _asks_google(s):
+            res = fetch()
+        elif refused >= 2:
+            # Told twice: leave Google alone until the next build; last good headlines carry over.
+            res = {"source_id": s["id"], "ok": False, "count": 0, "items": [], "error": GNEWS_PAUSED}
+        else:
+            if asked_google:
+                time.sleep(GNEWS_PAUSE)
+            asked_google = True
+            res = fetch()
+            if "429" in str(res.get("error") or ""):
+                refused += 1
+                if refused == 1:
+                    time.sleep(GNEWS_COOL_DOWN)
+                    res = fetch()
+                    refused += "429" in str(res.get("error") or "")
         raw.extend(res["items"])
         row = {"source_id": res["source_id"], "ok": res["ok"], "count": res["count"],
                "error": res["error"], "mode": "live"}
@@ -572,8 +601,10 @@ def build_commodity_reports(
     elif fetch_live:
         raw, feed_status = _collect_live(
             sources, ua=ua, timeout=timeout, max_per=max_per,
-            carried=previous_raws(previous, sources, now), turn=(now.hour // 4) % 2,
+            carried=previous_raws(previous, sources, now),
         )
+        if any(s.get("error") == GNEWS_PAUSED for s in feed_status):
+            news_resolver = None   # new links wait too; the addresses already known still work
     else:
         raw, feed_status = [], [{"source_id": "_", "ok": False, "count": 0,
                                  "error": "no_fetch", "mode": "none"}]
@@ -627,7 +658,7 @@ def build_commodity_reports(
         it["src_ref"]: it["url"]
         for it in (previous or {}).get("items") or [] if it.get("src_ref") and it.get("url")
     }
-    if news_resolver is None and fetch_live and not fixture_dir:
+    if news_resolver is None and fetch_live and not fixture_dir and not any(s.get("error") == GNEWS_PAUSED for s in feed_status):
         news_resolver = make_gnews_resolver(ua, timeout)
     notes = annotate_raws(raw, by_src, previous, annotator)
     gemini_status = {

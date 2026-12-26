@@ -27,8 +27,12 @@ from commodity_reports.feeds import (  # noqa: E402
     parse_html_list,
 )
 from commodity_reports.score import ReportScorer, append_label, load_learned_multipliers  # noqa: E402
+from commodity_reports import build as build_module  # noqa: E402
 from commodity_reports.build import mined_by_country  # noqa: E402
 from commodity_reports.tag import CommodityTagger, CountryTagger, mine_wide_head, tag_report  # noqa: E402
+
+# The waits are real in a build; no test here should sit through them.
+build_module.GNEWS_PAUSE, build_module.GNEWS_COOL_DOWN = 0.001, 0.002
 
 FIXTURES = ROOT / "tests" / "fixtures"
 NOW = datetime(2026, 8, 14, tzinfo=timezone.utc)
@@ -51,6 +55,39 @@ class CommodityTagTests(unittest.TestCase):
                       "Запрет на перевалку угля во Владивостоке отложен"):
             self.assertIn("thermal_coal", self.tagger.tag(title), title)
         self.assertNotIn("thermal_coal", self.tagger.tag("Coal-black paint wins design prize"))
+
+    def test_indian_press_names_its_government(self):
+        countries = CountryTagger.from_config(cfg("countries.json"))
+        for title in ("Centre to undertake safety audit of all mines across country: Union Minister Reddy", "Centre asks all CMs to review mine safety following Chinakuri blast",
+                      "Centre Orders Nationwide Mine Safety Audit After Chinakuri Blast",
+                      "Bengal CM orders statewide mine safety audit after Chinakuri disaster"):
+            self.assertEqual(countries.tag(title), ["IND"], title)
+            self.assertTrue(mine_wide_head(title), title)
+        self.assertEqual(countries.tag("Research Centre to open in spring"), [])
+
+    def test_google_is_asked_slowly_and_left_alone_after_two_refusals(self):
+        from unittest import mock
+        from commodity_reports import build as b
+        gn = [{"id": f"g{i}", "url": "https://news.google.com/rss/search?q=x"} for i in range(5)]
+        sources = [gn[0], {"id": "own", "url": "https://example.org/feed"}, *gn[1:]]
+        self.assertEqual(sorted(s["id"] for s in b.google_news_turns(sources, 3)), sorted(s["id"] for s in sources))
+        self.assertEqual(b.google_news_turns(sources, 1)[0]["id"], "g1")
+        real = [s for s in cfg("sources.json")["sources"] if s["id"].startswith("gn_")]
+        self.assertTrue(real and all(b._asks_google(s) for s in real))
+        for refuse, asked in ((False, 6), (True, 3)):
+            calls, naps = [], []
+
+            def fetch(s, **_):
+                calls.append(s["id"])
+                bad = refuse and s["id"].startswith("g")
+                return {"source_id": s["id"], "ok": not bad, "count": 0, "items": [], "error": "HTTP Error 429" if bad else None}
+            with mock.patch.object(b, "fetch_source", fetch), mock.patch.object(b.time, "sleep", naps.append):
+                _, status = b._collect_live(sources, ua="t", timeout=1, max_per=5)
+            self.assertEqual(len(calls), asked)
+            self.assertIn("own", calls)
+            self.assertEqual(len(status), 6)
+            self.assertEqual(sum(s["error"] == b.GNEWS_PAUSED for s in status), 4 if refuse else 0)
+            self.assertEqual(naps, [b.GNEWS_COOL_DOWN] if refuse else [b.GNEWS_PAUSE] * 4)
 
     def test_anglo_american_is_a_miner_not_the_united_states(self):
         tagged = tag_report(title="Anglo American extends Los Bronces copper mine suspension for 15 days", summary="",
@@ -1311,20 +1348,6 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertIn(key, tag(title), title)
         for title in ("Chipmaker unveils silicon wafer", "Sunflower festival opens", "Quartz watch sales climb", "Lithium iron phosphate battery plant opens"):
             self.assertFalse({"silicon", "sunflower", "phosphate"} & set(tag(title)), title)
-
-    def test_google_searches_take_turns_and_lose_nothing_while_waiting(self):
-        from unittest import mock
-        from commodity_reports import build as build_mod
-        sources = [{"id": f"g{n}", "url": "https://news.google.com/rss/search?q=x"} for n in range(4)] + [{"id": "own", "url": "https://example.org/rss"}]
-        asked = []
-
-        def fetch(s, **_):
-            asked.append(s["id"])
-            return {"source_id": s["id"], "ok": True, "count": 0, "error": None, "items": []}
-        with mock.patch.object(build_mod, "fetch_source", fetch):
-            raw, status = build_mod._collect_live(sources, ua="t", timeout=1, max_per=1, carried={"g1": ["kept"]}, turn=0)  # g3 is new: nothing to keep, so it asks
-        self.assertEqual((asked, raw), (["g0", "g2", "g3", "own"], ["kept"]))
-        self.assertEqual([s["mode"] for s in status], ["live", "waiting", "live", "live", "live"])
 
     def test_manganese_ore_still_lands_in_manganese(self):
         self.assertIn("manganese", self.tagger.tag("Gabon manganese ore exports to China"))

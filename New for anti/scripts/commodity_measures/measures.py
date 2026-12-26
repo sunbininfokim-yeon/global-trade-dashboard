@@ -70,7 +70,7 @@ NOISE = re.compile(
     r"|impact statement|notice of (?:intent|availability)|\blawsuit seeks\b", re.I)
 AUTHORITY = re.compile(
     r"\b(?:governments?|ministry|minister|regulators?|authorit(?:y|ies)|president|court|state|agency|task force|police|army|province)\b"
-    r"|\b(?:ESDM|SMA|Sernageomin|NRC|ANM|Ibama|MIIT|NDRC|NEA|DGMS|EPA|MSHA|official says|Govt|Satgas|Kementerian|Menteri|Pemerintah|Dirjen|Bahlil|Beijing|Jakarta|Kinshasa)\b"
+    r"|\b(?:ESDM|SMA|Sernageomin|NRC|ANM|Ibama|MIIT|NDRC|NEA|DGMS|EPA|MSHA|official says|Centre|CM|chief minister|Govt|Satgas|Kementerian|Menteri|Pemerintah|Dirjen|Bahlil|Beijing|Jakarta|Kinshasa)\b"
     r"|\b(?:Alberta|Queensland|New South Wales|NSW|Western Australia|British Columbia|Quebec|Saskatchewan|Ontario|Inner Mongolia|Shanxi|Sichuan)\b"
     r"|\b(?:gobierno|ministerio|tribunal|governo|minist[eé]rio|justi[çc]a)\b"
     r"|правительств|власт[иь]|губернатор|минтранс|ростехнадзор|росприроднадзор|приморь"
@@ -86,7 +86,7 @@ LEVERS = (
     ("suspension", r"\b(?:suspend|suspension|halt|shut ?down|shutter|stoppage)\w*|\b(?:orders?|forc\w+)\b.{0,40}\b(?:close|closure|stop)\w*|\bdihentikan\b|\bdibekukan\b|\bpenghentian\b|停产|关停|停工|\b(?:suspende|paraliza|clausura|interdita|paralisa)\b"),
     ("permit", r"\bmoratorium\b.{0,30}\b(?:smelters?|mines?|mining|tambang|permits?)\b|\brem\b.{0,20}\bpembangunan smelter\b|\b(?:revok|cancel|withdr[ae]w)\w*\b.{0,40}\b(?:licen[cs]e|permit|concession)|\b(?:licen[cs]e|permit|concession)s?\b.{0,40}\b(?:revok|cancel|denied|reject)|\bizin\b.{0,30}\bdicabut|\bcabut\b.{0,30}\bizin|吊销"),
     ("quota", r"\b(?:quotas?|output cap|production cap|output curbs?|production curbs?|ore curbs?)\b|\bRKAB\b|\bkuota produksi\b|\bpembatasan produksi\b|\b(?:di)?batasi\b.{0,12}\bproduksi\b|\bproduksi\b.{0,40}\bdibatasi\b|\bpengajuan produksi\b.{0,60}\brestui|\bpemangkasan\b.{0,25}\b(?:kuota|produksi|RKAB)\b|\b(?:pangkas|potong|tahan|rem|kendalikan|patok)\w*\b.{0,25}\b(?:kuota|produksi)\b|\bproduksi\b.{0,40}\b(?:dikendalikan|dipangkas|dipotong)\b|\b(?:curb|cut|slash|limit|reduc|cap)\w*\b.{0,20}\b(?:output|production)\b|限产|压减|总量控制"),
-    ("inspection", r"\billegal\b.{0,25}\bmining\b.{0,50}\b(?:arrest|jail|raid|deport|shut)\w*|\b(?:inspections?|safety audits?|safety checks?|crackdown|safety review)\b|\bpengawasan\b.{0,20}\bkeselamatan\b|\binspeksi\b|\bpenertiban\b|\brazia\b|督察|监察|核查|排查|整治"),
+    ("inspection", r"\billegal\b.{0,25}\bmining\b.{0,50}\b(?:arrest|jail|raid|deport|shut)\w*|\baudit all mines\b|\breview (?:of )?mine safety\b|\b(?:inspections?|safety audits?|safety checks?|crackdown|safety review)\b|\bpengawasan\b.{0,20}\bkeselamatan\b|\binspeksi\b|\bpenertiban\b|\brazia\b|督察|监察|核查|排查|整治"),
 )
 LEVERS = tuple((key, re.compile(rx, re.I)) for key, rx in LEVERS)
 GROUNDS = (
@@ -116,7 +116,7 @@ MORE = (
 )
 MORE = tuple((key, re.compile(rx, re.I)) for key, rx in MORE)
 # A curb that is denied, requested by outsiders, or only counted afterwards is not a step.
-NOT_STEP = re.compile(r"^bukan\b|\bbukan pangkas\b|\binstead of\b|\badviser\b|\bcapai\b.{0,15}\d|\bajukan\b|\bpermohonan\b|\btalks\b|\bbelum berencana\b", re.I)
+NOT_STEP = re.compile(r"\bPIL\b|\bpetition\b|\brecalls?\b|\bseeks?\b.{0,40}\b(?:probe|audit|inquiry)\b|^bukan\b|\bbukan pangkas\b|\binstead of\b|\badviser\b|\bcapai\b.{0,15}\d|\bajukan\b|\bpermohonan\b|\btalks\b|\bbelum berencana\b", re.I)
 # Approvals that put nothing on the market: waste stores, exploration, company deals.
 NOT_OUTPUT = re.compile(r"\brepositor(?:y|ies)\b|\bexploration\b|\bshipments?\b|\bsale\b|\bstake\b|\bmerger\b|\bacqui\w+|\btake ?over\b|\breview timetable\b|\bstud(?:y|ies)\b", re.I)
 RELIEF = re.compile(r"\bholiday\b|\brelief\b|\bcuts?\b|\blower\w*|\breduc\w+|\bwaiv\w+", re.I)
@@ -139,6 +139,13 @@ RAIL_PRICE = re.compile(r"\b(?:tariffs?|freight rates?|discounts?|rail rates?)\b
 RAIL_END = re.compile(r"\b(?:end|scrap|cancel|remov|lose|withdraw)\w*\b.{0,40}\b(?:discount|support)|отмен\w+.{0,40}скид|без скид", re.I)
 RAIL_DOWN = re.compile(r"\b(?:cut|lower|reduc|slash|discount)\w*|скидк|сни[жз]|下调|优惠", re.I)
 RAIL_UP = re.compile(r"\b(?:rais|hik|increas)\w*|индекс|повы[шс]|вырос|上调", re.I)
+# "Proposed not to raise": nothing moves yet, and it is not a rise.
+RAIL_HOLD = re.compile(r"\bне (?:повы|индекс|подним)|замороз|обсужда|\b(?:freeze|not (?:to )?rais\w*)\b", re.I)
+RAIL_TALK = re.compile(r"\?|обзор|дайджест|разбор|почему|сколько|\bweekly\b|\bexplain", re.I)
+# A rail story in Russian that names no other railway is about Russia, whatever border it mentions.
+CYRILLIC = re.compile(r"[а-яё]{3}", re.I)
+OTHER_RAIL = re.compile(r"Казахстан|КТЖ|Узбек|Белорус|БЖД|Монгол|Украин|Укрзал", re.I)
+NATIONWIDE = re.compile(r"\bnationwide\b|\bacross (?:the )?(?:country|india)\b|\bnational\b|\ball mines\b(?!.{0,12}\bin\b)|\bseluruh\b", re.I)
 # Named bodies that place a headline when no country name does.
 ACTORS = (("RUS", re.compile(r"\bRZD\b|\bRussian Railways\b|РЖД")), ("IDN", re.compile(r"\b(?:ESDM|Bahlil|Minerba)\b")))
 PACT_EXIT = re.compile(r"\b(?:quit|leav|withdr[ae]w|exit|abandon|pull(?:s|ed|ing)? out|drops? out|resign|ditch)\w*|\b(?:left|collaps\w+)\b|\b(?:keluar|mundur) dari\b|\bdeixa\w*|退出", re.I)
@@ -315,6 +322,9 @@ def subject_countries(item, names):
     for iso, rx in ACTORS:
         if rx.search(item["title"]["original"]):
             return [iso]
+    title = item["title"]["original"]
+    if CYRILLIC.search(title) and RAIL.search(title) and RAIL_PRICE.search(title) and not OTHER_RAIL.search(title):
+        return ["RUS"]
     tagged = item.get("countries", [])
     if len(tagged) < 2:
         return tagged
@@ -330,7 +340,10 @@ def judge(title, measures=(), country=""):
     known = [m for m in measures if any(re.search(p, title, re.I) for p in m["match"])]
     ids = [m["id"] for m in known]
     if RAIL.search(title) and RAIL_PRICE.search(title) and not NOISE.search(title):
-        effect = ("decrease" if RAIL_END.search(title) else "increase" if RAIL_DOWN.search(title)
+        # Market columns name the tariffs too; without a move they are not news of one.
+        if RAIL_TALK.search(title) or not any(rx.search(title) for rx in (RAIL_HOLD, RAIL_END, RAIL_DOWN, RAIL_UP)):
+            return None, "commentary"
+        effect = ("unclear" if RAIL_HOLD.search(title) else "decrease" if RAIL_END.search(title) else "increase" if RAIL_DOWN.search(title)
                   else "decrease" if RAIL_UP.search(title) else "unclear")
         return {"lever": "transport", "grounds": ["unstated"], "supply_effect": effect, "measure_ids": ids}, None
     if TRADE.search(title):
@@ -480,6 +493,14 @@ def signals(reports, catalogue, previous=(), today=None):
         if verdict:
             out.append({**row, **verdict})
     out.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+    # One order for all mines makes a dozen headlines: the first of a week stands for them.
+    wide = {}
+    for r in sorted((r for r in out if r["mine_wide"]), key=lambda r: (r["date"], not NATIONWIDE.search(r["title"]), r["id"])):
+        first = wide.setdefault((r["iso3"], r["lever"]), [])
+        if not first or (dt.date.fromisoformat(r["date"]) - dt.date.fromisoformat(first[-1]["date"])).days > 7:
+            first.append(r)
+    keep = {r["id"] for rows_ in wide.values() for r in rows_}
+    out = [r for r in out if not r["mine_wide"] or r["id"] in keep]
     # The same story often arrives through two feeds.
     seen = set()
     return [r for r in out if (key := (r["iso3"], r["title"].casefold())) not in seen and not seen.add(key)]
