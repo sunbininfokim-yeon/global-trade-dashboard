@@ -813,10 +813,18 @@ const fetchReportsChunk = async (commodity, iso3, offset, limit = REPORTS_CHUNK,
 const loadCommodityReports = async (commodity, iso3, kind = 'official') => {
     const key = `${commodity}|${iso3 || ''}|${kind}`;
     if (commodityReportCache.has(key)) return commodityReportCache.get(key);
-    const first = await fetchReportsChunk(commodity, iso3, 0, REPORTS_CHUNK, kind);
+    // The measures box above already shows these; the list does not repeat them.
+    const [first, boxed] = await Promise.all([
+        fetchReportsChunk(commodity, iso3, 0, REPORTS_CHUNK, kind),
+        window.CommodityMeasures?.relatedUrls?.(commodity, iso3) ?? new Set(),
+    ]);
     // `breaks`: where each later chunk starts. Pages never straddle one, so
     // fetching a chunk adds pages after the last instead of re-cutting it.
-    const window_ = { commodity, iso3, kind, ...first, breaks: [], loading: null };
+    // `fetched` counts rows as the server does, before any are dropped here.
+    const window_ = { commodity, iso3, kind, ...first, breaks: [], loading: null, boxed, fetched: first.items.length };
+    window_.items = first.items.filter((it) => !boxed.has(it.url));
+    window_.total = first.total - (first.items.length - window_.items.length);
+    window_.counts = { ...first.counts, [kind]: window_.total };
     commodityReportCache.set(key, window_);
     return window_;
 };
@@ -825,14 +833,16 @@ const loadCommodityReports = async (commodity, iso3, kind = 'official') => {
 const loadMoreReports = (window_) => {
     if (window_.items.length >= window_.total) return Promise.resolve();
     if (!window_.loading) {
-        window_.loading = fetchReportsChunk(window_.commodity, window_.iso3, window_.items.length, REPORTS_CHUNK, window_.kind)
+        window_.loading = fetchReportsChunk(window_.commodity, window_.iso3, window_.fetched, REPORTS_CHUNK, window_.kind)
             .then((next) => {
                 const seen = new Set(window_.items.map((it) => it.id));
-                const fresh = next.items.filter((it) => !seen.has(it.id));
+                window_.fetched += next.items.length;
+                const fresh = next.items.filter((it) => !seen.has(it.id) && !window_.boxed.has(it.url));
+                const left = Math.max(0, next.total - window_.fetched);
                 if (fresh.length) window_.breaks.push(window_.items.length);
                 window_.items.push(...fresh);
                 // An empty chunk means the snapshot moved under us; stop asking.
-                window_.total = fresh.length ? Math.max(next.total, window_.items.length) : window_.items.length;
+                window_.total = window_.items.length + (next.items.length ? left : 0);
             })
             .finally(() => { window_.loading = null; });
     }
@@ -1211,6 +1221,11 @@ const renderCommodityReports = async (commodity, countryName = null) => {
         kind = otherKind;
         win = await loadCommodityReports(commodity, iso3, kind);
     }
+    // Rows shown in the measures box are dropped from both lists, so the other
+    // list has to be read too before the toggle can print its count.
+    const unseen = kind === 'news' ? 'official' : 'news';
+    const other = win.boxed.size && win.counts?.[unseen] ? await loadCommodityReports(commodity, iso3, unseen) : null;
+    const counts = { ...win.counts, ...(other && { [unseen]: other.total }) };
     const { items, label } = win;
 
     // The panel may have been rebuilt, the commodity switched, or the focus
@@ -1247,7 +1262,7 @@ const renderCommodityReports = async (commodity, countryName = null) => {
     if (countryName) setRightDashboardVisible(true);
     panelShow(commodityReportsPanelEl);
     const who = countryName ? `${resolveCountry(countryName)?.label || countryName} · ` : '';
-    reportsPager = { win, label, who, kind, counts: win.counts, page: 0, firstShown: 0 };
+    reportsPager = { win, label, who, kind, counts, page: 0, firstShown: 0 };
     paintReportsPage();
 };
 

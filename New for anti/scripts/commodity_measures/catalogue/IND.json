@@ -170,6 +170,75 @@
       "match": [
         "\\bdiscourag\\w+.{0,40}\\bwheat\\b"
       ]
+    },
+    {
+      "id": "ind-nationwide-mine-audit",
+      "commodities": [
+        "thermal_coal",
+        "met_coal",
+        "iron_ore",
+        "bauxite",
+        "chromium",
+        "cobalt",
+        "copper",
+        "lead",
+        "nickel",
+        "platinum",
+        "silver",
+        "zinc"
+      ],
+      "kind": "government_measure",
+      "name_ko": "전국 광산 안전점검",
+      "name_local": "Nationwide mine safety audit",
+      "issuers": [
+        "석탄·광산부",
+        "광산안전총국(DGMS)",
+        "주정부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "inspection",
+      "scope": "national",
+      "summary_ko": "12월 13일 서벵골주 차이나쿠리 탄광 폭발 뒤 공공·민간의 모든 광산을 점검하기로 했다. 석탄만이 아니라 전 광종이 대상이다. 점검 일정과 조업 정지 여부, 생산 영향은 확인하지 못했다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-12",
+          "action": "issued",
+          "title_ko": "중앙정부, 전국 모든 광산 안전점검 발표",
+          "url": "https://www.deccanherald.com/india/centre-to-undertake-nationwide-safety-audit-review-of-all-mines-after-west-bengal-blast-union-minister-4258176",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-12-22",
+          "action": "issued",
+          "title_ko": "장관, 모든 주총리에게 광산 안전 점검 요청",
+          "url": "https://www.business-standard.com/india-news/centre-asks-all-cms-to-review-mine-safety-following-chinakuri-blast-126122201065_1.html",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Deccan Herald",
+          "url": "https://www.deccanherald.com/india/centre-to-undertake-nationwide-safety-audit-review-of-all-mines-after-west-bengal-blast-union-minister-4258176",
+          "basis": "reported"
+        },
+        {
+          "label": "Business Standard",
+          "url": "https://www.business-standard.com/india-news/centre-asks-all-cms-to-review-mine-safety-following-chinakuri-blast-126122201065_1.html",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bChinakuri\\b.{0,80}\\b(?:audit|review)\\b",
+        "\\b(?:audit|review)\\b.{0,80}\\bChinakuri\\b"
+      ]
     }
   ]
 }

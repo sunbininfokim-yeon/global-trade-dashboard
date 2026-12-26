@@ -22,7 +22,7 @@ DROP_LOG = ROOT / "logs" / "dropped_headlines.json"
 DROP_DAYS, DROP_ROWS = 14, 800
 
 
-def write_drop_log(rows: list[dict], path: Path = DROP_LOG, today: str | None = None) -> None:
+def write_drop_log(rows: list[dict], path: Path = DROP_LOG, today: str | None = None, shown: set[str] = frozenset()) -> None:
     """Merge this run's dropped news headlines into a rolling two-week log. Titles and reasons only."""
     from datetime import date, timedelta
 
@@ -31,7 +31,7 @@ def write_drop_log(rows: list[dict], path: Path = DROP_LOG, today: str | None = 
     if path.exists():
         kept = {r["id"]: r for r in json.loads(path.read_text(encoding="utf-8")).get("rows", [])}
     kept.update({r["id"]: r for r in rows})
-    out = sorted((r for r in kept.values() if r["date"] >= floor), key=lambda r: (r["date"], r["id"]), reverse=True)[:DROP_ROWS]
+    out = sorted((r for r in kept.values() if r["date"] >= floor and r["title"] not in shown), key=lambda r: (r["date"], r["id"]), reverse=True)[:DROP_ROWS]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"rows": out}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
 
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     write_json(doc, args.output)
     if args.fixtures is None and not args.no_fetch:
-        write_drop_log(dropped)
+        write_drop_log(dropped, shown={it["title"]["original"] for it in doc["items"]})
 
     if args.print_stats:
         print(doc["stats"])

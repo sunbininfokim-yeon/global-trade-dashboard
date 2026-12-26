@@ -71,7 +71,9 @@ Cursor가 UI 파일을 열어 둔 채로 저장하면 오래된 버퍼가 진행
   수출통제 모니터 안에는 「미국 vs 중국」 탭(`us_china.json`, 정부 원문 링크 필수)과 중국 공고 자동 감시 상자
   (`watch.json`, `export_controls_watch.yml`이 매일 기록)가 있다 (2026-12-26). 카탈로그는 감시기가 고치지 않는다.
   예외 (2026-12-26 사용자 지시): 자원 모니터는 운영사·소유주가 각국 제재 명단에 오른 시설을
-  색으로 표시한다(`resource-monitor-sanctions.js`). 수출통제 조치 자체는 여전히 싣지 않는다.
+  색으로 표시한다(`resource-monitor-sanctions.js`).
+  예외 (2026-12-26 사용자 지시): 자원 모니터 우측 「수급 이슈」에는 수출통제 조치(`export_controls/*.json`의
+  정리된 행)와 관련 뉴스를 사건으로 함께 싣는다. 규제기관 공고 목록(boards)은 여전히 모니터에만 둔다.
 - deck `setProps({ onAfterRender: null })` 금지 -- deck 이 무조건 호출해서 렌더 루프가
   죽고 지도가 통째로 빈다. 지울 땐 `() => {}`.
 - 매크로 모니터(`/macro_monitor`)만 베이스맵이 다르다: NASA VIIRS Black Marble
