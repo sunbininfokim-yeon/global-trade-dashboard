@@ -155,13 +155,15 @@ def load_targets(aliases: Dict[str, List[str]], names_en: Optional[Dict[str, Lis
 
 def _load(aliases: Dict[str, List[str]]) -> List[Target]:
     out: List[Target] = []
+    path = DATA / "facility_owners_v1.json"
+    found = json.loads(path.read_text(encoding="utf-8"))["facilities"] if path.exists() else {}
     for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
         for f in json.loads(path.read_text(encoding="utf-8")):
             core = core_of(f["name"])
             if not _ok(core) and f["id"] not in aliases:
                 continue
             made = [m["value"] for m in f.get("metrics") or [] if m.get("kind") in ("production", "capacity") and isinstance(m.get("value"), (int, float))]
-            names = [f.get("operator") or ""] + [o["name"] for o in f.get("owners") or []]
+            names = [f.get("operator") or ""] + [o["name"] for o in f.get("owners") or []] + [name for name, _ in (found.get(f["id"]) or {}).get("owners", [])]
             out.append(Target(f["id"], f["facility_type"], f["country_iso3"], f["name"], core, f["commodities"], companies_of(names, core), size=max(made, default=0), ko=aliases.get(f["id"], [])))
     for path in sorted((DATA / "power_plants/countries").glob("*.json")):
         for p in json.loads(path.read_text(encoding="utf-8")):

@@ -60,6 +60,12 @@ class Matching(unittest.TestCase):
         self.assertEqual(sorted(doc["companies"][0]["on"]), ["GB", "US"])
 
 
+    def test_shared_abbreviation_is_not_the_same_company(self):
+        doc = self.run_with([("a", "RUS", "A", [("Ural Mining and Metallurgical Company", "owner", None)])], US=[(["Ural Mining and Metallurgical Company", "UGMK"], "R", ["Russia"])],
+                            EU=[(["LLC Southern Mining and Metallurgical Complex", "LLC UGMK"], "UKR", ["RUSSIAN FEDERATION"])])
+        self.assertEqual(list(doc["companies"][0]["on"]), ["US"])
+
+
 class Published(unittest.TestCase):
     def test_file(self):
         doc = json.loads(B.OUT.read_text(encoding="utf-8"))

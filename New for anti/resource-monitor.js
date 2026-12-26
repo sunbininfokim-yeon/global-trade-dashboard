@@ -203,6 +203,7 @@
         return r.json();
     });
 
+    let foundOwners = {};
     const loadBase = () => {
         if (basePromise) return basePromise;
         basePromise = Promise.all([
@@ -216,7 +217,11 @@
             // (scripts/energy_production/). Optional: absent file = section says so.
             fetch('/public/data/energy_production/national_v1.json', { cache: 'no-cache' })
                 .then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([m, ix, cs, au, caps, en]) => {
+            // Owners looked up separately for sites whose source gives none (scripts/facility_owners/).
+            fetch('/public/data/facility_owners_v1.json', { cache: 'no-cache' })
+                .then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([m, ix, cs, au, caps, en, own]) => {
+            foundOwners = own?.facilities || {};
             manifest = m; index = ix; summary = cs; audit = au; capitals = caps?.capitals || {};
             energy = en;
             buildRelations();
@@ -1173,6 +1178,9 @@
     };
 
     // ---- panel: facility detail ----------------------------------------
+    const foundOwnerHtml = (o) => `${o.owners.map(([name, share]) => `${esc(name)}${share != null ? ` <b>${fmt(share)}%</b>` : ''}`).join('<br>')}
+        ${o.owners.some(([, share]) => share == null) ? '<br><span class="rm-dim">지분율은 출처에서 확인하지 못함</span>' : ''}${o.note ? `<br><span class="rm-dim">${esc(o.note)}</span>` : ''}
+        <br><span class="rm-dim">${esc(o.as_of)} 기준 · <a href="${esc(o.source.url)}" target="_blank" rel="noopener">${esc(o.source.publisher)}</a>${o.basis === 'search' ? ' · 원문 미확인' : ''}</span>`;
     const DETAIL_KO = {
         local_name: '현지명', subnational: '행정구역', district: '지구', locality: '지역', municipality: '기초단체',
         basin: '분지', blocks: '광구', production_type: '생산 유형', discovery_year: '발견 연도', fid_year: '투자결정 연도',
@@ -1241,6 +1249,7 @@
                     : `<p class="ec-empty">시설 정보를 불러오지 못했습니다. <button type="button" class="ec-filter" data-rm-fac="${esc(row.id)}">다시 시도</button></p>`}</div>`;
         }
         const series = X.facilitySeriesHtml(manifest, f, ui.months);
+        const own = f.owners?.length ? null : foundOwners[f.id];
         const geo = geoState(f);
         const src = Object.values(manifest?.sources || {}).find((s) => s.dataset === f.source?.dataset);
         const metrics = (f.metrics || []).slice().sort((a, b) => (b.year || 0) - (a.year || 0));
@@ -1275,8 +1284,8 @@
                 <h3>${esc(f.name)}</h3>
                 <div class="rm-kv"><span>상태</span><span>${f.update ? U.statusHtml(f.update) : esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}${f.phase_statuses?.length > 1 ? `<br><span class="rm-dim">단계별 원문: ${f.phase_statuses.map(esc).join(', ')}</span>` : ''}</span></div>
                 ${st.length ? `<div class="rm-kv"><span>개발 단계</span><span>${st.map((s) => esc(X.STAGE_KO[s] || s)).join(', ')}</span></div>` : ''}
-                <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : '<span class="rm-dim">출처에 없음</span>'}</span></div>
-                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : '<span class="rm-dim">출처에 없음</span>'}</span></div>
+                <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : own?.operator ? `${esc(own.operator)} <span class="rm-dim">아래 소유주 출처 기준</span>` : '<span class="rm-dim">출처에 없음</span>'}</span></div>
+                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : own ? foundOwnerHtml(own) : '<span class="rm-dim">확보하지 못함</span>'}</span></div>
                 ${f.detail?.parents_raw ? `<div class="rm-kv"><span>모회사</span><span>${esc(f.detail.parents_raw)}<br><span class="rm-dim">${esc(f.source?.release || '')} 자료 기준</span></span></div>` : ''}
                 ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
                 <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
