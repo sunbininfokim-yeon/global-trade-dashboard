@@ -3,13 +3,13 @@ import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=6';
 import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=2';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { influencerMapHtml, mountInfluencerMap } from './special/usa-influencer-map.js?v=1';
+import { influencerMapHtml, mountInfluencerMap } from './special/usa-influencer-map.js?v=2';
 import { influenceCases } from './special/usa-influencers.js?v=4';
 import { usaLegislature } from './special/usa-legislature.js?v=27';
 import {
     mountInfluenceNews, mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo12';
+} from './special/usa-politics-news.js?v=usgeo13';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
 import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';

@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { influenceCases, recentFirst, stanceLabels } from './usa-influencers.js?v=4';
-import { influenceFeedHtml } from './usa-politics-news.js?v=usgeo12';
+import { influenceFeedHtml } from './usa-politics-news.js?v=usgeo13';
 
 // 사람이 원문을 확인한 날. 이날에서 180일이 지난 발언은 현재 입장처럼 보이지 않게 따로 표시한다.
 export const CHECKED = '2026-12-26';
@@ -70,6 +70,7 @@ export const camps = [
                 note: 'Data for Progress 조사. 나머지 응답자는 평가할 만큼 알지 못한다고 답했습니다. 4월 Echelon 전국 조사에서는 민주당 성향 유권자 10명 중 6명이 그를 들어본 적 없다고 답했습니다.', source: NEWSWEEK,
             },
         ],
+        newsNote: '진보 논객 기사는 보수 매체가 비판하며 쓴 것이 많으니 매체 이름을 함께 보세요.',
         gap: '위거, 웰치, 팟 세이브 아메리카의 진영 내 호감도 조사는 확인하지 못했습니다.',
     },
 ];
@@ -96,16 +97,13 @@ const campHtml = (camp) => `<p class="us-influence-summary">${escapeHtml(camp.su
     ${camp.straw ? section(camp.straw.title, strawHtml(camp.straw)) : ''}
     ${section('요즘 주목받는 인물', camp.rising.map(([name, role, why, source]) => `<div class="us-opinion-item"><p><b>${escapeHtml(name)}</b> <span class="us-opinion-tag">${escapeHtml(role)}</span></p><p>${escapeHtml(why)}</p><p class="elections-panel-note">${sourceHtml(source)}</p></div>`).join(''))}
     ${section('진영 안에서의 호감도', camp.audience.map(favorHtml).join('') + (camp.gap ? `<p class="elections-panel-note">${escapeHtml(camp.gap)}</p>` : ''), '왼쪽이 호감, 오른쪽이 비호감입니다. 조사마다 대상이 달라 숫자를 서로 비교하지 않습니다.')}
-    ${section('최근 기사', `<ul class="us-influence-news" data-influence-feed="${camp.key}"><li class="elections-panel-note">기사를 불러오는 중입니다.</li></ul>`, '제목에 이름이 나온 기사를 자동으로 모읍니다. 기사만으로 지지 여부를 바꾸지 않습니다.')}`;
+    ${section('최근 기사', `<ul class="us-influence-news" data-influence-feed="${camp.key}"><li class="elections-panel-note">기사를 불러오는 중입니다.</li></ul>`, '제목에 이름이 나온 기사를 여섯 시간마다 모읍니다. 한 사람당 세 건까지 보이며, 기사만으로 지지 여부를 바꾸지 않습니다.' + (camp.newsNote ? ` ${camp.newsNote}` : ''))}
+    <p class="elections-panel-note">기사 목록 출처: ${personLinkHtml('GDELT Project', 'https://www.gdeltproject.org/')}. 기사 권리는 각 언론사에 있습니다.</p>`;
 
 export const influencerMapHtml = () => `<div class="us-opinion us-influence"><div class="us-opinion-tabs" role="tablist" aria-label="진영">${camps.map((camp, i) => `<button type="button" role="tab" id="us-influence-tab-${camp.key}" aria-controls="us-influence-panel-${camp.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-influence-camp="${camp.key}"><b>${camp.label}</b><span>${camp.lead}</span></button>`).join('')}</div>
     ${camps.map((camp, i) => `<div role="tabpanel" id="us-influence-panel-${camp.key}" aria-labelledby="us-influence-tab-${camp.key}" data-influence-panel="${camp.key}"${i === 0 ? '' : ' hidden'}>${campHtml(camp)}</div>`).join('')}
     <p class="elections-panel-note">발언과 근거는 ${CHECKED}에 원문으로 확인했습니다. 기사 목록만 자동으로 바뀝니다. 과거 선거와 주별 경선 기록은 상원·하원 화면의 계파 아래에 있습니다.</p></div>`;
 
-const VOICES = {
-    maga: ['Tucker Carlson', 'Laura Loomer', 'Nick Fuentes', 'Megyn Kelly', 'Candace Owens', 'Steve Bannon', 'Erika Kirk', 'Ben Shapiro', 'John McEntee', 'Laura Ingraham'],
-    left: ['Hasan Piker', 'Cenk Uygur', 'Jennifer Welch', 'Brian Tyler Cohen', 'Pod Save America', 'David Pakman', 'Joy Reid', 'Nomiki Konst'],
-};
 export const mountInfluencerMap = async (slot) => {
     if (!slot) return;
     for (const [id, file] of [['usa-opinion-polls-css', 'usa-opinion-polls.css?v=2'], ['usa-influencer-map-css', 'usa-influencer-map.css?v=1']]) {
@@ -128,8 +126,7 @@ export const mountInfluencerMap = async (slot) => {
         });
     });
     for (const list of slot.querySelectorAll('[data-influence-feed]')) {
-        const names = VOICES[list.dataset.influenceFeed].map((name) => [name, name]);
-        const html = await influenceFeedHtml(names).catch(() => null);
+        const html = await influenceFeedHtml(list.dataset.influenceFeed).catch(() => null);
         if (!list.isConnected) return;
         list.innerHTML = html || `<li class="elections-panel-note">${html === null ? '기사를 불러오지 못했습니다.' : '최근 30일 기사 제목에서 이름을 찾지 못했습니다.'}</li>`;
     }
