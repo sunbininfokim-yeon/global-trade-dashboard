@@ -32,3 +32,30 @@ git push -u origin claude/wizardly-mendel-1g4c18
 ```
 
 ---
+## 2026-12-26 — claude-europe-policy
+
+### Goal / summary
+Worker 연결 커밋 완료(6bb3a979). 위의 '연결 전 병합 금지'는 해소. 남은 TODO: 배포 후 /api/europe/law-versions 와 ?feed=recent 실제 응답 확인.
+
+### Meta
+- branch: `claude/wizardly-mendel-1g4c18`
+- head: `6bb3a979`
+
+### Files (working tree at handoff time)
+```
+(clean working tree — already committed? list files in PR)
+```
+
+### Not done / risks
+_(작성자 보완)_
+
+### Next
+_(다음 에이전트/사람 액션)_
+
+### Commands
+```bash
+./tools/ops/status.sh
+git push -u origin claude/wizardly-mendel-1g4c18
+```
+
+---
