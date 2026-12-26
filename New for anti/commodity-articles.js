@@ -82,7 +82,7 @@
         const site = rows.find((r) => r.facilities?.length);
         return `<article class="cm-news${edge ? ` cm-edge cm-edge-${edge}` : ''}">
             <div class="cm-top"><span class="cm-pill">${esc(d.stages[e.stage])}</span><b class="cm-name">${esc(e.name_ko)}</b></div>
-            <span class="cm-meta">${esc([v.all ? e.commodities.slice(0, 3).map((c) => d.commodity_labels[c] || c).join('·') : '', v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', control ? '수출통제 모니터 등재' : '', e.told ? `최근 보도는 ‘${d.stages[e.told]}’` : '', control && !news.length ? `시작 ${e.last}` : `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
+            <span class="cm-meta">${esc([v.all ? e.commodities.slice(0, 3).map((c) => d.commodity_labels?.[c] || c).join('·') : '', v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', control ? '수출통제 모니터 등재' : '', e.told ? `최근 보도는 ‘${d.stages[e.told]}’` : '', control && !news.length ? `시작 ${e.last}` : `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
             ${effects ? `<div class="cm-top">${effects}</div>` : ''}${site ? sitesHtml(site, v.iso) : ''}
             ${control ? `<details class="cm-more"><summary>조치 내용</summary><p class="cm-text">${esc(control.summary_ko)}</p><p class="cm-meta">${control.basis === 'reported' ? '보도 기준 · ' : ''}출처 ${link({ ...control, title: control.agency, title_ko: null })}</p></details>` : ''}
             ${news.length ? `<details class="cm-more"><summary>기사 ${news.length}건</summary><ul class="cm-events">${news.map(one).join('')}</ul></details>` : ''}</article>`;
