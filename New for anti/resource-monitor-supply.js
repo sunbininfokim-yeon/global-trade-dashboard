@@ -52,6 +52,7 @@
     const ready = () => data !== undefined;
     const of = (iso) => data?.countries?.[iso] || null;
     const straitKo = (id) => data?.straits?.[id] || id;
+    const STRAIT_KO = { suez: '수에즈 운하', bab_el_mandeb: '바브엘만데브 해협', hormuz: '호르무즈 해협', malacca: '말라카 해협', panama: '파나마 운하', gibraltar: '지브롤터 해협', taiwan_strait: '대만 해협', bosporus: '보스포루스 해협' };
     const slow = (id, seg) => { const r = state[id]?.ratio?.[SHIP[seg]]; return Number.isFinite(r) && r < RULE.slow ? r : null; };
 
     // ---- notices --------------------------------------------------------
@@ -203,5 +204,5 @@
     const colour = (v) => (v == null ? [0, 0, 0, 0] : SCALE.reduce((c, [min, rgb]) => (v >= min ? rgb : c), LOW));
     const legendHtml = (title) => `<div class="rm-leg"><b>${title}</b><span><i class="rm-sw" style="background:rgb(${LOW.slice(0, 3).join(',')})"></i>1% 미만</span>${SCALE.map(([min, c], i) => `<span><i class="rm-sw" style="background:rgba(${c.slice(0, 3).join(',')},.95)"></i>${min}${SCALE[i + 1] ? `–${SCALE[i + 1][0]}` : '+'}%</span>`).join('')}<span><i class="rm-sw rm-sw-empty"></i>자료 미확보</span></div>`;
 
-    window.ResourceMonitorSupply = { SEG, load, ready, overviewHtml, importsHtml, originShares, worldHtml, exposure, pick, colour, legendHtml, notices, state: () => ({ ...st }) };
+    window.ResourceMonitorSupply = { SEG, load, ready, overviewHtml, importsHtml, originShares, worldHtml, exposure, pick, colour, legendHtml, notices, state: () => ({ ...st }), STRAITS: STRAIT_KO, isSlow: (id, seg) => slow(id, seg) != null };
 })();
