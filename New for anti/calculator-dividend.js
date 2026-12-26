@@ -336,6 +336,7 @@ const renderDividendPortfolio = (panel) => {
             <p class="fin-note">종목을 담고 평단가와 주식수를 넣으면 배당률과 받을 배당금을 계산합니다. 한국 주식은 세율 15.4%, 미국 주식은 15%가 기본값이고 종목마다 고칠 수 있습니다. 해외 배당은 현재 환율로 원화 합계에 더합니다.</p>
             <div class="pf-search-wrap"><input type="text" id="divp-q" class="pf-field" autocomplete="off" aria-label="배당 종목 검색" placeholder="종목명·티커로 검색 (예: 삼성전자, KO)">
                 <div id="divp-sug" class="pf-sug hidden"></div></div>
+            ${(pfLoad()?.positions || []).some((p) => p.lots) ? '<button type="button" id="divp-broker" class="pf-btn pf-btn-ghost">증권사 잔고에서 가져오기</button>' : ''}
             <p id="divp-status" class="pf-picked" role="status"></p>
             <div class="pecr-lbo-inputs">
                 <label class="pecr-lbo-field"><span>보유 기간</span><input type="text" inputmode="numeric" data-divp-set="years" value="${finEsc(s.years)}"><em>년</em></label>
@@ -395,6 +396,17 @@ const renderDividendPortfolio = (panel) => {
         }, 300);
     });
     panel.querySelectorAll('[data-divp-set]').forEach((el) => el.addEventListener('input', () => { s[el.dataset.divpSet] = el.value; save(); results(); totals(); }));
+    // brkToDividend: broker-holdings.js
+    $('#divp-broker')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        const { count, notes } = await brkToDividend(s.items, PF_MAX, divpLookup, (msg) => { if (alive()) $('#divp-status').textContent = msg; });
+        save();
+        if (!alive()) return;
+        btn.disabled = false;
+        $('#divp-status').textContent = [`증권사 잔고 ${count}종목의 평단가와 주식수를 반영했습니다.`, ...notes].join(' ');
+        list();
+    });
     $('#divp-reinvest').addEventListener('change', (e) => { s.reinvest = e.target.checked; save(); results(); totals(); });
     list();
 
