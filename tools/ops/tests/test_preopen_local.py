@@ -1,8 +1,10 @@
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "preopen_local"))
+import dispatch_semis as semis
 import preopen_inputs as inputs
 import preopen_local  # noqa: F401  import must have no side effects
 
@@ -35,6 +37,20 @@ class UsPair(unittest.TestCase):
                    {"yahoo": {"2026-12-17": 10.0}}, {"alt": {k: v for k, v in self.alt.items() if k != "2026-12-22"}}):
             with self.assertRaises(ValueError):
                 self.pair(**kw)
+
+
+class Dispatch(unittest.TestCase):
+    def test_window_is_weekday_and_inclusive(self):
+        at = lambda d, h, m: datetime(2026, 12, d, h, m, tzinfo=semis.KST)
+        self.assertTrue(semis.due(at(28, 17, 20), "17:10", "22:00"))
+        self.assertFalse(semis.due(at(28, 16, 5), "17:10", "22:00"))
+        self.assertFalse(semis.due(at(26, 17, 20), "17:10", "22:00"))
+
+    def test_only_todays_live_row_counts(self):
+        row = {"date": "2026-12-28", "kind": "live", "p": {"mu": {}}}
+        self.assertTrue(semis.issued({"rows": [row]}, "2026-12-28"))
+        self.assertFalse(semis.issued({"rows": [{**row, "kind": "replay"}]}, "2026-12-28"))
+        self.assertFalse(semis.issued({"rows": [row]}, "2026-12-29"))
 
 
 if __name__ == "__main__":
