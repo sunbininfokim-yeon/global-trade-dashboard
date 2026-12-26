@@ -38,9 +38,12 @@ FEED = DATA / "commodity_reports_v1.json"
 PAGE = "https://www.eia.gov/outlooks/steo/"
 REPORT = "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf"
 # Rows of Table 2 in the PDF: twelve quarters, then the past, current and next year.
-PRICE_ROWS = {"brent": r"Brent Spot Average", "henry_hub": r"Henry Hub Spot \(dollars per million Btu\)"}
+PRICE_ROWS = {"brent": r"Brent Spot Average", "henry_hub": r"Henry Hub Spot \(dollars per million Btu\)",
+              # The first rows of these names are the refiner wholesale prices; retail comes later.
+              "gasoline": r"(?m:^\s*Gasoline)", "diesel": r"(?m:^\s*Diesel Fuel)"}
 CODES = {"brepuus": "brent", "patc_world": "demand", "nghhuus": "henry_hub", "ngexpus_lng": "lng",
-         "coprpus": "us_crude", "clprpus_ton": "us_coal"}
+         "coprpus": "us_crude", "clprpus_ton": "us_coal",
+         "mgwhuus_$": "gasoline", "dswhuus_$": "diesel", "wwtcbus": "wood"}
 # field, commodity, label, unit, how months make a year, decimals, plausible range of a year, note
 ROWS = [
     ("brent", "oil", "브렌트유 가격", "달러/배럴", "price", 2, (15, 300), None),
@@ -49,6 +52,9 @@ ROWS = [
     ("henry_hub", "gas", "헨리허브 가스 가격", "달러/MMBtu", "price", 2, (0.5, 30), None),
     ("lng", "gas", "미국 LNG 수출", "십억 입방피트/일", "daily", 1, (3, 60), None),
     ("us_coal", "thermal_coal", "미국 석탄 생산", "백만 숏톤", "sum", 1, (100, 1200), "원료탄을 포함한 전체 석탄."),
+    ("gasoline", "light_oils", "미국 휘발유 도매가격", "달러/갤런", "price", 2, (0.5, 10), "정유사 판매가격."),
+    ("diesel", "light_oils", "미국 경유 도매가격", "달러/갤런", "price", 2, (0.5, 10), "정유사 판매가격."),
+    ("wood", "biomass", "미국 목질 바이오매스 소비", "천조 Btu", "sum", 2, (0.5, 5), "발전·산업·가정용 합계."),
 ]
 
 
