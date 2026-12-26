@@ -8,9 +8,6 @@ on:
       window:
         description: 'Days each search looks back'
         default: '4'
-  push:  # first collection, before merge; removed with the merge
-    branches: [claude/facility-news]
-    paths: ['New for anti/scripts/facility_news/**', '.github/workflows/facility_news.yml']
 
 concurrency:
   group: facility-news
@@ -35,9 +32,8 @@ jobs:
         working-directory: New for anti/scripts/facility_news
         env:
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
-          WINDOW: ${{ inputs.window || (github.event_name == 'push' && '60') || '4' }}
-          RESOLVE: ${{ github.event_name == 'push' && '900' || '250' }}
-        run: python facility_news.py --window "$WINDOW" --resolve "$RESOLVE"
+          WINDOW: ${{ inputs.window || '4' }}
+        run: python facility_news.py --window "$WINDOW"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"

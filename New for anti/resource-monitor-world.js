@@ -40,7 +40,7 @@
             // Metres, held between two pixel sizes: small on the whole world, larger as you zoom in.
             radiusUnits: 'meters', getRadius: (d) => (d[0] === hover ? 60000 : 9000), radiusMinPixels: r, radiusMaxPixels: 6,
             getPosition: (d) => [d[3], d[4]], getFillColor: (d) => [...color(d[5]), 235],
-            updateTriggers: { getFillColor: [commodity, type], getPosition: [commodity, type], getRadius: [hover] },
+            updateTriggers: { getFillColor: [commodity, type, color(data[0]?.[5]).join()], getPosition: [commodity, type], getRadius: [hover] },
         });
     };
     const powerLayer = (h) => new h.ScatterplotLayer({
@@ -65,5 +65,5 @@
     const typesOn = () => [...new Set(cache.rows.map((r) => r[5]))];
     const fuelLegend = () => Object.keys(FUEL).filter((k) => (files.get('power') || []).some((r) => r[5] === k)).map((k) => `<span><i class="rm-dot" style="--c:rgb(${FUEL[k].join(',')})"></i>${FUEL_KO[k]}</span>`).join('');
 
-    window.ResourceMonitorWorld = { load, ready, facilityLayer, powerLayer, laneLayer, straitLayer, pointOf, straitOf, tooltip, typesOn, fuelLegend, count: () => cache.rows.length };
+    window.ResourceMonitorWorld = { load, ready, facilityLayer, powerLayer, laneLayer, straitLayer, pointOf, straitOf, tooltip, typesOn, fuelLegend, powerRows: () => files.get('power') || [], rowsFor: (c, type, keep) => rowsFor(c, keep, `${c}|${type}`) };
 })();

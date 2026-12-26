@@ -122,6 +122,7 @@
             updateTriggers: { getRadius: [id, hover], getLineColor: [id], getLineWidth: [id] },
         })];
     };
+    const drawnPlants = (iso, commodity) => pointsFor(iso, commodity).map((x) => x.p);
     const plantOf = (info) => (info?.layer?.id === 'resource-monitor-power' ? info.object?.p || null : null);
     const bySta = (units) => Object.keys(STATUS).map((s) => [s, sum(units.filter((u) => u.status === s))]).filter(([, v]) => v > 0);
     const tooltip = (info) => `<div class="tooltip-title">${esc(info.object.p.name)}</div>
@@ -319,5 +320,5 @@
                 <span class="ec-name">${esc(nameOf(iso))}<span class="ec-iso">${iso}</span> <span class="rm-dim">설비 ${num(plants(iso))}건</span></span><span class="rm-count">${(v / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })} GW</span></button></li>`).join('')}</ol>${cites(keysFor('all'))}`;
     };
 
-    window.ResourceMonitorPower = { loadIndex, worldReady: () => !!index, worldMw, worldHtml, applies, loadCountry, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
+    window.ResourceMonitorPower = { loadIndex, worldReady: () => !!index, worldMw, worldHtml, applies, loadCountry, drawnPlants, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
 })();
