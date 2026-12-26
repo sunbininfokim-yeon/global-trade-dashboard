@@ -6206,8 +6206,9 @@ const resourceMonitorHost = () => ({
         if (currentCommodity === 'resource_monitor') deckgl.setProps({ layers });
     },
     setPanels() {
-        togglePanels({ left: true, right: false, map: true });
+        togglePanels({ left: true, right: true, map: true });
         panelShow(resourceMonitorPanelEl);
+        panelShow(document.getElementById('resource-news-panel'));
     },
     setHeader(title, description) {
         currentViewTitle.textContent = title;
@@ -6601,6 +6602,7 @@ const setView = (target) => {
     if (target !== 'resource_monitor') {
         window.ResourceMonitor?.unmount();
         panelHide(resourceMonitorPanelEl);
+        panelHide(document.getElementById('resource-news-panel'));
         document.getElementById('commodity-info-panel')?.classList.remove('rm-mode');
     }
     if (!(window.TradeData && window.TradeData[target])) {

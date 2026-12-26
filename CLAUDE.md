@@ -69,7 +69,9 @@ Cursor가 UI 파일을 열어 둔 채로 저장하면 오래된 버퍼가 진행
   수출통제 공고 소스(MOFCOM 수출통제국·OFAC·BIS)는 `board_only` 라 품목 보고서 창에도
   안 뜬다. 다른 화면에 다시 붙이지 말 것.
   예외 (2026-12-26 사용자 지시): 자원 모니터는 운영사·소유주가 각국 제재 명단에 오른 시설을
-  색으로 표시한다(`resource-monitor-sanctions.js`). 수출통제 조치 자체는 여전히 싣지 않는다.
+  색으로 표시한다(`resource-monitor-sanctions.js`).
+  예외 (2026-12-26 사용자 지시): 자원 모니터 우측 「수급 이슈」에는 수출통제 조치(`export_controls/*.json`의
+  정리된 행)와 관련 뉴스를 사건으로 함께 싣는다. 규제기관 공고 목록(boards)은 여전히 모니터에만 둔다.
 - deck `setProps({ onAfterRender: null })` 금지 -- deck 이 무조건 호출해서 렌더 루프가
   죽고 지도가 통째로 빈다. 지울 땐 `() => {}`.
 - 매크로 모니터(`/macro_monitor`)만 베이스맵이 다르다: NASA VIIRS Black Marble

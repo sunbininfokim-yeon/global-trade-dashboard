@@ -120,8 +120,7 @@
      * by which way it pushes supply. The news window beside it forgets after 14
      * days; a decision still in force should not vanish with it.
      */
-    function newsHtml(doc, commodity, iso) {
-        const { labels } = doc;
+    function newsRows(doc, commodity, iso) {
         const own = ownKey(commodity);
         const mine = (row) => (row.commodities.includes(own) || row.commodities.includes(commodity)) && (!iso || row.iso3 === iso);
         const rows = [
@@ -135,7 +134,11 @@
             })),
         ].sort((a, b) => b.date.localeCompare(a.date));
         const seen = new Set();
-        const unique = rows.filter((r) => !seen.has(r.url) && seen.add(r.url));
+        return rows.filter((r) => !seen.has(r.url) && seen.add(r.url));
+    }
+    function newsHtml(doc, commodity, iso) {
+        const { labels } = doc;
+        const unique = newsRows(doc, commodity, iso);
         if (!unique.length) return '';
         const one = (r) => `<li class="cm-news cm-edge cm-edge-${esc(r.supply_effect)}">
             <div class="cm-top">${effectPill(r, labels)}<span class="cm-when">${esc(r.date)}</span>${iso ? '' : `<span class="cm-country">${esc(r.country)}</span>`}</div>
@@ -149,6 +152,9 @@
 
     /** '' when there is nothing or the file will not load: the reports panel stands without it. */
     const relatedNews = (commodity, iso) => load().then((doc) => newsHtml(doc, commodity, iso)).catch(() => '');
+
+    /** Addresses already shown in that box, so the lists below do not repeat them. */
+    const relatedUrls = (commodity, iso) => load().then((doc) => new Set(newsRows(doc, commodity, iso).map((r) => r.url))).catch(() => new Set());
 
     /** Card for one commodity; iso narrows it to one country. Empty string when there is nothing. */
     function cardHtml(doc, commodity, iso) {
@@ -195,5 +201,5 @@
         host.appendChild(slot);
     }
 
-    window.CommodityMeasures = { render, cardHtml, newsHtml, relatedNews };
+    window.CommodityMeasures = { render, cardHtml, newsHtml, relatedNews, relatedUrls };
 }());
