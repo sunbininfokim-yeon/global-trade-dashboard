@@ -165,6 +165,26 @@ class RailAndMineWide(unittest.TestCase):
         self.assertEqual(M.signals({"items": [], "country_names": names}, {}, rows, TODAY), rows)
 
 
+class GoldHeadlines(unittest.TestCase):
+    """Real headlines, labelled by hand. Seen by whoever tuned the rules, so a floor, not a grade (README)."""
+
+    def test_rules_do_not_slip_back(self):
+        got = M.evaluate(json.loads(M.GOLD.read_text(encoding="utf-8")), M.load_catalogue())
+        self.assertGreaterEqual(got["recall"], 0.9, got["missed"])
+        self.assertGreaterEqual(got["precision"], 0.9, got["false"])
+
+    def test_every_refusal_has_a_reason(self):
+        for title, why in (("DRC to reinstate cobalt export ban as prices slump", "trade"), ("Smelter halts output for maintenance", "no_authority"),
+                           ("RKAB Nikel Dipangkas, Prospek Saham NCKL", "commentary"), ("Copper price falls", "no_step")):
+            self.assertEqual(M.judge(title, M.load_catalogue()["IDN"]["measures"]), (None, why), title)
+
+    def test_review_lists_dropped_headlines_that_look_like_steps(self):
+        dropped = [{"title": "Peru suspends mining permits in Pataz", "source_id": "x", "reason": "untrusted_outlet"},
+                   {"title": "Gold price climbs", "source_id": "x", "reason": "no_commodity"}]
+        rows = M.review({"items": []}, dropped, {})
+        self.assertEqual([r[0] for r in rows], ["untrusted_outlet"])
+
+
 class Agreements(unittest.TestCase):
     PACTS = json.loads(M.AGREEMENTS.read_text(encoding="utf-8"))
 

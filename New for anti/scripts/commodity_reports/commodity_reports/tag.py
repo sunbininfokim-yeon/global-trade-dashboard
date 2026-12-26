@@ -239,6 +239,8 @@ _FALSE_COUNTRY_COLLOCATIONS = [
     # A sea and an island, not Guinea the country -- both landed on GIN, now
     # a bauxite window that matters (2026-10-16). "Papua New Guinea" is a
     # country alias of its own and must survive, hence the lookbehind.
+    # The miner, not the country (2026-12-24: its Chilean mine was filed under USA).
+    re.compile(r"anglo[\s-]american", re.I),
     re.compile(r"gulf\s+of\s+guinea", re.I),
     re.compile(r"(?<!papua\s)new\s+guinea", re.I),
     # The dollar sign, not the country: "US$50 billion" matched the cased
