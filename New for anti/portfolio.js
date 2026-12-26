@@ -1913,7 +1913,7 @@ const scenarioBuildInput = async (state, onProgress) => {
 };
 
 const PF_VIEW_KEY = 'portfolioLab.view';
-const pfGetView = () => (localStorage.getItem(PF_VIEW_KEY) === 'manual') ? 'manual' : 'report';
+const pfGetView = () => (['manual', 'dividend'].includes(localStorage.getItem(PF_VIEW_KEY)) ? localStorage.getItem(PF_VIEW_KEY) : 'report');
 const pfSetView = (v) => pfPersist(PF_VIEW_KEY, v);
 
 const renderPortfolioLab = async (host) => {
@@ -1926,11 +1926,12 @@ const renderPortfolioLab = async (host) => {
     <div class="fin-wrap">
         <div class="fin-head">
             <h1>포트폴리오 랩</h1>
-            <p>시나리오 백테스트로 과거 전략을 연구하거나, 직접 입력으로 지금 보유한 자산의 위험이 어디에 몰려 있는지 봅니다. 어느 쪽도 수익 예측이 아닙니다.</p>
+            <p>시나리오 백테스트로 과거 전략을 연구하거나, 직접 입력으로 지금 보유한 자산의 위험이 어디에 몰려 있는지, 배당 계산기로 배당을 얼마나 받는지 봅니다. 어느 쪽도 수익 예측이 아닙니다.</p>
         </div>
         <div class="pf-mode pf-view-tabs" role="tablist" aria-label="보기 방식">
             <button type="button" class="pf-mode-btn ${view === 'report' ? 'on' : ''}" data-view="report">시나리오 백테스트</button>
             <button type="button" class="pf-mode-btn ${view === 'manual' ? 'on' : ''}" data-view="manual">직접 입력</button>
+            <button type="button" class="pf-mode-btn ${view === 'dividend' ? 'on' : ''}" data-view="dividend">배당 계산기</button>
         </div>
         <div id="pf-panel"></div>
     </div>`;
@@ -1979,14 +1980,16 @@ const renderPortfolioLab = async (host) => {
     };
 
     const renderReport = () => renderScenarioLab(panel);
+    // renderDividendPortfolio: calculator-dividend.js
+    const renderView = (v) => (v === 'manual' ? renderManual() : v === 'dividend' ? renderDividendPortfolio(panel) : renderReport());
 
     host.querySelectorAll('.pf-view-tabs .pf-mode-btn').forEach((b) => b.addEventListener('click', () => {
         const v = b.dataset.view;
         if (v === pfGetView()) return;
         pfSetView(v);
         host.querySelectorAll('.pf-view-tabs .pf-mode-btn').forEach((x) => x.classList.toggle('on', x === b));
-        if (v === 'manual') renderManual(); else renderReport();
+        renderView(v);
     }));
 
-    if (view === 'manual') renderManual(); else renderReport();
+    renderView(view);
 };
