@@ -284,7 +284,7 @@
             <p class="rm-small rm-dim">자료마다 기준과 연도가 다르고 매장량으로 확인된 값이 아닐 수 있습니다. 서로 더하지 않습니다.</p>
             <p class="rm-small rm-src">자료: ${p.sources.map((s) => `<a href="${esc(src[s].url)}" target="_blank" rel="noopener">${esc(src[s].title_ko)}</a>`).join(', ')}</p>`;
     };
-    const claimsHtml = (f, nameOf) => (f.claims.length ? `<h4>여러 나라가 걸린 바다</h4>${f.claims.map((x) => `<p class="rm-small">${x.status === 'joint' ? '공동 관리 해역' : '주장이 겹치는 해역'}: ${x.iso3.map((i) => esc(nameOf(i))).join(', ')} <span class="rm-dim">구역 면적의 ${n(x.share_percent)}%</span></p>`).join('')}<p class="rm-small rm-dim">법적 경계에 대한 판단이 아닙니다. 해역 자료: Flanders Marine Institute(VLIZ) 2023.</p>` : '');
+    const claimsHtml = (f, nameOf) => (f.claims.length ? `<h4>여러 나라가 걸린 바다</h4>${f.claims.map((x) => `<p class="rm-small">${x.status === 'joint' ? '공동 관리 해역' : '주장이 겹치는 해역'}: ${x.iso3.map((i) => esc(nameOf(i))).join(', ')} <span class="rm-dim">구역 면적의 ${n(x.share_percent)}%</span></p>`).join('')}<p class="rm-small rm-dim">법적 경계에 대한 판단이 아닙니다. 해역 자료: <a href="https://doi.org/10.14284/632" target="_blank" rel="noopener">Flanders Marine Institute(VLIZ) 2023</a> · CC BY.</p>` : '');
     const detailHtml = (f, c, nameOf) => {
         const p = f.properties;
         const g = f.layer.group;
@@ -304,7 +304,7 @@
             ${g === 'coal' ? kv('석탄 종류(원문)', p.coal_rank ? esc(p.coal_rank) : '원문에 없음') + kv('지질 시대(원문)', p.geologic_age ? esc(p.geologic_age) : '원문에 없음') : ''}
             ${claimsHtml(f, nameOf)}
             ${kv(g === 'dep' ? '자료 연도' : '평가 연도', p.assessed_year || p.source_year || '원문에 없음')}
-            ${kv(g === 'dep' ? '나라' : '걸친 나라', p.iso3.length ? p.iso3.map((x) => `<button type="button" class="rm-link" data-rm-iso="${x}">${esc(nameOf(x))}</button>`).join(', ') : '해상(어느 나라의 200해리에도 들지 않거나 원문에 표시 없음)')}
+            ${kv(g === 'dep' ? '나라' : '걸친 나라', p.iso3.length ? p.iso3.map((x) => `<button type="button" class="rm-link" data-rm-iso="${x}">${esc(nameOf(x))}</button>`).join(', ') : String(f.id).includes('74400101') ? '남극(어느 나라 영토로도 표시하지 않음)' : '해상(어느 나라의 200해리에도 들지 않거나 원문에 표시 없음)')}
             ${p.source_url && g !== 'dep' ? `<p class="rm-small rm-src">출처: <a href="${esc(p.source_url)}" target="_blank" rel="noopener">원문 자료</a></p>` : ''}${sourceHtml([f.layer], nameOf)}</div>`;
     };
     window.ResourceMonitorPotential = { load, ready, layers, areaOf, find, tooltip, legendHtml, listHtml, detailHtml, bounds, choose, setOverlay, group: groupNow, groups: groupsFor, areas };

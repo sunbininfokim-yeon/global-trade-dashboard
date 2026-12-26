@@ -42,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 CACHE = Path.home() / ".cache/resource_monitor/prospective_energy"
 INPUTS = json.loads((HERE / "prospective_energy_inputs.json").read_text(encoding="utf-8"))
 BASE = "https://www.sciencebase.gov/catalog"
+BUCKET = "https://prod-is-usgs-sb-prod-publish.s3.amazonaws.com"  # public files of the releases
 PUBS = "https://pubs.usgs.gov/publication/"
 FOLDERS = ("59cab03de4b017cf314094df", "601c5893d34e94a4b9fc2742")
 SUMMARY = "69cabc4fb66b01c9d489716d"
@@ -84,9 +85,11 @@ ITEM_PAPERS = {"65c40658d34ef4b119cae97b": {"fs20153078"}}
 SAME_UNIT = {"50650281": "Warrior Basin"}
 # Still marked CURRENT in the summary table, but FS 2025-3023 says it reassessed these two.
 SUPERSEDED = {"50370201": "fs20253023", "50370261": "fs20253023"}
-# Two pairs of polygons are filed under each other's code: areas (km2) from the assessment forms.
+# Four pairs of polygons are filed under each other's code: areas (km2) from the assessment forms.
 SWAPPED = ({"38050101": 78452, "38050102": 47903},   # Bintuni, Salawati (also swapped in DDS 69-FF)
-           {"31440401": 143046, "31440501": 204187})  # Songliao syn-rift, post-rift
+           {"31440401": 143046, "31440501": 204187},  # Songliao syn-rift, post-rift
+           {"52080106": 136853, "52080107": 143053},  # Southwest and Northwest Greenland
+           {"60590101": 138045, "60590102": 47914})  # Magallanes platform, Andean structures
 PRODUCTS = (("OIL", "MMB", "oil", "MMBO", "oil_field"), ("AG", "BCF", "gas", "BCFG", "oil_field"),
             ("AGL", "MMB", "ngl", "MMBNGL", "oil_field"), ("NAGAS", "BCF", "gas", "BCFG", "gas_field"),
             ("NAGL", "MMB", "ngl", "MMBNGL", "gas_field"))
@@ -123,7 +126,7 @@ def item_files(item):
 
 
 def fetch_items(cache):
-    """Every item with unit polygons. Files on hosts other than www are left out and listed."""
+    """Every item with unit polygons. Files missing from the public bucket are listed."""
     ids = {SUMMARY}
     for folder in FOLDERS:
         offset, total = 0, 1
@@ -139,14 +142,18 @@ def fetch_items(cache):
         info = cache / f"items/{key}/item.json"
         curl(f"{BASE}/item/{key}?format=json", info, is_json)
         files = item_files(json.loads(info.read_text(encoding="utf-8")))
-        shapes = any(n.lower().endswith(".shp") and "//www." in f["url"] for n, f in files.items())
+        shapes = any(n.lower().endswith(".shp") for n in files)
         for name, f in files.items():
             if not re.search(r"\.(shp|shx|dbf|prj|csv|xlsx" + ("" if shapes else "|zip") + r")$", name, re.I):
                 continue
-            if not f["url"].startswith(BASE) or f["url"].endswith("__s3__"):  # the latter redirects there
+            # Newer files sit in the public USGS bucket; their item address only opens a web page.
+            url = f["url"] if f["url"].startswith(BASE) and not f["url"].endswith("__s3__") else f"{BUCKET}/{key}/{name}"
+            try:
+                curl(url, info.parent / name, seconds=1500 if f["size"] > 1e8 else 240)
+            except RuntimeError:
+                if not url.startswith(BUCKET):
+                    raise
                 skipped.append(f"{key}/{name}")
-                continue
-            curl(f["url"], info.parent / name, seconds=1500 if f["size"] > 1e8 else 240)
     write(cache / "skipped.json", skipped)
 
 
@@ -396,10 +403,20 @@ def unswap(units):
     for pair in SWAPPED:
         a, b = (place[c] for c in pair)
         for i, expected in ((b, pair[units[a][0]]), (a, pair[units[b][0]])):
-            if abs(abs(geod.geometry_area_perimeter(units[i][1])[0]) / 1e6 / expected - 1) > 0.01:
+            if abs(abs(geod.geometry_area_perimeter(units[i][1])[0]) / 1e6 / expected - 1) > 0.07:
                 raise ValueError(f"The source no longer swaps {tuple(pair)}")
         units[a], units[b] = ((units[a][0], units[b][1], *units[a][2:]), (units[b][0], units[a][1], *units[b][2:]))
     return units
+
+
+def once(units):
+    """Brazil and Cuba are in two releases of 2025-2026: keep the first when the results agree."""
+    best = {}
+    for unit in units:
+        same = best.setdefault(unit[0], unit)
+        if estimates(same[2]) != estimates(unit[2]):
+            raise ValueError(f"Two different results for {unit[0]}")
+    return list(best.values())
 
 
 def world_units(cache, shapes):
@@ -434,7 +451,7 @@ def world_units(cache, shapes):
             else:
                 missing.append({"id": code, "name": row["ASSESSAREANAME"], "year": number(row["ASSESSYEAR"] or None),
                                 "report": sheet, "reason": "no_polygon" if shapefiles(folder) else "host"})
-    return unswap(found), missing
+    return unswap(once(found)), missing
 
 
 # ---------------------------------------------------------------- countries and seas

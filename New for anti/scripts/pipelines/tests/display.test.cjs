@@ -1,0 +1,55 @@
+const { test, before } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const app = path.resolve(__dirname, '../../..');
+global.window = {};
+global.fetch = async url => ({
+    ok: true,
+    json: async () => JSON.parse(fs.readFileSync(path.join(app, url), 'utf8')),
+});
+require(path.join(app, 'resource-monitor-pipelines.js'));
+const pipes = window.ResourceMonitorPipes;
+class Layer {
+    constructor(props) { Object.assign(this, props); }
+}
+function lines(iso) {
+    return pipes.layers({ PathLayer: Layer, ScatterplotLayer: Layer }, { commodity: 'oil_gas', iso })
+        .find(layer => layer.id === 'resource-monitor-pipes').data;
+}
+before(async () => { await pipes.load(); });
+
+test('schematic rows remain searchable in both country lists only', async () => {
+    for (const iso of ['ISR', 'JOR']) {
+        await pipes.loadCountry(iso);
+        const html = pipes.countryHtml(iso, 'gas', {limit: Infinity});
+        assert.match(html, /Israel Jordan Gas Pipeline[^<]*<[^]*?직선·모식도/);
+        assert.doesNotMatch(html, /data-rm-pipe="P0480"/);
+        assert.ok(!lines(iso).some(x => x.route.key === 'P0480'));
+    }
+    assert.equal(pipes.find('P0480'), null);
+});
+
+test('capacity and surface agree on hover and in the detail panel', async () => {
+    await pipes.loadCountry('IRN');
+    const iran = pipes.countryHtml('IRN', 'oil', {limit: Infinity});
+    assert.match(iran, /Danan- Dehloran Oil Pipeline[^]*?3,000 bpd · 48 km · 직선·모식도/);
+    assert.equal(pipes.find('P6093'), null);
+    await pipes.loadCountry('BOL');
+    const object = lines('BOL').find(x => x.route.key === 'P5428');
+    const tip = pipes.tooltip({object, layer: {id: 'resource-monitor-pipes'}});
+    for (const html of [tip, pipes.detailHtml(object.route, String)]) {
+        assert.match(html, /하루 3,000배럴/);
+        assert.match(html, /육상·해저 미확인/);
+    }
+    assert.ok(lines('KOR').some(x => x.route.national && x.sea === true));
+});
+
+test('Saudi parallel capacity records keep source values and units', () => {
+    const html = pipes.detailHtml(pipes.find('east-west-saudi'), String);
+    assert.match(html, /구간별 용량/);
+    assert.match(html, /5,000,000 bpd/);
+    assert.match(html, /2,000,000 bpd/);
+    assert.doesNotMatch(html, /700만|7,000,000| \+ /);
+});
