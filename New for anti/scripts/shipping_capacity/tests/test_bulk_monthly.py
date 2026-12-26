@@ -57,6 +57,23 @@ class MonthlyTests(unittest.TestCase):
         self.assertEqual(k["other_report"][key], [0, 1, 0])       # Indonesia calls it bituminous
         self.assertEqual(k["months"][key], [[0, None], [0, None], [9, None]])  # May rests on Indonesia: no kind
 
+    def test_a_kind_only_one_country_files_is_unknown_not_zero(self):
+        pair = {"segment": "coal", "origin": "AUS", "destination": "KOR", "t": 100, "year": "2025", "basis": "mirror_imports"}
+        kinds = [row("2025", "410", "36", "M", 5, "270111"), row("2025", "410", "36", "M", 95, "270112"), row("2025", "36", "410", "X", 100, "270112")]
+        rows = [row("202601", "36", "410", "X", 9, "270112")]
+        key = "coal|AUS|KOR"
+        k = m.coal_kinds(CONFIG, [pair], kinds, rows, ["202601"], {key: ["X"]}, {key: [9]})
+        self.assertEqual(k["months"][key], [[None], [9], [0]])
+
+    def test_coal_into_india_takes_the_exporters_split(self):
+        pair = {"segment": "coal", "origin": "AUS", "destination": "IND", "t": 100, "year": "2025", "basis": "mirror_imports"}
+        kinds = [row("2025", "699", "36", "M", 100, "270119"), row("2025", "36", "699", "X", 90, "270112")]
+        rows = [row("202504", "36", "699", "X", 7, "270112"), row("202504", "699", "36", "M", 8, "270119")]
+        key = "coal|AUS|IND"
+        k = m.coal_kinds(CONFIG, [pair], kinds, rows, ["202504"], {key: ["M"]}, {key: [8]})
+        self.assertEqual((k["annual"][key], k["months"][key], k["other_report"][key]), ([0, 100, 0], [[0], [8], [0]], [0, 0, 1]))
+        self.assertEqual(k["exporter_split"], [key])
+
     def test_port_months_drop_the_unfinished_month(self):
         class Client:
             def _query(self, url, params):

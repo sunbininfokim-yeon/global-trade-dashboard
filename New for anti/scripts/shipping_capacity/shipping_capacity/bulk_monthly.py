@@ -37,6 +37,8 @@ SEGMENTS = ("wheat", "corn", "soybean", "coal", "lng")
 COAL_KINDS = (("anthracite", "270111", "무연탄"), ("bituminous", "270112", "유연탄"), ("other", "270119", "기타 석탄"))
 KIND_OF = {hs: kind for kind, hs, _ in COAL_KINDS}
 KINDS_AGREE = 0.8  # overlap of the two countries' splits below which they classify the same coal differently
+# India files nearly every coal cargo, coking coal included, as 270119: the exporter's split is used there.
+UNSORTED_IMPORTERS = ("IND",)
 KINDS_YEAR_PATH = bulk.ROOT / "generated" / "bulk_coal_kinds_raw.csv.gz"
 MONTHLY_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 RAW_PATH = bulk.ROOT / "generated" / "bulk_monthly_raw.csv.gz"
@@ -248,33 +250,44 @@ def coal_kinds(config: dict[str, Any], pairs: list[dict[str, Any]], kind_years: 
     month, _ = sides(config, rows, "period", KIND_OF)
     names = [k for k, *_ in COAL_KINDS]
     annual, other, by_month = {}, {}, {}
+    borrowed = []  # pairs whose split comes from the exporter while the tonnes are the importer's
     for p in pairs:
         key, o, d = f"coal|{p['origin']}|{p['destination']}", p["origin"], p["destination"]
         flow = "X" if p["basis"] == "origin_exports" else "M"
         mine = [year.get((p["year"], k, o, d, flow), 0.0) for k in names]
+        theirs = [year.get((p["year"], k, o, d, "M" if flow == "X" else "X"), 0.0) for k in names]
+        lend = flow == "M" and d in UNSORTED_IMPORTERS and sum(theirs) > 0
+        if lend:
+            mine, theirs = theirs, mine
+            borrowed.append(key)
         if sum(mine) <= 0:
             continue
-        fit = min(1.0, p["t"] / sum(mine))  # never more than the pair's total
-        annual[key] = [round(v * fit) for v in mine]
-        theirs = [year.get((p["year"], k, o, d, "M" if flow == "X" else "X"), 0.0) for k in names]
+        fit = p["t"] / sum(mine)
+        annual[key] = [round(v * (fit if lend else min(1.0, fit))) for v in mine]  # never more than the pair's total
         differs = sum(theirs) > 0 and sum(min(a / sum(mine), b / sum(theirs)) for a, b in zip(mine, theirs)) < KINDS_AGREE
         if differs:
             other[key] = [round(v / sum(theirs), 3) for v in theirs]
+        # A month from the other report shows only the kinds both countries see alike: Australia files the
+        # anthracite Korea lands as bituminous, which would read as anthracite falling to zero.
+        share = lambda v: [x / sum(v) if sum(v) else None for x in v]
+        alike = [b is not None and (max(a, b) < 0.01 or min(a, b) >= SEES_ENOUGH * max(a, b)) for a, b in zip(share(mine), share(theirs))]
         if key not in months:
             continue
         out: list[list[int | None]] = [[None] * len(periods) for _ in names]
         for i, m in enumerate(periods):
             side, total = used[key][i], months[key][i]
-            if side is None or total is None or (differs and side != flow):
+            if side is None or total is None or (differs and side != flow and not lend):
                 continue
-            values = [month.get((m, k, o, d, side), 0.0) for k in names]
+            values = [month.get((m, k, o, d, "X" if lend else side), 0.0) for k in names]
             if total > 0 and sum(values) <= 0:  # filed as coal, kind not given
                 continue
-            fit = min(1.0, total / sum(values)) if sum(values) else 1.0
+            fit = total / sum(values) if sum(values) else 1.0
+            fit = fit if lend else min(1.0, fit)
             for k, v in enumerate(values):
-                out[k][i] = round(v * fit)
+                if side == flow or lend or alike[k]:
+                    out[k][i] = round(v * fit)
         by_month[key] = out
-    return {"list": [{"id": k, "hs": hs, "name_ko": name} for k, hs, name in COAL_KINDS], "annual": annual, "other_report": other, "months": by_month}
+    return {"list": [{"id": k, "hs": hs, "name_ko": name} for k, hs, name in COAL_KINDS], "annual": annual, "other_report": other, "exporter_split": borrowed, "months": by_month}
 
 
 def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict[str, Any]], rows: list[dict[str, Any]], meta: dict[str, Any],

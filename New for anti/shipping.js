@@ -5531,17 +5531,17 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const parts = p => coalKinds.list.map(k => i === null ? (coalKinds.annual[pairKey(p)] ? kindYear(p, k.id) : null) : kindMonth(p, k.id, i));
         const all = annual.pairs.filter(inView).map(p => ({ p, t: total(p), v: parts(p) })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
         if (!all.length) return '';
-        const known = all.filter(x => x.v[0] !== null);
         const sumT = all.reduce((n, x) => n + x.t, 0);
-        const sums = coalKinds.list.map((k, n) => known.reduce((a, x) => a + x.v[n], 0));
+        const sums = coalKinds.list.map((k, n) => all.reduce((a, x) => a + (x.v[n] || 0), 0));
         const rest = sumT - sums.reduce((a, b) => a + b, 0);
-        const cell = (v, t) => `<td style="text-align:right">${v === null ? '—' : v > 0 ? `${formatMt(v)}<br><small>${v / t < 0.01 ? '1% 미만' : formatPct(v / t * 100, 0)}</small>` : '0'}</td>`;
+        const cell = (v, t) => `<td style="text-align:right">${v === null ? '—' : v > 0 ? `${v < 1000 ? '1천t 미만' : formatMt(v)}<br><small>${v / t < 0.01 ? '1% 미만' : formatPct(v / t * 100, 0)}</small>` : '0'}</td>`;
         const other = p => coalKinds.other_report[pairKey(p)];
+        const lent = p => asArray(coalKinds.exporter_split).includes(pairKey(p));
         const line = p => coalKinds.list.map((k, n) => ({ k, v: other(p)[n] })).filter(x => x.v >= 0.01).sort((a, b) => b.v - a.v).map(x => `${escapeHtml(x.k.name_ko)} ${formatPct(x.v * 100, 0)}`).join(' · ');
         return panel('COAL BY KIND', `석탄 종류별 — ${origin === ALL ? '큰 국가 쌍' : escapeHtml(name(origin))} (${unit()})`, `
           <div class="shipping-kpi-grid mix-pair-kpis">${coalKinds.list.map((k, n) => kpi(`${k.name_ko} (${unit()})`, sums[n] > 0 ? formatMt(sums[n]) : '없음', formatPct(sums[n] / sumT * 100, 1))).join('')}${rest / sumT >= 0.005 ? kpi(`구분 없음 (${unit()})`, formatMt(rest), formatPct(rest / sumT * 100, 1)) : ''}</div>
-          ${table(['국가 쌍', { label: '석탄 합계', align: 'right' }].concat(coalKinds.list.map(k => ({ label: k.name_ko, align: 'right' })), ['상대국 신고가 다른 경우']), all.slice(0, 20).map(({ p, t, v }) => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}<br><small style="color:#94a3b8">${escapeHtml(name(p.basis === 'mirror_imports' ? p.destination : p.origin))} 신고 기준</small></td><td style="text-align:right;font-weight:600">${formatMt(t)}</td>${v.map(x => cell(x, t)).join('')}<td><small>${other(p) ? `<span style="color:#fbbf24">분류 다름</span> — ${escapeHtml(name(p.basis === 'mirror_imports' ? p.origin : p.destination))} 신고로는 ${line(p)}` : ''}</small></td></tr>`).join(''))}
-          <p class="shipping-note">${all.length > 20 ? `물동량 상위 20개 · 전체 ${formatNumber(all.length)}개. ` : ''}무연탄은 HS 2701.11, 유연탄은 2701.12, 기타 석탄(아역청탄 등)은 2701.19입니다. <strong>유연탄에는 제철용 원료탄과 발전용 연료탄이 함께 들어 있습니다.</strong> 전 세계 공통 품목 번호로는 둘을 나눌 수 없고, 발열량·유황·회분도 무역 통계에 없습니다. 특히 저열량탄은 나라에 따라 유연탄이나 기타 석탄으로 다르게 신고합니다.</p>
+          ${table(['국가 쌍', { label: '석탄 합계', align: 'right' }].concat(coalKinds.list.map(k => ({ label: k.name_ko, align: 'right' })), ['상대국 신고가 다른 경우']), all.slice(0, 20).map(({ p, t, v }) => `<tr><td style="font-weight:500;color:#f1f5f9">${escapeHtml(name(p.origin))} → ${escapeHtml(name(p.destination))}<br><small style="color:#94a3b8">${escapeHtml(name(p.basis === 'mirror_imports' ? p.destination : p.origin))} 신고 기준${lent(p) ? ` · 종류는 ${escapeHtml(name(p.origin))} 신고` : ''}</small></td><td style="text-align:right;font-weight:600">${formatMt(t)}</td>${v.map(x => cell(x, t)).join('')}<td><small>${other(p) ? `<span style="color:#fbbf24">분류 다름</span> — ${escapeHtml(name(p.basis === 'mirror_imports' && !lent(p) ? p.origin : p.destination))} 신고로는 ${line(p)}` : ''}</small></td></tr>`).join(''))}
+          <p class="shipping-note">${all.length > 20 ? `물동량 상위 20개 · 전체 ${formatNumber(all.length)}개. ` : ''}무연탄은 HS 2701.11, 유연탄은 2701.12, 기타 석탄(아역청탄 등)은 2701.19입니다. <strong>유연탄에는 제철용 원료탄과 발전용 연료탄이 함께 들어 있습니다.</strong> 전 세계 공통 품목 번호로는 둘을 나눌 수 없고, 발열량·유황·회분도 무역 통계에 없습니다. 특히 저열량탄은 나라에 따라 유연탄이나 기타 석탄으로 다르게 신고합니다. <strong>인도는 제철용 석탄까지 거의 모두 기타 석탄으로 신고</strong>하므로, 인도행은 수출국 신고의 종류 비율을 씁니다. 러시아처럼 신고가 없는 수출국은 인도 신고를 그대로 써 유연탄이 기타 석탄으로 잡힙니다.</p>
           <p class="shipping-note">'구분 없음'은 조개탄, 무게를 적지 않은 신고, 종류를 알 수 없는 물량입니다. 두 나라 분류가 다르면 한쪽 신고만 쓰고, 그 나라 신고가 없는 달은 '—'로 비워 둡니다. 종류를 골라도 항구 비율과 배 크기는 석탄 전체의 값을 그대로 씁니다.</p>`,
           badge('공식 통계', 'observed', 'UN Comtrade HS 6단위'));
       };
