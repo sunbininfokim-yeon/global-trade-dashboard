@@ -23,7 +23,7 @@ from voices import chunks
 
 DAYS = 90  # older stories leave the page
 FIRST = 30  # days the first search looks back
-READ = (int(os.environ.get("READ_ARTICLES", "160")), 540)  # how many, seconds
+READ = (int(os.environ.get("READ_ARTICLES", "340")), 540)  # how many, seconds
 EACH = 25  # stories one person may take
 
 
@@ -69,17 +69,27 @@ def collect(people: list, state: dict, now: datetime) -> dict:
     pages = x_news.read([r["link"] for r in chosen], READ[1])
     for row in chosen:
         url, markup = pages.get(row["link"], ("", ""))
-        found = x_news.evidence(markup, by_id[row["person"]], row["date"]) if markup else {"read": False, "said": None, "post": None}
+        found = x_news.evidence(markup, by_id[row["person"]], row["date"]) if markup else {"read": False, "said": None, "posts": []}
         row["tries"] = row.get("tries", 0) + 1
         if url.startswith("https://"):
             row["url"] = url.split("?utm_")[0]
-        if found["read"] or found["said"] or found["post"]:
-            row.update(read=True, said=found["said"], post=found["post"])
+        if found["read"] or found["said"] or found["posts"]:
+            row.update(read=True, said=found["said"], posts=found["posts"])
     note["articles"] = {"new": len(unread), "opened": len(chosen), "read": sum("read" in r for r in chosen)}
+
+    # the wording of the linked posts, from X itself
+    for row in articles.values():
+        for number in row.get("posts") or []:
+            if "ok" not in row and row["person"] in by_id and number not in state["posts"]:
+                try:
+                    state["posts"][number] = voices.verify(number, by_id[row["person"]]["x"])
+                except Exception as exc:  # noqa: BLE001 -- next run
+                    note["oembed_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
+    texts = {k: v["text"] for k, v in state["posts"].items() if v}
 
     # the article says so, links the post, or (when it cannot be read) its headline says so
     def candidate(row: dict) -> bool:
-        return bool(row.get("url")) and bool(row.get("said") or row.get("post") or (row.get("tries", 0) >= 2 or "read" in row) and x_news.IN_TITLE.search(row["title"]))
+        return bool(row.get("url")) and bool(row.get("said") or row.get("posts") or (row.get("tries", 0) >= 2 or "read" in row) and x_news.IN_TITLE.search(row["title"]))
 
     people_rows = defaultdict(list)
     for row in articles.values():
@@ -90,20 +100,11 @@ def collect(people: list, state: dict, now: datetime) -> dict:
         new = [r for r in rows if "ok" not in r and candidate(r)]
         if new:
             asked += len(new)
-            x_news.group(new, [r for r in rows if "ok" in r], by_id[person], korean.ask)
+            x_news.group(new, [r for r in rows if "ok" in r], by_id[person], texts, korean.ask)
     note["judged"] = {"asked": asked, "kept": sum(bool(r.get("ok")) for r in articles.values())}
-
-    # the wording of the posts, from X itself
-    for row in articles.values():
-        number = row.get("post")
-        if row.get("ok") and number and number not in state["posts"]:
-            try:
-                state["posts"][number] = voices.verify(number, by_id[row["person"]]["x"]) if row["person"] in by_id else None
-            except Exception as exc:  # noqa: BLE001 -- next run
-                note["oembed_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
     cutoff = (now.date() - timedelta(DAYS)).isoformat()
     state["articles"] = {k: v for k, v in articles.items() if v["date"] >= cutoff}
-    used = {r.get("post") for r in state["articles"].values()}
+    used = {n for r in state["articles"].values() for n in r.get("posts") or []}
     state["posts"] = {k: v for k, v in state["posts"].items() if k in used}
     return note
 
@@ -125,10 +126,14 @@ def stories(people: list, state: dict) -> list:
 
 
 def publish(people: list, state: dict, ko: dict, note: dict, now: str) -> list:
-    rows, taken = stories(people, state), Counter()
+    rows, taken, titles = stories(people, state), Counter(), set()
     page = []
     for s in rows:
         p = s["person"]
+        head = s["articles"][0]["title"].lower()
+        if head in titles:  # one report naming two secretaries
+            continue
+        titles.add(head)
         taken[p["id"]] += 1
         if taken[p["id"]] > EACH:
             continue

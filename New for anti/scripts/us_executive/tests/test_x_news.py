@@ -29,8 +29,8 @@ class Evidence(unittest.TestCase):
 
     def test_the_post_is_the_officials_own_and_recent(self):
         link = f'<a href="https://twitter.com/SecScottBessent/status/{self.NUMBER}?ref=1">x</a><a href="https://x.com/critic/status/{self.NUMBER[:-1]}1">y</a>'
-        self.assertEqual(x_news.evidence(self.page("t", link), BESSENT, "2026-12-20")["post"], self.NUMBER)
-        self.assertIsNone(x_news.evidence(self.page("t", link), BESSENT, "2027-02-20")["post"])
+        self.assertEqual(x_news.evidence(self.page("t", link), BESSENT, "2026-12-20")["posts"], [self.NUMBER])
+        self.assertEqual(x_news.evidence(self.page("t", link), BESSENT, "2027-02-20")["posts"], [])
 
     def test_headlines_name_the_official_and_come_from_the_press(self):
         rows = [{"title": t, "outlet": "O", "site": s, "date": "2026-12-20", "link": "l"} for t, s in
@@ -40,23 +40,24 @@ class Evidence(unittest.TestCase):
 
 class Stories(unittest.TestCase):
     def test_one_post_or_one_subject_is_one_story(self):
-        rows = [report("a", "Bessent: tariffs on coal are here", post="1"), report("b", "Treasury chief's message rattles markets", post="1"),
+        rows = [report("a", "Bessent: tariffs on coal are here", posts=["1"]), report("b", "Treasury chief's message rattles markets", posts=["1"]),
                 report("c", "Coal levy defended by Bessent"), report("d", "Bessent praises Argentina"), report("e", "Senator hits back at Bessent")]
-        answer = [{"key": k, "about_post": k != "e", "story": s} for k, s in [("a", "new1"), ("b", "new9"), ("c", "new1"), ("d", "new2"), ("e", "new1")]]
-        x_news.group(rows, [], BESSENT, lambda *_: answer)
+        answer = [{"key": k, "post": 0, "official": k != "e", "story": s} for k, s in [("a", "new1"), ("b", "new9"), ("c", "new1"), ("d", "new2"), ("e", "new1")]]
+        answer[0]["post"] = answer[1]["post"] = 1
+        x_news.group(rows, [], BESSENT, {"1": "Coal tariffs are here."}, lambda *_: answer)
         self.assertEqual([r.get("story") for r in rows], ["a", "a", "a", "d", None])
         late = [report("f", "Bessent coal tariff: what to know", day="2026-12-22"), report("g", "Bessent on coal again", day="2027-01-20")]
-        x_news.group(late, rows, BESSENT, lambda *_: [{"key": k, "about_post": True, "story": "a"} for k in "fg"])
+        x_news.group(late, rows, BESSENT, {}, lambda *_: [{"key": k, "post": 0, "official": True, "story": "a"} for k in "fg"])
         self.assertEqual([r["story"] for r in late], ["a", "g"])  # a month later it is news again
 
     def test_words_of_the_headline_catch_what_the_model_splits(self):
         rows = [report("a", "Bessent announces sanctions on Iranian oil network"), report("b", "Bessent: new sanctions hit Iranian oil network")]
-        x_news.group(rows, [], BESSENT, lambda *_: [{"key": "a", "about_post": True, "story": "new1"}, {"key": "b", "about_post": True, "story": "new2"}])
+        x_news.group(rows, [], BESSENT, {}, lambda *_: [{"key": "a", "post": 0, "official": True, "story": "new1"}, {"key": "b", "post": 0, "official": True, "story": "new2"}])
         self.assertEqual({r["story"] for r in rows}, {"a"})
 
     def test_without_an_answer_the_report_waits(self):
         rows = [report("a", "Bessent on X")]
-        x_news.group(rows, [], BESSENT, lambda *_: None)
+        x_news.group(rows, [], BESSENT, {}, lambda *_: None)
         self.assertNotIn("ok", rows[0])
 
     def test_one_report_is_shown_and_a_second_only_with_another_angle(self):
