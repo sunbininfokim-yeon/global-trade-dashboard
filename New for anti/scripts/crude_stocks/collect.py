@@ -1,8 +1,9 @@
 """US crude buffer stocks (SPR, Cushing) for the trade map card -> us_crude_stocks_v1.json.
 
-EIA answers 403 to the Cloudflare Worker even with a key it accepts elsewhere
-(2026-12-26), so these weekly series are collected on GitHub Actions and
-served as a static file. Spot prices keep the Worker route: FRED carries them.
+EIA's edge answers 403 to unfamiliar or missing User-Agents, the Cloudflare
+Worker's included, even with a valid key (2026-12-26). It accepts urllib's
+default, so these weekly series are collected on GitHub Actions and served as
+a static file; do not set a custom User-Agent here. Spot prices keep the Worker route: FRED carries them.
 
     EIA_API_KEY=... python3 collect.py
 """

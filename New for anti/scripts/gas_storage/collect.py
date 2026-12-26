@@ -78,7 +78,10 @@ def get_bytes(url, headers=None):
     # Never return/log exception text: URLs or upstream errors can contain keys.
     for attempt in range(3):
         try:
-            request = Request(url, headers={'User-Agent': 'ChokeMonitor-GasStorage/1.0', **(headers or {})})
+            # api.eia.gov answers 403 to unfamiliar User-Agents even with a
+            # valid key (2026-12), so there urllib sends its own default.
+            agent = {} if url.startswith('https://api.eia.gov/') else {'User-Agent': 'ChokeMonitor-GasStorage/1.0'}
+            request = Request(url, headers={**agent, **(headers or {})})
             with urlopen(request, timeout=45) as response:
                 body = response.read(LIMIT + 1)
             if len(body) > LIMIT:
