@@ -185,7 +185,8 @@ def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=
 def join(rows, events, fresh, merge):
     """Ask once per run which of the new events are something already on the list."""
     near = [e for e in events.values() if e["id"] in fresh or any(kin(e, events[f]) for f in fresh)]
-    near.sort(key=lambda e: (e["commodities"][0], e["countries"][0], e["id"]))
+    # By country first: one country's coal-and-nickel quota must sit beside the nickel headlines about it.
+    near.sort(key=lambda e: (e["countries"][0], e["commodities"][-1], e["id"]))
     moved = {}
     for at in range(0, len(near), MERGE_BATCH):
         part = near[at:at + MERGE_BATCH]

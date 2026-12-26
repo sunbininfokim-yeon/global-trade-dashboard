@@ -96,7 +96,7 @@ class Events(unittest.TestCase):
     def test_the_second_question_merges_only_within_country_and_commodity(self):
         rows = [self.row("a", "x"), self.row("b", "y"), self.row("c", "z", countries=("CHL",))]
         found = self.group(rows, {"x": dict(name_ko="가"), "y": dict(name_ko="나"), "z": dict(name_ko="다", country="CHL")}, same=("가", "나", "다"))
-        self.assertEqual([(e["name_ko"], e["count"]) for e in found], [("합친 이름", 2), ("다", 1)])
+        self.assertEqual({e["name_ko"]: e["count"] for e in found}, {"합친 이름": 2, "다": 1})
         self.assertEqual(rows[0]["event"], rows[1]["event"])
 
     def test_direction_follows_from_the_measure(self):
