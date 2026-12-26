@@ -39,16 +39,28 @@ class Published(unittest.TestCase):
             self.assertTrue(all(-180 <= x <= 180 and -60 <= y <= 84 for x, y in path), key)
             self.assertTrue(all(abs(p[0] - q[0]) < 180 for p, q in zip(path, path[1:])), key)
 
-    def test_straight_guesses_are_never_called_subsea(self):
-        self.assertFalse([k for k, acc, sea, _ in self.lines() if acc == "very_low" and sea])
+    def test_review_rows_are_list_only(self):
+        rows = {r["id"]: r for shard in self.shards.values() for r in shard}
+        review = self.top["route_review"]
+        self.assertEqual(review["P0480"], "schematic")
+        self.assertEqual(review, {i: r["route_review"] for i, r in rows.items() if "route_review" in r})
+        for i, r in rows.items():
+            self.assertEqual(i in review, not r.get("legs"), i)
+            if r.get("accuracy") == "very_low" or (r["fuel"] != "gas" and r.get("accuracy") == "low"):
+                self.assertEqual(review[i], "schematic")
+        self.assertFalse(set(review).intersection(r["id"] for r in self.top["others"]))
+        for route in self.top["routes"]:
+            drawn = {leg["id"] for leg in route["legs"]}
+            self.assertEqual(drawn, set(route["gem_ids"]) - set(review))
 
-    def test_known_crossings(self):
-        """Published subsea lengths, km. Guards the coastline repair."""
-        sea = {r["key"]: sum(geo.km(p, q) for x in r["legs"] if x["sea"] for p, q in zip(x["path"], x["path"][1:])) for r in self.top["routes"]}
-        for key, real in {"nord-stream-1": 1224, "turkstream": 1860, "blue-stream": 396, "greenstream": 520, "tap": 105, "medgaz": 210, "langeled": 1166, "bbl": 235}.items():
-            self.assertAlmostEqual(sea[key], real, delta=real * .1, msg=key)
-        for key in ("druzhba-trunk", "espo", "trans-alaska", "yamal-europe", "urengoy-uzhgorod", "gasbol", "cpc"):
-            self.assertEqual(sea[key], 0, key)
+    def test_unknown_surface_and_country_index(self):
+        for key, _, sea, _ in self.lines():
+            self.assertIsNone(sea, key)
+        index = json.loads((DATA.parent / "resource_monitor/index.json").read_text())
+        self.assertFalse(set(self.shards) - set(index))
+        for iso, rows in self.shards.items():
+            for r in rows:
+                self.assertIn(iso, r["countries"])
 
     def test_geometry_counts(self):
         for iso, rows in self.shards.items():
@@ -65,13 +77,17 @@ class Published(unittest.TestCase):
     def test_no_cancelled_or_shelved(self):
         self.assertFalse({r["status"] for rows in self.shards.values() for r in rows} & b.DROPPED)
 
-    def test_capacity_sum_only_of_named_parallel_lines(self):
-        rows = {r["id"]: r for s in self.shards.values() for r in s}
-        for r in self.top["routes"]:
-            if r["key"] == "greenstream":
-                self.assertNotIn("boed", r)
-                continue
-            self.assertAlmostEqual(r["boed"], sum(rows[c["id"]]["boed"] for c in r["capacity"]), delta=1)
+    def test_capacity_is_per_segment(self):
+        rows = {r["id"]: r for shard in self.shards.values() for r in shard}
+        for route in self.top["routes"]:
+            for c in route["capacity"]:
+                for k in ("capacity", "unit", "bcm"):
+                    self.assertEqual(c.get(k), rows[c["id"]].get(k))
+            if len(route["capacity"]) > 1 or route.get("capacity_review"):
+                self.assertFalse({"boed", "bcm"} & set(route))
+            else:
+                source = rows[route["capacity"][0]["id"]]
+                self.assertEqual(route.get("boed"), source.get("boed"))
 
     def test_licence_and_source(self):
         for s in self.top["sources"].values():
