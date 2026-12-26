@@ -2248,7 +2248,7 @@
   const COVER_TIERS = [
     { tier: 1, name: '기본 보험 포함', short: '기본 포함 · 추가 비용 없음', color: '#64748b', text: '지정되지 않은 해역. 연간 선체 전쟁보험에 추가 비용 없이 들어 있습니다.' },
     { tier: 2, name: '지정 해역 · 추가 보험료', short: '지정 · 사전 통지 + 추가 보험료', color: '#f87171', text: '들어가기 전에 보험사에 알리고, 항차마다 추가 보험료를 따로 협의합니다. 보험사는 보통 7일 전 통지로 조건을 다시 매길 수 있어 위험이 커지면 요율이 바로 오릅니다.' },
-    { tier: 3, name: '인수 제한·거절', short: '일부 선박 인수 제한·거절', color: '#e11d48', text: '선박의 국적·소유주·기항지에 따라 인수를 거절하거나 조건을 크게 강화합니다. 민간 보험 대신 정부가 뒷받침하는 보험 시설이 생기기도 합니다.' },
+    { tier: 3, name: '고위험 · 인수 제한 가능', short: '고위험 · 인수 제한 가능', color: '#e11d48', text: '실제 봉쇄·통항 급감 같은 공식 신호가 있는 지정 해역. 보험사가 선박의 국적·소유주·기항지에 따라 인수를 거절하거나 조건을 크게 강화할 수 있고, 정부가 뒷받침하는 보험이 대신하기도 합니다.' },
     { tier: 4, name: '자동 종료', short: '보험 자동 종료 (현재 없음)', color: '#7f1d1d', text: '강대국 사이 전쟁이나 핵무기 사용 시 전쟁위험 보험 자체가 자동으로 끝납니다. 지금 해당하는 해역은 없습니다.' }
   ];
   // Korean names for JWC-listed countries outside the 30 economies.
@@ -2256,6 +2256,10 @@
   const coverTier = n => COVER_TIERS.find(t => t.tier === n) || COVER_TIERS[1];
   // The card leads with what holds now: the circular still lists it (and for how
   // long), and what PortWatch saw pass lately. Background is one line.
+  const EVENT_KO = { military_physical_closure: '군사적 봉쇄', physical_chokepoint_closure: '물리적 폐쇄', commercial_war_risk: '전쟁위험 회피 우회', operational_restriction: '운영 제한' };
+  const REASON_KO = { event_active: '공식 사건 진행 중', event_recent: '1년 안의 공식 사건', ais_drop: 'AIS 통항 급감 지속', structural_low: '1년 통항이 최단 항로 모델의 1/3 미만' };
+  const monthsAgo = days => days >= 60 ? `${Math.round(days / 30.4)}개월` : `${days}일`;
+  const riskEventLine = area => asArray(area?.signals?.events).map(e => `<strong>최근 사건:</strong> ${escapeHtml(formatDate(e.start_date))}~${e.end_date ? escapeHtml(formatDate(e.end_date)) : ''} ${escapeHtml(EVENT_KO[e.event_type] || e.event_type || '')}${e.status === 'active' ? ' — <strong>진행 중</strong>' : ` — 해제 후 ${monthsAgo(e.days_since_end)}`} <small style="color:#94a3b8">(${escapeHtml(asArray(e.sources).map(x => String(x.name || '').split(/[ —-]/)[0]).filter(Boolean).join('·'))})</small>`).join('<br>');
   const riskAreaCard = (ins, area, iso3 = null, countryLabel = '', transitHtml = '') => {
     if (!area) return '';
     const t = coverTier(area.cover_tier);
@@ -2267,15 +2271,17 @@
       <button type="button" class="shipping-link-button" data-gflow-riskclose style="float:right">닫기 ✕</button>
       <strong>${escapeHtml(countryLabel ? `${countryLabel} · ${area.name_ko}` : area.name_ko)}</strong>
       ${asArray(area.risk_types).map(r => `<span class="shipping-chip" style="margin-left:6px">${escapeHtml(r)}</span>`).join('')}
-      <span class="shipping-chip" style="margin-left:6px;border-color:${t.color};color:${t.color}">보험 ${t.tier}단계 · ${escapeHtml(t.name)}</span>
+      <span class="shipping-chip" style="margin-left:6px;border-color:${t.color};color:${t.color}">보험 ${t.tier}단계 · ${escapeHtml(t.name)}${area.cover_tier_basis === 'override' ? ' (편집 판단)' : area.cover_tier_basis === 'auto' ? ' (자동 판정)' : ''}</span>
       <ul style="margin:8px 0 4px 18px;padding:0">
         <li style="margin:2px 0">${now}</li>
+        ${riskEventLine(area) ? `<li style="margin:2px 0">${riskEventLine(area)}</li>` : ''}
         ${transitHtml ? `<li style="margin:2px 0">${transitHtml}</li>` : ''}
+        ${area.cover_tier_basis === 'override' && area.cover_tier_override_reason_ko ? `<li style="margin:2px 0"><strong>${t.tier}단계 근거:</strong> ${escapeHtml(area.cover_tier_override_reason_ko)}</li>` : asArray(area?.signals?.reasons).length && t.tier >= 3 ? `<li style="margin:2px 0"><strong>${t.tier}단계 근거 (자동):</strong> ${escapeHtml(area.signals.reasons.map(r => REASON_KO[r] || r).join(' · '))}</li>` : ''}
         ${area.cover_note_ko ? `<li style="margin:2px 0"><strong>보험:</strong> ${escapeHtml(area.cover_note_ko)}</li>` : ''}
         ${area.background_ko ? `<li style="margin:2px 0;color:#94a3b8"><strong>배경:</strong> ${escapeHtml(area.background_ko)}</li>` : ''}
       </ul>
       ${c?.partial ? `<p class="shipping-note" style="margin:4px 0"><strong>지정 범위:</strong> 나라 전체가 아니라 일부 지역만 — <small>${escapeHtml(String(c.scope_en || '').slice(0, 160))}</small></p>` : ''}
-      <small style="color:#64748b">지정·경계: 회람 원문 자동 · 통항: PortWatch · 단계·배경: 공개 보도 기반 편집 (${escapeHtml(area.notes_as_of || '')})</small>
+      <small style="color:#64748b">지정·경계: 회람 자동 · 사건: IMO·JMIC 기록 · 통항: PortWatch·EIA · 단계: ${area.cover_tier_basis === 'override' ? '편집 판단' : '자동 규칙'} · 배경: 편집 (${escapeHtml(area.notes_as_of || '')})</small>
     </div>`;
   };
 
@@ -3781,10 +3787,15 @@
         const pct = id => `${escapeHtml(corridorName(id))} 최단 항로 기준의 약 ${formatPct(observed(id).vs_baseline * 100, 0)}`;
         return `<div class="shipping-callout"><strong>지금 실제 통항:</strong> ${low.map(pct).join(' · ')}만 지나고 있습니다.${go.length ? ` ${escapeHtml(go.map(corridorName).join('·'))}는 다른 길로 돌아가는 화물이 많습니다.` : ''}${stuck.length ? ` ${escapeHtml(stuck.map(corridorName).join('·'))}는 우회로가 없어 줄어든 만큼 물동량 자체가 줄었습니다.` : ''}</div>`;
       };
+      const CHOKE_KO = { bosporus: '보스포루스' };
+      const METRIC_KO = { tanker: '탱커', all: '전체', container: '컨테이너' };
+      const fmtOfficial = o => !o?.value ? '' : `${escapeHtml(o.publisher || '')} ${escapeHtml(o.period || '')} ${o.unit === 'barrels_per_day' ? `하루 ${formatNumber(o.value / 1e4, 0)}만 배럴` : formatNumber(o.value)}`;
       const transitLine = area => {
+        const ais = asArray(area?.signals?.ais).filter(a => finite(a.latest_yoy_pct));
+        const aisHtml = ais.length ? `<strong>지금 통항</strong> <small style="color:#94a3b8">(PortWatch AIS 7일 평균, 전년 대비)</small>: ${ais.map(a => `${escapeHtml(CHOKE_KO[a.chokepoint_id] || corridorName(a.chokepoint_id))} ${escapeHtml(METRIC_KO[a.metric] || '')} <strong style="color:${a.latest_yoy_pct <= -50 ? '#fbbf24' : '#cbd5e1'}">${a.latest_yoy_pct > 0 ? '+' : ''}${formatNumber(a.latest_yoy_pct, 1)}%</strong>${a.official?.value ? ` · 공식 추정 ${fmtOfficial(a.official)}` : ''}`).join(' · ')}${ais.some(a => a.latest_yoy_pct <= -90 && a.official?.value) ? ' <small style="color:#94a3b8">— AIS를 끄고 지나는 배가 많아 AIS 수치가 실제보다 크게 낮게 보임</small>' : ''}` : '';
         const rows = asArray(area?.corridors).map(id => [id, observed(id)?.vs_baseline]).filter(([, v]) => finite(v));
-        if (!rows.length) return '';
-        return `<strong>지금 통항</strong> <small style="color:#94a3b8">(PortWatch 최근 1년)</small>: ${rows.map(([id, v]) => `${escapeHtml(corridorName(id))} ${escapeHtml(obsText(id, v))}`).join(' · ')}`;
+        const yearHtml = rows.length ? `<strong>${ais.length ? '1년 통항' : '지금 통항'}</strong> <small style="color:#94a3b8">(최근 1년, 최단 항로 대비)</small>: ${rows.map(([id, v]) => `${escapeHtml(corridorName(id))} ${escapeHtml(obsText(id, v))}`).join(' · ')}` : '';
+        return [aisHtml, yearHtml].filter(Boolean).join('<br>');
       };
       const jwcListed = new Set(asArray(ins?.corridors).filter(c => asArray(c.jwc_listed_areas).length).map(c => c.id));
       const jwc = ids => jwcNote(ins, ids, corridorName);
@@ -4101,7 +4112,7 @@
                 <td><small>${escapeHtml(t.text)}</small>${here.length ? `<br><span style="color:#f1f5f9">${here.map(a => escapeHtml(a.name_ko)).join(' · ')}</span>` : t.tier === 1 ? '<br><span style="color:#cbd5e1">대만해협·말라카·파나마·지브롤터 등</span>' : ''}</td></tr>`;
             }).join('')}
           </tbody></table></div>
-          <p class="shipping-note">1·2단계 구분은 JWC 회람 원문, 3단계 배정은 공개 보도를 바탕으로 한 편집 판단입니다. 지도에서 지역을 누르면 지정 이유가 나옵니다.</p>
+          <p class="shipping-note">2단계는 JWC 회람에서, 3단계는 공식 신호로 매주 자동 판정합니다: 1년 안의 공식 사건(IMO·JMIC 기록), AIS 통항 7일 평균이 전년 대비 −50% 아래로 2주 지속, 또는 1년 통항이 최단 항로 모델의 1/3 미만. 편집 판단으로 정한 곳(흑해)은 그렇게 표시합니다. 4단계는 자동으로 정하지 않습니다.</p>
           <details class="cascade-details"><summary>지정 해역 ${formatNumber(listedAreas.length)}곳과 회람 원문 발췌</summary>
             ${listedAreas.map(a => `<p class="shipping-note"><strong>${escapeHtml(a.name_ko)}</strong> <small style="color:#64748b">'${escapeHtml(a.matched_keyword || '')}'</small><br><small>…${escapeHtml(a.excerpt || '')}…</small></p>`).join('')}
             ${asArray(ins.jwc.listed_countries).length ? `<p class="shipping-note"><strong>회람에 이름이 나온 국가 ${formatNumber(ins.jwc.listed_countries.length)}곳</strong> (지도에 붉게 표시): ${ins.jwc.listed_countries.map(c => `${escapeHtml(RISK_COUNTRY_KO[c.iso3] || c.name_en)}${c.partial ? '<sup>*</sup>' : ''}`).join(', ')}<br><small style="color:#64748b">* 특정 해역·항만·해상시설만 지정된 것으로 보이는 곳. 회람 원문으로 확인.</small></p>` : ''}
