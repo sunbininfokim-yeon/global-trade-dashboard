@@ -5,6 +5,7 @@ import PolicyEvidence from './New for anti/policy-evidence.js';
 import { selectComtradeTotals } from './New for anti/scripts/commodity_trade/gateway/comtrade-totals.mjs';
 import { handleTradePipeline, boundedText } from './New for anti/scripts/commodity_trade/gateway/handler.mjs';
 import { handleIdnPolicy } from './scripts/indonesia_policy/search-api.mjs';
+import { handleEuropePolicy } from './scripts/europe_policy/route.mjs';
 
 export default {
     async fetch(request, env, ctx) {
@@ -117,6 +118,11 @@ export default {
         // Independent Indonesian corpus: no US search or lifecycle fallback.
         if (url.pathname.startsWith('/api/idn/')) {
             return await handleIdnPolicy(request, env);
+        }
+
+        // 정책 > 유럽: EU consolidated-law dates, recent acts, CBAM prices, TARIC duties
+        if (url.pathname === '/api/europe/law-versions') {
+            return await handleEuropePolicy(request, env, ctx);
         }
 
         // US policy (bills / executive orders / regulations) out of Supabase
