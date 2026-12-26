@@ -8,6 +8,7 @@ import { pollEvidenceHtml, financeEvidenceHtml } from './special/usa-election-ev
 import { candidateMatchupHtml } from './special/usa-candidate-matchup.js?v=5';
 import { electionMatchup } from '../data/election-matchups.js';
 import { ensureElectionContextStyle } from './special/usa-candidate-context.js';
+import { mountStateOpinion } from './special/usa-opinion-polls.js?v=1';
 
 export const statePollEvidenceHtml = (stateId, board, health, days = 7, selectedDistrict = null, options = {}) => {
     const races = Object.values(board?.races || {}).filter((r) => r.state === stateId);
@@ -270,6 +271,7 @@ export const renderUsaStateDashboard = (root, {
 
     root.innerHTML = `
         ${header}<div data-district-focus></div>
+        <div data-state-opinion></div>
         <section class="elections-detail-section">
             <p class="section-title">1 · 주 행정부</p>
             <div class="elections-card-grid">
@@ -297,6 +299,7 @@ export const renderUsaStateDashboard = (root, {
         </section>
         ${state.primary_2026 ? `<section class="elections-detail-section"><p class="section-title">2026 선거 과정</p><div class="elections-card"><div class="elections-card-value">${escapeHtml(state.primary_2026.headline || '공개된 경선 요약 없음')}</div><div class="elections-event-meta">${escapeHtml(formatDate(state.primary_2026.date))} · ${escapeHtml(stateLabel(state.primary_2026.status))}</div></div></section>` : ''}
     `;
+    mountStateOpinion(root.querySelector('[data-state-opinion]'), state.id);
     bindHeader();
     return {
         selectDistrict(district) {
