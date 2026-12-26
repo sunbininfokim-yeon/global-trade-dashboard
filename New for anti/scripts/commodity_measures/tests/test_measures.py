@@ -145,12 +145,33 @@ class RailAndMineWide(unittest.TestCase):
                               ("РЖД введут скидку на экспорт угля в Китай", "increase"),
                               ("РЖД отменит скидку на перевозку угля", "decrease"),
                               ("РЖД объявили о скидках до 20% на перевозку грузов в Китай через Амур", "increase"),
-                              ("Минэнерго и Минтранс поспорили о тарифах на перевозку угля", "unclear"),
+                              ("Минэнерго предложило не повышать тарифы на железнодорожные грузоперевозки в 2027 году", "unclear"),
                               ("Russian Railways raises freight rates by 8.5%", "decrease")):
             with self.subTest(title):
                 got = M.classify(title, [], "Russia")
                 self.assertEqual((got["lever"], got["supply_effect"]), ("transport", effect))
         self.assertIsNone(M.classify("US raises tariffs on steel rail imports", [], "United States"))
+
+    def test_rail_columns_are_not_steps(self):
+        for title in ("Рынок ж/д операторов 2026–2027: ставки, дефицит исправного парка и тарифы РЖД", "Тарифы РЖД-2027: сколько вешать в граммах.",
+                      "Скидки РЖД на 2027 год, Трансалтайская магистраль и картель ФАС — обзор недели", "Минэнерго и Минтранс поспорили о тарифах на перевозку угля"):
+            self.assertIsNone(M.classify(title, [], "Russia"), title)
+
+    def test_russian_rail_story_belongs_to_russia_not_to_the_border_it_names(self):
+        for title, iso in (("Скидки на ж/д перевозку грузов через переход Нижнеленинское — Тунцзян (КНР) введут с 1 января 2027 года", ["RUS"]),
+                           ("Казахстан повысит тариф на железнодорожные перевозки угля", ["KAZ"])):
+            self.assertEqual(M.subject_countries({"title": {"original": title}, "countries": ["CHN"] if iso == ["RUS"] else ["KAZ"]}, {}), iso)
+
+    def test_nationwide_mine_audit_is_one_signal(self):
+        names = {"IND": {"name": "India", "name_ko": "인도"}}
+        items = []
+        for n, title in enumerate(("Centre to undertake safety audit of all mines across country: Union Minister Reddy", "India plans safety audit of all mines after Chinakuri blast",
+                                   "Bengal CM orders statewide mine safety audit after Chinakuri disaster", "Chinakuri coal mine blast: PIL in SC seeks judicial probe, safety audit and worker compensation")):
+            items.append({**report(title, id_=str(n)), "countries": ["IND"], "commodities": ["thermal_coal", "iron_ore"], "mine_wide": True})
+        for i in items[:3]:
+            self.assertEqual(M.classify(i["title"]["original"], [], "India")["lever"], "inspection")
+        self.assertIsNone(M.classify(items[3]["title"]["original"], [], "India"))
+        self.assertEqual(len(M.signals({"items": items, "country_names": names}, {}, (), TODAY)), 1)
 
     def test_named_body_places_the_headline(self):
         for title, iso in (("РЖД снизили тариф на перевозку угля в Китай", "RUS"), ("ESDM perketat pengawasan keselamatan tambang usai kecelakaan di China", "IDN")):
