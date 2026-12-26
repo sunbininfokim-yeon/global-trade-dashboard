@@ -423,9 +423,12 @@
     };
 
     // Thailand: DMF source groups. One line per source row group and block.
-    const thaiGroupSeries = (product, name) => {
+    // records: the CSV record numbers (last column) reviewed as this one field;
+    // the same group name also holds rows of other blocks.
+    const thaiGroupSeries = (product, name, records) => {
         const d = peek(`energy_production/${TH[product]}.json`);
-        const rows = d?.groups?.[name];
+        const only = records && new Set(records);
+        const rows = d?.groups?.[name]?.filter((r) => !only || only.has(r[5]));
         if (!rows) return [];
         const by = new Map();
         for (const r of rows) {
@@ -435,13 +438,17 @@
             if (Number.isFinite(v)) by.get(k).push([r[0], v]);
         }
         const out = [];
-        for (const [block, pts] of by) {
-            pts.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-            // Two rows for one month in one block: the source does not say
-            // which is right, so that line is not drawn.
-            if (!pts.length || new Set(pts.map((p) => p[0])).size !== pts.length) continue;
+        for (const [block, all] of by) {
+            // Two rows for one month in one block (e.g. 23 days and 7 days): the
+            // source gives no monthly figure, so that month stays empty.
+            const seen = new Map();
+            for (const [m] of all) seen.set(m, (seen.get(m) || 0) + 1);
+            const split = [...seen].filter(([, n]) => n > 1).map(([m]) => m).sort();
+            const pts = all.filter(([m]) => seen.get(m) === 1).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+            if (!pts.length) continue;
+            const note = [d.rate_basis ? '' : '일 단위인지 월 단위인지 출처에 적혀 있지 않습니다.', split.length ? `${split.join(', ')}은 출처에 값이 두 개라 비웠습니다.` : ''].filter(Boolean).join(' ');
             const ko = { oil: '원유', gas: '천연가스', cond: '콘덴세이트' }[product];
-            out.push({ key: `th-${product}-${name}-${block}`, kind: product === 'gas' ? 'gas' : 'oil', title: `${ko} · ${name.trim()}${block ? ` (${block})` : ''}`, unit: d.unit === 'barrels' ? '배럴(출처 표기)' : d.unit, source: '태국 광물연료국(DMF)', note: d.rate_basis ? null : '일 단위인지 월 단위인지 출처에 적혀 있지 않습니다.', points: pts });
+            out.push({ key: `th-${product}-${name}-${block}`, kind: product === 'gas' ? 'gas' : 'oil', title: `${ko} · ${name.trim()}${block ? ` (${block})` : ''}`, unit: d.unit === 'barrels' ? '배럴(출처 표기)' : d.unit, source: '태국 광물연료국(DMF)', note: note || null, points: pts });
         }
         return out;
     };
@@ -672,9 +679,9 @@
         if (f.country_iso3 === 'THA') {
             for (const p of Object.keys(TH)) {
                 const d = peek(`energy_production/${TH[p]}.json`);
-                const names = [...Object.entries(d?.field_refs || {}).filter(([, id]) => id === f.id).map(([n]) => n),
-                    ...Object.entries(d?.block_refs || {}).filter(([, r]) => r.id === f.id).map(([n]) => n)];
-                for (const n of names) for (const s of thaiGroupSeries(p, n)) out.push(seriesCard(s, months));
+                const links = [...Object.entries(d?.field_refs || {}).filter(([, id]) => id === f.id).map(([n]) => [n]),
+                    ...Object.entries(d?.block_refs || {}).filter(([, r]) => r.id === f.id).map(([n, r]) => [n, r.csv_records])];
+                for (const [n, records] of links) for (const s of thaiGroupSeries(p, n, records)) out.push(seriesCard(s, months));
             }
         }
         if (f.country_iso3 === 'ARG' && lat?.lithium) {
@@ -1202,7 +1209,7 @@
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
         wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,
         STAGE_KO, stagesOf, areasFor, outlinesFor, refPoints, projectsHtml, areasHtml, AREA_KIND,
-        historyHtml, registryHtml, facilitySeriesHtml,
+        historyHtml, registryHtml, facilitySeriesHtml, thaiGroupSeries,
         onChartMove, clearHover, resetCharts: () => charts.clear(),
     };
 })();
