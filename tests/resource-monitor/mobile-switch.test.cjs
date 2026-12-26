@@ -32,7 +32,10 @@ test.before(async () => {
     });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     base = `http://127.0.0.1:${server.address().port}`;
-    browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+    browser = await chromium.launch({
+        ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+        args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], // the map needs WebGL; a CI machine has no GPU
+    });
 });
 test.after(async () => { await browser?.close(); server?.close(); });
 
@@ -55,7 +58,8 @@ for (const when of ['at once', 'loading', 'after 6.5 s']) {
         if (when === 'loading') await page.route(CROP_FILES, async (route) => { await held; await route.continue(); });
         await page.goto(base);
         // app.js sets __deckgl on its last lines: before that its menus are not wired.
-        await page.waitForFunction(() => window.__deckgl && window.ResourceMonitor, null, { timeout: 40000 });
+        await page.waitForFunction(() => window.__deckgl && window.ResourceMonitor, null, { timeout: 40000 })
+            .catch((e) => { throw new Error(`app.js did not finish: ${e.message}\npage errors: ${errors.join(' | ') || 'none'}`); });
         const asked = when === 'loading' ? page.waitForRequest(CROP_FILES, { timeout: 20000 }) : null;
         await page.evaluate(() => { document.querySelector('[data-target="climate"]').click(); });
         if (asked) await asked;
