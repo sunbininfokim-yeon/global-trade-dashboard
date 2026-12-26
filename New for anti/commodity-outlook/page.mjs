@@ -1,4 +1,4 @@
-import { SCOPES, TYPES, defaults, esc, forecastsHtml, parseState, policiesHtml, releasesHtml, reportsHtml, stateQuery, withAuto } from './outlook.mjs?v=1';
+import { SCOPES, TYPES, blocksHtml, defaults, esc, noticesHtml, parseState, policiesHtml, releasesHtml, stateQuery, withAuto } from './outlook.mjs?v=2';
 
 const $ = (id) => document.getElementById(id);
 const load = async (name) => {
@@ -11,6 +11,8 @@ let doc;
 let state;
 let items = [];
 let measures = null;
+let notices = null;
+let noticesState = '불러오는 중';
 let itemsState = '불러오는 중';
 let measuresState = '불러오는 중';
 
@@ -26,9 +28,9 @@ function render() {
     buttons($('grounds'), [['', '전체'], ...Object.entries(SCOPES)], state.ground);
     $('institution').value = state.institution;
     const today = new Date().toLocaleDateString('sv-SE');
-    $('forecasts').innerHTML = forecastsHtml(doc, state, items);
-    $('reports').innerHTML = reportsHtml(doc, state, items, today);
-    $('policies').innerHTML = measures ? policiesHtml(doc, measures, state, today) : `<p class="empty">${esc(measuresState)}</p>`;
+    $('blocks').innerHTML = blocksHtml(doc, state, items, today);
+    $('policies').innerHTML = measures ? policiesHtml(doc, measures, state, today, notices || []) : `<p class="empty">${esc(measuresState)}</p>`;
+    $('notices').innerHTML = notices ? noticesHtml(doc, state, notices) : `<p class="empty">${esc(noticesState)}</p>`;
     $('news').innerHTML = itemsState ? `<p class="empty">${esc(itemsState)}</p>` : releasesHtml(doc, state, items);
 }
 
@@ -43,6 +45,11 @@ function choose(id, patch) {
         const value = e.target.closest('button')?.dataset.value;
         if (value === undefined) return;
         set(patch(value));
+        // The filter bar stays on screen; a new selection starts from its first block.
+        if (id === 'sectors' || id === 'commodities') {
+            const top = $('block-section').getBoundingClientRect().top;
+            if (top < 0) window.scrollBy(0, top - document.querySelector('.filters').offsetHeight);
+        }
         // Re-rendering replaces the pressed button; keep the keyboard where it was.
         [...$(id).querySelectorAll('button')].find((b) => b.dataset.value === value)?.focus();
     });
@@ -65,8 +72,9 @@ async function start() {
     choose('grounds', (ground) => ({ ground }));
     $('institution').addEventListener('change', (e) => set({ institution: e.target.value }));
     $('status').textContent = `전망 수치 정리 기준 ${doc.as_of} · ${auto ? `EIA는 ${auto.reports['eia-steo'].latest.edition} 자동 반영` : 'EIA 수치를 불러오지 못했습니다'}`;
-    ['forecast', 'report', 'policy', 'news'].forEach((id) => { $(`${id}-section`).hidden = false; });
+    ['block', 'policy', 'news'].forEach((id) => { $(`${id}-section`).hidden = false; });
     render();
+    load('commodity_policy_news_v1').then((d) => { notices = d.items; }, () => { noticesState = '발표 목록을 불러오지 못했습니다.'; }).then(render);
     load('commodity_measures_v1').then((d) => { measures = d; }, () => { measuresState = '정책 자료를 불러오지 못했습니다.'; }).then(render);
     load('commodity_reports_v1').then((d) => { items = d.items; itemsState = ''; }, () => { itemsState = '발표 목록을 불러오지 못했습니다.'; }).then(render);
 }

@@ -1,0 +1,33 @@
+{
+ "notes": [
+  "Announcement lists read by policy_news.py for 정책 › 원자재 보고서. All answered 200 to the pipeline's own client on an Actions runner (feed_probe, 2026-12-26).",
+  "topics: a headline goes to every topic whose title_re it matches and that lists its institution. policy = id in commodity_outlooks_v1.json policies[], or null when no entry there follows the subject. Export-control headlines are dropped: they belong to the export control monitor only."
+ ],
+ "exclude_re": "export (?:control|ban|restriction|licen)|bans? .*exports?|dual-use|alignment of certain (?:third )?countries|^press release - EP TODAY|^daily news",
+ "sources": [
+  {"id": "eu_council", "institution": "eu", "agency_ko": "EU 이사회", "kind": "rss", "url": "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"},
+  {"id": "eu_parliament", "institution": "eu", "agency_ko": "유럽의회", "kind": "rss", "url": "https://www.europarl.europa.eu/rss/doc/press-releases/en.xml"},
+  {"id": "eu_commission", "institution": "eu", "agency_ko": "EU 집행위", "kind": "rss", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=100"},
+  {"id": "eu_dg_energy", "institution": "eu", "agency_ko": "EU 에너지총국", "kind": "rss", "url": "https://energy.ec.europa.eu/node/2/rss_en"},
+  {"id": "eu_dg_taxud", "institution": "eu", "agency_ko": "EU 조세관세총국", "kind": "rss", "url": "https://taxation-customs.ec.europa.eu/node/2/rss_en"},
+  {"id": "eu_dg_clima", "institution": "eu", "agency_ko": "EU 기후행동총국", "kind": "rss", "url": "https://climate.ec.europa.eu/node/2/rss_en"},
+  {"id": "eu_dg_env", "institution": "eu", "agency_ko": "EU 환경총국", "kind": "rss", "url": "https://environment.ec.europa.eu/node/92/rss_en"},
+  {"id": "imo", "institution": "imo", "agency_ko": "국제해사기구(IMO)", "kind": "imo", "url": "https://www.imo.org/en/mediacentre/pressbriefings/pages/default.aspx"}
+ ],
+ "topics": [
+  {"id": "sanctions", "institution": "eu", "theme": "sanctions", "policy": "eu-package-22", "commodities": ["oil", "light_oils", "gas"], "title_re": "\\b\\d+(?:st|nd|rd|th) package of sanctions|sanctions? package|shadow fleet|(?:sanctions?|restrictive measures).*(?:oil|energy|tanker)"},
+  {"id": "oil-cap", "institution": "eu", "theme": "sanctions", "policy": "eu-oil-cap", "commodities": ["oil"], "title_re": "oil price cap|price cap.*(?:oil|crude)"},
+  {"id": "ru-energy", "institution": "eu", "theme": "sanctions", "policy": "eu-ru-gas", "commodities": ["gas"], "title_re": "Russian (?:gas|LNG|energy|fossil)|(?:gas|LNG|energy) (?:imports )?from Russia"},
+  {"id": "ru-metals", "institution": "eu", "theme": "sanctions", "policy": "eu-ru-metals", "commodities": ["aluminum", "copper", "cobalt", "nickel"], "title_re": "Russian (?:alumini?um|copper|cobalt|nickel|metal)"},
+  {"id": "fertiliser", "institution": "eu", "theme": "sanctions", "policy": "eu-ru-fertiliser", "commodities": ["urea", "potash"], "title_re": "(?:Russia|Belarus|tariff|dut(?:y|ies)).*fertili[sz]er|fertili[sz]er.*(?:Russia|Belarus|tariff|dut(?:y|ies))"},
+  {"id": "cbam", "institution": "eu", "theme": "decarbon", "policy": "eu-cbam", "commodities": ["steel", "iron_ore", "aluminum", "urea"], "title_re": "\\bCBAM\\b|carbon border"},
+  {"id": "methane", "institution": "eu", "theme": "decarbon", "policy": "eu-methane", "commodities": ["oil", "gas", "thermal_coal", "met_coal"], "title_re": "\\bmethane\\b"},
+  {"id": "eudr", "institution": "eu", "theme": "decarbon", "policy": "eu-eudr", "commodities": ["palm_oil", "soybeans", "soybean_meal", "coffee", "cocoa", "rubber"], "title_re": "deforestation|\\bEUDR\\b"},
+  {"id": "ets", "institution": "eu", "theme": "decarbon", "policy": null, "commodities": ["thermal_coal", "gas", "steel", "aluminum"], "title_re": "emissions? trading|\\bETS2?\\b|carbon market"},
+  {"id": "raw-materials", "institution": "eu", "theme": "supply", "policy": null, "commodities": ["copper", "aluminum", "nickel", "cobalt", "lithium", "graphite", "rare_earths"], "title_re": "critical (?:raw )?(?:material|mineral)|raw materials|rare earths?|\\blithium\\b"},
+  {"id": "steel", "institution": "eu", "theme": "supply", "policy": null, "commodities": ["steel"], "title_re": "\\bsteel\\b"},
+  {"id": "energy-supply", "institution": "eu", "theme": "supply", "policy": null, "commodities": ["gas"], "title_re": "gas (?:storage|supply|coordination group)|\\bLNG\\b"},
+  {"id": "shipping", "institution": "imo", "theme": "decarbon", "policy": "imo-nzf", "commodities": ["oil", "light_oils", "gas"], "title_re": "net.?zero|greenhouse|\\bGHG\\b|\\bMEPC\\b|emissions?|carbon|\\bfuels?\\b"},
+  {"id": "tankers", "institution": "imo", "theme": "supply", "policy": null, "commodities": ["oil", "light_oils", "gas"], "title_re": "Hormuz|Red Sea|Black Sea|threats? to shipping|\\btankers?\\b"}
+ ]
+}
