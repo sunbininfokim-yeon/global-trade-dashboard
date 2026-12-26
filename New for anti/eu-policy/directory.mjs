@@ -1,4 +1,4 @@
-import { regions, sectors, laws } from './laws.mjs?v=3';
+import { regions, sectors, laws } from './laws.mjs?v=5';
 
 const productSectors = {
   fuel: 'energy', metals: 'metals', steel: 'steel', cement: 'cement',

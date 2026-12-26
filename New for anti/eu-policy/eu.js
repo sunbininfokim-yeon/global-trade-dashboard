@@ -1,5 +1,5 @@
 import { showRecent, loadPrices, tariffLookup } from './updates.mjs?v=4';
-import { renderDirectory, route } from './directory.mjs?v=4';
+import { renderDirectory, route } from './directory.mjs?v=5';
 
 (() => {
   const tabs = document.querySelectorAll('.modes a');

@@ -59,3 +59,33 @@ git push -u origin claude/wizardly-mendel-1g4c18
 ```
 
 ---
+## 2026-12-26 — claude-europe-policy
+
+### Goal / summary
+독일 11건·프랑스 9건 법령 추가. 프랑스는 codes.droit.org 법전 XML 로 본문 대조, 독일은 gesetze-im-internet.de 접속 불가로 검색 발췌 대조. TODO: 독일 원문 링크 사람 확인(특히 4. BImSchV 2026년 판, KWKG § 6 의 2026-12-31 기한), 배포 후 /api/europe/law-versions 확인. CIBS L312-1 은 2027-01-01 이후 개정본 가능성.
+
+### Meta
+- branch: `claude/wizardly-mendel-1g4c18`
+- head: `097d2b61`
+
+### Files (working tree at handoff time)
+```
+"New for anti/eu-policy/directory.mjs"
+"New for anti/eu-policy/eu.js"
+"New for anti/eu-policy/index.html"
+"New for anti/eu-policy/laws.mjs"
+```
+
+### Not done / risks
+_(작성자 보완)_
+
+### Next
+_(다음 에이전트/사람 액션)_
+
+### Commands
+```bash
+./tools/ops/status.sh
+git push -u origin claude/wizardly-mendel-1g4c18
+```
+
+---
