@@ -107,7 +107,7 @@ class Events(unittest.TestCase):
         self.assertEqual((again[0]["event"], again[1]["type"], second), (rows[0]["event"], "other", first))
 
     def test_curated_measures_are_events_without_asking(self):
-        m = {"id": "chl-x", "name_ko": "광산 정지", "commodities": ["copper"], "iso3": "CHL", "kind": "government_measure", "lever": "suspension", "supply_effect": "decrease"}
+        m = {"id": "chl-x", "name_ko": "광산 정지", "commodities": ["copper"], "iso3": "CHL", "kind": "government_measure", "lever": "suspension", "scope": "site", "supply_effect": "decrease"}
         rows = [self.row("a", "t", goods=("copper",), countries=("CHL",), measure_ids=["chl-x"], action="issued", type_by="measure")]
         found = E.group(rows, [m], today=self.TODAY, ask=lambda prompt: self.fail("asked"))
         self.assertEqual((found[0]["id"], found[0]["cause"], found[0]["stage"], found[0]["effects"][0]["dir"]), ("m:chl-x", "disruption", "in_force", "down"))

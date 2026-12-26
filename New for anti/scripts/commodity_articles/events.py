@@ -83,7 +83,7 @@ def from_measures(measures):
     for m in measures:
         out["m:" + m["id"]] = {
             "id": "m:" + m["id"], "name_ko": m["name_ko"], "commodities": m["commodities"], "countries": [m["iso3"]], "curated": True,
-            "cause": "disruption" if m["kind"] == "supply_factor" or m["lever"] in DISRUPTIVE else "logistics" if m["lever"] == "port_handling" else "policy",
+            "cause": "disruption" if m["kind"] == "supply_factor" or (m["lever"] in DISRUPTIVE and m.get("scope") == "site") else "logistics" if m["lever"] == "port_handling" else "policy",
             "effects": [{"where": m["iso3"], "side": "supply", "dir": SUPPLY[m["supply_effect"]]}] if m["supply_effect"] in SUPPLY else []}
     return out
 
