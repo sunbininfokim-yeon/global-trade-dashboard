@@ -1,0 +1,57 @@
+{
+  "schema_version": "export-controls-watch-sources-v1",
+  "note_ko": "중국 수출통제 공고 감시(watch.py)가 읽는 목록 페이지. 2026-12-26 Actions 러너 feed_probe로 접속과 구조를 확인했다. 한 번에 한 페이지씩, delay_seconds 간격으로 요청한다.",
+  "delay_seconds": 6,
+  "keep_days": 120,
+  "recent_max": 40,
+  "sources": [
+    {
+      "id": "mofcom_gg",
+      "site": "mofcom",
+      "label_ko": "상무부 공고 목록 (당해 연도)",
+      "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/{year}/index.html",
+      "item_href_re": "/zcfb/blgg/gg/\\d{4}/art/\\d{4}/art_[0-9a-f]+\\.html",
+      "max_items": 80,
+      "probe_ko": "2026-12-26: 200, 링크 61개. 상무부 단독·상무부·해관총서 공동 공고가 모두 실린다(58호, 「2024년 46호 계속 조정 실시 결정」, 68호 등). 평범한 urllib 헤더로도 200."
+    },
+    {
+      "id": "mofcom_gg_prev",
+      "site": "mofcom",
+      "label_ko": "상무부 공고 목록 (전년도, 1월만)",
+      "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/{prev_year}/index.html",
+      "item_href_re": "/zcfb/blgg/gg/\\d{4}/art/\\d{4}/art_[0-9a-f]+\\.html",
+      "max_items": 80,
+      "months": [1],
+      "probe_ko": "연초에 전년 12월 공고가 당해 목록에 없을 수 있어 1월에만 함께 읽는다."
+    },
+    {
+      "id": "aqygzj_home",
+      "site": "mofcom",
+      "label_ko": "상무부 산업안전·수출입통제국 첫 화면",
+      "url": "https://aqygzj.mofcom.gov.cn/",
+      "item_href_re": "aqygzj\\.mofcom\\.gov\\.cn/(?:gzdt|zhxx|qdml|flzc)(?:/[a-z]+)?/art/\\d{4}/art_[0-9a-f]+\\.html",
+      "max_items": 40,
+      "probe_ko": "2026-12-26: 평범한 요청은 Connection reset, 브라우저 헤더로 200·링크 25개. 규장·규범성문건(flzc/gzjgfxwj)에 상무부령 2026년 3·4호(대미 반제), 68호가 보인다. 섹션별 목록(qdml/zhxx index)은 스크립트로 채워져 링크가 없다."
+    },
+    {
+      "id": "mof_tariff_commission",
+      "site": "mof",
+      "label_ko": "재정부 관세사 정책문건 (국무원 관세세칙위원회 공고)",
+      "url": "https://gss.mof.gov.cn/gzdt/zhengcefabu/index.htm",
+      "item_href_re": "/gzdt/zhengcefabu/\\d{6}/t\\d{8}_\\d+\\.htm",
+      "date_from_url_re": "/t(\\d{4})(\\d{2})(\\d{2})_",
+      "title_re": "加征关税|反制|对原产于美国|关税措施",
+      "max_items": 30,
+      "probe_ko": "2026-12-26: 200, 링크 11개. 2026-11-09 「대미 수입상품 추가관세 조치 조정 공고」가 보인다."
+    },
+    {
+      "id": "customs_gg",
+      "site": "customs",
+      "label_ko": "해관총서 공고",
+      "url": "http://www.customs.gov.cn/customs/302249/zfxxgk/2799825/302274/302277/index.html",
+      "item_href_re": "/customs/.+\\.html",
+      "enabled": false,
+      "probe_ko": "2026-12-26: urllib·브라우저 헤더·curl_cffi 모두 412(봇 차단). 자동 접속 불가. 상무부·해관총서 공동 공고는 상무부 목록에서 잡힌다."
+    }
+  ]
+}

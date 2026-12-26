@@ -39,7 +39,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -50,7 +51,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -61,7 +63,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -72,7 +75,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -83,7 +87,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -94,7 +99,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 25
+   "samples": 25,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -105,7 +111,8 @@
    "discover": false,
    "link_re": "\\.htm",
    "link_text": true,
-   "samples": 15
+   "samples": 15,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -116,7 +123,8 @@
    "discover": false,
    "link_re": "/customs/.*\\.html",
    "link_text": true,
-   "samples": 10
+   "samples": 10,
+   "skip": true
   },
   {
    "group": "us_china_src",
@@ -353,7 +361,8 @@
     "第68号",
     "第58号"
    ],
-   "context_width": 160
+   "context_width": 160,
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -364,7 +373,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 90
+   "samples": 90,
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -374,7 +384,8 @@
    "text": 2000,
    "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第|中华人民共和国商务部令|国务院关税税则委员会",
    "headers": "browser",
-   "delay": 6
+   "delay": 6,
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -384,7 +395,8 @@
    "text": 2000,
    "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第|中华人民共和国商务部令|国务院关税税则委员会",
    "headers": "browser",
-   "delay": 6
+   "delay": 6,
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -394,7 +406,8 @@
    "text": 2500,
    "text_start": "国务院关税税则委员会关于",
    "headers": "browser",
-   "delay": 6
+   "delay": 6,
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -402,7 +415,8 @@
    "url": "https://www.federalregister.gov/documents/full_text/html/2025/11/07/2025-19826.html",
    "discover": false,
    "text": 3500,
-   "text_start": "By the authority"
+   "text_start": "By the authority",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -410,28 +424,32 @@
    "url": "https://www.federalregister.gov/documents/full_text/html/2025/11/07/2025-19825.html",
    "discover": false,
    "text": 3000,
-   "text_start": "By the authority"
+   "text_start": "By the authority",
+   "skip": true
   },
   {
    "group": "us_china_src2",
    "id": "fr_api_docs",
    "discover": false,
    "show_body": 9000,
-   "url": "https://www.federalregister.gov/api/v1/documents/2026-00789,2026-23529,2026-26009,2026-17231.json?fields[]=title&fields[]=publication_date&fields[]=effective_on&fields[]=abstract&fields[]=html_url"
+   "url": "https://www.federalregister.gov/api/v1/documents/2026-00789,2026-23529,2026-26009,2026-17231.json?fields[]=title&fields[]=publication_date&fields[]=effective_on&fields[]=abstract&fields[]=html_url",
+   "skip": true
   },
   {
    "group": "us_china_src2",
    "id": "fr_api_veu",
    "discover": false,
    "show_body": 4000,
-   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions[agencies][]=industry-and-security-bureau&conditions[term]=%22Validated+End-User%22&fields[]=title&fields[]=publication_date&fields[]=abstract&fields[]=html_url&conditions[publication_date][gte]=2025-06-01"
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions[agencies][]=industry-and-security-bureau&conditions[term]=%22Validated+End-User%22&fields[]=title&fields[]=publication_date&fields[]=abstract&fields[]=html_url&conditions[publication_date][gte]=2025-06-01",
+   "skip": true
   },
   {
    "group": "us_china_src2",
    "id": "fr_api_uflpa",
    "discover": false,
    "show_body": 4000,
-   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest&conditions[term]=%22UFLPA+Entity+List%22&fields[]=title&fields[]=publication_date&fields[]=abstract&fields[]=html_url&conditions[publication_date][gte]=2026-06-01"
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest&conditions[term]=%22UFLPA+Entity+List%22&fields[]=title&fields[]=publication_date&fields[]=abstract&fields[]=html_url&conditions[publication_date][gte]=2026-06-01",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -439,7 +457,8 @@
    "url": "https://www.whitehouse.gov/fact-sheets/2026/09/fact-sheet-president-donald-j-trump-advances-a-fair-and-reciprocal-relationship-with-china-while-hosting-historic-state-visit/",
    "discover": false,
    "text": 5000,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -447,7 +466,8 @@
    "url": "https://www.whitehouse.gov/releases/2026/09/u-s-china-board-of-trade/",
    "discover": false,
    "text": 2500,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -455,7 +475,8 @@
    "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2024/september/ustr-finalizes-action-china-tariffs-following-statutory-four-year-review",
    "discover": false,
    "text": 2500,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -463,7 +484,8 @@
    "url": "https://www.ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural",
    "discover": false,
    "text": 2500,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -471,7 +493,8 @@
    "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china",
    "discover": false,
    "text": 300,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
   },
   {
    "group": "us_china_src2",
@@ -479,7 +502,84 @@
    "url": "https://www.bis.gov/press-release/department-commerce-closes-export-controls-loophole-foreign-owned-semiconductor-fabs-china",
    "discover": false,
    "text": 300,
-   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d"
+   "text_start": "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d",
+   "skip": true
+  },
+  {
+   "group": "us_china_src3",
+   "id": "mofcom_gg_2025_dates",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "context": [
+    "2025年第55号",
+    "2025第61号",
+    "2025年第70号",
+    "2025年第72号",
+    "2025年第21号",
+    "2025年第22号",
+    "2025年第13号"
+   ],
+   "context_width": 120
+  },
+  {
+   "group": "us_china_src3",
+   "id": "cn_2025_70",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_da147202d0934ddebe252772e95ed7b3.html",
+   "discover": false,
+   "text": 2500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部、海关总署公告|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src3",
+   "id": "cn_2025_72",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_bc4513421bb24faaa84e44c2e4f36dc5.html",
+   "discover": false,
+   "text": 2500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部、海关总署公告|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src3",
+   "id": "cn_2025_61",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_e2587592fd774f23a62925ee51641071.html",
+   "discover": false,
+   "text": 1200,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部、海关总署公告|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src3",
+   "id": "cn_2025_57",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_9510f263c3c246d8936fbfa684a58ca8.html",
+   "discover": false,
+   "text": 1200,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部、海关总署公告|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src3",
+   "id": "cn_2026_34",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_7283a8a8c3824db3852106ae981b7a90.html",
+   "discover": false,
+   "text": 1800,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部、海关总署公告|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src3",
+   "id": "fr_2025_19826_b",
+   "url": "https://www.federalregister.gov/documents/full_text/html/2025/11/07/2025-19826.html",
+   "discover": false,
+   "text": 3000,
+   "text_start": "Sec\\. 2"
   }
  ]
 }
