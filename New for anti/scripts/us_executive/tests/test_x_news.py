@@ -76,6 +76,11 @@ class Stories(unittest.TestCase):
         self.assertEqual(seen[0]["post"], "Truce extended to July.")
         self.assertEqual(x_news.headlines({"k": rows}, {}, {}, ask), 0)
 
+    def test_stories_with_the_same_shown_headline_are_joined(self):
+        rows = [report("a", "Bessent blasts Buffett's shameless smear"), report("b", "Bessent blasts Buffett's 'shameless smear' over taxes"), report("c", "Bessent honors truckers")]
+        found = x_news.join({r["id"]: [r] for r in rows}, {"scott-bessent": BESSENT})
+        self.assertEqual({k: len(v) for k, v in found.items()}, {"a": 2, "c": 1})
+
     def test_one_report_is_shown_and_a_second_only_with_another_angle(self):
         rows = [report("a", "Bessent says coal tariff will boost mines", "Yahoo Finance", "2026-12-19"), report("b", "Bessent says coal tariff will boost miners", "Local Paper", "2026-12-19"),
                 report("c", "Bessent says coal tariff to boost mines", "Reuters")]

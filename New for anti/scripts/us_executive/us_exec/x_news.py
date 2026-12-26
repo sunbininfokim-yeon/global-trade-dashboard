@@ -235,3 +235,20 @@ def pick(rows: List[dict], person: dict) -> List[dict]:
         shown += [r for r in sorted(rows, key=score) if r.get("tells") == "adds" and r["outlet"].lower() != first["outlet"].lower() and not COPIES.match(r["outlet"])
                   and alike(first["title"], r["title"], ignore) < OVERLAP][:1]
     return shown
+
+
+def join(groups: Dict[str, List[dict]], people: Dict[str, dict]) -> Dict[str, List[dict]]:
+    """Last check on what the reader would see: stories of one official whose shown headlines say the same become one."""
+    kept: Dict[str, List[dict]] = {}
+    for key, rows in sorted(groups.items(), key=lambda g: (min(r["date"] for r in g[1]), g[0])):
+        person = people[rows[0]["person"]]
+        ignore = {w.lower().strip(".,") for w in person["name"].split()}
+        head = pick(rows, person)[:1]
+        for other in kept.values():
+            seen = pick(other, person)[:1] if other[0]["person"] == person["id"] else []
+            if head and seen and near(seen[0]["date"], head[0]["date"]) and alike(seen[0]["title"], head[0]["title"], ignore) >= OVERLAP:
+                other += rows
+                break
+        else:
+            kept[key] = list(rows)
+    return kept

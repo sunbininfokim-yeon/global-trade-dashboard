@@ -120,7 +120,7 @@ def stories(people: list, state: dict) -> list:
         if row.get("ok") and row["person"] in by_id:
             groups[row["story"]].append(row)
     result = []
-    for story, rows in groups.items():
+    for story, rows in x_news.join(groups, by_id).items():
         person = by_id[rows[0]["person"]]
         shown = x_news.pick(rows, person)
         if not shown:

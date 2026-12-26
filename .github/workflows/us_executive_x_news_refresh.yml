@@ -8,9 +8,6 @@ on:
   schedule:
     - cron: '47 4,10,16,22 * * *'
   workflow_dispatch:
-  push: # TEMP
-    branches: ['claude/x-news-*']
-    paths: ['.github/workflows/us_executive_x_news_refresh.yml']
 
 permissions:
   contents: write
@@ -46,4 +43,3 @@ jobs:
           git add -- 'New for anti/public/data/us_executive/x_news_v1.json' 'New for anti/scripts/us_executive/state/x_news.json' 'New for anti/scripts/us_executive/state/x_news_ko.json'
           git commit -m 'chore: refresh US officials X reports' || exit 0
           bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
-# run 5
