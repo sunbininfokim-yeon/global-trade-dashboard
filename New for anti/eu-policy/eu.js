@@ -1,3 +1,6 @@
+import { showRecent, loadPrices, tariffLookup } from './updates.mjs?v=4';
+import { renderDirectory, route } from './directory.mjs?v=4';
+
 (() => {
   const tabs = document.querySelectorAll('.modes a');
   const productSelect = document.querySelector('#product-select');
@@ -10,7 +13,7 @@
   const sapProducer = document.querySelector('#sap-producer');
   const sapPrice = document.querySelector('#sap-price');
   const euroFormat = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'EUR' });
-  const sapRates = { c766: 13.4, c999: 18.8 };
+  let sapRates = {};
   const chosenByGroup = new Map();
   const estimate = document.querySelector('#cbam-estimate');
   const estimateResult = document.querySelector('#cbam-estimate-result');
@@ -22,6 +25,7 @@
   const caseNote = document.querySelector('#case-note');
   let activeGroup;
   let pendingCase;
+  let exampleMass = false;
   let selectedRule = '';
 
   const shipRoute = document.querySelector('#ship-route');
@@ -43,11 +47,12 @@
     reach: [['cement', '2523 29 00'], ['chemicals', '3812 20'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     clp: [['chemicals', '3812 20'], ['minerals', '2505 10 00']],
     cpr: [['concrete', '3824 50 10'], ['minerals', '2505 90 00'], ['chemicals', '3824 40 00']],
-    sanctions: [['fuel', '2701 12'], ['fuel', '2701 11']],
+    sanctions: [['fuel', '2701 12'], ['fuel', '2701 11'], ['metals', '7601'], ['metals', '7604'], ['metals', '7403 11 00'], ['metals', '7901'], ['steel', '7204']],
+    methane: [['fuel', '2701 12'], ['fuel', '2701 11']],
     sap: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     ppwr: [['cement', '2523 29 00'], ['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
     pellets: [['chemicals', 'ex 3906 90 90 · TARIC 3906909017']],
-    customs: [['metals', '7403 11 00'], ['metals', '7901'], ['minerals', '2505 10 00']],
+    customs: [['fuel', '2701 11'], ['metals', '7601'], ['steel', '7208'], ['cement', '2523 29 00'], ['metals', '7403 11 00'], ['metals', '7901'], ['minerals', '2505 10 00']],
     silica: [['minerals', '2505 10 00'], ['minerals', '2505 90 00']],
   };
   const shippingProducts = [['shipping', '벌크선'], ['shipping', '일반화물선']];
@@ -111,7 +116,10 @@
     renderRegulations();
   }
 
-  mass.addEventListener('input', showMassCheck);
+  mass.addEventListener('input', () => {
+    exampleMass = false;
+    showMassCheck();
+  });
   chromium.addEventListener('input', () => fillCheck(
     chromium, 'chromium-result', 2,
     '2 mg/kg 이하 · 입력한 시험값은 제47항 농도 기준 이내입니다.',
@@ -123,7 +131,7 @@
     const rate = sapRates[sapProducer.value];
     if (sapPrice.validity.badInput || !sapPrice.validity.valid) {
       result.textContent = '0 이상의 유효한 금액을 입력하세요.';
-    } else if (rate && sapPrice.value) {
+    } else if (Number.isFinite(rate) && sapPrice.value) {
       const amount = euroFormat.format(sapPrice.valueAsNumber * (rate / 100));
       result.textContent = '반덤핑관세 예시 ' + amount + ' · 적용 세율 ' + rate + '%';
     } else {
@@ -181,7 +189,7 @@
     } else if (comparisonEmissions.value || comparisonAllocation.value) {
       lines.push('비교안은 강도와 무상할당 조정값을 모두 입력해야 계산됩니다.');
     }
-    if (quarter.value === 'q4') lines.push('4분기 공식 가격 발표 전입니다. 인증서 상당량을 표시합니다.');
+    if (quarter.value === 'q4' && !price) lines.push('4분기 공식 가격을 확인하지 못했습니다. 인증서 상당량을 표시합니다.');
     else if (!price) lines.push('비용을 계산하려면 수입 분기를 선택하세요.');
     for (const line of lines) {
       const node = document.createElement('p');
@@ -313,13 +321,20 @@
     const { product, kiln, review } = activeProduct();
     document.querySelector('#product-code').textContent = (product.codeType || 'CN') + ' ' + product.code;
     document.querySelector('#product-name').textContent = product.name;
-    document.querySelector('#coal-origin-field').hidden = kiln || !product.coal;
+    const showOrigin = !kiln && isSanctionsProduct(product);
+    if (exampleMass) {
+      mass.value = '';
+      document.getElementById('mass-result').textContent = '';
+      exampleMass = false;
+    }
+    document.querySelector('#coal-origin-field').hidden = !showOrigin;
+    coalOrigin.value = '';
     document.querySelector('#packaging-field').hidden = review.shipping === true;
     document.querySelector('#shipping-fields').hidden = !review.shipping;
     renderRegulations();
     showEtsEstimate();
     customsValue.value = '';
-    customsRate.value = '';
+    resetTariff(product);
     showCustomsEstimate();
 
     estimate.open = false;
@@ -346,7 +361,15 @@
 
   function renderGroup() {
     const hash = location.hash.slice(1);
-    activeGroup = Object.hasOwn(euProducts, hash) ? hash : 'fuel';
+    const view = route(hash);
+    renderDirectory(view);
+    showRecent(view);
+    if (!Object.hasOwn(euProducts, hash)) {
+      setRule('');
+      routeSelect.value = 'import';
+    }
+    activeGroup = view.group;
+    if (!activeGroup) return;
     for (const tab of tabs) {
       if (tab.hash === '#' + activeGroup) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
@@ -371,6 +394,7 @@
     productSelect.value = chosenByGroup.get(activeGroup) ?? '0';
     renderProduct();
     if (selectedCase?.compare) {
+      exampleMass = true;
       mass.value = '1500';
       quarter.value = 'q3';
       const example = ['1000', '0.83', '0.68', '0.75', '0.68'];
@@ -416,10 +440,15 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = product.name;
-      button.addEventListener('click', () => openSelection({ group, code }));
+      button.addEventListener('click', () => openSelection({ group, code, route: group === 'fuel' ? 'import' : undefined }));
       return button;
     }));
   }
+
+  for (const tab of tabs) tab.addEventListener('click', () => {
+    setRule('');
+    if (tab.hash === location.hash) renderRegulations();
+  });
 
   rulePicker.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-rule]');
@@ -464,6 +493,11 @@
   });
   shipEmissions.addEventListener('input', showEtsEstimate);
   allowancePrice.addEventListener('input', showEtsEstimate);
+  const resetTariff = tariffLookup(customsRate, showCustomsEstimate, rates => {
+    sapRates = rates;
+    showSapDuty();
+  });
+  loadPrices(quarter, quarterPrices, showCbamEstimate);
   window.addEventListener('hashchange', renderGroup);
   renderGroup();
 })();
