@@ -107,7 +107,7 @@ def us_quote(code: str) -> dict:
     return {'code': code, 'name': basic.get('stockName'), 'exchange': basic.get('stockExchangeName'), 'currency': 'USD',
             'price': price, 'traded_at': basic.get('localTradedAt'), 'market_status': basic.get('marketStatus'),
             'market_cap': cap, 'market_cap_text': text, 'listed_shares_implied': round(cap / price),
-            'naver_reference': {k: ref(k) for k in ('per', 'pbr', 'eps', 'bps', 'dividendYieldRatio')}}
+            'naver_reference': {k: ref(k) for k in ('per', 'pbr', 'eps', 'bps', 'dividendYieldRatio', 'dividend')}}
 
 
 def quote(code: str) -> dict:
