@@ -88,6 +88,8 @@ app.js, yield_model 학습 스크립트, wrangler 는 건드리지 마.
 종료 시 handoff에 어떤 논문을 요약했는지 목록만.
 ```
 
+원자재 전망 수치 읽기는 `docs/literature/commodity_outlooks/README.md` 끝의 프롬프트를 쓴다.
+
 ---
 
 ## Cursor (오케스트레이터 / 제품 / ML)

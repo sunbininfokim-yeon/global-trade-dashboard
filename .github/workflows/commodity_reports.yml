@@ -62,6 +62,12 @@ jobs:
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_outlooks
         run: python wasde_cmo_outlook.py
+      # Figures an Antigravity session read by hand (docs/literature/
+      # commodity_outlooks); checked on their pull request, applied here.
+      - name: Hand-read outlook packets
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        run: python apply_packets.py
       # EU and IMO announcements for the same page. Gemini gives the Korean
       # titles; without the key the English ones are shown.
       - name: EU and IMO policy announcements
@@ -97,7 +103,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_outlooks_wasde_cmo_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
+          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_outlooks_wasde_cmo_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
           git commit -m "chore: refresh commodity report intel" || exit 0
           # Non-fast-forward race: a bare push drops this refresh when another
           # scheduled job lands a commit on main first. Rebase and retry.
