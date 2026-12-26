@@ -332,12 +332,21 @@ def previous_raws(
 
 def _collect_live(
     sources: List[Dict[str, Any]], *, ua: str, timeout: float, max_per: int,
-    carried: Optional[Dict[str, List[RawReport]]] = None,
+    carried: Optional[Dict[str, List[RawReport]]] = None, turn: Optional[int] = None,
 ):
+    """turn (0 or 1): Google answers 429 after some twenty searches in a run, so
+    its searches go in two halves, one per run. The other half keeps what it had."""
     raw: List[RawReport] = []
     status: List[Dict[str, Any]] = []
     carried = carried or {}
+    searches = [s["id"] for s in sources if "//news.google.com/" in (s.get("url") or "")]
+    waiting = set() if turn is None else {sid for n, sid in enumerate(searches) if n % 2 != turn}
     for s in sources:
+        if s["id"] in waiting:
+            kept = carried.get(s["id"]) or []
+            raw.extend(kept)
+            status.append({"source_id": s["id"], "ok": True, "count": 0, "error": None, "mode": "waiting", "carried_over": len(kept)})
+            continue
         res = fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per,
                            known=carried.get(s["id"]))
         raw.extend(res["items"])
@@ -563,7 +572,7 @@ def build_commodity_reports(
     elif fetch_live:
         raw, feed_status = _collect_live(
             sources, ua=ua, timeout=timeout, max_per=max_per,
-            carried=previous_raws(previous, sources, now),
+            carried=previous_raws(previous, sources, now), turn=(now.hour // 4) % 2,
         )
     else:
         raw, feed_status = [], [{"source_id": "_", "ok": False, "count": 0,

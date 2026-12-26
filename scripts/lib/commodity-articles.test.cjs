@@ -22,6 +22,14 @@ test('the pane reads the trade commodities behind a menu, for one country or the
     assert.match(A.panelHtml(view({ iso: 'PER' }), d), /모아 둔 자료가 없습니다/);
 });
 
+test('the wider scope adds goods that have no menu, and says which goods each event is about', () => {
+    const d = { ...doc([row({}), row({ title: 'Antimony row', commodities: ['antimony'], event: 'e1' }), row({ title: 'Elsewhere', countries: ['PER'] })], [event({ commodities: ['antimony'] })]), commodity_labels: { antimony: '안티모니' } };
+    assert.ok(!A.panelHtml(view({}), d).includes('Antimony row'));
+    const all = A.panelHtml(view({ all: true }), d);
+    assert.ok(all.includes('Antimony row') && !all.includes('Elsewhere'));
+    assert.match(all, /칠레 전체 품목 기사[\s\S]*안티모니/);
+});
+
 test('kinds are kept apart; supply events open first and an empty pick falls back', () => {
     const d = doc([row({ type: 'price', title: 'Price row' }), row({ title: 'Issue row', impact: 'tighter' })]);
     const first = A.panelHtml(view({}), d);
