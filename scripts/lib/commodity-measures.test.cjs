@@ -14,8 +14,17 @@ test('country card shows ministry, stated ground and the auxiliary mark', () => 
     const html = cardHtml(doc, 'thermal_coal', 'CHN');
     assert.match(html, /국가광산안전감찰국/);
     assert.match(html, /명분 안전/);
-    assert.match(html, /보조 · 원문 확인 전/);
     assert.ok(!html.includes('RKAB'));
+    assert.match(cardHtml(doc, 'thermal_coal', 'RUS'), /보조 · 원문 확인 전/);
+});
+
+test('reading the original and confirming present force are shown apart', () => {
+    const base = doc.measures.find((m) => m.id === 'chn-coal-safety-inspection');
+    const draw = (basis, confirmed) => cardHtml({ ...doc, signals: [], agreements: [], measures: [{ ...base, confirmed, last_verified: '2026-12-24', sources: [{ ...base.sources[0], basis }] }] }, 'thermal_coal', 'CHN');
+    assert.match(draw('official', true), /공식 확인 2026-12-24/);
+    assert.match(draw('official', false), /공식 문서 확인 2026-12-24<\/span> · 현재 효력 미확인/);
+    assert.ok(!draw('official', false).includes('원문 확인 전'));
+    assert.match(draw('official_unread', false), /보조 · 원문 확인 전<\/span> · 현재 효력 미확인/);
 });
 
 test('supply factors are kept apart from government steps', () => {
@@ -77,7 +86,7 @@ test('the key facts read without opening anything', () => {
     assert.match(coal, /cm-glance[\s\S]*공급 감소 \d+건/);
     assert.match(coal, /\d+건 더 보기/);
     const chn = visible(cardHtml(doc, 'thermal_coal', 'CHN'));
-    assert.match(chn, /원문 확인 전/);
+    assert.match(visible(cardHtml(doc, 'thermal_coal', 'RUS')), /원문 확인 전/);
     assert.match(soy, /원문 확인 전/);
     assert.match(chn, /명분 안전/);
     assert.match(chn, /최근 20\d\d-/);

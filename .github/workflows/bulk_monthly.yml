@@ -1,0 +1,84 @@
+name: Bulk trade by month
+
+# 해운 › 글로벌 화물 흐름: monthly tonnes of grain, coal and LNG between economies
+# (UN Comtrade monthly HS, ~45 calls) and monthly port totals (IMF PortWatch).
+# Reporters file one to several months late, so twice a month picks up the stragglers.
+
+on:
+  schedule:
+    # 12th and 26th of each month, 13:37 KST (04:37 UTC)
+    - cron: '37 4 12,26 * *'
+  workflow_dispatch:
+  push:
+    branches: ['claude/bulk-monthly*']
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/bulk_monthly.py'
+      - '.github/workflows/bulk_monthly.yml'
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/bulk_monthly.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_bulk_monthly.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-monthly-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest tests.test_bulk_monthly -v
+      - name: Collect trade by month and build
+        if: github.event_name != 'pull_request'
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: python -m shipping_capacity.bulk_monthly --fetch
+      - name: Commit trade months
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          for f in "New for anti/public/data/bulk_trade_monthly_v1.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_raw.csv.gz" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_port_months.json"; do
+            [ -e "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh monthly bulk trade"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
+      # Slower and optional: if it fails, the trade months above are already saved.
+      - name: Collect port totals by month and rebuild
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 22
+        run: python -m shipping_capacity.bulk_monthly --fetch-ports
+      - name: Commit port months
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          for f in "New for anti/public/data/bulk_trade_monthly_v1.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_raw.csv.gz" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_monthly_meta.json" \
+                   "New for anti/scripts/shipping_capacity/generated/bulk_port_months.json"; do
+            [ -e "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh monthly bulk trade"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

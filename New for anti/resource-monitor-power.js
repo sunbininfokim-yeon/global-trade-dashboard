@@ -78,6 +78,7 @@
     // ---- which units belong to a commodity ------------------------------
     const applies = (commodity) => ['coal', 'oil_gas', 'oil', 'gas'].includes(commodity);
     const fits = (u, commodity) => {
+        if (commodity === 'all') return true;
         if (commodity === 'coal') return u.category === 'coal';
         if (commodity === 'oil_gas') return u.category !== 'coal';
         return u.category === commodity || (u.category === 'multi' && (u.families || []).includes(commodity));
@@ -147,14 +148,14 @@
     const coalKo = (raw) => (raw ? (raw.startsWith('unknown') ? '탄종 미상' : FUEL[raw.replace(' with CCS', '')] || raw) + (raw.includes('CCS') ? ' (CCS)' : '') : '');
     const captiveKo = (raw) => raw.split(', ').map((x) => CAPTIVE[x] || x).join(', ');
     const LIMIT = { coal: '30MW 미만 석탄 설비', other: '50MW 미만(EU·영국은 20MW 미만) 석유·가스 설비' };
-    const limitOf = (commodity) => (commodity === 'coal' ? LIMIT.coal : LIMIT.other);
+    const limitOf = (commodity) => (commodity === 'all' ? `${LIMIT.coal}와 ${LIMIT.other}` : commodity === 'coal' ? LIMIT.coal : LIMIT.other);
     const NOTE = '<p class="rm-status rm-power-note"><b>설비 용량(MW)은 연료 소비량이 아닙니다.</b> 발전소가 낼 수 있는 최대 출력이며 실제 발전량과도 다릅니다. 발전소마다 쓴 연료의 양은 확보하지 못했습니다(0이 아님). 용량으로 추정하지 않습니다.</p>';
     const cites = (keys) => `<details class="rm-sources"><summary>발전소 출처·라이선스</summary><ul class="rm-cites">${keys.map((k) => index?.sources[k]).filter(Boolean).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> · ${esc(s.release)} · ${esc(s.license)}<br><span class="rm-dim">${esc(s.citation)} 대상: ${esc(s.scope)}. 가동·건설 중 설비만 골라 실었습니다.</span></li>`).join('')}</ul></details>`;
-    const keysFor = (commodity) => [commodity === 'coal' ? 'gcpt' : 'gogpt'];
+    const keysFor = (commodity) => (commodity === 'all' ? ['gcpt', 'gogpt'] : [commodity === 'coal' ? 'gcpt' : 'gogpt']);
 
     // ---- reported fuel use ----------------------------------------------
     const USE_KO = { coal: '석탄', gas: '가스', oil: '석유' };
-    const fuelsOf = (commodity) => (commodity === 'oil_gas' ? ['gas', 'oil'] : [commodity]);
+    const fuelsOf = (commodity) => (commodity === 'all' ? ['gas', 'coal', 'oil'] : commodity === 'oil_gas' ? ['gas', 'oil'] : [commodity]);
     const UNIT = {
         tonne: (v) => (v >= 1e4 ? `${(v / 1e4).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만 톤` : `${Math.round(v).toLocaleString('ko-KR')}톤`),
         million_m3: (v) => `${(v / 100).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}억 m³`,
@@ -300,5 +301,21 @@
             <p class="rm-small rm-src">출처: ${src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.dataset)}</a> · ${esc(src.release)} · ${esc(src.license)} · <a href="${esc((index.wiki || '') + p.wiki)}" target="_blank" rel="noopener">시설 설명</a><br><span class="rm-dim">${esc(src.citation)}</span>` : ''}<br><span class="rm-dim">ID ${esc(p.id)}</span></p></div>`;
     };
 
-    window.ResourceMonitorPower = { applies, loadCountry, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
+    // Operating thermal capacity per country, for the world view.
+    let world = null;
+    const worldMw = () => {
+        if (!world && index) world = Object.fromEntries(Object.entries(index.countries).map(([iso, c]) => [iso, Object.values(c).reduce((a, x) => a + (x.operating?.mw || 0), 0)]).filter(([, v]) => v > 0));
+        return world || {};
+    };
+    const worldHtml = (nameOf) => {
+        if (!index) return '<p class="ec-empty">발전소를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
+        const rows = Object.entries(worldMw()).sort((a, b) => b[1] - a[1]);
+        const plants = (iso) => Object.values(index.countries[iso]).reduce((a, x) => a + (x.operating?.units || 0), 0);
+        return `<p class="rm-summary">가동 중인 화력발전 설비가 있는 국가 <b>${rows.length}</b>곳</p>
+            <p class="rm-small rm-dim">석탄·가스·석유 발전 설비 용량입니다. 원자력과 재생에너지는 없습니다. ${limitOf('all')}는 출처에 없습니다. 국가를 누르면 발전소 위치가 나옵니다.</p>
+            <ol class="rm-rank">${rows.map(([iso, v], i) => `<li><button type="button" class="ec-country" data-rm-iso="${iso}"><span class="rm-rank-n">${i + 1}</span>
+                <span class="ec-name">${esc(nameOf(iso))}<span class="ec-iso">${iso}</span> <span class="rm-dim">설비 ${num(plants(iso))}건</span></span><span class="rm-count">${(v / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })} GW</span></button></li>`).join('')}</ol>${cites(keysFor('all'))}`;
+    };
+
+    window.ResourceMonitorPower = { loadIndex, worldReady: () => !!index, worldMw, worldHtml, applies, loadCountry, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
 })();
