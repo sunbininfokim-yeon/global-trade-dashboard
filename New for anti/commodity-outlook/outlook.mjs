@@ -4,7 +4,7 @@
  * Data: public/data/commodity_outlooks_v1.json (kept by hand: report catalogue,
  * headline forecasts, sanctions aimed at a commodity, decarbonisation rules), commodity_reports_v1.json (4-hourly feed snapshot:
  * supplies newer editions and the release list) and commodity_measures_v1.json
- * (government steps). commodity_outlooks_auto_v1.json holds the EIA figures a
+ * (government steps). commodity_outlooks_auto_v1.json and commodity_outlooks_wasde_cmo_v1.json hold the EIA, USDA and World Bank figures a
  * workflow rewrites on each release, commodity_policy_news_v1.json the EU and
  * IMO headlines it collects. Export controls stay in their own monitor and are
  * filtered out here.
@@ -37,6 +37,12 @@ const day = (v) => String(v || '').slice(0, 10);
 const own = (key) => (key === 'uranium_ore' ? 'uranium' : key.startsWith('steel_') ? 'steel' : key);
 
 export const defaults = { sector: 'energy', commodity: '', institution: '', type: '', ground: '' };
+
+/** Which issues the machine-read figures come from, for the line under the filters. */
+export function autoStatus(doc, autos) {
+    const issues = autos.filter(Boolean).flatMap((a) => Object.entries(a.reports)).map(([id, r]) => `${doc.institutions[doc.reports.find((x) => x.id === id).institution].name_ko} ${r.latest.edition}`);
+    return [issues.length ? `자동 반영: ${issues.join(', ')}` : '', autos.includes(null) ? '일부 전망 수치를 불러오지 못했습니다' : ''].filter(Boolean).join(' · ');
+}
 
 /** The hand-kept document with the machine-read issues and figures laid over it. */
 export function withAuto(doc, auto) {

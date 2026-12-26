@@ -1,87 +1,33 @@
 {
  "notes": [
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
-  "2026-12-11: JS-rendered list pages (KTC, EU TRON, KOSA, CISA, SEAISI) rendered in Chrome, with the XHR/fetch calls they make.",
-  "2026-12-26: EU and IMO announcements for 정책 › 원자재 보고서 (scripts/commodity_outlooks/policy_news.py)."
+  "2026-12-26: WASDE and World Bank CMO files for scripts/commodity_outlooks/wasde_cmo_outlook.py. The January WASDE answers 200 with a not-yet-available page until its release."
  ],
  "targets": [
   {
-   "group": "policy_news",
-   "id": "council",
-   "url": "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"
+   "group": "outlooks",
+   "id": "wasde_xml",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.xml"
   },
   {
-   "group": "policy_news",
-   "id": "parliament",
-   "url": "https://www.europarl.europa.eu/rss/doc/press-releases/en.xml"
+   "group": "outlooks",
+   "id": "wasde_pdf",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf"
   },
   {
-   "group": "policy_news",
-   "id": "commission_presscorner",
-   "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=100"
+   "group": "outlooks",
+   "id": "wasde_next",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde0127.xml"
   },
   {
-   "group": "policy_news",
-   "id": "dg_energy",
-   "url": "https://energy.ec.europa.eu/node/2/rss_en"
+   "group": "outlooks",
+   "id": "cmo_search",
+   "url": "https://openknowledge.worldbank.org/server/api/discover/search/objects?query=%22Commodity%20Markets%20Outlook%22&dsoType=item&sort=dc.date.issued,DESC&size=5"
   },
   {
-   "group": "policy_news",
-   "id": "dg_energy_news",
-   "url": "https://energy.ec.europa.eu/news_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "dg_taxud",
-   "url": "https://taxation-customs.ec.europa.eu/node/2/rss_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "dg_taxud_news",
-   "url": "https://taxation-customs.ec.europa.eu/news_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "dg_clima",
-   "url": "https://climate.ec.europa.eu/node/2/rss_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "dg_clima_news",
-   "url": "https://climate.ec.europa.eu/news-other-reads/news_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "dg_env_news",
-   "url": "https://environment.ec.europa.eu/news_en"
-  },
-  {
-   "group": "policy_news",
-   "id": "imo_press",
-   "url": "https://www.imo.org/en/mediacentre/pressbriefings/pages/default.aspx",
-   "link_re": "/(?:pressbriefings|PressBriefings)/[Pp]ages/[^\"]+\\.aspx"
-  },
-  {
-   "group": "policy_news",
-   "id": "imo_whatsnew",
-   "url": "https://www.imo.org/en/mediacentre/pages/whatsnew.aspx",
-   "link_re": "/(?:pressbriefings|PressBriefings)/[Pp]ages/[^\"]+\\.aspx"
-  },
-  {
-   "group": "policy_news",
-   "id": "imo_press_2026",
-   "url": "https://www.imo.org/en/MediaCentre/PressBriefings/Pages/Archive2026.aspx",
-   "link_re": "/(?:pressbriefings|PressBriefings)/[Pp]ages/[^\"]+\\.aspx"
-  },
-  {
-   "group": "policy_news",
-   "id": "gn_imo_site",
-   "url": "https://news.google.com/rss/search?q=site%3Aimo.org%20%28greenhouse%20OR%20%22net-zero%22%20OR%20MEPC%20OR%20fuel%29%20when%3A180d&hl=en-US&gl=US&ceid=US:en"
-  },
-  {
-   "group": "policy_news",
-   "id": "gn_imo_news",
-   "url": "https://news.google.com/rss/search?q=IMO%20%22net-zero%20framework%22%20when%3A60d&hl=en-US&gl=US&ceid=US:en"
+   "group": "outlooks",
+   "id": "cmo_pdf",
+   "url": "https://openknowledge.worldbank.org/server/api/core/bitstreams/ae1d039f-e6b0-4656-9e5f-7ca8f186436d/content"
   }
  ]
 }

@@ -6,7 +6,8 @@ import * as o from '../../New for anti/commodity-outlook/outlook.mjs';
 const read = (p) => readFileSync(new URL(`../../New for anti/${p}`, import.meta.url), 'utf8');
 const hand = JSON.parse(read('public/data/commodity_outlooks_v1.json'));
 const auto = JSON.parse(read('public/data/commodity_outlooks_auto_v1.json'));
-const doc = o.withAuto(hand, auto);
+const crops = JSON.parse(read('public/data/commodity_outlooks_wasde_cmo_v1.json'));
+const doc = [auto, crops].reduce(o.withAuto, hand);
 const measures = JSON.parse(read('public/data/commodity_measures_v1.json'));
 const { items } = JSON.parse(read('public/data/commodity_reports_v1.json'));
 const notices = JSON.parse(read('public/data/commodity_policy_news_v1.json')).items;
@@ -31,6 +32,15 @@ test('catalogue is consistent and every commodity key is one the feed tags', () 
         assert.match(f.source_url, /^https:/);
         assert.ok(f.values.every((v) => Number.isFinite(v.value)));
     });
+});
+
+test('USDA and World Bank figures come only from their machine-read file', () => {
+    const own = ['usda-wasde', 'wb-cmo'];
+    assert.deepEqual(Object.keys(crops.reports).sort(), own);
+    assert.ok(hand.forecasts.every((f) => !own.includes(f.report)));
+    own.forEach((id) => assert.ok(crops.forecasts.filter((f) => f.report === id).length >= 10));
+    assert.match(o.autoStatus(doc, [auto, crops]), /^자동 반영: 미 에너지정보청 .+호, 세계은행 .+호, 미 농무부 .+호$/);
+    assert.match(o.autoStatus(doc, [auto, null]), /불러오지 못했습니다$/);
 });
 
 test('EIA figures come only from the machine-read file', () => {
