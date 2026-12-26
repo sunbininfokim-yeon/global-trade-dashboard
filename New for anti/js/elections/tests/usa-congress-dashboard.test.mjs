@@ -1,8 +1,9 @@
+import { influenceHeadlines } from '../country-explorer/special/usa-politics-news.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { influenceCases, influenceHtml } from '../country-explorer/special/usa-influencers.js';
+import { influenceCases, influenceHtml, stateInfluenceHtml } from '../country-explorer/special/usa-influencers.js';
 import { usaLegislature } from '../country-explorer/special/usa-legislature.js';
 import { usaSections } from '../country-explorer/special/usa.js';
 
@@ -136,7 +137,7 @@ test('influence cases distinguish campaigning from praise and keep party rosters
         const [before, dem, gop, extra] = html.split('data-usa-influence=');
         assert.ok(before);
         assert.equal(extra, undefined);
-        assert.match(dem, /^"DEM".*인플루언서 6명 · 정치인 5명/s);
+        assert.match(dem, /^"DEM".*인플루언서 7명 · 정치인 6명/s);
         assert.match(dem, /AOC.*조건부 유세 의사.*엘사예드.*공동 유세/s);
         assert.doesNotMatch(dem, /푸엔테스/);
         assert.match(gop, /^"GOP".*인플루언서 10명 · 정치인 6명/s);
@@ -174,4 +175,32 @@ test('non-advocacy stays out of influencer totals and AOC presidential comments 
         assert.ok(card.includes('href="' + url + '"'));
         assert.doesNotMatch(card, /undefined/);
     }
+});
+
+test('state panels follow the contest, including cross-state creators and historical recommendations', () => {
+    const tx = stateInfluenceHtml('TX');
+    assert.match(tx, /Ken Paxton/);
+    assert.match(tx, /Jasmine Crockett/);
+    assert.match(tx, /James Talarico/);
+    assert.doesNotMatch(tx, /Joe Rogan|Tom Steyer|대선 출마 권유/);
+    assert.match(stateInfluenceHtml('CA'), /Tom Steyer.*Carlos Eduardo Espina.*10만 달러/s);
+    assert.doesNotMatch(stateInfluenceHtml('KY'), /2024|Candace Owens/);
+    assert.doesNotMatch(stateInfluenceHtml('NY'), /Hasan Piker/);
+    assert.equal(stateInfluenceHtml('ID'), '');
+    for (const row of influenceCases) {
+        if (row.state) assert.ok(stateInfluenceHtml(row.state).includes(row.source[2]));
+    }
+});
+
+test('related news requires both full names in one headline and never changes the reviewed stance', () => {
+    const row = influenceCases.find(item => item.name === 'Tom Steyer');
+    const title = 'Tom Steyer meets Carlos Eduardo Espina';
+    const story = { stream: 'news', title, url: 'https://example.org/a' };
+    const local = { ...story, title: '톰 스타이어와 카를로스 에두아르도 에스피나', url: 'https://example.org/b' };
+    const items = [story, story, local, { ...story, stream: 'policy' },
+        { ...story, url: 'javascript:void(0)' },
+        { ...story, title: 'Tom Steyer', title_ko: 'Carlos Eduardo Espina', url: 'https://example.org/c' },
+        { ...story, title: title + 's', url: 'https://example.org/d' }];
+    assert.deepEqual(influenceHeadlines(items, row), [story, local]);
+    assert.equal(row.stance, 'paid');
 });

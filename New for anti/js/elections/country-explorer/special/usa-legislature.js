@@ -1,4 +1,4 @@
-import { influenceHtml } from './usa-influencers.js?v=2';
+import { influenceHtml } from './usa-influencers.js?v=3';
 import { bioguideUrl, escapeHtml, personLinkHtml } from '../../ui.js';
 import { hemicycle, seatLegend } from './hemicycle.js?v=3';
 import { usaPoliticsFocusSlot, usaPoliticsPersonSlot } from './usa-politics-news.js?v=usgeo9';

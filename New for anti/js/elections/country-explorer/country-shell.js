@@ -3,11 +3,12 @@ import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=5';
 import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=1';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { usaLegislature } from './special/usa-legislature.js?v=25';
+import { influenceCases } from './special/usa-influencers.js?v=3';
+import { usaLegislature } from './special/usa-legislature.js?v=26';
 import {
-    mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
+    mountInfluenceNews, mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo10';
+} from './special/usa-politics-news.js?v=usgeo11';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
 import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';
@@ -429,7 +430,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
         if (relatedInstitution) {
             const modalRoot = host?.roots?.modal;
             const officeView = modalRoot?.querySelector('[data-politics-office-view]');
-            if (country.iso3 === 'USA') { mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
+            if (country.iso3 === 'USA') { mountInfluenceNews(officeView, influenceCases); mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
             mountUsaPoliticsRelated(modalRoot?.querySelector('[data-usa-politics-related]'), relatedInstitution, country.iso3, (data) => {
                 if (!ukWestminster && officeView?.isConnected && data.office_rosters) {
                     if (country.iso3 === 'FRA') {
@@ -458,7 +459,7 @@ export const renderCountryShell = (root, { country, manifest, onBack, modal, hos
                         officeView.innerHTML = sectionContent(chinaOfficeView(country, data), key, status);
                     } else {
                         officeView.innerHTML = sectionContent(politicsOfficeView(country, data), key, status);
-                        if (country.iso3 === 'USA') { mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
+                        if (country.iso3 === 'USA') { mountInfluenceNews(officeView, influenceCases); mountUsaPoliticsFocus(officeView); mountUsaPresidentVoice(officeView); }
                     }
                 }
             });

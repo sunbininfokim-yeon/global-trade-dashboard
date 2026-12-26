@@ -32,7 +32,7 @@ export const influenceCases = [
         source: ['CBS News', '2025-12-19', 'https://www.cbsnews.com/news/erika-kirk-endorses-jd-vance-for-president/'],
     },
     {
-        party: 'GOP', race: '2026 텍사스 상원 결선 경선', target: '켄 팩스턴', name: 'Ken Paxton',
+        state: 'TX', party: 'GOP', race: '2026 텍사스 상원 결선 경선', target: '켄 팩스턴', name: 'Ken Paxton',
         voices: [['스티브 배넌', 'Steve Bannon', '팟캐스트 진행자'], ['로라 루머', 'Laura Loomer', '온라인 활동가']],
         stance: 'support', kind: '경선 지지',
         evidence: '현직 존 코닌에게 도전한 팩스턴을 두 사람이 지지했다. 코닌 쪽에는 상원 원내대표 존 툰이 있었다.',
@@ -48,7 +48,7 @@ export const influenceCases = [
         source: axios,
     },
     {
-        party: 'DEM', race: '2026 미시간 상원 경선', target: '압둘 엘사예드', name: 'Abdul El-Sayed',
+        state: 'MI', party: 'DEM', race: '2026 미시간 상원 경선', target: '압둘 엘사예드', name: 'Abdul El-Sayed',
         voices: [['하산 파이커', 'Hasan Piker', '진보 스트리머']],
         stance: 'support', kind: '공동 유세',
         evidence: '파이커는 경선 때 엘사예드와 함께 유세했다.',
@@ -56,7 +56,7 @@ export const influenceCases = [
         source: axios,
     },
     {
-        ...talarico, race: '2026 텍사스 상원 경선',
+        state: 'TX', ...talarico, race: '2026 텍사스 상원 경선',
         voices: [['아르망 도말레프스키', 'Armand Domalewski', '정치 팟캐스트 진행자']],
         stance: 'support', kind: '온라인 지지',
         evidence: '탈라리코를 지지하는 게시물을 올리고 상대 후보에 대한 비판을 둘러싼 논쟁에 참여했다.',
@@ -64,7 +64,7 @@ export const influenceCases = [
         source: texas,
     },
     {
-        party: 'DEM', race: '2026 텍사스 상원 경선', target: '재스민 크로켓', name: 'Jasmine Crockett',
+        state: 'TX', party: 'DEM', race: '2026 텍사스 상원 경선', target: '재스민 크로켓', name: 'Jasmine Crockett',
         voices: [bouzy],
         stance: 'support', kind: '온라인 지지',
         evidence: '크로켓을 지지하며 탈라리코가 본선에서 흑인 유권자의 참여를 이끌 수 있는지 의문을 제기했다.',
@@ -118,7 +118,7 @@ export const influenceCases = [
         source: broadcast('The Megyn Kelly Show', '2026-11-04'),
     },
     {
-        party: 'GOP', race: '2026 켄터키 하원 4구 경선', target: '토머스 매시', name: 'Thomas Massie',
+        state: 'KY', party: 'GOP', race: '2026 켄터키 하원 4구 경선', target: '토머스 매시', name: 'Thomas Massie',
         voices: [['일론 머스크', 'Elon Musk', '기업인 · X 소유주']],
         stance: 'pledge', kind: '지원 약속 이후',
         evidence: '머스크는 2025년 지원을 약속했다. 이듬해 4월 매시는 더 이상 도움을 기대하지 않는다고 말했다.',
@@ -141,14 +141,14 @@ export const influenceCases = [
         source: ['Texas Tribune', '2025-09-05', 'https://www.texastribune.org/2025/09/05/james-talarico-texas-senate-democrat-2026/'],
     },
     {
-        ...talarico, race: '2026 텍사스 상원 경선', voices: [bouzy],
+        state: 'TX', ...talarico, race: '2026 텍사스 상원 경선', voices: [bouzy],
         stance: 'critique', kind: '본선 경쟁력 비판',
         evidence: '크로켓을 지지한 부지는 탈라리코가 흑인 유권자의 투표 참여를 이끌 수 있을지 의문을 제기했다.',
         limit: '크로켓 항목과 같은 발언이다. 흑인 유권자의 실제 지지율을 보여주는 조사는 아니다.',
         source: texas,
     },
     {
-        party: 'DEM', race: '2026 텍사스 상원 경선', target: '재스민 크로켓', name: 'Jasmine Crockett',
+        state: 'TX', party: 'DEM', race: '2026 텍사스 상원 경선', target: '재스민 크로켓', name: 'Jasmine Crockett',
         voices: [['조이 리드', 'Joy Reid', '정치 방송 진행자']],
         stance: 'link', kind: '캠프 지원 링크 게시',
         evidence: '크로켓과의 인터뷰를 공개하면서 방송 설명에 시청자가 선거운동을 지원할 수 있는 캠프 주소를 실었다.',
@@ -156,7 +156,7 @@ export const influenceCases = [
         source: ['The Joy Reid Show', '2025-12-11', 'https://www.joyannreid.com/p/jasmines-running-and-trump-is-crashing'],
     },
     {
-        party: 'DEM', race: '2026 노스캐롤라이나 상원', target: '로이 쿠퍼', name: 'Roy Cooper',
+        state: 'NC', party: 'DEM', race: '2026 노스캐롤라이나 상원', target: '로이 쿠퍼', name: 'Roy Cooper',
         voices: [['브라이언 타일러 코언', 'Brian Tyler Cohen', '정치 유튜버']],
         stance: 'link', kind: '캠프 지원 링크 게시',
         evidence: '쿠퍼의 상원 출마 발표 인터뷰 영상 설명에 쿠퍼를 지원하는 링크를 함께 게시했다.',
@@ -164,25 +164,35 @@ export const influenceCases = [
         source: ['Brian Tyler Cohen · 영상 설명', '2025-07-28', 'https://www.youtube.com/watch?v=sM2Q6oJtwxY'],
     },
     {
-        ...aoc, race: '2028 뉴욕 상원', voices: [['데이비드 팩먼', 'David Pakman', '정치 방송 진행자']],
+        state: 'NY', ...aoc, race: '2028 뉴욕 상원', voices: [['데이비드 팩먼', 'David Pakman', '정치 방송 진행자']],
         stance: 'coverage', kind: '상원 출마 해설',
         evidence: 'AOC의 뉴욕 상원 출마 발표가 민주당 대선 구도에 갖는 의미를 다뤘다.',
         limit: '해설만 확인했다. 상원 선거 지지 선언으로 분류하지 않았다.',
         source: ['David Pakman · 방송 설명', '2026-12-08', 'https://www.youtube.com/watch?v=rVAcKqyfYVU'],
     },
     {
-        ...aoc, race: '2028 대선·뉴욕 상원', voices: [['팟 세이브 아메리카', 'Pod Save America', '정치 팟캐스트']],
+        state: 'NY', ...aoc, race: '2028 대선·뉴욕 상원', voices: [['팟 세이브 아메리카', 'Pod Save America', '정치 팟캐스트']],
         stance: 'coverage', kind: '진로 토론',
         evidence: '슈머가 재출마하지 않겠다고 밝힌 뒤 진행자들이 AOC의 상원과 대선 출마 선택지를 비교했다.',
         limit: '방송 차원의 토론이다. 진행자들에게 동일한 지지 의사를 부여하지 않았다.',
         source: ['Crooked Media · 회차 소개', '2026-12-08', 'https://www.crooked.com/podcast/which-way-aoc/'],
     },
+    {
+        state: 'CA', party: 'DEM', race: '2026 캘리포니아 주지사 경선', target: '톰 스타이어', name: 'Tom Steyer',
+        voices: [['카를로스 에두아르도 에스피나', 'Carlos Eduardo Espina', '스페인어권 영상 제작자']],
+        stance: 'paid', kind: '공개 지지 · 캠프 지급 기록',
+        evidence: '텍사스에서 활동하는 에스피나는 스타이어를 공개 지지했다. 캘매터스는 캠프가 그에게 10만 달러를 지급했다고 보도했다.',
+        limit: '에스피나는 영상 게시 외 업무에 대한 보수라고 설명했다. 영상 한 편당 지급액은 확인되지 않았다.',
+        source: ['CalMatters', '2026-05-19', 'https://calmatters.org/politics/2026/05/california-governor-race-influencers/'],
+    },
 ];
 
 const stanceLabels = {
-    support: '지지·유세', oppose: '반대', critique: '비판', praise: '호평', recommend: '추천',
+    paid: '캠프 지급 기록', support: '지지·유세', oppose: '반대', critique: '비판', praise: '호평', recommend: '추천',
     forecast: '전망', conditional: '조건부', pledge: '지원 약속', link: '지원 안내', coverage: '해설',
 };
+
+const recentFirst = (a, b) => b.source[1].localeCompare(a.source[1]);
 
 function sourceHtml({ source: [label, date, url] }) {
     return personLinkHtml(escapeHtml(label + ' · ' + date), url);
@@ -196,6 +206,7 @@ function caseHtml(row, personSlot) {
         <p>${escapeHtml(evidence)}</p>
         <p class="elections-panel-note">${escapeHtml(limit)}</p>
         ${sourceHtml(row)}${bio ? ' · ' + personLinkHtml('백악관 인사 보고서', bio) : ''}
+        <div class="elections-panel-note" data-influence-news="${influenceCases.indexOf(row)}"></div>
     </div>`;
 }
 
@@ -204,7 +215,7 @@ function targetHtml(rows, personSlot) {
     // Keep commentary apart from advocacy, including in the collapsed preview.
     const opinions = rows.filter(row => row.stance !== 'coverage');
     const coverage = rows.filter(row => row.stance === 'coverage');
-    const summary = opinions.map(row => `<span style="display:block;margin:4px 0">
+    const summary = (opinions.length ? opinions : coverage).map(row => `<span style="display:block;margin:4px 0">
         <span style="color:#cbd5e1">${stanceLabels[row.stance]}</span> · ${row.voices.map(([ko]) => escapeHtml(ko)).join(' · ')}
         <small> (${row.source[1].slice(0, 4)})</small></span>`).join('');
     return `<details class="elections-disclosure" data-influence-target="${escapeHtml(name)}">
@@ -219,30 +230,50 @@ function targetHtml(rows, personSlot) {
     </details>`;
 }
 
-export function influenceHtml(party, personSlot) {
+function groupTargets(rows) {
     const targets = new Map();
-    const voices = new Map();
-    for (const row of influenceCases) {
-        if (row.party !== party) continue;
+    for (const row of rows) {
         if (!targets.has(row.name)) targets.set(row.name, []);
         targets.get(row.name).push(row);
+    }
+    return Array.from(targets.values(), records => records.sort(recentFirst));
+}
+
+export function influenceHtml(party, personSlot) {
+    const rows = influenceCases.filter(row => row.party === party);
+    if (!rows.length) return '';
+    const targets = groupTargets(rows);
+    const voices = new Map();
+    for (const row of rows) {
         if (row.stance === 'coverage') continue;
         for (const [ko, en] of row.voices) {
             if (!voices.has(en)) voices.set(en, { ko, records: [] });
             voices.get(en).records.push(row);
         }
     }
-    if (!targets.size) return '';
-    const recentFirst = (a, b) => b.source[1].localeCompare(a.source[1]);
+
     return `<details class="elections-disclosure" data-usa-influence="${party}" style="overflow-wrap:anywhere">
-        <summary>정치 인플루언서 ${voices.size}명 · 정치인 ${targets.size}명</summary>
+        <summary>정치 인플루언서 ${voices.size}명 · 정치인 ${targets.length}명</summary>
         <p class="elections-panel-note">2026-12-15 검토 · 양원 공통 자료입니다. 정치인의 소속 정당 기준이며 연도는 보도·방송 시점입니다. 해설만 한 인물은 인원에서 제외합니다.</p>
+        <p class="elections-panel-note">${party === 'GOP' ? '전국 대선 논쟁과 주별 경선 발언을 함께 봅니다.' : '유세 참여와 캠프 지원 링크 게시, 선거 해설을 구분합니다.'} 발언 카드에는 두 이름이 함께 나온 기사를, 인플루언서 목록에는 논객별 기사를 표시합니다.</p>
         <details class="elections-disclosure">
             <summary>인플루언서별로 보기</summary>
-            ${Array.from(voices.values(), ({ ko, records }) => `<p><strong>${escapeHtml(ko)}</strong><br>
-                ${records.sort(recentFirst).map(row => escapeHtml(row.target + ' · ' + row.kind)).join('<br>')}</p>`).join('')}
+            ${Array.from(voices, ([en, { ko, records }]) => `<div><p><strong>${escapeHtml(ko)}</strong><br>
+                ${records.sort(recentFirst).map(row => escapeHtml(row.target + ' · ' + row.kind)).join('<br>')}</p>
+                <div class="elections-panel-note" data-influence-voice="${escapeHtml(en)}"></div></div>`).join('')}
         </details>
         <p class="elections-party-card-label">정치인별 발언과 근거</p>
-        ${Array.from(targets.values(), rows => targetHtml(rows.sort(recentFirst), personSlot)).join('')}
+        ${targets.map(records => targetHtml(records, personSlot)).join('')}
+    </details>`;
+}
+
+export function stateInfluenceHtml(state) {
+    const rows = influenceCases.filter(row => row.state === state);
+    if (!rows.length) return '';
+    const targets = groupTargets(rows);
+    return `<details class="elections-disclosure" data-state-influence="${escapeHtml(state)}" style="overflow-wrap:anywhere">
+        <summary>이 주의 선거와 인플루언서 · 정치인 ${targets.length}명</summary>
+        <p class="elections-panel-note">선거가 열린 지역을 기준으로 모았습니다. 인물별 발언과 캠프의 활동을 펼쳐 보세요.</p>
+        ${targets.map(records => targetHtml(records, () => '')).join('')}
     </details>`;
 }

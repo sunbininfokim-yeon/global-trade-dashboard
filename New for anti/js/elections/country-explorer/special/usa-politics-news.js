@@ -819,3 +819,51 @@ export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA', 
         });
     }
 };
+
+// Co-mentions are discovery links only. Reviewed cases remain source-backed.
+const cleanHeadline = value => String(value || '').toLowerCase().replace(/\./g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+function fullNamePattern(names) {
+    const variants = names.map(cleanHeadline).filter(Boolean).map(name =>
+        /[가-힣]$/.test(name) ? name + '(?:은|는|이|가|을|를|의|와|과|도|에|에게|에서|으로|로|만|측)?' : name);
+    return new RegExp('(?:^| )(?:' + variants.join('|') + ')(?: |$)');
+}
+
+export function influenceHeadlines(items, row) {
+    const seen = new Set();
+    const target = row.name && fullNamePattern([row.name, row.target.split(' (')[0]]);
+    const voices = fullNamePattern(row.voices.flatMap(([ko, en]) => [ko, en]));
+    return items.filter(item => {
+        if (!['news', 'x_news'].includes(streamOf(item)) || !safeUrl(item.url) || seen.has(item.url)) return false;
+        const matches = [item.title, item.title_ko].some(value => {
+            const title = cleanHeadline(value);
+            return (!target || target.test(title)) && voices.test(title);
+        });
+        if (matches) seen.add(item.url);
+        return matches;
+    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, 3);
+}
+
+export async function mountInfluenceNews(root, cases) {
+    const slots = root?.querySelectorAll('[data-influence-news], [data-influence-voice]');
+    if (!slots?.length) return;
+    try {
+        const data = await load('USA');
+        const byVoice = new Map(cases.flatMap(row => row.voices.map(voice => [voice[1], { voices: [voice] }])));
+        for (const slot of slots) {
+            if (!slot.isConnected) continue;
+            const speaker = slot.dataset.influenceVoice;
+            const row = speaker ? byVoice.get(speaker) : cases[Number(slot.dataset.influenceNews)];
+            if (!row) continue;
+            const articles = influenceHeadlines(data.items, row);
+            slot.innerHTML = articles.length
+                ? (speaker ? '논객 관련 기사' : '두 이름이 함께 나온 기사') + articles.map(item =>
+                    `<p><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>
+                    · ${escapeHtml(item.publisher || '')} ${escapeHtml(dateLabel(item.published_at))}</p>`).join('')
+                : speaker ? '' : '수집한 기사 제목에서 두 이름을 함께 찾지 못했습니다.';
+        }
+    } catch {
+        slots.forEach(slot => { if (slot.isConnected) slot.textContent = '관련 기사 피드를 불러오지 못했습니다.'; });
+    }
+}
