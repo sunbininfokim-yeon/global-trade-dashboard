@@ -1,0 +1,40 @@
+name: Resource sanctions daily
+
+on:
+  schedule:
+    - cron: '47 20 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: resource-sanctions
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests
+        working-directory: New for anti/scripts/resource_sanctions
+        run: python -m unittest discover -s tests
+      # Fails, and leaves the published file alone, when any list cannot be read.
+      - name: Match
+        working-directory: New for anti/scripts/resource_sanctions
+        run: python build.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/resource_sanctions_v1.json"
+          git commit -m "chore: refresh resource sanctions" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash
+          done
+          git push

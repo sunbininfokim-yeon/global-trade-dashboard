@@ -122,6 +122,7 @@
             updateTriggers: { getRadius: [id, hover], getLineColor: [id], getLineWidth: [id] },
         })];
     };
+    const drawnPlants = (iso, commodity) => pointsFor(iso, commodity).map((x) => x.p);
     const plantOf = (info) => (info?.layer?.id === 'resource-monitor-power' ? info.object?.p || null : null);
     const bySta = (units) => Object.keys(STATUS).map((s) => [s, sum(units.filter((u) => u.status === s))]).filter(([, v]) => v > 0);
     const tooltip = (info) => `<div class="tooltip-title">${esc(info.object.p.name)}</div>
@@ -263,7 +264,8 @@
 
     const kv = (k, v) => (v ? `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>` : '');
     const people = (raw, imputed) => (raw ? raw.split('; ').map((x) => esc(x).replace(/^unknown\b/, '미상').replace(/\[([\d.]+)%\]/, (_, n) => `<b>${Number(n)}%</b>`)).join('<br>') + (imputed ? '<br><span class="rm-dim">지분율은 출처의 추정이라 싣지 않음</span>' : '') : '');
-    const detailHtml = (p, nameOf) => {
+    // more(plant, fuels): news and policy, written by the caller
+    const detailHtml = (p, nameOf, more = () => '') => {
         const key = p.id.split(':')[0];
         const src = index?.sources[key];
         const upd = U.plant(p.id);
@@ -298,6 +300,7 @@
                 <br><span class="rm-dim">${[fuelOf(u), techKo(of(u, 'tech')), u.chp ? '열병합' : ''].filter(Boolean).map(esc).join(' · ')}${ownersVary && u.owner ? `<br>소유 ${people(u.owner, of(u, 'owner_imputed'))}` : ''}</span></td></tr>`).join('')}</tbody></table></div>
             <p class="rm-small rm-dim">폐쇄·중단·계획 설비는 싣지 않았습니다.</p>
             ${upd ? U.facilityHtml(upd) : ''}
+            ${more(p, [...new Set(p.units.map((u) => u.category))].filter((c) => ['coal', 'gas', 'oil'].includes(c)))}
             <p class="rm-small rm-src">출처: ${src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.dataset)}</a> · ${esc(src.release)} · ${esc(src.license)} · <a href="${esc((index.wiki || '') + p.wiki)}" target="_blank" rel="noopener">시설 설명</a><br><span class="rm-dim">${esc(src.citation)}</span>` : ''}<br><span class="rm-dim">ID ${esc(p.id)}</span></p></div>`;
     };
 
@@ -317,5 +320,5 @@
                 <span class="ec-name">${esc(nameOf(iso))}<span class="ec-iso">${iso}</span> <span class="rm-dim">설비 ${num(plants(iso))}건</span></span><span class="rm-count">${(v / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })} GW</span></button></li>`).join('')}</ol>${cites(keysFor('all'))}`;
     };
 
-    window.ResourceMonitorPower = { loadIndex, worldReady: () => !!index, worldMw, worldHtml, applies, loadCountry, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
+    window.ResourceMonitorPower = { loadIndex, worldReady: () => !!index, worldMw, worldHtml, applies, loadCountry, drawnPlants, find, reset, setFilter, layers, plantOf, tooltip, legendHtml, countryHtml, detailHtml, _summary: (iso) => lists.get(iso) };
 })();
