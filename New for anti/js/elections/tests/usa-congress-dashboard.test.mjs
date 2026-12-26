@@ -128,3 +128,20 @@ test('Senate official snapshot displays officers, independents and verified meet
     const later = usaLegislature(snapshot, 'senate', { today: '2027-01-03' });
     assert.doesNotMatch(later, /상원 공식 의석·공석 집계|의원총회에 참여|상원 인준 청문회|부위원장/);
 });
+
+test('influence cases distinguish campaigning from praise and keep party rosters separate', () => {
+    for (const chamber of ['house', 'senate']) {
+        const html = usaLegislature(country, chamber);
+        const [before, dem, gop, extra] = html.split('data-usa-influence=');
+        assert.ok(before);
+        assert.equal(extra, undefined);
+        assert.match(dem, /^"DEM".*인플루언서 3명 · 주목한 인사 4명/s);
+        assert.match(dem, /AOC.*조건부 유세 의사.*엘사예드.*공동 유세/s);
+        assert.doesNotMatch(dem, /푸엔테스/);
+        assert.match(gop, /^"GOP".*인플루언서 4명 · 주목한 인사 3명/s);
+        assert.match(gop, /닉 푸엔테스 → 존 매켄티.*후계자 호평.*발췌 영상.*밴스.*공개 지지 선언/s);
+        assert.match(gop, /data-usa-news-person-name="John McEntee"/);
+        assert.match(gop, /href="https:\/\/x.com\/1stclassclips\/status\/2130900215309959448"/);
+        assert.doesNotMatch(gop, /파이커/);
+    }
+});

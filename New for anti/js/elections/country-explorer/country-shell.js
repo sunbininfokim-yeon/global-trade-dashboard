@@ -3,7 +3,7 @@ import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=5';
 import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=1';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { usaLegislature } from './special/usa-legislature.js?v=24';
+import { usaLegislature } from './special/usa-legislature.js?v=25';
 import {
     mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
