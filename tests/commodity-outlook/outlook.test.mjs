@@ -4,7 +4,9 @@ import test from 'node:test';
 import * as o from '../../New for anti/commodity-outlook/outlook.mjs';
 
 const read = (p) => readFileSync(new URL(`../../New for anti/${p}`, import.meta.url), 'utf8');
-const doc = JSON.parse(read('public/data/commodity_outlooks_v1.json'));
+const hand = JSON.parse(read('public/data/commodity_outlooks_v1.json'));
+const auto = JSON.parse(read('public/data/commodity_outlooks_auto_v1.json'));
+const doc = o.withAuto(hand, auto);
 const measures = JSON.parse(read('public/data/commodity_measures_v1.json'));
 const { items } = JSON.parse(read('public/data/commodity_reports_v1.json'));
 const st = (patch) => ({ ...o.defaults, ...patch });
@@ -28,6 +30,13 @@ test('catalogue is consistent and every commodity key is one the feed tags', () 
         assert.match(f.source_url, /^https:/);
         assert.ok(f.values.every((v) => Number.isFinite(v.value)));
     });
+});
+
+test('EIA figures come only from the machine-read file', () => {
+    assert.ok(hand.forecasts.every((f) => f.report !== 'eia-steo'));
+    assert.ok(auto.forecasts.length >= 6 && auto.forecasts.every((f) => f.report === 'eia-steo'));
+    assert.equal(doc.reports.find((r) => r.id === 'eia-steo').latest.edition, auto.forecasts[0].edition);
+    assert.equal(o.withAuto(hand, null), hand);
 });
 
 test('a later edition in the feed replaces the kept one and flags old figures', () => {
@@ -74,6 +83,34 @@ test('policy filter: green keeps environment, water and resource grounds only', 
     const green = o.policyRows(doc, measures, st({ sector: 'metals', ground: 'green' }));
     assert.ok(green.length && green.length < all.length);
     assert.ok(green.every((m) => m.grounds.some((g) => ['environment', 'water', 'resource'].includes(g))));
+});
+
+test('sanctions and decarbonisation rules are filtered on their own', () => {
+    const pick = (patch) => o.policyRows(doc, measures, st(patch));
+    ['sanctions', 'decarbon'].forEach((ground) => {
+        const rows = pick({ sector: 'energy', ground });
+        assert.ok(rows.length > 0 && rows.every((m) => m.theme === ground));
+        assert.equal(o.parseState(`?ground=${ground}`, doc).ground, ground);
+    });
+    assert.ok(pick({ sector: 'energy', ground: 'green' }).every((m) => !m.theme));
+    const keys = doc.sectors.flatMap((s) => s.commodities);
+    doc.policies.forEach((m) => {
+        assert.ok(o.SCOPES[m.theme] && m.commodities.every((c) => keys.includes(c)), m.id);
+        assert.match(m.events[0].url, /^https:/);
+        assert.ok([...m.events, ...m.upcoming].every((e) => /^\d{4}-\d\d-\d\d$/.test(e.date)), m.id);
+    });
+});
+
+test('a scheduled step is listed until its date has passed', () => {
+    const html = (today) => o.policiesHtml(doc, { measures: [], labels: measures.labels }, st({ commodity: 'gas', ground: 'sanctions' }), today);
+    assert.match(html('2026-12-31'), /예정 2027-01-01/);
+    assert.doesNotMatch(html('2027-01-02'), /예정 2027-01-01/);
+});
+
+test('Russia is covered inside the commodities, not as a sector', () => {
+    const about = (commodity) => o.reportRows(doc, st({ commodity })).filter((r) => r.about_ko === '러시아').length;
+    ['oil', 'gas', 'thermal_coal', 'nickel', 'wheat'].forEach((c) => assert.ok(about(c) > 0, c));
+    assert.equal(doc.sectors.length, 5);
 });
 
 test('address keeps the selection and ignores unknown values', () => {

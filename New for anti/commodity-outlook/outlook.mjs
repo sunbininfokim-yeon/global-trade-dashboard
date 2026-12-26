@@ -1,13 +1,14 @@
 /**
  * 정책 › 원자재: pure selection and rendering (no DOM, no fetch), so node can test it.
  *
- * Data: public/data/commodity_outlooks_v1.json (kept by hand: report catalogue
- * and headline forecasts), commodity_reports_v1.json (4-hourly feed snapshot:
+ * Data: public/data/commodity_outlooks_v1.json (kept by hand: report catalogue,
+ * headline forecasts, sanctions aimed at a commodity, decarbonisation rules), commodity_reports_v1.json (4-hourly feed snapshot:
  * supplies newer editions and the release list) and commodity_measures_v1.json
- * (government steps). Export controls stay in their own monitor and are
+ * (government steps). commodity_outlooks_auto_v1.json holds the EIA figures a
+ * workflow rewrites on each release. Export controls stay in their own monitor and are
  * filtered out here.
  */
-export const TYPES = { forecast: '전망', statistics: '통계', policy: '정책', environment: '에너지 전환·환경' };
+export const TYPES = { forecast: '전망', statistics: '통계·분석', policy: '정책', sanctions: '제재', environment: '탈탄소·환경' };
 const BASIS = { official: '원문 확인', reported: '원문 대조 전' };
 // Publishers whose own releases are listed; news outlets in the same snapshot are not.
 export const RELEASE_SOURCES = {
@@ -19,17 +20,30 @@ export const RELEASE_SOURCES = {
     int_fao_newsroom: 'fao', int_fao_rice_price_update: 'fao', my_mpob: 'mpob', int_anrpc: 'anrpc',
 };
 const GREEN = ['environment', 'water', 'resource'];
+// Policy filters: grounds of the shared measures file, themes of the hand-kept policies here.
+export const SCOPES = { green: '환경·자원 보존', decarbon: '탈탄소', sanctions: '제재' };
 const RELEASE_ROWS = 15;
 const POLICY_ROWS = 10;
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (v) => (/^https?:\/\//i.test(String(v || '')) ? String(v) : '');
 const link = (url, text) => (safeUrl(url) ? `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text));
+const about = (row) => (row.about_ko ? `<span class="type about">${esc(row.about_ko)}</span>` : '');
 const day = (v) => String(v || '').slice(0, 10);
 // Two menu entries, one market.
 const own = (key) => (key === 'uranium_ore' ? 'uranium' : key.startsWith('steel_') ? 'steel' : key);
 
 export const defaults = { sector: 'energy', commodity: '', institution: '', type: '', ground: '' };
+
+/** The hand-kept document with the machine-read issues and figures laid over it. */
+export function withAuto(doc, auto) {
+    if (!auto) return doc;
+    return {
+        ...doc,
+        reports: doc.reports.map((r) => (Object.hasOwn(auto.reports, r.id) ? { ...r, latest: auto.reports[r.id].latest, next_release: auto.reports[r.id].next_release } : r)),
+        forecasts: [...auto.forecasts, ...doc.forecasts],
+    };
+}
 
 export function parseState(search, doc) {
     const q = new URLSearchParams(search);
@@ -40,7 +54,7 @@ export function parseState(search, doc) {
     else if (doc.sectors.some((s) => s.id === q.get('sector'))) state.sector = q.get('sector');
     if (Object.hasOwn(doc.institutions, q.get('institution') || '')) state.institution = q.get('institution');
     if (Object.hasOwn(TYPES, q.get('type') || '')) state.type = q.get('type');
-    if (q.get('ground') === 'green') state.ground = 'green';
+    if (Object.hasOwn(SCOPES, q.get('ground') || '')) state.ground = q.get('ground');
     return state;
 }
 
@@ -130,7 +144,7 @@ export function reportsHtml(doc, state, items, today) {
         const inst = doc.institutions[r.institution];
         const overdue = r.next_release && r.next_release < today && !(r.latest?.published?.slice(0, 7) >= r.next_release.slice(0, 7));
         const next = r.next_release ? (overdue ? `<span class="warn">${esc(r.next_release)} 새 호 예정일 지남</span>` : `다음 ${esc(r.next_release)}`) : '';
-        return `<li><div class="report-main"><p class="meta"><span class="type ${esc(r.type)}">${esc(TYPES[r.type])}</span>${esc(inst.name_ko)} <span class="en">${esc(inst.name)}</span></p>
+        return `<li><div class="report-main"><p class="meta"><span class="type ${esc(r.type)}">${esc(TYPES[r.type])}</span>${about(r)}${esc(inst.name_ko)} <span class="en">${esc(inst.name)}</span></p>
             <h3>${link(r.url, r.name_ko)}</h3><p>${esc(r.what_ko)}</p><p class="meta">${esc(r.commodities.map((c) => doc.commodity_labels[c]).join(' · '))}</p></div>
             <div class="report-side"><p class="cadence">${esc(r.cadence_ko)}</p>${r.latest ? `<p>최신 ${link(r.latest.url, r.latest.edition)}${r.latest.published ? `<span class="sub">${esc(r.latest.published)}</span>` : ''}</p>` : '<p class="none">최신호 미확인</p>'}${next ? `<p class="sub">${next}</p>` : ''}</div></li>`;
     }).join('')}</ul>`;
@@ -139,23 +153,29 @@ export function reportsHtml(doc, state, items, today) {
 export function policyRows(doc, measures, state) {
     const keys = scope(doc, state);
     const last = (m) => String(m.events?.[0]?.date || '');
-    return measures.measures
-        .filter((m) => touches(keys, m.commodities) && (!state.ground || m.grounds.some((g) => GREEN.includes(g))))
+    const inScope = (m) => !state.ground || (state.ground === 'green' ? !m.theme && m.grounds.some((g) => GREEN.includes(g)) : m.theme === state.ground);
+    return [...measures.measures, ...(doc.policies || [])]
+        .filter((m) => touches(keys, m.commodities) && inScope(m))
         .sort((a, b) => last(b).localeCompare(last(a)));
 }
 
 const more = (rows, limit, wrap) => wrap(rows.slice(0, limit).join('')) + (rows.length > limit ? `<details><summary>${rows.length - limit}건 더 보기</summary>${wrap(rows.slice(limit).join(''))}</details>` : '');
 
-export function policiesHtml(doc, measures, state) {
+export function policiesHtml(doc, measures, state, today = '') {
     const rows = policyRows(doc, measures, state);
     if (!rows.length) return '<p class="empty">이 조건에 정리된 조치가 없습니다.</p>';
     const { labels } = measures;
     return more(rows.map((m) => {
         const last = m.events?.[0];
+        const tags = m.theme
+            ? `<span class="type ${esc(m.theme)}">${esc(SCOPES[m.theme])}</span>${about(m)}`
+            : `<span class="type">${esc(labels.effect[m.supply_effect])}</span>${esc(m.grounds.map((g) => labels.grounds[g]).join(' · '))} · `;
+        const next = (m.upcoming || []).filter((u) => u.date >= today).map((u) => `<p class="meta">예정 ${esc(u.date)} ${esc(u.title_ko)}</p>`).join('');
+        const check = m.theme ? `<span class="basis ${esc(m.basis)}">${esc(BASIS[m.basis])}</span>` : (m.confirmed ? '' : '<span class="basis reported">현재 효력 미확인</span>');
         return `<li><p class="meta"><b>${esc(m.country_ko)}</b> ${esc(m.issuers.join(' · '))}</p><h3>${esc(m.name_ko)}</h3>
             <p>${esc(m.summary_ko)}</p>
-            <p class="meta"><span class="type">${esc(labels.effect[m.supply_effect])}</span>${esc(m.grounds.map((g) => labels.grounds[g]).join(' · '))} · ${esc(m.commodities.map((c) => doc.commodity_labels[own(c)] || '').filter((v, i, a) => v && a.indexOf(v) === i).join(' · '))}</p>
-            <p class="last">${last ? `${esc(last.date)} ${link(last.url, last.title_ko)}` : '발동 기록 미조사'} ${m.confirmed ? '' : '<span class="basis reported">현재 효력 미확인</span>'}</p></li>`;
+            <p class="meta">${tags}${esc(m.commodities.map((c) => doc.commodity_labels[own(c)] || '').filter((v, i, a) => v && a.indexOf(v) === i).join(' · '))}</p>
+            <p class="last">${last ? `${esc(last.date)} ${link(last.url, last.title_ko)}` : '발동 기록 미조사'} ${check}</p>${next}</li>`;
     }), POLICY_ROWS, (html) => `<ul class="policies">${html}</ul>`);
 }
 

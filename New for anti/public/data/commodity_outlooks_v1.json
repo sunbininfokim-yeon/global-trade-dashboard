@@ -327,6 +327,66 @@
    "name": "ANRPC",
    "group_ko": "국제기구",
    "url": "https://www.anrpc.org/"
+  },
+  "crea": {
+   "name_ko": "에너지·청정대기연구센터",
+   "name": "CREA",
+   "group_ko": "연구기관",
+   "url": "https://energyandcleanair.org/"
+  },
+  "kse": {
+   "name_ko": "키이우경제대 연구소",
+   "name": "KSE Institute",
+   "group_ko": "연구기관",
+   "url": "https://institute.kse.ua/"
+  },
+  "minenergo": {
+   "name_ko": "러시아 에너지부",
+   "name": "Minenergo",
+   "group_ko": "러시아",
+   "url": "https://minenergo.gov.ru/"
+  },
+  "bofit": {
+   "name_ko": "핀란드은행 신흥경제연구소",
+   "name": "BOFIT",
+   "group_ko": "연구기관",
+   "url": "https://www.bofit.fi/en/"
+  },
+  "oies": {
+   "name_ko": "옥스퍼드 에너지연구소",
+   "name": "OIES",
+   "group_ko": "연구기관",
+   "url": "https://www.oxfordenergy.org/"
+  },
+  "nornickel": {
+   "name_ko": "노르니켈",
+   "name": "Nornickel",
+   "group_ko": "러시아",
+   "url": "https://nornickel.com/"
+  },
+  "sovecon": {
+   "name_ko": "소브에콘",
+   "name": "SovEcon",
+   "group_ko": "러시아",
+   "url": "https://blog.sizov.report/"
+  },
+  "gem": {
+   "name_ko": "글로벌에너지모니터",
+   "name": "GEM",
+   "group_ko": "연구기관",
+   "url": "https://globalenergymonitor.org/"
+  },
+  "ember": {
+   "name_ko": "엠버",
+   "name": "Ember",
+   "group_ko": "연구기관",
+   "url": "https://ember-energy.org/"
+  },
+  "icap": {
+   "name_ko": "국제탄소행동파트너십",
+   "name": "ICAP",
+   "group_ko": "국제기구",
+   "url": "https://icapcarbonaction.com/"
   }
  },
  "reports": [
@@ -345,12 +405,8 @@
    "cadence_ko": "매월",
    "what_ko": "유가·가스가격, 세계 석유 수급, 미국 석탄·전력을 내년까지 전망한다.",
    "url": "https://www.eia.gov/outlooks/steo/",
-   "latest": {
-    "edition": "2026년 12월호",
-    "published": "2026-12-08",
-    "url": "https://www.eia.gov/outlooks/steo/"
-   },
-   "next_release": "2027-01-12",
+   "latest": null,
+   "next_release": null,
    "match": {
     "source_id": "us_eia_whats_new",
     "title_re": "^Short-Term Energy Outlook$"
@@ -1394,30 +1450,298 @@
     "source_id": "int_anrpc",
     "title_re": "monthly nr statistical report"
    }
+  },
+  {
+   "id": "crea-russia",
+   "institution": "crea",
+   "name_ko": "러시아 화석연료 수출·제재 월간 분석",
+   "name": "Monthly analysis of Russian fossil fuel exports and sanctions",
+   "type": "sanctions",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas",
+    "thermal_coal"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "러시아의 원유·석유제품·가스·석탄 수출액과 구매국, 제재 우회 물량을 집계한다.",
+   "url": "https://energyandcleanair.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": "2026-12-11",
+    "url": "https://energyandcleanair.org/november-2026-monthly-analysis-of-russian-fossil-fuel-exports-and-sanctions/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "kse-rot",
+   "institution": "kse",
+   "name_ko": "러시아 석유 추적",
+   "name": "Russian Oil Tracker",
+   "type": "sanctions",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "러시아 석유 수출량과 수입, 그림자 선단, 가격상한 효과를 본다. 우크라이나 기관의 분석이다.",
+   "url": "https://institute.kse.ua/regular-products/russian-oil-tracker/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": "2026-12-01",
+    "url": "https://institute.kse.ua/news/russian-oil-tracker-november-2026-russias-oil-export-revenues-rose-to-21-1-billion-on-higher-global-prices-even-as-export-volumes-remained-below-last-year/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "minenergo-outlook",
+   "institution": "minenergo",
+   "name_ko": "석유·가스·석탄 생산 전망 발표",
+   "name": "Energy Ministry production outlook",
+   "type": "policy",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "부정기 발표",
+   "what_ko": "에너지부와 부총리가 밝히는 생산·수출 전망이다. 정기 보고서가 아니라 발표를 전한 보도로 확인한다.",
+   "url": "https://minenergo.gov.ru/",
+   "latest": {
+    "edition": "2027년 석탄 생산 전망",
+    "published": "2026-12-18",
+    "url": "https://tass.com/economy/2238113"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "bofit-russia",
+   "institution": "bofit",
+   "name_ko": "러시아 경제 전망",
+   "name": "BOFIT Forecast for Russia",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "gas"
+   ],
+   "cadence_ko": "연 2회",
+   "what_ko": "유가 전제, 석유·가스 재정수입, 제재 영향을 담은 러시아 전망이다.",
+   "url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/",
+   "latest": {
+    "edition": "2026~2028년 전망",
+    "published": "2026-10-05",
+    "url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "oies-russia",
+   "institution": "oies",
+   "name_ko": "러시아 석유·가스 논평",
+   "name": "OIES Energy Comments on Russia",
+   "type": "statistics",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "cadence_ko": "부정기",
+   "what_ko": "러시아 정유시설 피격, 수출 경로, 재정수입을 다룬다.",
+   "url": "https://www.oxfordenergy.org/",
+   "latest": {
+    "edition": "에너지 시설 피격의 영향",
+    "published": "2026-07",
+    "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2026/07/Comment-The-Impact-of-Ukraine-attacks-on-Russian-energy-infrastructure.pdf"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "nornickel-review",
+   "institution": "nornickel",
+   "name_ko": "금속시장 전망",
+   "name": "Metals market review",
+   "type": "forecast",
+   "commodities": [
+    "nickel",
+    "platinum",
+    "copper"
+   ],
+   "cadence_ko": "연 2회 안팎",
+   "what_ko": "니켈·팔라듐 수급을 전망한다. 러시아 생산 기업의 견해다.",
+   "url": "https://nornickel.com/news-and-media/press-releases-and-news/nornickel-publishes-its-latest-metals-market-review-141226/",
+   "latest": {
+    "edition": "2026년 12월",
+    "published": "2026-12-14",
+    "url": "https://nornickel.com/news-and-media/press-releases-and-news/nornickel-publishes-its-latest-metals-market-review-141226/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "sovecon-wheat",
+   "institution": "sovecon",
+   "name_ko": "러시아 밀 수확·수출 전망",
+   "name": "SovEcon Russian grain forecasts",
+   "type": "forecast",
+   "commodities": [
+    "wheat"
+   ],
+   "cadence_ko": "수시",
+   "what_ko": "러시아 밀 수확과 수출 전망, 흑해 선적 차질을 다룬다.",
+   "url": "https://blog.sizov.report/",
+   "latest": null,
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "wb-carbon",
+   "institution": "worldbank",
+   "name_ko": "탄소가격 현황과 추세",
+   "name": "State and Trends of Carbon Pricing",
+   "type": "environment",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "steel",
+    "aluminum"
+   ],
+   "cadence_ko": "매년 5월",
+   "what_ko": "세계 탄소세·배출권 제도의 가격과 적용 범위를 정리한다.",
+   "url": "https://www.worldbank.org/en/publication/state-and-trends-of-carbon-pricing",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05-19",
+    "url": "https://www.worldbank.org/en/publication/state-and-trends-of-carbon-pricing"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "icap-status",
+   "institution": "icap",
+   "name_ko": "세계 배출권거래 현황",
+   "name": "Emissions Trading Worldwide",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal",
+    "gas",
+    "steel",
+    "aluminum"
+   ],
+   "cadence_ko": "매년 4월",
+   "what_ko": "나라별 배출권거래제의 적용 업종, 가격, 제도 변경을 비교한다.",
+   "url": "https://icapcarbonaction.com/en/icap-status-report",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-04",
+    "url": "https://icapcarbonaction.com/system/files/document/260610_ICAP_SR26_Web.pdf"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "iea-methane",
+   "institution": "iea",
+   "name_ko": "세계 메탄 추적",
+   "name": "Global Methane Tracker",
+   "type": "environment",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "석유·가스·석탄의 메탄 배출과 감축 여력을 나라별로 본다.",
+   "url": "https://www.iea.org/reports/global-methane-tracker-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05",
+    "url": "https://www.iea.org/reports/global-methane-tracker-2026"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "gem-coal",
+   "institution": "gem",
+   "name_ko": "석탄발전 증감",
+   "name": "Boom and Bust Coal",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "세계 석탄발전소의 신설, 폐쇄, 계획 물량을 집계한다.",
+   "url": "https://globalenergymonitor.org/coal",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05-21",
+    "url": "https://globalenergymonitor.org/sites/default/files/2026-05/GEM-Boom-and-Bust-Coal-2026.pdf"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "gem-steel",
+   "institution": "gem",
+   "name_ko": "철강 탈탄소 현황",
+   "name": "Pedal to the Metal",
+   "type": "environment",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "met_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "고로와 전기로 설비, 수소환원제철 계획을 집계한다.",
+   "url": "https://globalenergymonitor.org/research/pedal-metal-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05",
+    "url": "https://globalenergymonitor.org/research/pedal-metal-2026"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "ember-ger",
+   "institution": "ember",
+   "name_ko": "세계 전력 현황",
+   "name": "Global Electricity Review",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal",
+    "gas",
+    "uranium"
+   ],
+   "cadence_ko": "매년 4월",
+   "what_ko": "석탄·가스·원전·재생에너지 발전량 변화를 나라별로 본다.",
+   "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-04-21",
+    "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/"
+   },
+   "next_release": null,
+   "match": null
   }
  ],
  "forecasts": [
-  {
-   "commodity": "oil",
-   "metric_ko": "브렌트유 가격",
-   "unit": "달러/배럴",
-   "report": "eia-steo",
-   "edition": "2026년 12월호",
-   "published": "2026-12-08",
-   "values": [
-    {
-     "period": "2026",
-     "value": 96.44
-    },
-    {
-     "period": "2027",
-     "value": 85.0
-    }
-   ],
-   "basis": "official",
-   "source_url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
-   "note_ko": null
-  },
   {
    "commodity": "oil",
    "metric_ko": "브렌트유 가격",
@@ -1437,27 +1761,6 @@
    ],
    "basis": "reported",
    "source_url": "https://www.worldbank.org/en/news/press-release/2026/10/28/commodity-markets-outlook-october-2026",
-   "note_ko": null
-  },
-  {
-   "commodity": "oil",
-   "metric_ko": "세계 석유 수요 증감",
-   "unit": "백만 배럴/일",
-   "report": "eia-steo",
-   "edition": "2026년 12월호",
-   "published": "2026-12-08",
-   "values": [
-    {
-     "period": "2026",
-     "value": -2.3
-    },
-    {
-     "period": "2027",
-     "value": 1.9
-    }
-   ],
-   "basis": "official",
-   "source_url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
    "note_ko": null
   },
   {
@@ -1503,48 +1806,6 @@
    "note_ko": null
   },
   {
-   "commodity": "gas",
-   "metric_ko": "헨리허브 가스 가격",
-   "unit": "달러/MMBtu",
-   "report": "eia-steo",
-   "edition": "2026년 12월호",
-   "published": "2026-12-08",
-   "values": [
-    {
-     "period": "2026",
-     "value": 3.42
-    },
-    {
-     "period": "2027",
-     "value": 2.91
-    }
-   ],
-   "basis": "official",
-   "source_url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
-   "note_ko": null
-  },
-  {
-   "commodity": "gas",
-   "metric_ko": "미국 LNG 수출",
-   "unit": "십억 입방피트/일",
-   "report": "eia-steo",
-   "edition": "2026년 12월호",
-   "published": "2026-12-08",
-   "values": [
-    {
-     "period": "2026",
-     "value": 17.7
-    },
-    {
-     "period": "2027",
-     "value": 19.2
-    }
-   ],
-   "basis": "official",
-   "source_url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
-   "note_ko": null
-  },
-  {
    "commodity": "thermal_coal",
    "metric_ko": "세계 석탄 수요",
    "unit": "억 톤",
@@ -1560,27 +1821,6 @@
    "basis": "reported",
    "source_url": "https://edgeconsultancykw.com/global-coal-demand-record-8-9-billion-tonnes-2026-iea/",
    "note_ko": null
-  },
-  {
-   "commodity": "thermal_coal",
-   "metric_ko": "미국 석탄 생산",
-   "unit": "백만 숏톤",
-   "report": "eia-steo",
-   "edition": "2026년 12월호",
-   "published": "2026-12-08",
-   "values": [
-    {
-     "period": "2026",
-     "value": 518.2
-    },
-    {
-     "period": "2027",
-     "value": 499.5
-    }
-   ],
-   "basis": "official",
-   "source_url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
-   "note_ko": "원료탄을 포함한 전체 석탄."
   },
   {
    "commodity": "thermal_coal",
@@ -2125,6 +2365,403 @@
    "basis": "reported",
    "source_url": "https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-october-2026/",
    "note_ko": null
+  },
+  {
+   "commodity": "oil",
+   "metric_ko": "러시아산 원유 수출가격",
+   "unit": "달러/배럴",
+   "report": "bofit-russia",
+   "edition": "2026년 10월",
+   "published": "2026-10-05",
+   "values": [
+    {
+     "period": "2026",
+     "value": 72
+    },
+    {
+     "period": "2027",
+     "value": 66
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/",
+   "note_ko": "9월 말 선물가격에 20달러 할인을 적용한 전제값."
+  }
+ ],
+ "policies": [
+  {
+   "id": "eu-oil-cap",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "집행위원회"
+   ],
+   "name_ko": "러시아산 원유 가격상한제",
+   "commodities": [
+    "oil"
+   ],
+   "summary_ko": "상한을 넘는 가격의 러시아산 원유에는 EU 운송·보험을 제공할 수 없다. 2026년 2월 1일부터 배럴당 44.10달러다. 6개월마다 시세에 맞춰 바꾸는 절차는 2026년 7월 24일부터 2027년 7월 14일까지 멈춰 있다.",
+   "events": [
+    {
+     "date": "2026-07-24",
+     "title_ko": "상한 자동 조정 중단",
+     "url": "https://www.skadden.com/-/media/files/publications/2026/08/eu_adopts_21st_russia_sanctions_package.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-01-15",
+     "title_ko": "상한 중간 검토 기한"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-package-22",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회"
+   ],
+   "name_ko": "제22차 대러 제재 — 유조선·LNG선·항만·정유소",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "summary_ko": "러시아 보험에 든 유조선과 LNG선에 대한 서비스를 금지하고, 상한제 우회에 쓰인 러시아 항만 2곳과 정유소 2곳을 거래 금지 대상에 올렸다. 경제 제재 기한은 2029년 12월 말까지 연장됐다.",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "title_ko": "제22차 제재 채택",
+     "url": "https://www.consilium.europa.eu/en/press/press-releases/2026/12/17/22nd-package-of-sanctions-eu-extends-sanctions-for-three-more-years-and-cuts-off-russia-s-financial-networks-revenue-streams-and-access-to-the-eu/"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-gas",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "유럽의회"
+   ],
+   "name_ko": "러시아산 가스·LNG 수입 금지",
+   "commodities": [
+    "gas"
+   ],
+   "summary_ko": "러시아산 가스 수입을 단계적으로 끊는다. 단기 LNG 계약은 2026년 4월 25일부터 금지됐다. 장기 LNG 계약은 2027년 1월 1일부터, 장기 배관가스 계약은 늦어도 2027년 11월 1일부터 금지된다.",
+   "events": [
+    {
+     "date": "2026-04-25",
+     "title_ko": "단기 LNG 계약 수입 금지",
+     "url": "https://www.consilium.europa.eu/en/policies/ending-russian-energy-imports/"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-01-01",
+     "title_ko": "장기 LNG 계약 수입 금지"
+    },
+    {
+     "date": "2027-11-01",
+     "title_ko": "장기 배관가스 수입 금지 최종 시한"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-rosneft-lukoil",
+   "theme": "sanctions",
+   "country_ko": "미국",
+   "issuers": [
+    "재무부 OFAC"
+   ],
+   "name_ko": "로스네프트·루코일 거래 차단",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "summary_ko": "2025년 10월 러시아 최대 석유회사 두 곳을 차단 명단에 올렸다. 루코일 해외 자산 매각 협상 등은 일반허가로만 할 수 있다. 러시아산 경유는 2026년 10월 9일 나온 일반허가(GL 135)로 거래를 허용했다. 허가 범위와 기한이 자주 바뀌므로 OFAC 원문을 확인해야 한다.",
+   "events": [
+    {
+     "date": "2026-12-18",
+     "title_ko": "루코일 해외 자산 매각 협상 허가(GL 131M) 갱신",
+     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-metals",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회"
+   ],
+   "name_ko": "러시아산 알루미늄·구리·코발트 수입 금지",
+   "commodities": [
+    "aluminum",
+    "copper",
+    "cobalt"
+   ],
+   "summary_ko": "구리와 코발트는 2026년 7월 25일부터 수입이 전면 금지됐다. 1차 알루미늄은 쿼터를 거쳐 2026년 12월 31일부터 금지된다.",
+   "events": [
+    {
+     "date": "2026-07-25",
+     "title_ko": "구리·코발트 수입 전면 금지",
+     "url": "https://www.lme.com/-/media/files/news/notices/2026/06/26-164-warranting-of-russian-copper-and-cobalt-in-eu-warehouses.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2026-12-31",
+     "title_ko": "1차 알루미늄 수입 전면 금지"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-uk-ru-metals",
+   "theme": "sanctions",
+   "country_ko": "미국·영국",
+   "issuers": [
+    "재무부",
+    "영국 정부"
+   ],
+   "name_ko": "러시아산 알루미늄·구리·니켈 거래소 반입 금지",
+   "commodities": [
+    "aluminum",
+    "copper",
+    "nickel"
+   ],
+   "summary_ko": "2024년 4월 13일 이후 러시아에서 생산된 알루미늄·구리·니켈은 LME와 CME에 새로 들일 수 없다.",
+   "events": [
+    {
+     "date": "2024-04-13",
+     "title_ko": "LME·CME 신규 반입 금지",
+     "url": "https://www.lme.com/news/sanctions-and-tariffs"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-ru-uranium",
+   "theme": "sanctions",
+   "country_ko": "미국",
+   "issuers": [
+    "에너지부"
+   ],
+   "name_ko": "러시아산 저농축우라늄 수입 금지",
+   "commodities": [
+    "uranium"
+   ],
+   "summary_ko": "2024년 8월부터 수입을 금지하고, 대체 공급원이 없을 때만 연간 한도 안에서 예외를 준다. 예외 제도는 2027년 말에 끝난다.",
+   "events": [
+    {
+     "date": "2024-08-11",
+     "title_ko": "수입 금지 시행",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-24/pdf/2024-11392.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2028-01-01",
+     "title_ko": "예외 종료, 전면 금지"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-fertiliser",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "유럽의회"
+   ],
+   "name_ko": "러시아·벨라루스산 비료 추가 관세",
+   "commodities": [
+    "urea",
+    "potash"
+   ],
+   "summary_ko": "제재가 아니라 관세 조치다. 요소 등 질소비료의 톤당 추가 관세가 2026년 7월 60유로, 2027년 7월 80유로로 오르고 2028년 7월에는 수입을 사실상 막는 수준이 된다. 이후 변경 여부는 확인하지 못했다.",
+   "events": [
+    {
+     "date": "2025-05-22",
+     "title_ko": "유럽의회 관세안 승인",
+     "url": "https://www.europarl.europa.eu/news/en/press-room/20250515IPR28464/parliament-approves-new-tariffs-on-russian-and-belarussian-agricultural-goods"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-07-01",
+     "title_ko": "질소비료 톤당 80유로로 인상"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-cbam",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "집행위원회"
+   ],
+   "name_ko": "탄소국경조정제도(CBAM)",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "aluminum",
+    "urea"
+   ],
+   "summary_ko": "철강·알루미늄·비료 등을 수입할 때 생산 과정의 탄소배출량만큼 인증서를 사야 한다. 2026년 수입분부터 비용이 생기고 인증서는 2027년 2월부터 판다. 철강·알루미늄 가공품 180종을 2028년부터 넣자는 안도 나와 있다.",
+   "events": [
+    {
+     "date": "2026-01-01",
+     "title_ko": "본 시행 시작",
+     "url": "https://icapcarbonaction.com/en/news/eu-cbam-enters-compliance-phase-and-outlines-path-ahead"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-02-01",
+     "title_ko": "2026년 수입분 인증서 판매 시작"
+    },
+    {
+     "date": "2027-09-30",
+     "title_ko": "첫 연간 신고·제출 기한"
+    }
+   ],
+   "basis": "official"
+  },
+  {
+   "id": "eu-methane",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "유럽의회",
+    "EU 이사회"
+   ],
+   "name_ko": "수입 원유·가스·석탄 메탄 규제",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "summary_ko": "수입 연료에도 EU 수준의 메탄 측정·보고를 요구한다. 유럽의회가 시행을 2027년 1월에서 2년 미루는 안을 가결했고, EU 이사회도 12월 10일 승인한 것으로 보도됐다.",
+   "events": [
+    {
+     "date": "2026-11-26",
+     "title_ko": "유럽의회, 수입업체 의무 2년 연기안 가결",
+     "url": "https://www.europarl.europa.eu/news/en/press-room/20261123IPR49035/methane-deal-to-delay-reporting-and-monitoring-obligations-for-energy-importers"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2029-01-01",
+     "title_ko": "수입 연료 측정·보고 의무 적용"
+    }
+   ],
+   "basis": "reported"
+  },
+  {
+   "id": "cn-ets",
+   "theme": "decarbon",
+   "country_ko": "중국",
+   "issuers": [
+    "생태환경부"
+   ],
+   "name_ko": "전국 배출권거래제 — 철강·시멘트·알루미늄 확대",
+   "commodities": [
+    "steel",
+    "aluminum",
+    "thermal_coal"
+   ],
+   "summary_ko": "발전에 이어 철강·시멘트·알루미늄 제련을 넣었다. 지금은 생산량에 연동해 무상으로 배출권을 준다. 배출이 안정된 업종은 이르면 2027년부터 총량을 제한할 방침이다.",
+   "events": [
+    {
+     "date": "2025-08-25",
+     "title_ko": "총량 제한 전환 지침 발표",
+     "url": "https://icapcarbonaction.com/en/news/china-issues-landmark-guidelines-transition-absolute-cap-and-expand-scope-national-ets"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported"
+  },
+  {
+   "id": "eu-eudr",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "집행위원회"
+   ],
+   "name_ko": "산림전용방지규정(EUDR)",
+   "commodities": [
+    "palm_oil",
+    "soybeans",
+    "soybean_meal",
+    "coffee",
+    "cocoa",
+    "rubber"
+   ],
+   "summary_ko": "2020년 말 이후 숲을 없앤 땅에서 나온 팜유·대두·커피·코코아·천연고무는 EU에서 팔 수 없다. 두 차례 미뤄져 2026년 12월 30일 대기업부터 적용한다.",
+   "events": [
+    {
+     "date": "2026-12-15",
+     "title_ko": "집행위, 12월 30일 적용 시작 확인",
+     "url": "https://environment.ec.europa.eu/news/groundbreaking-eu-deforestation-law-apply-end-year-2026-12-15_en"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2026-12-30",
+     "title_ko": "대·중견기업 적용"
+    },
+    {
+     "date": "2027-06-30",
+     "title_ko": "소기업 적용"
+    }
+   ],
+   "basis": "reported"
+  },
+  {
+   "id": "imo-nzf",
+   "theme": "decarbon",
+   "country_ko": "국제기구",
+   "issuers": [
+    "국제해사기구"
+   ],
+   "name_ko": "해운 탄소가격제(IMO 넷제로 프레임워크)",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "summary_ko": "선박 연료의 온실가스 기준과 부담금을 정하는 안이다. 2026년 12월로 잡혔던 채택 회의를 열지 않기로 해 아직 효력이 없다.",
+   "events": [
+    {
+     "date": "2026-12-04",
+     "title_ko": "채택 회의 미개최",
+     "url": "https://marineinsight360.com/news/imo-drops-4-december-net-zero-vote-carbon-price-talks-slip"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported"
   }
  ]
 }

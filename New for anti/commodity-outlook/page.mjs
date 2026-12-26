@@ -1,4 +1,4 @@
-import { TYPES, defaults, esc, forecastsHtml, parseState, policiesHtml, releasesHtml, reportsHtml, stateQuery } from './outlook.mjs?v=1';
+import { SCOPES, TYPES, defaults, esc, forecastsHtml, parseState, policiesHtml, releasesHtml, reportsHtml, stateQuery, withAuto } from './outlook.mjs?v=1';
 
 const $ = (id) => document.getElementById(id);
 const load = async (name) => {
@@ -23,12 +23,12 @@ function render() {
     buttons($('sectors'), doc.sectors.map((s) => [s.id, s.label_ko]), state.sector);
     buttons($('commodities'), [['', '전체'], ...sector.commodities.map((c) => [c, doc.commodity_labels[c]])], state.commodity);
     buttons($('types'), [['', '전체'], ...Object.entries(TYPES)], state.type);
-    buttons($('grounds'), [['', '전체'], ['green', '환경·자원 보존']], state.ground);
+    buttons($('grounds'), [['', '전체'], ...Object.entries(SCOPES)], state.ground);
     $('institution').value = state.institution;
     const today = new Date().toLocaleDateString('sv-SE');
     $('forecasts').innerHTML = forecastsHtml(doc, state, items);
     $('reports').innerHTML = reportsHtml(doc, state, items, today);
-    $('policies').innerHTML = measures ? policiesHtml(doc, measures, state) : `<p class="empty">${esc(measuresState)}</p>`;
+    $('policies').innerHTML = measures ? policiesHtml(doc, measures, state, today) : `<p class="empty">${esc(measuresState)}</p>`;
     $('news').innerHTML = itemsState ? `<p class="empty">${esc(itemsState)}</p>` : releasesHtml(doc, state, items);
 }
 
@@ -49,8 +49,10 @@ function choose(id, patch) {
 }
 
 async function start() {
+    let auto = null;
     try {
-        doc = await load('commodity_outlooks_v1');
+        [doc, auto] = await Promise.all([load('commodity_outlooks_v1'), load('commodity_outlooks_auto_v1').catch(() => null)]);
+        doc = withAuto(doc, auto);
     } catch {
         $('status').textContent = '보고서 자료를 불러오지 못했습니다. 잠시 뒤 새로 고치세요.';
         return;
@@ -62,7 +64,7 @@ async function start() {
     choose('types', (type) => ({ type }));
     choose('grounds', (ground) => ({ ground }));
     $('institution').addEventListener('change', (e) => set({ institution: e.target.value }));
-    $('status').textContent = `전망 수치 정리 기준 ${doc.as_of}`;
+    $('status').textContent = `전망 수치 정리 기준 ${doc.as_of} · ${auto ? `EIA는 ${auto.reports['eia-steo'].latest.edition} 자동 반영` : 'EIA 수치를 불러오지 못했습니다'}`;
     ['forecast', 'report', 'policy', 'news'].forEach((id) => { $(`${id}-section`).hidden = false; });
     render();
     load('commodity_measures_v1').then((d) => { measures = d; }, () => { measuresState = '정책 자료를 불러오지 못했습니다.'; }).then(render);
