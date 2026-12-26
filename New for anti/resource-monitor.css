@@ -33,6 +33,7 @@
 .rm-status { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; font-size: 11.5px; line-height: 1.45;
     background: rgba(148, 163, 184, .1); border: 1px dashed rgba(148, 163, 184, .35); }
 .rm-toggle { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #94a3b8; margin: 2px 0 10px; cursor: pointer; }
+.rm-toggle:has(input:disabled) { cursor: default; opacity: .6; }
 
 .rm-sec { margin: 0 0 14px; }
 .rm-sec h4, .rm-detail h4 { margin: 12px 0 6px; font-size: 12.5px; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
@@ -262,5 +263,6 @@
 .rm-rank .ec-country[data-rm-zone] .ec-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .rm-rank .ec-country[data-rm-zone] { align-items: flex-start; }
 .rm-leg-b { margin-left: 6px; }
-.rm-count { white-space: nowrap; }
+.rm-count { white-space: nowrap; flex: 0 0 auto; padding-left: 8px; }
+.rm-rank .ec-country .ec-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .rm-rank li > .rm-dest-bar { margin: -4px 0 6px 34px; width: calc(100% - 34px); }
