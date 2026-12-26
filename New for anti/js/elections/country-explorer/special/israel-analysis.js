@@ -2,6 +2,7 @@ import { escapeHtml } from '../../ui.js';
 import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js?v=2';
 import { koreanText, partyProfile, personProfile, groupingGroups, groupSeatSummary, presetSeatSum, selectionRelationships } from '../../data/israel-context.js?v=3';
 
+import { israelStabilityHtml } from './israel-analysis.stability.js';
 import { israelGovernmentHtml } from './israel-analysis.government.js?v=2';
 import { israelResultsHtml } from './israel-analysis.results.js';
 import { weeklySeatRows } from '../../data/israel-trend.js?v=2';
@@ -99,7 +100,10 @@ export const israelAnalysisHtml = (board, { pollId = null, days = null, selected
             <small>${value.pct == null ? '비율 미확인' : value.pct < 3.25 ? `보도상 봉쇄선 3.25%보다 ${(3.25 - value.pct).toFixed(2)}%p 낮음` : '보도상 봉쇄선 이상'} · 의석 역산 없음</small><footer>${sourceLinks(board,p.sourceIds)}</footer></article>`;
     };
     return `<section class="israel-analysis">
+        ${israelStabilityHtml(board.government_stability)}
+        ${board.government_stability ? '<details id="israel-formation-archive" class="israel-history" data-israel-details="formation-archive"><summary><span>12월 6일 구성 통보·신임 대기 기록</span><small>당시 상태 보존 · 현재 출범 상태와 구분</small></summary>' : ''}
         ${israelGovernmentHtml(board.government_formation)}
+        ${board.government_stability ? '</details>' : ''}
         ${board.government_formation ? '<details id="israel-election-archive" class="israel-history" data-israel-details="election-archive"><summary><span>10월 개표·정당 특성·당시 협력 기록</span><small>과거 기준일 보존 · 현재 정부 구성안과 구분</small></summary><p class="israel-notice">아래는 10월 검토 당시의 결과·협력·예정 절차입니다. 12월 원내 개편과 정부 구성 통보를 반영한 현재 상태는 위에서 확인하세요.</p>' : ''}
         ${israelResultsHtml(board,cooperationAnchor)}
         ${board.government_formation ? '</details>' : ''}
