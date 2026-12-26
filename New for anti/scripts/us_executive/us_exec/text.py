@@ -165,6 +165,14 @@ def report_type(title: str, default: str = "other") -> str:
     return default
 
 
+_TO_CONGRESS = re.compile(r"\breports?\b[^:]{0,80}\bto (?:the )?(?:U\.?S\.? )?Congress\b|\bCongressional Testimony\b", re.I)
+
+
+def to_congress(row: dict) -> bool:
+    """A report handed to Congress because a law asks for it. GAO's titles only tell a department to write one."""
+    return row["origin"] in ("cmr", "record") or row["type"] == "statutory" or (row["origin"] != "gao" and bool(_TO_CONGRESS.search(row["title"])))
+
+
 def department_of(agency: str) -> Optional[str]:
     """Which department an issuing agency's name belongs to; None when it is not a cabinet body."""
     value = (agency or "").lower().replace("&", "and").replace("u.s. ", "")

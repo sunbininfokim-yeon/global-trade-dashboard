@@ -144,11 +144,40 @@ class Sources(unittest.TestCase):
             rows = reports.from_nmic({"id": "nmic", "adapter": "nmic", "url": base + "i", "fixed_type": "statistics"})
         self.assertEqual([r["title"] for r in rows], ["Copper: Mineral Industry Survey, October\u2013December 2025"])
 
-    def test_figures_count_as_prose_only_where_asked(self):
-        raw = ("Cattle and calves on feed for the slaughter market totaled 11.7 million head on December 1, 2026, down 2 percent from 11,982,000 on 12/1/2025. "
-               "Placements in feedlots during November totaled 1.59 million head, 11 percent below 1.79 million in 2025, 1.81 in 2024 and 1.93 in 2023. ")
-        self.assertIsNone(reports.prose_from(raw))
-        self.assertIn("11.7 million head", reports.prose_from(raw, True))
+    def test_the_lead_sentence_survives_the_heading_above_it(self):
+        raw = ("Media contact: (202) 691-5902\nCONSUMER PRICE INDEX \u2013 OCTOBER 2026\nThe Consumer Price Index for All Urban Consumers (CPI-U) increased 0.4 percent on a seasonally\n"
+               "adjusted basis in October after rising 0.6 percent in September. The index for shelter rose 0.3 percent in October,\naccounting for over thirty percent of the increase.\n")
+        self.assertTrue(reports.prose_from(raw).startswith("The Consumer Price Index for All Urban Consumers (CPI-U) increased 0.4"))
+
+    def test_notes_to_tables_are_not_an_abstract(self):
+        raw = ("This workbook includes 2 tables.\nIncludes data available through December 16, 2026, unless otherwise noted.\nNMIC data included in Excel tables of the Minerals Yearbook "
+               "Chapters are considered preliminary, for informational purposes only.\nJanuary 2,350 8,940\nTable 1. Mine production of gold in the United States, by states.\n2025\nTable 2. Gold prices.\n")
+        with mock.patch.object(pdftext, "read", return_value={"text": raw, "made": None}):
+            found = reports.pdf_abstract(b"", 6, True)
+        self.assertEqual((found["abstract"], found["abstract_source"]), ("Tables: Mine production of gold in the United States, by states; Gold prices.", "tables"))
+
+    def test_sister_reports_open_with_their_own_country(self):
+        self.assertEqual(reports.subject_of("Report: The European Union's Acts, Policies, and Practices Relating to X"), "European Union")
+        raw = ("INTRODUCTION\n\nBecause demand is finite at any given point in time, structural excess capacity and production limit and deter investment in the United States. "
+               "This harm is felt by workers across the country and in many industries.\n\nMalaysia implements multiple mechanisms that together sustain structural excess capacity and "
+               "production. Most notably, these mechanisms include subsidies to the electronics sector and preferential loans to state firms.\n")
+        with mock.patch.object(pdftext, "read", return_value={"text": raw, "made": None}):
+            self.assertTrue(reports.pdf_abstract(b"", 6, None, "Malaysia")["abstract"].startswith("Malaysia implements"))
+
+    def test_an_improved_parser_reads_old_pdfs_again_and_keeps_them_when_it_cannot(self):
+        source = {"id": "s", "dept": "treasury", "adapter": "feed"}
+        old = {"id": "x", "source_id": "s", "origin": "feed", "url": "https://x/a.pdf", "title": "T", "type": "statistics", "flagship": False, "date": "2026-10-01",
+               "abstract": "Old.", "abstract_source": "pdf", "tried": True}
+        fresh = {"date": None, "made": None, "abstract": "New.", "abstract_source": "pdf"}
+        with mock.patch.object(reports, "from_feed", return_value=[]), mock.patch.object(reports, "pdf_abstract", return_value=fresh):
+            with mock.patch.object(reports.web, "get", side_effect=OSError("HTTP Error 403: Forbidden")):
+                self.assertEqual(reports.collect([source], [old])["rows"][0]["abstract"], "Old.")
+                self.assertEqual(reports.collect([source], [{**old, "guessed": True}])["rows"][0]["abstract"], "Old.")
+            with mock.patch.object(reports.web, "get", return_value=b"%PDF-") as get:
+                row = reports.collect([source], [old])["rows"][0]
+                self.assertEqual((row["abstract"], row["date"]), ("New.", "2026-10-01"))
+                reports.collect([source], [row])
+                self.assertEqual(get.call_count, 1)
 
 
 if __name__ == "__main__":

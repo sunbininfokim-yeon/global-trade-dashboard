@@ -83,6 +83,8 @@ class EuropeUpdatesTest(unittest.TestCase):
                         self.assertTrue(item["basis"])
                         self.assertNotIn("capacity", item["basis"].lower())
                         self.assertNotIn(item["unit"], ("MW", "GW"))
+                        if "source" in item:
+                            self.check_source(item["source"])
                         mark = (item["commodity"], item["year"], item["basis"])
                         self.assertNotIn(mark, seen)
                         seen.add(mark)

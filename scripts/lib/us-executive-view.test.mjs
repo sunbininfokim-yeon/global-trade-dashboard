@@ -67,3 +67,44 @@ test('a focus area lists its topics, filters by them and says which feeds failed
   assert.match(html, /이번 실패 1곳[\s\S]*실패<\/span> MSHA/);
   view.useData(index);
 });
+
+test('reports for Congress and testimony share a tab apart from reports', () => {
+  const sent = {...report, id:'c', title:'CFIUS Annual Report to Congress', url:'https://home.treasury.gov/c'};
+  const heard = {id:'i2', person:'scott-bessent', kind:'testimony', title:'Bessent testifies before Senate Finance', outlet:'C-SPAN', date:'2026-12-01', url:'https://www.c-span.org/x', direct:true};
+  const page = {...data, congress:[sent], voices:{people:[{id:'scott-bessent', name:'Scott Bessent', office:'재무장관'}], counts:{posts:0, interviews:0}, posts:[], interviews:[], testimony:[heard]}};
+  assert.ok(!view.departmentMarkup(page).includes('CFIUS'));
+  const html = view.departmentMarkup(page, {tab:'congress'});
+  assert.match(html, /의회 보고·증언 <span>2<\/span>/);
+  assert.match(html, /의회 증언[\s\S]*Bessent testifies[\s\S]*CFIUS/);
+  assert.ok(!view.departmentMarkup(page, {tab:'congress', filter:'testimony'}).includes('CFIUS'));
+});
+
+test('officials: account links, posts and interviews have their own tabs', () => {
+  const people = [{id:'scott-bessent', rank:'secretary', name:'Scott Bessent', office:'재무장관', x:'SecScottBessent', posts:1, interviews:1, basis:{label:'공식 약력', url:'https://home.treasury.gov/'}},
+    {id:'erin-browne', rank:'bureau', name:'Erin Browne', office:'국제문제 차관', agency_x:'USTreasury', posts:0, interviews:0, basis:null}];
+  const post = {id:'x1', person:'scott-bessent', handle:'SecScottBessent', text:'<i>Real GDP</i>', ko:'실질 GDP', at:'2026-12-21T15:30:00+00:00', url:'https://x.com/SecScottBessent/status/1'};
+  const talk = {id:'i1', person:'scott-bessent', kind:'interview', title:'Bessent tells CNBC', outlet:'CNBC', date:'2026-12-20', url:'https://news.google.com/x', direct:false};
+  const voices = {generated_at:index.generated_at, counts:{people:2, posts:1, interviews:1}, people, posts:[post], interviews:[talk]};
+  const html = view.departmentMarkup({...data, voices}, {tab:'posts'});
+  assert.match(html, /https:\/\/x\.com\/SecScottBessent"[\s\S]*본인 계정 미확인[\s\S]*기관 @USTreasury[\s\S]*재직 재확인 필요/);
+  assert.ok(html.includes('2026-12-22 00:30') && html.includes('&lt;i&gt;Real GDP') && !html.includes('<i>'));
+  assert.match(view.departmentMarkup({...data, voices}, {tab:'interviews'}), /Bessent tells CNBC[\s\S]*구글 뉴스 경유/);
+  assert.ok(!view.departmentMarkup({...data, voices:null}).includes('data-ux-tab="posts"'));
+  const latest = {posts:[{...post, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], interviews:[{...talk, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], status:{}};
+  view.useData(index, latest);
+  assert.match(view.boardMarkup(), /대통령·장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
+  view.useData(index);
+  assert.ok(!view.boardMarkup().includes('국장급 발언'));
+});
+
+test('X reports have their own tab: one or two articles a subject, the post itself when it is held', () => {
+  const story = {id:'s', person:'scott-bessent', name:'Scott Bessent', office:'재무장관', dept:'treasury', date:'2026-12-23', last:'2026-12-24', outlets:5,
+    post:{handle:'SecScottBessent', text:'<i>Truce</i> extended.', ko:'휴전 연장.', at:'2026-12-23T10:00:00+00:00', url:'https://x.com/SecScottBessent/status/1'},
+    articles:[{title:'Truce extended', ko:'미중 휴전 연장', outlet:'Reuters', date:'2026-12-23', url:'https://r.example/1'}]};
+  const xnews = {generated_at:index.generated_at, days:90, stories:[story]};
+  const html = view.departmentMarkup({...data, xnews}, {tab:'xnews'});
+  assert.match(html, /트위터\(X\) 보도 <span>1<\/span>/);
+  assert.ok(html.includes('미중 휴전 연장') && html.includes('외 4곳 보도') && html.includes('&lt;i&gt;Truce') && html.includes('https://x.com/SecScottBessent/status/1'));
+  assert.ok(!view.departmentMarkup(data).includes('data-ux-tab="xnews"'));
+  assert.match(view.boardMarkup({}, index, {posts:[], interviews:[], status:{}}, xnews), /트위터\(X\) 글을 다룬 보도[\s\S]*data-ux-open-tab="xnews"/);
+});
