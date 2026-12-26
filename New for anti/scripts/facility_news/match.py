@@ -1,0 +1,216 @@
+"""Which facility a headline is about.
+
+A name alone never decides it: "Hope", "Century" and "Newcastle" are mines, towns
+and ordinary words at once. A headline is tied to a facility only when the name
+stands in it together with something else that fits that facility: its country or
+province, a company that owns or runs it, or a word for what it is. When the
+same name belongs to facilities in several countries, only the country or the
+company can settle it, and an unsettled headline is dropped, not guessed.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections import defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "public/data"
+
+MINE = r"mines?|pits?|colliery|deposit|mining (?:complex|project|operations?)|open[- ]pit|operations?|project"
+PLANT = r"smelter|refinery|processing plant|concentrator|plant|mill|works"
+KIND_WORDS = {
+    "metal_mine": MINE, "ore_mine": MINE, "coal_mine": MINE,
+    "smelter": PLANT, "refinery": PLANT, "processing_plant": PLANT,
+    "oil_refinery": r"refinery|refineries|refining complex|crude unit",
+    "steel_plant": r"steel ?works|steel ?plant|steel ?mill|steel complex|blast furnaces?|mill|works|plant",
+    "oil_gas_field": r"(?:oil|gas|gas condensate|offshore)?[ -]?fields?|oilfields?|gasfields?|platform|fpso|gas project|oil project|block",
+    "power": r"(?:nuclear |coal |gas |thermal )?power (?:station|plant|complex)|nuclear (?:plant|station|site)|npp|reactors?|coal plant|gas plant|coal[- ]fired|units?",
+    "port": r"ports?|(?:lng |oil |coal |export |ore |container )?terminals?|harbou?r",
+}
+KIND_KO = {
+    "metal_mine": "광산", "ore_mine": "광산", "coal_mine": "광산|탄광", "smelter": "제련소", "refinery": "제련소", "processing_plant": "공장|제련소",
+    "oil_refinery": "정유|정유공장|공장", "steel_plant": "제철소|제철|공장", "oil_gas_field": "유전|가스전", "power": "발전소|원전|화력|발전본부|\\d호기", "port": "항만|항|부두|터미널",
+}
+COMMODITY_WORDS = {
+    "copper": "copper", "gold": "gold", "silver": "silver", "nickel": "nickel", "cobalt": "cobalt", "lithium": "lithium|spodumene", "zinc": "zinc", "lead": "zinc|lead-zinc",
+    "tin": "tin", "iron_ore": "iron ore|iron-ore", "bauxite": "bauxite", "aluminum": "alumini?um|alumina", "manganese": "manganese", "chromium": "chrome|chromium|ferrochrome",
+    "platinum": "platinum|palladium|pgm", "uranium_ore": "uranium", "rare_earths": "rare[- ]earths?", "graphite": "graphite", "coal": "coal", "oil": "oil|crude", "gas": "gas|lng", "steel": "steel",
+}
+# Taken off a facility's name to get at the part that identifies it.
+GENERIC = {
+    "mine", "mines", "mining", "coal", "gold", "copper", "nickel", "zinc", "iron", "ore", "lithium", "uranium", "bauxite", "silver", "lead", "tin", "platinum", "project", "complex", "operation", "operations",
+    "refinery", "smelter", "steel", "plant", "works", "ironworks", "steelworks", "mill", "power", "station", "nuclear", "thermal", "cogeneration", "combined", "cycle", "ccgt", "chp", "oil", "gas", "condensate", "and", "the", "of",
+    "field", "fields", "block", "area", "port", "terminal", "lng", "offshore", "onshore", "underground", "opencast", "surface", "open", "pit", "cut", "colliery", "processing", "aluminium", "aluminum", "alumina",
+    "company", "co", "ltd", "corp", "inc", "group", "limited", "plc", "sa", "pt", "llc", "jsc", "unit", "phase", "expansion", "joint", "venture", "deposit", "quarry", "concentrator", "energy", "electric", "generating", "center", "centre",
+}
+# Ordinary words and people's names that are also facility names. They count only right next to the word for the facility.
+COMMON = set("""
+hope century premier royal victoria victory pioneer eagle falcon phoenix star sun moon silver golden diamond crown king queen prince mountain river lake valley ridge hill hills creek springs spring north south east west
+northern southern eastern western central upper lower new old great grand big little black white red blue green yellow union liberty freedom independence republic national federal international global universal general
+summit horizon frontier discovery enterprise alliance progress success triumph challenge apollo atlas titan hercules jupiter mars saturn venus neptune mercury orion alpha beta gamma delta omega sigma nova cascade
+bonanza eldorado paradise eureka champion legacy heritage crescent cross cannon buffalo bear wolf lion tiger elephant kangaroo dragon thunder storm lightning rainbow sunrise sunset dawn aurora morning evening winter summer
+rose lily jade pearl ruby emerald amber crystal granite marble stone rock sand clay salt sugar honey butter bell bridge gate tower castle church temple market street road park garden forest island beach bay cape point
+cook smith johnson williams brown jones miller davis wilson martin thompson lewis scott mitchell campbell stewart murray gordon henry george william james john robert charles thomas joseph peter paul mark andrew david alexander
+trinity santa maria san jose pedro juan luis antonio francisco carlos miguel rosario esperanza progreso porvenir buenavista bella vista santo domingo nueva sierra monte rio del las los el la
+power first second third one two three four five six seven eight nine ten capital capitol future target trust trend trade deal strike cost price growth record demand supply output china india russia america
+main long short high low deep wide open close trans gold corridor basin plateau ocean pacific atlantic arctic desert coast shore marine naval royal imperial colonial regal majestic noble
+""".split())
+COMPANY_DROP = re.compile(r"\b(?:pt|tbk|persero|ltd|limited|inc|corp(?:oration)?|co|company|plc|llc|jsc|pjsc|ojsc|oao|ao|sa|s\.a\.?|spa|s\.p\.a\.?|nv|bv|ag|gmbh|holdings?|group|pty|sab|cv|de|the|international|resources?|mining|minerals?|energy|coal|power|steel|gold|metals?|petroleum|oil|gas|generation|industries|investments?|development|operating|partners?|lp|asa|ab|oyj|kk|berhad|bhd)\b\.?", re.I)
+NOT_A_COMPANY = re.compile(r"government|ministry|state of|unknown|other|private|individual|public|natural persons?|n/a|small shareholders", re.I)
+# Export controls and sanctions have a page of their own and stay there.
+CONTROLS = re.compile(r"export (?:ban|curb|control|quota|restriction|halt|suspension|licen[cs]e|dut)|(?:bans?|halts?|suspends?|curbs?|restricts?) (?:\w+ ){0,3}exports?|sanction|entity list|blacklist|OFAC|embargo|수출 ?(?:통제|금지|제한|규제)|제재", re.I)
+
+
+def fold(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "")
+    return "".join(c for c in text if not unicodedata.combining(c)).replace("’", "'").replace("–", "-")
+
+
+@dataclass
+class Target:
+    id: str
+    kind: str  # KIND_WORDS key
+    iso: str
+    name: str
+    core: str
+    commodities: List[str]
+    companies: List[str]
+    region: Optional[str] = None
+    size: float = 0.0
+    ko: List[str] = field(default_factory=list)
+
+
+def core_of(name: str) -> str:
+    name = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", fold(name)).split(" / ")[0]
+    words = re.findall(r"[A-Za-z0-9'&.-]+", name)
+    keep = [w for w in words if w.lower().strip(".") not in GENERIC and not re.fullmatch(r"[\dIVXivx.-]+|No\.?\d*", w)]
+    return " ".join(keep).strip(" .-'&")
+
+
+def companies_of(raw: Iterable[str], core: str) -> List[str]:
+    out: Set[str] = set()
+    inside = set(core.lower().split())
+    for text in raw:
+        for part in re.split(r"[;,/]| and ", fold(text or "")):
+            part = re.sub(r"\[[^\]]*\]|\([^)]*\)|\d+(?:\.\d+)?%", " ", part)
+            if NOT_A_COMPANY.search(part):
+                continue
+            short = " ".join(COMPANY_DROP.sub(" ", part).split()).strip(" .-&'")
+            # A company named after the mine says nothing the mine's own name did not.
+            if len(short) < 3 or short.lower() in COMMON or inside & set(short.lower().split()):
+                continue
+            out.add(short)
+    return sorted(out)
+
+
+def _ok(core: str) -> bool:
+    return len(core.replace(" ", "")) >= 4 and bool(re.search(r"[A-Za-z]{4}", core))
+
+
+def load_targets(aliases: Dict[str, List[str]]) -> List[Target]:
+    out: List[Target] = []
+    for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
+        for f in json.loads(path.read_text(encoding="utf-8")):
+            core = core_of(f["name"])
+            if not _ok(core) and f["id"] not in aliases:
+                continue
+            made = [m["value"] for m in f.get("metrics") or [] if m.get("kind") in ("production", "capacity") and isinstance(m.get("value"), (int, float))]
+            names = [f.get("operator") or ""] + [o["name"] for o in f.get("owners") or []]
+            out.append(Target(f["id"], f["facility_type"], f["country_iso3"], f["name"], core, f["commodities"], companies_of(names, core), size=max(made, default=0), ko=aliases.get(f["id"], [])))
+    for path in sorted((DATA / "power_plants/countries").glob("*.json")):
+        for p in json.loads(path.read_text(encoding="utf-8")):
+            core = core_of(p["name"])
+            if not _ok(core) and p["id"] not in aliases:
+                continue
+            mw = sum(u.get("mw") or 0 for u in p["units"] if u.get("status") in ("operating", "construction"))
+            goods = sorted({{"coal": "coal", "gas": "gas", "oil": "oil", "nuclear": "uranium_ore"}.get(u.get("category"), "") for u in p["units"]} - {""})
+            out.append(Target(p["id"], "power", path.stem, p["name"], core, goods, companies_of([p.get("owner") or "", p.get("parent") or ""], core), region=p.get("region"), size=mw, ko=aliases.get(p["id"], [])))
+    for c in json.loads((DATA / "resource_ports_v1.json").read_text(encoding="utf-8"))["countries"]:
+        for p in c["ports"]:
+            core = core_of(p["name"])
+            if not _ok(core) and p["portid"] not in aliases:
+                continue
+            tonnes = sum((v.get("export_t") or 0) + (v.get("import_t") or 0) for v in p["year"].values())
+            out.append(Target(p["portid"], "port", c["iso3"], p["name"], core, [], [], size=tonnes, ko=aliases.get(p["portid"], [])))
+    return out
+
+
+class Matcher:
+    def __init__(self, targets: Sequence[Target], countries: Dict[str, List[str]], places: Set[str]):
+        self.by_core: Dict[str, List[Target]] = defaultdict(list)
+        for t in targets:
+            if t.core:
+                self.by_core[t.core.lower()].append(t)
+        self.first: Dict[str, List[str]] = defaultdict(list)  # first word -> cores, longest first
+        for core in self.by_core:
+            self.first[core.split()[0]].append(core)
+        for v in self.first.values():
+            v.sort(key=len, reverse=True)
+        self.places = places  # countries, provinces and big cities: a name that is also a place
+        self.countries = {iso: re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(fold(a)) for a in sorted(names, key=len, reverse=True)) + r")(?![\w])", re.I) for iso, names in countries.items() if names}
+        self.ko = [(phrase, t) for t in targets for phrase in t.ko]
+
+    def countries_in(self, text: str) -> Set[str]:
+        return {iso for iso, rx in self.countries.items() if rx.search(text)}
+
+    def match(self, title: str, *, stated: Sequence[str] = ()) -> List[Tuple[Target, str]]:
+        """[(facility, why)]. `stated`: countries the source itself gives for the item."""
+        if CONTROLS.search(title):
+            return []
+        text = fold(title)
+        low = text.lower()
+        words = re.findall(r"[a-z0-9'&.-]+", low)
+        found: Dict[str, Tuple[Target, str]] = {t.id: (t, "이름·시설 종류") for phrase, t in self.ko if phrase in title}
+        here = self.countries_in(text) | set(stated)
+        taken: List[Tuple[int, int]] = []
+        for core in {c for w in set(words) for c in self.first.get(w.strip(".-'"), ())} if words else ():
+            m = re.search(rf"(?<![\w-]){re.escape(core)}(?!\w)", low)
+            # Written as a name: a lower-case word in running text is not one.
+            if not m or not text[m.start()].isupper() or any(a <= m.start() and m.end() <= b and (b - a) > len(core) for a, b in taken):
+                continue
+            hits = self._settle(core, self.by_core[core], low, m, here)
+            if hits:
+                taken.append(m.span())
+                for t, why in hits:
+                    found[t.id] = (t, why)
+        return list(found.values())
+
+    def _settle(self, core: str, group: List[Target], low: str, m: re.Match, here: Set[str]) -> List[Tuple[Target, str]]:
+        plain = core in COMMON or core in self.places or all(w in COMMON for w in core.split())
+        isos = {t.iso for t in group}
+        out = []
+        rest = low[:m.start()] + " | " + low[m.end():]
+        # The rest of a longer name: "Mount Isa" is not "Isa", "Gold Fields Tarkwa" is fine.
+        for t in group:
+            kind = KIND_WORDS[t.kind]
+            beside = bool(re.match(rf"(?:'s)?(?:[ -](?!in\b|at\b|to\b|and\b|as\b|with\b|for\b)[\w-]+){{0,2}}[ -](?:{kind})\b", low[m.end():])
+                          or re.search(rf"\b(?:{kind})(?: at| in| of| near)?(?: the)? $", low[:m.start()]))
+            typed = beside or bool(re.search(rf"\b(?:{kind})\b", rest))
+            goods = "|".join(COMMODITY_WORDS[c] for c in t.commodities if c in COMMODITY_WORDS)
+            traded = bool(goods and re.search(rf"\b(?:{goods})\b", rest))
+            company = next((c for c in t.companies if re.search(rf"(?<!\w){re.escape(c.lower())}(?!\w)", rest)), None)
+            country = t.iso in here
+            if here and not country and not company:
+                continue  # the headline is set in another country
+            if t.kind == "port" and not beside:
+                continue  # a port shares its name with the city
+            if plain and not (beside and (country or company)):
+                continue
+            if company and (typed or traded or country):
+                why = "이름·회사"
+            elif country and (typed or traded):
+                why = "이름·나라"
+            elif beside and len(isos) == 1 and not plain and len(core) >= 5:
+                why = "이름·시설 종류"
+            else:
+                continue
+            out.append((t, why))
+        if len({t.iso for t, _ in out}) > 1 or len(out) > 4:
+            strong = [x for x in out if x[1] == "이름·회사"]
+            out = strong if strong and len({t.iso for t, _ in strong}) == 1 and len(strong) <= 4 else []
+        return out
