@@ -51,7 +51,8 @@ const divSource = (data) => {
 };
 
 // 주당 배당금이 어떤 값인지 한 줄로. 두 화면이 같이 쓴다.
-const divBasisText = (hit, us, money) => (hit.basis === 'ttm' ? `주당 배당금은 최근 12개월 합계 ${money(hit.dps)}입니다(네이버 증권).`
+const divBasisText = (hit, us, money) => (hit.basis === 'payments' ? `주당 배당금은 최근 12개월 지급 내역의 합계 ${money(hit.dps)}입니다(Yahoo Finance).`
+    : hit.basis === 'ttm' ? `주당 배당금은 최근 12개월 합계 ${money(hit.dps)}입니다(네이버 증권).`
     : hit.basis === 'annualized' ? `주당 배당금은 최근 정기 배당을 1년으로 환산한 ${money(hit.dps)}입니다(네이버 증권, 특별배당 제외).`
         : hit.dps === 0 ? `FY${hit.year} 기준 현금배당 기록이 없어 0으로 넣었습니다. 예상 배당금을 직접 넣어 볼 수 있습니다.`
             : `주당 배당금은 FY${hit.year} ${us ? 'SEC 10-K' : '사업보고서'} 연간 합계 ${money(hit.dps)}입니다.`);
@@ -59,12 +60,48 @@ const divBasisText = (hit, us, money) => (hit.basis === 'ttm' ? `주당 배당�
 const divJump = (hit) => hit?.basis === 'ttm' && hit.filed?.dps > 0 && hit.dps > 1.5 * hit.filed.dps;
 const divJumpText = (hit, money) => `최근 12개월 배당이 FY${hit.filed.year} 연간 ${money(hit.filed.dps)}보다 크게 늘었습니다. 특별배당처럼 한 번만 준 금액이 섞였다면 앞으로도 이만큼 받는다고 볼 수 없습니다.`;
 
+// --- 회차별(분기별) 배당 내역 ---
+let DIV_PAYMENTS = null;
+const divPaymentsLoad = async () => {
+    if (!DIV_PAYMENTS) DIV_PAYMENTS = (await loadFirstJson(finDataPaths('dividends_v1.json')).catch(() => null))?.symbols || null;
+    return DIV_PAYMENTS;
+};
+// 최근 12개월에 배당락한 지급분. 배당락일이 해마다 며칠씩 움직여 같은 회차가 두 번 잡히면 오래된 쪽을 뺀다.
+const divLastYear = (row, now = Date.now()) => {
+    const day = (d) => Date.parse(d) / 86400000;
+    const list = (row?.payments || []).filter(([d]) => day(d) > now / 86400000 - 366 && day(d) <= now / 86400000 + 1);
+    while (list.length > 1 && day(list[list.length - 1][0]) - day(list[0][0]) >= 345) list.shift();
+    return list;
+};
+const DIV_FREQ = { 1: '연 1회', 2: '연 2회(반기)', 3: '연 3회', 4: '연 4회(분기)', 12: '연 12회(월)' };
+// 회차마다 주당 금액·배당률·내 배당금을, 마지막 줄에 1년 합계를 보여 준다. used 는 위쪽 연간 계산에 쓴 주당 배당금.
+const divPaymentsHtml = (row, { avg, shares, tax, used, money }) => {
+    if (!row) return '';
+    const list = divLastYear(row);
+    if (!list.length) return '<p class="fin-note">최근 12개월에 지급된 배당 내역이 없습니다.</p>';
+    if (!(avg > 0) || !(shares > 0) || tax === null || tax > 100) return '';
+    const sum = list.reduce((a, [, v]) => a + v, 0);
+    const tr = (name, v, b = (x) => x) => `<tr><td>${b(name)}</td><td class="pecr-num">${b(money(v))}</td><td class="pecr-num">${b(divPct(v / avg))}</td>
+        <td class="pecr-num">${b(money(v * shares))}</td><td class="pecr-num">${b(money(v * shares * (1 - tax / 100)))}</td></tr>`;
+    return `<div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>배당락일</th><th>주당 배당금</th><th>평단가 기준 배당률</th><th>내 배당금 (세전)</th><th>내 배당금 (세후)</th></tr></thead>
+            <tbody>${list.map(([d, v]) => tr(finEsc(d), v)).join('')}${tr('최근 12개월 합계 (연간)', sum, (x) => `<b>${x}</b>`)}</tbody></table></div>
+        <p class="fin-note">${DIV_FREQ[list.length] || `최근 12개월 ${list.length}회`} 지급. 지금 주식수를 12개월 내내 갖고 있었다고 본 금액입니다. 배당락일은 그날부터 사면 이번 배당을 못 받는 날입니다(Yahoo Finance).${
+            used !== null && Math.abs(used - sum) > 0.01 * Math.max(used, sum) ? ` 연간 배당률 계산에는 주당 ${money(used)}을 썼습니다.` : ''}</p>`;
+};
+const divYahoo = (snap, kind) => {
+    const q = snap?.stock_code ? PECR_MARKET?.quotes?.[snap.stock_code] : null;
+    if (snap?.source === 'SEC') return String(snap.ticker || '');
+    const line = kind === 'preferred' ? q?.preferred : q;
+    return line?.code ? `${line.code}${line.exchange === 'KOSDAQ' ? '.KQ' : '.KS'}` : '';
+};
+
 const divInit = (data) => {
     const key = data.pecr?.corp_code || data.corp_code || data.meta?.corp_code || data.meta?.stock_code || '-';
     if (DIV_STATE.key === key) return;
     const src = divSource(data);
     Object.keys(DIV_STATE).forEach((k) => delete DIV_STATE[k]);
-    Object.assign(DIV_STATE, { key, src, kind: 'common', shares: '100', years: '3', growth: '0', tax: String(DIV_TAX[src.cur] ?? 15.4), reinvest: false });
+    Object.assign(DIV_STATE, { key, src, snap: data.pecr, kind: 'common', shares: '100', years: '3', growth: '0', tax: String(DIV_TAX[src.cur] ?? 15.4), reinvest: false });
     divPreset();
 };
 
@@ -106,6 +143,12 @@ const divResultHtml = () => {
         ${v.years !== r.years ? `<p class="fin-note">기간은 1년 단위로, 최대 50년까지 계산합니다(${r.years}년으로 계산).</p>` : ''}`;
 };
 
+const divPayBox = () => {
+    const v = Object.fromEntries(['avg', 'shares', 'tax', 'dps'].map((f) => [f, divNum(DIV_STATE[f])]));
+    const html = divPaymentsHtml(DIV_PAYMENTS?.[divYahoo(DIV_STATE.snap, DIV_STATE.kind)], { ...v, used: v.dps, money: pecrPx });
+    return html && `<h4>회차별 배당 (최근 12개월)</h4>${html}`;
+};
+
 const divDpsNote = () => {
     const { src, kind, us } = { ...DIV_STATE, us: DIV_STATE.src.us };
     const k = src.kinds[kind];
@@ -141,6 +184,7 @@ const divCalcView = (data) => {
         <label class="fin-note"><input type="checkbox" data-div-reinvest ${DIV_STATE.reinvest ? 'checked' : ''}> 받은 배당금으로 같은 주식을 다시 사기 (재투자)</label>
         <div class="div-dps-note">${divDpsNote()}</div>
         <div class="div-out" aria-live="polite">${divResultHtml()}</div>
+        <div class="div-pay">${divPayBox()}</div>
         <p class="fin-note">${DIV_HOLD_NOTE}</p>
         <p class="fin-note">배당률 = 연간 주당 배당금 ÷ 평단가. 최근 배당이 이어진다고 본 계산이며, 실제 배당은 달라지거나 없어질 수 있습니다. 주가 변동·환율·매매 수수료는 넣지 않았습니다.
             세율 기본값은 ${src.cur === 'USD' ? '미국 원천징수 15%' : '원천징수 15.4%(지방소득세 포함)'}이며, 금융소득이 연 2,000만원을 넘으면 종합과세로 달라질 수 있습니다.</p>
@@ -148,7 +192,8 @@ const divCalcView = (data) => {
 };
 
 const divCalcBind = (out) => {
-    const refresh = () => { const box = out.querySelector('.div-out'); if (box) box.innerHTML = divResultHtml(); };
+    const refresh = () => { const box = out.querySelector('.div-out'); if (box) box.innerHTML = divResultHtml(); const pay = out.querySelector('.div-pay'); if (pay) pay.innerHTML = divPayBox(); };
+    if (!DIV_PAYMENTS) divPaymentsLoad().then(refresh);
     const setAll = () => out.querySelectorAll('[data-div]').forEach((el) => { el.value = DIV_STATE[el.dataset.div]; });
     const bindRef = () => out.querySelector('[data-div-ref]')?.addEventListener('click', (e) => { DIV_STATE.dps = e.currentTarget.dataset.divRef; setAll(); refresh(); });
     out.querySelectorAll('[data-div]').forEach((el) => el.addEventListener('input', () => { DIV_STATE[el.dataset.div] = el.value; refresh(); }));
@@ -191,16 +236,20 @@ const divpLookup = async (it) => {
     } else {
         snap = await pecrLoad(`us_${code.replace(/[.\s]/g, '-')}`).catch(() => null);
     }
-    let spot = null;
+    let spot = null, yahoo = null;
     for (const sym of kr ? (kr[2] ? [code] : [`${code}.KS`, `${code}.KQ`]) : [code]) {
         spot = await pfSpot(sym, kr ? 'KRW' : it.currency).catch(() => null);
-        if (spot?.price > 0) break;
+        if (spot?.price > 0) { yahoo = sym; break; }
     }
     const src = divSource({ pecr: snap });
     const k = src.kinds[preferred ? 'preferred' : 'common'];
     const cur = spot?.currency || (kr ? 'KRW' : snap?.currency || it.currency || 'USD');
-    const hit = snap && (snap.currency || 'KRW') === cur ? k?.hit : null;     // 공시 통화와 거래 통화가 다르면 주당 금액을 쓰지 않는다
-    return { cur, price: spot?.price > 0 ? spot.price : (k?.price ?? null), fx: cur === 'KRW' ? 1 : (spot?.price > 0 && spot.fx !== 1 ? spot.fx : null),
+    const row = (await divPaymentsLoad())?.[yahoo || code];
+    const pays = divLastYear(row);
+    let hit = snap && (snap.currency || 'KRW') === cur ? k?.hit : null;     // 공시 통화와 거래 통화가 다르면 주당 금액을 쓰지 않는다
+    // 기업 자료가 없는 종목(ETF·다른 나라 주식)은 지급 내역의 최근 12개월 합계를 쓴다
+    if (!hit && row?.currency === cur && pays.length) hit = { dps: Math.round(pays.reduce((a, [, v]) => a + v, 0) * 1e6) / 1e6, basis: 'payments' };
+    return { cur, yahoo_symbol: yahoo || code, price: spot?.price > 0 ? spot.price : (k?.price ?? null), fx: cur === 'KRW' ? 1 : (spot?.price > 0 && spot.fx !== 1 ? spot.fx : null),
         dps: hit ? hit.dps : null, hit, split: hit?.basis === 'filed' && !!src.dv?.split_after_fy };
 };
 
@@ -250,6 +299,13 @@ const divpItemResult = (it, s) => {
     return `평단가 기준 배당률 <b>${divPct(r.yieldOnCost)}</b> · 최근 주가 기준 ${it.price > 0 ? divPct(divNum(it.dps) / it.price) : '—'} · 첫해 세전 ${divpMoney(r.firstGross, it.cur)} → 세후 <b>${divpMoney(r.firstNet, it.cur)}</b>${it.cur !== 'KRW' && it.fx > 0 ? ` (약 ${divpMoney(r.firstNet * it.fx, 'KRW')})` : ''}`;
 };
 
+const divpPayHtml = (it) => {
+    const v = Object.fromEntries(['avg', 'shares', 'tax', 'dps'].map((f) => [f, divNum(it[f])]));
+    const row = DIV_PAYMENTS?.[it.yahoo_symbol || it.yahoo];
+    if (!row) return '<p class="fin-note">이 종목은 회차별 배당 자료가 없습니다.</p>';
+    return divPaymentsHtml(row, { ...v, used: v.dps, money: (x) => divpMoney(x, it.cur) }) || '<p class="fin-note">평단가·주식수·세율을 넣으면 보여 줍니다.</p>';
+};
+
 const divpItemHtml = (it, i, s) => {
     const field = (f, label, unit) => `<label class="pecr-lbo-field"><span>${label}</span>
         <input type="text" inputmode="decimal" autocomplete="off" data-divp="${f}" data-i="${i}" value="${finEsc(it[f] ?? '')}"><em>${finEsc(unit)}</em></label>`;
@@ -266,6 +322,7 @@ const divpItemHtml = (it, i, s) => {
             <span class="pf-row-val"></span><span class="pf-row-w"></span><button type="button" class="pf-del" data-divp-del="${i}" aria-label="${finEsc(it.name)} 삭제">✕</button></div>
         <div class="pecr-lbo-inputs">${field('avg', '평단가', unit)}${field('shares', '주식수', '주')}${field('dps', '주당 배당금 (연간)', unit)}${field('tax', '배당 세율', '%')}</div>
         <p class="fin-p" data-divp-res="${i}" aria-live="polite">${divpItemResult(it, s)}</p>
+        <details data-divp-open="${i}" ${it.open ? 'open' : ''}><summary>회차별 배당 (최근 12개월)</summary><div data-divp-pay="${i}">${divpPayHtml(it)}</div></details>
         <p class="fin-note">${notes.map(finEsc).join(' · ')}</p></div>`;
 };
 
@@ -293,10 +350,11 @@ const renderDividendPortfolio = (panel) => {
                 입력한 내역은 이 브라우저에만 저장됩니다.</p></section>`;
     const $ = (q) => panel.querySelector(q);
     const totals = () => { $('#divp-total').innerHTML = divpTotalsHtml(s) || '<p class="fin-note">종목을 담으면 합계가 나옵니다.</p>'; };
-    const results = () => s.items.forEach((it, i) => { const el = $(`[data-divp-res="${i}"]`); if (el) el.innerHTML = divpItemResult(it, s); });
+    const results = () => s.items.forEach((it, i) => { const el = $(`[data-divp-res="${i}"]`); if (el) el.innerHTML = divpItemResult(it, s); const pay = $(`[data-divp-pay="${i}"]`); if (pay) pay.innerHTML = divpPayHtml(it); });
     const list = () => {
         $('#divp-list').innerHTML = s.items.map((it, i) => divpItemHtml(it, i, s)).join('') || '<p class="fin-note">아직 없습니다. 위에서 종목을 검색해 담으세요.</p>';
         panel.querySelectorAll('[data-divp]').forEach((el) => el.addEventListener('input', () => { s.items[el.dataset.i][el.dataset.divp] = el.value; save(); results(); totals(); }));
+        panel.querySelectorAll('[data-divp-open]').forEach((el) => el.addEventListener('toggle', () => { s.items[el.dataset.divpOpen].open = el.open; save(); }));
         panel.querySelectorAll('[data-divp-del]').forEach((b) => b.addEventListener('click', () => { s.items.splice(Number(b.dataset.divpDel), 1); save(); list(); }));
         totals();
     };
@@ -346,6 +404,7 @@ const renderDividendPortfolio = (panel) => {
         if (!spot || !alive()) return;
         if (Number.isFinite(spot.price)) it.price = spot.price;
         if (spot.fx > 0) it.fx = spot.fx;
+        it.yahoo_symbol = spot.yahoo_symbol;
         // 주당 배당금을 손대지 않은 종목은 새 배당 자료로 바꾼다
         const untouched = divNum(it.dps) === (Number.isFinite(it.dps0) ? divNum(divpStr(it.dps0)) : null);
         const stale = JSON.stringify(it.hit ?? null) !== JSON.stringify(spot.hit ?? null);
