@@ -58,9 +58,9 @@
       ],
       "risk_types": [
         "전쟁",
+        "봉쇄",
         "나포"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "IRN",
         "IRQ",
@@ -77,8 +77,11 @@
       ],
       "notes_as_of": "2026-12",
       "polygon_basis": "circular",
-      "background_ko": "2019년 걸프 유조선 공격 뒤 걸프 연안국 해역이 추가됐고, 그 뒤 이란의 상선 나포가 이어졌다.",
-      "listed_since": 2019
+      "background_ko": "2019년 걸프 유조선 공격 뒤 지정 해역에 들어갔고, 2026년 3~6월에는 사실상 봉쇄됐다.",
+      "listed_since": 2019,
+      "signal_chokepoints": [
+        "hormuz"
+      ]
     },
     {
       "id": "red_sea",
@@ -127,7 +130,6 @@
         "전쟁 (미사일·드론)",
         "나포"
       ],
-      "cover_tier": 3,
       "countries_iso3": [
         "YEM",
         "ERI",
@@ -141,7 +143,11 @@
       "notes_as_of": "2026-12",
       "polygon_basis": "circular",
       "background_ko": "2023년 11월 예멘 후티 반군이 상선을 미사일·드론으로 공격하기 시작한 뒤 홍해 남부까지 넓어졌다.",
-      "listed_since": 2023
+      "listed_since": 2023,
+      "signal_chokepoints": [
+        "bab_el_mandeb",
+        "suez"
+      ]
     },
     {
       "id": "black_sea",
@@ -186,7 +192,6 @@
       "risk_types": [
         "전쟁"
       ],
-      "cover_tier": 3,
       "countries_iso3": [
         "UKR",
         "RUS",
@@ -199,7 +204,12 @@
       "notes_as_of": "2026-12",
       "polygon_basis": "approx",
       "background_ko": "2022년 러시아의 우크라이나 침공 뒤 흑해·아조프해 전체로 넓어졌다.",
-      "listed_since": 2022
+      "listed_since": 2022,
+      "signal_chokepoints": [
+        "bosporus"
+      ],
+      "cover_tier_override": 3,
+      "cover_tier_override_reason_ko": "통항 신호(보스포루스 −38%)는 자동 기준에 못 미치지만, 우회 불가한 우크라이나 항만 기항이 정부·국제기구 보증 보험에 기대고 있어 3단계로 둔다."
     },
     {
       "id": "east_med",
@@ -212,7 +222,6 @@
       "risk_types": [
         "전쟁"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "ISR",
         "LBN",
@@ -233,7 +242,6 @@
       "risk_types": [
         "해적"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "SOM"
       ],
@@ -335,7 +343,6 @@
         "해적",
         "선원 납치"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "NGA",
         "BEN",
@@ -360,7 +367,6 @@
         "정정 불안",
         "군사 긴장"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "VEN",
         "GUY"
@@ -378,7 +384,6 @@
       "risk_types": [
         "내전"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "LBY"
       ],
@@ -396,7 +401,6 @@
       "risk_types": [
         "무장 반군"
       ],
-      "cover_tier": 2,
       "countries_iso3": [
         "MOZ"
       ],
@@ -447,5 +451,12 @@
     ]
   },
   "areas_polygon_note_ko": "polygon_basis=circular: 바깥 경계는 JWLA-035 좌표(홍해 25.5°N 이남, 65°E, 10°48'N, 6°45'S 48°45'E, 소말리아 국경 1°40'S / 토고 6°06'N 1°12'E, 0°40'S 3°E, 가봉 0°40'S 8°42'E). 회람은 페르시아만~홍해 남부를 한 해역으로 지정하며, 여기서는 지정 이유가 다른 세 구역으로 나눠 그렸다(분할선은 편집). 해안선은 육지가 덮는다. approx: 개략.",
-  "notes_basis_ko": "지정 여부·경계는 회람에서 자동. background_ko·listed_since·risk_types·cover_tier 는 공개 보도 기반 편집값(notes_as_of 기준). 화면은 '지금' 상태(회람 지정 유지, PortWatch 최근 통항)를 먼저 보여 주고 배경은 한 줄로만."
+  "notes_basis_ko": "지정 여부·경계는 회람에서 자동. background_ko·listed_since·risk_types·cover_tier 는 공개 보도 기반 편집값(notes_as_of 기준). 화면은 '지금' 상태(회람 지정 유지, PortWatch 최근 통항)를 먼저 보여 주고 배경은 한 줄로만.",
+  "cover_tier_rules_ko": {
+    "1": "JWC 미지정.",
+    "2": "JWC 지정 (회람 자동).",
+    "3": "지정 + 다음 중 하나 (자동): ① 공식 사건 기록(config/historical_events.json, IMO·JMIC 등)이 진행 중이거나 끝난 지 365일 이내 ② PortWatch AIS 통항 7일 평균이 전년 대비 −50% 아래로 최근 14일 내내 ③ PortWatch 1년 통항 ÷ 최단 항로 모델이 0.33 미만.",
+    "4": "자동으로 정하지 않는다 (보험 약관의 자동 종료 조항).",
+    "override": "cover_tier_override 가 있으면 그 값이 우선하고 화면에 '편집 판단'으로 표시된다. 사유는 cover_tier_override_reason_ko."
+  }
 }
