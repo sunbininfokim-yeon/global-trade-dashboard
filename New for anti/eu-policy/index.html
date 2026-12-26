@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>유럽 산업 규제 · ChokeMonitor</title>
   <link rel="stylesheet" href="/site-nav.css?v=1">
-  <link rel="stylesheet" href="/eu-policy/eu.css?v=3">
+  <link rel="stylesheet" href="/eu-policy/eu.css?v=4">
   <script src="/auth-config.js?v=1"></script>
   <script defer src="/site-nav.js?v=2"></script>
-  <script defer src="/eu-policy/products.js?v=3"></script>
-  <script defer src="/eu-policy/regulations.js?v=3"></script>
-  <script type="module" src="/eu-policy/eu.js?v=3"></script>
+  <script defer src="/eu-policy/products.js?v=4"></script>
+  <script defer src="/eu-policy/regulations.js?v=4"></script>
+  <script type="module" src="/eu-policy/eu.js?v=4"></script>
 </head>
 <body>
   <header data-site-nav class="site-nav-fallback"><a href="/">ChokeMonitor</a></header>
@@ -27,12 +27,17 @@
         <h2 id="directory-title"></h2>
         <a href="#eu/energy" id="eu-link"></a>
       </div>
+      <details id="recent" hidden>
+        <summary>신규·개정 법령</summary>
+        <p>문서일 기준 최근 30일간 EU 규정·지침·결정의 영문 제목에서 찾은 후보입니다. 시행일과 적용 범위는 <a href="https://eur-lex.europa.eu/" target="_blank" rel="noreferrer">EUR-Lex ↗</a>에서 확인하세요.</p>
+        <ul></ul>
+      </details>
       <ul id="law-list"></ul>
       <p id="version-info" role="status"></p>
     </section>
     <section id="eu-tools" aria-labelledby="tools-title" hidden>
     <h2 id="tools-title" tabindex="-1">EU 품목별 적용 여부와 예상 부담액</h2>
-    <p class="asof">2026년 EU 통관·시장 출시 기준 · 기존 계산기 검토일 2026.12.01 · 법령 조회로 계산식과 세율이 자동 변경되지는 않습니다.</p>
+    <p class="asof">2026년 EU 통관·시장 출시 기준 · 기존 계산기 검토일 2026.12.01 · CBAM 가격과 한국산 SAP 반덤핑세율은 공식 자료에서 조회합니다.</p>
     <h3 class="product-title">상품·서비스</h3>
     <nav class="modes" aria-label="품목군">
       <a href="#fuel">석탄·연료</a>
@@ -57,7 +62,7 @@
         <button type="button" data-rule="sap" aria-pressed="false">SAP 반덤핑</button>
         <button type="button" data-rule="ppwr" aria-pressed="false">포장재</button>
         <button type="button" data-rule="pellets" aria-pressed="false">펠릿 유실</button>
-        <button type="button" data-rule="customs" aria-pressed="false">EU 통관</button>
+        <button type="button" data-rule="customs" aria-pressed="false">EU 통관·관세</button>
         <button type="button" data-rule="silica" aria-pressed="false">실리카 분진</button>
         <button type="button" data-rule="ets" aria-pressed="false">해운 EU ETS</button>
         <button type="button" data-rule="mrv" aria-pressed="false">해운 MRV</button>
@@ -178,6 +183,7 @@
               </fieldset>
             </div>
             <p>두 값은 적용 규정에 따라 산정된 제품 톤당 수치를 입력하세요. 인증서 수량은 내재배출 강도에서 무상할당 조정값을 뺀 값에 순중량을 곱해 구하며, 최저값은 0입니다. 분기별 가격은 EU 집행위 공표값입니다.</p>
+            <p id="price-source" role="status"></p>
             <div class="estimate-links">
               <a href="https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng" target="_blank" rel="noreferrer">무상할당 조정 규정 ↗</a>
               <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en" target="_blank" rel="noreferrer">EU 집행위 분기별 가격 ↗</a>
@@ -201,6 +207,7 @@
             </select>
             <label for="sap-price">EU 국경 인도가격 (관세 전, EUR)</label>
             <input id="sap-price" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 100000" aria-describedby="sap-help">
+            <p id="sap-source" role="status"></p>
             <p id="sap-help">한국산이며 규정 제1조의 제품 범위에 드는 물량만 입력합니다. 조회일의 TARIC에서 적용 세율을 확인하세요.</p>
             <output id="sap-result" for="sap-producer sap-price" aria-live="polite"></output>
           </section>
@@ -218,7 +225,12 @@
             <output id="ets-result" for="ship-route ship-gt ship-emissions allowance-price" aria-live="polite"></output>
           </section>
           <section class="measure" id="customs-estimate" hidden>
-            <h3>일반 수입관세 예시 · 종가세</h3>
+            <h3>EU 수입관세 · 한국산 종가세 조회</h3>
+            <label for="taric-code">TARIC 품목번호 10자리</label>
+            <input id="taric-code" inputmode="numeric" maxlength="10">
+            <button type="button" id="taric-lookup">오늘 세율 조회</button>
+            <p class="regulations-scope">한국산 특혜는 원산지 증빙과 협정 요건을 충족할 때만 선택하세요. 쿼터·면제·추가관세는 별도로 확인하세요.</p>
+            <div id="taric-result" role="status"></div>
             <p class="regulations-scope">신고일·원산지·전체 CN 코드로 TARIC에서 확인한 종가세율을 입력하세요. 정액·복합관세, 반덤핑관세, CBAM과 수입 VAT는 각 항목의 기준으로 확인합니다.</p>
             <div class="form-row">
               <label for="customs-value">과세가격 (EUR)

@@ -1,3 +1,4 @@
+import { updates } from "./updates.mjs";
 import { laws } from '../../New for anti/eu-policy/laws.mjs';
 
 const ids = new Set(laws.eu.map(law => law.celex));
@@ -14,6 +15,8 @@ SELECT ?base (MAX(STR(?c)) AS ?latest) WHERE {
 // Only fixed CELEX identifiers go upstream. Never proxy user-supplied URLs or queries.
 export async function europeanVersions(request, get = fetch) {
   if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+  const params = new URL(request.url).searchParams;
+  if (params.has('feed')) return updates(params, get);
   const url = new URL('https://publications.europa.eu/webapi/rdf/sparql');
   const query = queryFor(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
   url.search = new URLSearchParams({ query, format: 'application/sparql-results+json' });
