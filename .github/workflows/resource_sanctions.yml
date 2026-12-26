@@ -1,22 +1,40 @@
-name: Resource sanctions probe
+name: Resource sanctions daily
 
 on:
-  push:
-    branches: [claude/resource-sanctions]
-    paths: ['New for anti/scripts/resource_sanctions/**', '.github/workflows/resource_sanctions.yml']
+  schedule:
+    - cron: '47 20 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: resource-sanctions
+  cancel-in-progress: false
 
 jobs:
-  probe:
+  refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: python3 "New for anti/scripts/resource_sanctions/lists.py" /tmp/raw
-      - name: Keep the raw files on a scratch branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests
+        working-directory: New for anti/scripts/resource_sanctions
+        run: python -m unittest discover -s tests
+      # Fails, and leaves the published file alone, when any list cannot be read.
+      - name: Match
+        working-directory: New for anti/scripts/resource_sanctions
+        run: python build.py
+      - name: Commit
         run: |
-          cd /tmp/raw && gzip -9 *
-          git init -q -b claude/sanctions-lists-scratch . && git add -A
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "scratch: raw sanctions lists"
-          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/sanctions-lists-scratch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/resource_sanctions_v1.json"
+          git commit -m "chore: refresh resource sanctions" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash
+          done
+          git push
