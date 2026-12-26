@@ -84,7 +84,12 @@
     const find = (key) => data?.routes.find((r) => r.key === key) || rowsById.get(key) || null;
 
     // Unnamed lines are thinner on the world map, where hundreds overlap.
-    const width = (r) => (r.boed ? 1 + 5 * Math.sqrt(Math.min(r.boed, 5e6) / 5e6) : r.national ? 2.2 : 1);
+    // A route of several pipes has no single capacity (adding them would be a
+    // guess), so its largest pipe sets the line width and list order. Factors
+    // are the ones GEM's own barrel-of-oil-equivalent column uses.
+    const TO_BOED = { bpd: 1, 'bcm/y': 16118, mtpa: 20082 };
+    const size = (r) => r.boed || (r.capacity_review ? 0 : Math.max(0, ...(r.capacity || []).map((c) => (c.capacity || 0) * (TO_BOED[c.unit] || 0))));
+    const width = (r) => (size(r) ? 1 + 5 * Math.sqrt(Math.min(size(r), 5e6) / 5e6) : r.national ? 2.2 : 1);
     const bounds = (r) => {
         const pts = r.legs.flatMap((l) => l.path);
         const xs = pts.map((p) => p[0]);
@@ -151,7 +156,7 @@
         <i class="rm-pipe-sw${SOLID.has(r.status) ? '' : ' is-dash'}" style="--c:rgb(${FUEL[r.fuel].color.join(',')})"></i>
         <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${STATUS[r.status]}${r.due ? ` · ${r.due}년 예정` : ''} · ${r.national ? (r.km ? `${fmt(r.km)} km` : '길이 미확보') : capText(r)}${r.has_sea ? ' · 해저' : ''}</span></span>
         ${r.risks ? '<span class="rm-badge">사건 기록</span>' : ''}</button></li>`;
-    const byCapacity = (a, b) => (b.boed || 0) - (a.boed || 0);
+    const byCapacity = (a, b) => size(b) - size(a);
     const NOTE = '<p class="rm-small rm-dim">GEM 직선·모식도는 국가별 목록에서 확인할 수 있습니다. 육상·해저 구분은 미확인입니다. <b>흐린 선은 대략적인 위치</b>입니다. 용량은 설비 용량이며 실제 수송량이 아닙니다.</p>';
     const KR_NOTE = '<p class="rm-small rm-dim">한국가스공사 <b>배관망도를 따라 그린 개략 경로</b>입니다. 실제 매설 위치가 아니며 몇 km씩 어긋날 수 있습니다. 구간별 용량은 공개 자료에서 찾지 못했습니다.</p>';
     const koreaHtml = (commodity) => {
@@ -230,7 +235,7 @@
         const fuels = ['gas', 'oil'].filter((f) => fits(f, commodity));
         return `${fuels.map((f) => `<span><i class="rm-pipe-sw" style="--c:rgb(${FUEL[f].color.join(',')})"></i>${FUEL[f].ko}관</span>`).join('')}
             <span><i class="rm-pipe-sw is-sea" style="--c:#94a3b8"></i>밝은 테두리 = 해저</span><span><i class="rm-pipe-sw is-dash" style="--c:#94a3b8"></i>점선 = 비가동</span>
-            <span>굵기 = 설비 용량</span><span>흐린 선 = 대략적인 위치</span><span><i class="rm-dot rm-dot-risk"></i>사건 기록</span>`;
+            <span>굵기 = 설비 용량(여러 관이면 가장 큰 관)</span><span>흐린 선 = 대략적인 위치</span><span><i class="rm-dot rm-dot-risk"></i>사건 기록</span>`;
     };
 
     window.ResourceMonitorPipes = { PAGE, load, loadCountry, applies, find, bounds, layers, routeOf, tooltip, worldHtml, countryHtml, detailHtml, legendHtml, ready: () => !!data };
