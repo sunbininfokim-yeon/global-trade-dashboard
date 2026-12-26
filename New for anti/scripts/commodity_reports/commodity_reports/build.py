@@ -129,7 +129,7 @@ def load_trusted_outlets() -> List[str]:
     return list(load_json(path).get("trusted_domains") or []) if path.exists() else []
 
 
-def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any]], trusted: List[str]):
+def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any]], trusted: List[str], dropped=None):
     """Aggregator items from an outlet we do not list never get tagged.
 
     Only a fresh, still-unresolved aggregator link is checked; a carried item
@@ -143,6 +143,8 @@ def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any
         if src.get("item_publisher") and newsfilter.is_google_news_url(r.url):
             if not newsfilter.trusted_outlet(r.publisher_url, trusted):
                 domains[newsfilter.registrable_domain(r.publisher_url or "") or "(no outlet named)"] += 1
+                if dropped:
+                    dropped(r, "untrusted_outlet")
                 continue
         kept.append(r)
     return kept, sum(domains.values()), domains
@@ -533,6 +535,7 @@ def build_commodity_reports(
     now: Optional[datetime] = None,
     previous_path: Optional[Path] = None,
     news_resolver=None,
+    drop_log: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     sources_cfg = load_json(CONFIG / "sources.json")
@@ -580,13 +583,30 @@ def build_commodity_reports(
     # 2027 Tickets & Pricing") are marketing, not news: dropped from every news source.
     news_noise = re.compile(sources_cfg["news_title_exclude"], re.I) if sources_cfg.get("news_title_exclude") else None
     noise_ids = {sid for sid, s in by_src.items() if s.get("publisher_type") == "news"} if news_noise else set()
+
+    drop_counts: Dict[str, Counter] = {}
+
+    def dropped(r: RawReport, reason: str) -> None:
+        """Every news headline that goes no further says why (logs/dropped_headlines.json)."""
+        if (by_src.get(r.source_id) or {}).get("publisher_type") != "news":
+            return
+        drop_counts.setdefault(r.source_id, Counter())[reason] += 1
+        if drop_log is not None:
+            drop_log.append({"id": hashlib.sha1(f"{r.source_id}|{r.title}".encode()).hexdigest()[:12], "date": (r.published_at or now.isoformat())[:10],
+                             "source_id": r.source_id, "outlet": newsfilter.registrable_domain(r.publisher_url or r.url or ""),
+                             "reason": reason, "title": r.title})
+
     if exclusions or noise_ids:
-        raw = [r for r in raw if not (
-            (r.source_id in exclusions and exclusions[r.source_id].search(r.title))
-            or (r.source_id in noise_ids and news_noise.search(r.title)))]
+        kept = []
+        for r in raw:
+            if (r.source_id in exclusions and exclusions[r.source_id].search(r.title)) or (r.source_id in noise_ids and news_noise.search(r.title)):
+                dropped(r, "title_rule")
+            else:
+                kept.append(r)
+        raw = kept
     # News outlets: an aggregator item from an outlet we do not list is dropped
     # before anything is spent on it (config/news_outlets.json).
-    raw, untrusted_n, untrusted_domains = drop_untrusted_outlets(raw, by_src, load_trusted_outlets())
+    raw, untrusted_n, untrusted_domains = drop_untrusted_outlets(raw, by_src, load_trusted_outlets(), dropped)
     news_stats: Dict[str, Any] = {"resolved_new": 0, "resolved_cached": 0, "unresolved": 0, "outlet_mismatch": 0,
                                   "skipped_known": 0, "deferred": 0}
     # Links already judged not worth showing (folded into another outlet's
@@ -649,14 +669,15 @@ def build_commodity_reports(
         if item is not None:
             item.mine_wide = wide
         # No commodity this dashboard tracks, or rejected outright (photo
-        # galleries etc.) -- dropped, not queued anywhere. A review loop over
-        # what got dropped is a real feature; it isn't built yet, so there is
-        # nothing here pretending to be one.
+        # galleries etc.) -- dropped. News headlines are logged with the reason;
+        # `commodity_measures/measures.py review` reads the log.
         if item is None:
             if not tagged.commodities:
                 unclassified += 1
+                dropped(r, "no_commodity")
             else:
                 rejected += 1
+                dropped(r, "not_market_news")
             continue
         if note.get("en"):
             item.title_en = note["en"]
@@ -671,23 +692,28 @@ def build_commodity_reports(
                 news_stats["resolved_cached"] += 1
             elif ref in skip_refs:
                 news_stats["skipped_known"] += 1
+                dropped(r, "seen_before")
                 new_skip.add(ref)
                 continue
             elif news_resolver is None:
                 news_stats["unresolved"] += 1
+                dropped(r, "no_article_address")
                 continue
             elif asked >= RESOLVE_BUDGET:
                 # A first run over a long backlog: the rest wait for the next build.
                 news_stats["deferred"] += 1
+                dropped(r, "waits_for_next_run")
                 continue
             else:
                 asked += 1
                 direct = news_resolver(item.url)
                 if not direct:
                     news_stats["unresolved"] += 1
+                    dropped(r, "no_article_address")
                     continue
                 if not newsfilter.same_outlet(direct, r.publisher_url):
                     news_stats["outlet_mismatch"] += 1
+                    dropped(r, "outlet_mismatch")
                     new_skip.add(ref)
                     continue
                 news_stats["resolved_new"] += 1
@@ -739,6 +765,12 @@ def build_commodity_reports(
     # On no window by design; commodity_measures reads these from the item list.
     referenced |= {r.id for r in reports if r.mine_wide}
     items = [r.to_item() for r in reports if r.id in referenced]
+    # A feed that brings in headlines and shows none must be visible at a glance.
+    shown = Counter(it["source_id"] for it in items)
+    for row in feed_status:
+        if (by_src.get(row.get("source_id")) or {}).get("publisher_type") == "news":
+            row["published"] = shown.get(row["source_id"], 0)
+            row["dropped"] = dict(drop_counts.get(row["source_id"], {}))
     # The publisher's own site, so the card's agency name links there (the
     # title already links the report itself). A source's "home" wins; else
     # the scheme and host of the URL it is collected from.

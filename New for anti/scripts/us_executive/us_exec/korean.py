@@ -141,3 +141,17 @@ def judge(items: List[Dict[str, str]], *, key: Optional[str] = None, post: Calla
             found.update({r["key"]: r["spoke"] for r in rows if isinstance(r, dict) and r.get("key") in wanted and isinstance(r.get("spoke"), bool)})
             break
     return found
+
+
+def ask(prompt: str, items: list, schema: dict, *, key: Optional[str] = None, post: Callable[[str, dict, str], dict] = _post) -> Optional[list]:
+    """One question with a JSON answer; None when nobody answered."""
+    key = os.environ.get("GEMINI_API_KEY", "") if key is None else key
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt + json.dumps(items, ensure_ascii=False)}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "responseSchema": schema}}
+    for model in MODELS if key else []:
+        try:
+            rows = json.loads(post(model, body, key)["candidates"][0]["content"]["parts"][0]["text"])
+            return rows if isinstance(rows, list) else None
+        except Exception:  # noqa: BLE001 -- the next model, or the next run
+            continue
+    return None

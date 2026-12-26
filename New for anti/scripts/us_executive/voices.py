@@ -20,13 +20,16 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 from build import DATA, HERE, OUT, STATE, dump, load
-from us_exec import korean, officials, text, voices
+from us_exec import korean, officials, text, truth, voices
 
 SINCE = date(2026, 1, 1)
 POST_DAYS = 120  # older posts leave the page
+TRUTH_DAYS = 45  # the president posts some 15-30 times a day
+GROK_HOURS = 20  # Grok bills every post it returns, so it is asked once a day, not at each of the four runs
+EACH = {"posts": 60, "interviews": 80, "latest": 2}  # rows one person may take, so that nobody crowds the others out
 RESOLVE = {"posts": (int(os.environ.get("RESOLVE_POSTS", "450")), 420), "interviews": (int(os.environ.get("RESOLVE_INTERVIEWS", "120")), 150)}  # how many, seconds
 SEARCHES = int(os.environ.get("NEWS_SEARCHES", "90"))
-SHOWN = {"posts": 120, "interviews": 150, "latest": 40}
+SHOWN = {"posts": 180, "interviews": 150, "latest": 40}
 QUARTERS = [("2026-01-01", "2026-04-01"), ("2026-04-01", "2026-07-01"), ("2026-07-01", "2026-10-01"), ("2026-10-01", "2027-01-01")]
 
 
@@ -59,7 +62,10 @@ def tasks(people: list, state: dict, today: date, grok: bool) -> list:
             marks = [f"x:{h}" for h in group]
             recent.append(("post", group, f"({' OR '.join('site:x.com/' + h for h in group)}) {window(marks)}", marks))
     heads = [p for p in people if p["rank"] == "secretary"]
-    rest = [p for p in people if p["rank"] != "secretary"]
+    rest = [p for p in people if p["rank"] in ("deputy", "bureau")]
+    for p in (p for p in people if p["rank"] == "president"):
+        for n, marks in ((0, [f"n:{p['id']}"]), (1, [f"i:{p['id']}"])):
+            recent.append(("news", [p["id"]], voices.president_queries(window(marks))[n], marks))
     for group in chunks(by_age(heads, lambda p: f"n:{p['id']}"), 2) + chunks(by_age(rest, lambda p: f"n:{p['id']}"), 4):
         marks = [f"n:{p['id']}" for p in group]
         recent.append(("news", [p["id"] for p in group], voices.interview_query([p["name"] for p in group], window(marks)), marks))
@@ -72,6 +78,10 @@ def tasks(people: list, state: dict, today: date, grok: bool) -> list:
 
     for start, end in reversed(QUARTERS):
         if start <= today.isoformat():
+            for p in (p for p in people if p["rank"] == "president"):
+                for n, mark in enumerate((f"b:{p['id']}:{start}", f"bi:{p['id']}:{start}")):
+                    if mark not in checked:
+                        history.append(("news", [p["id"]], voices.president_queries(f"after:{start} before:{min(end, until)}")[n], [mark]))
             for p in heads:
                 if f"b:{p['id']}:{start}" not in checked:
                     past([p], start, end)
@@ -107,8 +117,11 @@ def collect(people: list, state: dict, now: datetime) -> dict:
 
     # 1. addresses of posts, from Grok when there is a key
     addresses: dict = {}
-    if key:
-        since = date.fromisoformat(state["grok_at"][:10]) - timedelta(1) if state.get("grok_at") else today - timedelta(7)
+    asked = datetime.fromisoformat(state["grok_at"]) if state.get("grok_at") else None
+    if key and asked and now - asked < timedelta(hours=GROK_HOURS):
+        note["posts_from"] = "grok"
+    elif key:
+        since = asked.date() if asked else today - timedelta(7)
         try:
             for start in range(0, len(handles), voices.XAI_HANDLES):
                 addresses.update(voices.ask_grok(handles[start:start + voices.XAI_HANDLES], since, today + timedelta(1), key,
@@ -185,6 +198,14 @@ def collect(people: list, state: dict, now: datetime) -> dict:
                 note["oembed_error"] = error
     note["new_posts"] = sum(f"x{n}" in posts for n in new)
 
+    # the president writes on Truth Social
+    try:
+        rows = truth.collect()
+        posts.update({r["id"]: r for r in rows})
+        note["truth"] = len(rows)
+    except Exception as exc:  # noqa: BLE001
+        note["truth_error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
+
     # 5. did the official themself speak? then the publishers' addresses
     note["judged"] = judge(talks, people)
     indirect = sorted((r for r in talks.values() if r.get("ok") and not r["direct"] and r.get("tries", 0) < 3), key=lambda r: r["date"], reverse=True)[: RESOLVE["interviews"][0]]
@@ -196,7 +217,8 @@ def collect(people: list, state: dict, now: datetime) -> dict:
             row["tries"] = row.get("tries", 0) + 1
 
     cutoff = (today - timedelta(POST_DAYS)).isoformat()
-    state["posts"] = {k: v for k, v in posts.items() if v["at"] >= cutoff}
+    recent_truth = (today - timedelta(TRUTH_DAYS)).isoformat()
+    state["posts"] = {k: v for k, v in posts.items() if v["at"] >= (recent_truth if v.get("platform") == "truth" else cutoff)}
     state["seen"] = {k: v for k, v in state["seen"].items() if v >= cutoff}
     state["waiting"] = {k: v for k, v in waiting.items() if v["date"] >= cutoff}
     state["interviews"] = talks
@@ -223,7 +245,16 @@ def publish(people: list, state: dict, ko: dict, note: dict, now: str) -> dict:
     def shown(row: dict, **extra) -> dict:
         return {**{k: v for k, v in row.items() if k not in ("tries", "ok", "judged")}, **({"ko": ko[row["id"]]} if row["id"] in ko else {}), **extra}
 
-    by_handle = {p["x"].lower(): p for p in people if p.get("x")}
+    def limited(rows: list, each: int, total: int) -> list:
+        taken: Counter = Counter()
+        kept = []
+        for r in rows:
+            taken[r["person"]] += 1
+            if taken[r["person"]] <= each:
+                kept.append(r)
+        return kept[:total]
+
+    by_handle = {p[k].lower(): p for p in people for k in ("x", "truth") if p.get(k)}
     by_id = {p["id"]: p for p in people}
     posts = sorted((shown(r, person=by_handle[r["handle"].lower()]["id"]) for r in state["posts"].values() if r["handle"].lower() in by_handle),
                    key=lambda r: r["at"], reverse=True)
@@ -239,11 +270,11 @@ def publish(people: list, state: dict, ko: dict, note: dict, now: str) -> dict:
         roster = [{**p, "posts": sum(r["person"] == p["id"] for r in said), "interviews": sum(r["person"] == p["id"] for r in told)} for p in mine]
         counts = {"people": len(mine), "posts": len(said), "interviews": len(told), "testimony": len(sworn)}
         dump(OUT / f"voices_{dept['id']}_v1.json", {"schema_version": "us-executive-voices-v1", "generated_at": now, "id": dept["id"], "counts": counts,
-                                                    "people": roster, "posts": said[: SHOWN["posts"]], "interviews": told[: SHOWN["interviews"]], "testimony": sworn[: SHOWN["interviews"]]})
+                                                    "people": roster, "posts": limited(said, EACH["posts"], SHOWN["posts"]), "interviews": limited(told, EACH["interviews"], SHOWN["interviews"]), "testimony": sworn[: SHOWN["interviews"]]})
         depts.append({"id": dept["id"], "counts": counts})
     names = lambda r: {"name": by_id[r["person"]]["name"], "office": by_id[r["person"]]["office"], "dept": by_id[r["person"]]["dept"]}  # noqa: E731
     result = {"schema_version": "us-executive-voices-index-v1", "generated_at": now, "since": SINCE.isoformat(), "departments": depts, "status": note,
-              "posts": [{**r, **names(r)} for r in posts[: SHOWN["latest"]]], "interviews": [{**r, **names(r)} for r in talks[: SHOWN["latest"]]], "testimony": [{**r, **names(r)} for r in heard[: SHOWN["latest"]]]}
+              "posts": [{**r, **names(r)} for r in limited(posts, EACH["latest"], SHOWN["latest"])], "interviews": [{**r, **names(r)} for r in limited(talks, EACH["latest"], SHOWN["latest"])], "testimony": [{**r, **names(r)} for r in heard[: SHOWN["latest"]]]}
     dump(OUT / "voices_index_v1.json", result)
     return result
 
@@ -284,6 +315,8 @@ def main() -> int:
         author = {r["handle"]: r["author"] for r in state["posts"].values()}
         for h in sorted({p["x"] for p in state["people"] if p.get("x")}):
             print("ACCOUNT", h, per[h], author.get(h))
+        for r in sorted((r for r in state["posts"].values() if r.get("platform") == "truth"), key=lambda r: r["at"], reverse=True)[:12]:
+            print("TRUTH", r["at"][:16], r["url"], len(r["text"]), r["text"][:160].replace("\n", " / "), "|", (ko.get(r["id"]) or "")[:80].replace("\n", " / "))
         for r in index["posts"][:25]:
             print("POST", r["at"][:10], r["handle"], r["text"][:110].replace("\n", " "), "|", (r.get("ko") or "")[:60])
         for r in sorted(state["interviews"].values(), key=lambda r: r["date"], reverse=True):

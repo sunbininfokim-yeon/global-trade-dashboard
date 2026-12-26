@@ -41,7 +41,7 @@ INTERVIEW = re.compile(rf"\binterview(?:s|ed)?\b|\bone-on-one\b|\bsits? down wit
 TESTIMONY = re.compile(r"(?<!to )(?<!will )\btestif(?:y|ies|ied)\b|\btestimony\b|\bopening statement\b|\b(?:senate|house|congress\w*|committee|subcommittee)\b.*\bhearing\b", re.I)
 NOT_PRESS = re.compile(r"\btestif|\btestimony\b|\bhearing\b|\bsubpoena|\bjob interview|\bintervie\w+ (?:candidates|for)\b|\b(?:after|following|over|amid|during|from|since)\b[^,:]*\binterviews?\b"
                        r"|\bcalls? on\b|\breacts?\b|\bmocks?\b|\bfact.?check|\bslams?\b|\bfallout\b|\bopinion\b|\banalysis\b", re.I)
-TITLE_WORDS = set("""secretary sec secy deputy under assistant attorney general ag ustr rep representative ambassador amb administrator commissioner director chief chair chairman
+TITLE_WORDS = set("""president secretary sec secy deputy under assistant attorney general ag ustr rep representative ambassador amb administrator commissioner director chief chair chairman
 treasurer comptroller commandant adviser advisor czar boss head mr ms dr us u.s trump trump’s trump's treasury commerce agriculture interior energy labor transportation education war defense
 hhs hud va dot doj fbi ice cbp fda nih cms epa faa blm usgs usda watch exclusive video transcript why how when what with and but says trade navy army press""".split())
 
@@ -120,10 +120,30 @@ def interview_query(names: List[str], window: str) -> str:
     return f"{head} {MARKERS} {window}"
 
 
+OWN_RECORD = ("Roll Call", "C-SPAN", "The White House")  # outlets that carry the president's press sessions whole
+PRESS_NAMES = re.compile(r"(?:Roll Call|C-SPAN|The White House|CNBC|NBC News|CBS News|ABC News|PBS|NPR|BBC|CNN|Fox News|Fox Business|Newsmax|NewsNation|Bloomberg|Reuters|AP News|Associated Press"
+                         r"|The New York Times|The Wall Street Journal|WSJ|The Washington Post|TIME|Time Magazine|Politico|Axios|New York Post|The Atlantic|Financial Times|Semafor|Breitbart|The Daily Caller|USA Today|The Hill|Rev)\b.{0,60}", re.I)
+
+
+def president_row(kind: str, title: str, outlet: str) -> bool:
+    """Uploads of old clips and other people's posts carry the president's name too; only the press itself counts."""
+    if re.search(r"\bTrump,? Jr|coronavirus|\b20(?:0\d|1\d|2[0-5])\b", title, re.I) or not PRESS_NAMES.fullmatch(outlet):
+        return False
+    return kind == "interview" or (kind == "press" and any(o in outlet for o in OWN_RECORD))
+
+
+def president_queries(window: str) -> List[str]:
+    """Everybody writes about the president, so his press sessions come from places that record them and his interviews need the word in the headline."""
+    return [f'intitle:Trump ("press gaggle" OR "press conference" OR "news conference" OR "press briefing" OR "to reporters") (site:rollcall.com OR site:c-span.org OR site:whitehouse.gov) {window}',
+            f'intitle:Trump intitle:interview (transcript OR "full interview" OR "exclusive interview" OR "interviews Donald Trump" OR site:rollcall.com) {window}']
+
+
 def interviews(rows: Iterable[dict], person: dict) -> List[dict]:
     kept = []
     for row in rows:
         kind = interview_kind(row["title"], person["name"])
+        if kind and person["rank"] == "president" and not president_row(kind, row["title"], row["outlet"]):
+            continue
         if kind and "x.com" not in row["site"]:
             key = hashlib.sha1(f"{person['id']}|{row['title'].lower()}".encode()).hexdigest()[:12]
             kept.append({"id": f"i{key}", "person": person["id"], "kind": kind, "title": row["title"], "outlet": row["outlet"],

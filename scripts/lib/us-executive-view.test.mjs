@@ -92,7 +92,19 @@ test('officials: account links, posts and interviews have their own tabs', () =>
   assert.ok(!view.departmentMarkup({...data, voices:null}).includes('data-ux-tab="posts"'));
   const latest = {posts:[{...post, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], interviews:[{...talk, name:'Scott Bessent', office:'재무장관', dept:'treasury'}], status:{}};
   view.useData(index, latest);
-  assert.match(view.boardMarkup(), /장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
+  assert.match(view.boardMarkup(), /대통령·장관·부장관·국장급 발언[\s\S]*data-ux-open-tab="posts"[\s\S]*data-ux-open-tab="interviews"/);
   view.useData(index);
   assert.ok(!view.boardMarkup().includes('국장급 발언'));
+});
+
+test('X reports have their own tab: one or two articles a subject, the post itself when it is held', () => {
+  const story = {id:'s', person:'scott-bessent', name:'Scott Bessent', office:'재무장관', dept:'treasury', date:'2026-12-23', last:'2026-12-24', outlets:5,
+    post:{handle:'SecScottBessent', text:'<i>Truce</i> extended.', ko:'휴전 연장.', at:'2026-12-23T10:00:00+00:00', url:'https://x.com/SecScottBessent/status/1'},
+    articles:[{title:'Truce extended', ko:'미중 휴전 연장', outlet:'Reuters', date:'2026-12-23', url:'https://r.example/1'}]};
+  const xnews = {generated_at:index.generated_at, days:90, stories:[story]};
+  const html = view.departmentMarkup({...data, xnews}, {tab:'xnews'});
+  assert.match(html, /트위터\(X\) 보도 <span>1<\/span>/);
+  assert.ok(html.includes('미중 휴전 연장') && html.includes('외 4곳 보도') && html.includes('&lt;i&gt;Truce') && html.includes('https://x.com/SecScottBessent/status/1'));
+  assert.ok(!view.departmentMarkup(data).includes('data-ux-tab="xnews"'));
+  assert.match(view.boardMarkup({}, index, {posts:[], interviews:[], status:{}}, xnews), /트위터\(X\) 글을 다룬 보도[\s\S]*data-ux-open-tab="xnews"/);
 });
