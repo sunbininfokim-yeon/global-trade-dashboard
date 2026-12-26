@@ -112,7 +112,7 @@ def from_measures(measures):
     return out
 
 
-def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=None, patient=False, controls=()):
+def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=None, patient=False, controls=(), sweep=False):
     """Attach detail and event to issue rows; return the events that have articles, most important first.
 
     patient: leave a short queue for a later run, so the fixed part of the prompt is not paid six times a day.
@@ -185,14 +185,14 @@ def group(rows, measures, previous=None, budget=None, today="", ask=None, merge=
                 fresh.add(key)
             event["last"] = max(event.get("last", ""), row["date"])
             row["event"] = event["id"]
-    if fresh or (arrived and not patient):
-        join(rows, events, fresh | arrived, merge)
+    if fresh or sweep or (arrived and not patient):
+        join(rows, events, fresh | arrived, merge, sweep)
     return summarise(rows, events, today, oldest)
 
 
-def join(rows, events, fresh, merge):
-    """Ask once per run which of the new events are something already on the list."""
-    near = [e for e in events.values() if e["id"] in fresh or any(kin(e, events[f]) for f in fresh)]
+def join(rows, events, fresh, merge, sweep=False):
+    """Ask once per run which of the new events are something already on the list; a sweep asks about them all."""
+    near = [e for e in events.values() if sweep or e["id"] in fresh or any(kin(e, events[f]) for f in fresh)]
     # By country first: one country's coal-and-nickel quota must sit beside the nickel headlines about it.
     near.sort(key=lambda e: (e["countries"][0], e["commodities"][-1], e["id"]))
     moved = {}
