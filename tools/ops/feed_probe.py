@@ -31,6 +31,7 @@ import os
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -208,6 +209,16 @@ def page_context(text: str, patterns: List[str], width: int = 200, limit: int = 
     return out
 
 
+def visible_text(html: str, chars: int, start: Optional[str] = None) -> str:
+    visible = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)
+    visible = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", visible))).strip()
+    if start:
+        m = re.search(start, visible)
+        if m:
+            visible = visible[m.start():]
+    return visible[:chars]
+
+
 def describe(res: Dict[str, Any], link_re: Optional[str] = None, samples: int = 4, show_body: int = 0,
              link_text: bool = False, context: Optional[List[str]] = None, context_width: int = 200,
              pdf_chars: int = 0, pdf_tail: bool = False) -> Dict[str, Any]:
@@ -352,9 +363,10 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
     link_re = target.get("link_re")
     samples = int(target.get("samples", 4))
     show_body = int(target.get("show_body", 0))
-    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, PIPELINE_HEADERS, target.get("post"))}
+    primary = BROWSER_HEADERS if target.get("headers") == "browser" else PIPELINE_HEADERS
+    raw: Dict[str, Dict[str, Any]] = {"pipeline": _get(url, primary, target.get("post"))}
     blocked = not raw["pipeline"].get("status") or raw["pipeline"]["status"] >= 400
-    if target.get("variants") or blocked:
+    if (target.get("variants") or blocked) and not target.get("no_variants"):
         raw["browser"] = _get(url, BROWSER_HEADERS)
         raw["impersonate"] = _get_impersonated(url)
     report: Dict[str, Any] = {"id": target["id"], "group": target.get("group", ""), "url": url}
@@ -363,6 +375,11 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
         report[key] = describe(res, link_re, samples, show_body, bool(target.get("link_text")),
                                   target.get("context"), int(target.get("context_width", 200)),
                                   int(target.get("pdf_text", 0)), bool(target.get("pdf_tail")))
+        if target.get("text"):
+            # Read the page: its visible text from `text_start` (a regex, to
+            # skip the site's navigation) for `text` characters.
+            report[key]["text"] = visible_text(_text(res.get("body") or b""), int(target["text"]),
+                                               target.get("text_start"))
         if target.get("find"):
             # Smoke checks: is each string in the body? (a deployed menu item,
             # a cache-busting version, a config key)
@@ -374,6 +391,8 @@ def probe(target: Dict[str, Any]) -> Dict[str, Any]:
         report["render"] = rendered(url, link_re, samples, bool(target.get("link_text")), target.get("context"), int(target.get("context_width", 200)), target.get("render_js"))
     # Feed discovery from the first variant that got a readable page.
     for key, res in raw.items():
+        if target.get("discover") is False:
+            break
         d = report[key]
         if d.get("html_bytes") and (d.get("status") or 0) < 400:
             page_url = res.get("final") or url
@@ -423,6 +442,10 @@ def line(r: Dict[str, Any]) -> str:
         return s
 
     out = [f"### [{r['group']}] {r['id']}  {r['url']}", f"  pipeline: {fmt(r['pipeline'])}"]
+    for key in ("pipeline", "browser", "impersonate"):
+        if r.get(key, {}).get("text"):
+            out.append(f"  text[{key}]: {r[key]['text']}")
+            break
     if "browser" in r:
         out.append(f"  browser: {fmt(r['browser'])}")
         out.append(f"  impersonate: {fmt(r['impersonate'])}")
@@ -438,6 +461,15 @@ def line(r: Dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def site_of(url: str) -> str:
+    """The registrable-ish site of a URL: mofcom.gov.cn for both
+    www.mofcom.gov.cn and aqygzj.mofcom.gov.cn."""
+    host = urlparse(url).netloc.lower().split(":")[0]
+    parts = host.split(".")
+    keep = 3 if len(parts) >= 3 and parts[-2] in {"gov", "com", "org", "go", "ac", "co", "edu", "net"} else 2
+    return ".".join(parts[-keep:])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--targets", default=str(TARGETS))
@@ -448,8 +480,23 @@ def main() -> int:
     if args.only:
         groups = set(args.only.split(","))
         targets = [t for t in targets if t.get("group") in groups]
+    # Targets on one site run one after another, `delay` seconds apart (some
+    # government sites -- Indonesia's ESDM, China's MOFCOM -- block a burst of
+    # requests); different sites still run in parallel.
+    groups: Dict[str, List[int]] = {}
+    for i, t in enumerate(targets):
+        groups.setdefault(site_of(t["url"]), []).append(i)
+    results: Dict[int, Dict[str, Any]] = {}
+
+    def run_site(indices: List[int]) -> None:
+        for n, i in enumerate(indices):
+            if n:
+                time.sleep(float(targets[i].get("delay", 0)))
+            results[i] = probe(targets[i])
+
     with ThreadPoolExecutor(max_workers=8) as pool:
-        reports = list(pool.map(probe, targets))
+        list(pool.map(run_site, groups.values()))
+    reports = [results[i] for i in range(len(targets))]
     text = "\n".join(line(r) for r in reports)
     print(text)
     if args.json_out:

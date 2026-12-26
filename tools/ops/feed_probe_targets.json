@@ -1,7 +1,8 @@
 {
  "notes": [
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
-  "2026-12-26: WASDE and World Bank CMO files for scripts/commodity_outlooks/wasde_cmo_outlook.py. The January WASDE answers 200 with a not-yet-available page until its release."
+  "2026-12-26: WASDE and World Bank CMO files for scripts/commodity_outlooks/wasde_cmo_outlook.py. The January WASDE answers 200 with a not-yet-available page until its release.",
+  "2026-12-26: cn_export_controls = MOFCOM/tariff-commission/customs list pages for scripts/export_controls/watch.py (one site at a time, 6 s apart); us_china_src = government originals for the US-China card, read with `text`."
  ],
  "targets": [
   {
@@ -28,6 +29,293 @@
    "group": "outlooks",
    "id": "cmo_pdf",
    "url": "https://openknowledge.worldbank.org/server/api/core/bitstreams/ae1d039f-e6b0-4656-9e5f-7ca8f186436d/content"
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "mofcom_gg_2026",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "mofcom_zwgk_zcfb",
+   "url": "https://www.mofcom.gov.cn/zwgk/zcfb/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "mofcom_dwmygl",
+   "url": "https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "aqygzj_home",
+   "url": "https://aqygzj.mofcom.gov.cn/",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "aqygzj_qdml",
+   "url": "https://aqygzj.mofcom.gov.cn/qdml/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "aqygzj_zhxx",
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
+   "link_text": true,
+   "samples": 25
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "mof_gss_tariff",
+   "url": "https://gss.mof.gov.cn/gzdt/zhengcefabu/index.htm",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "\\.htm",
+   "link_text": true,
+   "samples": 15
+  },
+  {
+   "group": "cn_export_controls",
+   "id": "customs_gg",
+   "url": "http://www.customs.gov.cn/customs/302249/zfxxgk/2799825/302274/302277/index.html",
+   "headers": "browser",
+   "delay": 6,
+   "discover": false,
+   "link_re": "/customs/.*\\.html",
+   "link_text": true,
+   "samples": 10
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2024_46",
+   "url": "https://www.mofcom.gov.cn/zfxxgk/gkml/art/2024/art_99f5d51bbe6a412ca309d5818c4dee52.html",
+   "discover": false,
+   "text": 3000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2025_18",
+   "url": "https://www.mofcom.gov.cn/zcfb/zc/art/2025/art_a6ea0f03b9be475a9d06ee9d088d605d.html",
+   "discover": false,
+   "text": 3000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2025_10",
+   "url": "https://www.mofcom.gov.cn/zfxxgk/gkml/art/2025/art_084ded0609404b2d81c746b31c9a03a6.html",
+   "discover": false,
+   "text": 1500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2026_58",
+   "url": "https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html",
+   "discover": false,
+   "text": 3000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2026_59",
+   "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_69b3633579184af38198463be8116ebf.html",
+   "discover": false,
+   "text": 3000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2026_59b",
+   "url": "https://www.mofcom.gov.cn/zcfb/zc/art/2026/art_2c2f13b7cf8a47cf85a0411daa1e64f8.html",
+   "discover": false,
+   "text": 1500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2025_zwgk",
+   "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2025/art_9c2108ccaf754f22a34abab2fedaa944.html",
+   "discover": false,
+   "text": 2000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_2026_gkml",
+   "url": "https://www.mofcom.gov.cn/zfxxgk/gkml/art/2026/art_49ee4b8ac7f14aa892b9e66c14f7a328.html",
+   "discover": false,
+   "text": 2000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_syxwfb",
+   "url": "https://www.mofcom.gov.cn/syxwfb/art/2026/art_d9ea01824fc44fd8a29f7dc3f8ca9c72.html",
+   "discover": false,
+   "text": 2000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_us10_entities",
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_db5b556cc33a44398dd31ceb72cbecf9.html",
+   "discover": false,
+   "text": 2000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_fcc_dhs_counter",
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_3e6dd02f94254490827db74df101ca97.html",
+   "discover": false,
+   "text": 2000,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_list_adjust_1109",
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_6916e641f2a54198993ef4fdf9ae1007.html",
+   "discover": false,
+   "text": 2500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "cn_uel_adjust_1109",
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_79baf3b8a6a74cea8502b12299c9deaf.html",
+   "discover": false,
+   "text": 2500,
+   "text_start": "商务部(?:\\s*海关总署)?\\s*公告|商务部新闻发言人|公告\\s*20\\d\\d年第",
+   "headers": "browser",
+   "delay": 6
+  },
+  {
+   "group": "us_china_src",
+   "id": "wh_state_visit",
+   "url": "https://www.whitehouse.gov/fact-sheets/2026/09/fact-sheet-president-donald-j-trump-advances-a-fair-and-reciprocal-relationship-with-china-while-hosting-historic-state-visit/",
+   "discover": false,
+   "text": 5000,
+   "text_start": "FACT SHEET"
+  },
+  {
+   "group": "us_china_src",
+   "id": "wh_board_of_trade",
+   "url": "https://www.whitehouse.gov/releases/2026/09/u-s-china-board-of-trade/",
+   "discover": false,
+   "text": 2500
+  },
+  {
+   "group": "us_china_src",
+   "id": "wh_ending_tariffs",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/02/ending-certain-tariff-actions/",
+   "discover": false,
+   "text": 2500,
+   "text_start": "By the authority"
+  },
+  {
+   "group": "us_china_src",
+   "id": "fr_301_exclusions",
+   "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22925.htm",
+   "discover": false,
+   "text": 2000,
+   "text_start": "SUMMARY"
+  },
+  {
+   "group": "us_china_src",
+   "id": "ustr_4yr_review",
+   "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2024/september/ustr-finalizes-action-china-tariffs-following-statutory-four-year-review",
+   "discover": false,
+   "text": 1500,
+   "text_start": "WASHINGTON"
+  },
+  {
+   "group": "us_china_src",
+   "id": "bis_semis_review",
+   "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china",
+   "discover": false,
+   "text": 1500,
+   "text_start": "WASHINGTON"
+  },
+  {
+   "group": "us_china_src",
+   "id": "bis_fabs_loophole",
+   "url": "https://www.bis.gov/press-release/department-commerce-closes-export-controls-loophole-foreign-owned-semiconductor-fabs-china",
+   "discover": false,
+   "text": 1500,
+   "text_start": "WASHINGTON"
+  },
+  {
+   "group": "us_china_src",
+   "id": "fr_api_china_eo",
+   "discover": false,
+   "show_body": 6000,
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[type][]=PRESDOCU&conditions[term]=%22People%27s+Republic+of+China%22&fields[]=title&fields[]=publication_date&fields[]=signing_date&fields[]=html_url&fields[]=document_number&conditions[publication_date][gte]=2025-01-20"
+  },
+  {
+   "group": "us_china_src",
+   "id": "fr_api_bis_china",
+   "discover": false,
+   "show_body": 6000,
+   "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=industry-and-security-bureau&conditions[term]=China&fields[]=title&fields[]=publication_date&fields[]=html_url&fields[]=document_number&conditions[publication_date][gte]=2025-01-20"
   }
  ]
 }
