@@ -73,8 +73,8 @@ def vintage_date(data: bytes, xls: bool) -> str | None:
     return None
 
 
-def parse(data: bytes, xls: bool = False) -> dict[str, dict[str, float]]:
-    """{field: {'YYYY-MM': value}} for the CODES rows (a code's first appearance across the tables)."""
+def parse(data: bytes, xls: bool = False, codes: dict[str, str] = CODES) -> dict[str, dict[str, float]]:
+    """{field: {'YYYY-MM': value}} for the `codes` rows (a code's first appearance across the tables)."""
     out: dict[str, dict[str, float]] = {}
     for _, rows in _sheets(data, xls):
         mi = next((i for i, r in enumerate(rows[:12])
@@ -91,7 +91,7 @@ def parse(data: bytes, xls: bool = False) -> dict[str, dict[str, float]]:
             if y and isinstance(mc, str) and mc.strip().lower()[:3] in MON:
                 cols[j] = f"{y}-{MON[mc.strip().lower()[:3]]:02d}"
         for r in rows:
-            field = CODES.get(str((r[0] if r else "") or "").strip().lower())
+            field = codes.get(str((r[0] if r else "") or "").strip().lower())
             if field and field not in out:
                 out[field] = {cols[j]: float(r[j]) for j in cols if j < len(r) and isinstance(r[j], (int, float))}
     return out
