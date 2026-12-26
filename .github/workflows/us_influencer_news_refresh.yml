@@ -1,0 +1,75 @@
+name: US influencer news refresh
+
+# GDELT 공개 기사 목록에서 정치 논객 기사 제목과 링크를 모은다. 이용 조건은
+# New for anti/scripts/election_watch/config/usa_influencer_news.json 에 적었다.
+
+on:
+  schedule:
+    - cron: '52 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 처음부터 다시 읽을 기간(일). 비우면 지난 수집 이후만 읽는다.
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/us_influencer_news_refresh.yml'
+      - 'New for anti/scripts/election_watch/refresh_us_influencer_news.py'
+      - 'New for anti/scripts/election_watch/config/usa_influencer_news.json'
+      - 'New for anti/scripts/election_watch/tests/test_us_influencer_news.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: us-influencer-news-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: New for anti/scripts/election_watch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest tests.test_us_influencer_news -v
+      - name: Read six hours from GDELT without publishing
+        run: python3 refresh_us_influencer_news.py --days 0.25 --output "$RUNNER_TEMP/news.json"
+
+  collect:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and collect
+        working-directory: New for anti/scripts/election_watch
+        env:
+          DAYS: ${{ inputs.days }}
+        run: |
+          python3 -m unittest tests.test_us_influencer_news
+          if [ -n "$DAYS" ]; then
+            python3 refresh_us_influencer_news.py --days "$DAYS"
+          else
+            python3 refresh_us_influencer_news.py
+          fi
+      - name: Publish dashboard snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/usa_influencer_news_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh US influencer news'
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
