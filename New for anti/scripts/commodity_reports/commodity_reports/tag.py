@@ -171,6 +171,12 @@ class CommodityTagger:
         return hits
 
 
+# "Centre to audit all mines": the Indian press's word for the union government.
+# Only as the opening subject; "Research Centre to open" is a building.
+_LEADING_GOVERNMENT = [("IND", re.compile(
+    r"^Centre (?i:to|orders?|asks?|announces?|plans?|approves?|directs?|seeks?|tells?|launches|bans?|proposes?)\b"))]
+
+
 @dataclass
 class CountryTagger:
     """ISO3 codes for the countries a report actually talks about."""
@@ -213,6 +219,8 @@ class CountryTagger:
                 claimed.append((m.start(), m.end()))
                 if iso not in found:
                     found.append(iso)
+        if not found:
+            found = [iso for iso, pat in _LEADING_GOVERNMENT if pat.search(text)]
         return found
 
 
@@ -241,6 +249,7 @@ _FALSE_COUNTRY_COLLOCATIONS = [
     # country alias of its own and must survive, hence the lookbehind.
     # The miner, not the country (2026-12-24: its Chilean mine was filed under USA).
     re.compile(r"anglo[\s-]american", re.I),
+    re.compile(r"bay\s+of\s+bengal", re.I),
     re.compile(r"gulf\s+of\s+guinea", re.I),
     re.compile(r"(?<!papua\s)new\s+guinea", re.I),
     # The dollar sign, not the country: "US$50 billion" matched the cased
