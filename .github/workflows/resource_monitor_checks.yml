@@ -1,0 +1,55 @@
+name: Resource monitor checks
+
+# Runs on pull requests that touch the resource monitor, its data or the view
+# switch in app.js. Reads only: nothing is rebuilt, committed or deployed.
+
+on:
+  pull_request:
+    paths:
+      - 'New for anti/app.js'
+      - 'New for anti/index.html'
+      - 'New for anti/resource-monitor*'
+      - 'New for anti/public/data/resource_monitor/**'
+      - 'New for anti/public/data/energy_production/**'
+      - 'New for anti/scripts/resource_monitor/**'
+      - 'tests/resource-monitor/**'
+      - '.github/workflows/resource_monitor_checks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resource-monitor-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The oldest Shapely the requirements allow, so a floor that is too low shows here.
+      - run: python -m pip install --quiet -r 'New for anti/scripts/resource_monitor/requirements.txt' 'shapely==2.1.0'
+      - working-directory: New for anti/scripts/resource_monitor
+        run: python -B -m unittest discover -s tests
+      - run: python -B -m unittest tools.ops.tests.test_resource_monitor_watch
+
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/resource-monitor/thai-production.test.cjs
+      # The runner's own Chrome is used, so no browser is downloaded.
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: node --test tests/resource-monitor/mobile-switch.test.cjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
