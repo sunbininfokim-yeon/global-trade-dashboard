@@ -54,7 +54,8 @@ for (const when of ['at once', 'loading', 'after 6.5 s']) {
         const CROP_FILES = /\/public\/data\/[^?]*(climate_global|sst|sea_ice|city_wx)/i;
         if (when === 'loading') await page.route(CROP_FILES, async (route) => { await held; await route.continue(); });
         await page.goto(base);
-        await page.waitForFunction(() => typeof setView === 'function' && window.ResourceMonitor && document.querySelector('[data-target="resource_monitor"]'));
+        // app.js sets __deckgl on its last lines: before that its menus are not wired.
+        await page.waitForFunction(() => window.__deckgl && window.ResourceMonitor, null, { timeout: 40000 });
         const asked = when === 'loading' ? page.waitForRequest(CROP_FILES, { timeout: 20000 }) : null;
         await page.evaluate(() => { document.querySelector('[data-target="climate"]').click(); });
         if (asked) await asked;
@@ -70,7 +71,7 @@ for (const when of ['at once', 'loading', 'after 6.5 s']) {
 
         const seen = await page.evaluate(() => {
             const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-            return { crop: shown(document.getElementById('climate-forecast-panel')), resource: shown(document.getElementById('resource-monitor-content')), layers: (deckgl.props.layers || []).flat(9).filter(Boolean).map((l) => l.id) };
+            return { crop: shown(document.getElementById('climate-forecast-panel')), resource: shown(document.getElementById('resource-monitor-content')), layers: (window.__deckgl.props.layers || []).flat(9).filter(Boolean).map((l) => l.id) };
         });
         assert.equal(seen.crop, false, 'crop panel is gone');
         assert.equal(seen.resource, true, 'resource monitor is on screen');
