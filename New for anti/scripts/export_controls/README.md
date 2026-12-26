@@ -80,3 +80,49 @@ python3 -m unittest export_controls.tests.test_controls
 ## 사람이 하는 일
 
 자동 수집 결과를 `high`로 올리지 않는다. 정부 고시나 공식 발표 원문일 때만 `high`다. 수출세를 금지로 올리지 않는다. 추정 HS를 넣지 않는다. 해제한 지 12개월이 지난 행은 지운다.
+
+## 중국 공고 자동 감시 (2026-12-26부터)
+
+`watch.py`가 매일 10:41 UTC(`.github/workflows/export_controls_watch.yml`)에 `watch_sources.json`의 목록 페이지를
+한 번에 한 곳씩 6초 간격으로 읽는다. 2026-12-26 러너 프로브(`tools/ops/feed_probe.py`)로 확인한 접속 상태:
+
+| 목록 | 결과 |
+|---|---|
+| 상무부 공고 목록 `mofcom.gov.cn/zcfb/blgg/gg/{연도}/index.html` | 200 · 링크 60여 개 · 제목 옆에 날짜 |
+| 상무부 산업안전·수출입통제국 첫 화면 `aqygzj.mofcom.gov.cn/` | 일반 요청은 연결 재설정, 브라우저 헤더로 200. `flzc/gzjgfxwj`(상무부령) 포함 |
+| 재정부 관세사(관세세칙위원회 공고) `gss.mof.gov.cn/gzdt/zhengcefabu/` | 200 · URL에 날짜 |
+| 해관총서 공고 | 412 봇 차단 → 비활성. 상무부·해관총서 공동 공고는 상무부 목록에서 잡힌다 |
+| 통제국 섹션 목록(`qdml/index.html`, `zhxx/index.html`) | 스크립트로 채워져 링크 없음 → 쓰지 않음 |
+
+비교 규칙: 카탈로그 행이나 `us_china.json`이 인용한 URL·공고번호(제목 맨 앞 번호)면 「인용됨」. 인용된 공고번호를
+언급하거나, 정지·연장·재개·취소 단어와 카탈로그 품목(희토류·갈륨 등)이 함께 나오면 「갱신 후보」, 그 밖의
+수출통제 공고는 「신규 후보」. `baseline_on`(2026-12-26) 이전 공고는 품목·대미 공고만 후보로 올린다.
+같은 공고가 두 섹션에 실리면 번호로 하나로 합친다. `acknowledged`는 사람이 원문을 읽고 같은 공고라고 확인한 URL이다.
+
+결과는 `public/data/export_controls/watch.json`(수출통제 모니터의 「중국 수출통제 공고 자동 감시」 상자)과
+`surveys/watch/latest.md`. 찾은 것이 바뀐 날에만 `claude/export-controls-watch-record` 브랜치에 커밋하고 그 PR을
+열거나 갱신한다 — 그 PR이 알림이다. 상무부 목록이 모두 실패하면 상태가 `mofcom_unreachable`(「상무부 접속 불가」)로
+기록된다. 그때 대안은 상무부 영문 사이트(`english.mofcom.gov.cn`, 보고서 파이프라인 `cn_mofcom_en`)와 BIS·백악관
+등 미국 측 원문, 그리고 보도 인용(`pending_update`로만)이다.
+
+**카탈로그는 고치지 않는다.** 후보마다 `pending_update_draft`가 있다. 원문을 읽고 행의 `pending_update`(보조)나
+본문으로 옮긴 뒤, 그 URL을 행 `sources`에 넣으면 다음 실행부터 「인용됨」이 된다.
+
+```bash
+cd "New for anti/scripts"
+python3 -m export_controls.watch --dry-run          # 네트워크 필요 (러너)
+python3 -m unittest export_controls.tests.test_watch
+```
+
+## 미국 vs 중국 카드 (2026-12-26부터)
+
+`public/data/export_controls/us_china.json`. 수출통제 모니터의 「미국 vs 중국」 탭에 현행 유예·만료일(맨 위)과
+날짜순 조치·맞조치 타임라인을 그린다. 항목마다 정부 원문 링크(상무부·관세세칙위·백악관·관보·USTR·BIS)가 있어야 하고
+(`validate`가 정부 호스트가 아니면 거부), 원문을 읽은 항목은 `verification: primary_text_checked` + `checked_on`,
+목록 제목으로만 본 항목은 `pending_original`(화면 「보조 · 원문 확인 전」)이다. `responds_to`는 원문이 인과를
+적은 경우에만 잇는다. 원문이 "2개월"처럼 종료일을 날짜로 적지 않은 유예는 `until: null` + `until_ko`로 둔다.
+
+## 재확인 기한 표시
+
+`review_valid_until`이 30일 안이면 행·칩·「재확인 기한」 상자에 D-n, 지나도록 `verified_at`이 그 날 이후로
+갱신되지 않으면 「오래됨」이다. 유예가 갱신되면 원문을 읽고 `review_valid_until`과 `verified_at`을 고친다.

@@ -1,0 +1,104 @@
+name: Export controls watch (China notices)
+
+# Reads MOFCOM's notice lists, its export-control bureau and the tariff
+# commission's notices (New for anti/scripts/export_controls/watch_sources.json)
+# once a day, one page at a time 6 s apart, and compares the export-control
+# headlines with the hand-curated catalogue (watch.py). New notices, and
+# suspensions / extensions of notices the catalogue cites, become candidates
+# with a pending_update draft in public/data/export_controls/watch.json; the
+# catalogue itself is never edited here -- a person reads the original first
+# (scripts/export_controls/README.md, 2026-12-23 rule).
+#
+# When what was found changes (new candidate, a source going unreachable, a
+# review date turning stale) the job commits watch.json and the result table to
+# one record branch and opens or updates its PR: that PR is the alert. A quiet
+# day commits nothing. If every MOFCOM page fails the status is
+# mofcom_unreachable (「상무부 접속 불가」) and that is recorded too.
+#
+# A push to a claude/ branch that touches the watcher runs it once without
+# committing (job summary only), so a change is tried on a runner before main.
+
+on:
+  schedule:
+    # 10:41 UTC = 18:41 Beijing, after MOFCOM's working-day releases.
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - New for anti/scripts/export_controls/watch.py
+      - New for anti/scripts/export_controls/watch_sources.json
+      - .github/workflows/export_controls_watch.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: export-controls-watch
+  cancel-in-progress: false
+
+env:
+  BRANCH: claude/export-controls-watch-record
+  WATCH: New for anti/public/data/export_controls/watch.json
+  TABLE: New for anti/scripts/export_controls/surveys/watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # curl_cffi is the last try when MOFCOM's handshake fails (Chrome TLS).
+      - run: pip install --quiet curl_cffi
+
+      - name: Continue the open record branch, if any
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit origin/main
+          else
+            git checkout -B "$BRANCH"
+          fi
+
+      - name: Watch (try-out, nothing written)
+        if: github.event_name == 'push'
+        working-directory: New for anti/scripts
+        run: python3 -m export_controls.watch --dry-run
+
+      - name: Watch
+        id: watch
+        if: github.event_name != 'push'
+        working-directory: New for anti/scripts
+        run: python3 -m export_controls.watch
+
+      - name: Commit, push, open or update the watch PR
+        if: github.event_name != 'push' && steps.watch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ steps.watch.outputs.status }}
+          COUNT: ${{ steps.watch.outputs.candidates }}
+        run: |
+          git add "$WATCH" "$TABLE"
+          if git diff --cached --quiet; then
+            echo "nothing new"; exit 0
+          fi
+          git commit -m "chore(controls): China export-control watch ($STATUS, $COUNT candidates)"
+          git push -u origin "$BRANCH"
+          TITLE="중국 수출통제 공고 감시 $(date -u +%F) · 후보 $COUNT건 · $STATUS"
+          BODY="$TABLE/latest.md"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "$TITLE" --body-file "$BODY"
+            gh pr comment "$BRANCH" --body "$(date -u +%F) 감시 결과가 바뀌었다: $STATUS, 후보 $COUNT건."
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$BODY"
+          fi

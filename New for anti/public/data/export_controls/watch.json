@@ -1,0 +1,597 @@
+{
+ "schema_version": "export-controls-watch-v1",
+ "status": "ok",
+ "status_ko": "정상 수집",
+ "sources": [
+  {
+   "id": "mofcom_gg",
+   "label_ko": "상무부 공고 목록 (당해 연도)",
+   "site": "mofcom",
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html",
+   "http": 200,
+   "status": "ok",
+   "items": 60
+  },
+  {
+   "id": "aqygzj_home",
+   "label_ko": "상무부 산업안전·수출입통제국 첫 화면",
+   "site": "mofcom",
+   "url": "https://aqygzj.mofcom.gov.cn/",
+   "http": 200,
+   "status": "ok",
+   "items": 17
+  },
+  {
+   "id": "mof_tariff_commission",
+   "label_ko": "재정부 관세사 정책문건 (국무원 관세세칙위원회 공고)",
+   "site": "mof",
+   "url": "https://gss.mof.gov.cn/gzdt/zhengcefabu/index.htm",
+   "http": 200,
+   "status": "ok",
+   "items": 10
+  },
+  {
+   "id": "customs_gg",
+   "label_ko": "해관총서 공고",
+   "site": "customs",
+   "url": "http://www.customs.gov.cn/customs/302249/zfxxgk/2799825/302274/302277/index.html",
+   "status": "disabled",
+   "note_ko": "2026-12-26: urllib·브라우저 헤더·curl_cffi 모두 412(봇 차단). 자동 접속 불가. 상무부·해관총서 공동 공고는 상무부 목록에서 잡힌다."
+  }
+ ],
+ "candidates": [],
+ "recent": [
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_2a24f517d28a445bb64c4ff3ede15ca8.html",
+   "title": "商务部公告2026年第68号 公布将德国辛德豪瑟材料有限公司移出出口管制管控名单",
+   "date": "2026-12-14",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-68"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26",
+   "also_at": [
+    "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_2499fd6c7d9c41d9ab2a7b1f99ad37d4.html"
+   ]
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_c1ff61da60e54900b03d5f80359d4e50.html",
+   "title": "商务部 海关总署公告2026年第63号 公布对部分腿式机器人相关物项实施出口管制的决定",
+   "date": "2026-11-30",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-63"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26",
+   "also_at": [
+    "https://aqygzj.mofcom.gov.cn/qdml/art/2026/art_d605aa0539784f7493f885ea03b3b7d8.html"
+   ]
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_03fdc8fcba2344d696edeece69518770.html",
+   "title": "商务部新闻发言人就对部分腿式机器人相关物项实施出口管制答记者问",
+   "date": "2026-11-30",
+   "source_id": "aqygzj_home",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc4036b0e6b046e0a84c5579ce09e5b0.html",
+   "title": "公布继续调整实施商务部公告2024年第46号的决定",
+   "date": "2026-11-24",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2024-46"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "known",
+   "row_ids": [
+    "chn-antimony-superhard",
+    "chn-gallium",
+    "chn-graphite"
+   ],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_a07d112c0b994050900d5de039df828a.html",
+   "title": "商务部、海关总署公告2026年第58号 公布继续暂停实施商务部、海关总署公告2025年第55号、56号、57号、58号及商务部公告2025年第61号、62号的决定",
+   "date": "2026-11-09",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2025-55",
+    "2025-61",
+    "2026-58"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "known",
+   "row_ids": [
+    "chn-rare-earths"
+   ],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://gss.mof.gov.cn/gzdt/zhengcefabu/202611/t20261109_4004260.htm",
+   "title": "国务院关税税则委员会关于调整对原产于美国的进口商品加征关税措施的公告",
+   "date": "2026-11-09",
+   "source_id": "mof_tariff_commission",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": true,
+   "change": true,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_79baf3b8a6a74cea8502b12299c9deaf.html",
+   "title": "商务部新闻发言人就调整不可靠实体清单措施答记者问",
+   "date": "2026-11-09",
+   "source_id": "aqygzj_home",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_6916e641f2a54198993ef4fdf9ae1007.html",
+   "title": "商务部新闻发言人就调整出口管制管控名单措施答记者问",
+   "date": "2026-11-09",
+   "source_id": "aqygzj_home",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_8c23705c60ee412586404b0c3cdf2836.html",
+   "title": "中华人民共和国商务部令二〇二六年第4号 关于继续暂停对韩华海洋株式会社5家美国相关子公司实施反制措施2个月的决定",
+   "date": "2026-11-09",
+   "source_id": "aqygzj_home",
+   "numbers": [
+    "order-2026-4"
+   ],
+   "commodities": [],
+   "targets_us": true,
+   "change": true,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_426eb88f2a27400694987f4d8e078473.html",
+   "title": "关于《两用物项出口管制调查执法办法》公开征求意见的通知",
+   "date": "2026-10-30",
+   "source_id": "aqygzj_home",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_f929cbb4a8034f46a35136a2811f06cd.html",
+   "title": "商务部 海关总署公告2026年第51号 公布优化调整挖泥船相关物项出口管制措施的决定",
+   "date": "2026-10-19",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-51"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_f7d68c3377714ca790b204114c9d3f1d.html",
+   "title": "商务部 海关总署公告2026年第50号 公布对盾构机等物项实施出口管制的决定",
+   "date": "2026-10-19",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-50"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_92d6cb97a5de472d8ffeaf93be12a30f.html",
+   "title": "商务部 海关总署公告2026年第52号 公布进一步优化两用物项出口管制质疑和鉴别工作有关事项",
+   "date": "2026-10-19",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-52"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26",
+   "also_at": [
+    "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_28f64b3921e248809a2316ea4255dc25.html"
+   ]
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_7f1108392a314a2586e106b81b68f54f.html",
+   "title": "商务部 海关总署 中央军委装备发展部公告2026年第49号 公布优化调整无人机相关物项出口管制措施的决定",
+   "date": "2026-10-19",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-49"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_9761c9e2f7cb448f846703abaa7b41bb.html",
+   "title": "商务部新闻发言人就盾构机等物项实施出口管制、优化调整挖泥船相关物项出口管制措施答记者问",
+   "date": "2026-10-19",
+   "source_id": "aqygzj_home",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_ca63a120abaf45a7b94c1beb8c182773.html",
+   "title": "商务部等5部门关于调整《向特定国家（地区）出口易制毒化学品管理目录》的公告",
+   "date": "2026-09-22",
+   "source_id": "mofcom_gg",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_7283a8a8c3824db3852106ae981b7a90.html",
+   "title": "商务部公告2026年第34号 公布加强无人机相关两用物项对美国出口管制",
+   "date": "2026-08-05",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-34"
+   ],
+   "commodities": [],
+   "targets_us": true,
+   "change": false,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_97d99d522e6944439ae31884c928ee31.html",
+   "title": "中华人民共和国商务部令二〇二六年第3号 关于对美国合规性测试公司采取反制措施的决定",
+   "date": "2026-08-05",
+   "source_id": "aqygzj_home",
+   "numbers": [
+    "order-2026-3"
+   ],
+   "commodities": [],
+   "targets_us": true,
+   "change": false,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_452eed7fd22c431fbd3d7a8b9fad6d93.html",
+   "title": "商务部公告2026年第30号 公布将14家欧盟实体列入出口管制管控名单",
+   "date": "2026-07-24",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-30"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_6607ea694b704da8ac5e863a5568e47c.html",
+   "title": "商务部公告2026年第27号 公布将20家日本实体列入出口管制管控名单",
+   "date": "2026-06-29",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-27"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_0bfdf4e0a0f843b8841f2053c3f0a60a.html",
+   "title": "商务部公告2026年第26号 公布关于进一步完善战略矿产两用物项出口管制违法违规行为举报处理工作有关事项",
+   "date": "2026-06-24",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-26"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_aab677e956c943808cebf8c06a28ff0e.html",
+   "title": "商务部公告2026年第23号 公布将10家美国实体列入出口管制管控名单的决定",
+   "date": "2026-06-22",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-23"
+   ],
+   "commodities": [],
+   "targets_us": true,
+   "change": false,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_55584ecafe7c4e20ae9b8665d3f69f13.html",
+   "title": "商务部等5部门关于调整《向特定国家（地区）出口易制毒化学品管理目录》的公告",
+   "date": "2026-05-22",
+   "source_id": "mofcom_gg",
+   "numbers": [],
+   "commodities": [],
+   "targets_us": false,
+   "change": true,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_d909592ea44b40148f244cb233773d4f.html",
+   "title": "商务部公告2026年第20号 公布将7家欧盟实体列入出口管制管控名单",
+   "date": "2026-04-24",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-20"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc8449c4fdd04de08d64713e56d9f72d.html",
+   "title": "中华人民共和国商务部公告2026年第4号",
+   "date": "2026-03-04",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-4"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_b951c356025e4e9a92598f13128a3678.html",
+   "title": "中华人民共和国商务部公告2026年第3号",
+   "date": "2026-02-27",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-3"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "known",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_9518e83d3c9f45929e3017220ba11607.html",
+   "title": "商务部公告2026年第11号 公布将20家日本实体列入出口管制管控名单",
+   "date": "2026-02-24",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-11"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  },
+  {
+   "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_5acdf51490094b39b7ffb381280b2a3b.html",
+   "title": "商务部公告2026年第1号 关于加强两用物项对日本出口管制的公告",
+   "date": "2026-01-06",
+   "source_id": "mofcom_gg",
+   "numbers": [
+    "2026-1"
+   ],
+   "commodities": [],
+   "targets_us": false,
+   "change": false,
+   "status": "baseline",
+   "row_ids": [],
+   "first_seen": "2026-12-26"
+  }
+ ],
+ "deadlines": [
+  {
+   "id": "cod-cobalt",
+   "country_ko": "콩고민주공화국",
+   "field": "review_valid_until",
+   "date": "2026-12-13",
+   "days_left": -13,
+   "stale": true
+  },
+  {
+   "id": "idn-palm-oil",
+   "country_ko": "인도네시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "mys-palm-oil",
+   "country_ko": "말레이시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "chn-grain-export-permits",
+   "country_ko": "중국",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "mex-sugar-us-quota",
+   "country_ko": "멕시코",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "idn-coal-single-gate",
+   "country_ko": "인도네시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "idn-ferroalloys-single-gate",
+   "country_ko": "인도네시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "idn-copper-ore-concentrate",
+   "country_ko": "인도네시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "idn-tin-ore-ingot",
+   "country_ko": "인도네시아",
+   "field": "review_valid_until",
+   "date": "2026-12-31",
+   "days_left": 5,
+   "stale": false
+  },
+  {
+   "id": "zwe-lithium-ore-concentrates",
+   "country_ko": "짐바브웨",
+   "field": "review_valid_until",
+   "date": "2027-01-01",
+   "days_left": 6,
+   "stale": false
+  },
+  {
+   "id": "chn-rare-earths",
+   "country_ko": "중국",
+   "field": "review_valid_until",
+   "date": "2027-01-10",
+   "days_left": 15,
+   "stale": false
+  },
+  {
+   "id": "rus-fuel-products",
+   "country_ko": "러시아",
+   "field": "review_valid_until",
+   "date": "2027-01-25",
+   "days_left": 30,
+   "stale": false
+  }
+ ],
+ "first_seen": {
+  "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_8c23705c60ee412586404b0c3cdf2836.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/flzc/gzjgfxwj/art/2026/art_97d99d522e6944439ae31884c928ee31.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_03fdc8fcba2344d696edeece69518770.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_426eb88f2a27400694987f4d8e078473.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_6916e641f2a54198993ef4fdf9ae1007.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_79baf3b8a6a74cea8502b12299c9deaf.html": "2026-12-26",
+  "https://aqygzj.mofcom.gov.cn/zhxx/art/2026/art_9761c9e2f7cb448f846703abaa7b41bb.html": "2026-12-26",
+  "https://gss.mof.gov.cn/gzdt/zhengcefabu/202611/t20261109_4004260.htm": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_0bfdf4e0a0f843b8841f2053c3f0a60a.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_2a24f517d28a445bb64c4ff3ede15ca8.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_452eed7fd22c431fbd3d7a8b9fad6d93.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_55584ecafe7c4e20ae9b8665d3f69f13.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_5acdf51490094b39b7ffb381280b2a3b.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_6607ea694b704da8ac5e863a5568e47c.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_7283a8a8c3824db3852106ae981b7a90.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_7f1108392a314a2586e106b81b68f54f.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_92d6cb97a5de472d8ffeaf93be12a30f.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_9518e83d3c9f45929e3017220ba11607.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_a07d112c0b994050900d5de039df828a.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_aab677e956c943808cebf8c06a28ff0e.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_b951c356025e4e9a92598f13128a3678.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_c1ff61da60e54900b03d5f80359d4e50.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_ca63a120abaf45a7b94c1beb8c182773.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_d909592ea44b40148f244cb233773d4f.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_f7d68c3377714ca790b204114c9d3f1d.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_f929cbb4a8034f46a35136a2811f06cd.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc4036b0e6b046e0a84c5579ce09e5b0.html": "2026-12-26",
+  "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_fc8449c4fdd04de08d64713e56d9f72d.html": "2026-12-26"
+ },
+ "note_ko": "상무부 목록 페이지의 제목만 읽는다. 후보는 카탈로그 본문이 아니며, 원문을 읽은 뒤 사람이 행의 pending_update 나 본문으로 옮긴다.",
+ "digest": "17df0828d61ce3ae",
+ "checked_at": "2026-12-26T12:58:00+00:00"
+}
