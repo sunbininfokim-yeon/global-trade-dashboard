@@ -1,4 +1,4 @@
-import { SCOPES, TYPES, blocksHtml, defaults, esc, noticesHtml, parseState, policiesHtml, releasesHtml, stateQuery, withAuto } from './outlook.mjs?v=2';
+import { SCOPES, TYPES, autoStatus, blocksHtml, defaults, esc, noticesHtml, parseState, policiesHtml, releasesHtml, stateQuery, withAuto } from './outlook.mjs?v=3';
 
 const $ = (id) => document.getElementById(id);
 const load = async (name) => {
@@ -56,10 +56,10 @@ function choose(id, patch) {
 }
 
 async function start() {
-    let auto = null;
+    let autos = [];
     try {
-        [doc, auto] = await Promise.all([load('commodity_outlooks_v1'), load('commodity_outlooks_auto_v1').catch(() => null)]);
-        doc = withAuto(doc, auto);
+        [doc, ...autos] = await Promise.all([load('commodity_outlooks_v1'), ...['commodity_outlooks_auto_v1', 'commodity_outlooks_wasde_cmo_v1'].map((name) => load(name).catch(() => null))]);
+        doc = autos.reduce(withAuto, doc);
     } catch {
         $('status').textContent = '보고서 자료를 불러오지 못했습니다. 잠시 뒤 새로 고치세요.';
         return;
@@ -71,7 +71,7 @@ async function start() {
     choose('types', (type) => ({ type }));
     choose('grounds', (ground) => ({ ground }));
     $('institution').addEventListener('change', (e) => set({ institution: e.target.value }));
-    $('status').textContent = `전망 수치 정리 기준 ${doc.as_of} · ${auto ? `EIA는 ${auto.reports['eia-steo'].latest.edition} 자동 반영` : 'EIA 수치를 불러오지 못했습니다'}`;
+    $('status').textContent = `전망 수치 정리 기준 ${doc.as_of} · ${autoStatus(doc, autos)}`;
     ['block', 'policy', 'news'].forEach((id) => { $(`${id}-section`).hidden = false; });
     render();
     load('commodity_policy_news_v1').then((d) => { notices = d.items; }, () => { noticesState = '발표 목록을 불러오지 못했습니다.'; }).then(render);
