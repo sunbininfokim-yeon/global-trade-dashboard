@@ -26,7 +26,7 @@ async function json(name) {
 function loadStyle() {
   return stylePromise ||= new Promise((resolve, reject) => {
     const el = document.createElement('link');
-    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=4', import.meta.url).href;
+    el.rel = 'stylesheet'; el.href = new URL('./style.css?v=5', import.meta.url).href;
     el.onload = resolve;
     el.onerror = () => { el.remove(); stylePromise = null; reject(new Error('행정부 화면 스타일을 불러오지 못했습니다.')); };
     document.head.appendChild(el);
@@ -96,7 +96,7 @@ function xNewsMarkup(data, filter, shown) {
   return `${people.length > 1 ? `<div class="ux-filters" role="group" aria-label="사람">${button('', '전체', all.length)}${people.map(([id, label]) => button(id, label, all.filter(s => s.person === id).length)).join('')}</div>` : ''}
     <div class="ux-cards">${rows.slice(0, shown).map(storyCard).join('') || none(`최근 ${data.xnews.days}일 동안 이 부처 직위자의 X 글을 다룬 보도를 찾지 못했습니다.`)}</div>
     ${rows.length > shown ? `<button type="button" class="ux-more" data-ux-more>더 보기 (${rows.length - shown})</button>` : ''}
-    <p class="ux-muted">본인이 X에 쓴 글을 다룬 보도입니다. 같은 글이나 같은 주제의 기사는 하나로 묶어 대표 기사 1건, 크게 보도되고 관점이 다르면 2건까지만 싣습니다. 수집 ${esc(stamp(data.xnews.generated_at))} KST</p>`;
+    <p class="ux-muted ux-note">본인이 X에 쓴 글을 다룬 보도입니다. 같은 글이나 같은 주제의 기사는 하나로 묶어 대표 기사 1건, 크게 보도되고 관점이 다르면 2건까지만 싣습니다. 수집 ${esc(stamp(data.xnews.generated_at))} KST</p>`;
 }
 
 function voicesPanels(voices, reports) {

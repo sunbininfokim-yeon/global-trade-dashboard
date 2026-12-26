@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { applyEopChart, usaExecutive } from '../country-explorer/special/usa-executive.js';
 import { presidentVoiceHtml } from '../country-explorer/special/usa-president-voice.js';
-import { filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
+import { xNewsItems, filterUsaPolitics, orderForPerson, politicsInstitution, relatedUsaPoliticsHtml, franceOfficeCards, socialAccountHtml, usaPoliticsItemHtml } from '../country-explorer/special/usa-politics-news.js';
 import { usaPoliticsFocusSlot } from '../country-explorer/special/usa-politics-news.js';
 import { foreignMeetingMatches, foreignPolicyMatches, regionCountryCodes, relatedForeignPlacesHtml } from '../country-explorer/special/usa-foreign-policy.js';
 import { politicsOfficeView } from '../country-explorer/special/politics-office-view.js';
@@ -335,4 +335,18 @@ test('foreign government meetings follow geographic filters and cancelled meetin
     assert.equal(foreignMeetingMatches(meeting, { kind: 'country', value: 'SRB', region: 'Central Asia' }), false);
     assert.equal(foreignMeetingMatches(meeting, { kind: 'region', value: 'Western Europe' }), false);
     assert.equal(foreignMeetingMatches({ ...meeting, status: 'cancelled' }), false);
+});
+
+test('reports about officials\' X posts join the feed as their own stream', () => {
+    const data = { people_directory: { bessent: { names: ['Scott Bessent'] } }, office_rosters: { us_cabinet: { offices: [{ person_id: 'bessent', institutions: ['treasury'] }] } } };
+    const article = { title: 'Truce extended', outlet: 'Reuters', date: '2026-12-23', url: 'https://r.example/1' };
+    const items = xNewsItems({ stories: [{ id: 's', name: 'Scott Bessent', office: '재무장관', outlets: 5, post: null, articles: [article, { ...article, title: 'Other angle', outlet: 'CNBC' }] },
+        { id: 't', name: 'No Roster', office: '차관', outlets: 1, post: null, articles: [article] }] }, data);
+    assert.deepEqual(items.map((row) => row.id), ['s-0', 's-1', 't-0']);
+    assert.deepEqual(items[0].people, [{ id: 'bessent' }]);
+    assert.deepEqual(items[0].institutions, ['treasury']);
+    assert.equal(items[0].others, 3);
+    assert.equal(items[2].official, 'No Roster · 차관');
+    assert.equal(filterUsaPolitics(items, { stream: 'x_news', person: 'bessent' }).length, 2);
+    assert.match(usaPoliticsItemHtml(items[0], { person_labels: {}, topic_labels: {} }), /같은 내용 3곳 더 보도/);
 });
