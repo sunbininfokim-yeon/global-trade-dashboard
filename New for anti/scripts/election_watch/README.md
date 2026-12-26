@@ -247,5 +247,9 @@ python3 'New for anti/scripts/election_watch/refresh_gbr_politics_news.py'
 - 자동: VoteHub API(전국 지지도·2028 경선, CC BY 4.0), Emerson 주별 RSS(한 문장에 찬반이 함께 있을 때만).
 - 수기: `config/usa_polls/opinion_2026.json`. 원문을 대조한 주별 조사와 법안·정책 문항. `--check-config` 로 검사.
 - 법안 연결은 `relation` 으로 구분한다: `bill`(법안을 직접 물음), `provision`(핵심 조항), `issue`(관련 쟁점).
-- Wave Research 는 약관이 체계적 수집을 금지하고 Civiqs 는 접근을 막는다. 두 곳은 링크만 둔다.
+- 무료 이용 조건을 지킬 수 있는 출처만 쓴다. 기관마다 `source_terms` 에 근거를 적어야 하고, 없으면 `--check-config` 와 수집이 멈춘다.
+  - YouGov(비상업용 한정·자동 추출 금지), CBS(조건 미확인): 수치 없이 `policy_links` 로 원문만 연결.
+  - KFF(CC BY-NC-ND): 유료 화면에 쓰지 말 것. PDF 직접 링크 금지.
+  - Wave Research(체계적 수집 금지), Civiqs(접근 차단): 링크만.
+- 화면 섹터는 `sector`(president·party·next·mood)와 주별·법안으로 나뉜다.
 - 2026 후보 대결 조사(`refresh_live_polls.py`)는 선거가 끝나 예약 수집을 멈췄다.

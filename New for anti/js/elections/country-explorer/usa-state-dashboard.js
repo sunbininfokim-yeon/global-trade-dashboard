@@ -8,7 +8,7 @@ import { pollEvidenceHtml, financeEvidenceHtml } from './special/usa-election-ev
 import { candidateMatchupHtml } from './special/usa-candidate-matchup.js?v=5';
 import { electionMatchup } from '../data/election-matchups.js';
 import { ensureElectionContextStyle } from './special/usa-candidate-context.js';
-import { mountStateOpinion } from './special/usa-opinion-polls.js?v=1';
+import { mountStateOpinion } from './special/usa-opinion-polls.js?v=2';
 
 export const statePollEvidenceHtml = (stateId, board, health, days = 7, selectedDistrict = null, options = {}) => {
     const races = Object.values(board?.races || {}).filter((r) => r.state === stateId);
