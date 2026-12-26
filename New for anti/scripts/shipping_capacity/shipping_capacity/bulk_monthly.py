@@ -32,6 +32,12 @@ from shipping_capacity import bulk_trade_mix as bulk
 from shipping_capacity.country_ports import DAILY, SAFE_ISO3, SAFE_PORT_ID, PortWatchPortsClient, _as_date
 
 SEGMENTS = ("wheat", "corn", "soybean", "coal", "lng")
+# Coal by kind: HS six digits under 2701 (briquettes, 270120, and rows without a weight stay "unspecified").
+# Coking and steam coal share 270112; no worldwide code tells them apart.
+COAL_KINDS = (("anthracite", "270111", "무연탄"), ("bituminous", "270112", "유연탄"), ("other", "270119", "기타 석탄"))
+KIND_OF = {hs: kind for kind, hs, _ in COAL_KINDS}
+KINDS_AGREE = 0.8  # overlap of the two countries' splits below which they classify the same coal differently
+KINDS_YEAR_PATH = bulk.ROOT / "generated" / "bulk_coal_kinds_raw.csv.gz"
 MONTHLY_URL = "https://comtradeapi.un.org/data/v1/get/C/M/HS"
 RAW_PATH = bulk.ROOT / "generated" / "bulk_monthly_raw.csv.gz"
 META_PATH = bulk.ROOT / "generated" / "bulk_monthly_meta.json"
@@ -86,7 +92,7 @@ def fetch(config: dict[str, Any], client: Any, periods: list[str], sleep: Callab
     reporters = sorted(bulk.reporter_codes(config).values(), key=int)
     rows: list[dict[str, Any]] = []
     filed: dict[str, set[str]] = defaultdict(set)
-    for hs in sorted(hs_codes(config)):
+    for hs in [*sorted(hs_codes(config)), *KIND_OF]:
         for i in range(0, len(periods), PERIODS_PER_CALL):
             for attempt in range(4):
                 sleep(2.5)
@@ -110,6 +116,40 @@ def fetch(config: dict[str, Any], client: Any, periods: list[str], sleep: Callab
                     rows.append({"period": period, "hs": hs, "reporter": reporter, "partner": partner, "flow": r.get("flowCode"),
                                  "net_wgt_kg": round(kg), "value_usd": round(usd)})
     return rows, {p: sorted(v, key=int) for p, v in sorted(filed.items())}
+
+
+def fetch_kind_years(config: dict[str, Any], client: Any, years: list[str], sleep: Callable[[float], None] = time.sleep) -> list[dict[str, Any]]:
+    """The annual rows of the three kinds of coal, for the years the annual map uses."""
+    reporters = sorted(bulk.reporter_codes(config).values(), key=int)
+    rows = []
+    for year in years:
+        for hs in KIND_OF:
+            for attempt in range(4):
+                sleep(2.5)
+                try:
+                    data = client.annual(hs=hs, year=year, reporters=reporters)
+                    break
+                except urllib.error.HTTPError as exc:
+                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                        raise
+                    sleep(15 * (attempt + 1))
+            print(f"{hs} {year}: {len(data)} rows", file=sys.stderr, flush=True)
+            rows += [{"period": year, "hs": hs, "reporter": str(r.get("reporterCode")), "partner": str(r.get("partnerCode")), "flow": r.get("flowCode"),
+                      "net_wgt_kg": round(bulk._num(r.get("netWgt")) or 0), "value_usd": round(bulk._num(r.get("primaryValue")) or 0)}
+                     for r in data if str(r.get("partnerCode")) != "0"]
+    return rows
+
+
+def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    with gzip.open(path, "wt", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def read_rows(path: Path) -> list[dict[str, Any]]:
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return [{**r, "net_wgt_kg": float(r["net_wgt_kg"]), "value_usd": float(r["value_usd"] or 0)} for r in csv.DictReader(f)]
 
 
 def fetch_ports(iso3: list[str], periods: list[str], client: Any, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
@@ -159,9 +199,9 @@ def fetch_ports(iso3: list[str], periods: list[str], client: Any, sleep: Callabl
 
 # ---------------------------------------------------------------------- build
 
-def sides(config: dict[str, Any], rows: list[dict[str, Any]], period_key: str) -> tuple[dict[tuple, float], set[tuple]]:
+def sides(config: dict[str, Any], rows: list[dict[str, Any]], period_key: str, seg_of: dict[str, str] | None = None) -> tuple[dict[tuple, float], set[tuple]]:
     """(period, segment, origin, destination, 'X' or 'M') -> tonnes, and the cells whose weight is missing."""
-    seg_of, iso = hs_codes(config), bulk.code_to_iso(config)
+    seg_of, iso = seg_of or hs_codes(config), bulk.code_to_iso(config)
     name = lambda code: iso.get(code, f"m:{code}")
     hidden = set(config.get("hidden_partner_codes", []))
     hidden_by = {r: set(v) for r, v in config.get("hidden_by_reporter", {}).items()}
@@ -176,7 +216,7 @@ def sides(config: dict[str, Any], rows: list[dict[str, Any]], period_key: str) -
         if r["flow"] == "X" and r["partner"] in hidden_by.get(reporter, set()):
             continue
         origin, dest = (reporter, partner) if r["flow"] == "X" else (partner, reporter)
-        if origin == dest or (origin, seg) in excluded:
+        if origin == dest or (origin, "coal" if seg in KIND_OF.values() else seg) in excluded:
             continue
         key = (r[period_key], seg, origin, dest, r["flow"])
         if r["net_wgt_kg"] > 0:
@@ -197,8 +237,49 @@ def sees_enough(years: dict[str, tuple[float, float]], basis_own: bool) -> bool:
     return bool(both) and other >= SEES_ENOUGH * basis
 
 
+def coal_kinds(config: dict[str, Any], pairs: list[dict[str, Any]], kind_years: list[dict[str, Any]], rows: list[dict[str, Any]],
+               periods: list[str], used: dict[str, list[str | None]], months: dict[str, list[int | None]]) -> dict[str, Any]:
+    """Each coal pair's tonnes by kind, for the year and by month, from the same report as its total.
+
+    What the kinds do not add up to is left over as unspecified. Where the two countries put the
+    same coal under different codes, the other country's split is kept beside it, and the months
+    that rest on the other report are left out: the switch would look like a change of coal."""
+    year, _ = sides(config, kind_years, "period", KIND_OF)
+    month, _ = sides(config, rows, "period", KIND_OF)
+    names = [k for k, *_ in COAL_KINDS]
+    annual, other, by_month = {}, {}, {}
+    for p in pairs:
+        key, o, d = f"coal|{p['origin']}|{p['destination']}", p["origin"], p["destination"]
+        flow = "X" if p["basis"] == "origin_exports" else "M"
+        mine = [year.get((p["year"], k, o, d, flow), 0.0) for k in names]
+        if sum(mine) <= 0:
+            continue
+        fit = min(1.0, p["t"] / sum(mine))  # never more than the pair's total
+        annual[key] = [round(v * fit) for v in mine]
+        theirs = [year.get((p["year"], k, o, d, "M" if flow == "X" else "X"), 0.0) for k in names]
+        differs = sum(theirs) > 0 and sum(min(a / sum(mine), b / sum(theirs)) for a, b in zip(mine, theirs)) < KINDS_AGREE
+        if differs:
+            other[key] = [round(v / sum(theirs), 3) for v in theirs]
+        if key not in months:
+            continue
+        out: list[list[int | None]] = [[None] * len(periods) for _ in names]
+        for i, m in enumerate(periods):
+            side, total = used[key][i], months[key][i]
+            if side is None or total is None or (differs and side != flow):
+                continue
+            values = [month.get((m, k, o, d, side), 0.0) for k in names]
+            if total > 0 and sum(values) <= 0:  # filed as coal, kind not given
+                continue
+            fit = min(1.0, total / sum(values)) if sum(values) else 1.0
+            for k, v in enumerate(values):
+                out[k][i] = round(v * fit)
+        by_month[key] = out
+    return {"list": [{"id": k, "hs": hs, "name_ko": name} for k, hs, name in COAL_KINDS], "annual": annual, "other_report": other, "months": by_month}
+
+
 def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict[str, Any]], rows: list[dict[str, Any]], meta: dict[str, Any],
-          port_months: dict[str, Any] | None, ports_year: dict[str, Any] | None, now: datetime) -> dict[str, Any]:
+          port_months: dict[str, Any] | None, ports_year: dict[str, Any] | None, now: datetime,
+          kind_years: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     periods = meta["periods"]
     as_year = [{**r, "year": r["period"]} for r in rows]
     fixed, repaired = bulk.repair_weights(config, as_year, UNIT_CHECK_MIN_KG)
@@ -217,6 +298,7 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
         return tonnes.get(key, 0.0)
 
     pairs: dict[str, list[int | None]] = {}
+    used: dict[str, list[str | None]] = {}  # which report each month rests on
     other_side: dict[str, int] = {}  # pair -> first month taken from the other country's report
     years = {r["year"] for r in annual_rows}
     for p in annual_pairs:
@@ -226,10 +308,12 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
         first, second = ("X", "M") if own else ("M", "X")
         stand_in = sees_enough({y: tuple(year_sides.get((y, p["segment"], p["origin"], p["destination"], f), 0.0) for f in ("X", "M")) for y in years}, own)
         values = [side(m, p, first) for m in periods]
+        used[key] = [None if v is None else first for v in values]
         for i, m in enumerate(periods):
             if values[i] is None and stand_in:
                 values[i] = side(m, p, second)
                 if values[i] is not None:
+                    used[key][i] = second
                     other_side.setdefault(key, i)
         if any(v is not None for v in values):
             pairs[key] = [None if v is None else round(v) for v in values]
@@ -271,7 +355,9 @@ def build(config: dict[str, Any], annual: dict[str, Any], annual_rows: list[dict
         "segments": list(SEGMENTS), "months": [f"{m[:4]}-{m[4:]}" for m in periods], "coverage": coverage, "checks": checks,
         "last_filed": {k: f"{v[:4]}-{v[4:]}" for k, v in sorted(last.items())},
         "never_filed": sorted(k for k in codes if k not in last),
-        "pairs": pairs, "other_side": other_side, "ports": observed, "port_latest": (port_months or {}).get("latest_date"), "weight_repairs": len(repaired),
+        "pairs": pairs, "other_side": other_side,
+        "coal_kinds": coal_kinds(config, [p for p in annual_pairs if p["segment"] == "coal"], kind_years, rows, periods, used, pairs) if kind_years else None,
+        "ports": observed, "port_latest": (port_months or {}).get("latest_date"), "weight_repairs": len(repaired),
     }
 
 
@@ -292,13 +378,12 @@ def main(argv: list[str] | None = None) -> int:
         if not rows:
             print("Comtrade returned no monthly rows; keeping the previous file", file=sys.stderr)
             return 1
-        with gzip.open(RAW_PATH, "wt", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=FIELDS)
-            writer.writeheader()
-            writer.writerows(rows)
+        write_rows(RAW_PATH, rows)
         META_PATH.write_text(json.dumps({"periods": periods, "filed": filed, "fetched_at": now.isoformat(timespec="seconds"),
                                          "rows": len(rows), "calls": client.calls}, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"fetched {len(rows)} rows in {client.calls} calls", file=sys.stderr)
+        years = sorted({p["year"] for p in bulk._load(bulk.OUTPUT_PATH)["pairs"] if p["segment"] == "coal"})
+        write_rows(KINDS_YEAR_PATH, fetch_kind_years(config, bulk.ComtradeClient(key), years))
     if args.fetch_ports:
         try:
             ports = fetch_ports(sorted({c["iso3"] for c in config["countries"]}), window(now.date()), PortWatchPortsClient(90))
@@ -310,12 +395,12 @@ def main(argv: list[str] | None = None) -> int:
     if not meta or not annual or not RAW_PATH.exists():
         print("no monthly cache; run with --fetch", file=sys.stderr)
         return 1
-    with gzip.open(RAW_PATH, "rt", encoding="utf-8") as f:
-        rows = [{**r, "net_wgt_kg": float(r["net_wgt_kg"]), "value_usd": float(r["value_usd"] or 0)} for r in csv.DictReader(f)]
+    rows = read_rows(RAW_PATH)
     ports = bulk._load(PORTS_PATH)
     if ports and ports["periods"] != meta["periods"]:  # kept from an earlier window: months still match by name
         print("note: PortWatch months are from an earlier run", file=sys.stderr)
-    out = build(config, annual, bulk.read_raw(), rows, meta, ports, bulk._load(bulk.PORTS_YEAR_PATH), now)
+    out = build(config, annual, bulk.read_raw(), rows, meta, ports, bulk._load(bulk.PORTS_YEAR_PATH), now,
+                read_rows(KINDS_YEAR_PATH) if KINDS_YEAR_PATH.exists() else None)
     OUTPUT_PATH.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {OUTPUT_PATH.name}: {len(out['pairs'])} pairs, {len(out['ports'])} ports; closure {({k: v['ratio'] for k, v in out['checks'].items()})}", file=sys.stderr)
     return 0
