@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { influenceCases, influenceHtml } from '../country-explorer/special/usa-influencers.js';
 import { usaLegislature } from '../country-explorer/special/usa-legislature.js';
 import { usaSections } from '../country-explorer/special/usa.js';
 
@@ -135,13 +136,42 @@ test('influence cases distinguish campaigning from praise and keep party rosters
         const [before, dem, gop, extra] = html.split('data-usa-influence=');
         assert.ok(before);
         assert.equal(extra, undefined);
-        assert.match(dem, /^"DEM".*인플루언서 3명 · 주목한 인사 4명/s);
+        assert.match(dem, /^"DEM".*인플루언서 6명 · 정치인 5명/s);
         assert.match(dem, /AOC.*조건부 유세 의사.*엘사예드.*공동 유세/s);
         assert.doesNotMatch(dem, /푸엔테스/);
-        assert.match(gop, /^"GOP".*인플루언서 4명 · 주목한 인사 3명/s);
-        assert.match(gop, /닉 푸엔테스 → 존 매켄티.*후계자 호평.*발췌 영상.*밴스.*공개 지지 선언/s);
+        assert.match(gop, /^"GOP".*인플루언서 10명 · 정치인 6명/s);
+        assert.match(gop, /존 매켄티.*닉 푸엔테스.*후계자 호평.*발췌 영상.*밴스.*공개 지지 선언/s);
         assert.match(gop, /data-usa-news-person-name="John McEntee"/);
         assert.match(gop, /href="https:\/\/x.com\/1stclassclips\/status\/2130900215309959448"/);
         assert.doesNotMatch(gop, /파이커/);
+    }
+});
+
+test('one politician card compares statements without converting forecasts to endorsements', () => {
+    const html = influenceHtml('GOP', () => '');
+    assert.equal(html.match(/data-influence-target="JD Vance"/g).length, 1);
+    const vance = html.split('data-influence-target="JD Vance"')[1].split('</details>')[0];
+    assert.match(vance, /전망.*벤 샤피로.*반대.*닉 푸엔테스.*지지·유세.*에리카 커크/s);
+    assert.match(vance, /2026-11-04.*2026-11-03.*2025-12-19.*2025-12-16.*2025-03-19/s);
+    assert.equal(vance.match(/data-stance="support"/g).length, 1);
+    const index = html.split('인플루언서별로 보기')[1].split('</details>')[0];
+    assert.match(index, /닉 푸엔테스.*존 매켄티.*밴스.*루비오/s);
+    assert.equal(influenceHtml('IND', () => ''), '');
+});
+
+test('non-advocacy stays out of influencer totals and AOC presidential comments retain context', () => {
+    const html = influenceHtml('DEM', () => '');
+    assert.doesNotMatch(html.split('정치인별 발언')[0], /팩먼|팟 세이브/);
+    assert.match(html, /뉴욕 연방상원 출마 발표.*조건부 유세 의사.*관련 해설 2건.*팩먼.*팟 세이브/s);
+    assert.match(html, /대선 출마 권유.*선거 연도 미지정/s);
+    for (const row of influenceCases) {
+        const [outlet, date, url] = row.source;
+        assert.ok(outlet && row.limit && row.evidence && row.voices.length);
+        assert.equal(new URL(url).protocol, 'https:');
+        assert.equal(new Date(date).toISOString().slice(0, 10), date);
+        assert.ok(date <= '2026-12-15');
+        const card = influenceHtml(row.party, () => '');
+        assert.ok(card.includes('href="' + url + '"'));
+        assert.doesNotMatch(card, /undefined/);
     }
 });
