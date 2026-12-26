@@ -1,3 +1,5 @@
+import { stateInfluenceHtml, influenceCases } from './special/usa-influencers.js?v=3';
+import { mountInfluenceNews } from './special/usa-politics-news.js?v=usgeo11';
 import { pollOfficePanelsHtml } from './special/usa-poll-panels.js?v=3';
 import { bioguideUrl, escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 // ?v=7: 이전 슈퍼팩 모듈이 배포돼 브라우저에 캐시돼 있을 수 있다. 이 모듈은 내용이 달라졌으므로(MAPPING_* export)
@@ -8,6 +10,7 @@ import { pollEvidenceHtml, financeEvidenceHtml } from './special/usa-election-ev
 import { candidateMatchupHtml } from './special/usa-candidate-matchup.js?v=5';
 import { electionMatchup } from '../data/election-matchups.js';
 import { ensureElectionContextStyle } from './special/usa-candidate-context.js';
+import { mountStateOpinion } from './special/usa-opinion-polls.js?v=2';
 
 export const statePollEvidenceHtml = (stateId, board, health, days = 7, selectedDistrict = null, options = {}) => {
     const races = Object.values(board?.races || {}).filter((r) => r.state === stateId);
@@ -143,6 +146,7 @@ export const renderUsaStateDashboard = (root, {
             !financeMode && districtMapReady === undefined ? '<span class="inline-spinner" aria-hidden="true"></span>' : ''
         }</p></div>`;
     const bindHeader = () => {
+        mountInfluenceNews(root, influenceCases);
         root.querySelector('[data-election-back-usa]')?.addEventListener('click', onBackToUsa);
         root.querySelector('[data-election-finance-toggle]')?.addEventListener('click', () => onToggleFinance?.());
     };
@@ -240,7 +244,7 @@ export const renderUsaStateDashboard = (root, {
             }
         };
 
-        root.innerHTML = header + skeletonHtml();
+        root.innerHTML = header + stateInfluenceHtml(state.id) + skeletonHtml();
         bindHeader();
         if (!loading) paintBody();
 
@@ -270,6 +274,7 @@ export const renderUsaStateDashboard = (root, {
 
     root.innerHTML = `
         ${header}<div data-district-focus></div>
+        ${stateInfluenceHtml(state.id)}<div data-state-opinion></div>
         <section class="elections-detail-section">
             <p class="section-title">1 · 주 행정부</p>
             <div class="elections-card-grid">
@@ -297,6 +302,7 @@ export const renderUsaStateDashboard = (root, {
         </section>
         ${state.primary_2026 ? `<section class="elections-detail-section"><p class="section-title">2026 선거 과정</p><div class="elections-card"><div class="elections-card-value">${escapeHtml(state.primary_2026.headline || '공개된 경선 요약 없음')}</div><div class="elections-event-meta">${escapeHtml(formatDate(state.primary_2026.date))} · ${escapeHtml(stateLabel(state.primary_2026.status))}</div></div></section>` : ''}
     `;
+    mountStateOpinion(root.querySelector('[data-state-opinion]'), state.id);
     bindHeader();
     return {
         selectDistrict(district) {

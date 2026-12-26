@@ -1,8 +1,7 @@
 """Named routes: which GEM ProjectIDs one line on the map stands for.
 
 Geometry comes from GEM's GeoPackage; this file only groups segments, gives a
-Korean name and says which capacities may be added. ``cap`` are parallel lines
-of one section -- never consecutive sections.
+Korean name and selects individual capacity records for display.
 """
 
 ROUTES = [

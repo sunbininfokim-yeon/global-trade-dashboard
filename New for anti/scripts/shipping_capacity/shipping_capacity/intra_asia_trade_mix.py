@@ -59,6 +59,10 @@ RETRY_WAITS_SECONDS = (10, 30)  # transient errors: rate limit, 5xx, timeouts
 # China's monthly declarations stop at December 2024, Vietnam's and Kenya's at December 2023.
 MIN_REPORTED_MONTHS = 6
 MAX_LOOKBACK_MONTHS = 48
+# The two sides of a pair declare different amounts (country of origin, transit, FOB against CIF),
+# so a change of side is a jump in the figure, not in the trade. Keep last run's side unless the
+# other one reaches more than this many months further.
+STEADY_LAG_MONTHS = 3
 
 
 class NoRows(Exception):
@@ -83,6 +87,20 @@ def fetch_with_retry(client: Any, sleep: Callable[[float], None], method: str = 
                 raise
             sleep(wait)
     raise AssertionError("unreachable")
+
+
+def _month_index(period: str) -> int:
+    return int(period[:4]) * 12 + int(period[4:6])
+
+
+def keeps_side(kept: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether last run's side of a pair still stands against the other side's declarations."""
+
+    if not kept.get("period_to"):
+        return False
+    months = kept.get("months_reported") or 0
+    return (_month_index(other["period_to"]) - _month_index(kept["period_to"]) <= STEADY_LAG_MONTHS
+            and months >= min(MIN_REPORTED_MONTHS, other["months_reported"]))
 
 
 def month_list(end: date, count: int) -> list[str]:
@@ -863,19 +881,26 @@ def collect(
             break
     errors.extend(failed.values())
 
+    # Pairs whose origin declares mostly other countries' goods.
+    mirror_only = {(p["origin"], p["destination"]) for p in config.get("mirror_only_pairs", [])}
     pairs = []
     for origin in countries:
         for dest in countries:
             if origin is dest:
                 continue
             key = (origin["m49"], dest["m49"])
-            # Freshest source wins: the origin's exports or the destination's
-            # imports, whichever reaches a later month (then more months, then
-            # the origin's own declaration). China's exports stop in 2024 while
-            # its partners' imports from China run on.
+            prior = old_pairs.get((origin["iso3"], dest["iso3"]))
+            # Last run's side stays while it keeps up (keeps_side). Otherwise the
+            # freshest wins: the origin's exports or the destination's imports,
+            # whichever reaches a later month (then more months, then the
+            # origin's own declaration). China's exports stop in 2024 while its
+            # partners' imports from China run on.
+            sides = [(exports, "origin_exports_fob"), (imports, "mirror_destination_imports_cif")]
+            if (origin["iso3"], dest["iso3"]) in mirror_only:
+                sides = sides[1:]
             candidates = [
                 (mix, basis)
-                for source, basis in ((exports, "origin_exports_fob"), (imports, "mirror_destination_imports_cif"))
+                for source, basis in sides
                 if key in source and (mix := pair_mix(source[key], classes, names, window, density_for(origin["iso3"]),
                                                       int(config.get("top_chapters", TOP_CHAPTERS)),
                                                       bool(config.get("monthly_series", True)))) is not None
@@ -885,16 +910,19 @@ def collect(
                 key=lambda c: (c[0]["period_to"], c[0]["months_reported"], c[1] == "origin_exports_fob"),
                 default=(None, None),
             )
+            for kept, side in candidates:
+                if prior and side == prior.get("basis") and keeps_side(kept, mix):
+                    mix, basis = kept, side
+                    break
             base = {"origin": origin["iso3"], "destination": dest["iso3"]}
             # The reporter behind last run's figure failed this time: keep that
             # figure unless what is left reaches further. Germany timing out
             # must not drop China->Germany, nor swap ten reported months for
             # one month of the partner's data annualized.
-            prior = old_pairs.get((origin["iso3"], dest["iso3"]))
             if prior:
                 supplier = origin if prior.get("basis") == "origin_exports_fob" else dest
                 reach = lambda m: (m.get("period_to") or "", m.get("months_reported") or 0)
-                if supplier["iso3"] in failed and (mix is None or reach(mix) <= reach(prior)):
+                if supplier["iso3"] in failed and (mix is None or reach(mix) <= reach(prior) or keeps_side(prior, mix)):
                     pairs.append({**prior, "status": "stale_fallback"})
                     continue
             if mix is not None:

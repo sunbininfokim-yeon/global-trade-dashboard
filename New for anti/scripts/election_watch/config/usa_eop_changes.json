@@ -1,0 +1,30 @@
+{
+  "schema": "usa_eop_changes_v1",
+  "note_ko": "백악관 직원 명부(급여명부)는 1년에 한 번 나온다. 그 뒤에 바뀐 자리를 여기 적으면 extract_usa_eop 가 매번 명부 위에 덧씌운다. 명부 기준일이 since 이상이 되면 자동으로 무시한다. since 가 미래면 그날부터 적용한다. source: president = 대통령이 직접 발표, press = 언론 두 곳 이상 보도.",
+  "changes": [
+    {"match": {"id": "wh_chief_of_staff"}, "since": "2026-11-09", "source": "president",
+     "set": {"name_en": "Stephen Miller", "name_public": null, "official_url": "https://www.cnbc.com/2026/11/06/trump-stephen-miller-wiles-chief-of-staff.html", "note_ko": "2026-11-09 취임. 전임 Susie Wiles."}},
+    {"match": {"id": "homeland_security_advisor"}, "since": "2026-11-12", "source": "press",
+     "set": {"name_en": "Anthony Salisbury", "name_public": "Tony Salisbury", "office_ko": "국토안보보좌관", "office_en": "Homeland Security Advisor", "official_url": "https://www.spokesman.com/stories/2026/dec/18/stephen-miller-recruits-jan-6-rally-organizer-for-/", "note_ko": "2026-11-12부터. 전임 Stephen Miller(비서실장으로 이동). NBC News·Spokesman-Review 보도."}},
+    {"match": {"council": "hsc"}, "since": "2026-11-12", "source": "press",
+     "set": {"name_en": "Anthony Salisbury", "official_url": "https://www.spokesman.com/stories/2026/dec/18/stephen-miller-recruits-jan-6-rally-organizer-for-/"}},
+    {"match": {"id": "homeland_security-stephen-miller"}, "since": "2026-11-12", "source": "press",
+     "set": {"name_en": "Anthony Salisbury", "office_en": "HOMELAND SECURITY ADVISOR", "wh_salary_usd": null, "payroll_status": null, "official_url": "https://www.spokesman.com/stories/2026/dec/18/stephen-miller-recruits-jan-6-rally-organizer-for-/"}},
+    {"match": {"office_ko": "정책부비서실장·국토안보보좌관"}, "since": "2026-11-12", "source": "press",
+     "set": {"name_en": "Caleb Orr", "office_ko": "정책부비서실장", "official_url": "https://www.spokesman.com/stories/2026/dec/18/stephen-miller-recruits-jan-6-rally-organizer-for-/", "note_ko": "2026-11월부터. 전임 Stephen Miller. Axios·Spokesman-Review 보도."}},
+    {"match": {"id": "wh_counsel"}, "since": "2026-09-01", "source": "president",
+     "set": {"name_en": "William O. Scharf", "name_public": "Will Scharf", "official_url": "https://thehill.com/homenews/administration/6019523-trump-names-will-scharf-counsel/", "note_ko": "2026-09-01 취임. 전임 David Warrington."}},
+    {"match": {"office_en": "Staff Secretary"}, "since": "2026-09-02", "source": "president",
+     "set": {"name_en": "Ben Moss", "official_url": "https://www.bloomberg.com/news/articles/2026-08-27/trump-taps-ben-moss-to-be-next-white-house-staff-secretary"}},
+    {"match": {"office_en": "Director of Legislative Affairs"}, "since": "2026-10-13", "source": "president",
+     "set": {"name_en": "Katie Bailey", "official_url": "https://thehill.com/homenews/administration/6141177-trump-names-katie-bailey-legislative-director/"}},
+    {"match": {"id": "press_secretary"}, "since": "2026-10-16", "source": "press",
+     "set": {"name_en": null, "status": "공석", "official_url": "https://deadline.com/2026/12/trump-mike-waltz-white-house-press-secretary-1237241421/", "note_ko": "Karoline Leavitt 8월 말 사임, Katie Zacharia 10월 16일 해임 뒤 공석. Mike Waltz가 2027-01-01 취임 예정."}},
+    {"match": {"id": "press_secretary"}, "since": "2027-01-01", "source": "president",
+     "set": {"name_en": "Mike Waltz", "official_url": "https://www.whitehouse.gov/releases/2026/12/president-trump-names-decorated-green-beret-and-un-ambassador-mike-waltz-as-white-house-press-secretary/", "note_ko": "2027-01-01 취임. 전임 Katie Zacharia."}},
+    {"match": {"id": "communications_director"}, "since": "2026-12-08", "source": "president",
+     "set": {"note_ko": "2027년 1월 퇴임 예정. 후임 Jarrod Agen 지명(2026-12-22)."}},
+    {"match": {"id": "ai-crypto-david-o-sacks"}, "since": "2026-03-26", "source": "president", "until_removed": true,
+     "set": {"domain": "science_technology", "domain_ko": "과학기술 자문", "office_en": "Co-Chair, President's Council of Advisors on Science and Technology", "note_ko": "2026-03-26 AI·암호화폐 특별고문에서 물러나 PCAST 공동의장으로 옮겼다. 후임 없음.", "official_url": "https://www.dailysignal.com/2026/03/26/david-sacks-out-as-ai-and-crypto-czar-takes-on-new-role/"}}
+  ]
+}

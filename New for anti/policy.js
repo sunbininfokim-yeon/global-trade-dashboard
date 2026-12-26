@@ -138,13 +138,13 @@
 
   // 예산 (PR #758 handoff): static public data, loads only on entry.
   let budgetPromise = null;
-  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=5')
+  const loadBudget = () => (budgetPromise ||= import('/policy-budget/view.mjs?v=6')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { budgetPromise = null; throw err; }));
 
   // 부처별 보고서·지시·규제·의회·예산: static snapshots, no policy API needed.
   let departmentsPromise = null;
-  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=3')
+  const loadDepartments = () => (departmentsPromise ||= import('/policy-executive/view.mjs?v=7')
     .then(async (module) => { await module.prepare(); return module; })
     .catch((err) => { departmentsPromise = null; throw err; }));
 
@@ -809,7 +809,7 @@
   function viewPolicyArea(areaId, overview, extra) {
     const listed = (overview?.policy_areas || []).find((a) => a.policy_area_id === areaId);
     if (!listed) return shell(empty('분류를 찾을 수 없습니다'));
-    return shell(card(`${listed.name} · 관련 법안`, billListBody(extra.billPage)));
+    return shell(`<section class="policy-block" data-policy-polls data-policy-area="${esc(listed.name)}" hidden></section>${card(`${listed.name} · 관련 법안`, billListBody(extra.billPage))}`);
   }
 
   // A CFR title lists the regulations filed under it. Executive orders are
@@ -1050,6 +1050,7 @@
             <button type="button" data-budget-finance-load>예산·재정 근거 보기</button>
             <div data-budget-finance-result aria-live="polite"></div>
           </section>
+          <section class="policy-block" data-policy-polls hidden></section>
           ${collapsibleCard('bill-actions', '진행 이력', actionsBody, actions.length)}
         </div>
         <div class="policy-col">
@@ -1395,6 +1396,12 @@
     viewCleanup = null;
     const { view, id } = current();
     host.innerHTML = (VIEWS[view] || viewCongress)(id, overview, viewData);
+    const pollSlot = host.querySelector('[data-policy-polls]');
+    if (pollSlot) {
+      import('/js/elections/country-explorer/special/usa-opinion-polls.js?v=2')
+        .then((module) => module.mountPolicyPolls(pollSlot, { billId: view === 'bill' ? id : null, area: pollSlot.dataset.policyArea }))
+        .catch(() => {}); // 보조 블록이다. 실패하면 숨은 채로 두고 법안 화면은 그대로 쓴다.
+    }
     if (view === 'executive' && viewData.departments) viewCleanup = viewData.departments.mountBoard(host.querySelector('[data-us-executive]'), go);
     if ((view === 'department' || view === 'agency') && viewData.department) viewCleanup = viewData.departments.mountDepartment(host.querySelector('[data-us-department]'), viewData.department, go);
     if (view === 'investigations' && viewData.investigations) viewCleanup = viewData.investigations.mount(host.querySelector('[data-ustr-investigations]'), {id, navigate: go});

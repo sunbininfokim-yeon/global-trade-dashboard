@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>원자재 정책·전망 보고서 · ChokeMonitor</title>
+  <link rel="stylesheet" href="/site-nav.css?v=1">
+  <link rel="stylesheet" href="/commodity-outlook/outlook.css?v=2">
+  <script src="/auth-config.js?v=1"></script>
+  <script defer src="/site-nav.js?v=2"></script>
+  <script type="module" src="/commodity-outlook/page.mjs?v=3"></script>
+</head>
+<body>
+  <header data-site-nav class="site-nav-fallback"><a href="/">ChokeMonitor</a></header>
+  <main>
+    <header class="page-head">
+      <p class="crumb">정책 › 원자재 · beta</p>
+      <h1>원자재 정책·전망 보고서</h1>
+      <p class="intro">정부와 국제기구가 낸 에너지·금속·농산물 전망, 정기 보고서, 생산·탈탄소 정책과 제재를 품목별로 봅니다.</p>
+    </header>
+    <noscript><p>이 화면을 보려면 JavaScript를 켜세요.</p></noscript>
+    <section class="filters" aria-label="품목과 기관 선택">
+      <div id="sectors" class="tabs" role="group" aria-label="분류"></div>
+      <div id="commodities" class="chips" role="group" aria-label="품목"></div>
+    </section>
+    <label class="inst">기관 <select id="institution"><option value="">전체 기관</option></select></label>
+    <p id="status" role="status">불러오는 중</p>
+    <section id="block-section" aria-labelledby="block-title" hidden>
+      <div class="section-head">
+        <h2 id="block-title">품목별 전망과 보고서</h2>
+        <div class="report-types"><span>보고서 유형</span><div id="types" class="chips" role="group" aria-label="보고서 유형"></div></div>
+      </div>
+      <p class="help">지표는 가격, 수요, 생산, 과부족·재고, 수출 순입니다. 괄호 안은 앞 기간 대비 변화이고, 과부족은 양수가 공급 과잉, 음수가 부족입니다.</p>
+      <div id="blocks"></div>
+    </section>
+    <section id="policy-section" aria-labelledby="policy-title" hidden>
+      <div class="section-head">
+        <h2 id="policy-title">생산·탈탄소 정책과 제재</h2>
+        <div id="grounds" class="chips" role="group" aria-label="정책 범위"></div>
+      </div>
+      <p class="help">생산을 늘리거나 줄이는 조치, 탄소 규제, 원자재에 직접 걸린 제재입니다. 각국의 수출 규제는 <a href="/export_controls">수출통제 모니터</a>에서 봅니다.</p>
+      <div id="policies"></div>
+      <h3 id="notice-title">EU·IMO 새 발표</h3>
+      <p class="help">EU 이사회·의회·집행위와 국제해사기구 누리집에서 4시간마다 자동으로 모읍니다.</p>
+      <div id="notices"></div>
+    </section>
+    <section id="news-section" aria-labelledby="news-title" hidden>
+      <h2 id="news-title">기관 최근 발표</h2>
+      <p class="help">기관 누리집에서 4시간마다 자동으로 모은 제목입니다.</p>
+      <div id="news"></div>
+    </section>
+  </main>
+</body>
+</html>

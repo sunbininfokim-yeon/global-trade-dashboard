@@ -604,7 +604,7 @@ const noteItemsHtml = (snap) => {
             <tr class="pecr-median"><td>합계${Number.isFinite(p.total) && p.classes_sum && Math.abs(p.total - p.classes_sum) > 0.01 * p.total ? ` (주석 총계 ${pecrNum(p.total)})` : ''}</td>
                 <td class="pecr-num">${pecrNum(p.classes_sum)}</td><td></td></tr></tbody></table></div>
             <p class="fin-note">판매보증·공사손실(손실부담계약)·소송 충당부채가 매출보다 빨리 늘면 품질·원가 문제의 신호입니다. 조정 EV의 "보수적" 줄에 이 합계가 들어갑니다.</p>` : ''}
-        <p class="fin-note">출처: FY 사업보고서 원본 XBRL 주석(접수 ${finEsc(n.receipt || '—')}). 이름이 회사마다 다른 태그는 접두어로 찾고, 맥락이 엇갈리는 값은 뺐습니다.</p>
+        <p class="fin-note">출처: ${snap.source === 'SEC' ? 'FY 10-K 표준 태그' : `FY 사업보고서 원본 XBRL 주석(접수 ${finEsc(n.receipt || '—')})`}. 이름이 회사마다 다른 태그는 접두어로 찾고, 맥락이 엇갈리는 값은 뺐습니다.</p>
     </section>`;
 };
 
@@ -673,14 +673,20 @@ const financialKpisHtml = (snap) => {
 const SEG_CHECK = { segment_total: '보고서의 부문 합계 행', income_statement: '손익계산서 매출(조정 항목 반영)',
     income_statement_external: '손익계산서 매출(부문 매출이 이미 외부 매출 기준)' };
 const segPct = (v, sign = false) => (Number.isFinite(v) ? `${sign && v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%` : '—');
+// 미국 10-K 지역 행은 ISO 나라 코드로 온다 (country:US)
+const segLabel = (r) => {
+    if (!r.country) return r.label;
+    try { return new Intl.DisplayNames(['ko'], { type: 'region' }).of(r.country) || r.label; } catch { return r.label; }
+};
 const segTableHtml = (b, fy) => {
+    const opName = b.op_label || '영업이익';
     const op = b.has_operating_income;
     const assets = b.has_assets && op;
     const opSum = op ? b.rows.reduce((a, r) => a + Math.max(r.op || 0, 0), 0) : 0;
     const adj = Object.entries(b.reconciling_items || {}).filter(([, v]) => Number.isFinite(v) && v !== 0);
     return `<div class="co-table-wrap"><table class="co-table pecr-table">
-        <thead><tr><th>${finEsc(b.label)}</th><th>매출 FY${fy}</th><th>비중</th><th>전년비</th>${op ? '<th>영업이익</th><th>이익률</th><th>이익 전년비</th><th>이익 기여</th>' : ''}${assets ? '<th>부문 자산</th><th>자산수익률</th><th>EBITDA 마진</th>' : ''}</tr></thead>
-        <tbody>${b.rows.map((r) => `<tr><td>${finEsc(r.label)}</td><td class="pecr-num">${pecrNum(r.revenue)}</td><td class="pecr-num">${segPct(r.share)}</td>
+        <thead><tr><th>${finEsc(b.label)}</th><th>매출 FY${fy}</th><th>비중</th><th>전년비</th>${op ? `<th>${finEsc(opName)}</th><th>이익률</th><th>이익 전년비</th><th>이익 기여</th>` : ''}${assets ? '<th>부문 자산</th><th>자산수익률</th><th>EBITDA 마진</th>' : ''}</tr></thead>
+        <tbody>${b.rows.map((r) => `<tr><td>${finEsc(segLabel(r))}</td><td class="pecr-num">${pecrNum(r.revenue)}</td><td class="pecr-num">${segPct(r.share)}</td>
             <td class="pecr-num">${segPct(r.revenue_yoy, true)}</td>${op ? `<td class="pecr-num">${pecrNum(r.op)}</td><td class="pecr-num">${segPct(r.margin)}</td>
             <td class="pecr-num">${segPct(r.op_yoy, true)}</td><td class="pecr-num">${opSum > 0 && r.op > 0 ? segPct(r.op / opSum) : '—'}</td>` : ''}${assets
                 ? `<td class="pecr-num">${pecrNum(r.assets)}</td><td class="pecr-num">${segPct(r.roa)}</td><td class="pecr-num">${segPct(r.ebitda_margin)}</td>` : ''}</tr>`).join('')}
@@ -694,12 +700,13 @@ const segHistoryHtml = (snap) => {
     const years = [...new Set(labels.flatMap((k) => Object.keys(h[k])))].sort().slice(-5);
     if (years.length < 2 || !labels.length) return '';
     const cell = (k, y, m) => pecrNum(h[k][y]?.[m]);
+    const opName = (snap.segments.breakdowns || []).find((b) => b.kind === 'segment')?.op_label || '영업이익';
     return `<div class="co-table-wrap"><table class="co-table pecr-table">
         <thead><tr><th>부문</th>${years.map((y) => `<th>FY${y}</th>`).join('')}</tr></thead><tbody>
         ${labels.map((k) => `<tr><td><b>${finEsc(k)}</b> 매출</td>${years.map((y) => `<td class="pecr-num">${cell(k, y, 'revenue')}</td>`).join('')}</tr>
-            ${years.some((y) => Number.isFinite(h[k][y]?.op)) ? `<tr><td class="fin-note">　영업이익</td>${years.map((y) => `<td class="pecr-num">${cell(k, y, 'op')}</td>`).join('')}</tr>` : ''}`).join('')}
+            ${years.some((y) => Number.isFinite(h[k][y]?.op)) ? `<tr><td class="fin-note">　${finEsc(opName)}</td>${years.map((y) => `<td class="pecr-num">${cell(k, y, 'op')}</td>`).join('')}</tr>` : ''}`).join('')}
         </tbody></table></div>
-        <p class="fin-note">사업보고서 3개(각각 당기·전기)의 영업부문 주석을 부문 이름으로 이어 붙였습니다. 부문 매출은 부문간 거래 제거 전 기준일 수 있습니다.</p>`;
+        <p class="fin-note">${snap.source === 'SEC' ? '최근 10-K 한 부에 실린 3개 연도입니다.' : '사업보고서 3개(각각 당기·전기)의 영업부문 주석을 부문 이름으로 이어 붙였습니다.'} 부문 매출은 부문간 거래 제거 전 기준일 수 있습니다.</p>`;
 };
 
 // 복합기업(삼성물산 등): 업종이 다른 사업이 한 회사에 묶여 있어 부문별로 나눠 본다.
@@ -736,8 +743,33 @@ const segmentsHtml = (snap) => {
             ? `항목의 합이 ${finEsc(SEG_CHECK[b.reconciled_against] || '총매출')}과 맞습니다(±1.5%).`
             : `<b class="pecr-flag">일부 항목만 공시 — 참고용.</b> 항목 합 ${pecrNum(b.sum_revenue)}, 손익계산서 매출 ${pecrNum(b.face_revenue)}의 ${Math.round(b.sum_revenue / b.face_revenue * 100)}%.`}</p>`).join('')}
         ${snap.pe_cr?.industry === 'conglomerate' ? '' : segHistoryHtml(snap)}
-        <p class="fin-note">출처: FY${finEsc(fy)} 사업보고서 원본 XBRL의 영업부문·수익 구분 주석(접수 ${finEsc(seg.receipt || '—')}). 부문 매출은 부문간 거래 제거 전 금액일 수 있습니다.
-            제품별 단가·출하량(예: HBM 비중)은 공시되지 않습니다.</p></section>`;
+        <p class="fin-note">${snap.source === 'SEC'
+            ? `출처: FY${finEsc(fy)} 10-K 원본 XBRL의 부문·매출 구분 주석. 부문 이름은 공시 원문입니다. 부문 매출은 부문간 거래 제거 전 금액일 수 있습니다.
+                ${seg.url ? `<a href="${finEsc(seg.url)}" target="_blank" rel="noopener">10-K 원문 보기</a>` : ''}`
+            : `출처: FY${finEsc(fy)} 사업보고서 원본 XBRL의 영업부문·수익 구분 주석(접수 ${finEsc(seg.receipt || '—')}). 부문 매출은 부문간 거래 제거 전 금액일 수 있습니다.
+            제품별 단가·출하량(예: HBM 비중)은 공시되지 않습니다.`}</p></section>`;
+};
+
+// 미국 10-K 본문 표의 운영 지표와 주요 고객 비중 (dart_kfa/sec_operating.py, sec_segments.py)
+const secOperatingHtml = (snap) => {
+    const o = snap.operating_metrics;
+    const cust = snap.segments?.major_customers || [];
+    if (!o && !cust.length) return '';
+    const num = (v) => (Number.isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—');
+    const years = o?.rows ? [...new Set(o.rows.flatMap((r) => Object.keys(r.values)))].sort() : [];
+    const cat = (r) => finEsc(o.categories[r.category] || r.category);
+    const link = (o || snap.segments)?.url;
+    return `<section class="pecr-section"><h3>${o ? '운영 지표 — 10-K 본문' : '주요 고객 — 10-K 주석'} (FY${finEsc(snap.fiscal_year)})</h3>
+        ${o?.rows ? `<div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>지표</th><th>항목 (원문)</th><th>단위 (원문)</th>${years.map((y) => `<th>FY${y}</th>`).join('')}</tr></thead>
+            <tbody>${o.rows.map((r) => `<tr><td>${cat(r)}</td><td>${finEsc([r.section, r.label].filter(Boolean).join(' › '))}</td><td>${finEsc(r.unit || '—')}</td>
+                ${years.map((y) => `<td class="pecr-num">${num(r.values[y])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+        ${o?.by_segment ? `<div class="co-table-wrap"><table class="co-table pecr-table">
+            <thead><tr><th>부문별 FY${finEsc(o.fiscal_year)}</th>${o.by_segment.columns.map((c) => `<th>${finEsc(c)}</th>`).join('')}</tr></thead>
+            <tbody>${o.by_segment.rows.map((r) => `<tr><td>${finEsc(r.label)}</td>${r.values.map((v) => `<td class="pecr-num">${num(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+        ${cust.length ? `<p class="fin-note"><b>주요 고객 비중</b> ${cust.map((c) => `${finEsc(c.name)} ${(c.share * 100).toFixed(0)}%`).join(' · ')} (매출 기준. 매출의 10%가 넘는 고객은 공시 의무)</p>` : ''}
+        <p class="fin-note">${o ? '회사가 10-K 표에 적은 값을 그대로 옮겼고, 단가·원가의 금액 단위는 달러(항공은 센트)입니다.' : '고객 이름은 공시 원문입니다. 회사가 이름을 밝히지 않으면 Customer A처럼 나옵니다.'}
+            ${link ? `<a href="${finEsc(link)}" target="_blank" rel="noopener">10-K 원문 보기</a>` : ''}</p></section>`;
 };
 
 const backlogHtml = (snap) => {
@@ -842,7 +874,7 @@ const invGrowthHtml = (inv, live) => {
             <thead><tr><th>항목</th>${years.map((y) => `<th>FY${y}</th>`).join('')}<th>전년비</th><th>3년 연평균</th></tr></thead>
             <tbody>${keys.map((k) => `<tr><td>${finEsc(g[k].label)}</td>${years.map((y) => `<td class="pecr-num">${cell(k, y)}</td>`).join('')}
                 <td>${invPct(g[k].yoy)}</td><td>${invPct(g[k].cagr_3y)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="fin-note">사업보고서 3개(당기·전기·전전기씩)로 5년을 잇고, 두 보고서가 같은 연도를 보이면 최신 보고서(재작성 반영) 값을 씁니다.
+        <p class="fin-note">${PECR_CUR === 'USD' ? '10-K' : '사업보고서'} 여러 해분(당기·전기·전전기씩)으로 5년을 잇고, 두 보고서가 같은 연도를 보이면 최신 보고서(재작성 반영) 값을 씁니다.
             ${peg !== null ? `<b>PEG ${invX(peg)}</b> = PER(최근 4분기) ${invX(live.per_ltm, 1)} ÷ EPS 3년 연평균 성장률 ${(eps * 100).toFixed(1)}. 1 미만이면 성장 대비 싸다는 뜻으로 흔히 읽습니다.`
                 : 'PEG는 PER과 EPS 3년 성장률이 모두 양수일 때만 계산합니다.'}</p></section>`;
 };
@@ -914,7 +946,7 @@ const invScoresHtml = (inv, live) => {
     </section>`;
 };
 
-const invShareholderHtml = (inv, live) => {
+const invShareholderHtml = (inv, live, snap = {}) => {
     const s = inv.shareholder || {};
     const dv = s.dividends || {};
     const fy = String(inv.fiscal_year);
@@ -943,7 +975,7 @@ const invShareholderHtml = (inv, live) => {
             <tr><td>현금배당 총액</td>${ys.map((y) => `<td class="pecr-num">${pecrNum(dv.cash_dividends_total?.[y])}</td>`).join('')}</tr>
             <tr><td>배당성향 (연결)</td>${ys.map((y) => `<td class="pecr-num">${Number.isFinite(dv.payout_ratio?.[y]) ? `${(dv.payout_ratio[y] * 100).toFixed(1)}%` : '—'}</td>`).join('')}</tr>
             <tr><td>배당수익률 (공시)</td>${ys.map((y) => `<td class="pecr-num">${Number.isFinite(dv.dividend_yield_reported?.[y]) ? `${(dv.dividend_yield_reported[y] * 100).toFixed(1)}%` : '—'}</td>`).join('')}</tr>
-            </tbody></table></div>` : `<p class="fin-note">${dv.none_paid ? '최근 3개 사업연도 현금배당이 없습니다(배당에 관한 사항 공시 기준).' : '배당에 관한 사항 공시가 없습니다.'}</p>`}
+            </tbody></table></div>` : `<p class="fin-note">${dv.none_paid ? `최근 3개 사업연도 현금배당이 없습니다(${snap.source === 'SEC' ? '10-K' : '배당에 관한 사항 공시'} 기준).` : dv.status === 'dps_not_tagged' ? '배당은 지급했지만 주당 금액이 태그돼 있지 않습니다.' : '배당에 관한 사항 공시가 없습니다.'}</p>`}
         <div class="fin-cards">
             <div class="fin-card pecr-card"><span class="fin-card-title">총주주환원율</span><span class="fin-card-value">${invPct(tp)}</span>
                 <p class="fin-card-plain">(FY${finEsc(fy)} 현금배당 ${pecrNum(tp.dividends)} + 자사주 매입 ${pecrNum(tp.buyback)}) ÷ 지배주주 순이익.
@@ -975,9 +1007,9 @@ const invMetricsView = (snap) => {
     const inv = snap.investor_metrics;
     if (!inv) return '<p class="fin-note">이 스냅샷에는 투자지표가 아직 없습니다. 다음 엔진 재생성 때 채워집니다.</p>';
     const live = pecrLive(snap);
-    return conglomerateHtml(snap) + (snap.pe_cr?.industry === 'financial' ? pecrRegulatory(snap) : '') + financialKpisHtml(snap) + kitIndustryHtml(snap) + segmentsHtml(snap) + subsidiariesHtml(snap) + backlogHtml(snap) + invGrowthHtml(inv, live) + seasonHtml(snap) + (snap.pe_cr?.industry === 'financial' ? '' : liquidityHtml(snap)) + invReturnsHtml(inv) + invQualityHtml(inv) + noteItemsHtml(snap) + invScoresHtml(inv, live) + invShareholderHtml(inv, live)
-        + `<p class="fin-note">재무제표: OpenDART 사업보고서 FY${(inv.years || [])[0] || ''}~FY${inv.fiscal_year} ${snap.fs_div === 'OFS' ? '별도' : '연결'}.
-            배당: 사업보고서 배당에 관한 사항. 자기주식: 자기주식 취득 및 처분 현황. 시세가 필요한 값(PEG, 시가 Z, 수익률)은 일별 시가총액으로 계산합니다.</p>`;
+    return conglomerateHtml(snap) + (snap.pe_cr?.industry === 'financial' ? pecrRegulatory(snap) : '') + financialKpisHtml(snap) + kitIndustryHtml(snap) + segmentsHtml(snap) + secOperatingHtml(snap) + subsidiariesHtml(snap) + backlogHtml(snap) + invGrowthHtml(inv, live) + seasonHtml(snap) + (snap.pe_cr?.industry === 'financial' ? '' : liquidityHtml(snap)) + invReturnsHtml(inv) + invQualityHtml(inv) + noteItemsHtml(snap) + invScoresHtml(inv, live) + invShareholderHtml(inv, live, snap)
+        + `<p class="fin-note">재무제표: ${snap.source === 'SEC' ? 'SEC 10-K' : 'OpenDART 사업보고서'} FY${(inv.years || [])[0] || ''}~FY${inv.fiscal_year} ${snap.fs_div === 'OFS' ? '별도' : '연결'}.
+            ${snap.source === 'SEC' ? '배당·자사주 매입: 10-K 표준 태그.' : '배당: 사업보고서 배당에 관한 사항. 자기주식: 자기주식 취득 및 처분 현황.'} 시세가 필요한 값(PEG, 시가 Z, 수익률)은 일별 시가총액으로 계산합니다.</p>`;
 };
 
 // PE 실사: EV에 더하는 부채성 항목과 빼는 비영업자산.
@@ -1270,6 +1302,7 @@ const pecrViewHtml = (data, view) => {
             : '<p class="fin-note">엔진 스냅샷이 없어 출자 관계도를 그릴 수 없습니다.</p>';
     }
     PECR_CUR = snap?.currency || 'KRW';
+    if (view === 'dividend') return divCalcView(data);      // calculator-dividend.js
     if (!snap) {
         return `<div class="fin-empty"><p class="fin-empty-title">이 기업은 아직 PE·CR 엔진 스냅샷이 없습니다</p>
             <p>이 회사의 엔진 분석을 자동으로 요청했습니다. 요청은 30분마다 처리돼, 보통 <b>30분~1시간 뒤 다시 열면</b> 투자지표·CR·PE·딜 탭이 채워집니다
@@ -1319,6 +1352,7 @@ const pecrViewHtml = (data, view) => {
 const pecrBind = (out, data, rerender) => {
     if (data.pecr) pecrBindDetails(out, data.pecr);
     if (KFA_VIEW === 'gov') govBind(out, data.pecr);
+    if (KFA_VIEW === 'dividend') divCalcBind(out);
     if (KFA_VIEW === 'struct' && data.pecr) govStructFill(out, data.pecr);
     out.querySelectorAll('[data-lbo]').forEach((el) => el.addEventListener('input', () => {
         const v = Number(el.value);

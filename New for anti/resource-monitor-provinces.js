@@ -6,6 +6,16 @@
 (() => {
     const DIR = '/public/data/resource_provinces';
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Natural Earth gives two Russian regions the same Korean name, and Shaanxi and Shanxi too;
+    // few people know the Kuzbass as 케메로보. It has the codes of Moscow city and oblast
+    // the wrong way round (the oblast is the large one). The Canadian territories were cut short.
+    const NAME = {
+        'RU-ALT': '알타이 지방', 'RU-MOW': '모스크바주', 'RU-MOS': '모스크바시', 'RU-KEM': '케메로보(쿠즈바스)',
+        'CN-SN': '산시성(섬서)', 'CN-SX': '산시성(산서)', 'CN-X01~': '파라셀 군도',
+        'CA-YT': '유콘 준주', 'CA-NT': '노스웨스트 준주', 'CA-NU': '누나부트 준주', 'CA-NL': '뉴펀들랜드 래브라도',
+        'US-WA': '워싱턴주',
+    };
+    const label = (p) => NAME[p.code] || p.name_ko || p.name;
     let index = null;
     const cache = new Map(); // iso -> data | null once settled
     const pending = new Map();
@@ -23,6 +33,7 @@
     };
     const ready = (iso) => !!cache.get(iso);
     const settled = (iso) => cache.has(iso);
+    const features = (iso) => cache.get(iso)?.features || [];
 
     const inRing = (x, y, ring) => {
         let hit = false;
@@ -51,10 +62,11 @@
     const isLayer = (info) => info?.layer?.id === 'resource-monitor-provinces' && !!info.object?.properties;
     // facilities = the points on the map now, or null when the map shows something else.
     const tooltip = (info, facilities) => {
-        const { name, name_ko: ko } = info.object.properties;
+        const { name } = info.object.properties;
+        const ko = label(info.object.properties);
         const n = facilities && facilities.filter((f) => contains(info.object.geometry, f.location.lon, f.location.lat)).length;
         return `<div class="tooltip-title">${esc(ko || name)}</div>${ko && name && ko !== name ? `<div class="tooltip-stat"><span>${esc(name)}</span></div>` : ''}${
             facilities ? `<div class="tooltip-stat"><span>지도에 표시된 시설</span><span>${n.toLocaleString('ko-KR')}곳</span></div>` : ''}`;
     };
-    window.ResourceMonitorProvinces = { load, ready, settled, layers, isLayer, tooltip, contains };
+    window.ResourceMonitorProvinces = { load, ready, settled, features, label, layers, isLayer, tooltip, contains };
 })();

@@ -4,40 +4,13 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import budget  # noqa: E402
 import classify as C  # noqa: E402
+import events as E  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("commodity_articles_build", Path(__file__).resolve().parents[1] / "build.py")
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
-
-
-def site(name, iso, goods):
-    return {"id": f"{iso}:{name}", "name": name, "country_iso3": iso, "commodities": goods}
-
-
-SITES = [site("Los Bronces", "CHL", ["copper"]), site("Flood Oil and Gas Field (Alberta, Canada)", "CAN", ["gas"]), site("Jordan Coal Mine", "USA", ["coal"]),
-         site("Timah Nickel", "IDN", ["nickel"]), site("Cote", "CAN", ["gold"]), site("Nickel West", "AUS", ["nickel"])]
-
-
-def found(title, countries, goods):
-    table = B.name_table(SITES, {("jordan",)})
-    return [f["name"] for f in B.facilities_in(title, countries, goods, table, 5)]
-
-
-class Link(unittest.TestCase):
-    def test_name_country_and_commodity_must_all_fit(self):
-        self.assertEqual(found("Chile orders suspension of Los Bronces copper mine", ["CHL"], ["copper"]), ["Los Bronces"])
-        self.assertEqual(found("Los Bronces copper mine", ["PER"], ["copper"]), [])
-        self.assertEqual(found("PT Timah posts record profits", ["IDN"], ["tin"]), [])
-
-    def test_everyday_words_and_places_are_not_facilities(self):
-        self.assertEqual(found("European gas slides on LNG flood and milder weather", [], ["gas"]), [])
-        self.assertEqual(found("Jordan coal imports rise", ["USA"], ["thermal_coal"]), [])
-        self.assertEqual(found("West nickel output", ["AUS"], ["nickel"]), [])
-
-    def test_accents_fold_and_a_lone_name_needs_a_mining_word_beside_it(self):
-        self.assertEqual(found("Iamgold nearly doubles Côté gold reserves", [], ["gold"]), ["Cote"])
-        self.assertEqual(found("Côté speaks at summit", [], ["gold"]), [])
 
 
 class Pool(unittest.TestCase):
@@ -54,14 +27,15 @@ class Pool(unittest.TestCase):
 
     def test_real_pool_has_no_repeat_and_no_export_notice(self):
         import json
-        doc = B.build(answer=lambda items: {})
+        doc, _ = B.build(answer=lambda items: {}, detail=lambda prompt: None)
         reports = json.loads((B.DATA / "commodity_reports_v1.json").read_text(encoding="utf-8"))
         board = {i for ids in reports["boards"].values() for i in ids}
         self.assertTrue(doc["items"])
         self.assertFalse(board & {r["id"] for r in doc["items"]})
         urls = [r["url"] for r in doc["items"] if r["kind"] != "measure"]
         self.assertEqual(len(urls), len(set(urls)))
-        self.assertFalse(any("names" in r for r in doc["items"]))
+        self.assertFalse(any(k in r for r in doc["items"] for k in ("source", "action")))
+        self.assertTrue(any(r.get("facilities") for r in doc["items"]))
 
 
 class Sort(unittest.TestCase):
@@ -91,9 +65,59 @@ class Sort(unittest.TestCase):
         def broken(*_):
             raise OSError("down")
         quiet = lambda *_: None
-        self.assertEqual(C.ask([{"key": "a", "title": "t"}], "k", broken, quiet), {})
+        self.assertEqual(C.ask([{"key": "a", "title": "t"}], api_key="k", post=broken, report=quiet), {})
         reply = lambda *_: {"candidates": [{"content": {"parts": [{"text": '[{"key":"a","type":"nonsense"},{"key":"zz","type":"issue"},{"key":"b","type":"price"}]'}]}}]}
-        self.assertEqual(C.ask([{"key": "a", "title": "t"}, {"key": "b", "title": "t"}], "k", reply, quiet), {"b": ("price", "unclear")})
+        self.assertEqual(C.ask([{"key": "a", "title": "t"}, {"key": "b", "title": "t"}], api_key="k", post=reply, report=quiet), {"b": ("price", "unclear")})
+
+
+class Events(unittest.TestCase):
+    TODAY = "2026-12-24"
+
+    def row(self, id_, title, goods=("lithium",), countries=("ZWE",), date="2026-12-20", **more):
+        return {"id": id_, "kind": "news", "title": title, "date": date, "commodities": list(goods), "countries": list(countries), "type": "issue", "type_by": "gemini", **more}
+
+    def reply(self, **by_key):
+        base = dict(flows=True, country="ZWE", cause="trade", stage="considered", effects=[], size="", event="new", name_ko="리튬 수출 금지")
+        return lambda prompt: [{**base, "key": k, **v} for k, v in by_key.items()]
+
+    def test_same_event_gathers_and_the_newest_stage_wins(self):
+        rows = [self.row("a", "Ban on 5 firms", date="2026-12-10"), self.row("b", "Ban weighed", date="2026-12-22")]
+        found = E.group(rows, [], today=self.TODAY, ask=self.reply(a=dict(stage="announced", size="5 firms"), b={}))
+        self.assertEqual([(e["name_ko"], e["count"], e["stage"], e["size"]) for e in found], [("리튬 수출 금지", 2, "considered", "5 firms")])
+
+    def test_an_event_is_not_joined_across_country_or_commodity(self):
+        rows = [self.row("a", "x"), self.row("b", "y", countries=("CHL",)), self.row("c", "z", goods=("gold",))]
+        E.group(rows, [], today=self.TODAY, ask=self.reply(a={}, b=dict(country="CHL"), c={}))
+        self.assertEqual(len({r["event"] for r in rows}), 3)
+
+    def test_unrelated_news_leaves_the_list_and_invented_sizes_are_dropped(self):
+        rows = [self.row("a", "Rescue goes on"), self.row("b", "Mine cuts output")]
+        found = E.group(rows, [], today=self.TODAY, ask=self.reply(a=dict(flows=False), b=dict(size="40%")))
+        self.assertEqual((rows[0]["type"], "event" in rows[0]), ("other", False))
+        self.assertNotIn("size", found[0])
+
+    def test_answers_are_carried_not_asked_again(self):
+        rows = [self.row("a", "x"), self.row("b", "Rescue")]
+        first = E.group(rows, [], today=self.TODAY, ask=self.reply(a={}, b=dict(flows=False)))
+
+        def never(prompt):
+            raise AssertionError("asked again")
+        again = [self.row("a", "x"), self.row("b", "Rescue")]
+        second = E.group(again, [], {"events": first, "items": rows}, today=self.TODAY, ask=never)
+        self.assertEqual((again[0]["event"], again[1]["type"], second), (rows[0]["event"], "other", first))
+
+    def test_curated_measures_are_events_without_asking(self):
+        m = {"id": "chl-x", "name_ko": "광산 정지", "commodities": ["copper"], "iso3": "CHL", "kind": "government_measure", "lever": "suspension", "supply_effect": "decrease"}
+        rows = [self.row("a", "t", goods=("copper",), countries=("CHL",), measure_ids=["chl-x"], action="issued", type_by="measure")]
+        found = E.group(rows, [m], today=self.TODAY, ask=lambda prompt: self.fail("asked"))
+        self.assertEqual((found[0]["id"], found[0]["cause"], found[0]["stage"], found[0]["effects"][0]["dir"]), ("m:chl-x", "disruption", "in_force", "down"))
+
+    def test_the_monthly_limit_stops_the_calls(self):
+        purse = budget.Budget({"2026-12": {"in": 0, "out": 10 ** 6, "calls": 9}}, "2026-12")
+        self.assertFalse(purse.open)
+        post = lambda *_: self.fail("called over the limit")
+        self.assertEqual(C.ask([{"key": "a", "title": "t"}], purse, api_key="k", post=post, report=lambda *_: None), {})
+        self.assertTrue(budget.Budget(purse.ledger, "2027-01").open)
 
 
 if __name__ == "__main__":

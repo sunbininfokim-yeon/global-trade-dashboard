@@ -1,19 +1,23 @@
 /**
  * 공용 기사 묶음 (window.CommodityArticles)
  *
- * One pool for the trade screens and the resource monitor, written by
- * scripts/commodity_articles/build.py from the reports, news and government
- * steps already collected. The resource monitor must not grow a collector of
- * its own: add a source to scripts/commodity_reports and it shows in both.
+ * Right pane of the resource monitor: every article and report about the place,
+ * commodity or site chosen on the left, sorted by kind of news. Supply issues are
+ * shown as events, each with its headlines folded under it.
+ *
+ * Data: commodity_articles_v1.json, joined by scripts/commodity_articles/build.py from
+ * what the reports, facility-news and measures steps collected. Add a source to one of
+ * those; a screen must not read a news file of its own.
  */
 (function () {
     'use strict';
     const URL_DATA = '/public/data/commodity_articles_v1.json';
     const SHOWN = 12;
+    const EVENTS_SHOWN = 8;
     const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력' };
     const TYPE_ORDER = ['issue', 'outlook', 'status', 'price', 'other'];
     const NOTE = {
-        issue: '생산 중단, 사고, 쿼터, 관세처럼 공급·수요·교역을 바꾸는 일', outlook: '앞으로의 수급과 가격 예측', status: '이미 집계된 생산, 재고, 교역 수치와 정기 보고서',
+        issue: '생산 중단, 사고, 쿼터, 관세처럼 공급·수요·교역을 바꾸는 일을 사건별로 묶었습니다.', outlook: '앞으로의 수급과 가격 예측', status: '이미 집계된 생산, 재고, 교역 수치와 정기 보고서',
         price: '가격 움직임과 시장 분위기', other: '투자, 탐사, 기술, 행사 등 수급에 바로 영향이 없는 소식',
     };
     const IMPACT = { tighter: ['decrease', '↓ 공급 감소'], looser: ['increase', '↑ 공급 증가'] };
@@ -29,61 +33,93 @@
             .catch((e) => { console.warn('[commodity-articles]', e); failed = true; pending = null; });
         return pending;
     };
-    /** Article commodities behind one resource-monitor menu. */
-    const goodsOf = (d, key) => (key === 'oil_gas' ? ['oil', 'gas'] : [key]).flatMap((k) => d.goods[k] || [k]);
-    const forCountry = (d, iso, key) => {
-        const goods = new Set(goodsOf(d, key));
-        return d.items.filter((r) => r.countries.includes(iso) && r.commodities.some((c) => goods.has(c)));
+    const goodsOf = (d, key) => new Set((key === 'oil_gas' ? ['oil', 'gas'] : [key]).flatMap((k) => d.goods[k] || [k]));
+    /** Articles for the view: a commodity, or the power stations / ports it asks for. */
+    function rowsFor(d, v) {
+        const goods = goodsOf(d, v.key);
+        return d.items.filter((r) => {
+            if (v.iso && !r.countries.includes(v.iso)) return false;
+            const site = v.kind && r.facilities?.some((f) => f.kind === v.kind && (!v.iso || f.iso3 === v.iso));
+            return v.kind === 'power' ? site : site || r.commodities.some((c) => goods.has(c));
+        });
+    }
+    const link = (r) => {
+        const title = esc(r.title_ko || r.title);
+        return /^https?:\/\//.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.title)}">${title}</a>` : title;
     };
-    const forFacility = (d, id) => d.items.filter((r) => r.facilities?.some((f) => f.id === id));
+    const more = (rows, first, one, wrap) => `${wrap(rows.slice(0, first).map(one).join(''))}${rows.length > first ? `<details class="cm-more"><summary>${rows.length - first}건 더 보기</summary>${wrap(rows.slice(first).map(one).join(''))}</details>` : ''}`;
 
-    function rowHtml(d, r, iso, chips) {
+    function sitesHtml(r, iso) {
         const seen = new Set();
-        const sites = chips ? (r.facilities || []).filter((f) => f.iso3 === iso && !seen.has(f.name) && seen.add(f.name)) : [];
+        const sites = (r.facilities || []).filter((f) => (!iso || f.iso3 === iso) && !seen.has(f.name) && seen.add(f.name));
+        return sites.slice(0, 3).map((f) => `<button type="button" class="ec-filter" data-ca-site="${esc(f.id)}">${esc(f.name)}</button>`).join('');
+    }
+    function rowHtml(d, r, iso) {
         const [impact, impactKo] = IMPACT[r.impact] || [];
         const edge = r.supply_effect || impact;
-        const effect = !r.supply_effect && impact ? `<span class="cm-pill cm-${impact}">${impactKo}</span>` : r.supply_effect ? `<span class="cm-pill cm-${esc(r.supply_effect)}">${ARROW[r.supply_effect] || ''} ${esc(d.effects[r.supply_effect] || r.supply_effect)}</span>` : '';
-        const title = esc(r.title_ko || r.title);
+        const effect = r.supply_effect ? `<span class="cm-pill cm-${esc(r.supply_effect)}">${ARROW[r.supply_effect] || ''} ${esc(d.effects[r.supply_effect] || r.supply_effect)}</span>`
+            : impact ? `<span class="cm-pill cm-${impact}">${impactKo}</span>` : '';
         return `<li class="cm-news${edge ? ` cm-edge cm-edge-${esc(edge)}` : ''}">
-            <div class="cm-top">${effect}<span class="cm-when">${esc(r.date)}</span><span class="cm-country">${KIND[r.kind] || ''}</span></div>
-            ${/^https?:\/\//.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}
-            <span class="cm-meta">${esc(r.agency)}</span>${sites.map((f) => `<button type="button" class="ec-filter" data-rm-fac="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</li>`;
+            <div class="cm-top">${effect}<span class="cm-when">${esc(r.date || '날짜 미확인')}</span><span class="cm-country">${KIND[r.kind] || ''}</span></div>
+            ${link(r)}${r.summary_ko ? `<span class="cm-meta">${esc(r.summary_ko)}</span>` : ''}<span class="cm-meta">${esc(r.agency)}${r.unread ? ' · 원문 미확인' : ''}</span>${sitesHtml(r, iso)}</li>`;
     }
-    function listHtml(d, rows, iso, chips) {
-        const one = (r) => rowHtml(d, r, iso, chips);
-        const rest = rows.slice(SHOWN);
-        return `<ul class="cm-newslist">${rows.slice(0, SHOWN).map(one).join('')}</ul>${rest.length ? `<details class="cm-more"><summary>${rest.length}건 더 보기</summary><ul class="cm-newslist">${rest.map(one).join('')}</ul></details>` : ''}`;
-    }
-    const waiting = () => (failed ? '<p class="rm-small rm-dim">기사를 불러오지 못했습니다.</p>' : '<p class="ec-empty">기사를 불러오는 중…</p>');
+    const listHtml = (d, rows, iso) => more(rows, SHOWN, (r) => rowHtml(d, r, iso), (x) => `<ul class="cm-newslist">${x}</ul>`);
 
-    /**
-     * Right pane of the resource monitor: one list per kind of news, supply events first.
-     * v: { iso, key, type, facility: { id, name } | null, who, what }
-     */
+    const place = (d, v, iso) => v.nameOf && !['WLD', 'EUU'].includes(iso) ? v.nameOf(iso) : d.country_names[iso] || iso;
+    /** Which way supply moves for the reader's country, else for buyers elsewhere, else as told. */
+    const mainEffect = (e, iso) => {
+        const s = (e.effects || []).filter((x) => x.side === 'supply');
+        return s.find((x) => x.where === iso) || s.find((x) => x.where === 'WLD') || s[0];
+    };
+    function eventHtml(d, e, rows, v) {
+        const lead = e.stage === 'ended' ? null : mainEffect(e, v.iso);
+        const edge = lead ? (lead.dir === 'down' ? 'decrease' : 'increase') : null;
+        const effects = (e.effects || []).map((x) => `<span class="cm-pill cm-${x.side === 'supply' ? (x.dir === 'down' ? 'decrease' : 'increase') : 'active'}">${esc(place(d, v, x.where))} ${x.side === 'supply' ? '공급' : '수요'} ${x.dir === 'down' ? '↓' : '↑'}</span>`).join('');
+        const one = (r) => `<li><span class="cm-when">${esc(r.date)}</span> ${link(r)} <span class="cm-basis">${esc(r.agency)}</span></li>`;
+        const site = rows.find((r) => r.facilities?.length);
+        return `<article class="cm-news${edge ? ` cm-edge cm-edge-${edge}` : ''}">
+            <div class="cm-top"><span class="cm-pill">${esc(d.stages[e.stage])}</span><b class="cm-name">${esc(e.name_ko)}</b></div>
+            <span class="cm-meta">${esc([v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
+            ${effects ? `<div class="cm-top">${effects}</div>` : ''}${site ? sitesHtml(site, v.iso) : ''}
+            <details class="cm-more"><summary>기사 ${rows.length}건</summary><ul class="cm-events">${rows.map(one).join('')}</ul></details></article>`;
+    }
+    function issuesHtml(d, rows, v) {
+        const byEvent = new Map();
+        for (const r of rows) if (r.event) byEvent.set(r.event, [...(byEvent.get(r.event) || []), r]);
+        const events = d.events.filter((e) => byEvent.has(e.id)); // already in order of importance
+        const loose = rows.filter((r) => !byEvent.has(r.event));
+        return `${events.length ? more(events, EVENTS_SHOWN, (e) => eventHtml(d, e, byEvent.get(e.id), v), (x) => x) : ''}
+            ${loose.length ? `${events.length ? '<p class="cm-head">아직 묶지 않은 기사</p>' : ''}${listHtml(d, loose, v.iso)}` : ''}`;
+    }
+
+    /** v: { iso, key, kind: 'power' | 'port' | null, type, site: id | null, who, what, nameOf } */
     function panelHtml(v, d = doc) {
-        const goods = d && new Set(goodsOf(d, v.key));
-        const rows = !d ? [] : v.iso ? forCountry(d, v.iso, v.key) : d.items.filter((r) => r.commodities.some((c) => goods.has(c)));
+        const title = `<p class="section-title">${esc(v.who)} ${esc(v.what)} 기사·보고서</p>`;
+        if (!d) return `<div class="cm-card">${title}${failed ? '<p class="rm-small rm-dim">기사를 불러오지 못했습니다.</p>' : '<p class="ec-empty">기사를 불러오는 중…</p>'}</div>`;
+        const rows = rowsFor(d, v);
         const count = (t) => rows.filter((r) => r.type === t).length;
         const type = v.type && count(v.type) ? v.type : TYPE_ORDER.find(count) || TYPE_ORDER[0];
         const shown = rows.filter((r) => r.type === type);
-        const site = d && v.facility ? forFacility(d, v.facility.id) : [];
-        return `<div class="cm-card"><p class="section-title">${esc(v.who)} ${esc(v.what)} 기사·보고서</p>
-            ${!d ? waiting() : `${site.length ? `<p class="cm-head">${esc(v.facility.name)} 관련 ${site.length}건</p>${listHtml(d, site, v.iso, false)}` : ''}
+        const own = v.site ? d.items.filter((r) => r.facilities?.some((f) => f.id === v.site)) : [];
+        const siteName = own[0]?.facilities.find((f) => f.id === v.site).name;
+        return `<div class="cm-card">${v.site ? `<p class="section-title">${own.length ? `${esc(siteName)} 기사 ${own.length}건` : '이 시설 기사'}</p>
+                ${own.length ? listHtml(d, own, '-') : '<p class="rm-small rm-dim">연결된 기사를 찾지 못했습니다. 소식이 없다는 뜻은 아닙니다.</p>'}` : ''}
+            ${title}
             <div class="ec-filters" role="group" aria-label="기사 종류">${TYPE_ORDER.map((t) => `<button type="button" class="ec-filter${t === type ? ' is-on' : ''}" aria-pressed="${t === type}" data-ca-type="${t}"${count(t) ? '' : ' disabled'}>${esc(d.types[t])}<span>${count(t)}</span></button>`).join('')}</div>
             <p class="cm-meta">${NOTE[type]}</p>
-            ${shown.length ? listHtml(d, shown, v.iso, !!v.iso) : '<p class="rm-small rm-dim">모아 둔 자료가 없습니다. 소식이 없다는 뜻은 아닙니다.</p>'}
-            <p class="rm-small rm-dim">제목만 보고 자동으로 나눈 결과라 틀릴 수 있습니다. 공급 방향은 해석입니다. 수출 규제 공고는 수출통제 모니터에 있습니다.</p>`}</div>`;
+            ${!shown.length ? '<p class="rm-small rm-dim">모아 둔 자료가 없습니다. 소식이 없다는 뜻은 아닙니다.</p>' : type === 'issue' ? issuesHtml(d, shown, v) : listHtml(d, shown, v.iso)}
+            <p class="rm-small rm-dim">제목만 보고 자동으로 나누고 묶은 결과라 틀릴 수 있습니다. 진행 단계와 공급 방향은 해석입니다. 원문을 확인하세요.</p></div>`;
     }
 
-    let host = null; // { el, view(): v, pick(facilityId) }
+    let host = null; // { el, view(): v, pick(siteId) }
     let picked = null;
     let last = '';
-    /** Repaint when the country, commodity or facility on the left has changed. */
-    function paint(force = false) {
+    /** Repaint when what is chosen on the left has changed. */
+    function paint() {
         if (!host) return;
         const v = { ...host.view(), type: picked };
-        const now = JSON.stringify([v.iso, v.key, v.facility?.id, picked, !!doc, failed]);
-        if (now === last && !force) return;
+        const now = JSON.stringify([v.iso, v.key, v.kind, v.site, picked, !!doc, failed]);
+        if (now === last) return;
         last = now;
         host.el.innerHTML = panelHtml(v);
         host.el.closest('.right-pane')?.scrollTo?.(0, 0);
@@ -96,10 +132,10 @@
             el.addEventListener('click', (e) => {
                 const b = e.target.closest('button');
                 if (b?.dataset.caType) { picked = b.dataset.caType; paint(); }
-                else if (b?.dataset.rmFac) host?.pick(b.dataset.rmFac);
+                else if (b?.dataset.caSite) host?.pick(b.dataset.caSite);
             });
         }
-        if (!doc) load().then(() => paint());
+        if (!doc) load().then(paint);
     }
     const unmount = () => { host = null; };
     window.CommodityArticles = { mount, unmount, paint, panelHtml };

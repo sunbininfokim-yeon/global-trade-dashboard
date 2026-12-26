@@ -576,6 +576,48 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 
 [Natural Earth 1:10m Admin 1](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) (public domain). `provinces.py`가 나라별로 자르고 단순화해 `public/data/resource_provinces/`에 쓴다. 참고용 경계이며 법적 경계가 아니다. 크림과 세바스토폴은 ISO 3166-2 코드(UA-43, UA-40)에 따라 우크라이나에 둔다.
 
+## 유망 구역 (지질 구역 단위) · 2026-12-25
+
+`prospective.py`가 원본을 `~/.cache/resource_monitor/prospective/`에 받아 `public/data/resource_prospective/`에 쓴다. 확인된 자원과 미발견 추정치는 다른 방법으로 얻은 값이라 따로 싣고 더하지 않는다. 분위는 초과 확률이다. p90은 "그 양 이상일 확률이 90%"이므로 p95가 가장 작고 p5가 가장 크다.
+
+| 자료 | 사용 범위 | 이용 조건 |
+|---|---|---|
+| [USGS SIR 2010-5090-Z](https://pubs.usgs.gov/publication/sir20105090Z) (Dicken 외, 2016), [GIS](https://pubs.usgs.gov/sir/2010/5090/z/sir20105090z_gis.zip) | 반암 구리 구역 192곳, 퇴적암형 구리 구역 48곳의 경계, 확인 자원, 미발견 추정치 | 접근 제한 없음(메타데이터 `accconst: None`). 보고서 원문: "this information product, for the most part, is in the public domain". 출처 표시를 권하고, 고친 내용을 밝혀야 하며, USGS가 승인한 것처럼 보이면 안 된다. "not meant to be used or displayed at any scale larger than 1:1,000,000" |
+| [USGS DDS 69-FF](https://pubs.usgs.gov/publication/ds69FF) (2013)의 `GIS.zip`, `tabtables.zip` | 석유·가스 평가 단위 339곳(세계 270, 북극 69)의 경계와 추정치. 경계는 [doi 10.5066/P94Z7QC2](https://doi.org/10.5066/P94Z7QC2)와 같은 자료다. | 메타데이터 원문: 접근 제한 `none`, 이용 제한 `none`. USGS는 정확성과 용도 적합성을 보증하지 않는다. |
+
+- 원본은 커밋하지 않는다. SHA256: 구리 GIS(69,609,908 bytes) `37c57c2d9b1ff6b07b65eaf6556ad514c85a4e35ac886dbe62a48c29d853af21`, 석유·가스 GIS(3,229,721) `119989548760b89b7fcb49bcb9a9585f493dafb5d9a4eb568c676cad9369eba5`, tabtables(923,449) `84f6fc05e94095b929a3f83e45dd56b0a9b7c14b30098098040925e164c79353`.
+- 가공: 경계 단순화(구리 약 0.03도, 석유·가스 약 0.02도), 소수 3자리, 0.002제곱도 미만 섬과 0.004제곱도 미만 구멍 제외. 북극 도형은 극 투영에서 WGS84로 바꾸고 날짜변경선에서 나눴다.
+
+### 금속·광물 (구리 제외) · 2026-12-25
+
+`prospective_metals.py`(인쇄된 표는 `deposit_tables.py`)가 같은 폴더에 쓰고 목록은 `index.metals.json`에 둔다. 읽는 법과 한계는 `docs/ops/handoff/2026-12-25-claude-resource-prospective-metals.md`에 있다.
+
+| 자료 | 사용 범위 | 이용 조건(원문) |
+|---|---|---|
+| [USGS SIR 2010-5090-Q](https://pubs.usgs.gov/publication/sir20105090Q) (2014) | 남아공·짐바브웨 백금족 구역 6곳 | `accconst: None`. "not meant to be used or displayed at any scale larger than 1:1,000,000" |
+| [USGS SIR 2010-5090-S](https://pubs.usgs.gov/publication/sir20105090S) (2014), [AA](https://pubs.usgs.gov/publication/sir20105090AA) (2016), [BB](https://pubs.usgs.gov/publication/sir20105090BB) (2017) | 칼륨 구역 84곳 | "There are no use limitations for this item." AA와 BB는 `accconst`와 `useconst` 모두 None |
+| USGS 애팔래치아 리튬 [남부](https://doi.org/10.5066/P13VBE4Q), [북부](https://doi.org/10.5066/P1B8UATM) (2026) | 평가 영역 6곳과 등급 구역 5개 | CC0 1.0 |
+| [USGS Earth MRI focus areas 2.0](https://doi.org/10.5066/P9DIZ9N8) (2024) | 미국 구역 851곳 | `accconst: None`. 출처 표시를 권하고 자료를 왜곡하지 않아야 한다 |
+| [USGS·캐나다·호주 납·아연 격자](https://doi.org/10.5066/P970GDD5) (2023) | 미국, 캐나다, 호주 | `accconst: None`. 보증 없음 |
+| 캐나다 천연자원부 유망도 격자 5종 ([니켈](https://open.canada.ca/data/en/dataset/2b2a4b5f-46bf-b535-bb97-e849f879c21f), [납·아연](https://open.canada.ca/data/en/dataset/a80d8df7-0f44-c350-ed6d-005eb00b6b1e), [흑연](https://open.canada.ca/data/en/dataset/b9c088d0-d514-bca5-afff-89d246b4913e), [리튬](https://open.canada.ca/data/en/dataset/b4d667c1-27db-d36a-e038-f8d93309b15f), [희토류](https://open.canada.ca/data/en/dataset/3d1019fd-ced9-f38e-7c36-b4e5bbdb57ab)) | 캐나다 | [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). 화면에 "Contains information licensed under the Open Government Licence – Canada."를 표시한다 |
+| 광상 점 여섯 자료: [OFR 2005-1294](https://pubs.usgs.gov/of/2005/1294/), [F7GH9GQR](https://doi.org/10.5066/F7GH9GQR), [F7DR2TN4](https://doi.org/10.5066/F7DR2TN4), [OFR 2011-1058](https://pubs.usgs.gov/of/2011/1058/), [OFR 2009-1297](https://pubs.usgs.gov/of/2009/1297/), [P13YWFSF](https://doi.org/10.5066/P13YWFSF) | 알려진 광상 3,375곳 | OFR 2005-1294, 2009-1297, 2011-1058은 "this report is in the public domain"이고 남의 저작물이 든 부분만 예외다. F7GH9GQR과 F7DR2TN4는 접근 제한 없음, P13YWFSF는 CC0 1.0. |
+
+- 원본은 커밋하지 않는다. SHA256 앞 16자리: q_gis.zip `dc1aab446bc945b7`, potash_gis.zip `3cb4b000142f86e5`, aa_gis.zip `43d756a6b917aa4a`, bb_gis.zip `d84f756250846211`, li_sapp.zip `b737d8e11c76f9b6`, li_napp.zip `12673b7244b18903`, li_napp_sim.zip `c6925622dedd5afd`, emri_gdb.zip `cfdee368bd606678`, na_mvt.zip `6f9ff44552f08f20`, aus_mvt.zip `ee248ffd89205d92`, na_cd.zip `af586c6378e119eb`, aus_cd.zip `1d995513c15be939`, ca_ni.zip `41c61c23fef80a3b`, ca_mvt.zip `0063a91ff192a2a0`, ca_graphite.zip `ec170e08a5156d91`, ca_li.gpkg `e0fb63d4fa377833`, ca_ree.gpkg `3cf569152f85a20d`, ofr1294a.pdf `5981c8fb0efa05e2`, ofr1294b.pdf `236c1d7f3b4dd8fc`, ofr1294d.pdf `e240f1d68eacb4cb`, ofr1294e.pdf `e23225344ac4d93f`, ofc.zip `79f0708a1388d871`, critmin_shp.zip `441b009107c1e7f3`, ree_shp.zip `52bea477ebe2230f`, nico_shp.zip `6f91736cf1aff878`, of1297.pdf `afc8e28a472a4f20`, lipeg.csv `d3a65ace82db6191`.
+
+### 에너지 (석유·가스 339구역 이후) · 2026-12-25
+
+`prospective_energy.py`가 같은 폴더에 쓰고 목록은 `index.energy.json`에 둔다. 읽는 법과 한계는 `docs/ops/handoff/2026-12-25-claude-resource-prospective-energy.md`에 있다. 원본은 커밋하지 않는다.
+
+| 자료 | 사용 범위 | 이용 조건(원문) |
+|---|---|---|
+| USGS 국가·세계 석유·가스 평가: [미국 결과표](https://doi.org/10.5066/P1S3OZWX)(2026), [평가별 도형과 결과](https://www.sciencebase.gov/catalog/item/59cab03de4b017cf314094df), [예전 도형](https://www.sciencebase.gov/catalog/item/601c5893d34e94a4b9fc2742), [1995년 자료](https://www.sciencebase.gov/catalog/item/664dfafad34e702fe8743ae3), DDS-69-[Z](https://pubs.usgs.gov/dds/dds-069/dds-069-z/), [HH](https://pubs.usgs.gov/dds/dds-069/dds-069-hh/), [II](https://pubs.usgs.gov/dds/dds-069/dds-069-ii/), [JJ](https://pubs.usgs.gov/dds/dds-069/dds-069-jj/), Fact Sheet 8건의 표 | 미국 재래형 359곳, 해외 재래형 315곳, 비재래형 357곳 | 결과표는 CC0 1.0. 평가별 자료는 `accconst: none`, 최근 것은 CC0. 예전 것은 "should acknowledge the U.S. Geological Survey as the source" |
+| [EIA/ARI World Shale Resource Assessments](https://www.eia.gov/analysis/studies/worldshalegas/) Attachment A (2014-12-29) | 분지·지층 157행의 표 | "U.S. government publications are in the public domain", 출처 표시 |
+| USGS 석탄 분포: OFR [01-104](https://pubs.usgs.gov/publication/ofr01104)(옛 소련), [2008-1257](https://pubs.usgs.gov/publication/ofr20081257)(남북 아메리카), [2008-1258](https://pubs.usgs.gov/publication/ofr20081258)(아프리카), [2011-1296](https://pubs.usgs.gov/publication/ofr20111296)(인도·방글라데시), [2012-1205](https://pubs.usgs.gov/publication/ofr20121205)(미국), [2014-1219](https://pubs.usgs.gov/publication/ofr20141219)(중국), [2015-1144](https://pubs.usgs.gov/publication/ofr20151144)(몽골) | 경계, 탄질, 지질 시대 832곳 | 접근 제한 없음. 아프리카와 아메리카: "should not be used beyond the source scale (approx. 1:5,000,000)". 인도, 중국, 몽골: "must acknowledge USGS as source" |
+| [VLIZ Maritime Boundaries v12](https://doi.org/10.14284/632) (2023) | 해역 구역의 나라 코드, 분쟁 해역 이름과 겹침 비율. 경계는 싣지 않는다 | [원문](https://www.marineregions.org/disclaimer.php): "licensed under CC-BY since Maritime Boundaries version 11 (2019)". 원본 재배포는 삼가 달라고 요청한다. "The data has no legal value whatsoever" |
+
+- SHA256: 미국 결과표 `8dda041f9b4d8e8ab465f1eee8f7be8b081a669eebfca780a2df05e463890ff5`, 1995년 자료 `7d12fd0d48aeb49dee133fa4f9b69f490ddd9fcfc4cb8fb60fce0088ed7a6ced`, EIA 표 `ee9b2f8c9f64653db7b14274da1cb6e9d0571f6d250a4ec838214be6e59affea`, 경제수역 `b2659a0365516db7758083e732801c4d597f165a13238c5f890486d08c0df8b2`(서버가 요청마다 압축해 값이 달라질 수 있다).
+- 가공: 경계 단순화(미국·비재래형·석탄 약 0.03도, 해외 약 0.02도), 소수 3자리. NAD83은 WGS84로 보았다(차이 약 1m). 베이징 1954, Indian 1975, Krasovsky 좌표는 변환했다. 옛 소련 석탄은 날짜변경선에서 나눴다.
+
 ## 에너지 믹스·수입 상대국·해협
 
 `supply_risk.py`가 `public/data/resource_supply_v1.json`을 쓴다. 매월 `bulk_trade_mix.yml`이 다시 만든다.
@@ -583,3 +625,19 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 에너지 믹스: Energy Institute Statistical Review(1차 에너지, 79개국)와 Ember(발전, 205개국). [Our World in Data](https://github.com/owid/energy-data) 가공본(CC BY 4.0). 원자료 권리는 각 기관에 있다.
 - 수입 상대국과 해협: 해운 화면이 쓰는 `bulk_trade_mix_v1.json`(UN Comtrade)과 `bulk_lanes_v1.json`(모형 항로). 비중은 신고된 수입 중 비중이며 소비 중 비중이 아니다.
 - 최근 통항: `chokepoint_regimes_v1.json`(IMF PortWatch). 화면이 직접 읽는다.
+
+## 러시아 석탄 철도 노선
+
+`rail_russia.py`가 `public/data/resource_rail/russia_coal_v1.json`을 쓴다. 기사 목록 `news_v1.json`은 손으로 고른다.
+
+- 철로·도시·지역 경계: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 10m v5.1.2(퍼블릭 도메인). 원본은 커밋하지 않고 SHA256을 JSON의 `source.sha256`에 적는다.
+- 가공: 정해 둔 도시를 차례로 잇는 최단 경로, 0.01도 단순화. 다른 나라 땅 위의 철로는 뺐고, 크림은 ISO 코드대로 우크라이나로 본다.
+- OpenStreetMap은 쓰지 않았다. ODbL 1.0이라 출처 표시("© OpenStreetMap contributors")가 필요하고, 가공한 데이터베이스를 공개하면 그 데이터베이스도 ODbL로 내놓아야 한다. 쓰게 되면 다른 자료와 섞지 않고 별도 파일로 두는 편이 안전하다.
+
+## 중국·몽골·호주·브라질 철도 노선
+
+`rail_regions.py`가 `asia_oceania_v1.json`과 `brazil_v1.json`을 쓴다. 규칙과 함수는 `rail_africa.py`의 것이다. 지배구조와 기사는 `rail_asia_oceania_inputs.json`, `rail_brazil_inputs.json`에 손으로 적는다.
+
+- 철로·도시: 러시아와 같은 Natural Earth 10m v5.1.2. SHA256은 JSON의 `source.sha256`에 있다.
+- 다른 철도로 돌아가야만 이어지는 구간은 그리지 않는다(다친선 동쪽, 이타과이항 앞).
+- 지배구조: 회사 공시와 거래소 자료. 원문을 열지 못한 항목은 `verified: false`이고 지분율이 없다.

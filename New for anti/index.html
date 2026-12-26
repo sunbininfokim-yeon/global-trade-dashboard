@@ -80,10 +80,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship15-ind2-mschip-ins2-expo13-voy1-wk1-fleet1-rmp1-ati1-jobs1">
+    <link rel="stylesheet" href="style.css?v=ecb-people-5-pecr4-fh2-tw-gov10-xm1-pol1-cpi1-e120-st1-ship15-ind2-mschip-ins2-expo13-voy1-wk1-fleet1-rmp1-ati1-jobs1-mvol1-ls1">
     <link rel="stylesheet" href="export-controls.css?v=6">
     <link rel="stylesheet" href="commodity-measures.css?v=5">
-    <link rel="stylesheet" href="resource-monitor.css?v=11">
+    <link rel="stylesheet" href="resource-monitor.css?v=20">
     <link rel="stylesheet" href="resource-monitor-pipelines.css?v=1">
     <link rel="stylesheet" href="resource-monitor-power.css?v=1">
     <link rel="stylesheet" href="energy-outlook.css?v=1">
@@ -275,6 +275,7 @@
                         <a href="#" data-target="us-policy-hub">미국</a>
                         <a href="/policy/eu">EU<span class="nav-beta-badge">beta</span></a>
                         <a href="/policy/indonesia">인도네시아<span class="nav-beta-badge">beta</span></a>
+                        <a href="/policy/commodities">원자재 보고서<span class="nav-beta-badge">beta</span></a>
                     </div>
                 </div>
             </nav>
@@ -538,14 +539,14 @@
     </div>
 
     <!-- Data and App Logic -->
-    <script src="data.js?v=31"></script>
+    <script src="data.js?v=32"></script>
     <script src="shipping-carbon.js?v=1"></script>
     <script src="shipping-fueleu.js?v=3"></script>
     <script src="shipping-regcost.js?v=2"></script>
     <script src="shipping-bunker.js?v=6"></script>
     <script src="cargo-exposure.js?v=8"></script>
     <script src="shipping-arctic.js?v=2"></script>
-    <script src="shipping.js?v=106"></script>
+    <script src="shipping.js?v=108"></script>
     <!-- Signup/login. Loaded before every feature module so Auth.currentUser()
          and window.auth-container are ready by the time app.js's other
          renderers run. -->
@@ -569,30 +570,39 @@
          _worker.js), so these query strings are what actually pins the group
          to one build. -->
     <script src="macro.js?v=55"></script>
-    <script src="market-microstructure.js?v=levels-nospill-1"></script>
-    <script src="portfolio.js?v=4"></script>
-    <script src="calculator.js?v=31"></script>
-    <script src="calculator-pecr.js?v=21"></script>
+    <script src="market-microstructure.js?v=chain-1"></script>
+    <script src="leader-suppliers.js?v=chain-1"></script>
+    <script src="portfolio.js?v=5"></script>
+    <script src="calculator.js?v=32"></script>
+    <script src="calculator-pecr.js?v=22"></script>
+    <script src="calculator-dividend.js?v=3"></script>
     <script src="calculator-gov.js?v=9"></script>
     <script src="supply-chain.js?v=2"></script>
     <script src="filings.js?v=5"></script>
     <script src="policy-evidence.js?v=3"></script>
-    <script src="policy.js?v=40"></script>
+    <script src="policy.js?v=45"></script>
     <!-- My Page: reads window.Auth (favorites, account fields) and
          window.USPolicy (favorited-bill cards), so it loads after both. -->
     <script src="mypage.js?v=10"></script>
     <script src="tutorial.js?v=8"></script>
     <script src="export-controls.js?v=14"></script>
-    <script src="resource-monitor-detail.js?v=19"></script>
-    <script src="resource-monitor-pipelines.js?v=4"></script>
+    <script src="resource-monitor-detail.js?v=20"></script>
+    <script src="resource-monitor-pipelines.js?v=5"></script>
     <script src="resource-monitor-updates.js?v=4"></script>
-    <script src="resource-monitor-power.js?v=4"></script>
-    <script src="resource-monitor-provinces.js?v=1"></script>
+    <script src="resource-monitor-power.js?v=5"></script>
+    <script src="resource-monitor-provinces.js?v=2"></script>
+    <script src="resource-monitor-regions.js?v=1"></script>
+    <script src="resource-monitor-supply.js?v=2"></script>
+    <script src="resource-monitor-potential.js?v=3"></script>
+    <script src="resource-monitor-news.js?v=1"></script>
+    <script src="resource-monitor-sanctions.js?v=1"></script>
+    <script src="resource-monitor-facility-news.js?v=1"></script>
+    <script src="resource-monitor-rail.js?v=4"></script>
+    <script src="resource-monitor-world.js?v=2"></script>
     <script src="commodity-articles.js?v=1"></script>
-    <script src="resource-monitor-supply.js?v=1"></script>
-    <script src="resource-monitor.js?v=19"></script>
+    <script src="resource-monitor.js?v=29"></script>
     <script src="yield-analysis.js?v=2"></script>
-    <script src="app.js?v=173"></script>
+    <script src="app.js?v=175"></script>
     <script src="gas-storage.js?v=14"></script>
     <script src="coal-prices.js?v=10"></script>
     <script src="coal-policy.js?v=1"></script>
@@ -603,8 +613,8 @@
     <script src="oil-balance.js?v=4"></script>
     <script src="fertilizer.js?v=4"></script>
     <script src="rice-detail.js?v=5"></script>
-    <script src="trade.js?v=agg-608-ob1-st1-rig2-cm4"></script>
+    <script src="trade.js?v=agg-608-ob1-st2-rig2-cm4"></script>
     <script src="trade-monthly.js?v=13"></script>
-    <script type="module" src="js/elections/index.js?v=52"></script>
+    <script type="module" src="js/elections/index.js?v=57"></script>
 </body>
 </html>

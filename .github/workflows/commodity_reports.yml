@@ -6,6 +6,11 @@ on:
     # feed-scraping jobs do not hit the same publishers in the same minute.
     - cron: '40 */4 * * *'
   workflow_dispatch:
+    inputs:
+      articles_only:
+        description: 'Only rebuild the shared article pool and score its sorting; no collecting'
+        type: boolean
+        default: false
 
 concurrency:
   group: commodity-reports
@@ -26,11 +31,12 @@ jobs:
       # curl_cffi is the last-resort Chrome TLS handshake for MOFCOM's
       # export-control bureau (feeds.fetch_text); without it that source just
       # fails on the runs urllib's handshake does.
-      - run: pip install --quiet pypdf curl_cffi
+      - run: pip install --quiet pypdf curl_cffi openpyxl
       - name: Tests
         working-directory: New for anti/scripts/commodity_reports
         run: python -m unittest discover -s tests -v
       - name: Build
+        if: ${{ !inputs.articles_only }}
         working-directory: New for anti/scripts/commodity_reports
         # --print-stats lists every feed that failed, which is the only place a
         # publisher that moved or started returning 403 becomes visible.
@@ -43,26 +49,60 @@ jobs:
       # Reads the snapshot just built. A failure here must not hold back the
       # reports; the dashboard keeps showing the previous measures file.
       - name: Commodity measures
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_measures
         run: |
           python -m unittest discover -s tests
           python measures.py build
-      # Joins the two files above into the pool the resource monitor reads.
+      # Joins the files above, facility news and picked market articles into the
+      # pool the resource monitor reads. Gemini sorts the headlines the rules
+      # cannot and groups supply issues into events, each headline once, within
+      # the monthly limit in budget.py; without the key the rules' guess stands.
       - name: Shared article pool
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_articles
-        # Gemini sorts the headlines the rules cannot (수급 이슈·전망·현황·시황).
-        # Each headline is sent once; without the key the rules' guess stands.
         env:
           GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+          SCORE: ${{ inputs.articles_only }}
         run: |
-          # A manual run also scores rules and Gemini against the answer sheet.
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then python classify.py evaluate --llm; fi
+          if [ "$SCORE" = true ]; then python classify.py evaluate --llm; python events.py evaluate; fi
           python build.py
           python -m unittest discover -s tests
           # Staged here; the commit step below takes it along.
           git add ../../public/data/commodity_articles_v1.json
+      # EIA's monthly outlook figures for 정책 › 원자재 보고서 (keyless). Does
+      # nothing until the release date EIA announced; a failure keeps the
+      # previous figures, which the page then marks as an older issue.
+      - name: EIA outlook figures
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        run: |
+          python -m unittest discover -s tests
+          python steo_outlook.py
+      # USDA crop balances and World Bank prices for the same page (keyless).
+      - name: WASDE and World Bank outlook figures
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        run: python wasde_cmo_outlook.py
+      # Figures an Antigravity session read by hand (docs/literature/
+      # commodity_outlooks); checked on their pull request, applied here.
+      - name: Hand-read outlook packets
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        run: python apply_packets.py
+      # EU and IMO announcements for the same page. Gemini gives the Korean
+      # titles; without the key the English ones are shown.
+      - name: EU and IMO policy announcements
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_outlooks
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        run: python policy_news.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -73,7 +113,7 @@ jobs:
       # on 2026-10-21 a branch run put 381 unmerged rows into mailing_reports.
       - name: Archive report metadata for mailing
         id: archive
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !inputs.articles_only
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -90,7 +130,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json"
+          git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_outlooks_wasde_cmo_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
           git commit -m "chore: refresh commodity report intel" || exit 0
           # Non-fast-forward race: a bare push drops this refresh when another
           # scheduled job lands a commit on main first. Rebase and retry.

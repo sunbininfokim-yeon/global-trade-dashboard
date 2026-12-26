@@ -1,0 +1,47 @@
+name: Facility news daily
+
+on:
+  schedule:
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+    inputs:
+      window:
+        description: 'Days each search looks back'
+        default: '4'
+
+concurrency:
+  group: facility-news
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet curl_cffi
+      - name: Tests
+        working-directory: New for anti/scripts/facility_news
+        run: python -m unittest discover -s tests
+      - name: Collect
+        working-directory: New for anti/scripts/facility_news
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+          WINDOW: ${{ inputs.window || '4' }}
+        run: python facility_news.py --window "$WINDOW"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/public/data/facility_news_v1.json"
+          git commit -m "chore: refresh facility news" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash
+          done
+          git push

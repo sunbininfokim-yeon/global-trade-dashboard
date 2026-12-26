@@ -1,0 +1,3500 @@
+{
+ "schema": "usa_opinion_polls_v1",
+ "as_of": "2026-12-26",
+ "fetched_at": "2026-12-26T09:39:05+00:00",
+ "rules_ko": [
+  "평균은 최근 21일 안에 끝난 조사에서 기관별 최신 1회만 골라 단순 평균한 값입니다. 정당·후보 의뢰 조사는 뺍니다.",
+  "기관이 3곳보다 적으면 평균을 내지 않습니다.",
+  "주별 수치는 각 기관이 발표한 개별 조사입니다. 조사 시점과 대상이 달라 주끼리 순위를 매기지 않습니다.",
+  "찬반 비율은 문항 표현에 따라 크게 달라집니다. 법안 이름을 직접 물은 문항과 관련 쟁점 문항을 나눠 표시합니다."
+ ],
+ "sources": [
+  {
+   "name": "VoteHub",
+   "url": "https://votehub.com/polls/",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "role_ko": "전국 지지도·2028 경선 조사 목록"
+  },
+  {
+   "name": "Emerson College Polling",
+   "url": "https://emersoncollegepolling.com/category/state-polls/feed/",
+   "role_ko": "주별 대통령 지지도"
+  }
+ ],
+ "external_trackers": [
+  {
+   "name": "Wave Research 주간 추정(50개 주)",
+   "url": "https://wavepolling.com/results/"
+  },
+  {
+   "name": "Civiqs 추적(50개 주)",
+   "url": "https://civiqs.com/results/approve_president_trump_2025"
+  }
+ ],
+ "populations": {
+  "a": "성인",
+  "rv": "등록유권자",
+  "lv": "투표 의향층",
+  "v": "유권자"
+ },
+ "metrics": {
+  "president": {
+   "average": {
+    "approve": 37.1,
+    "disapprove": 60.6,
+    "pollsters": 14,
+    "window_days": 21,
+    "as_of": "2026-12-26",
+    "range": {
+     "approve": [
+      30,
+      43
+     ],
+     "disapprove": [
+      54,
+      69
+     ]
+    }
+   },
+   "trend": [
+    {
+     "date": "2026-01-24",
+     "pollsters": 23,
+     "approve": 41.4,
+     "disapprove": 55.0
+    },
+    {
+     "date": "2026-02-21",
+     "pollsters": 21,
+     "approve": 41.2,
+     "disapprove": 56.0
+    },
+    {
+     "date": "2026-03-21",
+     "pollsters": 23,
+     "approve": 41.0,
+     "disapprove": 55.5
+    },
+    {
+     "date": "2026-04-18",
+     "pollsters": 19,
+     "approve": 40.2,
+     "disapprove": 57.0
+    },
+    {
+     "date": "2026-05-16",
+     "pollsters": 20,
+     "approve": 39.5,
+     "disapprove": 57.5
+    },
+    {
+     "date": "2026-06-13",
+     "pollsters": 21,
+     "approve": 40.2,
+     "disapprove": 56.8
+    },
+    {
+     "date": "2026-07-11",
+     "pollsters": 21,
+     "approve": 41.3,
+     "disapprove": 55.4
+    },
+    {
+     "date": "2026-08-08",
+     "pollsters": 21,
+     "approve": 38.3,
+     "disapprove": 58.8
+    },
+    {
+     "date": "2026-09-05",
+     "pollsters": 22,
+     "approve": 39.3,
+     "disapprove": 57.5
+    },
+    {
+     "date": "2026-10-03",
+     "pollsters": 33,
+     "approve": 37.7,
+     "disapprove": 60.3
+    },
+    {
+     "date": "2026-10-31",
+     "pollsters": 30,
+     "approve": 37.8,
+     "disapprove": 59.9
+    },
+    {
+     "date": "2026-11-28",
+     "pollsters": 15,
+     "approve": 36.3,
+     "disapprove": 61.1
+    },
+    {
+     "date": "2026-12-26",
+     "pollsters": 14,
+     "approve": 37.1,
+     "disapprove": 60.6
+    }
+   ],
+   "polls": [
+    {
+     "id": "appdonqui78cb4083",
+     "pollster": "Quinnipiac University",
+     "start": "2026-12-10",
+     "end": "2026-12-14",
+     "population": "rv",
+     "n": 1054,
+     "approve": 37,
+     "disapprove": 57,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://poll.qu.edu/poll-release?releaseid=3973"
+    },
+    {
+     "id": "appdonech833df75d",
+     "pollster": "Echelon Insights",
+     "start": "2026-12-10",
+     "end": "2026-12-14",
+     "population": "lv",
+     "n": 1010,
+     "approve": 37,
+     "disapprove": 61,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=4"
+    },
+    {
+     "id": "appdonbead2938366",
+     "pollster": "Beacon Research/Shaw & Co. Research",
+     "start": "2026-12-11",
+     "end": "2026-12-14",
+     "population": "rv",
+     "n": 1001,
+     "approve": 38,
+     "disapprove": 62,
+     "sponsors": [
+      "Fox News"
+     ],
+     "partisan": null,
+     "source_url": "https://static.foxnews.com/foxnews.com/content/uploads/2026/12/fox-december-2026-national-december-16-release.pdf#page=2"
+    },
+    {
+     "id": "appdonmor83629532",
+     "pollster": "Morning Consult",
+     "start": "2026-12-11",
+     "end": "2026-12-13",
+     "population": "rv",
+     "n": 2202,
+     "approve": 41,
+     "disapprove": 57,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://pro-assets.morningconsult.com/wp-uploads/2026/09/MCPI-PI-Weekly.html"
+    },
+    {
+     "id": "appdonips8b5c3fe5",
+     "pollster": "Ipsos",
+     "start": "2026-12-10",
+     "end": "2026-12-13",
+     "population": "rv",
+     "n": 1139,
+     "approve": 35,
+     "disapprove": 64,
+     "sponsors": [
+      "Reuters"
+     ],
+     "partisan": null,
+     "source_url": "https://www.ipsos.com/en-us/heading-2027-two-three-americans-say-us-wrong-track"
+    },
+    {
+     "id": "appdoncla5f686eec",
+     "pollster": "Clarity Campaign Labs",
+     "start": "2026-12-04",
+     "end": "2026-12-11",
+     "population": "rv",
+     "n": 1120,
+     "approve": 43,
+     "disapprove": 54,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-dec"
+    },
+    {
+     "id": "appdonthed31041e4",
+     "pollster": "The Argument/Verasight",
+     "start": "2026-12-07",
+     "end": "2026-12-10",
+     "population": "rv",
+     "n": 3071,
+     "approve": 35,
+     "disapprove": 63,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.theargumentmag.com/p/ai-has-finally-become-a-partisan"
+    },
+    {
+     "id": "appdonmar135265e0",
+     "pollster": "Marquette University Law School",
+     "start": "2026-12-02",
+     "end": "2026-12-09",
+     "population": "rv",
+     "n": 831,
+     "approve": 34,
+     "disapprove": 66,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://law.marquette.edu/assets/community/poll/MLSPSC36/MLSPSC36Crosstabs_NationalItems.html"
+    },
+    {
+     "id": "appdonips828e17d9",
+     "pollster": "Ipsos",
+     "start": "2026-12-04",
+     "end": "2026-12-08",
+     "population": "rv",
+     "n": null,
+     "approve": 35,
+     "disapprove": 64,
+     "sponsors": [
+      "The Washington Post"
+     ],
+     "partisan": null,
+     "source_url": "https://docs.google.com/spreadsheets/d/1CSwvbH-BwVt-e-GdglIJr3SVO2YcqaRXJcvAzGp0ljo/edit?gid=0"
+    },
+    {
+     "id": "appdonhard3a96ee2",
+     "pollster": "Hart Research Associates/Public Opinion Strategies",
+     "start": "2026-12-04",
+     "end": "2026-12-08",
+     "population": "rv",
+     "n": 1000,
+     "approve": 39,
+     "disapprove": 60,
+     "sponsors": [
+      "CNBC"
+     ],
+     "partisan": null,
+     "source_url": "https://www.cnbc.com/2026/12/11/government-stock-trading-ban-cnbc-survey.html"
+    },
+    {
+     "id": "appdonyoue0aff2a5",
+     "pollster": "YouGov",
+     "start": "2026-12-04",
+     "end": "2026-12-07",
+     "population": "rv",
+     "n": 1374,
+     "approve": 38,
+     "disapprove": 60,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_Pluq7Bd.pdf"
+    },
+    {
+     "id": "appdonsur26fd72fe",
+     "pollster": "SurveyMonkey",
+     "start": "2026-11-16",
+     "end": "2026-12-07",
+     "population": "a",
+     "n": 20080,
+     "approve": 36,
+     "disapprove": 64,
+     "sponsors": [
+      "NBC News Decision Desk"
+     ],
+     "partisan": null,
+     "source_url": "https://www.documentcloud.org/documents/28983944-nbc-news-decision-desk-poll-december-2026-topline-final/"
+    },
+    {
+     "id": "appdonrmg826c2089",
+     "pollster": "RMG Research",
+     "start": "2026-11-30",
+     "end": "2026-12-07",
+     "population": "rv",
+     "n": 2000,
+     "approve": 42,
+     "disapprove": 55,
+     "sponsors": [
+      "Napolitan Institute"
+     ],
+     "partisan": null,
+     "source_url": "https://napolitannews.org/jobapproval"
+    },
+    {
+     "id": "appdonipsffcf2e86",
+     "pollster": "Ipsos",
+     "start": "2026-12-02",
+     "end": "2026-12-07",
+     "population": "rv",
+     "n": 3227,
+     "approve": 35,
+     "disapprove": 64,
+     "sponsors": [
+      "Reuters"
+     ],
+     "partisan": null,
+     "source_url": "https://www.ipsos.com/en-us/two-thirds-disapprove-trumps-handling-economy"
+    },
+    {
+     "id": "appdonemeb2e76911",
+     "pollster": "Emerson College",
+     "start": "2026-12-06",
+     "end": "2026-12-07",
+     "population": "rv",
+     "n": 1000,
+     "approve": 34.8,
+     "disapprove": 56.6,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://emersoncollegepolling.com/december-2026-national-poll/"
+    },
+    {
+     "id": "appdonap-2fb8644e",
+     "pollster": "AP-NORC",
+     "start": "2026-12-04",
+     "end": "2026-12-07",
+     "population": "a",
+     "n": 1197,
+     "approve": 30,
+     "disapprove": 69,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://apnorc.org/wp-content/uploads/2026/12/AP.NORC_.-Nov-Dec-2026-Topline-.pdf#page=15"
+    },
+    {
+     "id": "appdonmor29a79c33",
+     "pollster": "Morning Consult",
+     "start": "2026-12-04",
+     "end": "2026-12-06",
+     "population": "rv",
+     "n": null,
+     "approve": 41,
+     "disapprove": 57,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://pro-assets.morningconsult.com/wp-uploads/2026/09/MCPI-PI-Weekly.html"
+    },
+    {
+     "id": "appdonjoh84417b04",
+     "pollster": "John Zogby Strategies",
+     "start": "2026-12-01",
+     "end": "2026-12-02",
+     "population": "lv",
+     "n": 1000,
+     "approve": 42,
+     "disapprove": 56,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://johnzogbystrategies.com/vance-and-harris-dominate-the-2028-presidential-playing-field-today-according-to-new-john-zogby-strategies-poll-president-trumps-approval-rating-at-42/"
+    },
+    {
+     "id": "appdonpro56066257",
+     "pollster": "Prolific",
+     "start": "2026-11-30",
+     "end": "2026-12-01",
+     "population": "rv",
+     "n": null,
+     "approve": 34,
+     "disapprove": 64,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://docs.google.com/spreadsheets/d/1ex0vIgoZnOdZSJEWesdk8IpJve2zysXCfbugtAr8Pdg/edit"
+    },
+    {
+     "id": "appdonyoua1190ea0",
+     "pollster": "YouGov",
+     "start": "2026-11-27",
+     "end": "2026-11-30",
+     "population": "a",
+     "n": 1633,
+     "approve": 37,
+     "disapprove": 60,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econtoplines_pJSTasF.pdf"
+    }
+   ]
+  },
+  "congress": {
+   "average": null,
+   "trend": [],
+   "polls": [
+    {
+     "id": "appconyouc4525af2",
+     "pollster": "YouGov",
+     "start": "2026-11-27",
+     "end": "2026-11-30",
+     "population": "rv",
+     "n": 1363,
+     "approve": 14,
+     "disapprove": 66,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_haD1h0G.pdf"
+    },
+    {
+     "id": "appconyoufac64159",
+     "pollster": "YouGov",
+     "start": "2026-10-23",
+     "end": "2026-10-26",
+     "population": "a",
+     "n": 1440,
+     "approve": 18,
+     "disapprove": 59,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_nJaupnc.pdf#page=70"
+    },
+    {
+     "id": "appconclafe732c57",
+     "pollster": "Clarity Campaign Labs",
+     "start": "2026-10-15",
+     "end": "2026-10-21",
+     "population": "lv",
+     "n": 1016,
+     "approve": 33,
+     "disapprove": 57,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-oct"
+    },
+    {
+     "id": "appconthedae1af0c",
+     "pollster": "The Bullfinch Group",
+     "start": "2026-10-01",
+     "end": "2026-10-06",
+     "population": "rv",
+     "n": 1000,
+     "approve": 34,
+     "disapprove": 58,
+     "sponsors": [
+      "The Independent Center"
+     ],
+     "partisan": null,
+     "source_url": "https://www.independentcenter.org/whatwebelieve"
+    },
+    {
+     "id": "appconyouc48759f0",
+     "pollster": "YouGov",
+     "start": "2026-09-25",
+     "end": "2026-09-28",
+     "population": "lv",
+     "n": 1006,
+     "approve": 15,
+     "disapprove": 70,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_3BbPNx2.pdf#page=42"
+    },
+    {
+     "id": "appdonhar593f5fed",
+     "pollster": "HarrisX/Harris Poll",
+     "start": "2026-09-26",
+     "end": "2026-09-28",
+     "population": "rv",
+     "n": 2200,
+     "approve": 32,
+     "disapprove": 57,
+     "sponsors": [
+      "Harvard University Center for American Political Studies"
+     ],
+     "partisan": null,
+     "source_url": "https://harvardharrispoll.com/assets/uploads/2026/09/HHP_Sep2026_KeyResults.pdf"
+    },
+    {
+     "id": "appconclae5360127",
+     "pollster": "Clarity Campaign Labs",
+     "start": "2026-09-11",
+     "end": "2026-09-16",
+     "population": "lv",
+     "n": 1046,
+     "approve": 33,
+     "disapprove": 59,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-september"
+    },
+    {
+     "id": "appconeme3893ebb0",
+     "pollster": "Emerson College",
+     "start": "2026-09-12",
+     "end": "2026-09-15",
+     "population": "rv",
+     "n": 1500,
+     "approve": 17,
+     "disapprove": 59,
+     "sponsors": [
+      "RealClear Opinion Research",
+      "Unite America"
+     ],
+     "partisan": null,
+     "source_url": "https://www.uniteamerica.org/articles/new-poll-voters-say-primaries-reward-partisan-bases-sideline-ordinary-voters"
+    },
+    {
+     "id": "appconhar9f127b41",
+     "pollster": "HarrisX/Harris",
+     "start": "2026-08-28",
+     "end": "2026-08-30",
+     "population": "rv",
+     "n": 2100,
+     "approve": 34,
+     "disapprove": 56,
+     "sponsors": [
+      "Harvard University Center for American Political Studies"
+     ],
+     "partisan": null,
+     "source_url": "https://harvardharrispoll.com/assets/uploads/2026/08/HHP_Aug2026_KeyResults.pdf"
+    },
+    {
+     "id": "appconuni6e22cf73",
+     "pollster": "University of Massachusetts Department of Political Science/YouGov",
+     "start": "2026-08-21",
+     "end": "2026-08-26",
+     "population": "a",
+     "n": 1000,
+     "approve": 22,
+     "disapprove": 68,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.umass.edu/poll/about/reports/2026-09-national-public-opinion-poll-0"
+    },
+    {
+     "id": "appconyou7b2f2369",
+     "pollster": "YouGov",
+     "start": "2026-08-21",
+     "end": "2026-08-24",
+     "population": "rv",
+     "n": 1377,
+     "approve": 16,
+     "disapprove": 62,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_v7iliA1.pdf#page=41"
+    },
+    {
+     "id": "appconthef1bf8ded",
+     "pollster": "The Bullfinch Group",
+     "start": "2026-08-14",
+     "end": "2026-08-17",
+     "population": "a",
+     "n": 1200,
+     "approve": 34,
+     "disapprove": 54,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.thebullfinchgroup.com/post/public-release-of-bullfinch-q3-nationwide-survey-4"
+    },
+    {
+     "id": "appconyou2acd3ea6",
+     "pollster": "YouGov",
+     "start": "2026-07-25",
+     "end": "2026-07-27",
+     "population": "rv",
+     "n": 1407,
+     "approve": 14,
+     "disapprove": 67,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_0t0YpHo.pdf#page=40"
+    },
+    {
+     "id": "appconcla0a48ec3d",
+     "pollster": "Clarity Campaign Labs",
+     "start": "2026-07-17",
+     "end": "2026-07-22",
+     "population": "lv",
+     "n": 1000,
+     "approve": 38,
+     "disapprove": 54,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-july"
+    },
+    {
+     "id": "appconhar57e43814",
+     "pollster": "HarrisX/Harris",
+     "start": "2026-07-11",
+     "end": "2026-07-12",
+     "population": "rv",
+     "n": 1776,
+     "approve": 32,
+     "disapprove": 60,
+     "sponsors": [
+      "Harvard University Center for American Political Studies"
+     ],
+     "partisan": null,
+     "source_url": "https://harvardharrispoll.com/wp-content/uploads/2026/07/HHP_Jul2026_KeyResults.pdf"
+    },
+    {
+     "id": "appconharffe3932d",
+     "pollster": "HarrisX",
+     "start": "2026-07-09",
+     "end": "2026-07-10",
+     "population": "lv",
+     "n": 787,
+     "approve": 31,
+     "disapprove": 60,
+     "sponsors": [
+      "2Way"
+     ],
+     "partisan": null,
+     "source_url": "https://www.harrisx.com/content/july-2026-nato-summit-survey-findings-crosstabs"
+    },
+    {
+     "id": "appconyou59a50a9b",
+     "pollster": "YouGov",
+     "start": "2026-06-26",
+     "end": "2026-06-29",
+     "population": "rv",
+     "n": 1428,
+     "approve": 15,
+     "disapprove": 66,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_1tbbxVr.pdf#page=45"
+    },
+    {
+     "id": "appconthe7ea05b23",
+     "pollster": "The Bullfinch Group",
+     "start": "2026-06-12",
+     "end": "2026-06-16",
+     "population": "rv",
+     "n": 1000,
+     "approve": 36,
+     "disapprove": 56,
+     "sponsors": [
+      "The Independent Center"
+     ],
+     "partisan": null,
+     "source_url": "https://cdn.prod.website-files.com/68f64c3625044325e169d107/6a3583631f77734f69af70c8_2026%20IC%20Nationwide%20News%20Survey%20Toplines%20(1).pdf"
+    },
+    {
+     "id": "appconclac9dac155",
+     "pollster": "Clarity Campaign Labs",
+     "start": "2026-05-28",
+     "end": "2026-06-05",
+     "population": "lv",
+     "n": 1045,
+     "approve": 31,
+     "disapprove": 60,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-may"
+    },
+    {
+     "id": "appconthe63bf9f4f",
+     "pollster": "The Bullfinch Group",
+     "start": "2026-05-29",
+     "end": "2026-06-02",
+     "population": "rv",
+     "n": 1000,
+     "approve": 40,
+     "disapprove": 50,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.thebullfinchgroup.com/post/public-release-of-bullfinch-q2-nationwide-survey-4"
+    }
+   ]
+  },
+  "vance": {
+   "average": {
+    "approve": 38.9,
+    "disapprove": 53.9,
+    "pollsters": 7,
+    "window_days": 21,
+    "as_of": "2026-12-26",
+    "range": {
+     "approve": [
+      37,
+      42
+     ],
+     "disapprove": [
+      49,
+      57
+     ]
+    }
+   },
+   "trend": [
+    {
+     "date": "2026-01-24",
+     "pollsters": 8,
+     "approve": 40.8,
+     "disapprove": 49.2
+    },
+    {
+     "date": "2026-02-21",
+     "pollsters": 9,
+     "approve": 37.4,
+     "disapprove": 50.2
+    },
+    {
+     "date": "2026-03-21",
+     "pollsters": 8,
+     "approve": 39.5,
+     "disapprove": 49.2
+    },
+    {
+     "date": "2026-04-18",
+     "pollsters": 8,
+     "approve": 38.1,
+     "disapprove": 47.5
+    },
+    {
+     "date": "2026-05-16",
+     "pollsters": 11,
+     "approve": 39.2,
+     "disapprove": 48.8
+    },
+    {
+     "date": "2026-06-13",
+     "pollsters": 10,
+     "approve": 42.6,
+     "disapprove": 48.9
+    },
+    {
+     "date": "2026-07-11",
+     "pollsters": 6,
+     "approve": 42.2,
+     "disapprove": 48.1
+    },
+    {
+     "date": "2026-08-08",
+     "pollsters": 6,
+     "approve": 40.8,
+     "disapprove": 52.0
+    },
+    {
+     "date": "2026-09-05",
+     "pollsters": 8,
+     "approve": 41.1,
+     "disapprove": 48.1
+    },
+    {
+     "date": "2026-10-03",
+     "pollsters": 6,
+     "approve": 39.3,
+     "disapprove": 50.3
+    },
+    {
+     "date": "2026-10-31",
+     "pollsters": 8,
+     "approve": 40.8,
+     "disapprove": 50.5
+    },
+    {
+     "date": "2026-11-28",
+     "pollsters": 6,
+     "approve": 37.7,
+     "disapprove": 51.3
+    },
+    {
+     "date": "2026-12-26",
+     "pollsters": 7,
+     "approve": 38.9,
+     "disapprove": 53.9
+    }
+   ],
+   "polls": [
+    {
+     "id": "favjd echcb31fd10",
+     "pollster": "Echelon Insights",
+     "start": "2026-12-10",
+     "end": "2026-12-14",
+     "population": "lv",
+     "n": 1010,
+     "approve": 40,
+     "disapprove": 52,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=4"
+    },
+    {
+     "id": "favjd beadb8dd4d7",
+     "pollster": "Beacon Research/Shaw & Co. Research",
+     "start": "2026-12-11",
+     "end": "2026-12-14",
+     "population": "rv",
+     "n": 1001,
+     "approve": 39,
+     "disapprove": 57,
+     "sponsors": [
+      "Fox News"
+     ],
+     "partisan": null,
+     "source_url": "https://static.foxnews.com/foxnews.com/content/uploads/2026/12/fox-december-2026-national-december-16-release.pdf#page=4"
+    },
+    {
+     "id": "favjd mor8c3af39d",
+     "pollster": "Morning Consult",
+     "start": "2026-12-11",
+     "end": "2026-12-13",
+     "population": "rv",
+     "n": 2202,
+     "approve": 42,
+     "disapprove": 49,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://eyokley.com/read/outlook-2026-12-14/"
+    },
+    {
+     "id": "favjd ips266cb2aa",
+     "pollster": "Ipsos",
+     "start": "2026-12-10",
+     "end": "2026-12-13",
+     "population": "rv",
+     "n": 1139,
+     "approve": 37,
+     "disapprove": 57,
+     "sponsors": [
+      "Reuters"
+     ],
+     "partisan": null,
+     "source_url": "https://www.ipsos.com/sites/default/files/ct/news/documents/2026-12/Reuters%20Ipsos%20Core%20Political%20Topline%20December%202026.pdf#page=3"
+    },
+    {
+     "id": "favjd the57cf1047",
+     "pollster": "The Argument/Verasight",
+     "start": "2026-12-07",
+     "end": "2026-12-10",
+     "population": "rv",
+     "n": 3071,
+     "approve": 38,
+     "disapprove": 54,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.theargumentmag.com/p/ai-has-finally-become-a-partisan"
+    },
+    {
+     "id": "favjd marc44fe48b",
+     "pollster": "Marquette University Law School",
+     "start": "2026-12-02",
+     "end": "2026-12-09",
+     "population": "rv",
+     "n": 831,
+     "approve": 38,
+     "disapprove": 56,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://law.marquette.edu/assets/community/poll/MLSPSC36/MLSPSC36Crosstabs_NationalItems.html"
+    },
+    {
+     "id": "favjd you20bdd217",
+     "pollster": "YouGov",
+     "start": "2026-12-04",
+     "end": "2026-12-07",
+     "population": "rv",
+     "n": 1373,
+     "approve": 38,
+     "disapprove": 52,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_Pluq7Bd.pdf"
+    },
+    {
+     "id": "favjd mor8254eca2",
+     "pollster": "Morning Consult",
+     "start": "2026-12-04",
+     "end": "2026-12-06",
+     "population": "rv",
+     "n": null,
+     "approve": 43,
+     "disapprove": 48,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://pro-assets.morningconsult.com/wp-uploads/2026/09/MCPI-PI-Weekly.html"
+    },
+    {
+     "id": "favjd cyg904ef78f",
+     "pollster": "Cygnal",
+     "start": "2026-12-01",
+     "end": "2026-12-03",
+     "population": "lv",
+     "n": 1500,
+     "approve": 39.4,
+     "disapprove": 54.1,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://www.cygn.al/polls/december-2026-national-voter-trends-nvt-poll/"
+    },
+    {
+     "id": "favjd proc88e543a",
+     "pollster": "Prolific",
+     "start": "2026-11-30",
+     "end": "2026-12-01",
+     "population": "rv",
+     "n": null,
+     "approve": 36.7,
+     "disapprove": 57.8,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://docs.google.com/spreadsheets/d/1ex0vIgoZnOdZSJEWesdk8IpJve2zysXCfbugtAr8Pdg/edit?gid=1913988008#gid=1913988008"
+    },
+    {
+     "id": "favjd mor6b8c4106",
+     "pollster": "Morning Consult",
+     "start": "2026-11-27",
+     "end": "2026-11-29",
+     "population": "rv",
+     "n": null,
+     "approve": 42,
+     "disapprove": 50,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://pro-assets.morningconsult.com/wp-uploads/2026/09/MCPI-PI-Weekly.html#people"
+    },
+    {
+     "id": "favjd tipb0960d64",
+     "pollster": "TIPP Insights",
+     "start": "2026-11-23",
+     "end": "2026-11-25",
+     "population": "a",
+     "n": null,
+     "approve": 37.3,
+     "disapprove": 44.8,
+     "sponsors": [
+      "Issues & Insights"
+     ],
+     "partisan": null,
+     "source_url": "https://tippinsights.com/jd-vance-is-becoming-better-known-to-americans/"
+    },
+    {
+     "id": "favjd man00234168",
+     "pollster": "Manhattan Institute",
+     "start": "2026-11-19",
+     "end": "2026-11-23",
+     "population": "rv",
+     "n": 1518,
+     "approve": 41,
+     "disapprove": 56,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://manhattan.institute/article/the-wide-open-middle-survey-analysis-of-american-voters-following-the-2026-midterms"
+    },
+    {
+     "id": "favjd harc95570a2",
+     "pollster": "Harvard Harris",
+     "start": "2026-11-20",
+     "end": "2026-11-23",
+     "population": "rv",
+     "n": null,
+     "approve": 40,
+     "disapprove": 47,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://harvardharrispoll.com/assets/uploads/2026/09/HHP_Nov2026_KeyResults.pdf"
+    },
+    {
+     "id": "favjd ap-9ff8c3bf",
+     "pollster": "AP-NORC",
+     "start": "2026-11-20",
+     "end": "2026-11-23",
+     "population": "a",
+     "n": 1106,
+     "approve": 31,
+     "disapprove": 55,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://apnorc.org/projects/2027-the-publics-priorities-and-expectations/"
+    },
+    {
+     "id": "favjd rmge33b4a56",
+     "pollster": "RMG Research",
+     "start": "2026-11-16",
+     "end": "2026-11-16",
+     "population": "rv",
+     "n": 1000,
+     "approve": 40,
+     "disapprove": 50,
+     "sponsors": [
+      "Napolitan Institute"
+     ],
+     "partisan": null,
+     "source_url": "https://napolitannews.org/posts/first-favorables-for-congressional-leaders-after-the-midterms"
+    },
+    {
+     "id": "favjd chac239b795",
+     "pollster": "Change Research",
+     "start": "2026-11-05",
+     "end": "2026-11-10",
+     "population": "rv",
+     "n": 2791,
+     "approve": 37,
+     "disapprove": 55,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://portal.changeresearch.com/portal/projects/4c4d85e4-7c71-4b25-ba54-3d2d0ee1db22"
+    },
+    {
+     "id": "favjd you318f9ac1",
+     "pollster": "YouGov",
+     "start": "2026-11-04",
+     "end": "2026-11-06",
+     "population": "rv",
+     "n": 3166,
+     "approve": 39,
+     "disapprove": 53,
+     "sponsors": [
+      "The Economist"
+     ],
+     "partisan": null,
+     "source_url": "https://yougovamerica.substack.com/p/understanding-the-big-democratic"
+    },
+    {
+     "id": "favjd mor5609de5c",
+     "pollster": "Morning Consult",
+     "start": "2026-10-30",
+     "end": "2026-11-01",
+     "population": "rv",
+     "n": 2203,
+     "approve": 41,
+     "disapprove": 48,
+     "sponsors": [],
+     "partisan": null,
+     "source_url": "https://pro-assets.morningconsult.com/wp-uploads/2026/09/MCPI-PI-Weekly.html"
+    },
+    {
+     "id": "favjd focb76cdd0e",
+     "pollster": "Focaldata",
+     "start": "2026-10-30",
+     "end": "2026-11-01",
+     "population": "lv",
+     "n": 2090,
+     "approve": 40,
+     "disapprove": 51,
+     "sponsors": [
+      "Financial Times"
+     ],
+     "partisan": null,
+     "source_url": "https://www.focaldata.com/blog/democrats-lead-by-7-points-in-final-focaldata-ft-midterms-poll"
+    }
+   ]
+  }
+ },
+ "primaries_2028": {
+  "GOP": [
+   {
+    "id": "pre202echdd787d88",
+    "pollster": "Echelon Insights",
+    "start": "2026-12-10",
+    "end": "2026-12-14",
+    "population": "lv",
+    "n": 398,
+    "source_url": "https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=3",
+    "answers": [
+     {
+      "name": "JD Vance",
+      "pct": 34
+     },
+     {
+      "name": "Marco Rubio",
+      "pct": 31
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 12
+     },
+     {
+      "name": "Robert F. Kennedy Jr.",
+      "pct": 2
+     },
+     {
+      "name": "Ted Cruz",
+      "pct": 2
+     },
+     {
+      "name": "Tucker Carlson",
+      "pct": 2
+     }
+    ]
+   },
+   {
+    "id": "pre202clabd74c35c",
+    "pollster": "Clarity Campaign Labs",
+    "start": "2026-12-04",
+    "end": "2026-12-11",
+    "population": "lv",
+    "n": 428,
+    "source_url": "https://www.claritycampaigns.com/clarity-omnibus-2026-dec",
+    "answers": [
+     {
+      "name": "JD Vance",
+      "pct": 31
+     },
+     {
+      "name": "Donald Trump Jr.",
+      "pct": 21
+     },
+     {
+      "name": "Marco Rubio",
+      "pct": 17
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 10
+     },
+     {
+      "name": "Ted Cruz",
+      "pct": 5
+     },
+     {
+      "name": "Robert F. Kennedy Jr.",
+      "pct": 4
+     }
+    ]
+   },
+   {
+    "id": "pre202ipse09ab4c9",
+    "pollster": "Ipsos",
+    "start": "2026-12-04",
+    "end": "2026-12-08",
+    "population": "rv",
+    "n": 950,
+    "source_url": "https://www.washingtonpost.com/documents/f64ee61e-dce7-4c26-9ff1-b34b0820d6ac.pdf#page=9",
+    "answers": [
+     {
+      "name": "Marco Rubio",
+      "pct": 27
+     },
+     {
+      "name": "JD Vance",
+      "pct": 22
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 11
+     },
+     {
+      "name": "Ted Cruz",
+      "pct": 2
+     },
+     {
+      "name": "Robert F. Kennedy Jr.",
+      "pct": 2
+     },
+     {
+      "name": "Thomas Massie",
+      "pct": 1
+     }
+    ]
+   },
+   {
+    "id": "pre202surc5ad2467",
+    "pollster": "SurveyMonkey",
+    "start": "2026-11-16",
+    "end": "2026-12-07",
+    "population": "a",
+    "n": 3465,
+    "source_url": "https://www.documentcloud.org/documents/28983944-nbc-news-decision-desk-poll-december-2026-topline-final/",
+    "answers": [
+     {
+      "name": "JD Vance",
+      "pct": 32
+     },
+     {
+      "name": "Marco Rubio",
+      "pct": 32
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 16
+     },
+     {
+      "name": "Ted Cruz",
+      "pct": 4
+     },
+     {
+      "name": "Rand Paul",
+      "pct": 3
+     },
+     {
+      "name": "Chris Christie",
+      "pct": 1
+     }
+    ]
+   },
+   {
+    "id": "pre202joh97ff46ec",
+    "pollster": "John Zogby Strategies",
+    "start": "2026-12-01",
+    "end": "2026-12-02",
+    "population": "lv",
+    "n": null,
+    "source_url": "https://johnzogbystrategies.com/vance-and-harris-dominate-the-2028-presidential-playing-field-today-according-to-new-john-zogby-strategies-poll-president-trumps-approval-rating-at-42/",
+    "answers": [
+     {
+      "name": "JD Vance",
+      "pct": 45
+     },
+     {
+      "name": "Marco Rubio",
+      "pct": 21
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 6
+     },
+     {
+      "name": "Robert F. Kennedy Jr.",
+      "pct": 6
+     }
+    ]
+   },
+   {
+    "id": "pre202procaea6129",
+    "pollster": "Prolific",
+    "start": "2026-11-30",
+    "end": "2026-12-01",
+    "population": "rv",
+    "n": null,
+    "source_url": "https://docs.google.com/spreadsheets/d/1ex0vIgoZnOdZSJEWesdk8IpJve2zysXCfbugtAr8Pdg/edit",
+    "answers": [
+     {
+      "name": "Marco Rubio",
+      "pct": 29.5
+     },
+     {
+      "name": "JD Vance",
+      "pct": 29
+     },
+     {
+      "name": "Ron DeSantis",
+      "pct": 12.4
+     },
+     {
+      "name": "Donald Trump Jr.",
+      "pct": 8
+     },
+     {
+      "name": "I don't know enough about them yet",
+      "pct": 6.6
+     },
+     {
+      "name": "Not sure",
+      "pct": 5.2
+     }
+    ]
+   }
+  ],
+  "DEM": [
+   {
+    "id": "pre202echfa97dd7b",
+    "pollster": "Echelon Insights",
+    "start": "2026-12-10",
+    "end": "2026-12-14",
+    "population": "lv",
+    "n": 514,
+    "source_url": "https://echeloninsights.com/insights/december-2026-verified-voter-omnibus",
+    "answers": [
+     {
+      "name": "Kamala Harris",
+      "pct": 21
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 16
+     },
+     {
+      "name": "Pete Buttigieg",
+      "pct": 14
+     },
+     {
+      "name": "Jon Ossoff",
+      "pct": 9
+     },
+     {
+      "name": "Mark Kelly",
+      "pct": 6
+     },
+     {
+      "name": "Cory Booker",
+      "pct": 4
+     }
+    ]
+   },
+   {
+    "id": "pre202ipsc17a6a6b",
+    "pollster": "Ipsos",
+    "start": "2026-12-04",
+    "end": "2026-12-08",
+    "population": "rv",
+    "n": 965,
+    "source_url": "https://www.washingtonpost.com/documents/f64ee61e-dce7-4c26-9ff1-b34b0820d6ac.pdf",
+    "answers": [
+     {
+      "name": "Pete Buttigieg",
+      "pct": 9
+     },
+     {
+      "name": "Kamala Harris",
+      "pct": 9
+     },
+     {
+      "name": "Alexandria Ocasio-Cortez",
+      "pct": 8
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 7
+     },
+     {
+      "name": "Jon Ossoff",
+      "pct": 7
+     },
+     {
+      "name": "Mark Kelly",
+      "pct": 6
+     }
+    ]
+   },
+   {
+    "id": "pre202surd8cdbd46",
+    "pollster": "SurveyMonkey",
+    "start": "2026-11-16",
+    "end": "2026-12-07",
+    "population": "a",
+    "n": 4142,
+    "source_url": "https://www.nbcnews.com/politics/politics-news/poll-americans-split-top-priorities-congress-big-democratic-wins-rcna613281",
+    "answers": [
+     {
+      "name": "Kamala Harris",
+      "pct": 22
+     },
+     {
+      "name": "Jon Ossoff",
+      "pct": 12
+     },
+     {
+      "name": "Alexandria Ocasio-Cortez",
+      "pct": 11
+     },
+     {
+      "name": "Pete Buttigieg",
+      "pct": 10
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 10
+     },
+     {
+      "name": "Mark Kelly",
+      "pct": 7
+     }
+    ]
+   },
+   {
+    "id": "pre202johd89a85dc",
+    "pollster": "John Zogby Strategies",
+    "start": "2026-12-01",
+    "end": "2026-12-02",
+    "population": "lv",
+    "n": 492,
+    "source_url": "https://johnzogbystrategies.com/vance-and-harris-dominate-the-2028-presidential-playing-field-today-according-to-new-john-zogby-strategies-poll-president-trumps-approval-rating-at-42/",
+    "answers": [
+     {
+      "name": "Kamala Harris",
+      "pct": 31
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 14
+     },
+     {
+      "name": "Alexandria Ocasio-Cortez",
+      "pct": 10
+     },
+     {
+      "name": "Pete Buttigieg",
+      "pct": 9
+     },
+     {
+      "name": "Josh Shapiro",
+      "pct": 8
+     },
+     {
+      "name": "Mark Kelly",
+      "pct": 6
+     }
+    ]
+   },
+   {
+    "id": "pre202pro5b31c816",
+    "pollster": "Prolific",
+    "start": "2026-11-30",
+    "end": "2026-12-01",
+    "population": "rv",
+    "n": 640,
+    "source_url": "https://www.prolific.com/polling/tracker-president-trump-approval",
+    "answers": [
+     {
+      "name": "Kamala Harris",
+      "pct": 20
+     },
+     {
+      "name": "Jon Ossoff",
+      "pct": 13
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 11
+     },
+     {
+      "name": "Alexandria Ocasio-Cortez",
+      "pct": 11
+     },
+     {
+      "name": "Pete Buttigieg",
+      "pct": 7
+     },
+     {
+      "name": "Mark Kelly",
+      "pct": 4
+     }
+    ]
+   },
+   {
+    "id": "pre202manba2acb25",
+    "pollster": "Manhattan Institute",
+    "start": "2026-11-19",
+    "end": "2026-11-23",
+    "population": "rv",
+    "n": 840,
+    "source_url": "https://manhattan.institute/article/the-wide-open-middle-survey-analysis-of-american-voters-following-the-2026-midterms",
+    "answers": [
+     {
+      "name": "Alexandria Ocasio-Cortez",
+      "pct": 15
+     },
+     {
+      "name": "Jon Ossoff",
+      "pct": 13
+     },
+     {
+      "name": "Pete Buttigieg",
+      "pct": 11
+     },
+     {
+      "name": "Abdul El-Sayed",
+      "pct": 9
+     },
+     {
+      "name": "Kamala Harris",
+      "pct": 8
+     },
+     {
+      "name": "Gavin Newsom",
+      "pct": 7
+     }
+    ]
+   }
+  ]
+ },
+ "generic_ballot_2026": {
+  "dem": 51.9,
+  "gop": 43.4,
+  "pollsters": 28,
+  "window_days": 21,
+  "as_of": "2026-11-03",
+  "range": {
+   "dem": [
+    47,
+    55.5
+   ],
+   "gop": [
+    39,
+    48
+   ]
+  }
+ },
+ "source_terms": {
+  "KFF": {
+   "status": "licensed",
+   "license": "CC BY-NC-ND 4.0",
+   "url": "https://www.kff.org/about-us/permissions-citations-reprints/",
+   "condition_ko": "독자에게 요금을 받지 않는 화면에서만. 수치를 바꾸지 않고 PDF 가 아닌 웹페이지로 연결"
+  },
+  "Marquette 로스쿨": {
+   "status": "citation",
+   "license": null,
+   "url": "https://law.marquette.edu/poll/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "Quinnipiac University": {
+   "status": "citation",
+   "license": null,
+   "url": "https://poll.qu.edu/about/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "Emerson College": {
+   "status": "citation",
+   "license": null,
+   "url": "https://emersoncollegepolling.com/about/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "Marist": {
+   "status": "citation",
+   "license": null,
+   "url": "https://maristpoll.marist.edu/about/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "Siena University": {
+   "status": "citation",
+   "license": null,
+   "url": "https://sri.siena.edu/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "PPIC": {
+   "status": "citation",
+   "license": null,
+   "url": "https://www.ppic.org/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "High Point University": {
+   "status": "citation",
+   "license": null,
+   "url": "https://highpoint.edu/src/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  },
+  "메릴랜드대 PPC": {
+   "status": "citation",
+   "license": null,
+   "url": "https://publicconsultation.org/",
+   "condition_ko": "별도 재사용 금지 조항을 찾지 못함. 개별 수치만 출처·원문 링크와 함께 인용"
+  }
+ },
+ "policy_links": [
+  {
+   "id": "yougov-epstein2-override",
+   "title_ko": "엡스타인 파일 공개법 II 거부권 재의결",
+   "relation": "bill",
+   "bills": [
+    {
+     "bill_id": "119-hr-185",
+     "title": "Epstein Files Transparency Act II",
+     "status_ko": "거부권 재의결로 공법 119-164 (2026-12-17)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr185.xml"
+    }
+   ],
+   "policy_areas": [
+    "Crime and Law Enforcement"
+   ],
+   "pollster": "YouGov",
+   "end": "2026-12-18",
+   "source_url": "https://yougov.com/en-us/daily-results/20261218-d8575-1",
+   "reason_ko": "YouGov 는 비상업용에만 무료이고 자동 추출을 금지합니다. 수치는 원문에서 볼 수 있습니다."
+  },
+  {
+   "id": "cbs-save-bill",
+   "title_ko": "SAVE America Act",
+   "relation": "bill",
+   "bills": [
+    {
+     "bill_id": "119-s-1383",
+     "title": "SAVE America Act (상원 심의 법안)",
+     "status_ko": "하원 수정안을 상원에서 심의 (2026-03-26)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s1383.xml"
+    },
+    {
+     "bill_id": "119-hr-7296",
+     "title": "SAVE America Act",
+     "status_ko": "하원 위원회 회부 (2026-01-30)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr7296.xml"
+    }
+   ],
+   "policy_areas": [
+    "Government Operations and Politics"
+   ],
+   "pollster": "CBS News/YouGov",
+   "end": "2026-03-21",
+   "source_url": "https://www.cnn.com/2026/03/21/politics/save-america-act-republicans-poll",
+   "reason_ko": "CNN 보도로 연결합니다. 원 조사의 이용 조건을 확인하지 못해 수치를 싣지 않습니다."
+  },
+  {
+   "id": "yougov-chips-china",
+   "title_ko": "첨단 반도체·AI 기술의 중국 판매 허용",
+   "relation": "issue",
+   "bills": [],
+   "policy_areas": [
+    "Foreign Trade and International Finance",
+    "Science, Technology, Communications"
+   ],
+   "pollster": "Economist/YouGov",
+   "end": "2026-12-21",
+   "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_kMQ3x3d.pdf",
+   "reason_ko": "YouGov 는 비상업용에만 무료이고 자동 추출을 금지합니다. 수치는 원문에서 볼 수 있습니다."
+  },
+  {
+   "id": "yougov-tariffs",
+   "title_ko": "수입품 관세",
+   "relation": "issue",
+   "bills": [],
+   "policy_areas": [
+    "Foreign Trade and International Finance"
+   ],
+   "pollster": "Economist/YouGov",
+   "end": "2026-12-21",
+   "source_url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_kMQ3x3d.pdf",
+   "reason_ko": "YouGov 는 비상업용에만 무료이고 자동 추출을 금지합니다. 수치는 원문에서 볼 수 있습니다."
+  }
+ ],
+ "national": [
+  {
+   "topic": "issue_approval",
+   "label_ko": "이민",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 43,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 54,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "외교",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 37,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 57,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "대중국 정책",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 36,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 49,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "경제",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 36,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 61,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "이란",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 31,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 63,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "인공지능",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 29,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 55,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "topic": "issue_approval",
+   "label_ko": "러시아·우크라이나 전쟁",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 28,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 63,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "sector": "president"
+  },
+  {
+   "sector": "president",
+   "topic": "president_view",
+   "label_ko": "트럼프 정책이 물가에 미칠 영향",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "물가를 올린다",
+     "pct": 64,
+     "side": "against"
+    },
+    {
+     "label_ko": "영향 없다",
+     "pct": 17,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "물가를 내린다",
+     "pct": 19,
+     "side": "for"
+    }
+   ]
+  },
+  {
+   "sector": "president",
+   "topic": "president_view",
+   "label_ko": "이란 전쟁은 비용을 치를 가치가 있었나",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "있었다",
+     "pct": 20,
+     "side": "for"
+    },
+    {
+     "label_ko": "없었다",
+     "pct": 80,
+     "side": "against"
+    }
+   ]
+  },
+  {
+   "sector": "party",
+   "topic": "party_favorability",
+   "label_ko": "민주당",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 43,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 52,
+     "side": "against"
+    }
+   ],
+   "party": "DEM"
+  },
+  {
+   "sector": "party",
+   "topic": "party_favorability",
+   "label_ko": "공화당",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 36,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 60,
+     "side": "against"
+    }
+   ],
+   "party": "GOP"
+  },
+  {
+   "sector": "party",
+   "topic": "party_favorability",
+   "label_ko": "민주당",
+   "pollster": "Emerson College",
+   "start": "2026-11-14",
+   "end": "2026-11-16",
+   "population": "v",
+   "n": 1000,
+   "source_url": "https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 44,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 47,
+     "side": "against"
+    }
+   ],
+   "party": "DEM"
+  },
+  {
+   "sector": "party",
+   "topic": "party_favorability",
+   "label_ko": "공화당",
+   "pollster": "Emerson College",
+   "start": "2026-11-14",
+   "end": "2026-11-16",
+   "population": "v",
+   "n": 1000,
+   "source_url": "https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 35,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 56,
+     "side": "against"
+    }
+   ],
+   "party": "GOP"
+  },
+  {
+   "sector": "party",
+   "topic": "party_congress",
+   "label_ko": "의회 민주당",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 27,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 64,
+     "side": "against"
+    }
+   ],
+   "party": "DEM"
+  },
+  {
+   "sector": "party",
+   "topic": "party_congress",
+   "label_ko": "의회 공화당",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 25,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 69,
+     "side": "against"
+    }
+   ],
+   "party": "GOP"
+  },
+  {
+   "sector": "party",
+   "topic": "party_congress",
+   "label_ko": "의회 민주당",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 37,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 63,
+     "side": "against"
+    }
+   ],
+   "party": "DEM"
+  },
+  {
+   "sector": "party",
+   "topic": "party_congress",
+   "label_ko": "의회 공화당",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 31,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 69,
+     "side": "against"
+    }
+   ],
+   "party": "GOP"
+  },
+  {
+   "sector": "party",
+   "topic": "party_best",
+   "label_ko": "저소득층",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "민주당",
+     "pct": 55,
+     "side": "dem"
+    },
+    {
+     "label_ko": "공화당",
+     "pct": 28,
+     "side": "gop"
+    },
+    {
+     "label_ko": "둘 다·둘 다 아님",
+     "pct": 14,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "party",
+   "topic": "party_best",
+   "label_ko": "중산층",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "민주당",
+     "pct": 46,
+     "side": "dem"
+    },
+    {
+     "label_ko": "공화당",
+     "pct": 36,
+     "side": "gop"
+    },
+    {
+     "label_ko": "둘 다·둘 다 아님",
+     "pct": 14,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "party",
+   "topic": "party_best",
+   "label_ko": "고소득층",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "민주당",
+     "pct": 20,
+     "side": "dem"
+    },
+    {
+     "label_ko": "공화당",
+     "pct": 62,
+     "side": "gop"
+    },
+    {
+     "label_ko": "둘 다·둘 다 아님",
+     "pct": 12,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "next",
+   "topic": "general_2028",
+   "label_ko": "2028년 대선 정당 선호",
+   "pollster": "Emerson College",
+   "start": "2026-12-06",
+   "end": "2026-12-07",
+   "population": "v",
+   "n": 1000,
+   "source_url": "https://emersoncollegepolling.com/december-2026-national-poll/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "민주당 후보",
+     "pct": 49,
+     "side": "dem"
+    },
+    {
+     "label_ko": "공화당 후보",
+     "pct": 37,
+     "side": "gop"
+    },
+    {
+     "label_ko": "미정",
+     "pct": 14,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "next",
+   "topic": "general_2028",
+   "label_ko": "2028년 대선에서 이길 것 같은 정당",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "민주당",
+     "pct": 49,
+     "side": "dem"
+    },
+    {
+     "label_ko": "공화당",
+     "pct": 20,
+     "side": "gop"
+    },
+    {
+     "label_ko": "비슷하다",
+     "pct": 31,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "next",
+   "topic": "general_2028",
+   "label_ko": "공화당 차기 후보의 노선",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "트럼프와 다른 길",
+     "pct": 73,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "트럼프를 강하게 지지",
+     "pct": 27,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "마코 루비오",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 38,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 44,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Marco Rubio",
+   "known_pct": 82
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "JD 밴스",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 35,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 56,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "JD Vance",
+   "known_pct": 91
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "테드 크루즈",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 28,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 55,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Ted Cruz",
+   "known_pct": 83
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "도널드 트럼프 주니어",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 21,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 66,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Donald Trump Jr.",
+   "known_pct": 87
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "니키 헤일리",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 19,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 46,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Nikki Haley",
+   "known_pct": 65
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "글렌 영킨",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 13,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 24,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Glenn Youngkin",
+   "known_pct": 37
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "브라이언 켐프",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 12,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 29,
+     "side": "against"
+    }
+   ],
+   "party": "GOP",
+   "name": "Brian Kemp",
+   "known_pct": 41
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "카멀라 해리스",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 34,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 60,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Kamala Harris",
+   "known_pct": 94
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "알렉산드리아 오카시오코르테스",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 31,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 43,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Alexandria Ocasio-Cortez",
+   "known_pct": 74
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "피트 부티지지",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 28,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 36,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Pete Buttigieg",
+   "known_pct": 64
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "개빈 뉴섬",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 28,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 47,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Gavin Newsom",
+   "known_pct": 75
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "마크 켈리",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 26,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 27,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Mark Kelly",
+   "known_pct": 53
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "조시 셔피로",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 24,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 29,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Josh Shapiro",
+   "known_pct": 53
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "존 오소프",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 23,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 23,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Jon Ossoff",
+   "known_pct": 46
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "앤디 버시어",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 17,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 22,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "Andy Beshear",
+   "known_pct": 39
+  },
+  {
+   "sector": "next",
+   "topic": "contender_favorability",
+   "label_ko": "JB 프리츠커",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "호감",
+     "pct": 15,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호감",
+     "pct": 29,
+     "side": "against"
+    }
+   ],
+   "party": "DEM",
+   "name": "JB Pritzker",
+   "known_pct": 44
+  },
+  {
+   "sector": "mood",
+   "topic": "direction",
+   "label_ko": "나라가 가는 방향",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "옳은 방향",
+     "pct": 27,
+     "side": "for"
+    },
+    {
+     "label_ko": "잘못된 방향",
+     "pct": 73,
+     "side": "against"
+    }
+   ]
+  },
+  {
+   "sector": "mood",
+   "topic": "direction",
+   "label_ko": "나라가 가는 방향",
+   "pollster": "Emerson College",
+   "start": "2026-12-06",
+   "end": "2026-12-07",
+   "population": "v",
+   "n": 1000,
+   "source_url": "https://emersoncollegepolling.com/december-2026-national-poll/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "옳은 방향",
+     "pct": 38,
+     "side": "for"
+    },
+    {
+     "label_ko": "잘못된 방향",
+     "pct": 62,
+     "side": "against"
+    }
+   ]
+  },
+  {
+   "sector": "mood",
+   "topic": "top_issue",
+   "label_ko": "가장 중요한 현안",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "물가·생활비",
+     "pct": 35,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "공직자 부패",
+     "pct": 15,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "경제",
+     "pct": 12,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "이민·국경",
+     "pct": 9,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "이란 전쟁",
+     "pct": 6,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "메디케어·사회보장",
+     "pct": 6,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "의료",
+     "pct": 6,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "sector": "mood",
+   "topic": "finance",
+   "label_ko": "1년 전과 비교한 살림",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "나아졌다",
+     "pct": 15,
+     "side": "for"
+    },
+    {
+     "label_ko": "비슷하다",
+     "pct": 46,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "나빠졌다",
+     "pct": 39,
+     "side": "against"
+    }
+   ]
+  },
+  {
+   "sector": "mood",
+   "topic": "inflation",
+   "label_ko": "앞으로 1년 물가",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "오른다",
+     "pct": 63,
+     "side": "against"
+    },
+    {
+     "label_ko": "비슷하다",
+     "pct": 24,
+     "side": "neutral"
+    },
+    {
+     "label_ko": "내린다",
+     "pct": 13,
+     "side": "for"
+    }
+   ]
+  }
+ ],
+ "states": {
+  "CA": [
+   {
+    "pollster": "PPIC",
+    "start": "2026-10-16",
+    "end": "2026-10-22",
+    "population": "a",
+    "n": 1728,
+    "approve": 21,
+    "disapprove": 78,
+    "source_url": "https://www.ppic.org/publication/ppic-statewide-survey-californians-and-their-government-october-2026/",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-17",
+    "end": "2026-10-19",
+    "population": "lv",
+    "n": 1000,
+    "approve": 33,
+    "disapprove": 63,
+    "source_url": "https://emersoncollegepolling.com/california-2026-poll-xavier-becerra-holds-27-point-lead-over-steve-hilton/",
+    "verification": "auto_feed"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-03-07",
+    "end": "2026-03-09",
+    "population": "lv",
+    "n": null,
+    "approve": 28,
+    "disapprove": 64,
+    "source_url": "https://emersoncollegepolling.com/california-2026-poll-swalwell-takes-lead-in-governor-primary-25-undecided-election-for-la-mayor-wide-open/",
+    "verification": "auto_feed"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-02-13",
+    "end": "2026-02-14",
+    "population": "lv",
+    "n": null,
+    "approve": 32,
+    "disapprove": 62,
+    "source_url": "https://emersoncollegepolling.com/california-2026-poll-hilton-swalwell-bianco-lead-nonpartisan-primary-for-governor/",
+    "verification": "auto_feed"
+   }
+  ],
+  "CT": [
+   {
+    "pollster": "Quinnipiac University",
+    "start": "2026-10-08",
+    "end": "2026-10-12",
+    "population": "lv",
+    "n": 1225,
+    "approve": 29,
+    "disapprove": 67,
+    "source_url": "https://poll.qu.edu/poll-release?releaseid=3971",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-10",
+    "end": "2026-10-12",
+    "population": "lv",
+    "n": 800,
+    "approve": 30,
+    "disapprove": 62,
+    "source_url": "https://emersoncollegepolling.com/connecticut-2026-poll-ned-lamont-holds-13-point-lead-over-ryan-fazio/",
+    "verification": "auto_feed"
+   }
+  ],
+  "FL": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-03-29",
+    "end": "2026-03-31",
+    "population": "lv",
+    "n": 1125,
+    "approve": 46,
+    "disapprove": 47,
+    "source_url": "https://emersoncollegepolling.com/florida-2026-poll-donalds-leads-gop-primary-for-governor-republicans-outpace-democrats-in-florida-elections/",
+    "verification": "auto_feed"
+   }
+  ],
+  "GA": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-02-28",
+    "end": "2026-03-02",
+    "population": "lv",
+    "n": null,
+    "approve": 42,
+    "disapprove": 51,
+    "source_url": "https://emersoncollegepolling.com/georgia-2026-poll-senator-ossoff-starts-re-election-near-50-and-outpaces-gop-field/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "IA": [
+   {
+    "pollster": "Marist",
+    "start": "2026-10-08",
+    "end": "2026-10-11",
+    "population": "lv",
+    "n": null,
+    "approve": 44,
+    "disapprove": 53,
+    "source_url": "https://maristpoll.marist.edu/polls/2026-midterm-elections-in-iowa-october-2026/",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-05",
+    "end": "2026-10-06",
+    "population": "lv",
+    "n": 650,
+    "approve": 42,
+    "disapprove": 51,
+    "source_url": "https://emersoncollegepolling.com/iowa-2026-poll-u-s-senate-race-tightens-sand-maintains-edge-for-governor/",
+    "verification": "auto_feed"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-08-31",
+    "end": "2026-09-01",
+    "population": "lv",
+    "n": null,
+    "approve": 44,
+    "disapprove": 52,
+    "source_url": "https://emersoncollegepolling.com/iowa-2026-poll-hinson-leads-turek/",
+    "verification": "auto_feed"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-08-02",
+    "end": "2026-08-04",
+    "population": "lv",
+    "n": null,
+    "approve": 43,
+    "disapprove": 51,
+    "source_url": "https://emersoncollegepolling.com/iowa-2026-poll/",
+    "verification": "auto_feed"
+   }
+  ],
+  "KS": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-26",
+    "end": "2026-10-28",
+    "population": "lv",
+    "n": 800,
+    "approve": 45,
+    "disapprove": 51,
+    "source_url": "https://emersoncollegepolling.com/october-2026-kansas-poll-hamilton-maintains-edge-over-marshall/",
+    "verification": "auto_feed"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-09-15",
+    "end": "2026-09-16",
+    "population": "lv",
+    "n": null,
+    "approve": 40,
+    "disapprove": 53,
+    "source_url": "https://emersoncollegepolling.com/kansas-2026/",
+    "verification": "auto_feed"
+   }
+  ],
+  "KY": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-03-29",
+    "end": "2026-03-31",
+    "population": "lv",
+    "n": 1050,
+    "approve": 52,
+    "disapprove": 42,
+    "source_url": "https://emersoncollegepolling.com/kentucky-2026-poll-barr-maintains-edge-in-gop-primary-as-booker-gains-among-democratic-voters/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "ME": [
+   {
+    "pollster": "Marist",
+    "start": "2026-10-22",
+    "end": "2026-10-25",
+    "population": "rv",
+    "n": 1449,
+    "approve": 39,
+    "disapprove": 61,
+    "source_url": "https://maristpoll.marist.edu/polls/the-midterm-elections-in-maine-october-2026/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "MI": [
+   {
+    "pollster": "Marist",
+    "start": "2026-10-15",
+    "end": "2026-10-18",
+    "population": "lv",
+    "n": null,
+    "approve": 42,
+    "disapprove": 57,
+    "source_url": "https://maristpoll.marist.edu/polls/midterm-elections-in-michigan-october-2026/",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-09-12",
+    "end": "2026-09-14",
+    "population": "lv",
+    "n": null,
+    "approve": 40,
+    "disapprove": 55,
+    "source_url": "https://emersoncollegepolling.com/michigan-2026-poll-el-sayed-and-rogers-locked-in-close-election/",
+    "verification": "auto_feed"
+   }
+  ],
+  "MN": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-02-06",
+    "end": "2026-02-08",
+    "population": "lv",
+    "n": 1000,
+    "approve": 39,
+    "disapprove": 56,
+    "source_url": "https://emersoncollegepolling.com/minnesota-2026-poll-democrats-lead-gop-as-voters-cite-threats-to-democracy/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "NC": [
+   {
+    "pollster": "High Point University",
+    "start": "2026-11-20",
+    "end": "2026-12-07",
+    "population": "a",
+    "n": 1002,
+    "approve": 34,
+    "disapprove": 56,
+    "source_url": "https://highpoint.edu/blog/2026/12/hpu-poll-north-carolinians-express-confidence-in-2026-election-results-concerns-about-political-divisions",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "NH": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-03-21",
+    "end": "2026-03-23",
+    "population": "lv",
+    "n": 1000,
+    "approve": 41,
+    "disapprove": 55,
+    "source_url": "https://emersoncollegepolling.com/new-hampshire-2026-sununu-leads-gop-nomination-ties-pappas-for-senate/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "NV": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-09-05",
+    "end": "2026-09-08",
+    "population": "lv",
+    "n": null,
+    "approve": 37,
+    "disapprove": 55,
+    "source_url": "https://emersoncollegepolling.com/nevada-2026-poll-ford-and-lombardo/",
+    "verification": "auto_feed"
+   }
+  ],
+  "NY": [
+   {
+    "pollster": "Siena University",
+    "start": "2026-11-30",
+    "end": "2026-12-04",
+    "population": "rv",
+    "n": 877,
+    "approve": 32,
+    "disapprove": 66,
+    "source_url": "https://sri.siena.edu/wp-content/uploads/2026/12/Siena-New-York-Poll-December-2026-Press-Release.pdf",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Marist",
+    "start": "2026-10-22",
+    "end": "2026-10-25",
+    "population": "lv",
+    "n": null,
+    "approve": 38,
+    "disapprove": 61,
+    "source_url": "https://maristpoll.marist.edu/polls/the-midterm-elections-in-new-york-october-2026/",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Quinnipiac University",
+    "start": "2026-10-15",
+    "end": "2026-10-19",
+    "population": "lv",
+    "n": 1167,
+    "approve": 34,
+    "disapprove": 60,
+    "source_url": "https://poll.qu.edu/poll-release?releaseid=3972",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-03",
+    "end": "2026-10-05",
+    "population": "lv",
+    "n": 900,
+    "approve": 35,
+    "disapprove": 57,
+    "source_url": "https://emersoncollegepolling.com/new-york-2026-poll-governor-hochul-leads-blakeman-by-12/",
+    "verification": "auto_feed"
+   }
+  ],
+  "OH": [
+   {
+    "pollster": "Marist",
+    "start": "2026-10-15",
+    "end": "2026-10-18",
+    "population": "lv",
+    "n": null,
+    "approve": 43,
+    "disapprove": 55,
+    "source_url": "https://maristpoll.marist.edu/polls/midterm-elections-in-ohio-october-2026/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "PA": [
+   {
+    "pollster": "Quinnipiac University",
+    "start": "2026-10-01",
+    "end": "2026-10-05",
+    "population": "lv",
+    "n": 1159,
+    "approve": 37,
+    "disapprove": 60,
+    "source_url": "https://poll.qu.edu/poll-release?releaseid=3970",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "RI": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-05-14",
+    "end": "2026-05-16",
+    "population": "lv",
+    "n": 1000,
+    "approve": 31,
+    "disapprove": 61,
+    "source_url": "https://emersoncollegepolling.com/rhode-island-2026-helena-foulkes-leads-incumbent-governor-mckee-in-democratic-primary/",
+    "verification": "reviewed_primary"
+   }
+  ],
+  "SD": [
+   {
+    "pollster": "Emerson College",
+    "start": "2026-10-19",
+    "end": "2026-10-21",
+    "population": "lv",
+    "n": 803,
+    "approve": 44,
+    "disapprove": 52,
+    "source_url": "https://emersoncollegepolling.com/south-dakota-2026-poll-republican-sen-rounds-leads-independent-bengs-50-to-42/",
+    "verification": "auto_feed"
+   }
+  ],
+  "TX": [
+   {
+    "pollster": "Marist",
+    "start": "2026-10-08",
+    "end": "2026-10-11",
+    "population": "lv",
+    "n": null,
+    "approve": 46,
+    "disapprove": 54,
+    "source_url": "https://maristpoll.marist.edu/polls/2026-midterm-elections-in-texas-october-2026/",
+    "verification": "reviewed_primary"
+   },
+   {
+    "pollster": "Emerson College",
+    "start": "2026-08-09",
+    "end": "2026-08-10",
+    "population": "lv",
+    "n": null,
+    "approve": 47,
+    "disapprove": 48,
+    "source_url": "https://emersoncollegepolling.com/texas-2026-poll-paxton-and-talarico/",
+    "verification": "auto_feed"
+   }
+  ]
+ },
+ "policy": [
+  {
+   "id": "kff-obbba-2025-07",
+   "title_ko": "One Big Beautiful Bill Act",
+   "relation": "bill",
+   "bills": [
+    {
+     "bill_id": "119-hr-1",
+     "title": "One Big Beautiful Bill Act",
+     "status_ko": "공법 119-21 (2025-07-04)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1.xml"
+    }
+   ],
+   "policy_areas": [
+    "Economics and Public Finance",
+    "Health",
+    "Taxation"
+   ],
+   "question": "\"big beautiful bill\"에 호의적인지 비호의적인지",
+   "question_kind": "paraphrase",
+   "pollster": "KFF",
+   "start": "2025-07-08",
+   "end": "2025-07-14",
+   "population": "a",
+   "n": null,
+   "answers": [
+    {
+     "label_ko": "호의적",
+     "pct": 36,
+     "side": "for"
+    },
+    {
+     "label_ko": "비호의적",
+     "pct": 63,
+     "side": "against"
+    }
+   ],
+   "source_url": "https://www.kff.org/medicaid/kff-health-tracking-poll-public-views-on-recent-tax-and-budget-legislation/",
+   "checked_on": "2026-12-26",
+   "note_ko": "2025년 7월 조사입니다."
+  },
+  {
+   "id": "ppc-housing-corporate",
+   "title_ko": "대기업의 단독주택 소유 전면 금지",
+   "relation": "issue",
+   "bills": [
+    {
+     "bill_id": "119-hr-6644",
+     "title": "21st Century ROAD to Housing Act",
+     "status_ko": "공법 119-101 (2026-07-11)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr6644.xml"
+    }
+   ],
+   "policy_areas": [
+    "Housing and Community Development"
+   ],
+   "question": "대기업이 단독주택을 한 채도 갖지 못하게 하는 데 찬성하는지",
+   "question_kind": "paraphrase",
+   "pollster": "메릴랜드대 PPC",
+   "start": "2026-03-11",
+   "end": "2026-03-19",
+   "population": "a",
+   "n": 1200,
+   "answers": [
+    {
+     "label_ko": "민주당 지지층 찬성",
+     "pct": 82,
+     "side": "for"
+    },
+    {
+     "label_ko": "공화당 지지층 찬성",
+     "pct": 77,
+     "side": "for"
+    }
+   ],
+   "source_url": "https://publicconsultation.org/common-ground/on-housing-affordability-in-competitive-states-and-districts-bipartisan-majorities-favor-going-further-than-newly-enacted-law/",
+   "checked_on": "2026-12-26",
+   "answer_basis": "by_party",
+   "note_ko": "통과된 법은 350채를 넘는 소유만 금지합니다. 이 문항은 더 강한 전면 금지를 물었습니다."
+  },
+  {
+   "id": "quinnipiac-ai-law",
+   "title_ko": "AI 안전 규제 연방법",
+   "relation": "issue",
+   "bills": [],
+   "policy_areas": [
+    "Science, Technology, Communications"
+   ],
+   "question": "Would you support or oppose Congress passing a federal law to set safety regulations around AI development?",
+   "question_kind": "verbatim",
+   "pollster": "Quinnipiac University",
+   "start": "2026-12-10",
+   "end": "2026-12-14",
+   "population": "rv",
+   "n": 1054,
+   "answers": [
+    {
+     "label_ko": "지지",
+     "pct": 79,
+     "side": "for"
+    },
+    {
+     "label_ko": "반대",
+     "pct": 13,
+     "side": "against"
+    },
+    {
+     "label_ko": "모름",
+     "pct": 8,
+     "side": "neutral"
+    }
+   ],
+   "source_url": "https://poll.qu.edu/poll-release?releaseid=3973",
+   "checked_on": "2026-12-26"
+  },
+  {
+   "id": "marquette-aca-credit",
+   "title_ko": "ACA 건강보험 세액공제 복원",
+   "relation": "issue",
+   "bills": [
+    {
+     "bill_id": "119-hr-1834",
+     "title": "Breaking the Gridlock Act",
+     "status_ko": "상원 의사일정 등재 (2026-02-10)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1834.xml"
+    }
+   ],
+   "policy_areas": [
+    "Health"
+   ],
+   "question": "의회가 ACA 보험시장에서 산 건강보험의 세액공제를 되살려야 하는지",
+   "question_kind": "paraphrase",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "되살려야",
+     "pct": 72,
+     "side": "for"
+    },
+    {
+     "label_ko": "그대로 둬야",
+     "pct": 28,
+     "side": "against"
+    }
+   ],
+   "note_ko": "법안을 직접 묻지 않았습니다. 세액공제 논의와 관련된 법안에 연결했습니다."
+  },
+  {
+   "id": "marquette-stock-trading",
+   "title_ko": "의원의 주식 거래",
+   "relation": "issue",
+   "bills": [
+    {
+     "bill_id": "119-hr-11235",
+     "title": "Stop Insider Trading Act",
+     "status_ko": "하원 통과 296-126 (2026-12-09), 상원 접수",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11235.xml"
+    },
+    {
+     "bill_id": "119-hr-7008",
+     "title": "Stop Insider Trading Act (앞선 법안)",
+     "status_ko": "상원 토론종결 부결 53-47 (2026-09-30)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr7008.xml"
+    }
+   ],
+   "policy_areas": [
+    "Congress"
+   ],
+   "question": "Which of the following, if any, do you consider examples of corruption in government? — Members of Congress trading stocks",
+   "question_kind": "verbatim",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "부패 사례라고 답함",
+     "pct": 71,
+     "side": "against"
+    },
+    {
+     "label_ko": "고르지 않음",
+     "pct": 29,
+     "side": "neutral"
+    }
+   ],
+   "note_ko": "법안 찬반이 아니라 부패로 보는지를 물었습니다. 공화·민주 지지층 모두 70%를 넘습니다."
+  },
+  {
+   "id": "emerson-congress-stock-ban",
+   "title_ko": "의원 주식거래 금지를 최우선 과제로",
+   "relation": "issue",
+   "bills": [
+    {
+     "bill_id": "119-hr-11235",
+     "title": "Stop Insider Trading Act",
+     "status_ko": "하원 통과 296-126 (2026-12-09), 상원 접수",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11235.xml"
+    },
+    {
+     "bill_id": "119-hr-7008",
+     "title": "Stop Insider Trading Act (앞선 법안)",
+     "status_ko": "상원 토론종결 부결 53-47 (2026-09-30)",
+     "status_source": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr7008.xml"
+    }
+   ],
+   "policy_areas": [
+    "Congress"
+   ],
+   "question": "2027년 새 의회가 의원 주식거래 금지를 얼마나 우선해야 하는지",
+   "question_kind": "paraphrase",
+   "pollster": "Emerson College",
+   "start": "2026-11-14",
+   "end": "2026-11-16",
+   "population": "v",
+   "n": 1000,
+   "source_url": "https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "최우선 과제",
+     "pct": 49,
+     "side": "for"
+    },
+    {
+     "label_ko": "그보다 낮음",
+     "pct": 51,
+     "side": "neutral"
+    }
+   ]
+  },
+  {
+   "id": "marquette-datacenter",
+   "title_ko": "AI 데이터센터 건설",
+   "relation": "issue",
+   "bills": [],
+   "policy_areas": [
+    "Science, Technology, Communications",
+    "Energy"
+   ],
+   "question": "데이터센터의 이익과 비용 가운데 어느 쪽이 큰지",
+   "question_kind": "paraphrase",
+   "pollster": "Marquette 로스쿨",
+   "start": "2026-12-02",
+   "end": "2026-12-09",
+   "population": "a",
+   "n": 1006,
+   "source_url": "https://law.marquette.edu/poll/2026/12/15/mlsp36-press-release/",
+   "checked_on": "2026-12-26",
+   "answers": [
+    {
+     "label_ko": "이익이 크다",
+     "pct": 29,
+     "side": "for"
+    },
+    {
+     "label_ko": "비용이 크다",
+     "pct": 71,
+     "side": "against"
+    }
+   ]
+  }
+ ],
+ "state_feed_status": "ok"
+}

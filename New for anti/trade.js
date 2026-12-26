@@ -291,26 +291,30 @@ const focusTradeCountry = (countryName) => {
  * level alone does not say whether a buffer is filling or draining. Three
  * years of weekly points is long enough to place the current level against
  * a couple of full seasonal drawdown/refill cycles, not just the last one.
+ *
+ * Read from a static file: EIA refuses the Worker's requests, so
+ * scripts/crude_stocks/collect.py gathers these daily on GitHub Actions.
  */
 const EIA_STOCKS_WEEKS = 156;
 const EIA_STOCKS = [
-    { id: 'spr', label_ko: '미국 전략비축유 (SPR)', series: 'WCSSTUS1',
-      route: 'petroleum/stoc/wstk/data/' },
-    { id: 'cushing', label_ko: '쿠싱 원유 저장 (WTI 인도지점)', series: 'W_EPC0_SAX_YCUOK_MBBL',
-      route: 'petroleum/stoc/wstk/data/' },
+    { id: 'spr', label_ko: '미국 전략비축유 (SPR)', series: 'WCSSTUS1' },
+    { id: 'cushing', label_ko: '쿠싱 원유 저장 (WTI 인도지점)', series: 'W_EPC0_SAX_YCUOK_MBBL' },
 ];
 let eiaStocksCache = null;
 
 const loadEiaStocks = async () => {
     if (eiaStocksCache) return eiaStocksCache;
     const out = [];
+    let snapshot = null;
+    try {
+        const r = await fetch('/public/data/us_crude_stocks_v1.json', { cache: 'no-cache' });
+        snapshot = r.ok ? await r.json() : null;
+    } catch (err) {
+        console.warn('[EIA] crude stocks unavailable', err);
+    }
     for (const s of EIA_STOCKS) {
         try {
-            const r = await fetch(
-                `/api/macro?source=eia&route=${encodeURIComponent(s.route)}&seriesId=${s.series}&length=${EIA_STOCKS_WEEKS}`);
-            if (!r.ok) continue;
-            const j = await r.json();
-            const rows = j?.response?.data || j?.data || [];
+            const rows = snapshot?.series?.[s.series] || [];
             if (!rows.length) continue;
             const latest = Number(rows[0]?.value);
             const prev = rows.length > 1 ? Number(rows[1]?.value) : null;
@@ -341,7 +345,7 @@ const loadEiaStocks = async () => {
  * Baker Hughes drilling rig count -- global monthly total and per-country
  * series, built offline from manually-exported Excel reports (no live API;
  * see scripts/rig_count/build_rig_count_v1.py). A static JSON snapshot next
- * to the app rather than a fetch proxy like the EIA cards above.
+ * to the app, like the EIA stocks above.
  */
 let rigCountCache = null;
 const loadRigCount = async () => {
@@ -502,14 +506,15 @@ const renderEmergencyStocks = async () => {
     // call's await resolves (e.g. a second data refresh landing mid-fetch);
     // each call is otherwise appending, not replacing, so drop any card a
     // previous call already left behind instead of stacking a duplicate.
-    host.querySelector('.stock-card')?.remove();
+    // Its own class: other modules' cards share .stock-card.
+    host.querySelector('.us-stocks-card')?.remove();
     const weeks = stocks[0]?.history?.length || 0;
     // 156 weekly points reads as "156주" if spelled out literally -- round to
     // years once there's enough of them to actually span some, and only fall
     // back to a week count for a series EIA hasn't reported that far back for.
     const span = weeks >= 104 ? `${Math.round(weeks / 52)}년` : `${weeks}주`;
     host.insertAdjacentHTML('beforeend', `
-        <div class="stock-card">
+        <div class="stock-card us-stocks-card">
             <p class="section-title" style="margin:0 0 6px;">글로벌 비상 재고 · EIA 주간</p>
             ${stocks.map((s) => {
                 const up = s.change != null && s.change > 0;

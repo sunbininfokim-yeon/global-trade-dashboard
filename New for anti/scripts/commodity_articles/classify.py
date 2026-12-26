@@ -87,41 +87,51 @@ SCHEMA = {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["key", "type
     "key": {"type": "STRING"}, "type": {"type": "STRING", "enum": list(TYPES)}, "impact": {"type": "STRING", "enum": list(IMPACTS)}}}}
 
 
-def ask(items, api_key=None, post=None, report=print):
-    """items: [{"key", "title"}] -> key -> (type, impact). Missing keys mean no answer. Never raises."""
+def call(prompt, schema, budget, state, api_key=None, post=None, report=print):
+    """One request -> parsed rows, or None when it failed. state remembers the model, or that we should stop."""
     api_key = os.environ.get("GEMINI_API_KEY", "") if api_key is None else api_key
-    post, out, model, used = post or gemini._post, {}, None, [0, 0]
-    if not api_key:
-        return out
-    for at in range(0, len(items), BATCH):
-        batch = items[at:at + BATCH]
-        body = {"contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{items}", json.dumps(batch, ensure_ascii=False))}]}],
-                "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "responseSchema": SCHEMA}}
-        payload = None
-        for name in [model] if model else gemini.DEFAULT_MODELS:
-            try:
-                payload, model = post(gemini.ENDPOINT.format(model=name), body, api_key, 60.0), name
-                break
-            except Exception as exc:  # noqa: BLE001 -- sorting is optional, the pool is not
-                if getattr(exc, "code", None) != 404:
-                    report(f"gemini stopped: {type(exc).__name__} {getattr(exc, 'code', '')} on {name}")
-                    return out
-        if payload is None:
-            report("gemini: no model answered")
-            return out
-        usage = payload.get("usageMetadata") or {}
-        used[0] += usage.get("promptTokenCount") or 0
-        used[1] += (usage.get("candidatesTokenCount") or 0) + (usage.get("thoughtsTokenCount") or 0)
+    if not api_key or state.get("stop"):
+        return None
+    if budget and not budget.open:
+        report(f"gemini: monthly limit reached, rules only ({budget.line()})")
+        state["stop"] = True
+        return None
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "responseSchema": schema}}
+    for name in [state["model"]] if state.get("model") else gemini.DEFAULT_MODELS:
+        try:
+            payload = (post or gemini._post)(gemini.ENDPOINT.format(model=name), body, api_key, 60.0)
+        except Exception as exc:  # noqa: BLE001 -- sorting is optional, the pool is not
+            if getattr(exc, "code", None) == 404:
+                continue
+            report(f"gemini stopped: {type(exc).__name__} {getattr(exc, 'code', '')} on {name}")
+            state["stop"] = True
+            return None
+        state["model"] = name
+        if budget:
+            budget.add(payload)
         try:
             rows = json.loads(payload["candidates"][0]["content"]["parts"][0]["text"])
         except (KeyError, IndexError, TypeError, ValueError):
-            continue
+            return []
+        return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+    report("gemini: no model answered")
+    state["stop"] = True
+    return None
+
+
+def ask(items, budget=None, **kw):
+    """items: [{"key", "title"}] -> key -> (type, impact). Missing keys mean no answer. Never raises."""
+    out, state = {}, {}
+    for at in range(0, len(items), BATCH):
+        batch = items[at:at + BATCH]
+        rows = call(PROMPT.replace("{items}", json.dumps(batch, ensure_ascii=False)), SCHEMA, budget, state, **kw)
+        if rows is None:
+            break
         keys = {i["key"] for i in batch}
-        for row in rows if isinstance(rows, list) else []:
-            if isinstance(row, dict) and row.get("key") in keys and row.get("type") in TYPES:
+        for row in rows:
+            if row.get("key") in keys and row.get("type") in TYPES:
                 out[row["key"]] = (row["type"], row.get("impact") if row.get("impact") in IMPACTS else "unclear")
-    if out:
-        report(f"gemini {model}: {len(out)}/{len(items)} headlines, tokens in {used[0]:,} out {used[1]:,}")
     return out
 
 

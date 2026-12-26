@@ -10,7 +10,7 @@ const GROUPS = {
     congress: '의회',
     parties: '정당 발표',
 };
-const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', news: '언론 기사', social: '소셜 게시물' };
+const STREAMS = { policy: '공식 발표·발언', reports: '주요 보고서', news: '언론 기사', x_news: '트위터(X) 보도', social: '소셜 게시물' };
 const PRESS_PERSPECTIVES = {
     left: '진보 성향', center_left: '중도진보 성향', center: '중도 성향', center_right: '중도보수 성향', right: '보수 성향',
     taiwan_pan_blue: '친국민당 성향 · 범람', taiwan_pan_green: '친민진당 성향 · 범록',
@@ -141,6 +141,32 @@ const SOURCE_STATUS = {
 const dateTime = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
 const dateLabel = (value) => value && Number.isFinite(Date.parse(value)) ? dateTime.format(new Date(value)) : '';
 
+// Reports about what US officials wrote on X, one or two per subject (scripts/us_executive/x_news.py),
+// as items of this feed so that search, person and institution filters work on them.
+export const xNewsItems = ({ stories }, data) => {
+    const ids = new Map(Object.entries(data.people_directory || {}).flatMap(([id, person]) => person.names.map((name) => [nameKey(name), id])));
+    const seats = Object.values(data.office_rosters || {}).flatMap((roster) => roster.offices || []);
+    return stories.flatMap((story) => {
+        const id = ids.get(nameKey(story.name));
+        const institutions = [...new Set(seats.filter((seat) => id && seat.person_id === id).flatMap((seat) => seat.institutions || []))];
+        return story.articles.map((article, index) => ({
+            id: `${story.id}-${index}`, stream: 'x_news', group: 'media', kind: 'news', title: article.title, title_ko: article.ko,
+            url: article.url, publisher: article.outlet, document_date: article.date, topics: [],
+            institutions: institutions.length ? institutions : ['white_house'],
+            people: id ? [{ id }] : [], official: id ? '' : `${story.name} · ${story.office}`,
+            others: index ? 0 : story.outlets - story.articles.length, x_post: index ? null : story.post,
+        }));
+    });
+};
+const fetchXNews = async (data) => {
+    try {
+        const response = await fetch('/public/data/us_executive/x_news_v1.json', { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+        return response.ok ? xNewsItems(await response.json(), data) : [];
+    } catch {
+        return [];
+    }
+};
+
 const fetchFeed = async (country) => {
     const { schema } = COUNTRY_FEEDS[country];
     const response = await fetch(`/public/data/${schema}.json`, {
@@ -152,6 +178,7 @@ const fetchFeed = async (country) => {
     if (data?.schema !== schema || data.country !== country || !Array.isArray(data.items) || !Array.isArray(data.sources)) {
         throw new Error('Unexpected feed schema');
     }
+    if (country === 'USA') data.items = [...data.items, ...await fetchXNews(data)];
     return data;
 };
 
@@ -323,6 +350,9 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
         <div class="elections-event-title">${url
             ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="${original}">${title} ↗</a>` : title}</div>
         <div class="elections-event-meta">${[...labels.map((label, i) => i ? label : `<strong>${label}</strong>`), ...people, ...countries].join(' · ')}</div>
+        ${row.official || row.others ? `<div class="elections-event-meta">${[row.official, row.others ? `같은 내용 ${row.others}곳 더 보도` : ''].filter(Boolean).map(escapeHtml).join(' · ')}</div>` : ''}
+        ${row.x_post ? `<details class="usa-politics-news-evidence"><summary>X에 쓴 글 (@${escapeHtml(row.x_post.handle)})</summary>
+            <p>${escapeHtml(row.x_post.ko || row.x_post.text)}</p><a href="${safeUrl(row.x_post.url)}" target="_blank" rel="noopener noreferrer">X에서 보기 ↗</a></details>` : ''}
         ${country === 'USA' ? foreignPolicyHtml(row.foreign_policy, foreign_policy_labels, showRelated) : ''}
         ${evidence ? `<details class="usa-politics-news-evidence"><summary>분류 근거</summary><ul>${evidence}</ul></details>` : ''}
     </article>`;
@@ -380,6 +410,7 @@ const render = (root, data, initial) => {
             : data.country === 'CHN'
                 ? '대만 매체의 친국민당·친민진당 표시는 공개 연구에 근거한 매체의 편집 성향입니다.'
             : '매체 표기는 공개 평가의 대상과 범위를 따릅니다. 기사별 정치 입장은 별도로 판단합니다.'}</p>
+        <p class="elections-panel-note" data-x-news-note hidden>장관·부장관·국장급이 X에 쓴 글을 다룬 보도입니다. 같은 글이나 같은 주제의 기사는 대표 기사 1~2건만 싣습니다.</p>
         <div class="usa-politics-news-filters">
             <label>검색<input name="query" type="search" placeholder="${settings.fed === false ? '인물, 제목, 기관' : '인물, 제목, 연준'}"></label>
             ${data.country === 'USA' ? `<label data-stream-filter="news">의회·선거 관심 주제<select name="focus">${optionList(usaPoliticsFocusLabels, '전체')}</select></label>` : ''}
@@ -433,7 +464,7 @@ const render = (root, data, initial) => {
         const filtered = orderForPerson(scoped, values.person);
         items.innerHTML = filtered.slice(0, visible).map((row) => usaPoliticsItemHtml(row, data)).join('')
             || '<p class="elections-muted">조건에 맞는 항목이 없습니다.</p>';
-        count.textContent = `${reports ? '공식 원문 확인' : `최근 ${data.window_days}일`} · ${filtered.length}건`;
+        count.textContent = `${reports ? '공식 원문 확인' : `최근 ${stream === 'x_news' ? 90 : data.window_days}일`} · ${filtered.length}건`;
         more.hidden = visible >= filtered.length;
     };
     const setStream = (next, institution = institutionFilter.value) => {
@@ -446,6 +477,7 @@ const render = (root, data, initial) => {
         personFilter.hidden = reports;
         personFilter.querySelector('select').disabled = reports;
         root.querySelector('[data-press-note]').hidden = stream !== 'news';
+        root.querySelector('[data-x-news-note]').hidden = stream !== 'x_news';
         streamButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.newsStream === stream)));
         streamFilters.forEach((label) => {
             label.hidden = !label.dataset.streamFilter.split(' ').includes(stream);
@@ -787,3 +819,51 @@ export const mountUsaPoliticsNews = async (root, initial = {}, country = 'USA', 
         });
     }
 };
+
+// Co-mentions are discovery links only. Reviewed cases remain source-backed.
+const cleanHeadline = value => String(value || '').toLowerCase().replace(/\./g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+function fullNamePattern(names) {
+    const variants = names.map(cleanHeadline).filter(Boolean).map(name =>
+        /[가-힣]$/.test(name) ? name + '(?:은|는|이|가|을|를|의|와|과|도|에|에게|에서|으로|로|만|측)?' : name);
+    return new RegExp('(?:^| )(?:' + variants.join('|') + ')(?: |$)');
+}
+
+export function influenceHeadlines(items, row) {
+    const seen = new Set();
+    const target = row.name && fullNamePattern([row.name, row.target.split(' (')[0]]);
+    const voices = fullNamePattern(row.voices.flatMap(([ko, en]) => [ko, en]));
+    return items.filter(item => {
+        if (!['news', 'x_news'].includes(streamOf(item)) || !safeUrl(item.url) || seen.has(item.url)) return false;
+        const matches = [item.title, item.title_ko].some(value => {
+            const title = cleanHeadline(value);
+            return (!target || target.test(title)) && voices.test(title);
+        });
+        if (matches) seen.add(item.url);
+        return matches;
+    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, 3);
+}
+
+export async function mountInfluenceNews(root, cases) {
+    const slots = root?.querySelectorAll('[data-influence-news], [data-influence-voice]');
+    if (!slots?.length) return;
+    try {
+        const data = await load('USA');
+        const byVoice = new Map(cases.flatMap(row => row.voices.map(voice => [voice[1], { voices: [voice] }])));
+        for (const slot of slots) {
+            if (!slot.isConnected) continue;
+            const speaker = slot.dataset.influenceVoice;
+            const row = speaker ? byVoice.get(speaker) : cases[Number(slot.dataset.influenceNews)];
+            if (!row) continue;
+            const articles = influenceHeadlines(data.items, row);
+            slot.innerHTML = articles.length
+                ? (speaker ? '논객 관련 기사' : '두 이름이 함께 나온 기사') + articles.map(item =>
+                    `<p><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>
+                    · ${escapeHtml(item.publisher || '')} ${escapeHtml(dateLabel(item.published_at))}</p>`).join('')
+                : speaker ? '' : '수집한 기사 제목에서 두 이름을 함께 찾지 못했습니다.';
+        }
+    } catch {
+        slots.forEach(slot => { if (slot.isConnected) slot.textContent = '관련 기사 피드를 불러오지 못했습니다.'; });
+    }
+}

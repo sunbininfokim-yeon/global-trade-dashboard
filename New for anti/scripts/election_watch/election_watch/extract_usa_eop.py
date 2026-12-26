@@ -530,6 +530,66 @@ def apply_official(
     return changes
 
 
+def _seats(eop: Dict[str, Any]) -> Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    """Every row that names a person, with the keys a change can match it by."""
+    for field in ("core", "assistants_to_the_president", "eop_office_heads", "deputy_chiefs_of_staff",
+                  "other_assistants_to_the_president"):
+        for row in eop.get(field) or []:
+            yield row, row
+    for row in (eop.get("topical_advisors") or {}).get("members") or []:
+        yield row, row
+    for council in eop.get("councils") or []:
+        for field in ("staff_director", "director", "advisor", "executive_director"):
+            if isinstance(council.get(field), dict):
+                yield council[field], {"council": council.get("id")}
+
+
+def apply_changes(eop: Dict[str, Any], changes: List[Dict[str, Any]], day: str) -> List[str]:
+    """Lay the appointments made since the yearly payroll over it.
+
+    The replaced values are kept in the row ("payroll") so a run starts from the
+    payroll again, and a newer payroll simply wins.
+    """
+    done: List[str] = []
+    payroll = eop.get("payroll_as_of") or ""
+    for row, _ in _seats(eop):
+        before = row.pop("payroll", None)
+        for key, value in (before or {}).items():
+            # A name the payroll just rewrote is newer than the kept one.
+            if key == "name_en" and row.get("name_en") != row.get("changed_name"):
+                continue
+            if value is None:
+                row.pop(key, None)
+            else:
+                row[key] = value
+        row.pop("changed_name", None)
+    seats = [(row, dict(keys)) for row, keys in _seats(eop)]
+    for change in sorted(changes, key=lambda c: c["since"]):
+        if change["since"] > day or (change["since"] <= payroll and not change.get("until_removed")):
+            continue
+        fields = {"status": "보도 기준" if change["source"] == "press" else None, "since": change["since"], **change["set"]}
+        found = [row for row, keys in seats if all(keys.get(k) == v for k, v in change["match"].items())]
+        if not found:
+            done.append(f"change not applied, no such seat: {change['match']}")
+        for row in found:
+            if "name_en" not in change["set"]:
+                fields = dict(change["set"])
+            before = row.setdefault("payroll", {})
+            for key, value in fields.items():
+                before.setdefault(key, row.get(key))
+                if value is None and key != "name_en":
+                    row.pop(key, None)
+                else:
+                    row[key] = value
+            row["changed_name"] = row.get("name_en")
+            done.append(f"{change['match']} {before.get('name_en', row.get('name_en'))} -> {row.get('name_en')}")
+    return done
+
+
+def load_changes() -> List[Dict[str, Any]]:
+    return json.loads((ROOT / "config" / "usa_eop_changes.json").read_text(encoding="utf-8"))["changes"]
+
+
 def merge_tier12(eop: Dict[str, Any]) -> None:
     path = OUT / "tier12_executives.json"
     tier = json.loads(path.read_text(encoding="utf-8"))
@@ -764,6 +824,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         cea = parse_cea_chair(cea_html)
         office_status = build_office_status(as_of=as_of, cea=cea, ceq_html=ceq_html)
         changes.extend(apply_office_status(eop, office_status))
+        changes.extend(apply_changes(eop, load_changes(), as_of))
         refresh_sources_block(eop, fetch_info.get("staff_url"), (staff or {}).get("as_of"), as_of)
         live_cabinet = eop.pop("_cabinet_live", cabinet)
         write_json(OUT / "usa_eop.json", eop)
@@ -774,6 +835,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.merge_tier12:
             merge_tier12(eop)
     elif args.merge_tier12:
+        # No download: only the appointments file may have changed.
+        eop["as_of"] = as_of
+        changes = apply_changes(eop, load_changes(), as_of)
+        write_json(OUT / "usa_eop.json", eop)
         merge_tier12(eop)
 
     report = {
