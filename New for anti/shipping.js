@@ -2915,13 +2915,17 @@
     pendingSimulatorStep = null;
 
     root.innerHTML = pageShell('shipping_simulator', `
+      <div class="shipping-sim-picker">
       <p class="shipping-panel-kicker shipping-sim-caption">해협</p>
       <div class="shipping-observed-window-controls shipping-sim-row" role="group" aria-label="해협 선택">
         ${points.map(point => `<button type="button" data-sim-chokepoint="${escapeHtml(point.id)}">${escapeHtml(point.name_ko || point.id)}</button>`).join('')}
       </div>
+      </div>
+      <div class="shipping-sim-picker">
       <p class="shipping-panel-kicker shipping-sim-caption">봉쇄가 번지는 순서</p>
       <div class="shipping-observed-type-controls shipping-sim-row" role="tablist" aria-label="시뮬레이션 단계">
         ${SIMULATOR_STEPS.map(([key, label]) => `<button type="button" role="tab" data-sim-step="${key}">${escapeHtml(label)}</button>`).join('')}
+      </div>
       </div>
       <div class="shipping-sim-pane" data-sim-pane></div>`, data);
 
@@ -5943,7 +5947,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             ${model.corridors.map(c => `<button type="button" data-expo-corridor="${escapeHtml(c.id)}" aria-pressed="${c.id === expoState.corridor}">${escapeHtml(c.name_ko)}</button>`).join('')}
           </div>
           <p class="shipping-panel-kicker shipping-sim-caption">${escapeHtml(corridorName(expoState.corridor))}을 지나는 화물 (연)</p>
-          <div class="shipping-sim-row" style="flex-wrap:wrap;gap:6px">
+          <div class="shipping-sim-row" style="display:flex;flex-wrap:wrap;gap:6px">
             ${totals.map(t => `<button type="button" class="shipping-chip expo-seg${t.segment.id === expoState.seg ? ' is-active' : ''}" data-expo-seg="${escapeHtml(t.segment.id)}"><i class="mix-dot" style="background:${t.segment.color}"></i>${escapeHtml(t.segment.name_ko)} ${fmtQ(t.q, t.segment.unit)}</button>`).join('')}
           </div>
           ${map}
@@ -6166,17 +6170,17 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             ${lanes.map(r => { const q = rv.legs.filter(x => x.key === r.key).reduce((a, x) => a + x.q, 0); return gPathWrapped(r.lane.path, `fill="none" stroke="${segObj.color}" stroke-width="${(1.5 + 5 * Math.sqrt(q / maxQ)).toFixed(1)}" stroke-linecap="round" opacity="0.85"`, `<title>${escapeHtml(`${r.lane.a} ↔ ${r.lane.b}${r.cls ? ` · ${CLASS_KO[r.cls] || r.cls}` : ''} · ${fmtQ(q, segObj.unit)}/년`)}</title>`); }).join('')}
             ${pins.map(pt => { const [px, py] = [gX(gWrap(pt.coordinates[0])), gY(pt.coordinates[1])]; return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="none" stroke="#f87171" stroke-width="2" /><text x="${(px + 11).toFixed(1)}" y="${(py - 7).toFixed(1)}" class="cascade-lane-label is-closed">${escapeHtml(pt.name_ko || pt.id)}</text>`; }).join('')}
           </svg></div>`;
-        mount.innerHTML = `
+        mount.innerHTML = panel('IMPACTED CARGO', '영향 화물·수입국', `
           ${viewToggle()}
           <div class="shipping-sim-row impact-route-picks" role="group" aria-label="대표 항로">
             ${ROUTE_PICKS.map(([s1, o, d, label]) => `<button type="button" class="shipping-chip" data-route-pick="${s1}|${o}|${d}" aria-pressed="${s1 === seg && o === origin && d === dest}">${escapeHtml(label)}</button>`).join('')}
           </div>
-          <div class="shipping-sim-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
-            <label class="shipping-panel-kicker">화물
+          <div class="impact-controls">
+            <label>화물
               <select class="shipping-select" data-route-seg>${model.segments.map(s1 => `<option value="${s1.id}"${s1.id === seg ? ' selected' : ''}>${escapeHtml(s1.name_ko)}</option>`).join('')}</select></label>
-            <label class="shipping-panel-kicker">출발
+            <label>출발
               <select class="shipping-select" data-route-origin>${origins.map(i => `<option value="${i}"${i === origin ? ' selected' : ''}>${escapeHtml(name(i))}</option>`).join('')}</select></label>
-            <label class="shipping-panel-kicker">도착
+            <label>도착
               <select class="shipping-select" data-route-dest>${dests.map(i => `<option value="${i}"${i === dest ? ' selected' : ''}>${escapeHtml(name(i))}</option>`).join('')}</select></label>
           </div>
           ${!rv || !rv.total ? '<p class="shipping-empty">이 조합의 바닷길 교역이 모델에 없습니다.</p>' : `
@@ -6185,7 +6189,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             · 지나는 해협 ${rv.corridors.length ? rv.corridors.map(c => escapeHtml(corridorName(c.id))).join(' · ') : '없음 (해협을 지나지 않음)'}</div>
           ${mapHtml}
           ${rows || '<p class="shipping-note">이 항로는 막힐 수 있는 해협을 지나지 않습니다.</p>'}
-          <p class="shipping-note">해협마다 그 해협의 실제 사건 기간·선종별 통항 감소(PortWatch 관측)를 이 항로 물량에 그대로 적용했습니다. 우회 일수는 ${segObj.unit === 'usd' ? '16' : '13'}노트 편도 기준입니다. 같은 사건이 여러 해협을 함께 막으면(홍해) 해협마다 따로 나오지만 실제로는 한 번만 겪습니다.</p>`}`;
+          <p class="shipping-note">해협마다 그 해협의 실제 사건 기간·선종별 통항 감소(PortWatch 관측)를 이 항로 물량에 그대로 적용했습니다. 우회 일수는 ${segObj.unit === 'usd' ? '16' : '13'}노트 편도 기준입니다. 같은 사건이 여러 해협을 함께 막으면(홍해) 해협마다 따로 나오지만 실제로는 한 번만 겪습니다.</p>`}`);
         bindToggle();
         mount.querySelectorAll('[data-route-pick]').forEach(b => b.addEventListener('click', () => { impactState.route = b.dataset.routePick.split('|'); drawRoute(); }));
         mount.querySelector('[data-route-seg]')?.addEventListener('change', e => {
@@ -6312,19 +6316,19 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             ? `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.cut_share)}가 끊김${(u => !u ? '' : u.transit ? ` (${u.fuel} 중계·재수출국)` : ` (${u.fuel} 소비의 ${pct(u.share)}${u.refiner ? ', 정제 수출분 포함' : ''})`)(useShare(impactState.iso, x.segment.id, x.cut_q))} → ${period} 동안 <strong style="color:#f87171">${fmtQ(x.cut_q, x.segment.unit)}</strong> 차질 (하루 ${x.segment.unit === 'usd' && x.per_day_cut < 1e6 ? '$1M 미만' : fmtQ(x.per_day_cut, x.segment.unit)})</li>`
             : `<li><strong>${escapeHtml(x.segment.name_ko)}</strong> 수입의 ${pct(x.share)}가 이 길을 씀${(u => !u ? '' : u.transit ? ` (${u.fuel} 중계·재수출국)` : ` (${u.fuel} 소비의 ${pct(u.share)} 지연${u.refiner ? ', 정제 수출분 포함' : ''})`)(useShare(impactState.iso, x.segment.id, x.delayed_q))} → ${period} 동안 ${fmtQ(x.delayed_q, x.segment.unit)}이 ${finite(x.avg_extra_nm) ? `평균 +${formatNumber(x.avg_extra_nm)}해리(편도 +${formatNumber(x.avg_extra_nm / ((x.segment.unit === 'usd' ? 16 : 13) * 24), 1)}일)` : '우회해'} 늦게 도착</li>`).join('');
         const others = model.corridors.filter(c => c.id !== chokepointId);
-        mount.innerHTML = `
+        mount.innerHTML = panel('IMPACTED CARGO', '영향 화물·수입국', `
           ${viewToggle()}
           <p class="shipping-panel-kicker shipping-sim-caption">시나리오</p>
           <div class="shipping-observed-type-controls shipping-sim-row impact-presets" role="group" aria-label="시나리오">
             ${presets.map(q => `<button type="button" data-impact-preset="${escapeHtml(q.id)}" aria-pressed="${q.id === impactState.preset}"><span class="impact-kind is-${q.kind}">${KIND_KO[q.kind]}</span> ${escapeHtml(q.name_ko)}</button>`).join('')}
           </div>
           ${evidenceCard(p)}
-          <div class="shipping-sim-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
-            <label class="shipping-panel-kicker">기간
+          <div class="impact-controls">
+            <label>기간
               <select class="shipping-select" data-impact-days>${[...new Set([...IMPACT_DAY_CHOICES, impactState.days])].sort((a, b) => a - b).map(d => `<option value="${d}"${d === impactState.days ? ' selected' : ''}>${d}일</option>`).join('')}</select></label>
-            <label class="shipping-panel-kicker">강도
+            <label>강도
               <select class="shipping-select" data-impact-mode>${[...(p.ratio ? [['observed', '관측값 (선종별)']] : []), ...[1, 0.75, 0.5, 0.25, 0.1].map(v => [String(v), `통항 −${v * 100}%`])].map(([v, l]) => `<option value="${v}"${String(impactState.mode) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-            <label class="shipping-panel-kicker">나라
+            <label>나라
               <select class="shipping-select" data-impact-iso>${isos.map(iso => `<option value="${iso}"${iso === impactState.iso ? ' selected' : ''}>${escapeHtml(name(iso))}</option>`).join('')}</select></label>
           </div>
           <div class="shipping-sim-row impact-also" role="group" aria-label="함께 막을 해협">
@@ -6333,7 +6337,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
           </div>
           <div class="shipping-callout"><strong>${escapeHtml(name(impactState.iso))}</strong> · ${escapeHtml(where)} · ${period} · ${escapeHtml(strength)}
             ${mine.length ? `<ul class="impact-list">${mineText}</ul>` : `<p style="margin:6px 0 0">${mineText}</p>`}</div>
-          <div class="shipping-kpi-grid" style="margin-top:12px">
+          <div class="shipping-kpi-grid scenario-kpis">
             ${kpi(`끊기는 벌크 (${period})`, cutT > 0 ? formatMt(cutT) : '없음', cutT > 0 ? '우회로 없는 선적·도착분' : '바다로 돌아갈 길이 있습니다')}
             ${kpi(`늦어지는 벌크 (${period})`, delT > 0 ? formatMt(delT) : '없음', '다른 바닷길로 우회')}
             ${kpi(`컨테이너 화물 (${period})`, cutUsd + delUsd > 0 ? formatUsdShort(cutUsd + delUsd) : '없음', cutUsd > 0 ? `그중 끊김 ${formatUsdShort(cutUsd)}` : '모두 우회')}
@@ -6345,7 +6349,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
             여러 해협을 함께 막으면 한 항로는 한 번만 셉니다(하나라도 우회로가 없으면 끊김, 아니면 가장 긴 우회).
             비축유·LNG 재고, 계절성, 해협을 피하는 파이프라인(사우디 동서 파이프라인, UAE 하브샨–푸자이라 등)은 넣지 않아 '끊김'은 상한입니다.
             우회 일수는 벌크 13노트·컨테이너 16노트 편도 기준. 항만이 해협 안쪽인 나라는 수입국 순위에서 뺐고 수출국 칸에 나옵니다.
-            <button type="button" class="shipping-link-button" data-impact-expo>해협 노출도에서 나라별로 보기 →</button></p>`;
+            <button type="button" class="shipping-link-button" data-impact-expo>해협 노출도에서 나라별로 보기 →</button></p>`);
         bindToggle();
         mount.querySelectorAll('[data-impact-preset]').forEach(b => b.addEventListener('click', () => {
           const q = presets.find(x => x.id === b.dataset.impactPreset);
