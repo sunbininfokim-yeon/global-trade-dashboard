@@ -40,7 +40,7 @@ git push -u origin claude/cn-export-control-watch
    (매일 10:41 UTC, 바뀐 날만 `claude/export-controls-watch-record` PR 갱신; claude/ push 시 dry-run).
    카탈로그는 고치지 않고 후보 + `pending_update_draft`만 `watch.json`에 남긴다. 러너 첫 실행: 정상 수집, 후보 0
    (인용됨 11, 감시 시작 전 17).
-3. **미·중 카드** `public/data/export_controls/us_china.json` — 사건 34건(원문 확인 32, 목록 제목만 2건 = 「보조 · 원문 확인 전」),
+3. **미·중 카드** `public/data/export_controls/us_china.json` — 사건 34건(모두 원문 확인; 2025년 13·22호는 2026-12-27 확인),
    현행 유예 6건(58호 →2027-01-10, KL 공동안배 →2027-01-10, 301조 예외 →2027-01-09, 59호 →2027-01-27,
    대미 24% 관세 정지·명단 정지는 원문이 "2개월"이라 날짜 미기재). `validate`가 정부 호스트·날짜·대응 순서를 검사.
 4. **UI** (`export-controls.js` v15 / `.css` v7, 패치 스크립트 `tools/ops/patches/2026-12-26-us-china-card.py`, 재실행 안전):
@@ -54,5 +54,5 @@ git push -u origin claude/cn-export-control-watch
 - 2027-01-10 직전: 58호·KL 후속(재정지·연장) 공고 확인 → 감시기가 「갱신 후보」로 띄우면 원문 읽고
   `chn-rare-earths`의 `review_valid_until`/`verified_at`과 `us_china.json` 갱신. 2027-01-27(59호)도 같다.
 - 2개월 정지(관세 24%, 21호 명단, 불가신뢰실체 7호, 상무부령 2025-6호)의 후속 공고 확인.
-- 2025년 13·22호(미국 실체 명단)는 본문 미확인 → 원문 읽으면 `primary_text_checked`로.
+- (완료 2026-12-27) 2025년 13·22호 원문 확인 → primary_text_checked.
 - 파이프라인 `cn_mofcom_aqygzj` 정규식에 `flzc/(?:[a-z]+/)?art` 반영 요청.
