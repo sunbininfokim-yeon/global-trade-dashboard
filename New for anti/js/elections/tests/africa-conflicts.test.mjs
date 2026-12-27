@@ -219,3 +219,37 @@ test('the automatic inbox only shows relevant candidates, independent of reviewe
     assert.doesNotMatch(html,/sange/);
     assert.match(watchHtml(null), /불러오지 못했습니다/);
 });
+
+test('regional desks separate attributed claims, geography and national candidates', () => {
+    const watch = read('africa_watch_v1');
+    for (const iso of ['SDN','MOZ','COD']) {
+        const pick = selection(data, iso);
+        const { country } = pick;
+        const html = deskHtml(data, pick, 'support');
+        assert.ok(country.support.length >= 3);
+        for (const row of country.support) {
+            assert.ok(row.provider && row.recipient && row.date <= data.reviewed);
+            assert.ok(html.includes(row.provider) && html.includes(row.recipient));
+            assert.ok(row.refs.length && row.refs.every((k) => html.includes(data.sources[k][0])));
+            if (row.disputed) assert.match(row.text, /부인/);
+        }
+        if (iso === 'COD') continue;
+        const region = deskHtml(data, pick, 'region');
+        assert.ok(region.includes(country.regional.title));
+        assert.doesNotMatch(region, /undefined|NaN/);
+        assert.ok(read('resource_provinces/' + iso).features.some((f) => f.properties.code === country.regional.province));
+        const candidate = watch.countries[iso];
+        assert.equal(candidate.iso, iso);
+        for (const item of candidate.items) {
+            assert.equal(new URL(item.url).origin, new URL(candidate.sources[item.source].url).origin);
+            assert.ok(item.fronts.every((id) => country.sites.some((s) => s.key === id)));
+            assert.ok(item.actors.every((id) => country.actors.some((a) => a.id === id)));
+        }
+        for (const s of country.sites) {
+            assert.ok(s.point.refs.every((ref) => data.sources[ref]));
+            assert.ok(region.includes(s.point.label));
+        }
+        if (iso === 'SDN') assert.match(region,/지원 의혹/);
+        if (iso === 'MOZ') assert.match(region,/남아공 정부 후원이나/);
+    }
+});

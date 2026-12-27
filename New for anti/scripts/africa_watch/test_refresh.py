@@ -66,3 +66,35 @@ class WatchTests(unittest.TestCase):
         with patch('builtins.print'):
             data = engine.collect(country, {}, now, get)
         self.assertEqual([i['date'] for i in data['items']], ['2026-12-26','2026-12-21'])
+
+
+class MultiCountryTests(unittest.TestCase):
+    countries = json.loads((engine.DATA / 'africa_conflicts_v1.json').read_text())['countries']
+    regions = {c['iso']: c for c in countries if c.get('regional')}
+
+    def test_regional_matches_do_not_invent_mine_incidents(self):
+        sd, mo = self.regions['SDN'], self.regions['MOZ']
+        self.assertIsNone(engine.classify('War and hunger in South Sudan', sd, 'un'))
+        self.assertIsNone(engine.classify('Sudan fighting intensifies', mo, 'un'))
+        self.assertIsNone(engine.classify('Mozambique conflict monitor update', sd, 'un'))
+        self.assertEqual(engine.classify('Conflito em Cabo Delgado', mo, 'carta')['fronts'], [])
+        self.assertEqual(engine.classify('Ataques em Montepuez e Balama', mo)['fronts'], ['balama', 'montepuez'])
+        self.assertEqual(engine.classify('Gold facility in Talodi', sd)['fronts'], ['taqula'])
+        self.assertEqual(engine.classify('RSF in Kordofan', sd)['actors'], ['rsf'])
+
+    def test_independent_country_feeds_cached_shared_source_and_preservation(self):
+        calls = []
+        def fetch(key):
+            calls.append(key)
+            if key == 'au':
+                return '<a href="/en/pressreleases/20261221/a">Peace talks in DR Congo</a>'
+            raise OSError()
+        with patch('builtins.print'):
+            data = engine.refresh_all(self.countries, {}, now, fetch)
+            self.assertEqual(calls.count('au'), 1)
+            self.assertEqual(len(data['items']), 1)
+            for iso, local in data['countries'].items():
+                self.assertEqual(local['iso'], iso)
+                self.assertFalse(local['items'])
+            with self.assertRaises(RuntimeError):
+                engine.refresh_all(self.countries, data, now, lambda k: '<html/>')

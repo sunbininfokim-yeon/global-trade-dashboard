@@ -15,6 +15,14 @@ import xml.etree.ElementTree as ET
 DATA = Path(__file__).resolve().parents[2] / 'public/data'
 OUTPUT = DATA / 'africa_watch_v1.json'
 SOURCES = {
+    'prunelle': ('La Prunelle RDC', 'https://laprunellerdc.cd/feed/', 'rss'),
+    'ipis': ('벨기에 IPIS', 'https://ipisresearch.be/feed/', 'rss'),
+    'dabanga': ('Radio Dabanga', 'https://www.dabangasudan.org/en/feed', 'rss'),
+    'darfur24': ('Darfur24', 'https://darfur24.com/en/feed/', 'rss'),
+    'swm': ('Sudan War Monitor', 'https://sudanwarmonitor.com/feed', 'rss'),
+    'carta': ('Carta de Moçambique', 'https://cartamz.com/feed/', 'rss'),
+    'aim': ('Agência de Informação de Moçambique', 'https://aimnews.org/feed/', 'rss'),
+    'zitamar': ('Zitamar News', 'https://www.zitamar.com/rss/', 'rss'),
     'actualite': ('Actualité.cd', 'https://actualite.cd/', 'html'),
     'seven': ('7sur7.cd', 'https://7sur7.cd/', 'html'),
     'okapi': ('Radio Okapi', 'https://www.radiookapi.net/rss.xml', 'rss'),
@@ -23,12 +31,19 @@ SOURCES = {
     'hrw': ('HRW', 'https://www.hrw.org/africa/democratic-republic-congo', 'html'),
     'iris': ('프랑스 IRIS', 'https://www.iris-france.org/feed/', 'rss'),
 }
+COMMON = ('un', 'au', 'iris')
+BY_COUNTRY = {
+    'COD': ('actualite', 'seven', 'okapi', 'hrw', 'prunelle', 'ipis'),
+    'SDN': ('dabanga', 'darfur24', 'swm'),
+    'MOZ': ('carta', 'aim', 'zitamar'),
+}
 TOPIC = ('Kivu', 'Ituri', 'MONUSCO', 'Rwanda', 'Rwandaise', 'Rwandan', 'DR Congo', 'DRC', 'RDC',
          'Democratic Republic of the Congo', 'Democratic Republic of Congo')
 SIGNALS = {
     '소속·직위': 'nommé|nomination|rejoint|ralliement|transfuge|défection|quitte|démission|intronisé|mwami|chef coutumier|defects|joins|appointed|resigns',
     '대립·협력': 'alliance|soutien|coalition|affrontements|cessez le feu|accord|clashes|ceasefire|support|fighting',
-    '통제·광업': 'contrôle|prend|reprise|occupation|sous contrôle|coltan|mine|mines|minier|taxe|seizes|control|mining|gold',
+    '후원·자금': 'funding|financing|arms supplies|soutien militaire|financement|financiamento|apoio militar|weapons|sanctions|sanções',
+    '통제·광업': 'grafite|rubis|mineração|ruby|graphite|contrôle|prend|reprise|occupation|sous contrôle|coltan|mine|mines|minier|taxe|seizes|control|mining|gold',
 }
 
 
@@ -37,11 +52,13 @@ def norm(value):
     return ' ' + re.sub('[^a-z0-9]+', ' ', plain).strip() + ' '
 
 
-def classify(title, country):
+def classify(title, country, source=None):
     text = norm(title)
     def matches(aliases):
         return any(norm(a) in text for a in aliases if norm(a).strip())
-    fronts = [f['id'] for f in country['fronts'] if matches(f['aliases'])]
+    fronts = [f['id'] for f in country.get('fronts', []) if matches(f['aliases'])]
+    if country.get('regional'):
+        fronts = [s['key'] for s in country['sites'] if matches(s['aliases'])]
     people = [p['latin'] for p in country['people'] if matches(p['aliases'])]
     actors = [a['id'] for a in country['actors'] if matches(a['aliases'])]
     flags = [k for k, words in SIGNALS.items() if matches(words.split('|'))]
@@ -49,6 +66,21 @@ def classify(title, country):
                         'attack', 'attaques', 'agression', 'conflit', 'conflict', 'bombardements',
                         'affrontent', 'rebelles', 'armée', 'armés', 'milices', 'crise sécuritaire',
                         'peace', 'paix', 'peacekeepers', 'civilians', 'hostilities', 'peacekeeping'))
+    if country.get('regional'):
+        sudan = country['iso'] == 'SDN'
+        places = ('Sudan', 'Sudanese', 'Kordofan', 'Kurdufan', 'Darfur', 'Khartoum') if sudan else (
+            'Mozambique', 'Moçambique', 'Cabo Delgado', 'Macomia', 'Ancuabe', 'Namuno', 'Pemba', 'Palma')
+        local = source in BY_COUNTRY[country['iso']]
+        relevant = conflict or matches(('drone', 'drones', 'attack', 'attacks', 'strikes', 'ataque',
+            'ataques', 'insurgentes', 'terrorismo', 'terroristas', 'conflito', 'mine', 'mining',
+            'gold', 'ruby', 'rubies', 'grafite', 'rubis', 'graphite', 'mineração', 'armed',
+            'militares', 'tropas', 'shelling', 'clashes', 'armed forces', 'airstrikes'))
+        if sudan and matches(('South Sudan', 'South Sudanese')) and not (actors or fronts or matches(('Kordofan', 'Darfur'))):
+            return None
+        if not (fronts or people or ((local or matches(places)) and
+                (actors or (relevant and (matches(places) or local))))):
+            return None
+        return dict(fronts=fronts, people=people, actors=actors, signals=flags)
     contextual = matches(TOPIC) or bool(fronts or people)
     specific = set(actors) - {'rwanda', 'crp', 'adf', 'frn'}
     if not (fronts or specific or (actors and (contextual or conflict)) or (conflict and (people or matches(TOPIC)))
@@ -132,7 +164,7 @@ def collect(country, previous, now, loader=fetch):
     cutoff = (today - dt.timedelta(days=45)).isoformat()
     state, found = {}, []
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        jobs = {key: pool.submit(loader, key) for key in SOURCES}
+        jobs = {key: pool.submit(loader, key) for key in BY_COUNTRY[country['iso']] + COMMON}
         for key, job in jobs.items():
             label, url, _ = SOURCES[key]
             meta = state[key] = dict(label=label, url=url)
@@ -153,7 +185,7 @@ def collect(country, previous, now, loader=fetch):
     for row in previous.get('items', []) + found:
         if row['source'] not in state or not cutoff <= row['date'] <= today.isoformat():
             continue
-        if result := classify(row['title'], country):
+        if result := classify(row['title'], country, row['source']):
             key = row['url'].replace('/index.php/', '/').rstrip('/')
             unique[key] = {**row, **result}
     rows = sorted(unique.values(), key=lambda row: (row['date'], row['url']), reverse=True)
@@ -161,12 +193,41 @@ def collect(country, previous, now, loader=fetch):
                 sources=state, items=rows[:300])
 
 
+def refresh_all(countries, previous, now, loader=fetch):
+    # Fetch common feeds once. A failure must never assign an old snapshot a new timestamp.
+    cache = {}
+    def shared(key):
+        if key not in cache:
+            cache[key] = loader(key)
+        return cache[key]
+
+    snapshots = {}
+    refreshed = False
+    for country in countries:
+        iso = country['iso']
+        if iso not in BY_COUNTRY:
+            continue
+        old = previous if iso == 'COD' else previous.get('countries', {}).get(iso, {})
+        try:
+            current = collect(country, old, now, shared)
+            refreshed = True
+        except RuntimeError:
+            if not old:
+                raise
+            print(iso, 'using previous snapshot after total failure')
+            current = {k: v for k, v in old.items() if k != 'countries'}
+        print(iso, len(current['items']), {k: v['status'] for k, v in current['sources'].items()})
+        snapshots[iso] = current
+    if not refreshed:
+        raise RuntimeError('All countries failed. Previous snapshot preserved.')
+    # Preserve the v1 top-level COD contract for older clients.
+    return {**snapshots.pop('COD'), 'countries': snapshots}
+
+
 if __name__ == '__main__':
     countries = json.loads((DATA / 'africa_conflicts_v1.json').read_text())['countries']
-    country = next(c for c in countries if c['iso'] == 'COD')
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    snapshot = collect(country, previous, dt.datetime.now(dt.timezone.utc))
-    print(len(snapshot['items']), {k: v['status'] for k, v in snapshot['sources'].items()})
+    snapshot = refresh_all(countries, previous, dt.datetime.now(dt.timezone.utc))
     temp = OUTPUT.with_suffix('.tmp')
     temp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
     temp.replace(OUTPUT)

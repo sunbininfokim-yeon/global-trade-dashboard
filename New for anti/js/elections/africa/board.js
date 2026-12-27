@@ -81,6 +81,7 @@ export function board(country, sources, area, active, cite) {
             }).join(' ')}
             ${local.length ? `<button type="button" class="af-roles" data-roster="${esc(front.id)}">관련 인물 · ${local.map((p) => esc(p.name)).join(', ')} →</button>` : ''}
             <button type="button" data-view="guide" class="af-open">처음 보세요? 주요 세력과 관계 보기 →</button>
+            <details><summary>후원·협력 관계와 반론 보기</summary>${supportPanel(country,sources,cite)}</details>
             <h3>관련 기사 · 보고서</h3>
             <div class="af-reading">${cite({ refs: [...new Set([...refs, ...front.refs])] }, sources)}</div>
             <div data-watch></div>
@@ -89,14 +90,14 @@ export function board(country, sources, area, active, cite) {
 }
 
 export function roster(country, sources, selected, cite) {
-    const front = country.fronts.find((f) => f.id === selected);
+    const front = country.fronts?.find((f) => f.id === selected);
     const list = country.people.filter((p) => !front || p.fronts.includes(front.id));
-    return `<section class="af-roster"><div class="af-controls"><h3>${esc(front?.title || 'DRC · 르완다')} 인물 이력</h3>
+    return `<section class="af-roster"><div class="af-controls"><h3>${esc(front?.title || (country.iso === 'COD' ? 'DRC · 르완다' : country.name))} 인물 이력</h3>
         ${front ? '<button type="button" data-roster="">전체 인물 보기</button>' : ''}</div>
         <small>날짜는 자료 기준입니다. 당시 직위와 겸직, 조직 이탈을 구분하며 현직이나 주민 전체의 지지를 추정하지 않습니다.</small>
         <div class="af-profiles">${list.map((p) => `<article><h3>${esc(p.name)}</h3><small>${esc(p.latin)}</small>
             ${p.roles.map((r) => `<div class="af-role"><div class="af-meta"><span>${esc(r.kind)}</span>${esc(r.asOf)}</div><p>${esc(r.role)}</p>${cite(r,sources)}</div>`).join('')}
-            ${country.fronts.filter((f) => p.fronts.includes(f.id)).map((f) => `<button type="button" class="af-open" data-front="${esc(f.id)}">${esc(f.title)} →</button>`).join(' ')}
+            ${(country.fronts || []).filter((f) => p.fronts.includes(f.id)).map((f) => `<button type="button" class="af-open" data-front="${esc(f.id)}">${esc(f.title)} →</button>`).join(' ')}
         </article>`).join('')}</div></section>`;
 }
 
@@ -108,8 +109,8 @@ export function watchHtml(watch, focus, link, country) {
     const sources = Object.values(watch.sources);
     const delayed = sources.filter((s) => s.status !== 'ok').length;
     const stale = Date.now() - Date.parse(watch.checked) > 86400000;
-    return `<section class="af-inbox"><h4>${focus ? '지역명 일치' : 'DRC 자동 수집'} · 검토 후보 ${rows.length}건</h4>
-        <small>제목 기준 · 소속·통제권 변경에는 미반영</small>
+    return `<section class="af-inbox"><h4>${focus ? '지역명 일치' : esc(country?.name || 'DRC') + ' 전체'} · 검토 후보 ${rows.length}건</h4>
+        <small>제목 기준 · 광산과 무관할 수 있으며 소속·통제권 변경에는 미반영</small>
         ${rows.map((r) => `<p>${link(r.url, r.title)}<small>${esc(watch.sources[r.source].label)} · ${esc(r.date)}
             ${[...r.people, ...(r.actors || []).map((id) => country?.actors?.find((a) => a.id === id)?.name || id), ...r.signals].map((x) => ' · ' + esc(x)).join('')}</small></p>`).join('')}
         <details><summary>${esc(watch.checked.slice(0,16).replace('T',' '))} UTC · ${stale ? '갱신 지연 · ' : ''}${sources.length}곳 중 주의 ${delayed}곳</summary>
@@ -130,6 +131,7 @@ function actorCard(country, actor, sources, cite, opened) {
         <summary><b>${esc(actor.name)}</b><small>${esc(actor.who)}</small></summary>
         <dl>${fields.map(([key,text]) => `<dt>${esc(key)}</dt><dd>${esc(text)}</dd>`).join('')}</dl>
         <h4>주요 인물 · 당시 직위</h4>
+        ${people.length ? '' : '<small>확인된 현직 지휘관 자료 없음</small>'}
         ${people.map((p) => `<div class="af-role"><b>${esc(p.name)}</b> <small>${esc(p.latin)}</small>
             ${p.roles.map((r) => `<p>${esc(r.asOf)} · ${esc(r.role)}</p><footer>${cite(r,sources)}</footer>`).join('')}</div>`).join('')}
         <footer><b>근거 원문</b> · ${cite(actor,sources)}</footer>
@@ -186,24 +188,71 @@ const contextMap = (country, i) => {
         ${i === 2 ? '<a href="https://mapcarta.com/12779878" target="_blank" rel="noopener noreferrer">주구 위치 출처 ↗</a>' : `<button class="af-open" type="button" data-front="${front}">상세 지도 →</button>`}</div></div>`;
 };
 
-export function continent(country) {
+export function continent(country, countries) {
+    const regional = countries.filter((c) => c.regional);
     const spots = [
         ['MLI','말리','사디올라 · 모릴라','금광 운송차·장비 피습',-11.64239,13.87032,0,-20,''],
         ['BFA','부르키나파소','붕구 · 수보','금광 노동자·채굴지 피습',1.4088,11.99802,0,-2,''],
         ...[2,0,1].map((i,j) => {
             const [name,towns,issue,id] = regions[i];
             const p = i === 2 ? djugu : anchor(country,country.fronts.find((f) => f.id === id));
-            return ['COD','콩고민주공화국 · '+name,towns,issue,p.lon,p.lat,1,[-19,-2,15][j],id];
+            return ['COD','콩고민주공화국 · '+name,towns,issue,p.lon,p.lat,1,[-15,0,15][j],id];
+        }),
+        ...regional.map((c) => {
+            const p = c.sites[0].point;
+            return [c.iso,c.name,c.regional.title,c.regional.line,p.lon,p.lat,1,c.iso === 'SDN' ? -30 : 30,''];
         }),
     ];
     const lines = spots.map(([,,,,x,y,side,top],i) => `<path d="M${x} ${-y} L${side?41:-14} ${top} H${side?46:-18}" fill="none" stroke="#86abba" stroke-width=".18"/>
         <circle cx="${x}" cy="${-y}" r=".64" stroke="#472824" stroke-width=".2" fill="#ffb080"/>
         <text x="${side?41:-14}" y="${top-1}" text-anchor="middle" font-size="2" fill="#ffc993">${i+1}</text>`).join('');
-    return `<div class="af-wrap af-atlas"><header><h1>아프리카 분쟁 <span>광산과 세력 관계</span></h1><small>조사한 3개국 · 5개 권역</small></header>
+    return `<div class="af-wrap af-atlas"><header><h1>아프리카 분쟁 <span>광산과 세력 관계</span></h1><small>조사한 ${countries.length}개국 · ${spots.length}개 권역</small></header>
         <p>말풍선을 누르면 분쟁 당사자와 이권, 근거 자료를 볼 수 있습니다.</p>
         <div class="af-continent"><svg viewBox="-48 -40 126 80" aria-label="아프리카 분쟁 조사 지역">
         <g data-africa-map></g>${lines}</svg>
-        ${spots.map(([iso,title,towns,issue,,,side,top,key],i) => `<button type="button" class="af-note ${side?'right':'left'}" style="top:${50+top*1.25}%" data-region="${iso}" data-key="${key}">
-        <b>${i+1} · ${title}</b><span>${towns}</span><strong>${issue} ›</strong></button>`).join('')}</div>
+        ${spots.map(([iso,title,towns,issue,,,side,top,key],i) => `<button type="button" class="af-note ${side?'right':'left'}" style="top:${50+top*1.25}%" data-region="${esc(iso)}" data-key="${esc(key)}">
+        <b>${i+1} · ${esc(title)}</b><span>${esc(towns)}</span><strong>${esc(issue)} ›</strong></button>`).join('')}</div>
         <small>주황색 점은 조사 권역의 대표 지점입니다. 말리와 부르키나파소는 각각 사디올라와 붕구 광산을 기준으로 표시했습니다. 확인된 전투 좌표나 점령선은 표시하지 않습니다.</small></div>`;
+}
+
+export function supportPanel(country, sources, cite) {
+    return `<section class="af-support">
+        <h3>누가 누구를 지원하나?</h3>
+        <small>화살표는 지원 방향입니다. 지역 차원의 지원과 개별 광산 공격의 책임을 구분했습니다.</small>
+        ${country.support.map((r) => `<article>
+            <div class="af-meta"><span>${esc(r.kind)}</span><time>${esc(r.date)}</time></div>
+            <h4>${esc(r.provider)} <em>${r.disputed ? '⇢' : '→'}</em> ${esc(r.recipient)}${r.disputed ? ' · 지원 의혹' : ''}</h4>
+            <p>${esc(r.text)}</p><footer>${cite(r, sources)}</footer>
+        </article>`).join('')}
+    </section>`;
+}
+
+export function regionalDesk(country, sources, cite) {
+    const r = country.regional;
+    return `<div class="af-regional">
+        <section>
+            <div class="af-meta"><span>${esc(country.region)}</span>${esc(r.line)}</div>
+            <h2>${esc(r.title)}</h2>
+            <div class="af-vs"><b>${esc(r.sides[0])}</b><strong>VS</strong><b>${esc(r.sides[1])}</b></div>
+            <p>${esc(country.summary)}</p>
+            <div class="af-locality">
+                <svg viewBox="${esc(r.box)}" aria-label="${esc(r.title)} 위치도" role="img">
+                    <g data-nation></g>
+                    <g data-province></g>
+                    ${country.sites.map(({point}) => `<circle cx="${point.lon}" cy="${-point.lat}" r=".21" fill="#ffb779" stroke="#211705" stroke-width=".06"/>`).join('')}
+                </svg>
+                <div>${country.sites.map((s) => `<article><button type="button" class="af-open" data-mine="${esc(s.key)}">${esc(s.name)} · ${esc(s.mineral)} →</button>
+                    <small>${esc(s.point.label)}</small>${cite(s.point,sources)}</article>`).join('')}</div>
+            </div>
+            <small>주황색 점은 위치 참고용입니다. 교전 지점과 광산 위치가 다를 수 있습니다.</small>
+            ${country.sites.map((s) => `<article class="af-evidence"><div class="af-meta"><span>${esc(s.assessment.kind)}</span>${esc(s.assessment.date)}</div>
+                <h4>${esc(s.name)} · ${esc(s.assessment.actor)}</h4><p>${esc(s.assessment.text)}</p>
+                <footer>${cite(s.assessment,sources)}</footer>
+                <button type="button" class="af-open" data-records="${esc(s.key)}">사건 기록 보기 →</button>
+            </article>`).join('')}
+            <h3>주요 세력과 지휘부</h3>
+            ${country.actors.map((a) => actorCard(country,a,sources,cite,false)).join('')}
+        </section>
+        <aside>${supportPanel(country,sources,cite)}<div data-watch></div></aside>
+    </div>`;
 }

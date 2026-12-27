@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from '../ui.js';
 
-import { board, boundaries, roster, watchHtml, guide, primer, continent } from './board.js';
+import { board, boundaries, roster, watchHtml, guide, primer, continent, regionalDesk, supportPanel } from './board.js';
 
 const read = async (file, schema) => {
     const response = await fetch('/public/data/' + file + '.json', { cache: 'no-cache' });
@@ -35,7 +35,8 @@ export const mineNews = (feed, country, site) => {
 };
 
 const siteLinks = (country, site, heading = false) => {
-    const query = new URLSearchParams({ iso: country.iso, commodity: site.commodity });
+    const query = new URLSearchParams({ iso: country.iso });
+    if (!country.regional) query.set('commodity', site.commodity);
     if (site.facility) {
         query.set('facility', site.facility);
     } else {
@@ -65,6 +66,8 @@ const buttons = (items, key, current) => items.map(([value, label]) =>
 
 const views = (country) => [
     ...(country.fronts ? [['overview', '분쟁 지도'], ['guide', '처음 읽는 분쟁'], ['people', '인물·소속 이력']] : []),
+    ...(country.regional ? [['region', '지역별 분쟁'], ['people', '인물·소속 이력']] : []),
+    ...(country.support ? [['support', '후원·협력']] : []),
     ['mines', '광산 이권'], ['history', '분쟁 연표'], ['news', '뉴스·발표'],
     ...(country.library ? [['reports', '기관별 분석'], ['full', '종합 보고서']] : []),
 ];
@@ -134,6 +137,7 @@ const reportHtml = (country, sources) => `<div class="af-report">
     <div class="af-controls"><h2>분쟁과 광물 이권 종합 보고서</h2>
         <button type="button" class="af-open" data-print>인쇄 · PDF 저장</button></div>
     ${guide(country,sources,citations,true)}
+    ${supportPanel(country,sources,citations)}
     ${contextHtml(country, sources)}
     <section>${frontsHtml(country, sources, '')}</section>
     ${economyHtml(country, sources)}
@@ -156,7 +160,7 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
         <header><h1>아프리카 <span>분쟁과 자원</span></h1>
             <small>자료 검토 ${dateLabel(data.reviewed)} · 주요 사건 선별</small></header>
         <nav aria-label="국가 선택"><button type="button" data-atlas>← 아프리카 지도</button>${buttons(data.countries.map((c) => [c.iso, c.name]), 'iso', country.iso)}</nav>
-        ${map || ['people','guide','full'].includes(view) ? '' : `<div class="af-overview">
+        ${map || ['region','support','people','guide','full'].includes(view) ? '' : `<div class="af-overview">
             <div data-locator aria-hidden="true"></div>
             <div><small>${esc(country.region)} · ${esc(country.iso)}</small><h2>${esc(country.brief?.title || country.name)}</h2>
             <p>${esc(country.summary)}</p></div>
@@ -169,10 +173,10 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
             ${filter ? `<select aria-label="광산 지역 선택">${option('', '국가 전체', site?.key || '')}
                 ${country.sites.map((s) => option(s.key, s.name + ' · ' + s.mineral, site?.key)).join('')}</select>` : ''}
         </div>
-        ${map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
+        ${view === 'region' ? regionalDesk(country, sources, citations) : view === 'support' ? supportPanel(country,sources,citations) : map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
           view === 'full' ? reportHtml(country, sources) : view === 'reports' ? libraryHtml(country, sources) : `<div class="af-columns">
-            <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.fronts && !site ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
-            ${body()}</section>${view === 'news' && country.fronts && !site ? '<aside tabindex="-1" data-watch></aside>' : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
+            <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.support && (!site || country.regional) ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
+            ${body()}</section>${view === 'news' && country.support && (!site || country.regional) ? `<aside tabindex="-1" data-watch ${site ? `data-focus-front="${esc(site.key)}"` : ''}></aside>` : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
         </div>`}
     </div>`;
 };
@@ -181,10 +185,10 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
 // inferred mine locations or the extent of territory held by an armed group.
 const locator = (geo, iso, mode = '') => {
     const africa = new Set('AGO BDI BEN BFA BWA CAF CIV CMR COD COG DJI DZA EGY ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MWI NAM NER NGA RWA SDN SEN SLE SOM SSD SWZ TCD TGO TUN TZA UGA ZAF ZMB ZWE'.split(' '));
-    const paths = geo.features.filter((f) => africa.has(f.id) && (mode !== 'country' || f.id === 'COD')).map(({ id, geometry: g }) => {
+    const paths = geo.features.filter((f) => africa.has(f.id) && (mode !== 'country' || f.id === iso)).map(({ id, geometry: g }) => {
         const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
         const d = polygons.map(([ring]) => 'M' + ring.map(([lon, lat]) => lon.toFixed(2) + ',' + (-lat).toFixed(2)).join('L') + 'Z').join('');
-        return `<path fill="${mode === 'atlas' ? (['MLI','BFA','COD'].includes(id) ? '#216a6a' : '#273d52') : id === iso ? '#5eead4' : '#344860'}" d="${d}"/>`;
+        return `<path fill="${mode === 'atlas' ? (['MLI','BFA','COD','SDN','MOZ'].includes(id) ? '#216a6a' : '#273d52') : id === iso ? '#5eead4' : '#344860'}" d="${d}"/>`;
     });
     if (mode) return paths.join('');
     return paths.length ? `<svg viewBox="-20 -39 74 76" stroke="#111f30" stroke-width=".45">${paths.join('')}</svg>` : '';
@@ -210,6 +214,8 @@ const kivuMap = (geo, provinces) => {
     </svg><small>위치도 · 통제선 표시 없음</small>`;
 };
 
+const firstView = (country) => country.regional ? 'region' : country.fronts ? 'overview' : 'history';
+
 export const mountAfrica = async (root, iso, host) => {
     root.innerHTML = '<link rel="stylesheet" href="/js/elections/africa/style.css"><div class="af-content">분쟁 기록을 불러오는 중입니다.</div>';
     const content = root.querySelector('.af-content');
@@ -219,18 +225,34 @@ export const mountAfrica = async (root, iso, host) => {
     let atlas = !iso && !query.has('site') && !query.has('view');
     let selected = selection(data, iso, query.get('site'));
     const available = views(selected.country);
-    let view = available.find(([id]) => query.get('view') === id)?.[0] || (selected.site ? 'mines' : selected.country.fronts ? 'overview' : 'history');
+    let view = available.find(([id]) => query.get('view') === id)?.[0] || (selected.site ? 'mines' : firstView(selected.country));
     let area = selected.country.fronts?.some((f) => f.area === query.get('area')) ? query.get('area') : '';
     let active = query.get('front') || '';
     let personArea = view === 'people' ? active : '';
     let geo, provinces, feed, loading, watch;
+    const localMaps = new Map();
     const drawWatch = () => {
         const slot = content.querySelector('[data-watch]');
-        if (slot) slot.innerHTML = watchHtml(watch, slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country);
+        const snapshot = selected.country.iso === 'COD' ? watch : watch?.countries?.[selected.country.iso];
+        if (slot) slot.innerHTML = watchHtml(watch === undefined ? undefined : snapshot || null, slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country);
     };
     const drawLocator = () => {
         const base = content.querySelector('[data-basemap]');
         if (base) base.innerHTML = boundaries(geo, provinces);
+        const nation = content.querySelector('[data-nation]');
+        if (nation) {
+            const { iso, regional } = selected.country;
+            if (geo) nation.innerHTML = locator(geo,iso,'country').replaceAll('#5eead4','#314d66');
+            if (!localMaps.has(iso)) {
+                localMaps.set(iso, null);
+                window.ResourceMonitorProvinces?.load(iso).then((result) => {
+                    localMaps.set(iso,result);
+                    if (root.isConnected && selected.country.iso === iso) drawLocator();
+                });
+            }
+            const region = localMaps.get(iso)?.features.find((f) => f.properties.code === regional.province);
+            if (region) content.querySelector('[data-province]').innerHTML = locator({features:[{...region,id:iso}]}, iso, 'country');
+        }
         if (!geo) return;
         const world = content.querySelector('[data-africa-map]');
         if (world) world.innerHTML = locator(geo, '', 'atlas');
@@ -243,7 +265,7 @@ export const mountAfrica = async (root, iso, host) => {
     };
     const paint = () => {
         if (atlas) {
-            content.innerHTML = continent(data.countries.find((c) => c.iso === 'COD'));
+            content.innerHTML = continent(data.countries.find((c) => c.iso === 'COD'), data.countries);
             drawLocator();
             return;
         }
@@ -281,7 +303,7 @@ export const mountAfrica = async (root, iso, host) => {
             selected = selection(data, region);
             area = personArea = '';
             active = key === 'ituri' ? '' : key || '';
-            view = key === 'ituri' ? 'guide' : region === 'COD' ? 'overview' : 'mines';
+            view = key === 'ituri' ? 'guide' : selected.country.support ? firstView(selected.country) : 'mines';
             update(atlas ? '[data-region]' : '[data-view][aria-pressed="true"]');
             root.scrollTop = 0;
             if (key === 'ituri') content.querySelector('#af-case-2').scrollIntoView({block:'center'});
@@ -310,7 +332,7 @@ export const mountAfrica = async (root, iso, host) => {
             active = personArea = '';
             selected = selection(data, iso);
             area = '';
-            view = selected.country.fronts ? 'overview' : 'history';
+            view = firstView(selected.country);
             update('[data-iso][aria-pressed="true"]');
         } else if (nextArea !== undefined) {
             area = nextArea;
@@ -321,7 +343,7 @@ export const mountAfrica = async (root, iso, host) => {
         } else if (nextView || mine || records) {
             view = nextView || (mine ? 'mines' : 'history');
             if (view === 'people') personArea = '';
-            if (mine || records || ['overview', 'people', 'guide', 'reports', 'full'].includes(view)) {
+            if (mine || records || ['region', 'support', 'overview', 'people', 'guide', 'reports', 'full'].includes(view)) {
                 selected = selection(data, selected.country.iso, mine || records);
             }
             update('[data-view][aria-pressed="true"]');
