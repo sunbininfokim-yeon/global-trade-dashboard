@@ -1,5 +1,5 @@
 import { stateInfluenceHtml, influenceCases } from './special/usa-influencers.js?v=4';
-import { mountInfluenceNews } from './special/usa-politics-news.js?v=usgeo12';
+import { mountInfluenceNews } from './special/usa-politics-news.js?v=usgeo13';
 import { pollOfficePanelsHtml } from './special/usa-poll-panels.js?v=3';
 import { bioguideUrl, escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 // ?v=7: 이전 슈퍼팩 모듈이 배포돼 브라우저에 캐시돼 있을 수 있다. 이 모듈은 내용이 달라졌으므로(MAPPING_* export)
