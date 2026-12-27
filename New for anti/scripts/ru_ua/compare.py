@@ -46,7 +46,7 @@ def polys(poly):
     return out
 
 
-def build(folder, year):
+def build(folder, year, output=None):
     folder.mkdir(parents=True, exist_ok=True)
     geo = fetch(folder, 'gn_UA_tess.geojson', 'https://raw.githubusercontent.com/'+ROOT+'gn_UA_tess.geojson')
     archive = fetch(folder, 'ctrl.zip', 'https://media.githubusercontent.com/media/'+ROOT+f'control_latest_{year}.zip')
@@ -55,6 +55,7 @@ def build(folder, year):
             header = stream.readline().decode().strip().split(',')
             indices = [header.index('status_'+key) for key in ('dsm','ucm','wiki')]
             latest = b''
+            isw = 0
             records = {}
             for line in stream:
                 key, day, _ = line.split(b',', 2)
@@ -62,8 +63,10 @@ def build(folder, year):
                     continue
                 if day > latest:
                     records.clear()
+                    isw = 0
                     latest = day
                 row = line.strip().split(b',')
+                isw += row[header.index('status_isw')] in (b'RU',b'UA',b'CONTESTED')
                 votes = [row[i] for i in indices]
                 if not all(v in (b'RU', b'UA', b'CONTESTED') for v in votes):
                     raise ValueError('Incomplete source data')
@@ -91,10 +94,10 @@ def build(folder, year):
         stats[code] = dict(shares=[pct(lambda k:k[i]) for i in range(3)],
                            agreement=[pct(lambda k:sum(k)>=i) for i in (3,2,1)],
                            coverage=round(total/area(region)*100,2))
-    dest = DATA/'ru_ua_compare_v1.json'
+    dest = output or DATA/'ru_ua_compare_v1.json'
     if dest.exists() and json.loads(dest.read_text())['day']>day:
         raise ValueError('Refusing stale comparison')
-    payload = dict(day=day,notice=NOTICE,accessed=date.today().isoformat(),sources=SOURCES,
+    payload = dict(day=day,iswPlaces=isw,notice=NOTICE,accessed=date.today().isoformat(),sources=SOURCES,
                    places=sum(sizes.values()),stats=stats,levels=[polys(p) for p in levels])
     print(day, sizes, stats['UA'], stats['UA-14'])
     dest.write_text(json.dumps(payload,separators=(',',':'))+'\n')

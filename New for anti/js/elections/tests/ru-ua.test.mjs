@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km, selectReports, rankedShares } from '../ru-ua/index.js';
+import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km, selectReports, caseAt, rankedShares } from '../ru-ua/index.js';
 
 const read = kind => JSON.parse(readFileSync(new URL('../../../public/data/ru_ua_' + kind + '_v1.json',import.meta.url)));
 const study = read('study');
@@ -171,7 +171,7 @@ test('damage reports have explicit attribution, scope and engineering evidence',
 
 test('news scope respects week, province, missing location, map radius and repair filter', () => {
     const {items,asOf:through}=read('news');
-    const reports=opts=>selectReports(items,{through,...opts},r=>r.place==='벨고로드'?50:200);
+    const reports=opts=>selectReports(items.filter(r=>r.date<="2026-12-27"),{through:"2026-12-27",...opts},r=>r.place==='벨고로드'?50:200);
     assert.ok(reports({region:'UA-14'}).every(r=>r.region==='UA-14'));
     assert.ok(reports({limit:Infinity}).every(r=>r.xy));
     assert.ok(reports({kind:'광산'}).some(r=>r.xy===null));
@@ -199,4 +199,29 @@ test('area range ranks individual maps and distinguishes them from spatial conse
         assert.deepEqual(rankedShares(d,'UA-14').map(([v])=>v),[79.939,81.393,82.111]);
         assert.deepEqual(d.stats['UA-14'].agreement,[78.543,81.598,83.302]);
     }
+});
+
+test('case IDs persist, dated updates carry evidence and do not duplicate damage',()=>{
+    const {items,asOf}=read('news');
+    assert.equal(new Set(items.map(r=>r.caseId)).size,items.length);
+    for (const r of items) {
+        assert.match(r.caseId,/^[a-zA-Z0-9_-]+$/);
+        const seen=new Set();
+        let date=r.date;
+        for (const u of r.updates) {
+            assert.match(u.date,/^\d{4}-\d{2}-\d{2}$/);
+            assert.ok(u.date>=date && u.date<=asOf);
+            assert.ok(u.stage && u.credit && u.body && u.work);
+            assert.ok(u.urls.length && u.urls.every(url=>new URL(url).protocol==='https:'));
+            assert.ok(!seen.has(u.date+u.urls[0]));
+            seen.add(u.date+u.urls[0]);
+            date=u.date;
+        }
+    }
+    const row=items.find(r=>r.place==='드니프로'&&r.date==='2026-09-03');
+    assert.equal(caseAt(row,'2026-09-05').updates.length,0);
+    const rows=selectReports([row],{through:'2026-09-30',from:'2026-09-28'},()=>0);
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].updates.at(-1).stage,'철거 착수');
+    assert.equal(row.date,'2026-09-03');
 });

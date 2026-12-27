@@ -177,8 +177,14 @@ async function newerFrame(last) {
 }
 
 // The source date belongs to the report or incident, not the map snapshot.
+export function caseAt(row,through) {
+    const updates=(row.updates||[]).filter(u=>u.date<=through);
+    const latest=updates.at(-1);
+    if (!latest) return {...row,updates};
+    return {...row,updates,original:row,date:latest.date,when:'후속 보도일',work:latest.work};
+}
 export function selectReports(rows,{region,limit,through,from='',weapon='',work='',kind='',actor=''},distance) {
-    return rows.filter(r=>r.date<=through && r.date>=from &&
+    return rows.filter(r=>r.date<=through).map(r=>caseAt(r,through)).filter(r=>r.date>=from &&
         (!region || region===r.region) &&
         (limit==null || (r.xy && Number.isFinite(distance(r)) && distance(r)<=limit)) &&
         (!weapon || r.weapon.includes(weapon)) && (!kind || r.kind.includes(kind)) &&
@@ -203,13 +209,14 @@ export async function mountStudy(root, embedded) {
         document.head.append(css);
     }
     const [study, map, news, compare] = embedded || await Promise.all(['study','map','news','compare'].map(async key => {
-        const res = await fetch('/public/data/ru_ua_' + key + '_v1.json');
+        const res = await fetch('/public/data/ru_ua_' + key + '_v1.json',{cache:'no-cache'});
         if (!res.ok) throw Error(key);
         return res.json();
     }));
     if (!root.isConnected) return;
     const { regions, mines, ports, frames, grey } = map;
-    const events=news.items.map((r,i)=>({...r,id:'report-'+i}));
+    const events=news.items.map(r=>({...r,id:r.caseId}));
+    const timeline=events.flatMap(r=>[r,...r.updates]);
     const { talks } = study;
     const { housing, damage, sown, rights, assets, leased, reports, sources } = study;
     const dates = Object.keys(frames).sort();
@@ -290,19 +297,19 @@ export async function mountStudy(root, embedded) {
       <section class="ru-news ru-card" aria-label="시설 피해 보도">
         <div class="ru-caption"><div><small>공격·복구 기록　/　${news.asOf} 검토</small>
           <h2>어디가 얼마나 파괴됐나</h2></div>
-          <div class="ru-links"><button data-scope="local"></button><button data-scope="near"></button><button data-scope="all"></button><button data-evidence>공사 근거 ${events.filter(r=>r.work!=='진단 미확인').length}건 보기</button></div>
+          <div class="ru-links"><button data-scope="local"></button><button data-scope="near"></button><button data-scope="all"></button><button data-evidence>공사 근거 ${events.filter(r=>caseAt(r,news.asOf).work!=='진단 미확인').length}건 보기</button></div>
         </div>
         <div class="ru-newsfilters">
           <select data-news-region aria-label="피해 지역 선택"></select>
           <select data-news-time aria-label="피해 보도 주간">
             <option value="">전체 기간</option><option value="7">최근 7일</option><option value="30">최근 30일</option>
-            ${[...new Set(events.map(r=>monday(r.date)))].sort().reverse().map(day=>`<option value="${day}">${day} ~ ${plusDays(day,6).slice(5)}</option>`).join('')}
+            ${[...new Set(timeline.map(r=>monday(r.date)))].sort().reverse().map(day=>`<option value="${day}">${day} ~ ${plusDays(day,6).slice(5)}</option>`).join('')}
           </select>
           <select data-news-actor aria-label="보도상 공격 주체"><option value="">공격 주체 전체</option>${options(['러시아군','우크라이나군','미확인'])}</select>
           <select data-news-weapon aria-label="공격 수단"><option value="">공격 수단 전체</option>${options(['드론','포격','유도폭탄','미사일','반데롤','수단 미확인'])}</select>
           <select data-news-kind aria-label="피해 시설"><option value="">시설 전체</option>${options([...new Set(events.flatMap(r=>r.kind.split('·')))])}</select>
-          <select data-news-work aria-label="공사 판단"><option value="">공사 판단 전체</option><option value="기록">공사 근거 있음</option>${options(['전면 재건축','부분 철거·보강','구조 보강','보수 완료','진단 미확인'])}</select>
-          <button data-news-reset>초기화</button>
+          <select data-news-work aria-label="공사 판단"><option value="">공사 판단 전체</option><option value="기록">공사 근거 있음</option>${options(['전면 재건축','전면 철거','부분 철거·보강','구조 보강','보수 진행','보수 완료','복구 완료','진단 미확인'])}</select>
+          <label><input type="checkbox" data-news-follow> 후속 보도만</label><button data-news-reset>초기화</button>
         </div>
         <div class="ru-cityline" hidden><b data-city-name></b> <button data-clear-city>도시 선택 해제 ×</button></div>
         <div class="ru-caption ru-newsline"><b data-news-count></b><div class="ru-links">
@@ -310,7 +317,7 @@ export async function mountStudy(root, embedded) {
           <label><input type="checkbox" data-news-sync> 지도 관측일까지</label></div></div>
         <div class="ru-clips"></div>
         <small data-news-foot></small>
-        <small>공격 주체와 수단은 각 출처의 설명입니다. 건물별 수단을 특정하지 못한 집계도 포함됩니다. 주간은 카드에 적힌 날짜 기준이며, 같은 사건의 후속 보도나 누적 통계는 합산하지 않습니다. 공사 판단은 당국·기업·현장 후속 보도에 근거하며 건물 안전을 보증하지 않습니다.</small>
+        <small>공격 주체와 수단은 각 출처의 설명입니다. 건물별 수단을 특정하지 못한 집계도 포함됩니다. 주간은 해당 시점까지의 최종 기록일 기준이며, 같은 사건의 후속 보도나 누적 통계는 합산하지 않습니다. 공사 판단은 당국·기업·현장 후속 보도에 근거하며 건물 안전을 보증하지 않습니다.</small>
       </section>
       <section class="ru-cross ru-card" aria-label="전선 출처 비교"></section>
       <div class="ru-pair"><section class="ru-works ru-card"></section><section class="ru-capital ru-card"></section></div>
@@ -595,6 +602,15 @@ export async function mountStudy(root, embedded) {
             <text y=".48" style="font-size:1.4px;stroke:none;fill:#131e2b">${items.length}</text></g>`;
         }).join('');
     }
+    function historyCard(r) {
+        if (!r.original) return '';
+        const latest=r.updates.at(-1);
+        const log=[r.original,...r.updates];
+        return `<div class="ru-history"><b>${esc(latest.stage)}</b><p>${esc(latest.body)}</p>
+          <details><summary>처음부터 보기 · 후속 ${r.updates.length}건</summary>
+          ${log.map(u=>`<div><small>${u.date} · ${esc(u.stage||u.when)} · ${esc(u.work)}</small>
+            <p>${esc(u.body)}</p>${u.urls.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${i?'추가 근거':esc(u.credit)} ↗</a>`).join(' ')}</div>`).join('')}</details></div>`;
+    }
     function showNews() {
         const day=dates[frame], range=Number($('[data-radius]').value);
         const through=newsField('sync').checked && day<news.asOf ? day : news.asOf;
@@ -605,7 +621,7 @@ export async function mountStudy(root, embedded) {
             from:weekly ? period : period ? plusDays(through,1-Number(period)) : '',
             ...Object.fromEntries(['actor','weapon','kind','work'].map(k=>[k,newsField(k).value]))
         };
-        const all=selectReports(events,filters,dist);
+        const all=selectReports(events,filters,dist).filter(r=>!newsField('follow').checked || r.updates.length);
         const nearby=selectReports(all,{through,limit:range},dist);
         newsPins(scope==='near'?nearby:all);
         const localRows=all.filter(r=>r.region===id);
@@ -632,8 +648,8 @@ export async function mountStudy(root, embedded) {
            <div class="ru-place">${jump(r.region,name(r.region))} ${esc(r.place)}　<small>${r.xy?band(dist(r)):'거리 미확인'}</small></div>
            <div class="ru-attack">보도상 ${esc(r.actor)}　·　${esc(r.weapon)}　·　${esc(r.kind)}</div>
            <h3>${esc(r.title)}</h3>
-           <div class="ru-observed">관찰된 피해　<b>${esc(r.damage)}</b></div><p>${esc(r.body)}</p>
-           <div>${r.urls.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${i?'추가 근거':esc(r.credit)} ↗</a>`).join('　')}</div>
+           <div class="ru-observed">관찰된 피해　<b>${esc(r.damage)}</b></div>${historyCard(r)||'<p>'+esc(r.body)+'</p>'}
+           <div>${(r.updates.at(-1)||r).urls.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${i?'추가 근거':esc((r.updates.at(-1)||r).credit)} ↗</a>`).join('　')}</div>
         </article>`).join('') || '<p>조건에 맞는 피해 보도가 없습니다. 미수록은 무피해를 뜻하지 않습니다.</p>';
         newsField('foot').textContent=`기록 기준 ${through}까지 · 거리 기준 ${day} DeepState 추정선과 도시 대표점(GeoNames) 사이의 직선거리입니다. 전선 인근에서는 위치 미확인 ${all.filter(r=>!r.xy).length}건을 제외합니다. 과거 시점의 거리는 당시 피해 여부를 나타내지 않습니다.`;
         box.scrollTop=0;
@@ -649,7 +665,7 @@ export async function mountStudy(root, embedded) {
         const pc=n=>n.toFixed(2)+'%';
         const tones=['#e28ac4','#ffc36a','#508cb8'];
         const border=ids.filter(i=>i.startsWith('UA')).map(i=>`<path d="${paths[i]}" data-region="${i}" class="${i===code?'chosen':''}"><title>${name(i)}</title></path>`).join('');
-        $('.ru-cross').innerHTML=`<div class="ru-caption"><div><small>동일 날짜 비교　/　${compare.day} 고정 · 상단 시계열과 별도</small>
+        $('.ru-cross').innerHTML=`<div class="ru-caption"><div><small>동일 날짜 비교　/　${compare.day} 관측 · 상단 시계열과 별도</small>
            <h2>${name(code)} · 러시아 통제 추정 범위</h2></div>
            <select data-cross-region aria-label="통제 범위 비교 지역"><option value="UA">우크라이나 전국</option>${ids.filter(i=>i.startsWith('UA')).sort(byName).map(i=>`<option value="${i}">${name(i)}</option>`).join('')}</select></div>
            <div class="ru-compare">
@@ -668,8 +684,8 @@ export async function mountStudy(root, embedded) {
             </div>
            </div>
            <p>VIINA의 동일 날짜 자료로 비교했습니다. 국제 국경은 고정하며 출처 간 차이는 통계적 신뢰구간이 아닙니다. ${code==='UA' && id.startsWith('RU')?'러시아 지역은 대조 자료가 없어 우크라이나 전국을 표시합니다.':''}</p>
-           <details><summary>비교 방법과 원자료 · ISW 결측</summary>
-           <p>우크라이나 ${fmt(compare.places)}개 정착지의 대표점 판정을 주변 구역에 적용했습니다. 세 출처가 공통으로 분류한 구역과 행정경계를 겹쳐 면적을 계산했습니다. 선택 지역 면적의 약 ${coverage}%가 포함됩니다. RU 판정만 포함하며 경합은 제외했습니다. ISW는 해당일 자료가 없고 보정된 위키 자료는 중복되어 제외했습니다. 같은 날짜의 기록도 원출처별 갱신 시각이 다를 수 있습니다. 지도의 경계는 단순화했으며 면적은 단순화 전 기준입니다.</p>
+           <details><summary>비교 방법과 원자료</summary>
+           <p>우크라이나 ${fmt(compare.places)}개 정착지의 대표점 판정을 주변 구역에 적용했습니다. 세 출처가 공통으로 분류한 구역과 행정경계를 겹쳐 면적을 계산했습니다. 선택 지역 면적의 약 ${coverage}%가 포함됩니다. RU 판정만 포함하며 경합은 제외했습니다. ISW는 해당일 유효 판정 ${fmt(compare.iswPlaces||0)}곳으로 별도 표시하며, 비교에는 위 세 출처만 사용합니다. 같은 날짜의 기록도 원출처별 갱신 시각이 다를 수 있습니다. 지도의 경계는 단순화했으며 면적은 단순화 전 기준입니다.</p>
            <small>${esc(compare.notice)} <a href="https://github.com/zhukovyuri/VIINA" target="_blank" rel="noopener noreferrer">VIINA ↗</a> · ${compare.accessed} · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0 ↗</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames ↗</a></small></details>`;
         const svg=$('.ru-cross svg');
         const outline=$('.ru-outline');
@@ -864,6 +880,7 @@ export async function mountStudy(root, embedded) {
         city=null;
         for (const control of root.querySelectorAll('.ru-newsfilters select')) control.value='';
         newsField('sync').checked=false;
+        newsField('follow').checked=false;
     }
     function scrollNews() {
         $('.ru-news').scrollIntoView({block:'start'});
@@ -885,8 +902,12 @@ export async function mountStudy(root, embedded) {
         $('[data-radius]').value=e.target.value;
         $('[data-radius]').onchange();
     };
-    for (const k of ['time','actor','weapon','kind','work','sync']) {
-        newsField(k).onchange=()=>{stop();showNews();};
+    for (const k of ['time','actor','weapon','kind','work','sync','follow']) {
+        newsField(k).onchange=()=>{
+            stop();
+            if (k==='follow' && newsField(k).checked) { scope='all'; city=null; }
+            showNews();
+        };
     }
     root.addEventListener('click',e=>{
         const b = e.target.closest('button, [data-region], [data-site], [data-city]');
