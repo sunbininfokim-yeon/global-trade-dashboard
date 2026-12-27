@@ -1,0 +1,101 @@
+{
+  "schema": "africa_conflicts_v1",
+  "reviewed": "2026-12-27",
+  "sources": {
+    "frn": ["휴먼라이츠워치 · 2026.12.11", "https://www.hrw.org/news/2026/12/11/new-fighting-in-dr-congo-renews-concerns-for-protection-of-civilians"],
+    "soubo": ["휴먼라이츠워치 · 2026.11.04", "https://www.hrw.org/news/2026/11/04/burkina-faso-islamist-armed-group-targets-civilians"],
+    "border": ["ACLED가 인용한 블룸버그 보도 · 2026.12.17", "https://acleddata.com/media-citation/mali-frees-18-hostages-militant-threat-grows-near-mining-belt-bloomberg"],
+    "m23": ["ACLED · M23의 재등장과 동맹", "https://acleddata.com/report/resurgence-and-alliances-march-23-movement-m23"],
+    "rubaya": ["유엔 사무총장 보고서 S/2024/482 § 북키부", "https://monusco.unmissions.org/sites/default/files/s-2024-482.pdf#page=4"],
+    "tax": ["유엔 전문가단 S/2024/969", "https://documents.un.org/api/symbol/access?l=en&s=s%2F2024%2F969&t=pdf#page=15"],
+    "trade": ["유엔 전문가단 S/2025/446", "https://digitallibrary.un.org/record/4085466/files/S_2025_446-EN.pdf#page=29"],
+    "goma": ["휴먼라이츠워치 · 2025년 콩고민주공화국", "https://www.hrw.org/world-report/2026/country-chapters/democratic-republic-of-congo"],
+    "slide": ["로이터 · 2026.03.04", "https://www.marketscreener.com/news/landslide-kills-over-200-people-at-congo-s-rubaya-mine-mines-ministry-says-ce7e5fdadb89ff26"],
+    "return": ["반로 공시 · 2017.07.06", "https://www.sec.gov/Archives/edgar/data/1286597/000106299317003135/exhibit99-1.htm"],
+    "road": ["반로 공시 · 2017.09.25", "https://www.sec.gov/Archives/edgar/data/1286597/000106299317004229/exhibit99-1.htm"],
+    "burkina": ["휴먼라이츠워치 · 2020.04.23", "https://www.hrw.org/news/2020/04/23/burkina-faso-new-massacres-islamist-armed-groups"],
+    "vdp": ["휴먼라이츠워치 · 2026.04.02", "https://www.hrw.org/report/2026/04/02/none-can-run-away/war-crimes-and-crimes-against-humanity-in-burkina-faso-by-all"],
+    "convoy": ["로이터 · 2019.11.07", "https://www.euronews.com/2019/11/07/many-still-missing-after-deadly-attack-near-canadian-run-mine-in-burkina-faso"],
+    "restart": ["엔데버 마이닝 · 2020.10.15", "https://www.endeavourmining.com/news-and-media/news/endeavour-restarts-boungou-mine-and-begins-realizing-synergies-following-semafo-integration/"],
+    "northeast": ["휴먼라이츠워치 · 2026.03.12", "https://www.hrw.org/news/2026/03/12/burkina-faso-islamist-armed-group-commits-new-atrocities"],
+    "finance": ["부르키나파소 의회 · 2026.06.30", "https://assembleenationale.bf/774"],
+    "central": ["휴먼라이츠워치 · 말리 중부 자경단 조사", "https://www.hrw.org/report/2018/12/07/we-used-be-brothers/self-defense-group-abuses-central-mali"],
+    "algiers": ["휴먼라이츠워치 · 2024.01.26", "https://www.hrw.org/news/2024/01/26/malis-peace-deal-ends"],
+    "jnim": ["ACLED · JNIM의 조직과 활동", "https://acleddata.com/report/jamaat-nusrat-al-islam-wal-muslimin-jnim"],
+    "sadiola": ["로이터 · 2025.05.07", "https://www.kitco.com/news/off-the-wire/2025-05-07/mining-convoy-attacked-mali-road-allied-golds-sadiola-mine-sources-say"],
+    "morila": ["로이터 · 2026.01.05", "https://www.marketscreener.com/news/suspected-jihadists-attack-mali-s-morila-mine-ce7e59dedc8df02c"],
+    "kidal": ["휴먼라이츠워치 · 2026.06.28", "https://www.hrw.org/news/2026/06/28/mali-grave-abuses-amid-renewed-fighting"]
+  },
+  "countries": [
+    {
+      "iso": "COD", "name": "콩고민주공화국", "region": "중앙아프리카",
+      "summary": "북키부에서는 무장세력이 콜탄 거래에 세금을 매겼고, 마니에마에서는 도로가 막혀 금 채굴이 멈췄습니다.",
+      "sites": [
+        {"key": "rubaya", "name": "루바야", "area": "북키부", "mineral": "콜탄·주석석", "query": "Rubaya M23 coltan", "facility": null},
+        {"key": "namoya", "name": "나모야", "area": "마니에마", "mineral": "금", "query": "Namoya mine Congo security", "facility": "usgs:COD0094", "commodity": "gold"}
+      ],
+      "context": [
+        {"title": "북키부의 투치·후투 주민", "text": "오래전부터 이 지역에 살던 키냐르완다어 사용 주민 중에도 외부인으로 취급받은 이들이 있습니다. 출신을 둘러싼 배제와 주민 보호 문제가 무장세력의 동원 명분이 됐습니다.", "refs": ["m23"]},
+        {"title": "CNDP에서 3월 23일 운동(M23)으로", "text": "콩고 투치 주민 보호를 내세운 CNDP 출신 전투원들이 정부군에 편입됐습니다. 일부가 합의 불이행을 주장하며 이탈해 M23을 결성했습니다. 조직 이름은 2009년 합의일에서 따왔습니다.", "refs": ["m23"]},
+        {"title": "정부군과 지역 무장세력, 르완다", "text": "콩고 정부군과 후투계 무장조직 FDLR 등이 M23에 맞서 협력한 사례가 있습니다. 르완다의 M23 지원과 국경 안보 갈등도 전투에 영향을 미쳤습니다.", "refs": ["m23", "goma"]},
+        {"title": "광물과 전쟁 자금", "text": "유엔 전문가단은 AFC/M23 연합이 루바야에서 광물 반출과 과세를 관리했다고 보고했습니다. 마니에마의 나모야 도로 봉쇄에는 같은 조직이 개입했다는 근거가 없습니다.", "refs": ["tax", "road"]}
+      ],
+      "events": [
+        {"date": "2009-03-23", "type": "합의", "title": "정부와 CNDP가 통합에 합의", "text": "전투원들의 정부군 편입을 추진했지만 합의 이행을 놓고 이견이 이어졌습니다.", "refs": ["m23"]},
+        {"date": "2012", "type": "결성", "title": "정부군 이탈 세력이 M23 결성", "text": "옛 CNDP 전투원들이 북키부에서 반란을 일으키고 주도 고마를 일시 장악했습니다.", "refs": ["m23"]},
+        {"date": "2017-07-06", "site": "namoya", "type": "가동", "title": "나모야 광산 직원 복귀", "text": "운영사 반로가 일시 대피했던 직원들의 복귀와 채굴 재개를 발표했습니다.", "refs": ["return"], "news": true},
+        {"date": "2017-09-25", "site": "namoya", "type": "물류", "title": "접근로 폐쇄로 나모야 채굴 중단", "text": "반로는 지역 집단이 주민과 정부군을 공격해 접근로가 막혔다고 밝혔습니다. 공시에는 구체적인 조직명이 없습니다.", "refs": ["road"], "news": true},
+        {"date": "2021-11", "type": "교전", "title": "북키부에서 M23과 정부군 교전 재개", "text": "루추루에서 충돌이 재개됐고 이듬해 고마 방면으로 전선이 넓어졌습니다.", "refs": ["m23"]},
+        {"date": "2024-04", "site": "rubaya", "type": "통제", "title": "M23이 루바야 광산 지대 장악", "text": "유엔은 4월 말부터 5월 초 사이에 M23이 루바야를 점령했다고 기록했습니다. 이후 AFC/M23이 콜탄 등 광물에 세금을 부과했습니다.", "refs": ["rubaya", "tax"]},
+        {"date": "2025-01", "type": "교전", "title": "M23이 북키부 주도 고마 점령", "text": "르완다군의 지원을 받은 M23이 고마를 장악하고 2월에는 남키부 주도 부카부까지 진격했습니다.", "refs": ["goma"]},
+        {"date": "2025-07", "site": "rubaya", "type": "조사", "title": "유엔이 루바야의 광물 거래 경로 조사", "text": "전문가단은 AFC/M23이 여러 채굴지에서 콜탄과 주석석 등을 확보한 과정을 보고했습니다.", "refs": ["trade"], "news": true},
+        {"date": "2026-03-04", "site": "rubaya", "type": "안전", "title": "루바야 광산에서 폭우로 산사태 발생", "text": "로이터는 반군 통제 지역에서 발생한 산사태를 보도했습니다. 인명 피해는 교전 피해와 구분했습니다.", "refs": ["slide"], "news": true},
+        {"date": "2026-12-11", "type": "연합", "title": "M23이 새 연합체 FRN에 참여해 남키부에서 공세", "text": "휴먼라이츠워치는 조제프 카빌라 전 대통령이 이끄는 정치·군사 연합체 FRN이 AFC를 계승했고, 우비라 일대 교전으로 주민들이 피란했다고 전했습니다.", "refs": ["frn"], "news": true}
+      ]
+    },
+    {
+      "iso": "BFA", "name": "부르키나파소", "region": "서아프리카",
+      "summary": "동부 붕구에서는 직원 수송 차량이, 북부 수보에서는 소규모 금 채굴지의 주민과 작업 시설이 공격받았습니다.",
+      "sites": [
+        {"key": "boungou", "name": "붕구", "area": "동부", "mineral": "금", "query": "Boungou mine Burkina Faso sécurité", "facility": "icmm:ICMM13346", "commodity": "gold"},
+        {"key": "soubo", "name": "수보", "area": "북부 야텡가", "mineral": "금", "query": "Soubo Burkina Faso mine or", "facility": null}
+      ],
+      "context": [
+        {"title": "풀라니·모시·구르망체 주민", "text": "목축 여건이 나빠지고 정부와 군에서 대표성이 낮아지면서 일부 풀라니 청년의 불만이 커졌습니다. 무장조직은 이를 모집에 이용했고, 협력자로 몰린 주민들이 보복에 노출됐습니다.", "refs": ["burkina", "vdp"]},
+        {"title": "안사룰 이슬람과 JNIM", "text": "북부에서 결성된 안사룰 이슬람은 이후 JNIM에 합류했습니다. 알카에다 연계 연합체 JNIM은 정부군을 돕는다고 의심한 마을도 공격했습니다.", "refs": ["burkina", "vdp", "jnim"]},
+        {"title": "정부군과 조국방위자원대(VDP)", "text": "정부는 지역 방어를 위해 민간인 자원대를 조직했습니다. 군과 VDP의 민간인 공격, JNIM의 보복이 이어지면서 마을 단위로 피해가 커졌습니다. JNIM은 금 채굴지에서 돈을 걷고 조직원을 모집했습니다.", "refs": ["vdp", "soubo"]}
+      ],
+      "events": [
+        {"date": "2016", "type": "결성", "title": "북부에서 안사룰 이슬람 등장", "text": "말리와 접한 북부에서 시작된 무장조직의 활동이 동부 등으로 확산했습니다.", "refs": ["burkina"]},
+        {"date": "2019-11-06", "site": "boungou", "type": "피습", "title": "붕구 금광 직원 수송 차량 피습", "text": "광산에서 약 40km 떨어진 도로에서 군이 호위하던 버스 행렬이 공격받았습니다. 당시 보도에서 공격 주체는 확인되지 않았습니다.", "refs": ["convoy"], "news": true},
+        {"date": "2020-01", "type": "결성", "title": "정부가 지역 방어를 위해 VDP 창설", "text": "군은 지역 주민을 자원대로 모집했습니다. 2022년 말 군정이 추가 모집에 나섰습니다.", "refs": ["vdp"]},
+        {"date": "2020-10-15", "site": "boungou", "type": "가동", "title": "보안 강화 후 붕구 채굴 재개 발표", "text": "엔데버는 직원 이동용 활주로와 숙소를 확충했습니다. 채굴 재개 전에도 처리 공장은 비축 원광을 가공했습니다.", "refs": ["restart"], "news": true},
+        {"date": "2026-03-12", "type": "조사", "title": "북동부 민간인 공격 조사 공개", "text": "휴먼라이츠워치가 1월 말 이후 북동부에서 발생한 주민 살해와 납치 등을 보고했습니다. 붕구 광산의 피해 여부는 다루지 않았습니다.", "refs": ["northeast"], "news": true},
+        {"date": "2026-06-30", "site": "boungou", "type": "투자", "title": "의회가 붕구·와니옹 개발 차관 비준안 채택", "text": "두 광산의 운영 역량을 높이기 위한 서아프리카개발은행 차관입니다. 이 결정만으로 생산량이나 현장 안전을 판단하기는 어렵습니다.", "refs": ["finance"], "news": true},
+        {"date": "2026-09-01", "site": "soubo", "type": "피습", "title": "JNIM이 수보의 소규모 금 채굴지 공격", "text": "JNIM은 공격을 인정하며 피해자들이 자원대원이라고 주장했습니다. 휴먼라이츠워치는 현장 증언을 토대로 민간인 사망과 채굴 장비 파괴를 보고했습니다.", "refs": ["soubo"], "news": true}
+      ]
+    },
+    {
+      "iso": "MLI", "name": "말리", "region": "서아프리카",
+      "summary": "서부 사디올라에서는 광산으로 가던 장비가, 남부 모릴라에서는 광산 안의 장비와 직원이 피해를 입었습니다.",
+      "sites": [
+        {"key": "sadiola", "name": "사디올라", "area": "서부 카예스", "mineral": "금", "query": "Sadiola mine Mali attaque", "facility": "icmm:ICMM08743", "commodity": "gold"},
+        {"key": "morila", "name": "모릴라", "area": "남부", "mineral": "금", "query": "Morila mine Mali attaque", "facility": "icmm:ICMM08552", "commodity": "gold"}
+      ],
+      "context": [
+        {"title": "북부 투아레그계 연합", "text": "북부의 투아레그계 조직들이 주축인 아자와드운동연합(CMA)이 정부와 평화협정을 맺었습니다. 협정이 종료된 뒤에도 북부 독립을 요구하는 세력과 정부의 충돌이 이어졌습니다.", "refs": ["algiers", "kidal"]},
+        {"title": "중부 풀라니·도곤·밤바라 주민", "text": "물과 토지를 둘러싼 갈등에 치안 공백이 겹쳤습니다. 무장조직이 일부 풀라니 주민을 모집하고 도곤·밤바라계 자경단이 생겨나면서 민간인에 대한 보복이 반복됐습니다.", "refs": ["central"]},
+        {"title": "JNIM과 아자와드해방전선(FLA)", "text": "이슬람주의 통치를 추구하는 JNIM과 북부 독립을 추구하는 FLA는 목표가 다르지만 정부군을 상대로 공동 작전을 벌였습니다. 이 협력이 개별 금광 공격의 배후를 입증하지는 않습니다.", "refs": ["jnim", "kidal"]}
+      ],
+      "events": [
+        {"date": "2015-06", "type": "합의", "title": "정부와 북부 CMA가 평화협정 체결", "text": "2012년 시작된 북부 교전을 끝내기 위해 유엔이 중재한 합의에 서명했습니다.", "refs": ["algiers"]},
+        {"date": "2017-03", "type": "결성", "title": "사헬의 무장조직들이 JNIM으로 결집", "text": "안사르 딘과 마시나 여단 등 여러 조직이 알카에다 연계 연합체를 구성했습니다.", "refs": ["jnim"]},
+        {"date": "2024-01", "type": "결렬", "title": "군정이 평화협정 종료 발표", "text": "정부군과 북부 무장조직의 교전이 다시 격화한 가운데 2015년 합의가 종료됐습니다.", "refs": ["algiers"]},
+        {"date": "2025-05", "site": "sadiola", "type": "물류", "title": "사디올라행 광산 장비 수송대 피습", "text": "카예스에서 트럭이 불타고 굴착기가 파손됐습니다. 로이터 보도 시점까지 공격을 자인한 단체는 없었습니다.", "refs": ["sadiola"], "news": true},
+        {"date": "2026-01", "site": "morila", "type": "피습", "title": "모릴라 금광에서 장비 방화와 직원 납치", "text": "말리 광업부 관계자는 피랍 직원 7명이 풀려났다고 밝혔습니다. 특정 단체의 소행으로 확인되지는 않았습니다.", "refs": ["morila"], "news": true},
+        {"date": "2026-04-25", "type": "교전", "title": "JNIM과 FLA가 키달 등에서 공동 공세", "text": "두 조직이 군 거점을 공격했습니다. 휴먼라이츠워치는 4월 이후 교전 과정에서 여러 당사자가 민간인을 공격한 사례를 기록했습니다.", "refs": ["kidal"], "news": true},
+        {"date": "2026-12-17", "type": "보도", "title": "기니 접경 광업 지대에서 납치와 장비 파괴 증가", "text": "블룸버그가 ACLED를 인용해 말리와 기니 접경의 광업 시설 공격 동향을 전했습니다. 개별 금광에 대한 피해 집계는 제시하지 않았습니다.", "refs": ["border"], "news": true}
+      ]
+    }
+  ]
+}

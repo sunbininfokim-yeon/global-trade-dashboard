@@ -175,10 +175,12 @@
    style.css). Without this the 380px side pane takes the whole width and the
    map is ~10px wide. */
 @media (max-width: 720px) {
-    body.rm-mode .split-layout { flex-direction: column; }
+    /* A full-height news pane would otherwise squeeze mine details to zero. */
+    body.rm-mode .split-layout { flex-direction: column; overflow-y: auto; }
+    body.rm-mode .right-pane { width: 100%; height: auto; flex: 0 0 auto; border-left: 0; }
     body.rm-mode .map-pane { order: -1; width: 100%; height: auto; flex: 0 0 44%; min-height: 240px; }
     body.rm-mode .left-pane {
-        width: 100%; max-width: none; height: auto; min-height: 0; flex: 1 1 auto;
+        width: 100%; max-width: none; height: auto; min-height: 320px; flex: 0 0 56%;
         border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
     body.rm-mode #commodity-info-panel .view-desc, body.rm-mode #current-view-desc { display: none; }

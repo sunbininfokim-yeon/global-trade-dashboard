@@ -1,0 +1,76 @@
+.africa-desk {
+    position: absolute; inset: 0; z-index: 35; overflow: auto;
+    background: #0b1320; color: #e7eef7; font-size: 14px;
+    line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+    --af-muted: #9baec4; --af-line: #27374a; --af-focus: #5eead4;
+}
+.af-wrap { max-width: 1180px; margin: auto; padding: 26px 36px 64px; }
+.af-wrap :is(header, nav, .af-controls, .af-meta) { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.af-wrap header, .af-controls { justify-content: space-between; }
+.af-wrap :is(h1, h2, h3, h4, p) { margin: 0; color: inherit; }
+.af-wrap h1, .af-wrap h2 { font-size: 23px; letter-spacing: -.04em; }
+.af-wrap h1 span { color: #abbdd0; font-size: 18px; margin-left: 6px; font-weight: 500; }
+.af-wrap h3 { font-size: 17px; }
+.af-wrap h4 { font-size: 15px; }
+.af-wrap p { margin: 5px 0; color: #c0cedf; }
+.af-wrap small, .af-site span { display: block; color: var(--af-muted); font-size: 12px; }
+.af-wrap a { font-size: 12px; color: #8fc6ee; text-decoration: none; }
+.af-wrap a:hover { text-decoration: underline; }
+.af-wrap :focus-visible { outline: 2px solid var(--af-focus); outline-offset: 2px; }
+.af-wrap nav { margin: 18px 0 0; border-bottom: 1px solid var(--af-line); }
+.af-wrap button, .af-wrap select {
+    cursor: pointer; border: 0; background: transparent; font: inherit;
+    font-weight: 600; padding: 9px 14px; color: #b0c1d6;
+}
+.af-wrap button:hover { color: white; background: #1a2a3f; }
+.af-wrap nav button { border-bottom: 2px solid transparent; }
+.af-wrap nav button[aria-pressed=true] { color: var(--af-focus); border-color: currentColor; }
+.af-overview {
+    display: grid; grid-template-columns: auto 1fr minmax(270px, 34%); align-items: center;
+    gap: 24px; background: #111f30; padding: 20px 24px; border-bottom: 1px solid var(--af-line);
+}
+.af-overview svg { display: block; width: 132px; }
+.af-overview small { color: var(--af-focus); letter-spacing: .05em; }
+.af-sites { border-left: 1px solid #32475d; padding-left: 22px; }
+.af-site + .af-site { margin-top: 12px; }
+.af-site div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.af-columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4%; padding-top: 26px; }
+.af-columns aside { padding-left: 28px; border-left: 1px solid var(--af-line); }
+.af-columns aside > small { margin: 6px 0; }
+.af-columns article { padding: 16px 0; }
+.af-columns article + article { border-top: 1px solid var(--af-line); }
+.af-controls { margin-bottom: 10px; }
+.af-wrap .af-jump { display: none; }
+.af-controls div, .af-controls select { border: 1px solid #35475d; border-radius: 7px; background: #101d2d; }
+.af-controls button, .af-controls select { padding: 7px 12px; font-size: 13px; }
+.af-controls button[aria-pressed=true] { color: #99f6e4; background: #164442; border-radius: 6px; }
+.af-wrap ol { list-style: none; padding: 0; margin: 20px 0 0 5px; }
+.af-wrap li { position: relative; padding: 0 0 22px 20px; border-left: 1px solid #365065; }
+.af-wrap li::before {
+    content: ""; position: absolute; width: 7px; height: 7px; background: var(--af-focus);
+    top: 6px; left: -4px; border-radius: 50%; box-shadow: 0 0 0 4px #0b1320;
+}
+.af-meta { font-size: 12px; color: var(--af-muted); margin-bottom: 5px; }
+.af-meta span { background: #223348; color: #d0e3f6; padding: 1px 7px; border-radius: 4px; }
+.af-meta time { font-variant-numeric: tabular-nums; color: var(--af-focus); font-size: 13px; }
+.af-wrap [data-feed] p { padding: 9px 0; border-bottom: 1px solid var(--af-line); }
+@media (max-width: 920px) {
+    .af-wrap { padding: 18px 16px 56px; }
+    .af-overview { grid-template-columns: auto 1fr; gap: 12px; padding: 16px; }
+    .af-overview svg { width: 88px; }
+    .af-sites { grid-column: 1 / -1; border: 0; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+    .af-site { flex: 1 1 235px; }
+    .af-site + .af-site { margin: 0; }
+    .af-wrap .af-jump { display: block; padding: 6px 0; margin-bottom: 6px; color: #8fc6ee; }
+    .af-columns { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 18px; }
+    .af-columns aside { padding: 16px 0 0; border: 0; border-top: 1px solid var(--af-line); }
+}
+@media (max-width: 560px) {
+    .af-wrap h1, .af-wrap h2 { font-size: 19px; }
+    .af-wrap h1 span { font-size: 15px; }
+    .af-wrap nav { gap: 0; margin-top: 8px; }
+    .af-wrap button, .af-controls select { font-size: 12px; padding: 10px 7px; }
+    .af-overview { padding: 12px; font-size: 13px; }
+    .af-overview svg { width: 58px; }
+    .af-site div { gap: 3px 10px; }
+}

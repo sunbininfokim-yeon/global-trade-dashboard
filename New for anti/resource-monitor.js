@@ -1061,6 +1061,17 @@
         return [...(energy ? [['overview', '개요']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
             ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계']];
     };
+    // Only an explicit facility match links a mine to an incident. The country
+    // link stays available even for districts with no mapped facility.
+    let conflictCountries;
+    const conflictLink = (iso, id) => {
+        const country = conflictCountries?.find((c) => c.iso === iso);
+        if (!country) return '';
+        const site = id && country.sites.find((s) => s.facility === id);
+        if (id && !site) return '';
+        const path = '/politics/africa/' + encodeURIComponent(iso) + (site ? '?site=' + encodeURIComponent(site.key) : '');
+        return `<p class="rm-small"><a class="rm-link" href="${esc(path)}">정치 › 아프리카 · ${site ? esc(site.name) : '국가별'} 분쟁 기록 ↗</a></p>`;
+    };
     const homeTab = () => TAB_OF[ui.view] || (groupOf(ui.commodity) === 'energy' && !ui.plantType ? 'overview' : 'facilities');
     const countryHtml = (iso) => {
         const cov = coverage(iso);
@@ -1070,6 +1081,7 @@
                 <button type="button" class="ec-back" data-rm-back>← 세계</button>
                 <h3>${esc(nameOf(iso))} <span class="ec-iso">${iso}</span></h3>
             </div>
+            ${conflictLink(iso)}
             ${menuHtml()}`;
         // Power plants have their own files, so that tab does not wait for the facilities.
         if (shard === undefined && ['facilities', 'production', 'prospects'].includes(ui.tab) && (cov.status === 'ok' || related.has(iso))) {
@@ -1269,6 +1281,7 @@
             <div class="rm-detail">
                 <p class="rm-type"><span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>${esc(typeKo(f.facility_type))} · ${(f.commodities || []).map((c) => esc(COMMODITY_KO[c] || c)).join(', ')}</p>
                 <h3>${esc(f.name)}</h3>
+                ${conflictLink(f.country_iso3, f.id)}
                 <div class="rm-kv"><span>상태</span><span>${f.update ? U.statusHtml(f.update) : esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}${f.phase_statuses?.length > 1 ? `<br><span class="rm-dim">단계별 원문: ${f.phase_statuses.map(esc).join(', ')}</span>` : ''}</span></div>
                 ${st.length ? `<div class="rm-kv"><span>개발 단계</span><span>${st.map((s) => esc(X.STAGE_KO[s] || s)).join(', ')}</span></div>` : ''}
                 <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : own?.operator ? `${esc(own.operator)} <span class="rm-dim">아래 소유주 출처 기준</span>` : '<span class="rm-dim">출처에 없음</span>'}</span></div>
@@ -1962,9 +1975,30 @@
         }
         if (!host.isActive()) return;
         for (const m of [N, F, Z]) if (!m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
-        const iso = opts.iso && index?.[opts.iso] ? opts.iso : null;
-        if (iso) selectCountry(iso);
-        else { ui.iso = null; redraw(); openTab(); }
+        if (!conflictCountries) {
+            fetch('/public/data/africa_conflicts_v1.json', { cache: 'no-cache' })
+                .then((r) => r.ok ? r.json() : null)
+                .then((data) => {
+                    if (data?.schema !== 'africa_conflicts_v1') return;
+                    conflictCountries = data.countries;
+                    if (host.isActive() && conflictCountries.some((c) => c.iso === ui.iso)) {
+                        ui.keepScroll = true;
+                        renderPanel();
+                    }
+                }).catch(() => {}); // optional cross-link
+        }
+        const query = new URLSearchParams(window.location.search);
+        const requested = opts.iso || query.get('iso');
+        const iso = Object.hasOwn(index || {}, requested) ? requested : null;
+        if (iso) {
+            const key = query.get('commodity');
+            const id = query.get('facility');
+            if (Object.hasOwn(COMMODITY_KO, key)) ui.commodity = key;
+            await selectCountry(iso);
+            if (!host.isActive() || ui.iso !== iso || ui.facilityId || !id) return;
+            const facility = findFacility(id);
+            if (facility?.country_iso3 === iso && matchesCommodity(facility)) selectFacility(id);
+        } else { ui.iso = null; redraw(); openTab(); }
     };
 
     const unmount = () => {
