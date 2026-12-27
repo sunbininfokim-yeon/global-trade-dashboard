@@ -247,3 +247,19 @@
     .af-local-actors { order:2; }
     .af-board aside { margin-top:8px; }
 }
+.af-continent { position:relative; background:radial-gradient(ellipse at center,#18364b,#0e1b2b); border:1px solid #31475c; border-radius:12px; margin:20px auto 10px; }
+.af-continent svg { display:block; width:100%; stroke:#0e1b2b; stroke-width:.18; }
+.af-continent .af-note { position:absolute; width:25%; padding:12px; background:#14283c; border:1px solid #48667d; border-left:3px solid #ffac7c; color:#eef6ff; text-align:left; transform:translateY(-50%); border-radius:6px; }
+.af-continent .af-note:hover { background:#23455b; border-color:#5eead4; }
+.af-continent strong { color:#91efe0; font-size:13px; }
+.af-context-map { display:flex; align-items:center; background:#0b1726; margin-bottom:14px; padding:8px; gap:10px; font-size:13px; color:#ffbe94; }
+.af-context-map svg { width:47%; }
+.af-context-map a { display:block; margin-top:6px; }
+@media(max-width:800px){
+.af-continent { display:grid; gap:8px; padding:10px; }
+.af-continent .af-note { position:static; width:100%; transform:none; padding:8px 12px; }
+.af-continent svg { width:100%; }
+.af-continent svg text { font-size:4px; }
+}
+.af-continent svg text { stroke:none; font-weight:700; }
+@media(min-width:801px) { .af-continent svg text { display:none; } }

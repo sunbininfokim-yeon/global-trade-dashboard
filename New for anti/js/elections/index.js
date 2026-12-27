@@ -13,7 +13,7 @@ const politicsMenu = document.querySelector('[data-nav-default="politics"] .drop
 if (politicsMenu) {
     const link = document.createElement('a');
     link.href = africaPath;
-    link.textContent = '아프리카';
+    link.textContent = '아프리카 분쟁';
     politicsMenu.append(link);
 }
 let africaRoot = null;

@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from '../ui.js';
 
-import { board, boundaries, roster, watchHtml, guide, primer } from './board.js';
+import { board, boundaries, roster, watchHtml, guide, primer, continent } from './board.js';
 
 const read = async (file, schema) => {
     const response = await fetch('/public/data/' + file + '.json', { cache: 'no-cache' });
@@ -155,7 +155,7 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
     return `<div class="af-wrap">
         <header><h1>아프리카 <span>분쟁과 자원</span></h1>
             <small>자료 검토 ${dateLabel(data.reviewed)} · 주요 사건 선별</small></header>
-        <nav aria-label="국가 선택">${buttons(data.countries.map((c) => [c.iso, c.name]), 'iso', country.iso)}</nav>
+        <nav aria-label="국가 선택"><button type="button" data-atlas>← 아프리카 지도</button>${buttons(data.countries.map((c) => [c.iso, c.name]), 'iso', country.iso)}</nav>
         ${map || ['people','guide','full'].includes(view) ? '' : `<div class="af-overview">
             <div data-locator aria-hidden="true"></div>
             <div><small>${esc(country.region)} · ${esc(country.iso)}</small><h2>${esc(country.brief?.title || country.name)}</h2>
@@ -179,13 +179,14 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
 
 // Reuse the dashboard's country boundaries. This locator shows countries, not
 // inferred mine locations or the extent of territory held by an armed group.
-const locator = (geo, iso) => {
+const locator = (geo, iso, mode = '') => {
     const africa = new Set('AGO BDI BEN BFA BWA CAF CIV CMR COD COG DJI DZA EGY ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MWI NAM NER NGA RWA SDN SEN SLE SOM SSD SWZ TCD TGO TUN TZA UGA ZAF ZMB ZWE'.split(' '));
-    const paths = geo.features.filter((f) => africa.has(f.id)).map(({ id, geometry: g }) => {
+    const paths = geo.features.filter((f) => africa.has(f.id) && (mode !== 'country' || f.id === 'COD')).map(({ id, geometry: g }) => {
         const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
         const d = polygons.map(([ring]) => 'M' + ring.map(([lon, lat]) => lon.toFixed(2) + ',' + (-lat).toFixed(2)).join('L') + 'Z').join('');
-        return `<path fill="${id === iso ? '#5eead4' : '#344860'}" d="${d}"/>`;
+        return `<path fill="${mode === 'atlas' ? (['MLI','BFA','COD'].includes(id) ? '#216a6a' : '#273d52') : id === iso ? '#5eead4' : '#344860'}" d="${d}"/>`;
     });
+    if (mode) return paths.join('');
     return paths.length ? `<svg viewBox="-20 -39 74 76" stroke="#111f30" stroke-width=".45">${paths.join('')}</svg>` : '';
 };
 
@@ -215,6 +216,7 @@ export const mountAfrica = async (root, iso, host) => {
     const data = await read('africa_conflicts_v1', 'schema');
     if (!root.isConnected) return;
     const query = new URLSearchParams(window.location.search);
+    let atlas = !iso && !query.has('site') && !query.has('view');
     let selected = selection(data, iso, query.get('site'));
     const available = views(selected.country);
     let view = available.find(([id]) => query.get('view') === id)?.[0] || (selected.site ? 'mines' : selected.country.fronts ? 'overview' : 'history');
@@ -230,6 +232,9 @@ export const mountAfrica = async (root, iso, host) => {
         const base = content.querySelector('[data-basemap]');
         if (base) base.innerHTML = boundaries(geo, provinces);
         if (!geo) return;
+        const world = content.querySelector('[data-africa-map]');
+        if (world) world.innerHTML = locator(geo, '', 'atlas');
+        for (const part of content.querySelectorAll('[data-country-map]')) part.innerHTML = locator(geo, 'COD', 'country');
         const map = content.querySelector('[data-locator]');
         if (!map) return;
         const detail = selected.country.iso === 'COD' && provinces && geo.features.length;
@@ -237,6 +242,11 @@ export const mountAfrica = async (root, iso, host) => {
         map.innerHTML = detail ? kivuMap(geo, provinces) : locator(geo, selected.country.iso);
     };
     const paint = () => {
+        if (atlas) {
+            content.innerHTML = continent(data.countries.find((c) => c.iso === 'COD'));
+            drawLocator();
+            return;
+        }
         content.innerHTML = deskHtml(data, selected, view, feed, area, active, personArea);
         if (view === 'overview') active = content.querySelector('[data-focus-front]').dataset.focusFront;
         drawWatch();
@@ -256,7 +266,7 @@ export const mountAfrica = async (root, iso, host) => {
         if (view === 'overview' && active) params.set('front', active);
         if (view === 'people' && personArea) params.set('front', personArea);
         if (area && view === 'overview') params.set('area', area);
-        history.replaceState({ target: 'politics' }, '', '/politics/africa/' + selected.country.iso + '?' + params);
+        history.replaceState({ target: 'politics' }, '', atlas ? '/politics/africa' : '/politics/africa/' + selected.country.iso + '?' + params);
         paint();
         content.querySelector(focus)?.focus({ preventScroll: true });
     };
@@ -265,7 +275,17 @@ export const mountAfrica = async (root, iso, host) => {
         if (!button) return;
         const { jump, iso, area: nextArea, view: nextView, mine, records } = button.dataset;
         const { front, roster: subset } = button.dataset;
-        if (front || subset !== undefined) {
+        if (button.hasAttribute('data-atlas') || button.dataset.region) {
+            atlas = button.hasAttribute('data-atlas');
+            const { region, key } = button.dataset;
+            selected = selection(data, region);
+            area = personArea = '';
+            active = key === 'ituri' ? '' : key || '';
+            view = key === 'ituri' ? 'guide' : region === 'COD' ? 'overview' : 'mines';
+            update(atlas ? '[data-region]' : '[data-view][aria-pressed="true"]');
+            root.scrollTop = 0;
+            if (key === 'ituri') content.querySelector('#af-case-2').scrollIntoView({block:'center'});
+        } else if (front || subset !== undefined) {
             const fromMap = view === 'overview';
             selected = selection(data, selected.country.iso);
             if (front) {

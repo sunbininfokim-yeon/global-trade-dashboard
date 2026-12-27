@@ -58,14 +58,14 @@ export function board(country, sources, area, active, cite) {
                 <div class="af-key"><span>●</span> 분쟁 지역　<b>◆</b> 광산　<b>◇</b> 인근 마을</div>
             </div>
             <div class="af-pit-list">${mines.map((s) => `<button type="button" data-mine="${esc(s.key)}"><b>${s.key === 'lomera' ? '◇' : '◆'}</b> ${esc(s.name)} · ${esc(s.mineral.split('(')[0])}</button>`).join('')}</div>
-            <small>말풍선을 누르면 대립 관계와 근거가 열립니다. 연결선은 지명 안내선입니다.</small>
+            <small>점은 조사 지역과 광산 위치입니다. 선은 말풍선과 지명을 잇습니다.</small>
             <details class="af-geo"><summary>광산·지명 위치 출처</summary>
                 ${mines.map((s) => `<p>${esc(s.name)} · ${esc(s.point.label)} · ${cite(s.point,sources)}</p>`).join('')}
                 ${visible.filter((f) => typeof f.anchor !== 'string').map((f) => `<p>${esc(f.title)} · ${cite(f.anchor,sources)}</p>`).join('')}
             </details>
             <div class="af-local-actors"><h3 class="af-actor-heading">이 지역에서 누가 왜 싸우나?</h3>
             <small>이름을 눌러 이권·후원·규모와 인물의 직위, 근거 원문을 확인하세요.</small>
-            ${front.actors.map((id) => actorCard(country, country.actors.find((a) => a.id === id), sources, cite, false)).join('')}</div>
+            ${front.actors.map((id,i) => actorCard(country, country.actors.find((a) => a.id === id), sources, cite, i === 0)).join('')}</div>
         </section>
         <aside id="af-detail" tabindex="-1" data-focus-front="${esc(front.id)}">
             <div class="af-meta"><span>${esc(front.area)}</span> ${esc(front.date)} 기록</div>
@@ -73,6 +73,7 @@ export function board(country, sources, area, active, cite) {
             ${sides.length ? `<div class="af-vs"><b>${esc(sides[0])}</b><strong>VS</strong><b>${esc(sides[1])}</b></div>` : '<h4>직접 교전 당사자 미확인</h4>'}
             <p>${esc(note)}</p>
             <p class="af-update">${esc(front.update)}</p>
+            ${front.id === 'sange' ? '<small>포격 보도 지역 · 상게 시가지 (2026.12.25) · 정확한 피격 지점 미확인</small>' : ''}
             <details><summary>분쟁 배경과 지역 공동체</summary><p>${esc(front.text)}</p></details>
             ${front.sites.map((key) => {
                 const s = country.sites.find((s) => s.key === key);
@@ -158,11 +159,51 @@ export function guide(country, sources, cite, print = false) {
     ];
     return `<section class="af-guide">${primer(sources,cite)}
         <h3>한눈에 보는 대립과 협력</h3>
-        <div class="af-networks">${cases.map(([title,lines,note,refs]) => `<article><h4>${esc(title)}</h4>
+        <div class="af-networks">${cases.map(([title,lines,note,refs],i) => `<article id="af-case-${i}">${contextMap(country,i)}<h4>${esc(title)}</h4>
             ${lines.map(([a,rel,b]) => `<div class="af-edge"><b>${esc(a)}</b><span class="${/대립|충돌/.test(rel) ? 'opposed' : ''}">${esc(rel)}</span><b>${esc(b)}</b></div>`).join('')}
             <p>${esc(note)}</p><footer>${cite({refs},sources)}</footer></article>`).join('')}</div>
         <h3>주요 세력 ${country.actors.length}곳 · ${print ? '조직별 해설' : '이름을 눌러 펼치기'}</h3>
         <small>규모는 출처별 당시 추정입니다. 연합과 그 구성원, 특정 작전 투입 병력을 합산하지 마세요. 공동체 전체를 무장조직과 동일시할 수 없습니다.</small>
         <div class="af-cards">${country.actors.map((a,i) => actorCard(country,a,sources,cite,print || i === 0)).join('')}</div>
     </section>`;
+}
+
+const regions = [
+    ['북키부', '마시시 · 루추루 · 왈리칼레', 'M23 반군과 친정부 민병대', 'masisi'],
+    ['남키부', '미넴브웨 · 상게 · 카바레', '고원 무장조직과 콩고군', 'minembwe'],
+    ['이투리', '주구 일대', 'CRP 반군과 콩고군 · 금광 이권', 'ituri'],
+];
+
+const djugu = { lon:30.50384, lat:1.91525 };
+const contextMap = (country, i) => {
+    const [name,towns,,front] = regions[i];
+    const markers = i === 2 ? [djugu] : country.fronts.filter((f) => f.area === name).map((f) => anchor(country,f));
+    return `<div class="af-context-map">
+        <svg viewBox="11 -6 22 20" role="img" aria-label="콩고민주공화국 내 ${name} 위치"><g data-country-map></g>
+        <text x="15" y="4.5" font-size="1.3" fill="#b6ccdf">콩고민주공화국</text>
+        ${markers.map(({lon,lat}) => `<circle cx="${lon}" cy="${-lat}" r=".43" fill="#ffb17e" stroke="#442522" stroke-width=".13"/>`).join('')}</svg>
+        <div><b>● ${name}</b><small>${towns}</small>
+        ${i === 2 ? '<a href="https://mapcarta.com/12779878" target="_blank" rel="noopener noreferrer">주구 위치 출처 ↗</a>' : `<button class="af-open" type="button" data-front="${front}">상세 지도 →</button>`}</div></div>`;
+};
+
+export function continent(country) {
+    const spots = [
+        ['MLI','말리','사디올라 · 모릴라','금광 운송차·장비 피습',-11.64239,13.87032,0,-20,''],
+        ['BFA','부르키나파소','붕구 · 수보','금광 노동자·채굴지 피습',1.4088,11.99802,0,-2,''],
+        ...[2,0,1].map((i,j) => {
+            const [name,towns,issue,id] = regions[i];
+            const p = i === 2 ? djugu : anchor(country,country.fronts.find((f) => f.id === id));
+            return ['COD','콩고민주공화국 · '+name,towns,issue,p.lon,p.lat,1,[-19,-2,15][j],id];
+        }),
+    ];
+    const lines = spots.map(([,,,,x,y,side,top],i) => `<path d="M${x} ${-y} L${side?41:-14} ${top} H${side?46:-18}" fill="none" stroke="#86abba" stroke-width=".18"/>
+        <circle cx="${x}" cy="${-y}" r=".64" stroke="#472824" stroke-width=".2" fill="#ffb080"/>
+        <text x="${side?41:-14}" y="${top-1}" text-anchor="middle" font-size="2" fill="#ffc993">${i+1}</text>`).join('');
+    return `<div class="af-wrap af-atlas"><header><h1>아프리카 분쟁 <span>광산과 세력 관계</span></h1><small>조사한 3개국 · 5개 권역</small></header>
+        <p>말풍선을 누르면 분쟁 당사자와 이권, 근거 자료를 볼 수 있습니다.</p>
+        <div class="af-continent"><svg viewBox="-48 -40 126 80" aria-label="아프리카 분쟁 조사 지역">
+        <g data-africa-map></g>${lines}</svg>
+        ${spots.map(([iso,title,towns,issue,,,side,top,key],i) => `<button type="button" class="af-note ${side?'right':'left'}" style="top:${50+top*1.25}%" data-region="${iso}" data-key="${key}">
+        <b>${i+1} · ${title}</b><span>${towns}</span><strong>${issue} ›</strong></button>`).join('')}</div>
+        <small>주황색 점은 조사 권역의 대표 지점입니다. 말리와 부르키나파소는 각각 사디올라와 붕구 광산을 기준으로 표시했습니다. 확인된 전투 좌표나 점령선은 표시하지 않습니다.</small></div>`;
 }
