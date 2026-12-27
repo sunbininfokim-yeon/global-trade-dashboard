@@ -1,5 +1,7 @@
 import { escapeHtml as esc } from '../ui.js';
 
+import { board, boundaries, roster, watchHtml, guide, primer } from './board.js';
+
 const read = async (file, schema) => {
     const response = await fetch('/public/data/' + file + '.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(file);
@@ -62,7 +64,7 @@ const buttons = (items, key, current) => items.map(([value, label]) =>
     `<button type="button" data-${key}="${esc(value)}" aria-pressed="${value === current}">${esc(label)}</button>`).join('');
 
 const views = (country) => [
-    ...(country.fronts ? [['overview', '지역별 분쟁']] : []),
+    ...(country.fronts ? [['overview', '분쟁 지도'], ['guide', '처음 읽는 분쟁'], ['people', '인물·소속 이력']] : []),
     ['mines', '광산 이권'], ['history', '분쟁 연표'], ['news', '뉴스·발표'],
     ...(country.library ? [['reports', '기관별 분석'], ['full', '종합 보고서']] : []),
 ];
@@ -131,6 +133,7 @@ const economyHtml = (country, sources) => `<aside tabindex="-1"><h3>광물과 �
 const reportHtml = (country, sources) => `<div class="af-report">
     <div class="af-controls"><h2>분쟁과 광물 이권 종합 보고서</h2>
         <button type="button" class="af-open" data-print>인쇄 · PDF 저장</button></div>
+    ${guide(country,sources,citations,true)}
     ${contextHtml(country, sources)}
     <section>${frontsHtml(country, sources, '')}</section>
     ${economyHtml(country, sources)}
@@ -139,11 +142,12 @@ const reportHtml = (country, sources) => `<div class="af-report">
     <section><h3>분쟁 연표와 보도 기록</h3>${timelineHtml(country, null, false, null, sources)}</section>
 </div>`;
 
-export const deskHtml = (data, { country, site }, view, feed, area = '') => {
+export const deskHtml = (data, { country, site }, view, feed, area = '', active = '', personArea = '') => {
     const { sources } = data;
+    const map = view === 'overview';
     const filter = ['mines', 'history', 'news'].includes(view);
     const body = () => {
-        if (view === 'overview') return frontsHtml(country, sources, area);
+
         if (view === 'mines') return minesHtml(country, site, sources);
         return timelineHtml(country, site, view === 'news', feed, sources);
     };
@@ -152,21 +156,23 @@ export const deskHtml = (data, { country, site }, view, feed, area = '') => {
         <header><h1>아프리카 <span>분쟁과 자원</span></h1>
             <small>자료 검토 ${dateLabel(data.reviewed)} · 주요 사건 선별</small></header>
         <nav aria-label="국가 선택">${buttons(data.countries.map((c) => [c.iso, c.name]), 'iso', country.iso)}</nav>
-        <div class="af-overview">
+        ${map || ['people','guide','full'].includes(view) ? '' : `<div class="af-overview">
             <div data-locator aria-hidden="true"></div>
             <div><small>${esc(country.region)} · ${esc(country.iso)}</small><h2>${esc(country.brief?.title || country.name)}</h2>
             <p>${esc(country.summary)}</p></div>
             <div class="af-sites">${country.brief ? `<b>광산 통제 요약</b><p>${esc(country.brief.text)}</p>
                 <footer>${citations(country.brief, sources)}</footer>` : view === 'mines' ? '<b>광산별 자료</b><p>가해 주체의 확인 여부와 사건 당시의 영향을 구분합니다.</p>' : country.sites.map((s) => siteLinks(country, s, true)).join('')}</div>
-        </div>
+        </div>`}
         <div class="af-controls af-switch">
             <div role="group" aria-label="기록 종류">${buttons(views(country), 'view', view)}</div>
+            ${map ? `<div role="group" aria-label="지역 선택">${buttons([['', '전체'], ['북키부','북키부'], ['남키부','남키부']], 'area', area)}</div>` : ''}
             ${filter ? `<select aria-label="광산 지역 선택">${option('', '국가 전체', site?.key || '')}
                 ${country.sites.map((s) => option(s.key, s.name + ' · ' + s.mineral, site?.key)).join('')}</select>` : ''}
         </div>
-        ${view === 'full' ? reportHtml(country, sources) : view === 'reports' ? libraryHtml(country, sources) : `<div class="af-columns">
-            <section><button type="button" class="af-jump" data-jump="aside">${showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
-            ${body()}</section>${showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
+        ${map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
+          view === 'full' ? reportHtml(country, sources) : view === 'reports' ? libraryHtml(country, sources) : `<div class="af-columns">
+            <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.fronts && !site ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
+            ${body()}</section>${view === 'news' && country.fronts && !site ? '<aside tabindex="-1" data-watch></aside>' : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
         </div>`}
     </div>`;
 };
@@ -213,16 +219,27 @@ export const mountAfrica = async (root, iso, host) => {
     const available = views(selected.country);
     let view = available.find(([id]) => query.get('view') === id)?.[0] || (selected.site ? 'mines' : selected.country.fronts ? 'overview' : 'history');
     let area = selected.country.fronts?.some((f) => f.area === query.get('area')) ? query.get('area') : '';
-    let geo, provinces, feed, loading;
+    let active = query.get('front') || '';
+    let personArea = view === 'people' ? active : '';
+    let geo, provinces, feed, loading, watch;
+    const drawWatch = () => {
+        const slot = content.querySelector('[data-watch]');
+        if (slot) slot.innerHTML = watchHtml(watch, slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country);
+    };
     const drawLocator = () => {
+        const base = content.querySelector('[data-basemap]');
+        if (base) base.innerHTML = boundaries(geo, provinces);
         if (!geo) return;
         const map = content.querySelector('[data-locator]');
+        if (!map) return;
         const detail = selected.country.iso === 'COD' && provinces && geo.features.length;
         map.classList.toggle('af-kivu', !!detail);
         map.innerHTML = detail ? kivuMap(geo, provinces) : locator(geo, selected.country.iso);
     };
     const paint = () => {
-        content.innerHTML = deskHtml(data, selected, view, feed, area);
+        content.innerHTML = deskHtml(data, selected, view, feed, area, active, personArea);
+        if (view === 'overview') active = content.querySelector('[data-focus-front]').dataset.focusFront;
+        drawWatch();
         drawLocator();
         if (view === 'news' && !loading) {
             loading = read('commodity_articles_v1', 'schema_version').catch(() => null).then((result) => {
@@ -236,6 +253,8 @@ export const mountAfrica = async (root, iso, host) => {
         const params = new URLSearchParams();
         if (selected.site) params.set('site', selected.site.key);
         params.set('view', view);
+        if (view === 'overview' && active) params.set('front', active);
+        if (view === 'people' && personArea) params.set('front', personArea);
         if (area && view === 'overview') params.set('area', area);
         history.replaceState({ target: 'politics' }, '', '/politics/africa/' + selected.country.iso + '?' + params);
         paint();
@@ -245,27 +264,48 @@ export const mountAfrica = async (root, iso, host) => {
         const button = e.target.closest('button');
         if (!button) return;
         const { jump, iso, area: nextArea, view: nextView, mine, records } = button.dataset;
-        if (button.hasAttribute('data-print')) {
+        const { front, roster: subset } = button.dataset;
+        if (front || subset !== undefined) {
+            const fromMap = view === 'overview';
+            selected = selection(data, selected.country.iso);
+            if (front) {
+                view = 'overview';
+                active = front;
+                if (!fromMap) area = '';
+            } else {
+                view = 'people';
+                personArea = subset;
+            }
+            update(front ? '#af-detail' : '[data-view="people"]');
+            if (front && fromMap && window.matchMedia('(max-width: 920px)').matches) {
+                content.querySelector('#af-detail').scrollIntoView({ block: 'start' });
+            } else if (!fromMap || !front) content.querySelector('.af-switch').scrollIntoView({ block: 'start' });
+        } else if (button.hasAttribute('data-print')) {
             window.print();
         } else if (jump) {
             const aside = content.querySelector('aside');
             aside.focus({ preventScroll: true });
             aside.scrollIntoView({ block: 'start' });
         } else if (iso) {
+            active = personArea = '';
             selected = selection(data, iso);
             area = '';
             view = selected.country.fronts ? 'overview' : 'history';
             update('[data-iso][aria-pressed="true"]');
         } else if (nextArea !== undefined) {
             area = nextArea;
+            if (area && !selected.country.fronts.some((f) => f.area === area && active === f.id)) {
+                active = selected.country.fronts.find((f) => f.area === area).id;
+            }
             update('[data-area][aria-pressed="true"]');
         } else if (nextView || mine || records) {
             view = nextView || (mine ? 'mines' : 'history');
-            if (mine || records || ['overview', 'reports', 'full'].includes(view)) {
+            if (view === 'people') personArea = '';
+            if (mine || records || ['overview', 'people', 'guide', 'reports', 'full'].includes(view)) {
                 selected = selection(data, selected.country.iso, mine || records);
             }
             update('[data-view][aria-pressed="true"]');
-            if (mine || records) content.querySelector('.af-switch').scrollIntoView({ block: 'start' });
+            if (mine || records || ['guide','news'].includes(view)) content.querySelector('.af-switch').scrollIntoView({ block: 'start' });
         }
     });
     content.addEventListener('change', (e) => {
@@ -274,6 +314,13 @@ export const mountAfrica = async (root, iso, host) => {
         update('select');
     });
     paint();
+    read('africa_watch_v1', 'schema').then((result) => {
+        watch = result.iso === 'COD' ? result : null;
+        if (root.isConnected) drawWatch();
+    }).catch(() => {
+        watch = null;
+        if (root.isConnected) drawWatch();
+    });
     host.loadWorldGeo().then((result) => { geo = result; if (root.isConnected) drawLocator(); });
     window.ResourceMonitorProvinces?.load('COD').then((result) => {
         provinces = result;

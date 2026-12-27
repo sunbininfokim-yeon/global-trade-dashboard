@@ -1,0 +1,168 @@
+import { escapeHtml as esc } from '../ui.js';
+
+// Coordinates are lon/lat. Only the positions of the rectangular labels are
+// screen coordinates. Never turn a regional anchor into a facility ID.
+const labels = {
+    walikale: [0, 93], masisi: [0, 198], minembwe: [0, 348],
+    rutshuru: [1, 82], kabare: [1, 215], sange: [1, 360],
+};
+const project = ({ lon, lat }) => [(lon - 25) * 100, -lat * 100];
+const pin = (x, y) => 'left:' + x / 7 + '%;top:' + y / 5 + '%';
+const anchor = (country, f) => typeof f.anchor === 'string'
+    ? country.sites.find((s) => s.key === f.anchor).point : f.anchor;
+
+export function boundaries(geo, provinces) {
+    const shapes = new Map([...(geo?.features || []), ...(provinces?.features || [])]
+        .map((f) => [f.id || f.properties.code, f.geometry]));
+    const colors = { COD: '#1a3042', UGA: '#233748', RWA: '#414055', BDI: '#31394b', 'CD-NK': '#205259', 'CD-SK': '#23465e' };
+    const paths = Object.entries(colors).map(([key, color]) => {
+        const g = shapes.get(key);
+        if (!g) return '';
+        const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+        const d = polygons.map(([ring]) => 'M' + ring.map(([x, y]) => ((x - 25) * 100).toFixed(1) + ',' + (-y * 100).toFixed(1)).join('L') + 'Z').join('');
+        return `<path fill="${color}" d="${esc(d)}" stroke="#61768a" stroke-width="1.3"/>`;
+    });
+    return paths.join('');
+}
+
+export function board(country, sources, area, active, cite) {
+    const visible = country.fronts.filter((f) => !area || area === f.area);
+    const front = visible.find((f) => f.id === active) || visible[0];
+    const lines = [], notes = [], points = [];
+    for (const f of visible) {
+        const [x, y] = project(anchor(country, f));
+        const [right, top] = labels[f.id];
+        const on = front === f;
+        lines.push(`<path d="M${right ? 505 : 195} ${top} H${right ? 480 : 218} L${x} ${y}" stroke="${on ? '#ffaf7e' : '#abc2d3'}" stroke-width="${on ? 2.6 : 1.4}" fill="none"/>`);
+        points.push(`<span class="af-dot ${on ? 'is-active' : ''}" style="${pin(x,y)}"></span>`);
+        notes.push(`<button type="button" class="af-note ${right ? 'right' : 'left'}" style="top:${top/5}%" data-front="${esc(f.id)}" aria-pressed="${on}" aria-controls="af-detail"><b>${esc(f.title)}</b><span>${esc(f.issue)} ›</span></button>`);
+    }
+    const mines = country.sites.filter((s) => !area || s.area.startsWith(area));
+    const pins = mines.map((site) => {
+        const [x, y] = project(site.point);
+        const label = site.name + ' · ' + site.point.label;
+        return `<button type="button" data-mine="${esc(site.key)}" class="af-gem" style="${pin(x,y)}" title="${esc(label)}" aria-label="${esc(label)}">${site.key === 'lomera' ? '◇' : '◆'}</button>`;
+    });
+    const { sides, note, refs } = front.relation;
+    const local = country.people.filter((p) => p.fronts.includes(front.id));
+    return `<div class="af-board">
+        <section>
+            <div class="af-map">
+                <svg viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true">
+                    <g data-basemap></g>
+                    <g class="af-place"><text x="282" y="52">북키부</text><text x="278" y="310">남키부</text>
+                    <text x="429" y="271">르완다</text><text x="422" y="417">부룬디</text><text x="228" y="462">마니에마</text></g>
+                    ${lines.join('')}
+                </svg>
+                ${points.join('')}${pins.join('')}${notes.join('')}
+                <div class="af-key"><span>●</span> 분쟁 지역　<b>◆</b> 광산　<b>◇</b> 인근 마을</div>
+            </div>
+            <div class="af-pit-list">${mines.map((s) => `<button type="button" data-mine="${esc(s.key)}"><b>${s.key === 'lomera' ? '◇' : '◆'}</b> ${esc(s.name)} · ${esc(s.mineral.split('(')[0])}</button>`).join('')}</div>
+            <small>말풍선을 누르면 대립 관계와 근거가 열립니다. 연결선은 지명 안내선입니다.</small>
+            <details class="af-geo"><summary>광산·지명 위치 출처</summary>
+                ${mines.map((s) => `<p>${esc(s.name)} · ${esc(s.point.label)} · ${cite(s.point,sources)}</p>`).join('')}
+                ${visible.filter((f) => typeof f.anchor !== 'string').map((f) => `<p>${esc(f.title)} · ${cite(f.anchor,sources)}</p>`).join('')}
+            </details>
+            <div class="af-local-actors"><h3 class="af-actor-heading">이 지역에서 누가 왜 싸우나?</h3>
+            <small>이름을 눌러 이권·후원·규모와 인물의 직위, 근거 원문을 확인하세요.</small>
+            ${front.actors.map((id) => actorCard(country, country.actors.find((a) => a.id === id), sources, cite, false)).join('')}</div>
+        </section>
+        <aside id="af-detail" tabindex="-1" data-focus-front="${esc(front.id)}">
+            <div class="af-meta"><span>${esc(front.area)}</span> ${esc(front.date)} 기록</div>
+            <h2>${esc(front.title)} · ${esc(front.issue)}</h2>
+            ${sides.length ? `<div class="af-vs"><b>${esc(sides[0])}</b><strong>VS</strong><b>${esc(sides[1])}</b></div>` : '<h4>직접 교전 당사자 미확인</h4>'}
+            <p>${esc(note)}</p>
+            <p class="af-update">${esc(front.update)}</p>
+            <details><summary>분쟁 배경과 지역 공동체</summary><p>${esc(front.text)}</p></details>
+            ${front.sites.map((key) => {
+                const s = country.sites.find((s) => s.key === key);
+                return `<button type="button" class="af-open" data-mine="${esc(key)}">${esc(s.name)} · ${esc(s.mineral)} 이권 →</button>`;
+            }).join(' ')}
+            ${local.length ? `<button type="button" class="af-roles" data-roster="${esc(front.id)}">관련 인물 · ${local.map((p) => esc(p.name)).join(', ')} →</button>` : ''}
+            <button type="button" data-view="guide" class="af-open">처음 보세요? 주요 세력과 관계 보기 →</button>
+            <h3>관련 기사 · 보고서</h3>
+            <div class="af-reading">${cite({ refs: [...new Set([...refs, ...front.refs])] }, sources)}</div>
+            <div data-watch></div>
+        </aside>
+    </div>`;
+}
+
+export function roster(country, sources, selected, cite) {
+    const front = country.fronts.find((f) => f.id === selected);
+    const list = country.people.filter((p) => !front || p.fronts.includes(front.id));
+    return `<section class="af-roster"><div class="af-controls"><h3>${esc(front?.title || 'DRC · 르완다')} 인물 이력</h3>
+        ${front ? '<button type="button" data-roster="">전체 인물 보기</button>' : ''}</div>
+        <small>날짜는 자료 기준입니다. 당시 직위와 겸직, 조직 이탈을 구분하며 현직이나 주민 전체의 지지를 추정하지 않습니다.</small>
+        <div class="af-profiles">${list.map((p) => `<article><h3>${esc(p.name)}</h3><small>${esc(p.latin)}</small>
+            ${p.roles.map((r) => `<div class="af-role"><div class="af-meta"><span>${esc(r.kind)}</span>${esc(r.asOf)}</div><p>${esc(r.role)}</p>${cite(r,sources)}</div>`).join('')}
+            ${country.fronts.filter((f) => p.fronts.includes(f.id)).map((f) => `<button type="button" class="af-open" data-front="${esc(f.id)}">${esc(f.title)} →</button>`).join(' ')}
+        </article>`).join('')}</div></section>`;
+}
+
+export function watchHtml(watch, focus, link, country) {
+    if (watch === undefined) return '<small>수집 결과 확인 중…</small>';
+    if (!watch) return '<small>자동 수집 자료를 불러오지 못했습니다. 검토된 원문은 계속 열 수 있습니다.</small>';
+    const rows = watch.items.filter((i) => !focus || i.fronts.includes(focus));
+    const status = { ok: '정상', failed: '실패', stale: '최신 글 10일 경과' };
+    const sources = Object.values(watch.sources);
+    const delayed = sources.filter((s) => s.status !== 'ok').length;
+    const stale = Date.now() - Date.parse(watch.checked) > 86400000;
+    return `<section class="af-inbox"><h4>${focus ? '지역명 일치' : 'DRC 자동 수집'} · 검토 후보 ${rows.length}건</h4>
+        <small>제목 기준 · 소속·통제권 변경에는 미반영</small>
+        ${rows.map((r) => `<p>${link(r.url, r.title)}<small>${esc(watch.sources[r.source].label)} · ${esc(r.date)}
+            ${[...r.people, ...(r.actors || []).map((id) => country?.actors?.find((a) => a.id === id)?.name || id), ...r.signals].map((x) => ' · ' + esc(x)).join('')}</small></p>`).join('')}
+        <details><summary>${esc(watch.checked.slice(0,16).replace('T',' '))} UTC · ${stale ? '갱신 지연 · ' : ''}${sources.length}곳 중 주의 ${delayed}곳</summary>
+        ${sources.map((s) => `<p>${link(s.url, s.label)} · ${esc(status[s.status])} · 목록 최신일 ${esc(s.latest || '미상')}</p>`).join('')}</details>
+        ${focus ? '<button type="button" class="af-open" data-view="news">전체 수집 후보 보기 →</button>' : ''}
+    </section>`;
+}
+
+// An actor's background is not an assertion about any individual's ethnicity.
+function actorCard(country, actor, sources, cite, opened) {
+    const people = actor.leaders.map((name) => country.people.find((p) => p.latin === name));
+    const fields = [
+        ['공동체·구성', actor.base], ['왜 싸우나', actor.why],
+        ['무엇이 걸렸나', actor.stake], ['후원·협력', actor.support],
+        ['규모 · ' + actor.asOf, actor.size],
+    ];
+    return `<details class="af-actor" ${opened ? 'open' : ''}>
+        <summary><b>${esc(actor.name)}</b><small>${esc(actor.who)}</small></summary>
+        <dl>${fields.map(([key,text]) => `<dt>${esc(key)}</dt><dd>${esc(text)}</dd>`).join('')}</dl>
+        <h4>주요 인물 · 당시 직위</h4>
+        ${people.map((p) => `<div class="af-role"><b>${esc(p.name)}</b> <small>${esc(p.latin)}</small>
+            ${p.roles.map((r) => `<p>${esc(r.asOf)} · ${esc(r.role)}</p><footer>${cite(r,sources)}</footer>`).join('')}</div>`).join('')}
+        <footer><b>근거 원문</b> · ${cite(actor,sources)}</footer>
+    </details>`;
+}
+
+export function primer(sources, cite) {
+    return `<section class="af-primer">
+        <h3>콩고 동부, 왜 여러 나라가 함께 싸울까?</h3>
+        <p>콩고 정부군은 동부 도시를 차지한 반군 ‘3월 23일 운동(M23)’과 싸웁니다. 이웃 르완다는 콩고에 있는 ‘르완다해방민주군(FDLR)’을 위협으로 보고 M23을 지원했습니다. M23은 광물에 세금을 매겨 전쟁 자금을 마련했습니다.</p>
+        <footer>${cite({refs:['acssM23','unscr','tax']},sources)}</footer>
+    </section>`;
+}
+
+export function guide(country, sources, cite, print = false) {
+    const cases = [
+        ['북키부 · 왜 네 세력이 얽혔을까?', [
+            ['콩고 정부군','대립','M23 반군'], ['르완다군','지원 →','M23 반군'],
+            ['르완다군','대립','르완다해방민주군'], ['일부 콩고군','지원 이력 →','르완다해방민주군'],
+        ], '콩고에 있는 두 무장조직은 서로 다른 정부에 맞섭니다. 르완다해방민주군은 약자로 FDLR입니다.', ['unscr','rut','fdlr26']],
+        ['남키부 · 고원 마을을 둘러싼 충돌', [
+            ['M23 반군','협력','트위르와네호'], ['콩고군','협력','와잘렌도·부룬디군'], ['콩고군','대립','트위르와네호'],
+        ], '마을과 통행로가 쟁점입니다. 고원의 싸움을 인근 금광 점거로 단정할 수 없습니다.', ['high26','highland']],
+        ['이투리 · 금광 지대에서 바뀐 소속', [
+            ['자이르 민병대','과거 충돌','콩고개발협동조합'], ['자이르 일부','이동 →','CRP 반군'], ['CRP 반군','대립','콩고 정부군'],
+        ], '2025년 자이르 지도자가 사망한 뒤 일부 대원이 CRP로 옮겼습니다. CRP가 M23 지지를 밝혔지만 공식 협력은 확인되지 않았습니다.', ['ituriHRW','ituri26','ituriGold']],
+    ];
+    return `<section class="af-guide">${primer(sources,cite)}
+        <h3>한눈에 보는 대립과 협력</h3>
+        <div class="af-networks">${cases.map(([title,lines,note,refs]) => `<article><h4>${esc(title)}</h4>
+            ${lines.map(([a,rel,b]) => `<div class="af-edge"><b>${esc(a)}</b><span class="${/대립|충돌/.test(rel) ? 'opposed' : ''}">${esc(rel)}</span><b>${esc(b)}</b></div>`).join('')}
+            <p>${esc(note)}</p><footer>${cite({refs},sources)}</footer></article>`).join('')}</div>
+        <h3>주요 세력 ${country.actors.length}곳 · ${print ? '조직별 해설' : '이름을 눌러 펼치기'}</h3>
+        <small>규모는 출처별 당시 추정입니다. 연합과 그 구성원, 특정 작전 투입 병력을 합산하지 마세요. 공동체 전체를 무장조직과 동일시할 수 없습니다.</small>
+        <div class="af-cards">${country.actors.map((a,i) => actorCard(country,a,sources,cite,print || i === 0)).join('')}</div>
+    </section>`;
+}

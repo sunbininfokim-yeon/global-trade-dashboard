@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selection, records, mineNews, deskHtml } from '../africa/index.js';
 
+import { boundaries, watchHtml } from '../africa/board.js';
+
 const read = (path) => JSON.parse(readFileSync(new URL('../../../public/data/' + path + '.json', import.meta.url)));
 const data = read('africa_conflicts_v1');
 
@@ -107,8 +109,8 @@ test('the regional view separates the two Kivus and identifies disputed control'
     assert.match(north, /마시시·루바야/);
     assert.doesNotMatch(north, /상게·우비라/);
     const south = deskHtml(data, drc, 'overview', null, '남키부');
-    assert.match(south, /통제권 논쟁/);
-    assert.match(south, /트위르와네호/);
+    assert.match(south, /도시 통제 논쟁/);
+    assert.match(deskHtml(data, drc, 'overview', null, '남키부', 'minembwe'), /트위르와네호/);
     assert.doesNotMatch(south, /data-mine="rubaya"/);
     const reports = deskHtml(data, drc, 'reports');
     for (const source of ['AU·유엔', '미국', '영국', '프랑스', '러시아', '현장']) assert.ok(reports.includes(source));
@@ -134,4 +136,86 @@ test('shared mine investigations appear once in the full report and under both n
         const { site } = selection(data, 'COD', key);
         assert.equal(records(drc.country, site, true).some((e) => e.title === title), key !== 'namoya');
     }
+});
+
+test('every front has one selectable note, sourced actors and an in-range reference point', () => {
+    const selected = selection(data, 'COD');
+    const { country } = selected;
+    const checkPoint = (point) => {
+        assert.ok(point.lon >= 25 && point.lon <= 32 && point.lat >= -5 && point.lat <= 0);
+        assert.ok(point.refs.length && point.refs.every((r) => data.sources[r]));
+    };
+    for (const site of country.sites) {
+        checkPoint(site.point);
+        if (site.facility) {
+            const { location } = read('resource_monitor/countries/COD').find((s) => s.id === site.facility);
+            assert.equal(location.lon, site.point.lon);
+            assert.equal(location.lat, site.point.lat);
+        }
+    }
+    for (const f of country.fronts) {
+        if (typeof f.anchor === 'string') assert.ok(f.sites.includes(f.anchor));
+        else checkPoint(f.anchor);
+        const html = deskHtml(data, selected, 'overview', null, '', f.id);
+        assert.equal((html.match(/data-front="/g) || []).length, 6);
+        assert.equal((html.match(/class="af-gem"/g) || []).length, 5);
+        assert.ok(html.includes('data-focus-front="' + f.id + '"'));
+        assert.ok(html.includes(f.update));
+        assert.equal(html.includes('class="af-vs"'), f.relation.sides.length === 2);
+        assert.ok(f.relation.refs.length && f.relation.refs.every((k) => data.sources[k]));
+        assert.ok(f.actors.every((id) => country.actors.some((a) => a.id === id)));
+        assert.doesNotMatch(html, /NaN|undefined/);
+    }
+    const svg = boundaries(null, read('resource_provinces/COD'));
+    assert.equal((svg.match(/<path/g) || []).length, 2);
+});
+
+test('actor estimates and dated public roles are study guides with direct evidence', () => {
+    const selected = selection(data, 'COD');
+    const { actors, people, fronts } = selected.country;
+    assert.equal(new Set(actors.map((a) => a.id)).size, actors.length);
+    assert.equal(new Set(people.map((p) => p.latin)).size, people.length);
+    for (const a of actors) {
+        assert.ok(a.base && a.who && a.stake && a.why && a.support && a.size && a.asOf <= data.reviewed);
+        assert.ok(a.leaders.length && a.leaders.every((name) => people.some((p) => p.latin === name)));
+        assert.ok(a.aliases.length && a.refs.length && a.refs.every((key) => data.sources[key]));
+    }
+    for (const p of people) {
+        assert.ok(p.aliases.length && p.roles.length);
+        assert.ok(p.fronts.every((id) => fronts.some((f) => f.id === id)));
+        for (const r of p.roles) assert.ok(r.asOf <= data.reviewed && r.refs.length && r.refs.every((key) => data.sources[key]));
+    }
+    for (const view of ['guide', 'full']) {
+        const html = deskHtml(data, selected, view);
+        assert.equal((html.match(/class="af-actor"/g) || []).length, actors.length);
+        assert.match(html, /3,500~4,500명/);
+        assert.match(html, /2,500~3,000명/);
+        assert.match(html, /S\/2026\/466/);
+        assert.doesNotMatch(html, /undefined/);
+    }
+    const local = deskHtml(data, selected, 'people', null, '', '', 'rutshuru');
+    assert.match(local, /은데제/);
+    assert.doesNotMatch(local, /카바레 3세/);
+});
+
+test('the automatic inbox only shows relevant candidates, independent of reviewed claims', () => {
+    const country = data.countries[0];
+    const watch = read('africa_watch_v1');
+    assert.equal(watch.iso, country.iso);
+    const unique = new Set();
+    for (const item of watch.items) {
+        assert.equal(new URL(item.url).origin, new URL(watch.sources[item.source].url).origin);
+        assert.ok(item.fronts.every((key) => country.fronts.some((f) => f.id === key)));
+        assert.ok(item.actors.every((key) => country.actors.some((a) => a.id === key)));
+        assert.ok(item.people.every((key) => country.people.some((p) => p.latin === key)));
+        assert.ok(!unique.has(item.url));
+        unique.add(item.url);
+    }
+    const demo = { ...watch, items: ['masisi','sange'].map((key) => ({
+        source:'un', fronts:[key], signals:[], people:[], title:key, date:'2026-12-20'
+    })) };
+    const html = watchHtml(demo,'masisi',(_,title) => title, country);
+    assert.match(html,/masisi/);
+    assert.doesNotMatch(html,/sange/);
+    assert.match(watchHtml(null), /불러오지 못했습니다/);
 });
