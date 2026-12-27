@@ -118,3 +118,16 @@
 .ru-map .ru-focused circle { r:1.5px; stroke-width:.4px }
 .ru-focused :is(.ru-front,.ru-regions,.ru-grey) path { vector-effect:non-scaling-stroke }
 .ru-wrap .ru-talks summary small { display:inline }
+.ru-trend { background:#0a1421; border-radius:8px; padding:10px 12px; font-size:13px }
+.ru-trend .ru-tools { margin:0 0 6px; gap:6px }
+.ru-trend .ru-tools :is(button,select) { padding:4px 7px }
+.ru-trend strong { display:block; color:var(--mint) }
+.ru-plot { display:flex; height:65px; gap:2px; margin-top:6px; border-bottom:1px solid #526478 }
+.ru-plot button { flex:1; min-width:0; padding:0; border:none; border-radius:0; background:linear-gradient(to top,#496e91 var(--level),transparent var(--level)) }
+.ru-plot button.base { background:linear-gradient(to top,#e6b979 var(--level),transparent var(--level)) }
+.ru-plot button.now,.ru-plot button:hover { background:linear-gradient(to top,var(--mint) var(--level),#193538 var(--level)) }
+.ru-axis { display:flex; justify-content:space-between; gap:5px; font-size:11px; color:#b8cad9; text-align:center }
+.ru-key { margin-top:5px; font-size:12px }
+.ru-key b:first-child { color:#ffcc27 }
+.ru-key b+b { color:#24e2ff }
+.ru-map .ru-hint { color:#9bf0de; font-size:13px }

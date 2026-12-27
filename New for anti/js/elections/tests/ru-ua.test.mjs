@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mortar, validFrame, deepFrame } from '../ru-ua/index.js';
+import { mortar, validFrame, deepFrame, strips, overlapShare } from '../ru-ua/index.js';
 
 const read = kind => JSON.parse(readFileSync(new URL('../../../public/data/ru_ua_' + kind + '_v1.json',import.meta.url)));
 const study = read('study');
@@ -94,4 +94,12 @@ test('ceasefire positions have dated sources for both sides, independent of map 
             for (const key of row.slice(3)) assert.ok(study.sources[key][1].startsWith('https://'));
         }
     }
+});
+
+test('area comparison clips at region boundaries and counts overlap only once', () => {
+    const rect=(x,width)=>[[[x,47],[x+width,47],[x+width,48],[x,48],[x,47]]];
+    const region=strips([rect(35,2)]);
+    assert.equal(overlapShare(region,strips([])),0);
+    assert.equal(overlapShare(region,strips([rect(34,2),rect(35,1)])),50);
+    assert.equal(overlapShare(region,strips([rect(35,2)])),100);
 });

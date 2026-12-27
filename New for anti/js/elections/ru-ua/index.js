@@ -1,3 +1,50 @@
+// Integrate overlap along latitude strips (~550 m), weighting by parallel length.
+// Merge intervals before summing, so overlapping polygons never double count.
+export function strips(polygons) {
+    const rows = new Map();
+    for (const polygon of polygons) {
+        const crossings = new Map();
+        for (const ring of polygon) {
+            for (let i=1; i<ring.length; i++) {
+                const [x,y] = ring[i-1], [u,v] = ring[i];
+                for (let j=Math.ceil(Math.min(y,v)*200); j<Math.max(y,v)*200; j++) {
+                    if (!crossings.has(j)) crossings.set(j,[]);
+                    crossings.get(j).push(x+(u-x)*(j/200-y)/(v-y));
+                }
+            }
+        }
+        for (const [j,xs] of crossings) {
+            xs.sort((a,b)=>a-b);
+            if (!rows.has(j)) rows.set(j,[]);
+            for (let k=1;k<xs.length;k+=2) rows.get(j).push([xs[k-1],xs[k]]);
+        }
+    }
+    for (const [j,ranges] of rows) {
+        const merged=[];
+        for (const pair of ranges.sort((a,b)=>a[0]-b[0])) {
+            const prev=merged.at(-1);
+            if (!prev || prev[1]<pair[0]) merged.push(pair);
+            else prev[1]=Math.max(prev[1],pair[1]);
+        }
+        rows.set(j,merged);
+    }
+    return rows;
+}
+
+export function overlapShare(region, occupied) {
+    let total=0, part=0;
+    for (const [j,ranges] of region) {
+        const weight=Math.cos(j*Math.PI/36000);
+        for (const [a,b] of ranges) {
+            total+=(b-a)*weight;
+            for (const [c,d] of occupied.get(j)||[]) {
+                part+=Math.max(0,Math.min(b,d)-Math.max(a,c))*weight;
+            }
+        }
+    }
+    return total ? 100*part/total : null;
+}
+
 const fmt = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const country = id => id.startsWith('RU') ? '러시아' : '우크라이나';
@@ -146,13 +193,20 @@ export async function mountStudy(root, embedded) {
             <button data-prev aria-label="이전 관측">‹</button><input type="range" min="0" aria-label="점령 추정 범위 관측일"><button data-next aria-label="다음 관측">›</button>
             <output></output>
           </div>
+          <div class="ru-trend" hidden>
+            <div class="ru-tools"><button data-play>▶ 재생</button><label>비교 기준 <select data-base><option value="prev">직전 관측</option></select></label><button data-latest>최신</button></div>
+            <b data-summary></b><strong data-change></strong>
+            <div class="ru-plot"></div>
+            <div class="ru-axis"><span data-first></span><span data-limits></span><span data-last></span></div>
+            <div class="ru-key"><b>■ 점령 추정 범위 확대</b>　<b>■ 축소</b>　빗금은 선택일 범위</div>
+          </div>
           <svg viewBox="0 0 840 580" aria-label="우크라이나와 러시아 접경 주 지도">
             <defs><pattern id="ru-hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#b7d9ff" stroke-width="3"/></pattern>
             <clipPath id="ru-ua-clip">${ids.filter(i=>i.startsWith('UA')).map(i=>`<path d="${paths[i]}"/>`).join('')}</clipPath></defs>
             <g class="ru-regions"></g><g class="ru-front" clip-path="url(#ru-ua-clip)"></g><g class="ru-grey"></g><g class="ru-labels"></g>
           </svg>
-          <div class="ru-legend"></div>
-          <div class="ru-note"><span data-grey-info></span> 빗금은 러시아 점령 추정 범위, 노란 점선은 직전 관측 경계입니다. 날짜는 전선과 회색지대에만 적용됩니다. <span data-check></span> ${links('deep','front')}</div>
+          <div class="ru-legend"></div><p class="ru-hint">지역을 누르면 해당 지역의 피해·광산·농지와 투자 사례가 열립니다.</p>
+          <div class="ru-note"><span data-grey-info></span> 전선 변화를 켜고 그래프의 막대를 누르면 해당 시점으로 이동합니다. 날짜는 전선과 회색지대에만 적용됩니다. <span data-check></span> ${links('deep','front')}</div>
           <details class="ru-sources"><summary>전선과 건물 피해를 교차 확인할 자료</summary>
             <p>${links('bbg')} 핀란드 연구진이 공개정보와 상업 위성영상 등으로 분석한 전선·점령 범위</p>
             <p>${links('acled')} 러시아 접경을 포함한 지역별 교전·폭발 사건과 날짜. 사건 수와 파괴 동수는 다릅니다.</p>
@@ -175,6 +229,49 @@ export async function mountStudy(root, embedded) {
       <br>행정 경계와 광산은 자원 모니터 자료를 가공했습니다. 광산 출처는 Global Energy Monitor(CC BY 4.0)입니다. ${links('coal','iron_ore')}</footer>
     </div>`;
     const slider = $('[type=range]');
+    const base = $('[data-base]');
+    const series = new Map(), layers = new Map();
+    let timer;
+    function stop() {
+        clearInterval(timer);
+        timer = null;
+        $('[data-play]').textContent='▶ 재생';
+    }
+    function trend(visible) {
+        $('.ru-trend').hidden = !visible;
+        if (!visible) { stop(); return; }
+        if (base.options.length!==dates.length+1) {
+            for (let i=base.options.length-1; i<dates.length; i++) base.add(new Option(dates[i],String(i)));
+        }
+        const start=base.value==='prev'?Math.max(0,frame-1):Number(base.value);
+        const [earlier,later]=[Math.min(start,frame),Math.max(start,frame)];
+        const scope=id.startsWith('UA')?id:'UA';
+        if (!series.has(scope)) {
+            const shape=scope==='UA'?ids.filter(i=>i.startsWith('UA')).flatMap(i=>regions[i].geometry):regions[id].geometry;
+            series.set(scope,{rows:strips(shape),values:[]});
+        }
+        const {rows,values}=series.get(scope);
+        for (const date of dates.slice(values.length)) {
+            if (!layers.has(date)) layers.set(date,strips(frames[date]));
+            values.push(overlapShare(rows,layers.get(date)));
+        }
+        const low=Math.max(0,Math.floor(Math.min(...values)*2)/2-0.5);
+        const high=Math.min(100,Math.ceil(Math.max(...values)*2)/2+0.5);
+        const delta=+(values[later]-values[earlier]).toFixed(1);
+        $('[data-summary]').textContent=name(scope)+' · 러시아 점령 추정 면적 비율';
+        $('[data-change]').textContent=dates[earlier]+'  '+values[earlier].toFixed(1)+'% → '+dates[later]+'  '+values[later].toFixed(1)+'%  ('+(delta>0?'+':'')+delta+'%p)';
+        $('[data-limits]').textContent=low+'~'+high+'% 눈금 · 지도 경계로 계산한 근삿값';
+        const chart=$('.ru-plot');
+        if (chart.children.length!==dates.length) chart.innerHTML=dates.map((date,k)=>`<button data-date="${k}" aria-label="${date}"></button>`).join('');
+        [...chart.children].forEach((b,k)=>{
+            b.title=dates[k]+' · '+values[k].toFixed(1)+'%';
+            b.style.setProperty('--level',((values[k]-low)/(high-low))*95+'%');
+            b.className=k===frame?'now':k===start?'base':'';
+        });
+        $('[data-first]').textContent=dates[0];
+        $('[data-last]').textContent=dates.at(-1);
+        return start;
+    }
     function drawFrame() {
         const visible = $('[data-front]').checked;
         const areas = grey[dates[frame]];
@@ -188,8 +285,17 @@ export async function mountStudy(root, embedded) {
         $('.ru-date output').textContent = dates[frame];
         $('[data-prev]').disabled = frame === 0;
         $('[data-next]').disabled = frame === dates.length-1;
-        $('.ru-front').innerHTML = visible ? `<path d="${path(frames[dates[frame]])}" fill-rule="evenodd" stroke="#cce8ff" stroke-width="2" fill="url(#ru-hatch)"/>
-          ${frame ? `<path d="${path(frames[dates[frame-1]])}" fill="none" stroke="#ffd567" stroke-width="2" stroke-dasharray="4 4"/>` : ''}` : '';
+        const start=trend(visible);
+        const front=$('.ru-front');
+        if (!visible) { front.replaceChildren(); return; }
+        const selected=path(frames[dates[frame]]);
+        const old=path(frames[dates[Math.min(start,frame)]]);
+        const recent=path(frames[dates[Math.max(start,frame)]]);
+        const difference=(key,a,b,color)=>`<mask id="${key}" maskUnits="userSpaceOnUse" x="0" y="0" width="840" height="580">
+            <path d="${a}" fill="white" fill-rule="evenodd"/><path d="${b}" fill="black" fill-rule="evenodd"/></mask>
+            <rect width="840" height="580" fill="${color}" mask="url(#${key})"/>`;
+        front.innerHTML=`<path d="${selected}" fill-rule="evenodd" stroke="#cce8ff" stroke-width=".8" fill="url(#ru-hatch)"/>` +
+            (start===frame?'':difference('ru-more',recent,old,'#ffcc27')+difference('ru-less',old,recent,'#24e2ff'));
     }
     async function checkFrame() {
         if (checked) return;
@@ -348,6 +454,7 @@ export async function mountStudy(root, embedded) {
         root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===mode));
         root.querySelectorAll('.ru-links [data-region]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.region===id));
         drawMap();
+        trend($('[data-front]').checked);
         if ($('[data-focus]').getAttribute('aria-pressed')==='true') zoom('region');
         detail();
         list();
@@ -382,6 +489,19 @@ export async function mountStudy(root, embedded) {
         const b = e.target.closest('button, [data-region]');
         if (!b) return;
         const a = b.dataset;
+        if ('play' in a) {
+            if (timer) return stop();
+            if (frame===dates.length-1) seek(0);
+            b.textContent='Ⅱ 정지';
+            timer=setInterval(()=>{
+                if (!root.isConnected || frame===dates.length-1) return stop();
+                seek(frame+1);
+            },850);
+            return;
+        }
+        if ('date' in a || 'latest' in a || 'prev' in a || 'next' in a) stop();
+        if ('date' in a) return seek(Number(a.date));
+        if ('latest' in a) return seek(dates.length-1);
         if ('prev' in a || 'next' in a) return seek(frame+('next' in a?1:-1));
         if ('focus' in a) return zoom(b.getAttribute('aria-pressed')==='true' ? false : 'region');
         if ('zoom' in a) return zoom(b.getAttribute('aria-pressed')!=='true');
@@ -398,7 +518,8 @@ export async function mountStudy(root, embedded) {
     $('select').onchange = e=>{ id=e.target.value; if ($('[data-zoom]').getAttribute('aria-pressed')==='true') zoom(false); render(); };
     $('[data-front]').onchange = ()=>{ drawFrame(); checkFrame(); };
     $('[data-grey]').onchange = ()=>{ drawFrame(); checkFrame(); };
-    slider.oninput = ()=>seek(+slider.value);
+    base.onchange = ()=>{ stop(); drawFrame(); };
+    slider.oninput = ()=>{ stop(); seek(+slider.value); };
     $('.ru-list').oninput = () => { if (mode==='mines') filter(); };
     $('.ru-calc').oninput = calc;
     render();
