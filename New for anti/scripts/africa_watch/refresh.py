@@ -8,9 +8,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import unicodedata
 from urllib.parse import urljoin, urlsplit
 import xml.etree.ElementTree as ET
+
+from article_engine import Engine, counts, norm
 
 DATA = Path(__file__).resolve().parents[2] / 'public/data'
 OUTPUT = DATA / 'africa_watch_v1.json'
@@ -45,11 +46,6 @@ SIGNALS = {
     '후원·자금': 'funding|financing|arms supplies|soutien militaire|financement|financiamento|apoio militar|weapons|sanctions|sanções',
     '통제·광업': 'grafite|rubis|mineração|ruby|graphite|contrôle|prend|reprise|occupation|sous contrôle|coltan|mine|mines|minier|taxe|seizes|control|mining|gold',
 }
-
-
-def norm(value):
-    plain = unicodedata.normalize('NFKD', value.casefold()).encode('ascii', 'ignore').decode()
-    return ' ' + re.sub('[^a-z0-9]+', ' ', plain).strip() + ' '
 
 
 def classify(title, country, source=None):
@@ -112,7 +108,8 @@ class Anchors(HTMLParser):
             self.href = None
 
 
-def parse(source, body, today):
+def parse(source, body, today, include_content=False):
+    content = {}
     _, base, mode = SOURCES[source]
     if mode == 'html':
         parser = Anchors()
@@ -127,6 +124,8 @@ def parse(source, body, today):
                 day = email.utils.parsedate_to_datetime(item.findtext('pubDate') or '').date()
             except (ValueError, TypeError, OverflowError):
                 continue
+            if include_content:
+                content[item.findtext('link')] = item.findtext('{http://purl.org/rss/1.0/modules/content/}encoded') or ''
             links.append((item.findtext('link'), item.findtext('title'), day.isoformat()))
     rows = {}
     for href, title, day in links:
@@ -147,6 +146,8 @@ def parse(source, body, today):
         if len(rows.get(url, {}).get('title', '')) >= len(title):
             continue
         rows[url] = dict(url=url, title=title, date=day, source=source)
+        if content.get(href):
+            rows[url]['_rss'] = content[href]
     if not rows:
         raise ValueError('no dated links')
     return list(rows.values())
@@ -159,7 +160,7 @@ def fetch(key):
                           capture_output=True, check=True, timeout=50).stdout.decode('utf-8-sig')
 
 
-def collect(country, previous, now, loader=fetch):
+def collect(country, previous, now, loader=fetch, engine=None):
     today = now.date()
     cutoff = (today - dt.timedelta(days=45)).isoformat()
     state, found = {}, []
@@ -169,7 +170,7 @@ def collect(country, previous, now, loader=fetch):
             label, url, _ = SOURCES[key]
             meta = state[key] = dict(label=label, url=url)
             try:
-                rows = parse(key, job.result(), today)
+                rows = parse(key, job.result(), today, bool(engine))
             except (ValueError, ET.ParseError, OSError, subprocess.SubprocessError) as error:
                 print(key, type(error).__name__)
                 meta.update(status='failed', latest=previous.get('sources', {}).get(key, {}).get('latest'))
@@ -185,15 +186,18 @@ def collect(country, previous, now, loader=fetch):
     for row in previous.get('items', []) + found:
         if row['source'] not in state or not cutoff <= row['date'] <= today.isoformat():
             continue
-        if result := classify(row['title'], country, row['source']):
-            key = row['url'].replace('/index.php/', '/').rstrip('/')
+        key = row['url'].replace('/index.php/', '/').rstrip('/')
+        if engine:
+            unique[key] = row
+        elif result := classify(row['title'], country, row['source']):
             unique[key] = {**row, **result}
     rows = sorted(unique.values(), key=lambda row: (row['date'], row['url']), reverse=True)
+    payload = engine.enrich(country, rows, previous, classify) if engine else dict(items=rows[:300])
     return dict(schema='africa_watch_v1', iso=country['iso'], checked=now.isoformat(timespec='seconds'),
-                sources=state, items=rows[:300])
+                sources=state, **payload)
 
 
-def refresh_all(countries, previous, now, loader=fetch):
+def refresh_all(countries, previous, now, loader=fetch, engine=None):
     # Fetch common feeds once. A failure must never assign an old snapshot a new timestamp.
     cache = {}
     def shared(key):
@@ -209,7 +213,9 @@ def refresh_all(countries, previous, now, loader=fetch):
             continue
         old = previous if iso == 'COD' else previous.get('countries', {}).get(iso, {})
         try:
-            current = collect(country, old, now, shared)
+            current = collect(country, old, now, shared, engine)
+            if engine:
+                print(iso, counts(current['items'], current['labels']))
             refreshed = True
         except RuntimeError:
             if not old:
@@ -227,7 +233,7 @@ def refresh_all(countries, previous, now, loader=fetch):
 if __name__ == '__main__':
     countries = json.loads((DATA / 'africa_conflicts_v1.json').read_text())['countries']
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    snapshot = refresh_all(countries, previous, dt.datetime.now(dt.timezone.utc))
+    snapshot = refresh_all(countries, previous, dt.datetime.now(dt.timezone.utc), engine=Engine(SOURCES))
     temp = OUTPUT.with_suffix('.tmp')
     temp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
     temp.replace(OUTPUT)

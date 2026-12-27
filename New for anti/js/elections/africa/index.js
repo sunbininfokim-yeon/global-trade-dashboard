@@ -1,6 +1,6 @@
 import { escapeHtml as esc } from '../ui.js';
 
-import { board, boundaries, roster, watchHtml, guide, primer, continent, regionalDesk, supportPanel } from './board.js';
+import { board, boundaries, roster, watchHtml, relatedHtml, guide, primer, continent, regionalDesk, supportPanel } from './board.js';
 
 const read = async (file, schema) => {
     const response = await fetch('/public/data/' + file + '.json', { cache: 'no-cache' });
@@ -104,6 +104,7 @@ const minesHtml = (country, site, sources) => `
             <div class="af-meta"><span>${esc(a.kind)}</span> ${esc(s.area)} · ${dateLabel(a.date)}</div>
             <h3>${esc(s.name)} · ${esc(s.mineral)}</h3><h4>${esc(a.actor)}</h4>
             <p>${esc(a.text)}</p><footer>${citations(a, sources)}</footer>
+            <div data-related="mines" data-key="${esc(s.key)}"></div>
             <div class="af-links"><button type="button" class="af-open" data-records="${esc(s.key)}">사건 연표 →</button>
             ${siteLinks(country, s)}</div>
         </article>`;
@@ -175,8 +176,8 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
         </div>
         ${view === 'region' ? regionalDesk(country, sources, citations) : view === 'support' ? supportPanel(country,sources,citations) : map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
           view === 'full' ? reportHtml(country, sources) : view === 'reports' ? libraryHtml(country, sources) : `<div class="af-columns">
-            <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.support && (!site || country.regional) ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
-            ${body()}</section>${view === 'news' && country.support && (!site || country.regional) ? `<aside tabindex="-1" data-watch ${site ? `data-focus-front="${esc(site.key)}"` : ''}></aside>` : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
+            <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.support ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
+            ${body()}</section>${view === 'news' && country.support ? `<aside tabindex="-1" data-watch ${site ? `data-focus-mine="${esc(site.key)}"` : ''}></aside>` : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
         </div>`}
     </div>`;
 };
@@ -231,10 +232,14 @@ export const mountAfrica = async (root, iso, host) => {
     let personArea = view === 'people' ? active : '';
     let geo, provinces, feed, loading, watch;
     const localMaps = new Map();
-    const drawWatch = () => {
+    const drawWatch = (filter) => {
         const slot = content.querySelector('[data-watch]');
         const snapshot = selected.country.iso === 'COD' ? watch : watch?.countries?.[selected.country.iso];
-        if (slot) slot.innerHTML = watchHtml(watch === undefined ? undefined : snapshot || null, slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country);
+        if (slot) slot.innerHTML = watchHtml(watch === undefined ? undefined : snapshot || null,
+            slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country, filter, slot.dataset.focusMine);
+        if (filter === undefined && view !== 'full') content.querySelectorAll('[data-related]').forEach((el) => {
+            el.innerHTML = relatedHtml(snapshot, el.dataset.related, el.dataset.key, external);
+        });
     };
     const drawLocator = () => {
         const base = content.querySelector('[data-basemap]');
@@ -343,14 +348,20 @@ export const mountAfrica = async (root, iso, host) => {
         } else if (nextView || mine || records) {
             view = nextView || (mine ? 'mines' : 'history');
             if (view === 'people') personArea = '';
-            if (mine || records || ['region', 'support', 'overview', 'people', 'guide', 'reports', 'full'].includes(view)) {
+            if (mine || records || button.hasAttribute('data-all-news') || ['region', 'support', 'overview', 'people', 'guide', 'reports', 'full'].includes(view)) {
                 selected = selection(data, selected.country.iso, mine || records);
             }
             update('[data-view][aria-pressed="true"]');
-            if (mine || records || ['guide','news'].includes(view)) content.querySelector('.af-switch').scrollIntoView({ block: 'start' });
+            if (mine || records || button.hasAttribute('data-all-news') || ['guide','news'].includes(view)) content.querySelector('.af-switch').scrollIntoView({ block: 'start' });
         }
     });
     content.addEventListener('change', (e) => {
+        if (e.target.matches('[data-entity]')) {
+            const slot = e.target.closest('[data-watch]');
+            drawWatch(e.target.value);
+            slot.querySelector('[data-entity]')?.focus({ preventScroll: true });
+            return;
+        }
         if (!e.target.matches('select')) return;
         selected = selection(data, selected.country.iso, e.target.value);
         update('select');

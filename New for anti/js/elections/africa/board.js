@@ -97,25 +97,67 @@ export function roster(country, sources, selected, cite) {
         <small>날짜는 자료 기준입니다. 당시 직위와 겸직, 조직 이탈을 구분하며 현직이나 주민 전체의 지지를 추정하지 않습니다.</small>
         <div class="af-profiles">${list.map((p) => `<article><h3>${esc(p.name)}</h3><small>${esc(p.latin)}</small>
             ${p.roles.map((r) => `<div class="af-role"><div class="af-meta"><span>${esc(r.kind)}</span>${esc(r.asOf)}</div><p>${esc(r.role)}</p>${cite(r,sources)}</div>`).join('')}
+            <div data-related="people" data-key="${esc(p.latin)}"></div>
             ${(country.fronts || []).filter((f) => p.fronts.includes(f.id)).map((f) => `<button type="button" class="af-open" data-front="${esc(f.id)}">${esc(f.title)} →</button>`).join(' ')}
         </article>`).join('')}</div></section>`;
 }
 
-export function watchHtml(watch, focus, link, country) {
+const dimensions = { regions: '지역', mines: '광산', actors: '세력', people: '주요 인물', sponsors: '후원국·협력 기관' };
+const coverage = { page: '웹 본문', rss: 'RSS 본문', preview: '일부 공개', title: '제목만' };
+
+function articleHtml(watch, r, link) {
+    const tags = Object.entries(dimensions).map(([group, label]) => {
+        const matches = (r[group] || []).map((id) => {
+            const bodyOnly = r.body_matches?.[group]?.includes(id) && !r.title_matches?.[group]?.includes(id);
+            const denial = group === 'sponsors' && r.denials?.includes(id);
+            return `<span class="${bodyOnly ? 'af-body-hit' : ''}">${esc(watch.labels?.[group]?.[id] || id)}${denial ? ' · 부인 언급' : ''}</span>`;
+        });
+        return matches.length ? `<small><b>${label}</b> ${matches.join(' · ')}</small>` : '';
+    }).join('');
+    return `<div class="af-match">
+        <small>${esc(watch.sources[r.source].label)} · ${esc(r.date)} · ${coverage[r.body] || '제목만'}${r.translation === 'machine' ? ' · 자동 번역' : ''}</small>
+        <p>${link(r.url, r.title_ko || r.title)}</p>
+        ${tags}
+        ${r.title_ko ? `<details><summary>원제목 보기</summary><small>${esc(r.title)}</small></details>` : ''}
+    </div>`;
+}
+
+export function relatedHtml(watch, group, key, link) {
+    if (!watch?.labels) return '';
+    const id = group === 'sponsors' ? Object.keys(watch.labels.sponsors).find((k) => watch.labels.sponsors[k] === key) : key;
+    if (!id || !watch.labels[group]?.[id]) return '';
+    const items = watch.items.filter((r) => r[group]?.includes(id));
+    if (!items.length) return '<small>최근 45일 수집분에서 직접 일치한 기사 없음</small>';
+    return `<details class="af-related"><summary>관련 기사 ${items.length}건 · ${dimensions[group]} 언급</summary>
+        <small>자동 선별 · ${group === 'sponsors' ? '지원 방향과 사실 여부는 원문 확인 필요' : '민트색은 본문에서만 찾은 이름'}</small>
+        ${items.map((r) => articleHtml(watch, r, link)).join('')}</details>`;
+}
+
+export function watchHtml(watch, focus, link, country, filter = '', mine = '') {
     if (watch === undefined) return '<small>수집 결과 확인 중…</small>';
     if (!watch) return '<small>자동 수집 자료를 불러오지 못했습니다. 검토된 원문은 계속 열 수 있습니다.</small>';
-    const rows = watch.items.filter((i) => !focus || i.fronts.includes(focus));
+    const scope = watch.items.filter((i) => (!focus || i.fronts.includes(focus)) && (!mine || i.mines?.includes(mine)));
+    const [group, key] = filter.split(':');
+    const rows = filter ? scope.filter((r) => r[group]?.includes(key)) : scope;
+    const options = Object.entries(dimensions).map(([type, label]) => {
+        const entries = Object.entries(watch.labels?.[type] || {}).map(([id, name]) => {
+            const count = scope.filter((r) => r[type]?.includes(id)).length;
+            const value = type + ':' + id;
+            return count ? `<option value="${esc(value)}"${filter === value ? ' selected' : ''}>${esc(name)} (${count})</option>` : '';
+        }).join('');
+        return entries ? `<optgroup label="${label}">${entries}</optgroup>` : '';
+    }).join('');
     const status = { ok: '정상', failed: '실패', stale: '최신 글 10일 경과' };
     const sources = Object.values(watch.sources);
     const delayed = sources.filter((s) => s.status !== 'ok').length;
     const stale = Date.now() - Date.parse(watch.checked) > 86400000;
-    return `<section class="af-inbox"><h4>${focus ? '지역명 일치' : esc(country?.name || 'DRC') + ' 전체'} · 검토 후보 ${rows.length}건</h4>
-        <small>제목 기준 · 광산과 무관할 수 있으며 소속·통제권 변경에는 미반영</small>
-        ${rows.map((r) => `<p>${link(r.url, r.title)}<small>${esc(watch.sources[r.source].label)} · ${esc(r.date)}
-            ${[...r.people, ...(r.actors || []).map((id) => country?.actors?.find((a) => a.id === id)?.name || id), ...r.signals].map((x) => ' · ' + esc(x)).join('')}</small></p>`).join('')}
+    return `<section class="af-inbox"><h4>${mine ? '광산명 직접 일치' : focus ? '지역명 일치' : esc(country?.name || 'DRC') + ' 전체'} · 검토 후보 ${rows.length}건</h4>
+        ${options ? `<select data-entity aria-label="기사 연결 대상"><option value="">모든 기사 · ${scope.length}건</option>${options}</select>` : ''}
+        <small><span class="af-body-hit">민트색</span>은 본문에서만 찾은 이름입니다. 지명은 교전 위치를, 후원국 언급은 실제 지원을 확정하지 않습니다.</small>
+        ${rows.map((r) => articleHtml(watch, r, link)).join('')}
         <details><summary>${esc(watch.checked.slice(0,16).replace('T',' '))} UTC · ${stale ? '갱신 지연 · ' : ''}${sources.length}곳 중 주의 ${delayed}곳</summary>
         ${sources.map((s) => `<p>${link(s.url, s.label)} · ${esc(status[s.status])} · 목록 최신일 ${esc(s.latest || '미상')}</p>`).join('')}</details>
-        ${focus ? '<button type="button" class="af-open" data-view="news">전체 수집 후보 보기 →</button>' : ''}
+        ${focus || mine ? '<button type="button" class="af-open" data-view="news" data-all-news>전체 수집 후보 보기 →</button>' : ''}
     </section>`;
 }
 
@@ -135,6 +177,7 @@ function actorCard(country, actor, sources, cite, opened) {
         ${people.map((p) => `<div class="af-role"><b>${esc(p.name)}</b> <small>${esc(p.latin)}</small>
             ${p.roles.map((r) => `<p>${esc(r.asOf)} · ${esc(r.role)}</p><footer>${cite(r,sources)}</footer>`).join('')}</div>`).join('')}
         <footer><b>근거 원문</b> · ${cite(actor,sources)}</footer>
+        <div data-related="actors" data-key="${esc(actor.id)}"></div>
     </details>`;
 }
 
@@ -223,6 +266,7 @@ export function supportPanel(country, sources, cite) {
             <div class="af-meta"><span>${esc(r.kind)}</span><time>${esc(r.date)}</time></div>
             <h4>${esc(r.provider)} <em>${r.disputed ? '⇢' : '→'}</em> ${esc(r.recipient)}${r.disputed ? ' · 지원 의혹' : ''}</h4>
             <p>${esc(r.text)}</p><footer>${cite(r, sources)}</footer>
+            <div data-related="sponsors" data-key="${esc(r.provider)}"></div>
         </article>`).join('')}
     </section>`;
 }
@@ -248,6 +292,8 @@ export function regionalDesk(country, sources, cite) {
             ${country.sites.map((s) => `<article class="af-evidence"><div class="af-meta"><span>${esc(s.assessment.kind)}</span>${esc(s.assessment.date)}</div>
                 <h4>${esc(s.name)} · ${esc(s.assessment.actor)}</h4><p>${esc(s.assessment.text)}</p>
                 <footer>${cite(s.assessment,sources)}</footer>
+                <div data-related="regions" data-key="${esc(s.key)}"></div>
+                <div data-related="mines" data-key="${esc(s.key)}"></div>
                 <button type="button" class="af-open" data-records="${esc(s.key)}">사건 기록 보기 →</button>
             </article>`).join('')}
             <h3>주요 세력과 지휘부</h3>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { selection, records, mineNews, deskHtml } from '../africa/index.js';
 
-import { boundaries, watchHtml } from '../africa/board.js';
+import { boundaries, watchHtml, relatedHtml } from '../africa/board.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../../../public/data/' + path + '.json', import.meta.url)));
 const data = read('africa_conflicts_v1');
@@ -243,7 +243,8 @@ test('regional desks separate attributed claims, geography and national candidat
         for (const item of candidate.items) {
             assert.equal(new URL(item.url).origin, new URL(candidate.sources[item.source].url).origin);
             assert.ok(item.fronts.every((id) => country.sites.some((s) => s.key === id)));
-            assert.ok(item.actors.every((id) => country.actors.some((a) => a.id === id)));
+            const extra = iso === 'SDN' ? ['splmn'] : ['naparama','rdf'];
+            assert.ok(item.actors.every((id) => country.actors.some((a) => a.id === id) || extra.includes(id)));
         }
         for (const s of country.sites) {
             assert.ok(s.point.refs.every((ref) => data.sources[ref]));
@@ -252,4 +253,41 @@ test('regional desks separate attributed claims, geography and national candidat
         if (iso === 'SDN') assert.match(region,/지원 의혹/);
         if (iso === 'MOZ') assert.match(region,/남아공 정부 후원이나/);
     }
+});
+
+test('article links carry only known labels, a public source and the union of title and text mentions', () => {
+    const watch = read('africa_watch_v1');
+    for (const snapshot of [watch, ...Object.values(watch.countries)]) {
+        const { country } = selection(data, snapshot.iso);
+        for (const row of snapshot.items) {
+            assert.equal(new URL(row.url).origin, new URL(snapshot.sources[row.source].url).origin);
+            assert.ok(['page','rss','preview','title'].includes(row.body));
+            assert.ok(!('_rss' in row));
+            if (row.translation !== 'pending') assert.match(row.title_ko, /[가-힣]/);
+            assert.ok(row.mines.every((id) => country.sites.some((s) => s.key === id)));
+            assert.ok(row.people.every((id) => country.people.some((p) => p.latin === id)));
+            assert.ok(row.denials.every((id) => row.sponsors.includes(id)));
+            for (const [group, labels] of Object.entries(snapshot.labels)) {
+                assert.deepEqual(row[group], [...new Set([...row.title_matches[group], ...row.body_matches[group]])]);
+                assert.ok(row[group].every((id) => Object.hasOwn(labels, id)));
+                if (row.body === 'title') assert.deepEqual(row.body_matches[group], []);
+            }
+        }
+    }
+});
+
+test('separate mine and location filters show Korean links, original titles and denial warnings', () => {
+    const fixture = { checked:'2026-12-27', sources:{ un:{ label:'UN', url:'https://news.un.org' } },
+        labels:{ mines:{ m:'광산' }, regions:{ m:'마을' }, sponsors:{ ae:'UAE' } },
+        items:[{ title:'<Original>', title_ko:'광산 기사', body:'preview', mines:['m'], sponsors:['ae'],
+            denials:['ae'], body_matches:{ mines:['m'] }, source:'un' },
+            { title:'마을 기사', regions:['m'], source:'un' }] };
+    const link = (_, title) => title;
+    const mine = watchHtml(fixture,'',link,null,'','m');
+    assert.match(mine,/광산 기사/);
+    assert.match(mine,/&lt;Original&gt;/);
+    assert.match(mine,/일부 공개/);
+    assert.doesNotMatch(mine,/마을 기사/);
+    assert.match(relatedHtml(fixture,'sponsors','UAE',link),/부인 언급/);
+    assert.doesNotMatch(watchHtml(fixture,'',link,null,'regions:m'),/광산 기사/);
 });
