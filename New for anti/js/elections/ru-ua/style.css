@@ -1,0 +1,120 @@
+.ru-study {
+    position:absolute; inset:0; z-index:35; overflow:auto; background:#0a121e; color:#e5eef6;
+    --edge:#28394b; --mint:#64dfc5; --sub:#a5b9cc; font:14px/1.6 system-ui,sans-serif;
+    word-break:keep-all; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+.ru-study * { box-sizing:border-box }
+.ru-wrap { max-width:1390px; padding:22px 32px 55px; margin:auto }
+.ru-wrap :is(h1,h2,h3,p) { margin:0; color:inherit; line-height:1.55 }
+.ru-wrap h1 { font-size:26px; letter-spacing:-1px }
+.ru-wrap h2 { font-size:19px; letter-spacing:-.6px }
+.ru-wrap h3 { font-size:15px }
+.ru-wrap p { color:#bfcedc; margin:4px 0 }
+.ru-wrap :is(small,footer,.ru-note,.ru-legend) { display:block; color:var(--sub); font-size:12px }
+.ru-wrap a { font-size:12px; text-decoration:none; color:#8ac8f6 }
+.ru-wrap a:hover { text-decoration:underline }
+.ru-wrap :is(button,select,input) {
+    margin:0; border:1px solid #32475b; border-radius:6px; color:inherit; background:#152436;
+    padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; accent-color:var(--mint); color-scheme:dark;
+}
+.ru-wrap :is(button,select):hover,.ru-wrap [aria-pressed=true] { background:#143c40; color:var(--mint); border-color:#35857c }
+.ru-wrap :disabled { opacity:.4 }
+.ru-wrap :focus-visible { outline:2px solid var(--mint) }
+.ru-head,.ru-links,.ru-toolbar,.ru-modes,.ru-caption,.ru-date,.ru-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.ru-head,.ru-toolbar,.ru-caption { justify-content:space-between }
+.ru-head small,.ru-detail>small { color:var(--mint); letter-spacing:.06em }
+.ru-top,.ru-grid,.ru-articles,.ru-calc { display:grid; gap:14px }
+.ru-top,.ru-articles { grid-template-columns:repeat(3,minmax(0,1fr)); margin:16px 0 }
+.ru-top { background:#121f2e; border-block:1px solid var(--edge); gap:0 }
+.ru-top>div { padding:14px 18px; color:var(--sub); font-size:12px }
+.ru-top>div+div { border-left:1px solid var(--edge) }
+.ru-top strong { display:block; color:#f5f8fc; font-size:22px; letter-spacing:-.7px }
+.ru-grid { grid-template-columns:minmax(0,1.85fr) minmax(318px,1fr); margin-top:12px }
+.ru-card { border:1px solid var(--edge); border-radius:12px; background:#101c2a; min-width:0; padding:18px }
+.ru-map { background:radial-gradient(ellipse at center,#152d43,#0e1a28 76%); padding:14px 16px }
+.ru-caption b { font-size:14px }
+.ru-map svg { width:100%; height:auto; display:block; max-height:49vh; min-height:235px }
+.ru-map svg [data-region] { cursor:pointer }
+.ru-regions path { stroke:#7790a4; stroke-width:.9px }
+.ru-regions .chosen,.ru-regions path:hover { stroke:#82ffe6; stroke-width:2.6px }
+.ru-map text,.ru-front { pointer-events:none }
+.ru-map text { text-anchor:middle; fill:white; stroke:#0e1823; stroke-width:3px; paint-order:stroke; font:bold 14px system-ui,sans-serif }
+.ru-map text.chosen { fill:#8effe7; font-size:16px }
+.ru-map text.sea { fill:#6286a6; letter-spacing:8px; stroke:none }
+.ru-legend i { display:inline-block; width:18px; height:10px }
+.ru-date { border-top:1px solid var(--edge); margin:9px 0 5px; padding-top:9px }
+.ru-date output { color:var(--mint); font-size:13px }
+.ru-wrap input[type=range] { flex:1; min-width:65px; width:100%; padding:0 }
+.ru-date button { font-size:19px; padding:0 10px }
+.ru-date label,.ru-tools label { display:flex; gap:5px; align-items:center; font-size:13px }
+.ru-detail { overflow:auto; height:0; min-height:100%; scrollbar-width:thin; scrollbar-color:#36506b transparent }
+.ru-detail h2 { font-size:23px; margin:2px 0 9px }
+.ru-stat { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; color:var(--sub); padding:6px 0 }
+.ru-stat b { color:white }
+.ru-wrap article { padding:12px 0 8px; border-top:1px solid var(--edge); margin-top:9px }
+.ru-wrap article small { color:#e6b782 }
+.ru-articles article { margin:0 }
+.ru-calc,.ru-list { margin:14px 0 }
+.ru-calc { grid-template-columns:2fr minmax(110px,.6fr) minmax(90px,.45fr) 1fr; align-items:center }
+.ru-calc>p { grid-column:1/-1; border-top:1px solid var(--edge); margin:0; padding-top:9px }
+.ru-calc :is(p,label),.ru-detail p,.ru-list p { font-size:13px }
+.ru-calc input { width:100%; display:block; cursor:text }
+.ru-calc output { color:var(--mint); font-size:14px }
+.ru-calc output b { font-size:19px }
+.ru-tools { margin:12px 0; gap:10px }
+.ru-table { overflow:auto; max-height:480px; margin-top:12px }
+.ru-list table { border-collapse:collapse; width:100%; min-width:640px; font-size:13px; color:inherit }
+.ru-list th,.ru-list td { text-align:left; padding:9px; border-bottom:1px solid var(--edge) }
+.ru-list th { position:sticky; top:0; background:#18293a; color:#b6cbdd }
+.ru-list td i { display:block; height:3px; margin-top:4px; background:#65bfae }
+.ru-list td button { border:none; padding:4px; color:#98d8ff; background:transparent }
+.ru-list tr:hover { background:#16283a }
+.ru-list .ru-links { margin:9px 0 }
+@media(max-width:920px) {
+    .ru-wrap { padding:15px }
+    .ru-grid,.ru-articles { grid-template-columns:1fr }
+    .ru-detail { min-height:auto; height:auto }
+    .ru-calc { grid-template-columns:1fr 1fr }
+    .ru-calc>div,.ru-calc output { grid-column:1/-1 }
+}
+@media(max-width:620px) {
+    .ru-wrap { padding:12px 9px 40px }
+    .ru-wrap h1 { font-size:22px }
+    .ru-top { grid-template-columns:1fr; margin:10px 0 }
+    .ru-top>div { padding:7px 10px; border-bottom:1px solid var(--edge) }
+    .ru-top strong { display:inline; font-size:14px; margin-left:8px }
+    .ru-top a { display:inline-block }
+    .ru-wrap button { padding:6px 8px }
+    .ru-card { padding:12px }
+    .ru-map svg { min-height:0 }
+    .ru-map text { font-size:17px }
+    .ru-caption b { max-width:70% }
+    .ru-date button { padding:1px 7px }
+    .ru-date { font-size:12px }
+    .ru-date label { width:100% }
+}
+@media(max-width:620px) {
+    .ru-top strong { margin-right:6px }
+    .ru-top strong::after { content:""; display:block }
+    .ru-modes { gap:4px }
+    .ru-modes button { padding:6px; font-size:12px }
+}
+.ru-grey { pointer-events:none }
+.ru-wrap summary { cursor:pointer; font-size:13px; color:#b8d3e7 }
+.ru-wrap summary:hover,.ru-talks summary b,.ru-sides h2 { color:var(--mint) }
+.ru-talks { border-block:1px solid var(--edge); margin:-6px 0 14px; padding:8px 6px }
+.ru-talks summary small { display:inline; margin-left:12px }
+.ru-talks>div { margin:12px 0; padding:16px; background:#121f2d; border-radius:8px }
+.ru-sides { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin:16px 0 }
+.ru-sources { padding-top:7px; font-size:12px }
+.ru-map [data-grey-info] { color:#ddd }
+@media(max-width:620px) {
+    .ru-sides { grid-template-columns:1fr }
+    .ru-date label { width:46% }
+    .ru-date input[type=range] { min-width:36% }
+}
+.ru-date label:has([data-grey])::after { content:""; width:12px; height:12px; background:#b9b9b9 }
+.ru-map .ru-focused text { font-size:5px; stroke-width:1.1px }
+.ru-map .ru-focused circle { r:1.5px; stroke-width:.4px }
+.ru-focused :is(.ru-front,.ru-regions,.ru-grey) path { vector-effect:non-scaling-stroke }
+.ru-wrap .ru-talks summary small { display:inline }
