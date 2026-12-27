@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2026-12-26T20:50:17.479831+00:00",
+  "generated_at": "2026-12-27T00:39:31.580320+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -75,18 +75,19 @@
   "stats": {
     "sources_ok": 33,
     "sources_failed": 5,
-    "raw_items": 771,
-    "scored_items": 57,
+    "raw_items": 750,
+    "scored_items": 54,
     "selected_items": 24,
     "region_histogram": {
-      "mena": 5,
       "commodity_specialist": 5,
+      "mena": 3,
+      "russia": 6,
       "west": 2,
-      "russia": 4,
       "japan": 2,
-      "turkey": 2,
+      "turkey": 1,
       "india": 2,
-      "china": 2
+      "china": 2,
+      "taiwan": 1
     },
     "min_importance": 0.35
   },
@@ -95,7 +96,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 121,
+      "elapsed_ms": 167,
       "error": null,
       "mode": "live"
     },
@@ -103,7 +104,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 280,
+      "elapsed_ms": 305,
       "error": null,
       "mode": "live"
     },
@@ -111,7 +112,7 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 37,
+      "elapsed_ms": 105,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -119,15 +120,15 @@
       "source_id": "tehran_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 1351,
+      "elapsed_ms": 1014,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "middle_east_eye",
       "ok": true,
-      "count": 20,
-      "elapsed_ms": 86,
+      "count": 0,
+      "elapsed_ms": 106,
       "error": null,
       "mode": "live"
     },
@@ -135,7 +136,7 @@
       "source_id": "aa_world",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 2726,
+      "elapsed_ms": 1842,
       "error": null,
       "mode": "live"
     },
@@ -143,7 +144,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 588,
+      "elapsed_ms": 719,
       "error": null,
       "mode": "live"
     },
@@ -151,7 +152,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 568,
+      "elapsed_ms": 517,
       "error": null,
       "mode": "live"
     },
@@ -159,7 +160,7 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 63,
+      "elapsed_ms": 135,
       "error": null,
       "mode": "live"
     },
@@ -167,7 +168,7 @@
       "source_id": "indian_express_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 35,
+      "elapsed_ms": 102,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -175,7 +176,7 @@
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 526,
+      "elapsed_ms": 620,
       "error": null,
       "mode": "live"
     },
@@ -183,7 +184,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 35,
-      "elapsed_ms": 98,
+      "elapsed_ms": 172,
       "error": null,
       "mode": "live"
     },
@@ -191,7 +192,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 191,
+      "elapsed_ms": 354,
       "error": null,
       "mode": "live"
     },
@@ -199,7 +200,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 513,
+      "elapsed_ms": 1679,
       "error": null,
       "mode": "live"
     },
@@ -207,7 +208,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 634,
+      "elapsed_ms": 1070,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -215,7 +216,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 183,
+      "elapsed_ms": 742,
       "error": null,
       "mode": "live"
     },
@@ -223,7 +224,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 428,
+      "elapsed_ms": 640,
       "error": null,
       "mode": "live"
     },
@@ -231,7 +232,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 338,
+      "elapsed_ms": 767,
       "error": null,
       "mode": "live"
     },
@@ -239,7 +240,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 43,
+      "elapsed_ms": 62,
       "error": null,
       "mode": "live"
     },
@@ -247,7 +248,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 262,
+      "elapsed_ms": 748,
       "error": null,
       "mode": "live"
     },
@@ -255,7 +256,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 30,
+      "elapsed_ms": 160,
       "error": null,
       "mode": "live"
     },
@@ -263,7 +264,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 326,
+      "elapsed_ms": 120,
       "error": null,
       "mode": "live"
     },
@@ -271,7 +272,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 41,
+      "elapsed_ms": 129,
       "error": null,
       "mode": "live"
     },
@@ -279,7 +280,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 640,
+      "elapsed_ms": 914,
       "error": null,
       "mode": "live"
     },
@@ -287,7 +288,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 144,
+      "elapsed_ms": 241,
       "error": null,
       "mode": "live"
     },
@@ -295,7 +296,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 922,
+      "elapsed_ms": 805,
       "error": null,
       "mode": "live"
     },
@@ -303,7 +304,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1213,
+      "elapsed_ms": 853,
       "error": null,
       "mode": "live"
     },
@@ -311,7 +312,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 2132,
+      "elapsed_ms": 1635,
       "error": null,
       "mode": "live"
     },
@@ -319,7 +320,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 2622,
+      "elapsed_ms": 2565,
       "error": null,
       "mode": "live"
     },
@@ -327,7 +328,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 537,
+      "elapsed_ms": 390,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -335,7 +336,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 573,
+      "elapsed_ms": 289,
       "error": null,
       "mode": "live"
     },
@@ -343,7 +344,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 120,
+      "elapsed_ms": 150,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -351,7 +352,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 342,
+      "elapsed_ms": 423,
       "error": null,
       "mode": "live"
     },
@@ -359,7 +360,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 147,
+      "elapsed_ms": 143,
       "error": null,
       "mode": "live"
     },
@@ -367,7 +368,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 779,
+      "elapsed_ms": 719,
       "error": null,
       "mode": "live"
     },
@@ -375,15 +376,15 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 34,
+      "elapsed_ms": 104,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "bloomberg_markets",
       "ok": true,
-      "count": 9,
-      "elapsed_ms": 465,
+      "count": 8,
+      "elapsed_ms": 445,
       "error": null,
       "mode": "live"
     },
@@ -391,12 +392,54 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 306,
+      "elapsed_ms": 271,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
+    {
+      "id": "61aa2933447dba08",
+      "published_at": "2026-12-27T00:00:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Energy/Crude-Oil/Inside-The-US-Oil-Play-Unlocking-Iraqs-12-Million-Bpd-Megafield-Reset.html",
+      "category": "commodity_diplomacy",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Inside The U.S. Oil Play Unlocking Iraq’s 12 Million Bpd Megafield Reset",
+        "original_lang": "en",
+        "ko": "이라크의 일일 1,200만 배럴 메가오일전 리셋을 가능하게 하는 미국 석유 산업의 내부"
+      },
+      "summary": "As Iraq pushes OPEC+ to raise its quota to 5.9 million barrels per day (bpd) while pursuing a long-term domestic capacity target of 10 million bpd by 2030–2032, Baghdad last week signed deals with U.S. majors ExxonMobil and Chevron to respectively develop the supergiant Majnoon a",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 2.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.982,
+        "importance": 2.886,
+        "final": 3.34
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:commodity_diplomacy",
+        "tier:A*1.00/g2",
+        "commodity:oil:1",
+        "diplomacy:2",
+        "bridge:2"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "USA"
+    },
     {
       "id": "fd6ba0416cbf8d85",
       "published_at": "2026-12-26T17:32:50+00:00",
@@ -414,7 +457,7 @@
       "title": {
         "original": "Staying in Tehran Through the War: Vietnamese Ambassador on Resilience, Trade, and Future Ties",
         "original_lang": "en",
-        "ko": "전쟁 중 테헤란에 머무르며: 회복탄력성, 무역, 향후 관계에 대한 베트남 대사의 견해"
+        "ko": "전쟁 중에도 테헤란에 머무르며: 회복탄력성, 무역, 향후 관계에 대한 베트남 대사의 견해"
       },
       "summary": "In an exclusive interview, Vietnam’s ambassador to Tehran reflected on his tenure marked by regional conflict, praising the calm and resilience of the Iranian people as daily life and public services continued despite the hardships of war. Noting that the embassy remained largely",
       "scores": {
@@ -422,9 +465,9 @@
         "diplomacy": 4.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.913,
-        "importance": 3.122,
-        "final": 3.684
+        "freshness": 0.821,
+        "importance": 2.808,
+        "final": 3.313
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -483,6 +526,45 @@
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
+    },
+    {
+      "id": "c8e8a2133793b6bf",
+      "published_at": "2026-12-27T00:00:00+00:00",
+      "source": {
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://www.interfax.ru/world/1139129",
+      "category": "election",
+      "commodities": [],
+      "title": {
+        "original": "В Сербии состоятся президентские выборы",
+        "original_lang": "ru",
+        "ko": "세르비아에서 대통령 선거가 열립니다."
+      },
+      "summary": "В Сербии в воскресенье пройдут выборы главы республики.",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 2.0,
+        "region_weight": 1.25,
+        "freshness": 0.982,
+        "importance": 2.166,
+        "final": 2.409
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:election",
+        "tier:A*1.00/g1",
+        "election:presidential:2"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS",
+      "election_type": "presidential"
     },
     {
       "id": "7a21e04153c373bb",
@@ -546,7 +628,7 @@
       "title": {
         "original": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
         "original_lang": "en",
-        "ko": "유조선 공격으로 인한 급등 이후 유가, 전쟁 프리미엄 반납"
+        "ko": "유조선 공격으로 인한 유가 상승 후 전쟁 프리미엄 반납"
       },
       "summary": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immedi",
       "scores": {
@@ -588,7 +670,7 @@
       "title": {
         "original": "Russian LNG Rushes to Make It to EU Before Looming Import Ban",
         "original_lang": "en",
-        "ko": "러시아산 LNG, 수입 금지 조치 시행 전 EU로 서둘러 수출"
+        "ko": "러시아산 LNG, 수입 금지 조치 시행 전에 EU로 서둘러 수출"
       },
       "summary": "Tankers carrying Russian liquefied natural gas are rushing to make it to the European Union by New Year’s Eve, as the region’s ban on seaborne supplies from the country looms.",
       "scores": {
@@ -596,9 +678,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 0.55,
-        "freshness": 0.823,
-        "importance": 2.353,
-        "final": 1.876
+        "freshness": 0.74,
+        "importance": 2.116,
+        "final": 1.687
       },
       "rank_reasons": [
         "region:west*0.55",
@@ -639,9 +721,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.936,
-        "importance": 1.407,
-        "final": 1.66
+        "freshness": 0.842,
+        "importance": 1.265,
+        "final": 1.493
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -674,7 +756,7 @@
       "title": {
         "original": "Iran says oil tanker ablaze after sea mine collision in Hormuz",
         "original_lang": "en",
-        "ko": "이란, 호르무즈 해협에서 기뢰 충돌로 유조선 화재 발생했다고 밝혀"
+        "ko": "이란, 호르무즈 해협에서 기뢰와 충돌한 유조선 화재 발생 발표"
       },
       "summary": "An oil tanker caught fire after hitting a naval mine in the Strait of Hormuz, Iran’s navy said.",
       "scores": {
@@ -682,9 +764,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.4,
-        "freshness": 0.897,
-        "importance": 1.349,
-        "final": 1.592
+        "freshness": 0.807,
+        "importance": 1.213,
+        "final": 1.431
       },
       "rank_reasons": [
         "region:mena*1.40",
@@ -700,47 +782,125 @@
       "country_hint": "SAU"
     },
     {
-      "id": "2a2d442156c90c2e",
-      "published_at": "2026-12-26T08:06:35+00:00",
+      "id": "b643a15c4a4ed427",
+      "published_at": "2026-12-26T23:10:01+00:00",
       "source": {
-        "id": "middle_east_eye",
-        "name": "Middle East Eye",
-        "region": "mena",
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
         "slant": null
       },
-      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/morning-recap-183",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
+      "url": "https://tass.com/world/2241559",
+      "category": "election",
+      "commodities": [],
       "title": {
-        "original": "Morning recap",
+        "original": "Early presidential election to be held in Serbia",
         "original_lang": "en",
-        "ko": "오전 요약"
+        "ko": "세르비아에서 조기 대선이 치러질 예정입니다."
       },
-      "summary": "Morning recap Good Morning Middle East Eye readers, If you are just joining us, here are key developments from across the region and beyond: *The Islamic Revolutionary Guard Corps (IRGC) has said four oil tankers exploded and caught fire in the Strait of Hormuz after hitting nava",
+      "summary": "Three candidates are running for the office of head of state, who is elected for a five-year term",
       "scores": {
-        "commodity": 2.0,
-        "diplomacy": 3.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.702,
-        "importance": 1.214,
-        "final": 1.432
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.96,
+        "importance": 1.058,
+        "final": 1.177
       },
       "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:3"
+        "region:russia*1.25",
+        "category:election",
+        "tier:A*1.00/g1",
+        "election:presidential:1"
       ],
       "translation_status": "ok",
-      "country_tier": "B",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS",
+      "election_type": "presidential"
+    },
+    {
+      "id": "c69516b936981846",
+      "published_at": "2026-12-26T21:53:05+00:00",
+      "source": {
+        "id": "rt_ru",
+        "name": "RT Russian",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://russiatoday.ru/russia/news/1729245-putin-mchs-preduprezhdenie-avarii?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "category": "commodity",
+      "commodities": [
+        "rice"
+      ],
+      "title": {
+        "original": "Путин призвал МЧС предупреждать коммунальные аварии зимой",
+        "original_lang": "ru",
+        "ko": "푸틴 대통령, 긴급사태부(MChS)에 겨울철 공공시설 사고 예방을 촉구"
+      },
+      "summary": "Президент России Владимир Путин попросил сотрудников ведомства в течение всей зимы совместно с властями разных уровней работать на упреждение рисков происшествий, следует из поздравления ко Дню спасателя. Читать далее",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.926,
+        "importance": 0.978,
+        "final": 1.088
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:rice:1",
+        "election:local:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "SAU"
+      "country_hint": "RUS",
+      "election_type": "local"
+    },
+    {
+      "id": "e735bd03e3f62001",
+      "published_at": "2026-08-07T12:57:08+00:00",
+      "source": {
+        "id": "nhk_business",
+        "name": "NHK (Business)",
+        "region": "japan",
+        "slant": null
+      },
+      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
+        "original_lang": "ja",
+        "ko": "식료품 소비세 감면 목표는 핵심을 쥐고 있는 가타야마 재무상에게 듣는다"
+      },
+      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.2,
+        "region_weight": 1.25,
+        "freshness": 0.35,
+        "importance": 0.978,
+        "final": 1.088
+      },
+      "rank_reasons": [
+        "region:japan*1.25",
+        "category:cabinet_reshuffle",
+        "tier:A*1.00/g1",
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "JPN",
+      "election_type": "cabinet_reshuffle"
     },
     {
       "id": "c5e9ee1bd3f15bbd",
@@ -765,9 +925,9 @@
         "diplomacy": 0.0,
         "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.98,
-        "importance": 1.08,
-        "final": 1.202
+        "freshness": 0.881,
+        "importance": 0.972,
+        "final": 1.081
       },
       "rank_reasons": [
         "region:russia*1.25",
@@ -804,9 +964,9 @@
         "diplomacy": 0.0,
         "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.977,
-        "importance": 1.077,
-        "final": 1.199
+        "freshness": 0.879,
+        "importance": 0.969,
+        "final": 1.078
       },
       "rank_reasons": [
         "region:russia*1.25",
@@ -821,85 +981,46 @@
       "election_type": "presidential"
     },
     {
-      "id": "e735bd03e3f62001",
-      "published_at": "2026-08-07T12:57:08+00:00",
+      "id": "50c421c8dbe1eb79",
+      "published_at": "2026-12-26T21:27:00+00:00",
       "source": {
-        "id": "nhk_business",
-        "name": "NHK (Business)",
-        "region": "japan",
-        "slant": null
-      },
-      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199621000.html",
-      "category": "cabinet_reshuffle",
-      "commodities": [],
-      "title": {
-        "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
-        "original_lang": "ja",
-        "ko": "식료품 소비세 감면 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
-      },
-      "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.2,
-        "region_weight": 1.25,
-        "freshness": 0.35,
-        "importance": 0.978,
-        "final": 1.088
-      },
-      "rank_reasons": [
-        "region:japan*1.25",
-        "category:cabinet_reshuffle",
-        "tier:A*1.00/g1",
-        "election:cabinet_reshuffle:1.2",
-        "cabinet_reshuffle"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "JPN",
-      "election_type": "cabinet_reshuffle"
-    },
-    {
-      "id": "e01a38dd1b1045fc",
-      "published_at": "2026-12-26T19:51:22+00:00",
-      "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
+        "id": "interfax_ru",
+        "name": "Interfax",
         "region": "russia",
         "slant": null
       },
-      "url": "https://russiatoday.ru/world/article/1729136-plany-germaniya-naselenie-podgotovka-konflikt?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "url": "https://www.interfax.ru/russia/1139133",
       "category": "commodity",
       "commodities": [
-        "gas"
+        "rice"
       ],
       "title": {
-        "original": "«Не афишируем это решение»: что известно о подготовке Берлина к военному конфликту",
+        "original": "Путин отметил работу МЧС по восстановлению коммунальных сетей Дудинки",
         "original_lang": "ru",
-        "ko": "\"이 결정을 공개하지 않습니다.\" 베를린의 군사 분쟁 준비에 대해 알려진 것"
+        "ko": "푸틴 대통령, 두딘카의 공공 서비스 네트워크 복구에 대한 러시아 연방 긴급사태부의 활동을 언급"
       },
-      "summary": "Германия хочет скрыть подготовку к военному конфликту, чтобы не напугать население и не спровоцировать панику, сообщает газета Die Welt. Отмечается, что Берлин уже пересматривает законы, касающиеся ограничения свободы граждан. Кроме того, на прошлой неделе Германия приняла масшта",
+      "summary": "В течение зимнего периода подразделения МЧС совместно с федеральными, региональными, муниципальными властями должны работать на упреждение, учитывая риски возможных происшествий, подчеркнул президент России Владимир Путин в поздравлении с Днём спасателя, опубликованном на сайте К",
       "scores": {
         "commodity": 1.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
+        "diplomacy": 0.0,
+        "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.973,
-        "importance": 0.958,
-        "final": 1.066
+        "freshness": 0.915,
+        "importance": 0.966,
+        "final": 1.075
       },
       "rank_reasons": [
         "region:russia*1.25",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "diplomacy:1"
+        "commodity:rice:1",
+        "election:local:1"
       ],
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "RUS"
+      "country_hint": "RUS",
+      "election_type": "local"
     },
     {
       "id": "b09fb52e1019b2a6",
@@ -942,47 +1063,6 @@
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
-    },
-    {
-      "id": "ad04cb849bd5e5f0",
-      "published_at": "2026-12-26T13:44:45+00:00",
-      "source": {
-        "id": "tass_en",
-        "name": "TASS",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://tass.com/world/2241505",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Two tankers supported by US fighter jets hit mines in Hormuz Strait — IRCG",
-        "original_lang": "en",
-        "ko": "미국 전투기의 지원을 받은 유조선 2척이 호르무즈 해협에서 기뢰에 부딪힘 — 이란혁명수비대(IRGC)"
-      },
-      "summary": "The IRGC Navy warned vessel owners and shipping lines that the entire Hormuz Strain is under control of the Iranian military",
-      "scores": {
-        "commodity": 1.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.821,
-        "importance": 0.808,
-        "final": 0.899
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
     },
     {
       "id": "befe5f414f6ebe76",
@@ -1044,7 +1124,7 @@
       "title": {
         "original": "Yemen calls for urgent international action to stop Houthi attacks on civilians in Taiz",
         "original_lang": "en",
-        "ko": "예멘, 타이즈 민간인에 대한 후티족의 공격을 중단하기 위한 긴급한 국제적 조치 촉구"
+        "ko": "예멘, 타이즈 민간인에 대한 후티족의 공격을 중단하기 위한 긴급한 국제적 조치를 촉구하다"
       },
       "summary": "Government says attacks amount to ‘war crimes’ after strike on school sheltering displaced families kills 7 civilians, injures 60",
       "scores": {
@@ -1052,9 +1132,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.906,
-        "importance": 0.75,
-        "final": 0.852
+        "freshness": 0.815,
+        "importance": 0.675,
+        "final": 0.766
       },
       "rank_reasons": [
         "region:turkey*1.30",
@@ -1068,86 +1148,44 @@
       "country_hint": "TUR"
     },
     {
-      "id": "1ec7af5c70743e59",
-      "published_at": "2026-12-22T08:01:50+00:00",
+      "id": "748422b2e893614f",
+      "published_at": "2026-12-26T23:00:00+00:00",
       "source": {
-        "id": "seatrade",
-        "name": "Seatrade Maritime",
-        "region": "commodity_specialist",
+        "id": "japan_times",
+        "name": "Japan Times",
+        "region": "japan",
         "slant": null
       },
-      "url": "https://www.seatrade-maritime.com/security/ship-attacks-resume-in-iraqi-waters-as-crude-exports-recover",
+      "url": "https://www.japantimes.co.jp/life/2026/12/27/food-drink/sweet-potatoes-apple-kinton-recipe/",
       "category": "commodity",
       "commodities": [
-        "oil",
-        "shipping"
+        "gold"
       ],
       "title": {
-        "original": "Ship attacks resume in Iraqi waters as crude exports recover",
+        "original": "Strike gold with Japanese sweet potatoes this New Year’s",
         "original_lang": "en",
-        "ko": "원유 수출이 회복되면서 이라크 해역에서 선박 공격이 재개됨"
+        "ko": "이번 새해에는 일본 고구마로 대박을 터뜨려 보세요."
       },
-      "summary": "Iraq is one of the vulnerable economies in the Gulf highly dependent on oil exports via the Strait of Hormuz making it susceptible to attacks",
+      "summary": "With its golden-yellow flesh, \"satsumaimo\" are auspicious treats to include in your \"o-sechi ryōri\" New Year's meal.",
       "scores": {
-        "commodity": 3.0,
-        "diplomacy": 1.0,
+        "commodity": 1.0,
+        "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.35,
-        "importance": 0.731,
-        "final": 0.846
+        "region_weight": 1.25,
+        "freshness": 0.955,
+        "importance": 0.527,
+        "final": 0.587
       },
       "rank_reasons": [
-        "region:commodity_specialist*1.35",
+        "region:japan*1.25",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:oil:2",
-        "commodity:shipping:1",
-        "diplomacy:1"
+        "commodity:gold:1"
       ],
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "USA"
-    },
-    {
-      "id": "f6f45a882e8bbb7f",
-      "published_at": "2026-12-26T13:00:57+00:00",
-      "source": {
-        "id": "aljazeera_en",
-        "name": "Al Jazeera",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.aljazeera.com/news/2026/12/26/what-to-expect-as-serbia-heads-to-key-presidential-election?traffic_source=rss",
-      "category": "election",
-      "commodities": [],
-      "title": {
-        "original": "What to expect as Serbia heads to key presidential election?",
-        "original_lang": "en",
-        "ko": "세르비아가 중요한 대통령 선거를 앞두고 있는 가운데, 어떤 일이 일어날 것으로 예상되나요?"
-      },
-      "summary": "A new student-led coalition won a parliament majority in October, ending the dominance of the governing party.",
-      "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.0,
-        "region_weight": 1.4,
-        "freshness": 0.805,
-        "importance": 0.639,
-        "final": 0.754
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:election",
-        "tier:B*0.72/g1",
-        "election:presidential:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "1",
-      "country_hint": "SAU",
-      "election_type": "presidential"
+      "country_hint": "JPN"
     },
     {
       "id": "5545b92f9d7c45ef",
@@ -1174,9 +1212,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.933,
-        "importance": 0.515,
-        "final": 0.585
+        "freshness": 0.839,
+        "importance": 0.463,
+        "final": 0.526
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -1206,7 +1244,7 @@
       "title": {
         "original": "2 Women Killed By Missile Debris In Saudi Arabia Amid Houthi Attacks",
         "original_lang": "en",
-        "ko": "후티 반군 공격 속 사우디아라비아에서 미사일 파편으로 여성 2명 사망"
+        "ko": "후티 반군의 공격 속 사우디아라비아에서 미사일 파편으로 여성 2명 사망"
       },
       "summary": "They were the first deaths reported in Riyadh from such attacks since OctoberAFP",
       "scores": {
@@ -1214,9 +1252,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.933,
-        "importance": 0.515,
-        "final": 0.584
+        "freshness": 0.839,
+        "importance": 0.463,
+        "final": 0.526
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -1254,9 +1292,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.863,
-        "importance": 0.477,
-        "final": 0.53
+        "freshness": 0.776,
+        "importance": 0.429,
+        "final": 0.477
       },
       "rank_reasons": [
         "region:china*1.25",
@@ -1270,84 +1308,44 @@
       "country_hint": "CHN"
     },
     {
-      "id": "a00278c44a19493a",
-      "published_at": "2026-08-07T13:28:52+00:00",
+      "id": "6825606088550bad",
+      "published_at": "2026-12-26T23:10:00+00:00",
       "source": {
-        "id": "nhk_business",
-        "name": "NHK (Business)",
-        "region": "japan",
-        "slant": null
+        "id": "ltn",
+        "name": "Liberty Times",
+        "region": "taiwan",
+        "slant": "pan_green"
       },
-      "url": "http://www3.nhk.or.jp/news/html/20260807/k10015199711000.html",
+      "url": "https://sports.ltn.com.tw/news/breakingnews/5684733",
       "category": "commodity",
       "commodities": [
-        "oil"
+        "silver"
       ],
       "title": {
-        "original": "石油元売りに新交付金案 原油の代替調達促す 経産省会合で",
-        "original_lang": "ja",
-        "ko": "석유 정유사에 신규 보조금 안, 원유 대체 조달 촉구 경제산업성 회의에서"
+        "original": "射箭聯賽》彰化銀行二連霸大贏家 陳品安最年輕箭林之王",
+        "original_lang": "zh-TW",
+        "ko": "양궁 리그》 창화은행 2연패로 대승, 천핀안 최연소 궁사왕 등극"
       },
-      "summary": "原油の調達先を多角化するため、石油元売り会社がホルムズ海峡をはじめリスクの高いルートを避けて調達する場合、会社に対して交付金を支給するという案が7日に開かれた経済産業省の会合で新たに示されました。",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.35,
-        "importance": 0.386,
-        "final": 0.43
-      },
-      "rank_reasons": [
-        "region:japan*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:oil:2"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "JPN"
-    },
-    {
-      "id": "ff0871e664587345",
-      "published_at": "2026-12-26T15:05:21+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/world/2-women-killed-24-people-injured-in-saudi-arabia-by-debris-from-intercepted-houthi-missile/4171927",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "2 women killed, 24 people injured in Saudi Arabia by debris from intercepted Houthi missile",
-        "original_lang": "en",
-        "ko": "사우디아라비아에서 후티 반군의 미사일이 요격되면서 파편에 맞아 여성 2명이 사망하고 24명이 부상을 입었습니다."
-      },
-      "summary": "Egyptian, Syrian women killed, ‘limited’ damage reported to civilian properties in Riyadh city",
+      "summary": "第八屆2026中華企業射箭聯賽年度頒獎典禮，今年完成二連霸的彰化銀行成為最大贏家，包辦了總冠軍、黃金混雙（複合弓）、女子天團、十分箭王（複合弓）和十分箭后（反曲弓）...…",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.853,
-        "importance": 0.339,
-        "final": 0.385
+        "region_weight": 1.25,
+        "freshness": 0.96,
+        "importance": 0.381,
+        "final": 0.424
       },
       "rank_reasons": [
-        "region:turkey*1.30",
+        "region:taiwan*1.25",
         "category:commodity",
         "tier:B*0.72/g3",
-        "commodity:shipping:1"
+        "commodity:silver:1"
       ],
       "translation_status": "ok",
       "country_tier": "B",
       "info_grade": "3",
-      "country_hint": "TUR"
+      "country_hint": "TWN"
     },
     {
       "id": "c943fbf6e03040fc",
