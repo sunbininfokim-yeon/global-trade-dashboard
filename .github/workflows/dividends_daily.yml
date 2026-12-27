@@ -1,13 +1,16 @@
 name: Dividend payments daily
 
-# Refreshes New for anti/public/data/dividends_v1.json -- the ex-dividend dates
-# and per-share amounts behind the dividend calculator's per-payment table.
+# Refreshes New for anti/public/data/dividends{,_kr,_world}_v1.json -- the
+# ex-dividend dates and per-share amounts behind the dividend calculator.
+# Companies and every KRX stock/ETF/REIT run on weekdays; the ~7,000 overseas
+# ETFs and REITs run once a week (Saturday) to keep the request count down.
 # Yahoo has answered runner IPs with 429 before: symbols that fail keep their
 # previous rows, and the job fails visibly when more than 5 % did.
 
 on:
   schedule:
     - cron: '40 22 * * 1-5'
+    - cron: '40 4 * * 6'
   workflow_dispatch:
   pull_request:
     paths:
@@ -24,7 +27,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
@@ -35,7 +38,11 @@ jobs:
       - name: Fetch dividend payments
         id: build
         continue-on-error: true
-        run: python -u tools/ops/fetch_dividends.py
+        env:
+          GROUPS_TO_RUN: ${{ github.event.schedule == '40 22 * * 1-5' && 'core kr' || github.event.schedule == '40 4 * * 6' && 'world' || 'core kr world' }}
+        run: |
+          pip install -q openpyxl
+          python -u tools/ops/fetch_dividends.py $GROUPS_TO_RUN
       - name: Commit refreshed data
         if: github.ref == 'refs/heads/main'
         shell: bash
@@ -43,7 +50,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add 'New for anti/public/data/dividends_v1.json'
+          git add 'New for anti/public/data'/dividends*_v1.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh dividend payments'
           for attempt in 1 2 3; do
