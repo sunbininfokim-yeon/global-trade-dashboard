@@ -115,7 +115,6 @@
 }
 .ru-date label:has([data-grey])::after { content:""; width:12px; height:12px; background:#b9b9b9 }
 .ru-map .ru-focused text { font-size:5px; stroke-width:1.1px }
-.ru-map .ru-focused circle { r:1.5px; stroke-width:.4px }
 .ru-focused :is(.ru-front,.ru-regions,.ru-grey) path { vector-effect:non-scaling-stroke }
 .ru-wrap .ru-talks summary small { display:inline }
 .ru-trend { background:#0a1421; border-radius:8px; padding:10px 12px; font-size:13px }
@@ -131,3 +130,41 @@
 .ru-key b:first-child { color:#ffcc27 }
 .ru-key b+b { color:#24e2ff }
 .ru-map .ru-hint { color:#9bf0de; font-size:13px }
+.ru-layers,.ru-layers label,.ru-pin-key { display:flex; gap:9px; flex-wrap:wrap; align-items:center; font-size:13px }
+.ru-layers { margin:12px 0 6px }
+.ru-layers label { gap:5px }
+.ru-layers select { padding:5px 7px; max-width:100% }
+.ru-layers [data-pick] { min-width:115px; flex:1 1 115px }
+.ru-pin-key { font-size:12px; gap:3px 10px }
+.ru-pin-key b { margin-right:auto }
+.ru-sites [data-site] { cursor:pointer }
+.ru-sites [data-site]:hover { opacity:1; filter:drop-shadow(0 0 2px white) }
+.ru-map .ru-front path { fill-opacity:.52 }
+.ru-active { margin-bottom:14px }
+.ru-active>small:first-child,.ru-pair section>small:first-child { color:var(--mint); font-weight:600 }
+.ru-active>h3,.ru-capital>h3 { margin:14px 0 6px }
+.ru-active .ru-links { margin:6px 0 }
+.ru-active .ru-links button { font-size:12px; padding:5px 7px }
+.ru-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; font-size:13px }
+.ru-pair h2 { margin:3px 0 10px; font-size:21px }
+.ru-pair .ru-stat { padding:10px; background:#18293a; border-radius:6px }
+.ru-pair .ru-stat b { color:#80e7d5; font-size:15px }
+.ru-rowlist { display:grid; gap:5px; max-height:280px; overflow:auto; margin:10px 0; scrollbar-width:thin }
+.ru-rowlist button { text-align:left; padding:8px 10px }
+.ru-rowlist span { font-size:12px }
+.ru-rowlist b { display:block; font-size:14px }
+.ru-capital>button { margin:2px 5px 2px 0; text-align:left }
+.ru-works details { margin-top:16px }
+@media(max-width:920px) {
+    .ru-pair { grid-template-columns:minmax(0,1fr) }
+    .ru-grid { grid-template-columns:minmax(0,1fr) }
+}
+.ru-owners,.ru-severity { margin:16px 0 0; padding:12px; background:#0a1421; border-radius:8px }
+.ru-owners summary { padding:5px 0; border-top:1px solid var(--edge); font-size:12px }
+.ru-owners summary b { color:#ffbd47 }
+.ru-owners .ru-links,.ru-owners small { margin:4px 0 8px }
+.ru-severity div { margin-top:9px; background:linear-gradient(to top,#2c3d51 5px,transparent 5px) }
+.ru-severity div b { float:right; color:#ffbb91 }
+.ru-severity i { display:block; margin-top:4px; height:5px; background:#f09970 }
+.ru-map .ru-labels text:not(.sea) { font-size:12px; stroke-width:2.5px }
+.ru-map .ru-focused .ru-labels text:not(.sea) { font-size:5px; stroke-width:1px }

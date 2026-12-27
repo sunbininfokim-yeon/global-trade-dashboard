@@ -1,5 +1,32 @@
 {
   "sources": {
+    "ingGroup":["Metinvest 주요 자회사","https://metinvestholding.com/en/contacts/assets-contacts"],
+    "ingStop":["Metinvest 경영진 인터뷰","https://metinvestholding.com/en/media/news/2025-rk-bude-skladnim-cherez-prodovzhennya-bojovih-dj-pdvischennya-tarifv-derzhmonopolyami-ta-kadrovij-golod-oleksandr-vodovz"],
+    "pw":["IMF PortWatch","https://portwatch.imf.org/"],
+    "berPort":["Seabay","https://www.seabaycargo.com/seaport/detail/Berdyansk_Ukraine_UAERD.html"],
+    "odPort":["MarineLink","https://ports.marinelink.com/ports/port/odessa"],
+    "odCargo":["EISA","https://www.eisa.com.ua/en/port/odesa/"],
+    "khPort":["Wilhelmsen","https://www.wilhelmsen.com/contacts-locations/locations/europe/ukraine/ports/kherson/"],
+    "closed":["우크라이나 항만 폐쇄 명령 256호","https://www.kmu.gov.ua/news/ministerstvom-infrastrukturi-ukrayini-prijnyato-nakaz-shchodo-zakrittya-okremih-morskih-portiv"],
+    "donWorks":["도네츠크 주정부 202쪽","https://dn.gov.ua/storage/app/sites/1/NewsODA2025/II_kvartal/05.05/30901052025.pdf#page=202"],
+    "khWorks":["하르키우 지역개발전략","https://gisrr.gov.ua/strategy-region/3753350125615842816"],
+    "dnWorks":["우크라이나 인권위원 2025년 연보","https://www.ombudsman.gov.ua/storage/app/media/uploaded-files/2-22042026-0951-shchorichna-dopovid-upovnovazhenogo-2025.pdf#page=498"],
+    "ksWorks":["우크라이나 내각","https://www.kmu.gov.ua/news/na-zvilnenykh-terytoriiakh-khersonskoi-oblasti-rozchyshcheno-vid-naslidkiv-vedennia-boiovykh-dii-245-kilometriv-avtoshliakhiv"],
+    "ruWorks":["쿠르스크 교통부 인용 · 46TV","https://46tv.ru/odnoj-strokoj/v-kurske/229985-v-prigraniche-kurskoj-oblasti-razbito-okolo-1000-km-dorog.html"],
+    "ruPhase":["코메르산트","https://www.kommersant.ru/doc/9079277"],
+    "roads":["KSE 표 10","https://kse.ua/wp-content/uploads/2025/02/KSE_Damages_Report-November-2024---ENG.pdf#page=18"],
+    "pok":["Metinvest 인수 공시","https://metinvestholding.com/en/media/news/metinvest-pokupaet-krupnejshego-proizvoditelya-koksuyuschegosya-uglya-v-ukraine"],
+    "pokStop":["Metinvest 2025 연차보고서","https://www.metinvestholding.com/Content/Entities/Report/40/ua/Metinvest_Annual_Report_2025.pdf#page=109"],
+    "zz":["CJI 조사보도","https://investigator.org.ua/en/investigations/280041/"],
+    "anglo":["Black Iron 계약 발표","https://blackiron.com/news/black-iron-signs-binding-documentation-with-anglo-american/"],
+    "obDebt":["Forbes Russia","https://www.forbes.ru/biznes/568588-kommersant-soobsil-o-vozmoznom-poavlenii-novogo-investora-u-donskogo-antracita"],
+    "usGok":["미 재무부","https://home.treasury.gov/news/press-releases/jy1402"],
+    "ofac":["OFAC 신규투자","https://ofac.treasury.gov/faqs/1049"],
+    "sales":["OFAC 물품 수출","https://ofac.treasury.gov/faqs/1051"],
+    "euRu":["EU 이사회","https://www.consilium.europa.eu/en/policies/sanctions-against-russia/"],
+    "kotraRu":["KOTRA 역제재 안내","https://dream.kotra.or.kr/kotranews/cms/news/actionKotraBoardDetail.do?CONTENTS_NO=1&MENU_ID=130&SITE_NO=3&bbsGbn=246&bbsSn=246&pNttSn=215256"],
+    "sdn":["OFAC SDN","https://sanctionslist.ofac.treas.gov/Home/SdnList"],
+    "subsoil":["우크라이나 지질청 경매 사례","https://www.geo.gov.ua/derzhheonadra-oholosyly-pershi-auktsiony-2025-roku/"],
     "deep": ["DeepStateMap", "https://deepstatemap.live/"],
     "bbg": ["Black Bird Group", "https://blackbirdgroup.fi/map/"],
     "acled": ["ACLED", "https://acleddata.com/monitor/ukraine-conflict-monitor"],
@@ -53,6 +80,37 @@
     "front": ["DeepState · cyterat 자료실", "https://github.com/cyterat/deepstate-map-data"],
     "un": ["유엔 총회 결의", "https://mandates.un.org/mandate/A/RES/ES-11/4"],
     "export": ["전략물자관리시스템", "https://www.yestrade.go.kr/"]
+  },
+  "otherPorts":[
+    {"id":"ua-ods","name":"오데사","original":"Odesa","region":"UA-51","xy":[30.7439,46.4992],"source":"odPort","cargo":["건화물","석유","컨테이너","식물유"]},
+    {"id":"ua-erd","name":"베르댠스크","original":"Berdyansk","region":"UA-23","xy":[36.76300045,46.7592106],"source":"berPort","cargo":[]},
+    {"id":"ua-khe","name":"헤르손","original":"Kherson","region":"UA-65","xy":[32.612764,46.618727],"source":"khPort","cargo":[]}
+  ],
+  "works":{
+    "UA-14":[
+      ["2025.01.12","피해 시설 105,402곳 · 총면적 2,630만 ㎡","주택과 기반시설을 포함한 피해 시설 중 58,546곳이 중대 피해를 입었다. 총면적은 미장할 벽·천장 면적과 다르며 아래 주택·교량을 포함한다.","donWorks"],
+      ["2025.01.12","주택 피해 94,191동 · 중대 50,348동","단독 87,348동 중 46,731동, 다층 주택 6,843동 중 3,617동이 중대 피해를 입었다. 중대 피해는 전파와 구분한다.","donWorks"],
+      ["2025.01.12","교량 70곳 · 역 17곳 피해","교량 58곳과 역 6곳이 중대 피해를 입었다. 생활기반시설은 633곳 중 391곳, 산업시설은 222곳 중 176곳의 피해가 중대했다.","donWorks"]
+    ],
+    "UA-63":[["2024.11.01","지방도로 3,986.2㎞ · 교량 30곳 피해","도로는 전파 1,568.4㎞와 부분 파손 2,417.8㎞, 교량은 전파 28곳과 부분 파손 2곳으로 집계됐다.","khWorks"]],
+    "UA-12":[["2025년 피해 집계","시설 5,910곳 파손","단독주택 2,885동, 공동주택·기숙사 645동, 교육시설 75곳, 의료시설 15곳을 포함한다.","dnWorks"]],
+    "UA-65":[["2022.12.21 · 복구 실적","수복지 도로 245㎞ 정리","잔해를 치운 연장이다. 포장 복구 완료나 전체 피해 연장과 구분한다.","ksWorks"]],
+    "RU-KRS":[["2025년 예비조사","접경 도로 1,000㎞ 초과 피해","주 교통당국은 교량 등 인공 구조물 피해도 연장 약 2㎞로 추정했다. 확정 공사량은 미공개다.","ruWorks"],["2026.11.02 · 복구 진행","공공시설 14곳 준공 임박","주지사는 학교 3곳, 유치원 2곳, 보건시설 3곳 등 1단계 복구 현황을 발표했다.","ruPhase"]]
+  },
+  "severity":{
+    "UA-14":["2025.01.12","중대 피해","donWorks",[["주택",50348,94191,"동"],["교량",58,70,"곳"],["철도역",6,17,"곳"]]],
+    "UA-63":["2024.11.01","전파","khWorks",[["지방도로",1568.4,3986.2,"㎞"],["교량",28,30,"곳"]]]
+  },
+  "mineCases":{
+    "gem-giomt:P100000128369":["2024.12","Metinvest · 인훌레츠 생산 중단","Metinvest는 Ingulets GOK를 주요 자회사로 명시했다. 경영진은 경쟁력 약화를 중단 배경으로 설명했다. 신규 투자 조건은 미확인이다.","ingGroup","ingStop"],
+    "gem-gcmt:M0983":["2021~2025","Metinvest · 지배지분 인수 후 조업 중단","2021년 지배지분을 인수했다. 2024년 말~2025년 초 안전 문제로 중단했다. 재가동에는 현장 접근권과 복구 사업 주체 확인이 먼저다. 외부 지분 매각 공고는 확인되지 않았다.","pok","pokStop"],
+    "gem-giomt:P100000129338":["2025.11","ZZRK · 주주와 현장 운영권 분쟁","CJI는 기존 주요 주주로 Zaporizhstal, 슬로바키아 Minerfin, 체코 KSK Consulting을 지목했다. 점령 이후 별도 러시아 법인이 운영한다는 보도가 있어 기존 주주의 권리 이전을 단정할 수 없다.","zz"],
+    "gem-giomt:P100000129461":["2024.11","Black Iron × Anglo American · 계약 체결","400만 달러 로열티 투자와 생산물 인수권, 향후 건설 자금 참여 권리를 약정했다. 신규 투자자의 참여 가능성은 기존 계약의 우선권과 잔여 자금 수요에 달려 있다.","anglo"],
+    "gem-gcmt:M1272":["2026년 보도","오부홉스카야 · 채권 인수 보도","루스카야 프로미슐렌나야 콤파니야가 운영사 채권을 매입한 것으로 보도됐다. 채권자 변경과 광산 지분 이전은 구분해야 한다.","obDebt"],
+    "gem-gcmt:M4247":["2026년 보도","돈스코이 안트라치트 · 채권 인수 보도","운영사 채무에 대한 채권 인수 보도가 있다. 광업권 이전과 신규 투자자 모집은 미확인이다.","obDebt"],
+    "gem-giomt:P100000128790":["2023.04","Metalloinvest · 제재 이력","미 재무부가 그룹의 미국 제재 지정을 발표했다. 거래일 기준 해당 법인과 지분 관계를 별도로 확인해야 한다.","usGok"],
+    "gem-giomt:P100000128817":["2023.04","Metalloinvest · 제재 이력","미 재무부가 그룹의 미국 제재 지정을 발표했다. 거래일 기준 해당 법인과 지분 관계를 별도로 확인해야 한다.","usGok"],
+    "gem-giomt:P100000128823":["자원 모니터 · 2026.12","Severstal · 모회사 제재 기록","자원 모니터는 모회사 Severstal PJSC를 미국 SDN 명단 등과 연결한다. 자회사 지분과 제재 적용 범위를 재확인해야 한다.","sdn"]
   },
   "talks": {
     "asOf": "2026-12-27",

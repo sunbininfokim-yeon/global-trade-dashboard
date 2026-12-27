@@ -75,6 +75,37 @@ def mines(country, regions):
                    source=f['source']['dataset'], release=f['source']['release'])
 
 
+# PortWatch centroids are sometimes offshore. Assign the coastal region by port ID.
+PORT_REGIONS = {
+    'RU-ROS': {'1112':'로스토프나도누','1249':'타간로크','2010':'아조프'},
+    'RU-KDA': {'1283':'템류크','1326':'투압세','1413':'예이스크','833':'노보로시스크','978':'타만'},
+    'UA-51': {'1419':'피우덴니','2001':'이즈마일','2002':'레니','489':'초르노모르스크'},
+    'UA-40': {'2466':'세바스토폴'}, 'UA-43': {'559':'케르치'},
+    'UA-14': {'707':'마리우폴'}, 'UA-48': {'782':'미콜라이우'}
+}
+
+
+def ports():
+    data = json.loads((DATA / 'resource_ports_v1.json').read_text())
+    ref = {'port'+key: (area, label) for area, group in PORT_REGIONS.items()
+           for key, label in group.items()}
+    for country in data['countries']:
+        if country['iso3'] not in ('UKR', 'RUS'):
+            continue
+        for row in country['ports']:
+            if row['portid'] not in ref:
+                continue
+            area, label = ref.pop(row['portid'])
+            yield dict(id=row['portid'], region=area, xy=row['coordinates'], name=label,
+                       original=row['name'], locode=row['locode'], source='pw',
+                       cargo=row.get('industries') or [], date=country['latest_date'],
+                       bulk=row['year'].get('dry_bulk'))
+    if ref:
+        raise ValueError(f'Review missing PortWatch records {ref}')
+    study = json.loads((DATA / 'ru_ua_study_v1.json').read_text())
+    yield from study['otherPorts']
+
+
 def grey_layer(snapshot):
     data = (json.loads(snapshot.read_text()) if snapshot else
             fetch('https://deepstatemap.live/api/history/last'))
@@ -123,7 +154,7 @@ def build(archive, snapshot):
         grey[day] = areas
     elif day > max(frames):
         print('waiting for matching occupation archive', day)
-    out.write_text(json.dumps(dict(regions=regions, mines=sites, frames=dict(sorted(frames.items())), grey=grey),
+    out.write_text(json.dumps(dict(regions=regions, mines=sites, ports=list(ports()), frames=dict(sorted(frames.items())), grey=grey),
                               ensure_ascii=False, separators=(',', ':')) + '\n')
     print(len(regions), len(sites), len(frames), max(frames))
 

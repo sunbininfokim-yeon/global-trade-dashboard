@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mortar, validFrame, deepFrame, strips, overlapShare } from '../ru-ua/index.js';
+import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km } from '../ru-ua/index.js';
 
 const read = kind => JSON.parse(readFileSync(new URL('../../../public/data/ru_ua_' + kind + '_v1.json',import.meta.url)));
 const study = read('study');
-const { regions, mines, frames, grey } = read('map');
+const { regions, mines, ports, frames, grey } = read('map');
 
 test('housing, damage and cropland use distinct units and missingness', () => {
     assert.equal(Object.keys(regions).length,33);
@@ -102,4 +102,50 @@ test('area comparison clips at region boundaries and counts overlap only once', 
     assert.equal(overlapShare(region,strips([])),0);
     assert.equal(overlapShare(region,strips([rect(34,2),rect(35,1)])),50);
     assert.equal(overlapShare(region,strips([rect(35,2)])),100);
+});
+
+test('facility identifiers, port metadata, ownership and damage evidence are traceable', () => {
+    const linked=key=>assert.equal(new URL(study.sources[key][1]).protocol,'https:');
+    assert.equal(ports.filter(p=>p.source==='pw').length,16);
+    assert.equal(ports.length,19);
+    assert.equal(new Set([...mines,...ports].map(f=>f.id)).size,ports.length+mines.length);
+    for (const p of ports) {
+        assert.ok(regions[p.region] && p.xy.length===2 && p.xy.every(Number.isFinite));
+        assert.ok(Array.isArray(p.cargo));
+        linked(p.source);
+    }
+    assert.ok(km([37.505,47.054],ports.find(p=>p.id==='port707').xy)<1);
+    for (const [id,row] of Object.entries(study.mineCases)) {
+        assert.ok(mines.some(m=>m.id===id));
+        assert.ok(row.length>=4);
+        row.slice(3).forEach(linked);
+    }
+    for (const [id,rows] of Object.entries(study.works)) {
+        assert.ok(regions[id]);
+        rows.forEach(row=>row.slice(3).forEach(linked));
+    }
+    for (const [id,[date,,source,rows]] of Object.entries(study.severity)) {
+        assert.ok(study.works[id].some(r=>r[0]===date && r.includes(source)));
+        assert.ok(rows.every(([,heavy,total])=>heavy>=0 && heavy<=total && total>0));
+    }
+});
+
+test('contact samples skip coasts and seams shared by adjacent occupied polygons', () => {
+    const rect=(x,u)=>[[[x,47],[u,47],[u,48],[x,48],[x,47]]];
+    const land=strips([rect(34,37)]);
+    assert.deepEqual(contactSamples(land,[rect(34,37)]),[]);
+    const line=contactSamples(land,[rect(35,36),rect(36,37)]);
+    assert.ok(line.length>50 && line.every(([x])=>x===35));
+    assert.ok(Math.abs(km([35,47],[35,48])-111.2)<0.1);
+});
+
+test('dated contact distances change the nearby set while retaining surveyed status', () => {
+    const land=strips(Object.entries(regions).filter(([k])=>k.startsWith('UA')).flatMap(([,r])=>r.geometry));
+    function counts(date) {
+        const line=contactSamples(land,frames[date]);
+        const near=f=>line.some(pt=>km(pt,f.xy)<=50);
+        return [mines.filter(near).length,mines.filter(m=>m.status==='shut_in'&&near(m)).length,ports.filter(near).length];
+    }
+    assert.deepEqual(counts('2026-12-26'),[35,14,3]);
+    assert.deepEqual(counts('2024-12-31'),[43,18,3]);
 });
