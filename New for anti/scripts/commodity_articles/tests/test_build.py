@@ -141,6 +141,23 @@ class Events(unittest.TestCase):
         self.assertEqual([(e["id"], e["name_ko"], e["count"], e["stage"], e["effects"][1]["dir"]) for e in found], [("x:zwe-li", "짐바브웨 리튬 수출 금지", 2, "in_force", "down")])
         self.assertEqual(found[0]["told"], "considered")
 
+    def test_a_sweep_compares_events_that_missed_each_other(self):
+        rows = [self.row("a", "x"), self.row("b", "y")]
+        first = E.group(rows, [], today=self.TODAY, merge=lambda prompt: [], ask=lambda prompt: [
+            dict(n=n, flows=True, country="ZWE", cause="trade", move="export_curb", stage="in_force", size="", name_ko=f"금지 {n}") for n in (0, 1)])
+        self.assertEqual(len(first), 2)
+        carried = dict(previous={"events": first, "items": rows}, today=self.TODAY, ask=lambda prompt: self.fail("asked"))
+        again = lambda: [self.row("a", "x"), self.row("b", "y")]
+        E.group(again(), [], merge=lambda prompt: self.fail("asked"), **carried)
+        swept = E.group(again(), [], merge=lambda prompt: [{"same": [0, 1], "name_ko": "금지"}], sweep=True, **carried)
+        self.assertEqual([e["count"] for e in swept], [2])
+
+    def test_every_curated_control_has_a_home(self):
+        config = Path(B.__file__).parents[1] / "commodity_reports" / "config" / "commodities.json"
+        labels = {k: v["label_ko"] for k, v in json.loads(config.read_text(encoding="utf-8"))["commodities"].items()}
+        modules = [json.loads((B.DATA / "export_controls" / f"{n}.json").read_text(encoding="utf-8")) for n in ("agri", "energy", "minerals")]
+        self.assertEqual({c["id"] for m in modules for c in m["controls"]} - {c["id"] for c in B.controls_in(modules, labels)}, set())
+
     def test_the_monthly_limit_stops_the_calls(self):
         purse = budget.Budget({"2026-12": {"in": 0, "out": 10 ** 6, "calls": 9}}, "2026-12")
         self.assertFalse(purse.open)

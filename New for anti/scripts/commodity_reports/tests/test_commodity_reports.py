@@ -881,7 +881,7 @@ class ExportControlTranslationTests(unittest.TestCase):
 
     HTML = """
       <a href="https://aqygzj.mofcom.gov.cn/qdml/art/2026/art_bbbb0000000000000000000000000001.html">关于对钕铁硼永磁材料相关物项实施出口管制的公告</a>
-      <a href="https://aqygzj.mofcom.gov.cn/qdml/art/2026/art_bbbb0000000000000000000000000002.html">关于对镓、锗相关物项实施出口管制的公告</a>"""
+      <a href="https://aqygzj.mofcom.gov.cn/qdml/art/2026/art_bbbb0000000000000000000000000002.html">关于对碲、铋相关物项实施出口管制的公告</a>"""
 
     def _build(self, annotator, previous=None):
         from commodity_reports import build as build_mod
@@ -916,9 +916,9 @@ class ExportControlTranslationTests(unittest.TestCase):
             "钕铁硼": {"en": "Announcement on export controls on NdFeB (neodymium-iron-boron) permanent magnet items",
                      "ko": "네오디뮴 영구자석 품목 수출통제 공고", "measure": "export_restriction",
                      "items": ["ndfeb permanent magnets"], "targets": []},
-            "镓": {"en": "Announcement on export controls on gallium and germanium items",
-                   "ko": "갈륨·게르마늄 품목 수출통제 공고", "measure": "export_restriction",
-                   "items": ["gallium", "germanium"], "targets": []},
+            "碲": {"en": "Announcement on export controls on tellurium and bismuth items",
+                   "ko": "텔루륨·비스무트 품목 수출통제 공고", "measure": "export_restriction",
+                   "items": ["tellurium", "bismuth"], "targets": []},
         }
         calls = []
 
@@ -938,17 +938,17 @@ class ExportControlTranslationTests(unittest.TestCase):
         board = [by_id[i] for i in doc["boards"]["export_controls"]]
         self.assertEqual(len(board), 2)
         magnet = next(it for it in board if "钕铁硼" in it["title"]["original"])
-        gallium = next(it for it in board if "镓" in it["title"]["original"])
+        tellurium = next(it for it in board if "碲" in it["title"]["original"])
         # The Chinese title names no tracked commodity; its English does.
         self.assertEqual(magnet["commodities"], ["rare_earths"])
         self.assertTrue(magnet["title"]["en"].startswith("Announcement on export controls"))
         self.assertEqual(magnet["title"]["ko"], "네오디뮴 영구자석 품목 수출통제 공고")
         # Not a dashboard commodity -- kept for the export-controls window anyway.
-        self.assertEqual(gallium["commodities"], [])
-        self.assertEqual(gallium["control"]["items"], ["gallium", "germanium"])
-        self.assertEqual(gallium["control"]["measure"], "export_restriction")
-        self.assertEqual(gallium["control"]["issuer"], "CHN")
-        self.assertEqual(gallium["control"]["extracted_by"], "gemini")
+        self.assertEqual(tellurium["commodities"], [])
+        self.assertEqual(tellurium["control"]["items"], ["bismuth", "tellurium"])
+        self.assertEqual(tellurium["control"]["measure"], "export_restriction")
+        self.assertEqual(tellurium["control"]["issuer"], "CHN")
+        self.assertEqual(tellurium["control"]["extracted_by"], "gemini")
         self.assertEqual(doc["translation"]["annotated"], 2)
         self.assertEqual(calls, [2])
 
@@ -1341,6 +1341,14 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertNotIn("uranium", hits, title)
             self.assertNotIn("uranium_ore", hits, title)
 
+    def test_minor_goods_are_tagged_without_catching_lookalikes(self):
+        tag = CommodityTagger.from_config(cfg("commodities.json")).tag
+        for title, key in (("China tightens antimony export licences", "antimony"), ("Indonesia ferronickel exports rise", "ferroalloys"),
+                           ("Morocco phosphate rock output up", "phosphate"), ("Russia sets barley export quota", "barley"), ("Ukraine sunflower oil duty", "sunflower")):
+            self.assertIn(key, tag(title), title)
+        for title in ("Chipmaker unveils silicon wafer", "Sunflower festival opens", "Quartz watch sales climb", "Lithium iron phosphate battery plant opens"):
+            self.assertFalse({"silicon", "sunflower", "phosphate"} & set(tag(title)), title)
+
     def test_manganese_ore_still_lands_in_manganese(self):
         self.assertIn("manganese", self.tagger.tag("Gabon manganese ore exports to China"))
         self.assertIn("manganese", self.tagger.tag("加蓬锰矿出口"))
@@ -1672,6 +1680,8 @@ class NewsFilterTests(unittest.TestCase):
         self.assertTrue(nf.trusted_outlet("https://www.thejakartapost.com", trusted))
         self.assertFalse(nf.trusted_outlet("https://prnewswire.com", trusted))      # press-release wires are not news
         self.assertFalse(nf.trusted_outlet("https://someblog.example", trusted))
+        self.assertTrue(nf.trusted_outlet("https://www.aa.com.tr", trusted))
+        self.assertFalse(nf.trusted_outlet("https://other.com.tr", trusted))  # one outlet, not a whole country suffix
         self.assertFalse(nf.trusted_outlet(None, trusted))
 
     def test_same_story_needs_most_of_the_words_not_just_the_commodity(self):

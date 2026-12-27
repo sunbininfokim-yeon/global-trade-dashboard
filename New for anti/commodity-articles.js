@@ -36,6 +36,7 @@
     const goodsOf = (d, key) => new Set((key === 'oil_gas' ? ['oil', 'gas'] : [key]).flatMap((k) => d.goods[k] || [k]));
     /** Articles for the view: a commodity, or the power stations / ports it asks for. */
     function rowsFor(d, v) {
+        if (v.all) return d.items.filter((r) => !v.iso || r.countries.includes(v.iso));
         const goods = goodsOf(d, v.key);
         return d.items.filter((r) => {
             if (v.iso && !r.countries.includes(v.iso)) return false;
@@ -81,7 +82,7 @@
         const site = rows.find((r) => r.facilities?.length);
         return `<article class="cm-news${edge ? ` cm-edge cm-edge-${edge}` : ''}">
             <div class="cm-top"><span class="cm-pill">${esc(d.stages[e.stage])}</span><b class="cm-name">${esc(e.name_ko)}</b></div>
-            <span class="cm-meta">${esc([v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', control ? '수출통제 모니터 등재' : '', e.told ? `최근 보도는 ‘${d.stages[e.told]}’` : '', control && !news.length ? `시작 ${e.last}` : `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
+            <span class="cm-meta">${esc([v.all ? e.commodities.slice(0, 3).map((c) => d.commodity_labels?.[c] || c).join('·') : '', v.iso ? '' : e.countries.map((c) => place(d, v, c)).join('·'), d.causes[e.cause], e.size ? `제목에 적힌 규모: ${e.size}` : '', control ? '수출통제 모니터 등재' : '', e.told ? `최근 보도는 ‘${d.stages[e.told]}’` : '', control && !news.length ? `시작 ${e.last}` : `최근 ${e.last}`].filter(Boolean).join(' · '))}</span>
             ${effects ? `<div class="cm-top">${effects}</div>` : ''}${site ? sitesHtml(site, v.iso) : ''}
             ${control ? `<details class="cm-more"><summary>조치 내용</summary><p class="cm-text">${esc(control.summary_ko)}</p><p class="cm-meta">${control.basis === 'reported' ? '보도 기준 · ' : ''}출처 ${link({ ...control, title: control.agency, title_ko: null })}</p></details>` : ''}
             ${news.length ? `<details class="cm-more"><summary>기사 ${news.length}건</summary><ul class="cm-events">${news.map(one).join('')}</ul></details>` : ''}</article>`;
@@ -97,7 +98,7 @@
 
     /** v: { iso, key, kind: 'power' | 'port' | null, type, site: id | null, who, what, nameOf } */
     function panelHtml(v, d = doc) {
-        const title = `<p class="section-title">${esc(v.who)} ${esc(v.what)} 기사·보고서</p>`;
+        const title = `<p class="section-title">${esc(v.who)} ${v.all ? '전체 품목' : esc(v.what)} 기사·보고서</p>`;
         if (!d) return `<div class="cm-card">${title}${failed ? '<p class="rm-small rm-dim">기사를 불러오지 못했습니다.</p>' : '<p class="ec-empty">기사를 불러오는 중…</p>'}</div>`;
         const rows = rowsFor(d, v);
         const count = (t) => rows.filter((r) => r.type === t).length;
@@ -108,6 +109,7 @@
         return `<div class="cm-card">${v.site ? `<p class="section-title">${own.length ? `${esc(siteName)} 기사 ${own.length}건` : '이 시설 기사'}</p>
                 ${own.length ? listHtml(d, own, '-') : '<p class="rm-small rm-dim">연결된 기사를 찾지 못했습니다. 소식이 없다는 뜻은 아닙니다.</p>'}` : ''}
             ${title}
+            <div class="ec-filters" role="group" aria-label="품목 범위">${[['', v.what], ['1', '전체 품목']].map(([k, name]) => `<button type="button" class="ec-filter${!!k === !!v.all ? ' is-on' : ''}" aria-pressed="${!!k === !!v.all}" data-ca-all="${k}">${esc(name)}</button>`).join('')}</div>
             <div class="ec-filters" role="group" aria-label="기사 종류">${TYPE_ORDER.map((t) => `<button type="button" class="ec-filter${t === type ? ' is-on' : ''}" aria-pressed="${t === type}" data-ca-type="${t}"${count(t) ? '' : ' disabled'}>${esc(d.types[t])}<span>${count(t)}</span></button>`).join('')}</div>
             <p class="cm-meta">${NOTE[type]}</p>
             ${!shown.length ? '<p class="rm-small rm-dim">모아 둔 자료가 없습니다. 소식이 없다는 뜻은 아닙니다.</p>' : type === 'issue' ? issuesHtml(d, shown, v) : listHtml(d, shown, v.iso)}
@@ -116,12 +118,16 @@
 
     let host = null; // { el, view(): v, pick(siteId) }
     let picked = null;
+    let allFor = null; // the commodity whose view was widened to all; choosing another narrows it again
     let last = '';
     /** Repaint when what is chosen on the left has changed. */
     function paint() {
         if (!host) return;
         const v = { ...host.view(), type: picked };
-        const now = JSON.stringify([v.iso, v.key, v.kind, v.site, picked, !!doc, failed]);
+        const chosen = `${v.key}|${v.kind || ''}`;
+        if (allFor !== chosen) allFor = null;
+        v.all = !!allFor;
+        const now = JSON.stringify([v.iso, v.key, v.kind, v.site, v.all, picked, !!doc, failed]);
         if (now === last) return;
         last = now;
         host.el.innerHTML = panelHtml(v);
@@ -135,6 +141,7 @@
             el.addEventListener('click', (e) => {
                 const b = e.target.closest('button');
                 if (b?.dataset.caType) { picked = b.dataset.caType; paint(); }
+                else if (b?.dataset.caAll !== undefined) { const v = host.view(); allFor = b.dataset.caAll ? `${v.key}|${v.kind || ''}` : null; paint(); }
                 else if (b?.dataset.caSite) host?.pick(b.dataset.caSite);
             });
         }

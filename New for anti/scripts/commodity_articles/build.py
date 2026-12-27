@@ -18,6 +18,7 @@ and the news about it read as one supply event (user, 2026-12-26). classify.py t
 events.py sorts supply issues into events.
 """
 import argparse
+import copy
 import datetime as dt
 import json
 import re
@@ -55,13 +56,16 @@ def article(kind, id_, date, title, title_ko, url, agency, commodities, countrie
 
 
 # Goods the controls name more finely than the articles do. Goods with no counterpart are left to their own monitor.
-CONTROL_GOODS = {"petroleum_products": "light_oils", "jet_fuel": "light_oils", "rapeseed": "canola", "coal": "thermal_coal"}
+CONTROL_GOODS = {"petroleum_products": "light_oils", "jet_fuel": "light_oils", "rapeseed": "canola", "coal": "thermal_coal",
+                 "sunflower_oil": "sunflower", "sunflower_seed": "sunflower", "quartz": "silicon", "lithium_black_mass": "lithium"}
 CONTROL_WORDS = {"ban": "수출 금지", "quota": "수출 쿼터", "duty": "수출세", "licensing": "수출 허가제", "state_trading": "국영 수출 창구", "levy": "수출 부담금", "min_price": "최저수출가"}
 # Where the control covers only part of a commodity, the name has to say which part.
 CONTROL_PART = {"idn-nickel-ore": "니켈 원광·정광", "idn-bauxite": "보크사이트 원광·정광", "idn-copper-ore-concentrate": "구리 원광·정광", "idn-tin-ore-ingot": "주석",
                 "idn-manganese-chromium-ore": "망간·크롬 원광·정광", "tza-raw-minerals": "금속 원광·정광", "zwe-lithium-ore-concentrates": "리튬 원광·정광",
                 "gab-manganese": "망간 원광", "rus-fuel-products": "휘발유·경유 등", "rus-jet-fuel": "제트연료", "chn-refined-fuels": "정제유", "chn-fuel-products": "정제유",
-                "chn-fertilizer": "비료", "chn-rare-earths": "중희토류 7종", "cod-cobalt": "채굴 코발트"}
+                "chn-fertilizer": "비료", "chn-rare-earths": "중희토류 7종", "cod-cobalt": "채굴 코발트",
+                "chn-antimony-superhard": "안티모니·초경질재료", "chn-tungsten-indium": "텅스텐·텔루륨·비스무트·몰리브덴·인듐", "ago-quartz": "석영",
+                "ind-lithium-black-mass": "리튬 배터리 블랙매스", "rus-sunflower-oil": "해바라기유·해바라기씨"}
 CONTROL_STAGE = {"watch": "considered", "lifted": "ended"}
 
 
@@ -148,11 +152,15 @@ def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     purse = budget.Budget(previous.get("usage"), today[:7])
     controls = controls_in([m for m in (maybe(f"export_controls/{n}.json") for n in ("agri", "energy", "minerals")) if m], reports["commodity_labels"])
     rows = merge(collect(reports, measures, maybe("facility_news_v1.json"), maybe("resource_news_v1.json"), controls))
+    # Once a week every live event is compared again, so pieces that missed each other meet.
+    sweep = not patient and (previous.get("swept") or "") <= events.back(today, 7)
+    before = copy.deepcopy(purse.ledger)
     classify.sort_articles(rows, previous.get("items", ()), answer or (lambda items: classify.ask(items, purse)), patient)
-    found = events.group(rows, measures["measures"], previous, purse, today, detail, detail, patient, controls)
+    found = events.group(rows, measures["measures"], previous, purse, today, detail, detail, patient, controls, sweep=sweep)
+    asked = purse.ledger != before  # a stopped or missing Gemini must not use up the week's look
     names = {k: v["name_ko"] for k, v in reports.get("country_names", {}).items() if v.get("name_ko")}
     return {"schema_version": SCHEMA, "types": classify.TYPES, "causes": events.CAUSES, "stages": events.STAGES, "generated_at": reports["generated_at"],
-            "goods": GOODS, "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
+            "goods": GOODS, "commodity_labels": reports["commodity_labels"], "swept": today if sweep and asked else previous.get("swept"), "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
 
 
 def main(argv=None):
