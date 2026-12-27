@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km } from '../ru-ua/index.js';
+import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km, selectReports, rankedShares } from '../ru-ua/index.js';
 
 const read = kind => JSON.parse(readFileSync(new URL('../../../public/data/ru_ua_' + kind + '_v1.json',import.meta.url)));
 const study = read('study');
@@ -148,4 +148,55 @@ test('dated contact distances change the nearby set while retaining surveyed sta
     }
     assert.deepEqual(counts('2026-12-26'),[35,14,3]);
     assert.deepEqual(counts('2024-12-31'),[43,18,3]);
+});
+
+test('damage reports have explicit attribution, scope and engineering evidence', () => {
+    const {items,asOf}=read('news');
+    assert.ok(new Set(items.map(r=>r.region)).size>=13);
+    const unique=new Set();
+    for (const row of items) {
+        assert.ok(regions[row.region]);
+        assert.match(row.date,/^\d{4}-\d{2}-\d{2}$/);
+        assert.ok(row.date<=asOf);
+        assert.ok(row.actor && row.weapon && row.kind && row.title && row.body && row.damage && row.work);
+        assert.ok(row.urls.length && row.urls.every(url=>new URL(url).protocol==='https:'));
+        assert.ok(row.xy===null || (row.xy.length===2 && row.xy.every(Number.isFinite)));
+        assert.ok(row.work==='진단 미확인'||row.when==='복구 보도일');
+        unique.add([row.date,row.place,row.title].join('/'));
+    }
+    assert.equal(unique.size,items.length);
+    assert.ok(items.some(r=>r.work==='전면 재건축'&&r.urls.length>1));
+    assert.ok(items.some(r=>r.work==='구조 보강'));
+});
+
+test('news scope respects week, province, missing location, map radius and repair filter', () => {
+    const {items,asOf:through}=read('news');
+    const reports=opts=>selectReports(items,{through,...opts},r=>r.place==='벨고로드'?50:200);
+    assert.ok(reports({region:'UA-14'}).every(r=>r.region==='UA-14'));
+    assert.ok(reports({limit:Infinity}).every(r=>r.xy));
+    assert.ok(reports({kind:'광산'}).some(r=>r.xy===null));
+    assert.equal(reports({limit:50,work:'기록'})[0].work,'구조 보강');
+    assert.equal(reports({limit:49}).length,0);
+    assert.ok(reports({weapon:'포격'}).some(r=>r.kind==='교육'));
+    assert.equal(reports({through:'2024-12-31',from:'2024-01-01'})[0].work,'전면 재건축');
+    assert.equal(reports({through:'2026-12-27',from:'2026-12-21',region:'UA-14'}).length,2);
+});
+
+test('area range ranks individual maps and distinguishes them from spatial consensus', () => {
+    const d=read('compare');
+    assert.equal(d.places,33141);
+    assert.deepEqual(d.sources,['DeepState','UAControlMap','Wikipedia']);
+    assert.equal(d.levels.length,3);
+    assert.ok(d.levels.every(polys=>polys.length>0));
+    assert.equal(Object.keys(d.stats).length,1+Object.keys(regions).filter(k=>k.startsWith('UA')).length);
+    for (const [code,{agreement:[common,majority,any],coverage}] of Object.entries(d.stats)) {
+        const [[lo],[mid],[hi]]=rankedShares(d,code);
+        assert.ok(common<=lo && lo<=mid && mid<=hi && hi<=any);
+        assert.ok(common<=majority && majority<=any && any<=100);
+        assert.ok(coverage>85 && coverage<101);
+    }
+    if (d.day==='2026-12-23') {
+        assert.deepEqual(rankedShares(d,'UA-14').map(([v])=>v),[79.939,81.393,82.111]);
+        assert.deepEqual(d.stats['UA-14'].agreement,[78.543,81.598,83.302]);
+    }
 });

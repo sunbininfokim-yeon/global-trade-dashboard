@@ -176,6 +176,24 @@ async function newerFrame(last) {
     }
 }
 
+// The source date belongs to the report or incident, not the map snapshot.
+export function selectReports(rows,{region,limit,through,from='',weapon='',work='',kind='',actor=''},distance) {
+    return rows.filter(r=>r.date<=through && r.date>=from &&
+        (!region || region===r.region) &&
+        (limit==null || (r.xy && Number.isFinite(distance(r)) && distance(r)<=limit)) &&
+        (!weapon || r.weapon.includes(weapon)) && (!kind || r.kind.includes(kind)) &&
+        (!actor || actor===r.actor) &&
+        (!work || (work==='기록' ? r.work!=='진단 미확인' : work===r.work)))
+        .sort((a,b)=>b.date.localeCompare(a.date));
+}
+export function rankedShares(data,code) {
+    return data.stats[code].shares.map((value,i)=>[value,data.sources[i]])
+        .sort((a,b)=>a[0]-b[0]);
+}
+const plusDays=(day,n)=>new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
+const monday=day=>plusDays(day,-((new Date(day).getUTCDay()+6)%7));
+const options=values=>values.map(v=>`<option>${esc(v)}</option>`).join('');
+
 export async function mountStudy(root, embedded) {
     if (!embedded && !document.querySelector('#ru-style')) {
         const css = document.createElement('link');
@@ -184,13 +202,14 @@ export async function mountStudy(root, embedded) {
         css.href = new URL('./style.css', import.meta.url);
         document.head.append(css);
     }
-    const [study, map] = embedded || await Promise.all(['study','map'].map(async key => {
+    const [study, map, news, compare] = embedded || await Promise.all(['study','map','news','compare'].map(async key => {
         const res = await fetch('/public/data/ru_ua_' + key + '_v1.json');
         if (!res.ok) throw Error(key);
         return res.json();
     }));
     if (!root.isConnected) return;
     const { regions, mines, ports, frames, grey } = map;
+    const events=news.items.map((r,i)=>({...r,id:'report-'+i}));
     const { talks } = study;
     const { housing, damage, sown, rights, assets, leased, reports, sources } = study;
     const dates = Object.keys(frames).sort();
@@ -228,7 +247,7 @@ export async function mountStudy(root, embedded) {
       </div>
       <div class="ru-grid">
         <div class="ru-map ru-card">
-          <div class="ru-caption"><b></b><div class="ru-links"><button data-zoom aria-pressed="false">동부 확대</button><button data-focus aria-pressed="false">선택 지역 확대</button></div></div>
+          <div class="ru-caption"><b></b><div class="ru-links"><button data-show-news></button><button data-show-compare>전선 비교 ↓</button><button data-zoom aria-pressed="false">동부 확대</button><button data-focus aria-pressed="false">선택 지역 확대</button></div></div>
           <div class="ru-date">
             <label><input type="checkbox" data-front checked> 전선 변화</label>
             <label><input type="checkbox" data-grey checked> 회색지대</label>
@@ -245,6 +264,7 @@ export async function mountStudy(root, embedded) {
           <div class="ru-layers">
             <label><input type="checkbox" data-mines checked> 광산 ${mines.length}</label>
             <label><input type="checkbox" data-ports checked> 항만 ${ports.length}</label>
+            <label><input type="checkbox" data-news-pins> <span style="color:#ffab91">■ 피해 보도</span></label>
             <label>전선 인근 <select data-radius>${[25,50,100,200].map(x=>`<option value="${x}" ${x===100?'selected':''}>${x}㎞</option>`).join('')}<option value="Infinity">전체</option></select></label>
             <select data-state aria-label="광산 상태"><option value="">모든 상태</option>${Object.entries(status).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
             <select data-pick aria-label="광산 또는 항만 선택"><option value="">시설 찾기</option>${[mines,ports].map((arr,i)=>`<optgroup label="${i?'항만':'광산'}">${[...arr].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(f=>`<option value="${f.id}">${esc(f.name)} · ${name(f.region)}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -253,10 +273,11 @@ export async function mountStudy(root, embedded) {
           <svg viewBox="0 0 840 580" aria-label="우크라이나와 러시아 접경 주 지도">
             <defs><pattern id="ru-hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#b7d9ff" stroke-width="3"/></pattern>
             <clipPath id="ru-ua-clip">${ids.filter(i=>i.startsWith('UA')).map(i=>`<path d="${paths[i]}"/>`).join('')}</clipPath></defs>
-            <g class="ru-regions"></g><g class="ru-front" clip-path="url(#ru-ua-clip)"></g><g class="ru-grey"></g><g class="ru-labels"></g><g class="ru-sites"></g>
+            <g class="ru-regions"></g><g class="ru-front" clip-path="url(#ru-ua-clip)"></g><g class="ru-grey"></g><g class="ru-labels"></g><g class="ru-sites"></g><g class="ru-news-pins"></g>
           </svg>
+          <small data-pin-help hidden>주황 숫자는 도시별 보도 건수입니다. 누르면 해당 도시 기록이 열립니다. 도시 대표점으로 표시하며 위치 미확인 보도는 제외합니다. 전선 인근 탭에서는 거리 조건도 적용됩니다.</small>
           <div class="ru-legend"></div><p class="ru-hint">광산 ● 또는 항만 ◆을 눌러 상세 보기　·　지역을 누르면 아래 두 표도 바뀝니다.</p>
-          <div class="ru-note"><span data-grey-info></span> 흐린 점은 거리 밖 광산입니다. 항만은 거리와 관계없이 표시합니다. 그래프를 누르면 전선·회색지대와 거리만 바뀝니다. 거리는 양쪽이 우크라이나 육지인 통제 추정 경계 기준이며 해안·국경 부근은 누락될 수 있습니다. <span data-check></span> ${links('deep','front')}</div>
+          <div class="ru-note"><span data-grey-info></span> 흐린 점은 거리 밖 광산입니다. 항만은 거리와 관계없이 표시합니다. 그래프를 누르면 전선·회색지대와 거리가 바뀝니다. 뉴스 날짜 연동은 아래에서 선택하세요. 거리는 양쪽이 우크라이나 육지인 통제 추정 경계 기준이며 해안·국경 부근은 누락될 수 있습니다. <span data-check></span> ${links('deep','front')}</div>
           <details class="ru-sources"><summary>전선과 건물 피해를 교차 확인할 자료</summary>
             <p>${links('bbg')} 핀란드 연구진이 공개정보와 상업 위성영상 등으로 분석한 전선·점령 범위</p>
             <p>${links('acled')} 러시아 접경을 포함한 지역별 교전·폭발 사건과 날짜. 사건 수와 파괴 동수는 다릅니다.</p>
@@ -266,6 +287,32 @@ export async function mountStudy(root, embedded) {
         </div>
         <div class="ru-detail ru-card" aria-live="polite"></div>
       </div>
+      <section class="ru-news ru-card" aria-label="시설 피해 보도">
+        <div class="ru-caption"><div><small>공격·복구 기록　/　${news.asOf} 검토</small>
+          <h2>어디가 얼마나 파괴됐나</h2></div>
+          <div class="ru-links"><button data-scope="local"></button><button data-scope="near"></button><button data-scope="all"></button><button data-evidence>공사 근거 ${events.filter(r=>r.work!=='진단 미확인').length}건 보기</button></div>
+        </div>
+        <div class="ru-newsfilters">
+          <select data-news-region aria-label="피해 지역 선택"></select>
+          <select data-news-time aria-label="피해 보도 주간">
+            <option value="">전체 기간</option><option value="7">최근 7일</option><option value="30">최근 30일</option>
+            ${[...new Set(events.map(r=>monday(r.date)))].sort().reverse().map(day=>`<option value="${day}">${day} ~ ${plusDays(day,6).slice(5)}</option>`).join('')}
+          </select>
+          <select data-news-actor aria-label="보도상 공격 주체"><option value="">공격 주체 전체</option>${options(['러시아군','우크라이나군','미확인'])}</select>
+          <select data-news-weapon aria-label="공격 수단"><option value="">공격 수단 전체</option>${options(['드론','포격','유도폭탄','미사일','반데롤','수단 미확인'])}</select>
+          <select data-news-kind aria-label="피해 시설"><option value="">시설 전체</option>${options([...new Set(events.flatMap(r=>r.kind.split('·')))])}</select>
+          <select data-news-work aria-label="공사 판단"><option value="">공사 판단 전체</option><option value="기록">공사 근거 있음</option>${options(['전면 재건축','부분 철거·보강','구조 보강','보수 완료','진단 미확인'])}</select>
+          <button data-news-reset>초기화</button>
+        </div>
+        <div class="ru-cityline" hidden><b data-city-name></b> <button data-clear-city>도시 선택 해제 ×</button></div>
+        <div class="ru-caption ru-newsline"><b data-news-count></b><div class="ru-links">
+          <label>전선 거리 <select data-news-radius aria-label="전선 거리"></select></label>
+          <label><input type="checkbox" data-news-sync> 지도 관측일까지</label></div></div>
+        <div class="ru-clips"></div>
+        <small data-news-foot></small>
+        <small>공격 주체와 수단은 각 출처의 설명입니다. 건물별 수단을 특정하지 못한 집계도 포함됩니다. 주간은 카드에 적힌 날짜 기준이며, 같은 사건의 후속 보도나 누적 통계는 합산하지 않습니다. 공사 판단은 당국·기업·현장 후속 보도에 근거하며 건물 안전을 보증하지 않습니다.</small>
+      </section>
+      <section class="ru-cross ru-card" aria-label="전선 출처 비교"></section>
       <div class="ru-pair"><section class="ru-works ru-card"></section><section class="ru-capital ru-card"></section></div>
       <div class="ru-calc ru-card">
         <div><h2>미장용 레미탈 소요량</h2><p>한일 일반미장용 · 두께 18㎜ · 40㎏당 1.25~1.35㎡ ${links('hanil')}</p></div>
@@ -426,7 +473,7 @@ export async function mountStudy(root, embedded) {
         if (!byDate.has(day)) {
             const line=contactSamples(landRows,frames[day]);
             const ds=new Map();
-            for (const f of facilities) {
+            for (const f of [...facilities,...events.filter(r=>r.xy)]) {
                 let nearest=Infinity;
                 for (const pt of line) nearest=Math.min(nearest,km(f.xy,pt));
                 ds.set(f.id,nearest);
@@ -522,7 +569,120 @@ export async function mountStudy(root, embedded) {
            ${sorted.map(([owner,items])=>`<details><summary><b>${items.length}곳</b>　${esc(owner)}</summary>
            <div class="ru-links">${items.map(m=>siteBtn(m,esc(m.name)+' · '+name(m.region))).join('')}</div></details>`).join('')||'<p>조건에 해당하는 중단 광산이 없습니다.</p>'}</div>`;
     }
+    let scope='local', city=null;
+    const newsField=field=>$('[data-news-'+field+']');
+    newsField('radius').innerHTML=$('[data-radius]').innerHTML;
+    const newsRegions=[...new Set(events.map(r=>r.region))].sort(byName);
+    function newsPins(all) {
+        const layer=$('.ru-news-pins');
+        const active=newsField('pins').checked;
+        $('[data-pin-help]').hidden=!active;
+        if (!active) { layer.replaceChildren(); return; }
+        const groups=new Map();
+        for (const r of all) {
+            if (!r.xy) continue;
+            const key=r.xy.join(',');
+            if (!groups.has(key)) groups.set(key,[]);
+            groups.get(key).push(r);
+        }
+        const scale=$('[data-focus]').getAttribute('aria-pressed')==='true'?2.9:
+            $('[data-zoom]').getAttribute('aria-pressed')==='true'?6.8:10;
+        layer.innerHTML=[...groups.values()].map(items=>{
+            const r=items[0], [x,y]=project(r.xy);
+            const label=esc(r.place)+' · '+items.length+'건';
+            return `<g data-city="${r.id}" transform="translate(${x} ${y}) scale(${scale})" aria-label="${label}">
+            <title>${label}</title><rect x="-1" y="-1" width="2" height="2" rx=".32" stroke="#0b1420" stroke-width=".2" fill="${city===r.place?'#a7ffe2':'#ffab91'}"/>
+            <text y=".48" style="font-size:1.4px;stroke:none;fill:#131e2b">${items.length}</text></g>`;
+        }).join('');
+    }
+    function showNews() {
+        const day=dates[frame], range=Number($('[data-radius]').value);
+        const through=newsField('sync').checked && day<news.asOf ? day : news.asOf;
+        const period=newsField('time').value;
+        const weekly=period.includes('-');
+        const filters={
+            through:weekly && plusDays(period,6)<through ? plusDays(period,6) : through,
+            from:weekly ? period : period ? plusDays(through,1-Number(period)) : '',
+            ...Object.fromEntries(['actor','weapon','kind','work'].map(k=>[k,newsField(k).value]))
+        };
+        const all=selectReports(events,filters,dist);
+        const nearby=selectReports(all,{through,limit:range},dist);
+        newsPins(scope==='near'?nearby:all);
+        const localRows=all.filter(r=>r.region===id);
+        const shown=city ? localRows.filter(r=>r.place===city) : {all,local:localRows,near:nearby}[scope];
+        $('.ru-cityline').hidden=!city;
+        $('[data-city-name]').textContent=city||'';
+        const radius=Number.isFinite(range)?range+'㎞':'거리 전체';
+        const tabs={local:name(id)+' '+localRows.length,near:'전선 인근 '+nearby.length,all:'전 지역 '+all.length};
+        for (const [key,title] of Object.entries(tabs)) {
+            const btn=$('[data-scope="'+key+'"]');
+            btn.textContent=title+'건';
+            btn.setAttribute('aria-pressed',scope===key);
+        }
+        newsField('radius').value=String(range);
+        const included=new Set([id,...newsRegions]);
+        newsField('region').innerHTML='<option value="">주별로 보기</option>'+[...included].sort(byName).map(i=>
+            `<option value="${i}">${country(i)} · ${name(i)} (${all.filter(r=>r.region===i).length})</option>`).join('');
+        newsField('region').value=scope==='local'?id:'';
+        const known=shown.filter(r=>r.work!=='진단 미확인').length;
+        newsField('count').textContent=(scope==='near'?radius+' · ':'')+'보도 '+shown.length+'건　공사 근거 '+known+'건　진단 미확인 '+(shown.length-known)+'건';
+        const box=$('.ru-clips');
+        box.innerHTML=shown.map(r=>`<article>
+           <div class="ru-caption"><small>${r.date} · ${esc(r.when)}</small><b class="${r.work==='진단 미확인'?'pending':'known'}">${esc(r.work)}</b></div>
+           <div class="ru-place">${jump(r.region,name(r.region))} ${esc(r.place)}　<small>${r.xy?band(dist(r)):'거리 미확인'}</small></div>
+           <div class="ru-attack">보도상 ${esc(r.actor)}　·　${esc(r.weapon)}　·　${esc(r.kind)}</div>
+           <h3>${esc(r.title)}</h3>
+           <div class="ru-observed">관찰된 피해　<b>${esc(r.damage)}</b></div><p>${esc(r.body)}</p>
+           <div>${r.urls.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${i?'추가 근거':esc(r.credit)} ↗</a>`).join('　')}</div>
+        </article>`).join('') || '<p>조건에 맞는 피해 보도가 없습니다. 미수록은 무피해를 뜻하지 않습니다.</p>';
+        newsField('foot').textContent=`기록 기준 ${through}까지 · 거리 기준 ${day} DeepState 추정선과 도시 대표점(GeoNames) 사이의 직선거리입니다. 전선 인근에서는 위치 미확인 ${all.filter(r=>!r.xy).length}건을 제외합니다. 과거 시점의 거리는 당시 피해 여부를 나타내지 않습니다.`;
+        box.scrollTop=0;
+        const shortcut=$('[data-show-news]');
+        shortcut.textContent=name(id)+' 피해 보도 '+events.filter(r=>r.region===id).length+'건 ↓';
+    }
+    let crossCode='';
+    function comparison(code=id.startsWith('UA')?id:'UA') {
+        if (crossCode===id+code) return;
+        crossCode=id+code;
+        const {coverage,agreement}=compare.stats[code];
+        const rows=rankedShares(compare,code);
+        const pc=n=>n.toFixed(2)+'%';
+        const tones=['#e28ac4','#ffc36a','#508cb8'];
+        const border=ids.filter(i=>i.startsWith('UA')).map(i=>`<path d="${paths[i]}" data-region="${i}" class="${i===code?'chosen':''}"><title>${name(i)}</title></path>`).join('');
+        $('.ru-cross').innerHTML=`<div class="ru-caption"><div><small>동일 날짜 비교　/　${compare.day} 고정 · 상단 시계열과 별도</small>
+           <h2>${name(code)} · 러시아 통제 추정 범위</h2></div>
+           <select data-cross-region aria-label="통제 범위 비교 지역"><option value="UA">우크라이나 전국</option>${ids.filter(i=>i.startsWith('UA')).sort(byName).map(i=>`<option value="${i}">${name(i)}</option>`).join('')}</select></div>
+           <div class="ru-compare">
+            <div><svg viewBox="0 0 740 565" role="img" aria-label="러시아 통제 판정 일치도">
+              <defs><clipPath id="ru-comparison-clip">${code==='UA'?border:`<path d="${paths[code]}"/>`}</clipPath></defs>
+              <g fill="#22384b" stroke="#456176">${border}</g>
+              <g clip-path="url(#ru-comparison-clip)" pointer-events="none">${compare.levels.map((level,i)=>`<path d="${path(level)}" fill="${tones[i]}" fill-rule="evenodd"/>`).join('')}</g>
+              ${code==='UA'?'':`<path class="ru-outline" d="${paths[code]}" stroke="#d1f4ee" fill="none" pointer-events="none"/>`}
+            </svg>
+            <small>파랑은 3곳, 노랑은 2곳, 분홍은 1곳이 러시아 통제로 판정한 구역입니다. 회색지대는 상단 지도에서 따로 표시합니다.</small></div>
+            <div><h3>출처별 면적 비율</h3>
+              <div class="ru-range">${rows.map(([ratio,source],i)=>`<div><small>${['최소','중앙값','최대'][i]}</small><strong>${pc(ratio)}</strong>${source}</div>`).join('')}</div>
+              <h3>같은 지점에 대한 판정 일치도</h3>
+              ${['3곳 모두 · 공통 범위','2곳 이상 · 다수 추정','1곳 이상 · 최대 범위'].map((v,i)=>`<div class="ru-stat"><span><i style="color:${tones[2-i]}">■</i> ${v}</span><b>${pc(agreement[i])}</b></div>`).join('')}
+              <small>위 세 범위는 서로 포함됩니다. 다수 추정은 지점별 투표 결과로, 출처별 면적의 중앙값과 다를 수 있습니다.</small>
+            </div>
+           </div>
+           <p>VIINA의 동일 날짜 자료로 비교했습니다. 국제 국경은 고정하며 출처 간 차이는 통계적 신뢰구간이 아닙니다. ${code==='UA' && id.startsWith('RU')?'러시아 지역은 대조 자료가 없어 우크라이나 전국을 표시합니다.':''}</p>
+           <details><summary>비교 방법과 원자료 · ISW 결측</summary>
+           <p>우크라이나 ${fmt(compare.places)}개 정착지의 대표점 판정을 주변 구역에 적용했습니다. 세 출처가 공통으로 분류한 구역과 행정경계를 겹쳐 면적을 계산했습니다. 선택 지역 면적의 약 ${coverage}%가 포함됩니다. RU 판정만 포함하며 경합은 제외했습니다. ISW는 해당일 자료가 없고 보정된 위키 자료는 중복되어 제외했습니다. 같은 날짜의 기록도 원출처별 갱신 시각이 다를 수 있습니다. 지도의 경계는 단순화했으며 면적은 단순화 전 기준입니다.</p>
+           <small>${esc(compare.notice)} <a href="https://github.com/zhukovyuri/VIINA" target="_blank" rel="noopener noreferrer">VIINA ↗</a> · ${compare.accessed} · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0 ↗</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames ↗</a></small></details>`;
+        const svg=$('.ru-cross svg');
+        const outline=$('.ru-outline');
+        if (outline) {
+            const {x,y,width,height}=outline.getBBox();
+            svg.setAttribute('viewBox',[x-4,y-4,width+8,height+8].join(' '));
+        }
+        $('[data-cross-region]').value=code;
+        $('[data-cross-region]').onchange=e=>{comparison(e.target.value);};
+    }
     function desk() {
+        showNews();
+        if (!crossCode.startsWith(id)) comparison();
         const owners=$('.ru-owners');
         if (owners) owners.outerHTML=ownersInRange();
         const sites=local(id), subset=sites.filter(near);
@@ -672,6 +832,7 @@ export async function mountStudy(root, embedded) {
             svg.setAttribute('viewBox',[x+(width-span)/2,y+(height-span/1.45)/2,span,span/1.45].join(' '));
         } else svg.setAttribute('viewBox',on?'305 87 504 398':'0 0 840 580');
         paintSites();
+        if (newsField('pins').checked) showNews();
     }
     function calc() {
         const result = mortar($('[data-area]').valueAsNumber,$('[data-loss]').valueAsNumber);
@@ -687,6 +848,7 @@ export async function mountStudy(root, embedded) {
     }
     function pick(key,fromMap=false) {
         stop();
+        scope='local'; city=null;
         selected=lookup.get(key);
         if (selected) {
             id=selected.region;
@@ -698,10 +860,69 @@ export async function mountStudy(root, embedded) {
         if (matchMedia('(max-width:920px)').matches) $('.ru-detail').scrollIntoView({block:'start'});
         else if (!fromMap) $('.ru-grid').scrollIntoView({block:'start'});
     }
+    function resetNews() {
+        city=null;
+        for (const control of root.querySelectorAll('.ru-newsfilters select')) control.value='';
+        newsField('sync').checked=false;
+    }
+    function scrollNews() {
+        $('.ru-news').scrollIntoView({block:'start'});
+    }
+    newsField('pins').onchange=showNews;
+    newsField('region').onchange=e=>{
+        city=null;
+        stop();
+        if (!e.target.value) {scope='all';showNews();return;}
+        scope='local';
+        id=e.target.value;
+        selected=null;
+        zoom(false);
+        render();
+        scrollNews();
+    };
+    newsField('radius').onchange=e=>{
+        scope='near';
+        $('[data-radius]').value=e.target.value;
+        $('[data-radius]').onchange();
+    };
+    for (const k of ['time','actor','weapon','kind','work','sync']) {
+        newsField(k).onchange=()=>{stop();showNews();};
+    }
     root.addEventListener('click',e=>{
-        const b = e.target.closest('button, [data-region], [data-site]');
+        const b = e.target.closest('button, [data-region], [data-site], [data-city]');
         if (!b) return;
         const a = b.dataset;
+        if (a.city) {
+            const item=events.find(r=>r.id===a.city);
+            stop();
+            id=item.region;
+            city=item.place;
+            scope='local';
+            selected=null;
+            render();
+            return scrollNews();
+        }
+        if (a.scope || 'clearCity' in a) {stop();city=null;scope=a.scope||'local';showNews();return;}
+        if ('evidence' in a) {
+            stop();
+            resetNews();
+            scope='all';
+            newsField('work').value='기록';
+            showNews();
+            return scrollNews();
+        }
+        if ('newsReset' in a || 'showNews' in a) {
+            stop();
+            resetNews();
+            scope='local';
+            showNews();
+            return scrollNews();
+        }
+        if ('showCompare' in a) {
+            stop();
+            comparison();
+            return $('.ru-cross').scrollIntoView({block:'start'});
+        }
         if ('play' in a) {
             if (timer) return stop();
             if (frame===dates.length-1) seek(0);
@@ -723,17 +944,21 @@ export async function mountStudy(root, embedded) {
         if (a.region) {
             stop();
             selected=null;
+            scope='local'; city=null;
             id = a.region;
             if (a.mode) mode = a.mode;
             if (!b.closest('svg') && $('[data-focus]').getAttribute('aria-pressed')!=='true') zoom(false);
         }
         const back = b.closest('.ru-list');
+        const fromNews=b.closest('.ru-news');
         render();
+        if (fromNews) scrollNews();
         if (back) $('.ru-toolbar').scrollIntoView({block:'start'});
     });
     $('[data-pick]').onchange=e=>pick(e.target.value);
     for (const field of ['state','radius','mines','ports']) {
         $(`[data-${field}]`).onchange=()=>{
+            if (field==='radius') {scope='near';city=null;}
             const state=$('[data-state]').value;
             if (selected && (selected.mineral ? !$('[data-mines]').checked || (state && state!==selected.status) : !$('[data-ports]').checked)) {
                 selected=null;
@@ -743,7 +968,7 @@ export async function mountStudy(root, embedded) {
             desk();
         };
     }
-    $('select').onchange = e=>{ selected=null; id=e.target.value; if ($('[data-zoom]').getAttribute('aria-pressed')==='true') zoom(false); render(); };
+    $('select').onchange = e=>{ scope='local'; city=null; selected=null; id=e.target.value; if ($('[data-zoom]').getAttribute('aria-pressed')==='true') zoom(false); render(); };
     $('[data-front]').onchange = ()=>{ drawFrame(); checkFrame(); };
     $('[data-grey]').onchange = ()=>{ drawFrame(); checkFrame(); };
     base.onchange = ()=>{ stop(); drawFrame(); };

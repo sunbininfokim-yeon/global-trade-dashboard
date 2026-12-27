@@ -168,3 +168,50 @@
 .ru-severity i { display:block; margin-top:4px; height:5px; background:#f09970 }
 .ru-map .ru-labels text:not(.sea) { font-size:12px; stroke-width:2.5px }
 .ru-map .ru-focused .ru-labels text:not(.sea) { font-size:5px; stroke-width:1px }
+.ru-wrap .ru-news,.ru-wrap .ru-cross { margin:14px 0; scroll-margin-top:10px }
+.ru-map [data-show-news],.ru-map [data-show-compare] { color:#9fead9; padding:5px 7px }
+.ru-news h2,.ru-cross h2 { font-size:21px }
+.ru-news .ru-caption>div>small,.ru-cross .ru-caption>div>small { color:var(--mint) }
+.ru-newsfilters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:12px 0 }
+.ru-newsfilters select { min-width:0; max-width:100%; flex:auto }
+.ru-newsline { border-block:1px solid var(--edge); padding:9px 0; font-size:13px; color:var(--mint) }
+.ru-newsline label { color:var(--sub) }
+.ru-newsline select { padding:4px }
+.ru-clips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; max-height:540px; overflow:auto; scrollbar-width:thin }
+.ru-clips article { margin:0; border:1px solid var(--edge); background:#0b1724; border-radius:9px; padding:13px; display:flex; flex-direction:column; align-items:stretch }
+.ru-clips article .ru-caption { font-size:12px }
+.ru-clips .pending { color:#bdc9d5 }
+.ru-clips .known { color:var(--mint) }
+.ru-clips .ru-place { margin:10px 0 4px; font-weight:600 }
+.ru-place button { padding:2px 6px; color:#8ad3ff }
+.ru-clips .ru-place small { display:inline; font-weight:400; color:var(--sub) }
+.ru-attack { color:#f1c786; font-size:12px; margin-bottom:6px }
+.ru-clips article p,.ru-cross p { font-size:13px; margin:5px 0 9px }
+.ru-clips article>div:last-child { margin-top:auto }
+.ru-compare { display:grid; grid-template-columns:1fr 1.25fr; align-items:center; gap:22px; margin:15px 0 }
+.ru-compare svg { width:100%; height:290px; display:block; background:#0b1724; border-radius:8px; margin-bottom:6px }
+.ru-compare svg path { vector-effect:non-scaling-stroke }
+.ru-compare svg [data-region] { cursor:pointer }
+.ru-compare svg [data-region]:hover { fill:#3d5872 }
+.ru-compare .ru-stat { border-bottom:1px solid var(--edge); font-size:13px }
+.ru-range { display:grid; grid-template-columns:repeat(3,1fr); margin:7px 0 16px; background:#192b3d; border-radius:8px; overflow:hidden }
+.ru-range>div { padding:12px; font-size:12px }
+.ru-range>div:nth-child(2) { background:#143b40; color:#81f0dc }
+.ru-range strong { display:block; font-size:23px }
+@media(max-width:990px) { .ru-clips { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:720px) {
+    .ru-clips,.ru-compare { grid-template-columns:minmax(0,1fr) }
+    .ru-newsfilters select { flex:1 1 42%; font-size:12px; padding:6px }
+    .ru-clips { max-height:570px }
+    .ru-compare svg { height:230px }
+    .ru-range>div { padding:8px 4px; font-size:11px }
+    .ru-range strong { font-size:17px }
+}
+.ru-news-pins [data-city] { cursor:pointer }
+.ru-news-pins [data-city]:hover rect { fill:#fff }
+.ru-wrap [data-pin-help][hidden] { display:none }
+.ru-wrap [data-pin-help] { color:#ffab91; margin:6px 0 }
+.ru-observed { margin-top:6px; font-size:12px; color:var(--sub) }
+.ru-observed b { color:#e2eaf6 }
+.ru-cityline { margin-bottom:12px; color:var(--mint) }
+.ru-newsfilters select { padding:6px 8px }
