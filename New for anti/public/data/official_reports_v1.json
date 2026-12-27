@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-26T23:43:09.975932+00:00",
+  "generated_at": "2026-12-27T05:53:42.277572+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "sources_ok": 9,
-    "sources_failed": 1,
-    "raw_items": 139,
-    "scored": 139,
+    "sources_ok": 10,
+    "sources_failed": 0,
+    "raw_items": 169,
+    "scored": 169,
     "selected": 40,
-    "indicators": 8
+    "indicators": 9
   },
   "feed_status": [
     {
@@ -60,9 +60,9 @@
     },
     {
       "source_id": "jp_boj_whatsnew",
-      "ok": false,
-      "count": 0,
-      "error": "not_rss_payload",
+      "ok": true,
+      "count": 30,
+      "error": null,
       "mode": "live"
     },
     {
@@ -96,6 +96,20 @@
   ],
   "dashboard_fields": {},
   "indicators": [
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "title": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 4.271
+    },
     {
       "series_id": "US_FED_FOMC",
       "label_ko": "FOMC 성명·의사록",
@@ -208,6 +222,42 @@
   ],
   "ticker_items": [
     {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
       "source": {
@@ -233,6 +283,40 @@
       "scores": {
         "significance": 4.094,
         "final": 4.094
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e26f4bb4c3f411e3",
+      "published_at": "2026-12-22T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Indicators for Core CPI",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Indicators for Core CPI"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.591,
+        "final": 3.591
       },
       "rank_reasons": [
         "domains:economy,finance"
@@ -1220,6 +1304,40 @@
       "site_slot": null
     },
     {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "bc245fcadff0620f",
       "published_at": "2026-12-21T21:00:00+00:00",
       "source": {
@@ -1498,111 +1616,53 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
-    },
-    {
-      "id": "c672d06d06741b5e",
-      "published_at": "2026-12-21T00:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Philip R. Lane: The December 2026 monetary policy decision",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The December 2026 monetary policy decision"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "f80f43d5fe349c4d",
-      "published_at": "2026-12-17T14:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c40c0ef8da9b695c",
-      "published_at": "2026-12-16T14:30:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Index-linked Treasury Stock",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Index-linked Treasury Stock"
-      },
-      "summary": "Index-linked treasury stocks are gilts issued by the UK Government. They pay out twice a year, with the amount indexed to the Retail Prices Index.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
     }
   ],
   "pending_review": [
+    {
+      "title": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 2.322,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Philip R. Lane: The December 2026 monetary policy decision",
+      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
+      "country": "EUR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.112,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
+      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
+      "country": "EUR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.112,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Index-linked Treasury Stock",
+      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
+      "country": "GBR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
     {
       "title": "Regulators implement growth-friendly securitisation reforms",
       "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
@@ -1646,70 +1706,45 @@
       ],
       "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
-      "country": "GBR",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 1.978,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on June 8 and June 17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260714a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
+    {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
     {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
@@ -1736,6 +1771,40 @@
       "scores": {
         "significance": 4.094,
         "final": 4.094
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e26f4bb4c3f411e3",
+      "published_at": "2026-12-22T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Indicators for Core CPI",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Indicators for Core CPI"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.591,
+        "final": 3.591
       },
       "rank_reasons": [
         "domains:economy,finance"
@@ -2723,6 +2792,40 @@
       "site_slot": null
     },
     {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "bc245fcadff0620f",
       "published_at": "2026-12-21T21:00:00+00:00",
       "source": {
@@ -2997,108 +3100,6 @@
       "rank_reasons": [
         "domains:economy,finance",
         "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c672d06d06741b5e",
-      "published_at": "2026-12-21T00:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Philip R. Lane: The December 2026 monetary policy decision",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The December 2026 monetary policy decision"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "f80f43d5fe349c4d",
-      "published_at": "2026-12-17T14:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c40c0ef8da9b695c",
-      "published_at": "2026-12-16T14:30:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Index-linked Treasury Stock",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Index-linked Treasury Stock"
-      },
-      "summary": "Index-linked treasury stocks are gilts issued by the UK Government. They pay out twice a year, with the amount indexed to the Retail Prices Index.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
