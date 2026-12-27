@@ -280,7 +280,7 @@
     .af-continent .af-note { position:static; width:100%; transform:none; padding:8px 12px; }
     .af-continent svg text { display:block; font-size:4px; }
 }
-.af-inbox select[data-entity] {
+.af-inbox select:is([data-entity],[data-stance]) {
     width:100%; min-width:0; max-width:100%; margin:10px 0; padding:8px;
     border:1px solid #41576f; border-radius:6px; background:#101d2b; color:#e0ecff; font-size:13px;
 }
@@ -293,3 +293,8 @@
 .af-wrap .af-related > summary { color:#8fc6ee; font-size:13px; cursor:pointer; }
 .af-wrap .af-match summary { color:#9dbad3; font-size:12px; cursor:pointer; margin-top:4px; }
 @media print { .af-wrap [data-related] { display:none; } }
+.af-inbox [data-entity] + select[data-stance] { margin-top:0; }
+.af-inbox .af-filter-note { margin-top:8px; color:var(--af-focus); }
+.af-match .af-nations { margin:4px 0; }
+.af-match .af-nations summary { color:#accde9; }
+.af-columns .af-support { min-width:0; }

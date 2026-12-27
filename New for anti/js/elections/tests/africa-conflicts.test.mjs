@@ -291,3 +291,20 @@ test('separate mine and location filters show Korean links, original titles and 
     assert.match(relatedHtml(fixture,'sponsors','UAE',link),/부인 언급/);
     assert.doesNotMatch(watchHtml(fixture,'',link,null,'regions:m'),/광산 기사/);
 });
+
+test('country and stance filters apply to the same country, separately from the sponsor list', () => {
+    const watch = { checked:'2026-12-27', sources:{ un:{ label:'UN', url:'https://news.un.org' } },
+        labels:{ related:{ gb:'영국', ae:'UAE' }, sponsors:{ ae:'UAE' } }, items:[
+            { title:'첫 번째 기사', source:'un', related:['gb','ae'], sponsors:['ae'],
+                contexts:{ gb:['우려·규탄'], ae:['지원·협력 문맥'] } },
+            { title:'두 번째 기사', source:'un', related:['gb','ae'], sponsors:[],
+                contexts:{ gb:['중재·외교'], ae:['우려·규탄'] } },
+        ] };
+    const link = (_, title) => title;
+    const filtered = watchHtml(watch,'',link,null,'related:gb','',true,'우려·규탄');
+    assert.match(filtered,/첫 번째 기사/);
+    assert.doesNotMatch(filtered,/두 번째 기사/);
+    assert.match(filtered,/영국 · 우려·규탄 · 1건/);
+    assert.doesNotMatch(watchHtml(watch,'',link,null,'sponsors:ae'),/두 번째 기사/);
+    assert.match(deskHtml(data, selection(data,'SDN'), 'support'), /data-diplomacy/);
+});

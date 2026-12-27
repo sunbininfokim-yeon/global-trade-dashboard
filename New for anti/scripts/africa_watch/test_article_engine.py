@@ -81,3 +81,51 @@ class ArticleTests(unittest.TestCase):
                 dict(responseStatus=200, responseData={'translatedText': 'QUOTA EXCEEDED'}))) as request:
             self.assertEqual(articles.translate('carta', 'Notícias'), '')
             self.assertIn('pt%7Cko', request.call_args.args[0])
+
+
+class ContextTests(unittest.TestCase):
+    def test_country_statements_do_not_promote_spokespersons_to_sponsors(self):
+        row = tags('SDN', 'The UK expressed concern over fighting. Egypt condemned the RSF attacks.')
+        self.assertEqual(set(row['related']), {'gb', 'eg'})
+        self.assertEqual(row['contexts']['eg'], ['우려·규탄'])
+        self.assertEqual(row['sponsors'], [])
+        self.assertNotIn('eg', tags('SDN', 'Egypt condemned UAE support for the RSF.')['sponsors'])
+        self.assertFalse(tags('SDN', 'Egypt expressed support for a ceasefire with the RSF.')['sponsors'])
+        self.assertEqual(tags('MOZ', 'Portugal provided aid after the storm.')['contexts']['pt'], ['지원 표현'])
+
+    def test_supply_and_training_variants(self):
+        row = tags('SDN', 'The UAE allegedly supplied weaponry to the RSF. The UAE denied the allegation.')
+        self.assertEqual(row['sponsors'], ['ae'])
+        self.assertEqual(row['denials'], ['ae'])
+        self.assertEqual(tags('COD', 'Le M23 a avancé. Un soutien militaire du Rwanda à cette coalition est évoqué.')['sponsors'], ['rw'])
+        self.assertEqual(tags('MOZ', 'Pelotões das FADM treinados pela UE.')['sponsors'], ['eu'])
+        self.assertEqual(tags('SDN', 'Saudi Arabia backed the SAF.')['sponsors'], ['sa'])
+
+    def test_regional_and_unregistered_mines(self):
+        self.assertEqual(tags('SDN', 'At the Mridan gold mine in Talodi.')['other_mines'], ['mridan'])
+        self.assertEqual(tags('SDN', 'At the Mridan gold mine in Talodi.')['nearby'], ['taqula'])
+        self.assertFalse(tags('SDN', 'At the Mridan gold mine in Talodi.')['mines'])
+        self.assertFalse(tags('MOZ', 'Balama reported flooding. A graphite project opened elsewhere.')['nearby'])
+        for phrase in ['graphite mine in the district of Balama', 'mina de grafite no distrito de Balama']:
+            hit = tags('MOZ', phrase)
+            self.assertEqual(hit['mines'], ['balama'])
+            self.assertEqual(hit['nearby'], [])
+        self.assertFalse(tags('MOZ', 'MRM requested a meeting.')['mines'])
+
+    def test_country_boundaries_and_acronyms(self):
+        self.assertEqual(tags('MOZ', 'Mozambique will pay us US$1 million in US dollars.')['related'], [])
+        self.assertEqual(tags('COD', 'South Sudan hosted refugees.')['related'], ['ss'])
+        self.assertEqual(tags('SDN', 'U.S. officials met Qatar for peace talks.')['contexts']['qa'], ['중재·외교'])
+        self.assertEqual(tags('COD', 'La France exprime sa préoccupation.')['contexts']['fr'], ['우려·규탄'])
+
+    def test_local_dates_and_atom_scope(self):
+        data = """<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>UK statement on Sudan</title>
+        <updated>2026-12-18T01:00:00Z</updated><link href="https://www.gov.uk/government/news/statement"/></entry>
+        <entry><title>Other statement on Sudan</title><updated>2026-12-22</updated>
+        <link href="https://example.com/spoof"/></entry></feed>"""
+        row, = refresh.parse('uk_sd', data, dt.date(2026, 12, 27))
+        self.assertEqual(row['date'], '2026-12-18')
+        rss = """<rss><channel><item><title>La mine de coltan de Rubaya</title>
+        <pubDate>04 Déc 2026 05:48:00 +0000</pubDate><link>https://fr.mongabay.com/2026/12/a/</link>
+        </item></channel></rss>"""
+        self.assertEqual(refresh.parse('mongabay', rss, dt.date(2026, 12, 27))[0]['date'], '2026-12-04')

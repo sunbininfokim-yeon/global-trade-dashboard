@@ -16,6 +16,23 @@ from article_engine import Engine, counts, norm
 DATA = Path(__file__).resolve().parents[2] / 'public/data'
 OUTPUT = DATA / 'africa_watch_v1.json'
 SOURCES = {
+    'mongabay': ('Mongabay Afrique · 루바야', 'https://fr.mongabay.com/feed/?s=Rubaya', 'rss'),
+    'guardian_cd': ('The Guardian · 콩고', 'https://www.theguardian.com/world/congo/rss', 'rss'),
+    'uk_cd': ('영국 정부 · 대호수 지역', 'https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=democratic-republic-of-the-congo', 'atom'),
+    'dabanga_economy': ('Radio Dabanga · 경제', 'https://www.dabangasudan.org/en/all-news/category/economy/feed', 'rss'),
+    'dabanga_gold': ('Radio Dabanga · 금광', 'https://www.dabangasudan.org/en/feed/?s=gold', 'rss'),
+    'hrw_sudan': ('HRW · 수단', 'https://www.hrw.org/africa/sudan', 'html'),
+    'uk_sd': ('영국 정부 · 수단', 'https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=sudan', 'atom'),
+    'guardian_sd': ('The Guardian · 수단', 'https://www.theguardian.com/world/sudan/rss', 'rss'),
+    'aim_balama': ('AIM · 발라마', 'https://aimnews.org/feed/?s=Balama', 'rss'),
+    'aim_montepuez': ('AIM · 몬테푸에즈', 'https://aimnews.org/feed/?s=Montepuez', 'rss'),
+    'carta_rw': ('Carta · 르완다', 'https://cartamz.com/feed/?s=Ruanda', 'rss'),
+    'carta_montepuez': ('Carta · 몬테푸에즈', 'https://cartamz.com/feed/?s=Montepuez', 'rss'),
+    'mmj': ('Mozambique Mining Journal', 'https://mozambiqueminingjournal.com/feed/', 'rss'),
+    'mmj_balama': ('Mozambique Mining Journal · 발라마', 'https://mozambiqueminingjournal.com/feed/?s=balama', 'rss'),
+    'gemfields': ('Gemfields · 기업 공시', 'https://www.gemfieldsgroup.com/feed/', 'rss'),
+    'diario': ('Diário Económico', 'https://www.diarioeconomico.co.mz/feed/', 'rss'),
+
     'prunelle': ('La Prunelle RDC', 'https://laprunellerdc.cd/feed/', 'rss'),
     'ipis': ('벨기에 IPIS', 'https://ipisresearch.be/feed/', 'rss'),
     'dabanga': ('Radio Dabanga', 'https://www.dabangasudan.org/en/feed', 'rss'),
@@ -34,9 +51,11 @@ SOURCES = {
 }
 COMMON = ('un', 'au', 'iris')
 BY_COUNTRY = {
-    'COD': ('actualite', 'seven', 'okapi', 'hrw', 'prunelle', 'ipis'),
-    'SDN': ('dabanga', 'darfur24', 'swm'),
-    'MOZ': ('carta', 'aim', 'zitamar'),
+    'COD': ('actualite', 'seven', 'okapi', 'hrw', 'prunelle', 'ipis', 'mongabay', 'guardian_cd', 'uk_cd'),
+    'SDN': ('dabanga', 'darfur24', 'swm', 'dabanga_economy', 'dabanga_gold',
+            'hrw_sudan', 'uk_sd', 'guardian_sd'),
+    'MOZ': ('carta', 'aim', 'zitamar', 'aim_balama', 'aim_montepuez', 'carta_rw', 'carta_montepuez',
+            'mmj', 'mmj_balama', 'gemfields', 'diario'),
 }
 TOPIC = ('Kivu', 'Ituri', 'MONUSCO', 'Rwanda', 'Rwandaise', 'Rwandan', 'DR Congo', 'DRC', 'RDC',
          'Democratic Republic of the Congo', 'Democratic Republic of Congo')
@@ -119,9 +138,21 @@ def parse(source, body, today, include_content=False):
         if '<!DOCTYPE' in body.upper():
             raise ValueError('unexpected document')
         links = []
-        for item in ET.fromstring(body).findall('./channel/item'):
+        root = ET.fromstring(body)
+        if mode == 'atom':
+            for entry in root.findall('{*}entry'):
+                link = entry.find('{*}link')
+                if link is not None:
+                    date = entry.findtext('{*}published') or entry.findtext('{*}updated') or ''
+                    links.append((link.get('href'), entry.findtext('{*}title'), date[:10]))
+        for item in root.findall('./channel/item'):
             try:
-                day = email.utils.parsedate_to_datetime(item.findtext('pubDate') or '').date()
+                published = item.findtext('pubDate') or ''
+                if source == 'mongabay':
+                    for fr, en in zip('janv févr mars avr mai juin juil août sept oct nov déc'.split(),
+                                      'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()):
+                        published = re.sub(r'\b' + fr + r'\.? ', en + ' ', published, flags=re.I)
+                day = email.utils.parsedate_to_datetime(published).date()
             except (ValueError, TypeError, OverflowError):
                 continue
             if include_content:
@@ -141,7 +172,7 @@ def parse(source, body, today, include_content=False):
             continue
         if source == 'au' and not parts.path.startswith('/en/pressreleases/'):
             continue
-        if source == 'hrw' and not parts.path.startswith(('/news/', '/report/')):
+        if source in ('hrw', 'hrw_sudan') and not parts.path.startswith(('/news/', '/report/')):
             continue
         if len(rows.get(url, {}).get('title', '')) >= len(title):
             continue
@@ -183,7 +214,10 @@ def collect(country, previous, now, loader=fetch, engine=None):
         raise RuntimeError('All sources failed. Previous snapshot preserved.')
     # Keep prior candidates when a homepage rotates or one publisher is unavailable.
     unique = {}
-    for row in previous.get('items', []) + found:
+    fresh = {}
+    for row in found:
+        fresh.setdefault(row['url'], row)
+    for row in previous.get('items', []) + list(fresh.values()):
         if row['source'] not in state or not cutoff <= row['date'] <= today.isoformat():
             continue
         key = row['url'].replace('/index.php/', '/').rstrip('/')

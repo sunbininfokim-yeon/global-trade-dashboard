@@ -5,10 +5,12 @@ import json
 import re
 import subprocess
 import time
-import unicodedata
 from urllib.parse import urlencode, urlsplit
 
 from bs4 import BeautifulSoup
+from article_context import COUNTRIES, OTHER_MINES, NEARBY, links, norm
+
+RULES_VERSION = 2
 
 # IDs from the reviewed registry stay stable. Extra names are discovery filters only.
 AREAS = {
@@ -37,35 +39,26 @@ AREAS = {
 GROUPS = {
     'COD': {'rwanda': '르완다 정부군|Rwandan forces|armée rwandaise|forces rwandaises'},
     'SDN': {'splmn': '수단인민해방운동 북부(SPLM-N)|SPLM-N|SPLM North|SPLM/A-N'},
-    'MOZ': {'naparama': '나파라마|Naparama|Naparamas',
-            'rdf': '르완다 정부군 (RDF)|RDF|Rwanda Defence Force|Rwandan forces|forças ruandesas',
+    'MOZ': {'naparama': '나파라마|Naparama|Naparamas|Namparamas',
+            'rdf': '르완다 정부군 (RDF)|RDF|Rwanda Defence Force|Rwandan forces|forças ruandesas|forças de defesa do Ruanda',
             'ism': 'IS 모잠비크 지부|Islamic State Mozambique|Islamic State fighters|Islamic State militants|ISIS-M'},
 }
 PROVIDERS = {
     'COD': {'rw': '르완다군|Rwanda|Rwandan|rwandais|rwandaise|RDF|Kigali'},
     'SDN': {'ae': '아랍에미리트 (UAE)|UAE|United Arab Emirates|Emirati|Abu Dhabi',
             'ir': '이란|Iran|Iranian|Tehran', 'eg': '이집트|Egypt|Egyptian|Cairo',
-            'et': '에티오피아|Ethiopia|Ethiopian|Addis Ababa'},
+            'et': '에티오피아|Ethiopia|Ethiopian|Addis Ababa', 'sa': '사우디아라비아|Saudi Arabia|Saudi'},
     'MOZ': {'rw': '르완다군|Rwanda|RDF|Rwandan|ruandeses|ruandesas|Ruanda',
             'eu': '유럽연합 (EU)|European Union|EU|União Europeia|UE|EUMAM'},
 }
 # Qualifiers must name the facility, not merely share a paragraph with a town or operator.
 FACILITIES = {
-    'balama': 'Balama graphite|Balama mine|mina de grafite de Balama|Balama graphite operation',
-    'montepuez': 'Montepuez Ruby Mining|Montepuez ruby mine|mina de rubis de Montepuez|Gemrock ruby mine',
-    'bajoun': 'Bajoun mine|Bajoun gold|Bajoun mining|Bajoun market|gold market in Bajoun',
+    'balama': 'graphite mine in the Balama district|graphite mine in the district of Balama|graphite mine at Balama|mina de grafite no distrito de Balama|Balama graphite|Balama mine|mina de grafite de Balama|Balama graphite operation',
+    'montepuez': 'ruby mine in Montepuez|Montepuez Ruby Mining|Montepuez ruby mine|mina de rubis de Montepuez|Gemrock ruby mine',
+    'bajoun': 'Bajoun gold mine|Bajoun mine|Bajoun gold|Bajoun mining|Bajoun market|gold market in Bajoun',
     'taqula': 'Taqula mine|Taqula gold|Taqula mining|Takola gold mine|Takola mine|mine at Al Taqula',
 }
 NON_PLACES = {'Syrah Resources', 'Twigg Exploration', 'Gemrock', 'Gemfields', 'Alphamin', 'Twirwaneho'}
-SUPPORT = re.compile(r'\b(?:support(?:ing|ed|s)?|backed|backing|financing|arms supplies|military aid|'
-                     r'technical assistance|military assistance|joint operations?|soutien|soutenu\w*|'
-                     r'appui|soutient|finance\w*|apoio|apoia\w*|operacoes conjuntas)\b')
-DENY = re.compile(r'\b(?:den(?:y|ies|ied|ial|ying)|rejects?|rejected|dement\w*|nie|nega\w*)\b')
-
-
-def norm(value):
-    plain = re.sub(r'[\u0300-\u036f]', '', unicodedata.normalize('NFKD', value.casefold()))
-    return ' ' + re.sub('[^a-z0-9]+', ' ', plain).strip() + ' '
 
 
 def registry(country):
@@ -87,6 +80,15 @@ def registry(country):
                            name+' coltan mine', 'mine de '+name, 'mines de '+name,
                            'site minier de '+name, 'mine d or de '+name, 'mine de coltan de '+name)]
         add('mines', key, s['name']+' · '+s['mineral'], patterns)
+        if key in NEARBY:
+            add('nearby', key, labels['regions'].get(key, s['name'] + ' 일대'), [])
+    for key, entry in OTHER_MINES.get(iso, {}).items():
+        label, *aliases = entry.split('|')
+        add('other_mines', key, label, aliases)
+    for key, entry in COUNTRIES.items():
+        if key != {'COD': 'cd', 'SDN': 'sd', 'MOZ': 'mz'}[iso]:
+            label, *aliases = entry.split('|')
+            add('related', key, label, aliases)
     for a in country['actors']:
         add('actors', a['id'], a['name'], a['aliases'])
     for p in country['people']:
@@ -102,30 +104,20 @@ def match(text, names, iso):
     plain = norm(text)
     def hits(group, value):
         return [k for k, aliases in names[group].items() if any(a in value for a in aliases)]
-    result = {k: hits(k, plain) for k in names if k != 'sponsors'}
-    result.update(sponsors=[], denials=[])
-    if not hits('sponsors', plain):
-        return result
-    negative = set()
-    for line in re.split(r'[.!?;\n]+', text):
-        sentence = norm(line)
-        # The name "Rapid Support Forces" alone is never a support predicate.
-        cue = SUPPORT.search(sentence.replace('rapid support forces', 'rsf'))
-        actors = set(hits('actors', sentence))
-        for key in hits('sponsors', sentence):
-            if DENY.search(sentence):
-                negative.add(key)
-            recipients = actors - {'rdf', 'rwanda'}
-            joint = (iso == 'MOZ' and key == 'rw' and {'fadm', 'rdf'} <= actors
-                     and (' operations ' in sentence or ' operacoes ' in sentence))
-            if recipients and (cue or joint):
-                if key not in result['sponsors']:
-                    result['sponsors'].append(key)
-    result['denials'] = [key for key in result['sponsors'] if key in negative]
-    return result
+    result = {k: hits(k, plain) for k in names if k not in ('related', 'sponsors', 'nearby')}
+    if iso == 'MOZ' and ' mrm ' in plain and any(
+            ' mrm ' in norm(line) and re.search(r'\b(?:ruby|rubies|rubis)\b', norm(line))
+            for line in re.split(r'[.!?;\n]+', text)):
+        if 'montepuez' not in result['mines']:
+            result['mines'].append('montepuez')
+    return links(text, names, iso, result)
 
 
 SELECTORS = {
+    'hrw_sudan': '.article-body', 'mongabay': '.single .post',
+    'guardian_sd': '.article-body-commercial-selector', 'guardian_cd': '.article-body-commercial-selector',
+    'uk_sd': '.govspeak', 'uk_cd': '.govspeak',
+    'mmj': '.td-post-content', 'mmj_balama': '.td-post-content',
     'actualite': '.post-default', 'seven': 'article .field--name-body', 'swm': '.body.markup',
     'zitamar': '.c-content', 'carta': '.itemFullText', 'hrw': '.article-body',
     'okapi': '.field-name-body', 'au': '.field-name-body, .field--name-body',
@@ -176,8 +168,10 @@ def fetch_page(url):
 
 
 def translate(source, title):
-    lang = 'fr' if source in ('actualite', 'seven', 'prunelle', 'okapi', 'iris') else (
-        'pt' if source in ('aim', 'carta') else 'en')
+    lang = 'fr' if source in ('actualite', 'seven', 'prunelle', 'okapi', 'iris', 'mongabay') else (
+        'pt' if source.startswith(('aim','carta','diario')) else 'en')
+    if source.startswith('aim') and re.search(r'\b(?:the|government|terrorists|in|and|from|with|displaced|for)\b', norm(title)):
+        lang = 'en'
     if len(title.encode()) > 500:
         return ''
     url = 'https://api.mymemory.translated.net/get?' + urlencode({'q': title, 'langpair': lang + '|ko'})
@@ -220,6 +214,24 @@ class Engine:
                 body_tags['regions'] and (body_tags['people'] or re.search(
                     r'\b(insurgents?|massacre|rebels?|terroristas|attacks?|ataques?|clashes|affrontements)\b', norm(body))))
             local = source not in ('un', 'au', 'iris')
+            # Targeted feeds must also carry a mining or conflict signal.
+            if source in ('uk_cd', 'uk_sd', 'hrw_sudan', 'mmj_balama'):
+                direct = True
+            elif source in ('guardian_cd', 'guardian_sd'):
+                direct = re.search(r'\b(?:sudan|sudanese|rwanda backed|m23|rsf|darfur)\b', norm(title))
+                base = None
+            elif source in ('dabanga_gold', 'dabanga_economy'):
+                direct = re.search(r'\b(?:gold|mining|miners|mine|shaft collapse|ceasefire)\b', norm(title))
+                base = discovery = None
+            elif source == 'mmj':
+                direct = re.search(r'\b(?:ruby|rubies|graphite|montepuez|balama|illegal extraction)\b', norm(title))
+                base = None
+            elif source == 'mongabay':
+                direct = by_title['mines'] or by_title['regions']
+            elif source.startswith(('aim_', 'carta_')):
+                direct = (direct or body_tags['mines'] or body_tags['sponsors'] or
+                          (body_tags['regions'] and re.search(r'\b(?:displaced|terrorismo|terrorists|deslocados|insurgentes)\b', norm(title))))
+                base = discovery = None
             if not (base or (local and (direct or discovery)) or (prior.get('body_matches') and not body)):
                 continue
             row = dict(source=source, title=title, date=item['date'], url=url, title_matches=by_title,
@@ -228,23 +240,23 @@ class Engine:
                 row.update(title_ko=prior['title_ko'], translation=prior['translation'])
             rows.append(row)
             if status != 'rss':
-                if prior.get('body') in ('page', 'rss', 'preview'):
+                if prior.get('rules') == RULES_VERSION and prior.get('body') in ('page', 'rss', 'preview'):
                     row.update(body_matches=prior['body_matches'], body=prior['body'])
                 if row['body'] not in ('page', 'rss'):
-                    jobs.setdefault(source, []).append(row)
+                    jobs.setdefault(parts.netloc, []).append(row)
             if len(rows) == 300:
                 break
 
         def read_host(job):
-            source, batch = job
+            host, batch = job
             for row in batch[:25]:
-                if source in self.blocked or time.monotonic() > self.deadline:
+                if host in self.blocked or time.monotonic() > self.deadline:
                     break
                 url = row['url'].replace('news.un.org/feed/view/', 'news.un.org/')
                 try:
-                    text, status = extract(source, self.page_loader(url))
+                    text, status = extract(row['source'], self.page_loader(url))
                 except BlockingIOError:
-                    self.blocked.add(source)
+                    self.blocked.add(host)
                     break
                 except (OSError, ValueError, subprocess.SubprocessError):
                     continue
@@ -256,8 +268,21 @@ class Engine:
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
             list(pool.map(read_host, jobs.items()))
         for row in rows:
-            for group, ids in row['title_matches'].items():
-                row[group] = list(dict.fromkeys(ids + row['body_matches'][group]))
+            row['rules'] = RULES_VERSION
+            for group in [*labels, 'denials']:
+                row[group] = list(dict.fromkeys(row['title_matches'][group] + row['body_matches'][group]))
+            # A facility explicitly named in either part takes priority over proximity.
+            for part in ('title_matches', 'body_matches'):
+                row[part]['nearby'] = [k for k in row[part]['nearby'] if k not in row['mines']]
+            row['nearby'] = [k for k in row['nearby'] if k not in row['mines']]
+            row['contexts'] = {}
+            for key in row['related']:
+                kinds = [m for part in ('title_matches', 'body_matches') for m in row[part]['contexts'].get(key, [])]
+                if key in row['sponsors']:
+                    kinds = ['지원·협력 문맥'] + [m for m in kinds if m != '지원 표현']
+                if key in row['denials']:
+                    kinds.append('부인 표현')
+                row['contexts'][key] = list(dict.fromkeys(kinds)) or ['언급']
             row['fronts'] = [key for key in row['regions'] if key in front_ids]
             if not row.get('title_ko') and self.translations_left and time.monotonic() < self.deadline:
                 self.translations_left -= 1

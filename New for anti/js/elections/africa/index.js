@@ -67,7 +67,7 @@ const buttons = (items, key, current) => items.map(([value, label]) =>
 const views = (country) => [
     ...(country.fronts ? [['overview', '분쟁 지도'], ['guide', '처음 읽는 분쟁'], ['people', '인물·소속 이력']] : []),
     ...(country.regional ? [['region', '지역별 분쟁'], ['people', '인물·소속 이력']] : []),
-    ...(country.support ? [['support', '후원·협력']] : []),
+    ...(country.support ? [['support', '후원·관련 국가']] : []),
     ['mines', '광산 이권'], ['history', '분쟁 연표'], ['news', '뉴스·발표'],
     ...(country.library ? [['reports', '기관별 분석'], ['full', '종합 보고서']] : []),
 ];
@@ -105,6 +105,7 @@ const minesHtml = (country, site, sources) => `
             <h3>${esc(s.name)} · ${esc(s.mineral)}</h3><h4>${esc(a.actor)}</h4>
             <p>${esc(a.text)}</p><footer>${citations(a, sources)}</footer>
             <div data-related="mines" data-key="${esc(s.key)}"></div>
+            <div data-related="nearby" data-key="${esc(s.key)}"></div>
             <div class="af-links"><button type="button" class="af-open" data-records="${esc(s.key)}">사건 연표 →</button>
             ${siteLinks(country, s)}</div>
         </article>`;
@@ -174,7 +175,7 @@ export const deskHtml = (data, { country, site }, view, feed, area = '', active 
             ${filter ? `<select aria-label="광산 지역 선택">${option('', '국가 전체', site?.key || '')}
                 ${country.sites.map((s) => option(s.key, s.name + ' · ' + s.mineral, site?.key)).join('')}</select>` : ''}
         </div>
-        ${view === 'region' ? regionalDesk(country, sources, citations) : view === 'support' ? supportPanel(country,sources,citations) : map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
+        ${view === 'region' ? regionalDesk(country, sources, citations) : view === 'support' ? `<div class="af-columns">${supportPanel(country,sources,citations)}<aside data-watch data-diplomacy></aside></div>` : map ? primer(sources,citations) + board(country, sources, area, active, citations) : view === 'guide' ? guide(country,sources,citations) : view === 'people' ? roster(country, sources, personArea, citations) :
           view === 'full' ? reportHtml(country, sources) : view === 'reports' ? libraryHtml(country, sources) : `<div class="af-columns">
             <section><button type="button" class="af-jump" data-jump="aside">${view === 'news' && country.support ? '자동 수집 후보' : showEconomy ? '광물과 전쟁 자금' : '주민과 정치·무장 세력'} ↓</button>
             ${body()}</section>${view === 'news' && country.support ? `<aside tabindex="-1" data-watch ${site ? `data-focus-mine="${esc(site.key)}"` : ''}></aside>` : showEconomy ? economyHtml(country, sources) : contextHtml(country, sources)}
@@ -232,11 +233,11 @@ export const mountAfrica = async (root, iso, host) => {
     let personArea = view === 'people' ? active : '';
     let geo, provinces, feed, loading, watch;
     const localMaps = new Map();
-    const drawWatch = (filter) => {
+    const drawWatch = (filter, stance) => {
         const slot = content.querySelector('[data-watch]');
         const snapshot = selected.country.iso === 'COD' ? watch : watch?.countries?.[selected.country.iso];
         if (slot) slot.innerHTML = watchHtml(watch === undefined ? undefined : snapshot || null,
-            slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country, filter, slot.dataset.focusMine);
+            slot.closest('[data-focus-front]')?.dataset.focusFront, external, selected.country, filter, slot.dataset.focusMine, slot.hasAttribute('data-diplomacy'), stance);
         if (filter === undefined && view !== 'full') content.querySelectorAll('[data-related]').forEach((el) => {
             el.innerHTML = relatedHtml(snapshot, el.dataset.related, el.dataset.key, external);
         });
@@ -356,10 +357,11 @@ export const mountAfrica = async (root, iso, host) => {
         }
     });
     content.addEventListener('change', (e) => {
-        if (e.target.matches('[data-entity]')) {
+        if (e.target.matches('[data-entity], [data-stance]')) {
             const slot = e.target.closest('[data-watch]');
-            drawWatch(e.target.value);
-            slot.querySelector('[data-entity]')?.focus({ preventScroll: true });
+            const byStance = e.target.matches('[data-stance]');
+            drawWatch(slot.querySelector('[data-entity]').value, byStance ? e.target.value : '');
+            slot.querySelector(byStance ? '[data-stance]' : '[data-entity]')?.focus({ preventScroll: true });
             return;
         }
         if (!e.target.matches('select')) return;
