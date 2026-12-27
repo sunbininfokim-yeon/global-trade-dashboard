@@ -59,7 +59,7 @@ const render = async () => {
 // 국가 모드로 바꾼 뒤 그 나라의 선거 화면을 띄운다. state.set 이 부른 render 는
 // 뒤따르는 호출이 navSeq 로 덮는다.
 const SHORTCUTS = [
-    { key: 'africa', ko: '아프리카', title: '광산 지역 분쟁 기록 보기', world: true },
+    { key: 'africa', ko: '아프리카', title: '분쟁과 자원 보기', world: true },
     { key: 'USA', ko: '미국', title: '미국 선거·슈퍼팩 화면으로 이동' },
     { key: 'ISR', ko: '이스라엘', title: '이스라엘 선거 분석 탭으로 이동' },
     { key: 'european-parliament', ko: '유럽의회', title: '유럽의회 의석과 의장단 보기', world: true },
@@ -92,12 +92,12 @@ const openWorld = async (nextHost) => {
     const route = host.readRoute?.() || {};
     if (route.country === 'AFRICA') {
         host.setPanels({ left: false, right: false });
-        host.setHeader('아프리카', '광산 지역 분쟁 기록');
+        host.setHeader('아프리카', '분쟁과 자원');
         politicsMenu?.querySelector('[data-target="politics"]')?.classList.remove('active');
         politicsMenu?.querySelector('a[href="/politics/africa"]')?.classList.add('active');
         const root = document.createElement('section');
         root.className = 'africa-desk';
-        root.setAttribute('aria-label', '아프리카 광산 지역 분쟁 기록');
+        root.setAttribute('aria-label', '아프리카 분쟁과 자원');
         root.textContent = '분쟁 기록을 불러오는 중입니다.';
         host.roots.modal.parentElement.append(root);
         africaRoot = root;

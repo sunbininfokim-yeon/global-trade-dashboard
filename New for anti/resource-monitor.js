@@ -1061,16 +1061,30 @@
         return [...(energy ? [['overview', '개요']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
             ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계']];
     };
-    // Only an explicit facility match links a mine to an incident. The country
-    // link stays available even for districts with no mapped facility.
+    // Politics owns the assessments. An unmapped district may be shown only in
+    // the national summary, never as an incident at another mine in the country.
     let conflictCountries;
     const conflictLink = (iso, id) => {
         const country = conflictCountries?.find((c) => c.iso === iso);
         if (!country) return '';
-        const site = id && country.sites.find((s) => s.facility === id);
+        const path = '/politics/africa/' + encodeURIComponent(iso);
+        const link = (s) => `<a class="rm-link" href="${esc(path)}?site=${encodeURIComponent(s.key)}&amp;view=mines">근거와 분쟁 기록 →</a>`;
+        const item = (s) => {
+            const a = s.assessment;
+            return `<div class="rm-conflict-site"><b>${esc(s.name)} · ${esc(s.mineral)}</b>
+                <span>${esc(a.actor)}</span>${s.facility ? '' : '<small>지역 기록 · 지도에 개별 광산 미등록</small>'}<p>${esc(a.text)}</p>
+                <small>${esc(a.date)} 기준 · ${esc(a.kind)}</small> ${link(s)}</div>`;
+        };
+        const site = id ? country.sites.find((s) => s.facility === id)
+            : country.sites.find((s) => s.key === new URLSearchParams(window.location.search).get('conflict'));
         if (id && !site) return '';
-        const path = '/politics/africa/' + encodeURIComponent(iso) + (site ? '?site=' + encodeURIComponent(site.key) : '');
-        return `<p class="rm-small"><a class="rm-link" href="${esc(path)}">정치 › 아프리카 · ${site ? esc(site.name) : '국가별'} 분쟁 기록 ↗</a></p>`;
+        const sites = country.sites.filter((s) => s !== site && s.assessment);
+        return `<section class="rm-conflict">
+            <a class="rm-link" href="${esc(path)}">정치 › 아프리카 · ${esc(country.name)} 분쟁 구도 →</a>
+            ${site?.assessment ? item(site) : `<p>${esc(country.brief?.text || country.summary)}</p>`}
+            ${!id && sites.length ? `<details data-country="${esc(iso)}"><summary>광산별 세력과 영향 · ${sites.length}곳</summary>
+                ${sites.map(item).join('')}</details>` : ''}
+        </section>`;
     };
     const homeTab = () => TAB_OF[ui.view] || (groupOf(ui.commodity) === 'energy' && !ui.plantType ? 'overview' : 'facilities');
     const countryHtml = (iso) => {
@@ -1393,7 +1407,9 @@
         } else {
             html = worldHtml();
         }
+        const expanded = ui.panel.querySelector('.rm-conflict details[open]');
         ui.panel.innerHTML = html;
+        if (expanded && expanded.dataset.country === ui.iso) ui.panel.querySelector('.rm-conflict details')?.setAttribute('open', '');
         A.paint();
         ui.panel.scrollTop = ui.keepScroll ? scroll : 0;
         ui.keepScroll = false;
