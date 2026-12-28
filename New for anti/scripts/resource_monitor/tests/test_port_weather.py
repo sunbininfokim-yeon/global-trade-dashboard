@@ -574,3 +574,77 @@ class PortMovementTest(unittest.TestCase):
             m.flow(dict(history=[[7]] * 3, weeks=[[7]] * 5 + [[14]] * 4)),
             dict(calls=56, daily=2, priorDaily=1),
         )
+
+
+class GlobalActivityTests(unittest.TestCase):
+    def test_backfill_unchanged_foreign_revision_once(self):
+        import json
+        import port_evidence as ev
+
+        url = "https://data.humdata.org/a.csv"
+        resource = dict(url=url, last_modified="same")
+        record = dict(
+            name="brazil-daily-port-activity-data-and-shipment-estimates",
+            groups=[dict(name="bra")],
+            resources=[resource],
+        )
+        calls = []
+
+        def download(source, path):
+            if source == ev.INDEX:
+                path.write_text(json.dumps(dict(result=dict(results=[record]))))
+            else:
+                calls.append(source)
+
+        previous = {
+            "p": dict(iso="BRA", activity=dict(revision="same", end="2026-12-01"))
+        }
+        series = dict(history=[[7, 0, 0]] * 3, weeks=[[7, 0, 0]] * 9, end="2026-12-18")
+        now = datetime(2026, 12, 29, tzinfo=timezone.utc)
+        with (
+            patch.object(ev, "download", download),
+            patch.object(ev, "parse", return_value={"p": series}),
+            patch.object(ev, "activity", return_value=("test", None)),
+        ):
+            for _ in range(2):
+                ports = {"p": dict(iso="BRA")}
+                ev.weekly(ports, previous, now)
+                previous = ports
+        self.assertEqual(calls, [url])
+        self.assertEqual(ports["p"]["activity"]["flow"]["calls"], 28)
+
+    def test_v2_scope_revisions_and_excluded_pilot(self):
+        from datetime import timedelta
+        import port_visits as feed
+        import port_evidence as ev
+
+        now = feed.CUTOVER + timedelta(days=2)
+
+        def stamp(h):
+            return (now + timedelta(hours=h)).isoformat()
+
+        base = dict(
+            visitId="1",
+            status="Expected to Arrive",
+            portOfCall="FIKTK",
+            vesselType="152",
+            vesselId="1234567",
+            eta=stamp(5),
+            updateTime=stamp(-1),
+            portAreaCode="A",
+            berthCode="B",
+            berthName="Berth B",
+        )
+        rows = [
+            base,
+            dict(base, status="Cancelled", updateTime=stamp(0)),
+            dict(base, visitId="2", vesselType="1531"),
+            dict(base, visitId="3", vesselType="1525"),
+            dict(base, visitId="4", status="Departed", atd=stamp(-49)),
+        ]
+        payload = feed.normalize(rows, now)
+        self.assertEqual([x["portCallId"] for x in payload["portCalls"]], ["3"])
+        summary = ev.portnet(payload, now, ev.FI)["port597"]
+        self.assertEqual(summary["windows"][0]["due"], 1)
+        with self.assertRaises(ValueError):
+            feed.normalize(rows, now + timedelta(days=2))

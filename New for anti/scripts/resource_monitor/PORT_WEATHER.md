@@ -93,5 +93,11 @@ node --test tests/resource-monitor/port-weather.test.cjs
 
 - [뉴캐슬](https://www.portauthoritynsw.com.au/port-operations/newcastle-harbour/newcastle-harbour-daily-vessel-movements)과 [포트켐블라](https://www.portauthoritynsw.com.au/port-operations/port-kembla/port-kembla-daily-vessel-movements) NSW 항만청 공개 예정표에서 향후 7일간 Bulk Carrier의 입항과 출항을 별도 건으로 센다. 원문 시각은 시드니 현지 시각으로 해석하고 연말에는 요일과 날짜를 함께 대조한다. 같은 선명과 선석의 입출항이 각각 1건이고 순서가 맞는 쌍이 2개 이상일 때 예정 체류 중앙값을 표시한다. 7일 경계에서 잘린 긴 일정은 누락될 수 있다. 입항 정시의 접안 기상 단계는 참고용이다. 원문 발행 시각이 없어 수집 시각을 쓰며 30시간 후 만료한다.
 - [Fintraffic Portnet](https://www.digitraffic.fi/en/marine-traffic/)은 최근 168일간 단일 선석 입출항 시각이 모두 신고된 벌크선의 출항 건수를 168로 나눈다. 구역과 선석을 함께 매칭하고 4건 이상인 그룹에서만 일평균 출항 수와 ATA~ATD 체류시간 중앙값을 표시한다. 지난 365일 이내 수정된 vessel-details의 선종 60 제원에서 IMO별로 일치하는 DWT(deathWeight)가 있는 표본만 크기별로 나눈다. 전체와 크기별 소계는 합산할 수 없다. 전용 하역시간이나 이론상 최대 처리량으로 쓰지 않는다.
-- 러시아·남아공·중국·호주는 매일 IMF PortWatch / HDX 국가별 개정 여부를 확인한다. 최근 28일 건화물 기항과 앞선 56일의 일평균을 비교한다. 통계의 종료일을 별도로 보여준다. 기항 0회에는 관측 공백이 포함될 수 있다. 중국 개별 석탄 일보는 기존 로컬 검토 절차를 유지한다.
+- 등록된 모든 국가(현재 18개국 126곳)는 매일 IMF PortWatch / HDX 국가별 개정 여부를 확인한다. 최근 28일 건화물 기항과 앞선 56일의 일평균을 비교한다. 통계의 종료일을 별도로 보여준다. 기항 0회에는 관측 공백이 포함될 수 있다. 중국 개별 석탄 일보는 기존 로컬 검토 절차를 유지한다.
 - 리처즈베이는 [Africa Ports](https://africaports.co.za/category/richards-bay/)의 최신 공개 RBCT 자료를 별도로 확인한다. 항만청 실시간 공지가 아닌 업계 매체의 선석표다. 본문 기준일과 301~306번 선석을 모두 확인하고 2일 이상 지난 자료 또는 이전 캐시는 과거 기록으로만 노출한다. 선석표 공란을 공석으로 추정하지 않는다.
+
+## 국가별 갱신과 입출항 API 전환
+
+국가 코드는 port_sites.json에서 읽는다. 국가별 최신 CSV 개정 시각이 같아도 기항 비교 필드가 빠진 항만이 있으면 파일을 다시 받아 보완한다. 갱신 실패 시 기존 통계 종료일을 유지한다. 원문 링크는 각 항만의 근거 화면에서 확인할 수 있다. 일일 실행은 원천에서 매일 새 통계를 발표한다는 의미가 아니다.
+
+[Fintraffic 전환 공지](https://www.digitraffic.fi/en/news/2026/11/13/port-call-v1-en.html)에 맞춰 핀란드 현지 2027년 1월 1일부터 v2 visits를 사용한다. 2026년의 시범 입출항 실적과 기존 v1 실적을 합치지 않는다. 방문 ID별 최신 상태에서 취소를 제외하고 [UN/ECE 28](https://service.unece.org/trade/uncefact/vocabulary/rec28/) 벌크선 코드 152, 1521~1525만 선택한다. 표시 시각은 조회한 방문 기록의 최종 수정 시각이다. 168일이 차기 전에는 선석별 장기 회전율을 보류한다. v2에는 DWT가 없어 공개 제원표와 일치하는 선박만 크기별로 분류한다. 총톤수는 DWT로 대체하지 않는다.

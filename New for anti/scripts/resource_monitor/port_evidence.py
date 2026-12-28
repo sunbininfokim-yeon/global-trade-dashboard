@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import port_baltic
 import port_context
 import port_movements
+import port_visits
 import port_china
 import os
 
@@ -342,7 +343,7 @@ def weekly(ports, previous, now):
             revision = source["last_modified"]
             if revision and all(
                 ports[k].get("activity", {}).get("revision") == revision
-                and (iso not in ("RUS","ZAF","CHN","AUS") or "flow" in ports[k].get("activity",{}))
+                and "flow" in ports[k].get("activity", {})
                 for k in ids
             ):
                 return
@@ -441,40 +442,46 @@ def enrich(result, previous, now):
         print(f"::warning::HDX index {type(exc).__name__}")
     payload = {}
     try:
-        start = (now - timedelta(days=175)).strftime("%Y-%m-%dT00:00:00Z")
-        url = (
-            "https://meri.digitraffic.fi/api/port-call/v1/port-calls?from="
-            + start
-            + "&vesselTypeCode=60"
-        )
-        payload = json.loads(
-            subprocess.check_output(
-                [
-                    "curl",
-                    "-fsS",
-                    "--max-time",
-                    "30",
-                    "--compressed",
-                    "-H",
-                    "Digitraffic-User: resource-monitor-bulk-ports",
-                    url,
-                ]
+        if now >= port_visits.CUTOVER:
+            payload = port_visits.visits(port_baltic.fetch, now)
+            dwt = {
+                imo: row[0]
+                for imo, row in json.loads(
+                    (HERE / "port_bulk_dwt.json").read_text()
+                ).items()
+            }
+        else:
+            start = (now - timedelta(days=175)).strftime("%Y-%m-%dT00:00:00Z")
+            payload = port_baltic.fetch(
+                "port-call/v1/port-calls?from=" + start + "&vesselTypeCode=60"
             )
-        )
-        try:
-            since=(now-timedelta(days=365)).strftime("%Y-%m-%dT00:00:00.000Z")
-            dwt=port_movements.sizes(port_baltic.fetch("port-call/v1/vessel-details?from="+since))
-        except Exception as exc:
-            print(f"::warning::Portnet vessel sizes {type(exc).__name__}")
-            dwt={}
-        for pid, summary in portnet(payload, now, FI,dwt).items():
+            try:
+                since = (now - timedelta(days=365)).strftime("%Y-%m-%dT00:00:00.000Z")
+                dwt = port_movements.sizes(
+                    port_baltic.fetch("port-call/v1/vessel-details?from=" + since)
+                )
+            except Exception as exc:
+                print(f"::warning::Portnet vessel sizes {type(exc).__name__}")
+                dwt = {}
+        for pid, summary in portnet(payload, now, FI, dwt).items():
+            if payload.get("version") == 2:
+                summary["version"] = 2
+                summary["coverageDays"] = min(168, (now - port_visits.CUTOVER).days)
+                if summary["coverageDays"] < 168:
+                    summary["turnover"] = []
+                    for window in summary["windows"]:
+                        window["typical"] = None
             if pid in ports:
                 ports[pid]["portnet"] = summary
     except Exception as exc:
         print(f"::warning::Portnet {type(exc).__name__}")
         for pid in ports:
             cached = old.get(pid, {}).get("portnet")
-            if cached and timedelta(0) <= now - dt(cached["at"]) < timedelta(hours=30):
+            if (
+                cached
+                and (now < port_visits.CUTOVER or cached.get("version") == 2)
+                and timedelta(0) <= now - dt(cached["at"]) < timedelta(hours=30)
+            ):
                 ports[pid]["portnet"] = dict(cached, fallback=True)
     port_baltic.collect(ports, payload, FI)
     for pid, site in ports.items():

@@ -901,7 +901,7 @@
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
             (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
         if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS ' + esc(s.radar.stats?.label || '벌크 정박') + ' ' + esc(s.radar.anchor) + '척';
-        if (visit) return '최근 7일 출항 ' + esc(visit.departures7) + '건';
+        if (visit) return (visit.coverageDays < 7 ? '연초 이후 출항 ' : '최근 7일 출항 ') + esc(visit.departures7) + '건';
         if (current && activity.benchmark) return shortDate(activity.end) + ' · 활동 ' + esc(activity.label);
         return '최근 비교자료 부족';
     };
@@ -938,11 +938,11 @@
         }
         if (s.aisSource || radar) paragraphs.push('<a target="_blank" rel="noopener" href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / Digitraffic</a> AIS 집계 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 반경 2~45km에서 정박 신고와 속력 1kt 이하를 함께 확인합니다.');
         if (v) {
-            paragraphs.push('Portnet ' + wxTime(Date.parse(v.at)/1000) + ' KST 집계 · 56일 출항 ' + esc(v.departures56) +
+            paragraphs.push('Portnet ' + wxTime(Date.parse(v.at)/1000) + ' KST 집계 · ' + (v.coverageDays < 56 ? '연초 이후 출항 ' : '56일 출항 ') + esc(v.departures56) +
                 '건 · 향후 입항 예정 누적 ' + v.windows.map(x => esc(x.days) + '일 ' + esc(x.due) + '건').join(' / '));
             if (conflict) paragraphs.push(esc(conflict.berth) + ' 선석 · 입항 예정 ' + wxTime(Date.parse(conflict.eta)/1000) +
                 ' · 기존 선박 출항 예정 ' + wxTime(Date.parse(conflict.etd)/1000) + ' KST · 변경 가능');
-            paragraphs.push('<a href="https://www.digitraffic.fi/en/marine-traffic/" target="_blank" rel="noopener">Fintraffic / Digitraffic</a> 선종 60 신고분 가공 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>');
+            paragraphs.push('<a href="https://www.digitraffic.fi/en/marine-traffic/" target="_blank" rel="noopener">Fintraffic / Digitraffic</a> ' + (v.version===2 ? 'v2 건화물선 신고분' : '선종 60 신고분') + ' 가공 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>');
         }
         if (a) {
             const b = a.benchmark;
@@ -1046,7 +1046,7 @@
         return `<div class="rm-small rm-dim rm-port-date">Open-Meteo · ${weatherDate}
             ${s.report ? '<br>Mysteel · 일보 ' + esc(s.report.day) : ''}
             ${aisAt ? '<br>발트해 AIS · 원천 갱신 ' + sourceTime(aisAt) + (portAge(aisAt,30) ? '' : ' · 만료') : ''}
-            ${v ? '<br>Portnet · 원천 갱신 ' + sourceTime(v.issued) + (portSignals(s).visit ? '' : ' · 만료') : ''}
+            ${v ? (v.version===2 ? '<br>Fintraffic v2 · 조회 자료 최종 변경 ' : '<br>Portnet · 원천 갱신 ') + sourceTime(v.issued) + (portSignals(s).visit ? '' : ' · 만료') : ''}
             ${a ? '<br>IMF PortWatch / HDX · 통계 종료 ' + esc(a.end) + ' · ' + Math.floor((Date.now()-Date.parse(a.end+'T00:00:00Z')+32400000)/86400000) + '일 전' : ''}</div>`;
     };
     const wxReasons = (r, site) => {
