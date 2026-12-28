@@ -86,3 +86,12 @@ node --test tests/resource-monitor/port-weather.test.cjs
 ### 중국 과거 예측 재검증
 
 자료가 있는 최근 목표일 최대 90개에 대해 3·5·7일 전 아침으로 돌아가 당시 전날까지의 수치로 전망을 다시 계산한다. 날짜가 충돌하거나 제외된 일보는 쓰지 않는다. 모형 선택·보정과 전망 생략 조건도 당시 자료만 사용한다. 예측을 실제로 산출한 목표일에 한해 반올림된 예측과 최근 관측 유지 방식의 평균 절대오차를 비교하고 범위 안에 든 관측 수를 표시한다. 일보별 최초 공개 시각과 사후 수정 이력은 완전히 복원할 수 없다. 이 과거 검증과 실제 발표 후 검증은 별도로 표시한다.
+
+## 선박 일정과 선석별 실적
+
+기존 country_ports.yml의 매일 07시 17분 KST 수집기가 port_weather.py를 실행할 때 함께 처리한다. PR 단계에서는 저장소 예시 파일과 시험만 갱신한다. 선박명·개별 IMO와 항만 간 대응 자료는 공개 파일에 저장하지 않는다.
+
+- [뉴캐슬](https://www.portauthoritynsw.com.au/port-operations/newcastle-harbour/newcastle-harbour-daily-vessel-movements)과 [포트켐블라](https://www.portauthoritynsw.com.au/port-operations/port-kembla/port-kembla-daily-vessel-movements) NSW 항만청 공개 예정표에서 향후 7일간 Bulk Carrier의 입항과 출항을 별도 건으로 센다. 원문 시각은 시드니 현지 시각으로 해석하고 연말에는 요일과 날짜를 함께 대조한다. 같은 선명과 선석의 입출항이 각각 1건이고 순서가 맞는 쌍이 2개 이상일 때 예정 체류 중앙값을 표시한다. 7일 경계에서 잘린 긴 일정은 누락될 수 있다. 입항 정시의 접안 기상 단계는 참고용이다. 원문 발행 시각이 없어 수집 시각을 쓰며 30시간 후 만료한다.
+- [Fintraffic Portnet](https://www.digitraffic.fi/en/marine-traffic/)은 최근 168일간 단일 선석 입출항 시각이 모두 신고된 벌크선의 출항 건수를 168로 나눈다. 구역과 선석을 함께 매칭하고 4건 이상인 그룹에서만 일평균 출항 수와 ATA~ATD 체류시간 중앙값을 표시한다. 지난 365일 이내 수정된 vessel-details의 선종 60 제원에서 IMO별로 일치하는 DWT(deathWeight)가 있는 표본만 크기별로 나눈다. 전체와 크기별 소계는 합산할 수 없다. 전용 하역시간이나 이론상 최대 처리량으로 쓰지 않는다.
+- 러시아·남아공·중국·호주는 매일 IMF PortWatch / HDX 국가별 개정 여부를 확인한다. 최근 28일 건화물 기항과 앞선 56일의 일평균을 비교한다. 통계의 종료일을 별도로 보여준다. 기항 0회에는 관측 공백이 포함될 수 있다. 중국 개별 석탄 일보는 기존 로컬 검토 절차를 유지한다.
+- 리처즈베이는 [Africa Ports](https://africaports.co.za/category/richards-bay/)의 최신 공개 RBCT 자료를 별도로 확인한다. 항만청 실시간 공지가 아닌 업계 매체의 선석표다. 본문 기준일과 301~306번 선석을 모두 확인하고 2일 이상 지난 자료 또는 이전 캐시는 과거 기록으로만 노출한다. 선석표 공란을 공석으로 추정하지 않는다.

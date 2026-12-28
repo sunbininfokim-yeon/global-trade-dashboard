@@ -231,3 +231,17 @@ test('Historical checks do not count as verified post-issue observations', () =>
     s.report.verification={metrics:[{day:3,n:1,through:'2027-01-01'}]};
     assert.match(detail(),/1건 · 표본 축적 중/);
 });
+
+test('NSW time horizon and reported rotation stay distinct, old RBCT lists are dated',()=>{
+    hour=Date.parse('2026-12-28T22:00Z')/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port816');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    const at=new Date(hour*1000).toISOString();
+    s.movements={at,url:'https://www.portauthoritynsw.com.au/',events:[[hour-1,1,'K1'],[hour+600,1,'K4'],[hour+90000,0,'K4']],plans:[]};
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/24시간 내 입항 1건 · 출항 0건/);
+    hour+=31*3600;
+    assert.match(detail(),/벌크선 일정 만료/);
+    s.movements={at,url:'https://africaports.co.za/',day:'2026-12-11',listed:['301','306']};
+    assert.match(detail(),/2026-12-11 과거 기록/);
+});

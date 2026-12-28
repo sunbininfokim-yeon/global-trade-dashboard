@@ -9,6 +9,7 @@ import json, csv, tempfile, subprocess, re
 from urllib.parse import urlsplit
 import port_baltic
 import port_context
+import port_movements
 import port_china
 import os
 
@@ -22,7 +23,7 @@ def dt(s):
 FI = port_baltic.FI
 
 
-def portnet(payload, now, codes):
+def portnet(payload, now, codes, dwt=None):
     """One visit per portCallId. Count a departure only when all areas have an ATD."""
     issued = dt(payload["dataUpdatedTime"])
     if not timedelta(0) <= now - issued < timedelta(hours=36):
@@ -125,6 +126,7 @@ def portnet(payload, now, codes):
             )
         result[pid] = dict(
             kind="portnet",
+            turnover=port_movements.turnover(visits,now,dwt or {}),
             at=now.isoformat(),
             issued=issued.isoformat(),
             departures56=len(done),
@@ -339,7 +341,9 @@ def weekly(ports, previous, now):
             ids = by[iso]
             revision = source["last_modified"]
             if revision and all(
-                ports[k].get("activity", {}).get("revision") == revision for k in ids
+                ports[k].get("activity", {}).get("revision") == revision
+                and (iso not in ("RUS","ZAF","CHN","AUS") or "flow" in ports[k].get("activity",{}))
+                for k in ids
             ):
                 return
             path = Path(tmp) / iso
@@ -352,6 +356,7 @@ def weekly(ports, previous, now):
                 new[pid] = dict(
                     revision=revision,
                     slug=slug,
+                    flow=port_movements.flow(series),
                     end=series["end"],
                     label=label,
                     last=series["weeks"][-1],
@@ -456,7 +461,13 @@ def enrich(result, previous, now):
                 ]
             )
         )
-        for pid, summary in portnet(payload, now, FI).items():
+        try:
+            since=(now-timedelta(days=365)).strftime("%Y-%m-%dT00:00:00.000Z")
+            dwt=port_movements.sizes(port_baltic.fetch("port-call/v1/vessel-details?from="+since))
+        except Exception as exc:
+            print(f"::warning::Portnet vessel sizes {type(exc).__name__}")
+            dwt={}
+        for pid, summary in portnet(payload, now, FI,dwt).items():
             if pid in ports:
                 ports[pid]["portnet"] = summary
     except Exception as exc:
@@ -470,6 +481,7 @@ def enrich(result, previous, now):
         if site.get("aisSource"):
             compare_anchors(site, old.get(pid, {}), now)
     port_context.collect_cyclones(ports, now)
+    port_movements.collect(ports, old, now)
 
 
 def compare_anchors(site, old, now):

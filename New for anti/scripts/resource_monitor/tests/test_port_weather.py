@@ -466,3 +466,111 @@ class OperationsTest(unittest.TestCase):
         self.assertEqual(results[0]["through"], str(last))
         self.assertEqual(results[0]["hits"], results[0]["n"])
         self.assertEqual(results[0]["n"], 9)
+
+
+class PortMovementTest(unittest.TestCase):
+    now = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+
+    def test_exact_call_pairs_and_summer_time(self):
+        import port_movements as m
+
+        header = [
+            "Date & Time",
+            "Expected",
+            "ARR / DEP",
+            "Vessel",
+            "Vessel type",
+            "Agent",
+            "From",
+            "To",
+            "In port",
+        ]
+
+        def row(values):
+            return "<tr>" + "".join("<td>" + v + "</td>" for v in values) + "</tr>"
+
+        def move(name, entry, code="K4", kind="Bulk Carrier"):
+            return row(
+                [
+                    "Tue 29 Dec<br>09:00" if entry else "Fri 01 Jan<br>09:00",
+                    "N/A",
+                    "Arrival" if entry else "Departure",
+                    name,
+                    kind,
+                    "AG",
+                    "Sea" if entry else "Dock (" + code + ")",
+                    "Dock (" + code + ")" if entry else "Sea",
+                    "No",
+                ]
+            )
+
+        html = (
+            row(header)
+            + move("ONE", True) * 2
+            + move("ONE", False)
+            + move("TWO", True)
+            + move("TWO", False)
+            + move("THREE", True)
+            + move("THREE", False, "K5")
+            + move("TANK", True, kind="Tanker")
+        )
+        x = m.schedule(html, self.now)
+        self.assertEqual(len(x["events"]), 6)
+        self.assertEqual(x["events"][0][0], self.now.timestamp() + 3600)
+        self.assertEqual(x["plans"], [dict(berth="K4", n=2, hours=72)])
+        self.assertNotIn("ONE", str(x))
+        with self.assertRaises(ValueError):
+            m.schedule("no schedule", self.now)
+
+    def test_rbct_scope_and_stale_fallback(self):
+        import port_movements as m
+
+        html = "SHIP MOVEMENTS AT THE RICHARDS BAY COAL TERMINAL – as at 11 December 2026 SHIPS IN PORT 301: ONE 302: 303: 304: 305: 306: TWO SHIPS DUE TO BERTH TODAY 302: THREE"
+        prev = m.rbct(html, self.now)
+        self.assertEqual(prev["listed"], ["301", "306"])
+        with self.assertRaises(ValueError):
+            m.rbct(html.replace("302:", ""), self.now)
+        site = {"port1099": {}}
+        with patch.object(m, "update", side_effect=ValueError):
+            m.collect(site, {"port1099": dict(movements=prev)}, self.now)
+        self.assertEqual(site["port1099"]["movements"], dict(prev, fallback=True))
+
+    def test_turnover_and_flow(self):
+        import port_movements as m
+        from datetime import timedelta
+
+        dwt = m.sizes(
+            [
+                dict(
+                    vesselConstruction=dict(vesselTypeCode=60),
+                    vesselDimensions=dict(deathWeight=70000),
+                    imoLloyds=123,
+                )
+            ]
+        )
+        visits = [
+            (
+                None,
+                self.now - timedelta(days=i),
+                ("A", "1"),
+                self.now - timedelta(days=i, hours=15),
+                None,
+                123,
+            )
+            for i in range(4)
+        ]
+        visits.append(
+            (None, self.now, ("B", "1"), self.now - timedelta(days=1), None, 123)
+        )
+        visits.append(
+            (None, self.now, ("A", "1"), self.now - timedelta(days=3), None, 99)
+        )
+        summary = m.turnover(visits, self.now, dwt)
+        self.assertEqual(
+            {x["size"]: x["n"] for x in summary}, {"전체": 5, "6.5~10만": 4}
+        )
+        self.assertEqual(summary[0]["hours"], 15)
+        self.assertEqual(
+            m.flow(dict(history=[[7]] * 3, weeks=[[7]] * 5 + [[14]] * 4)),
+            dict(calls=56, daily=2, priorDaily=1),
+        )

@@ -856,9 +856,48 @@
         }
         return lines.length ? '<details><summary>'+(x ? lines[0].split(' · ')[0] : '최근 28일과 비교')+'</summary><p>'+lines.join('</p><p>')+'</p></details>' : '';
     };
+    const futureMoves = m => m?.events && portAge(m.at,30) ?
+        m.events.filter(([t]) => t*1000 >= Date.now()) : [];
+    const movementDetail = (s, w) => {
+        const m=s.movements;
+        if (!m) return '';
+        const link = /^https:\/\/(www\.portauthoritynsw\.com\.au|africaports\.co\.za)\//.test(m.url) ?
+            '<a target="_blank" rel="noopener" href="'+esc(m.url)+'">원문</a>' : '';
+        const checked = (m.fallback ? '갱신 실패 · 이전 수집 ' : '수집 ') + sourceTime(m.at) + ' · '+link;
+        if (m.day) {
+            const historical = !dayRecent(m.day,2) || m.fallback;
+            return '<details class="rm-port-observation"><summary>RBCT 선석표 · '+esc(m.day)+(historical?' 과거 기록':'')+
+                '</summary><p>Africa Ports · 석탄 터미널 6개 선석 중 선박 기재 '+esc(m.listed.length)+'곳'+
+                (m.listed.length ? ' ('+m.listed.map(esc).join(', ')+')' : '')+
+                '<br>미기재 선석의 가용 여부는 미확인입니다.</p><p>'+checked+'</p></details>';
+        }
+        const rows=futureMoves(m);
+        if (!rows.length) return '<p class="rm-small">NSW 벌크선 일정 만료 · '+checked+'</p>';
+        const upcoming=rows.filter(([t])=>t*1000 < Date.now()+86400000);
+        const arrivals=upcoming.filter(x=>x[1]).length;
+        const summary = upcoming.length ? '24시간 내 입항 '+arrivals+'건 · 출항 '+(upcoming.length-arrivals)+'건' : '다음 벌크선 일정';
+        const item=([t,inbound,berth])=>{
+            const level=w.rows[Math.floor(t/3600)-Math.floor(w.t/3600)]?.[5];
+            return '<p>'+sourceTime(new Date(t*1000).toISOString()).slice(5)+' · '+esc(berth)+' · '+(inbound?'입항':'출항')+
+                (inbound && level>=2 ? ' · 접안 기상 '+wxBadge(level) : '')+'</p>';
+        };
+        return '<details class="rm-port-observation"><summary>'+(m.fallback?'이전 일정 · ':'')+summary+'</summary><p>NSW 항만청 · 벌크선 예정표<br>'+checked+
+            '</p>'+rows.slice(0,5).map(item).join('')+
+            (rows.length>5?'<details><summary>이후 일정 '+(rows.length-5)+'건</summary>'+rows.slice(5).map(item).join('')+'</details>':'')+
+            (m.plans?.length?'<details><summary>선석별 예정 체류시간</summary><p>수집 시점부터 7일간 같은 선박과 선석의 입출항 예정 시각을 짝지어 중앙값을 계산했습니다. 실제 하역시간과 다를 수 있습니다.</p>'+
+            m.plans.map(x=>'<p>'+esc(x.berth)+' · '+esc(x.hours)+'시간 · '+esc(x.n)+'건</p>').join('')+'</details>':'')+'</details>';
+    };
+    const berthDetail = v => {
+        if (!v?.turnover?.length) return '';
+        const lines=v.turnover.map(x=>'<p>'+esc(x.area)+' / '+esc(x.berth)+' · '+esc(x.size)+(x.size==='전체'?'':' DWT')+
+            '<br>출항 '+esc(x.n)+'회 · 하루 '+esc(x.daily)+'회 · 체류 중앙값 '+esc(x.hours)+'시간</p>');
+        return '<details class="rm-port-observation"><summary>선석별 실제 출항 빈도·체류시간</summary><p>Portnet · 최근 168일 단일 선석 신고 중 입출항 시각이 모두 있는 4건 이상 집계입니다. 체류는 입항부터 출항까지입니다. 선형 미확인은 전체에만 포함합니다.</p>'+lines.join('')+'</details>';
+    };
     const portNote = (s) => {
         const {report, recent, visit, conflict, activity, current} = portSignals(s);
         if (conflict) return '동일 선석 일정 겹침';
+        const next=futureMoves(s.movements)[0];
+        if (next && !s.movements.fallback) return '벌크선 '+(next[1]?'입항':'출항')+' 예정 '+sourceTime(new Date(next[0]*1000).toISOString()).slice(5);
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
             (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
         if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS ' + esc(s.radar.stats?.label || '벌크 정박') + ' ' + esc(s.radar.anchor) + '척';
@@ -907,6 +946,7 @@
         }
         if (a) {
             const b = a.benchmark;
+            if (a.flow) paragraphs.push(esc(a.end)+' 종료 28일간 건화물 기항 '+esc(a.flow.calls)+'회 · 일평균 '+esc(a.flow.daily)+'회 · 앞선 56일 일평균 '+esc(a.flow.priorDaily)+'회<br>항만 전체 기항 통계입니다. '+(a.flow.calls===0?'관측 누락 가능성이 있습니다.':'개별 선석의 처리 능력은 미확인입니다.'));
             paragraphs.push('<a target="_blank" rel="noopener" href="https://data.humdata.org/dataset/' + esc(a.slug) + '">IMF PortWatch / HDX</a> · ' +
                 esc(a.end) + ' 종료' + (!current ? ' · 과거 기록' : '') + ' · 건화물 ' + esc(a.label));
             if (b) paragraphs.push(esc(b.span) + '주 기항 ' + esc(b.count) + '회 (' + esc(b.calls.pct) + '%) · 선적·양하 추정 합계 ' +
@@ -1007,7 +1047,7 @@
             ${s.report ? '<br>Mysteel · 일보 ' + esc(s.report.day) : ''}
             ${aisAt ? '<br>발트해 AIS · 원천 갱신 ' + sourceTime(aisAt) + (portAge(aisAt,30) ? '' : ' · 만료') : ''}
             ${v ? '<br>Portnet · 원천 갱신 ' + sourceTime(v.issued) + (portSignals(s).visit ? '' : ' · 만료') : ''}
-            ${a ? '<br>IMF PortWatch / HDX · 통계 종료 ' + esc(a.end) : ''}</div>`;
+            ${a ? '<br>IMF PortWatch / HDX · 통계 종료 ' + esc(a.end) + ' · ' + Math.floor((Date.now()-Date.parse(a.end+'T00:00:00Z')+32400000)/86400000) + '일 전' : ''}</div>`;
     };
     const wxReasons = (r, site) => {
         if (!r || r[5] == null) return '';
@@ -1064,7 +1104,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${movementDetail(site,w)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
