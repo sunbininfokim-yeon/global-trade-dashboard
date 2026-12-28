@@ -1,7 +1,7 @@
 {
   "schema": "usa_congress_120_elect_v1",
   "as_of": "2026-12-02",
-  "generated_at": "2026-12-21T06:41:55+00:00",
+  "generated_at": "2026-12-28T07:38:18+00:00",
   "policy_ko": "120대 의회 당선자 집계. 119대 현직 명부와 별개 파일이며 현직 명부에 예측·판정을 쓰지 않는다. 'certified' 는 주 선거관리 기관의 인증 문서·공식 개표 URL 이 있는 의석만, 'ap_call' 은 AP 판정(공식 결과 아님)이다. 다수당 전망은 주 인증 의석만으로 과반이 되지 않는 한 '보도 기준'으로 표기한다.",
   "archival_note_ko": "2027-01-03 120대 의회 개원 후 현직 명부(usa_congress.json)는 congress.gov 120대 자료로 다시 만든다. 그 시점부터 이 파일은 선거 결과 기록(보관용)이다.",
   "sources": {
@@ -475,7 +475,7 @@
     ],
     "feed_collected_at": "2026-12-01T23:43:01+00:00",
     "feed_stale": true,
-    "checked_on": "2026-12-21"
+    "checked_on": "2026-12-28"
   },
   "seats": [
     {
@@ -23065,7 +23065,7 @@
     }
   ],
   "certification_checks": {
-    "checked_at": "2026-12-21T06:41:55+00:00",
+    "checked_at": "2026-12-28T07:38:18+00:00",
     "results": {
       "AK": {
         "url": "https://www.elections.alaska.gov/election-results/e/",
@@ -23075,9 +23075,9 @@
       },
       "AZ": {
         "url": "https://azsos.gov/elections/election-information/2026-election-info",
-        "http_status": null,
-        "mentions_official": null,
-        "error": "HTTPError: HTTP Error 403: Forbidden"
+        "http_status": 200,
+        "mentions_official": true,
+        "error": null
       },
       "GA": {
         "url": "https://results.sos.ga.gov/results/public/georgia/elections/11032026GeneralAndSpecialElection",
@@ -23123,9 +23123,9 @@
       },
       "SC": {
         "url": "https://scvotes.gov/state-election-commission-certifies-2026-statewide-general-election/",
-        "http_status": 200,
-        "mentions_official": true,
-        "error": null
+        "http_status": null,
+        "mentions_official": null,
+        "error": "HTTPError: HTTP Error 464: "
       },
       "SD": {
         "url": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/",
@@ -23141,9 +23141,9 @@
       },
       "WY": {
         "url": "https://sos.wyo.gov/Elections/Docs/2026/2026GeneralResults.aspx",
-        "http_status": 200,
-        "mentions_official": true,
-        "error": null
+        "http_status": null,
+        "mentions_official": null,
+        "error": "HTTPError: HTTP Error 503: Service Unavailable"
       }
     }
   },
