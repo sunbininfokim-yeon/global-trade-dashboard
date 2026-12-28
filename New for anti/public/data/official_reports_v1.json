@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-28T06:47:54.854689+00:00",
+  "generated_at": "2026-12-28T19:09:46.817687+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -20,7 +20,7 @@
     "raw_items": 169,
     "scored": 169,
     "selected": 40,
-    "indicators": 10
+    "indicators": 11
   },
   "feed_status": [
     {
@@ -232,6 +232,20 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
+    },
+    {
+      "series_id": "US_EXPORT_CONTROL",
+      "label_ko": "수출통제·Entity List",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "security.trade",
+      "significance": 2.306
     }
   ],
   "ticker_items": [
@@ -1178,111 +1192,6 @@
       "site_slot": null
     },
     {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1630,31 +1539,114 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "13c1c7e9c3bc418f",
+      "published_at": "2026-11-12T17:45:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+      },
+      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "US_EXPORT_CONTROL",
+      "title": {
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "security.trade"
     }
   ],
   "pending_review": [
-    {
-      "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
-      "country": "USA",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.322,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
-      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
-      "country": "JPN",
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "significance": 2.322,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
     {
       "title": "Philip R. Lane: The December 2026 monetary policy decision",
       "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
@@ -1719,6 +1711,38 @@
         "finance"
       ],
       "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Money Market Committee meeting – December 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/money-markets-committee-minutes-december-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
     }
   ],
@@ -2666,111 +2690,6 @@
       "site_slot": null
     },
     {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -3118,6 +3037,111 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "13c1c7e9c3bc418f",
+      "published_at": "2026-11-12T17:45:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original_lang": "en",
+        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+      },
+      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "US_EXPORT_CONTROL",
+      "title": {
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "security.trade"
     }
   ]
 }
