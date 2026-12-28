@@ -269,3 +269,35 @@
 .rm-rank li > .rm-dest-bar { margin: -4px 0 6px 34px; width: calc(100% - 34px); }
 .rm-sanc .ec-filter:disabled { opacity: .45; cursor: default; }
 .rm-kv a { color: #7dd3fc; }
+
+/* Dry bulk port forecast. Keep text labels alongside every colour. */
+.rm-wx { margin: 10px 0; border: 1px solid #33475f; background: #0f1e30; padding: 11px; border-radius: 9px; color: #dce9f6; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.rm-wx-top, .rm-wx-line, .rm-wx-key { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.rm-wx-top { justify-content: space-between; }
+.rm-wx-top b { font-size: 13px; color: #f1f5f9; }
+.rm-wx-top span, .rm-wx-reason { font-size: 11px; color: #a9c1d9; }
+.rm-wx-line, .rm-wx-key { margin: 7px 0; }
+.rm-wx-line span { margin-left: auto; }
+.rm-wx-grade, .rm-leg .rm-wx-grade { display: inline-block; box-sizing: border-box; width: auto; padding: 1px 5px; font-size: 11px; font-weight: 700; white-space: nowrap; border-radius: 4px; background: #314155; color: #d0d9e4; }
+.rm-wx-grade[data-level="0"] { background: #103e42; color: #5eead4; }
+.rm-wx-grade[data-level="1"] { background: #423a18; color: #fde047; }
+.rm-wx-grade[data-level="2"] { background: #492c1b; color: #fdba74; }
+.rm-wx-grade[data-level="3"] { background: #501d31; color: #fda4af; }
+.rm-wx-values { margin: 9px 0; padding: 8px 0; border-block: 1px solid #33475f; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 10px; font-size: 11px; color: #a9c1d9; }
+.rm-wx-values span { display: flex; flex-wrap: wrap; gap: 2px; justify-content: space-between; }
+.rm-wx-values b { color: #f1f5f9; font-size: 12px; }
+.rm-wx-link { display: grid; grid-template-columns: 1fr 62px 62px; align-items: center; gap: 4px; justify-items: center; width: 100%; padding: 4px 0; font: inherit; color: inherit; background: none; border: 0; }
+.rm-wx-link span:first-child { justify-self: start; text-align: left; }
+button.rm-wx-link:hover, button.rm-wx-link:focus-visible { background: #233c53; }
+button.rm-wx-link, .rm-wx summary { cursor: pointer; }
+.rm-wx details { margin-top: 8px; font-size: 11px; }
+.rm-wx summary, .rm-wx a { color: #7dd3fc; }
+.rm-wx-reason { margin-bottom: 4px; }
+.rm-wx-spell { margin: 8px 0; padding: 6px 9px; border-left: 2px solid #fb923c; background: #262838; font-size: 11px; }
+@media (max-width: 720px) {
+    /* The news pane otherwise claims 100% of the column and covers the port controls. */
+    body.rm-mode .split-layout { overflow-y: auto; }
+    body.rm-mode .split-layout .left-pane { flex: 0 0 56%; min-height: 340px; }
+    body.rm-mode .split-layout .right-pane { width: 100%; flex: 0 0 65%; min-height: 300px; }
+    button.rm-wx-link, .rm-wx summary { min-height: 34px; }
+}

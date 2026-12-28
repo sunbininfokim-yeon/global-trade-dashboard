@@ -1,0 +1,199 @@
+"""Hourly, forecast-only disruption screen for dry bulk terminals. See PORT_WEATHER.md."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlencode
+
+DATA = Path(__file__).resolve().parents[2] / "public/data"
+OUTPUT = DATA / "port_weather_v1.json"
+HOURS = 72
+MAX_GRID_KM = 35
+# PortWatch ID -> shipping lane and specific monitored port (not its entire cluster).
+SITES = {
+    "port1374": ("RUS_PAC", "보스토치니"),
+    "port187": ("RUS_VAN", "바니노"),
+    "port833": ("RUS_BLK", "노보로시스크"),
+    "port816": ("AUS_NEW", "뉴캐슬"),
+    "port458": ("AUS_HAY", "헤이포인트"),
+    "port398": ("AUS_GLA", "글래드스톤"),
+    "port0": ("AUS_ABB", "애벗포인트"),
+    "port1099": ("ZAF_RB", "리처즈베이"),
+    "port2294": ("IDN_KAL", "부나티"),
+    "port1270": ("IDN_TJB", "탄중상가타"),
+    "port102": ("IDN_BPN", "발릭파판"),
+    "port1054": ("COL_NUE", "푸에르토누에보"),
+    "port1027": ("COL", "푸에르토볼리바르"),
+    "port784": ("MOZ_NAC", "나칼라"),
+    "port1350": ("CAN_W", "밴쿠버"),
+    "port826": ("USA_E", "노퍽"),
+    "port955": ("AUS_PHE", "포트헤들랜드"),
+    "port981": ("AUS_WAL", "월컷"),
+    "port276": ("AUS_DAM", "댐피어"),
+    "port1328": ("BRA_TUB", "투바랑"),
+    "port506": ("BRA_ITQ", "이타키"),
+    "port2045": ("BRA_SEP", "이타과이"),
+    "port166": ("BRA_ACU", "아수"),
+    "port1133": ("ZAF_SAL", "살다냐베이"),
+    "port1181": ("CAN_E", "셉틸"),
+    "port91": ("PER_SNI", "산니콜라스"),
+}
+AIR = {"wind_speed_10m": ("m/s", 130), "wind_gusts_10m": ("m/s", 180), "visibility": ("m", 200000)}
+SEA = {"wave_height": ("m", 35), "wave_period": ("s", 40)}
+
+
+def levels(pid, wind, gust, visibility, height, period):
+    """0 low, 1 watch, 2 difficult, 3 severe. None means insufficient coverage.
+    Local comparisons are distinct from heuristic bands. Never issue a clearance.
+    """
+    def band(v, cuts):
+        return sum(v >= cut for cut in cuts)
+
+    local = pid == "port1374"
+    limits = []
+    if local:
+        if wind is not None and wind > 14:
+            limits.append("berth_wind")
+        if visibility is not None and visibility < 926:
+            limits.append("berth_visibility")
+        if wind is not None and wind > 15:
+            limits.append("load_wind")
+    if wind is None or gust is None:
+        return None, None, limits
+    if wind >= 8:
+        limits.append("wind")
+    if gust >= 12:
+        limits.append("gust")
+    air = max(band(wind, (8, 11, 17.2)), band(gust, (12, 17, 24)))
+    cargo = 3 if "load_wind" in limits else air
+    # A zero period (e.g. a masked or ice-covered cell) cannot support a low-risk score.
+    if visibility is None or height is None or not period:
+        return None, cargo, limits
+    if visibility < 5000:
+        limits.append("fog")
+    if height >= 1.25:
+        limits.append("wave")
+    sea = band(height, (1.25, 2.5, 4))
+    # Long-period energy at the approach is a watch factor, not measured berth motion.
+    if height >= 1 and period >= 10:
+        limits.append("period")
+        sea = max(sea, 2 if height >= 1.5 else 1)
+    fog = sum(visibility < cut for cut in (5000, 2000, 1000))
+    berth = max(air, sea, fog)
+    if air >= 1 and sea >= 1:
+        berth = max(2, berth)
+    if "berth_wind" in limits or "berth_visibility" in limits:
+        berth = 3
+    return berth, cargo, limits
+
+
+def sites():
+    register = json.loads((DATA / "resource_ports_v1.json").read_text())
+    ports = {p["portid"]: (c["iso3"], p) for c in register["countries"] for p in c["ports"]}
+    lanes = {p["id"]: p for p in json.loads((DATA / "bulk_lanes_v1.json").read_text())["ports"]}
+    out = {}
+    for pid, (lane, label) in SITES.items():
+        iso, port = ports[pid]
+        members = lanes[lane].get("portwatch", {}).get("dry_bulk", [])
+        if lanes[lane]["iso3"] != iso or (members and port["name"] not in members):
+            raise ValueError(f"{pid} no longer matches {lane}")
+        out[pid] = {"name": label, "lane": "lane:" + lane, "point": port["coordinates"]}
+    return out
+
+
+def request(points, marine):
+    prefix = "marine-api" if marine else "api"
+    path = "marine" if marine else "forecast"
+    params = {"latitude": ",".join(str(p[1]) for p in points),
+              "longitude": ",".join(str(p[0]) for p in points),
+              "hourly": ",".join(SEA if marine else AIR),
+              "models": "gwam" if marine else "gfs_global", "timeformat": "unixtime",
+              "cell_selection": "sea" if marine else "nearest", "forecast_hours": HOURS + 2, "past_hours": 1}
+    if not marine:
+        params["wind_speed_unit"] = "ms"
+    key = os.getenv("OPEN_METEO_API_KEY")
+    if key:
+        prefix = "customer-" + prefix
+        params["apikey"] = key
+    url = f"https://{prefix}.open-meteo.com/v1/{path}?" + urlencode(params)
+    # Pass URL on stdin so a customer key is absent from logs and process arguments.
+    result = subprocess.run(["curl", "-fsS", "--max-time", "55", "--retry", "2", "--config", "-"],
+                            input=f'url = "{url}"\n', text=True, stdout=subprocess.PIPE)
+    if result.returncode:
+        raise RuntimeError(f"{path} request failed ({result.returncode})")
+    payload = json.loads(result.stdout)
+    rows = payload if isinstance(payload, list) else [payload]
+    by_id = {r.get("location_id", 0): r for r in rows}
+    if len(rows) != len(points) or set(by_id) != set(range(len(points))):
+        raise ValueError("unexpected location IDs")
+    return [by_id[i] for i in range(len(points))]
+
+
+def grid(row, point, fields):
+    lon, lat = point
+    x, y = row["longitude"], row["latitude"]
+    a = math.sin(math.radians(y-lat)/2)**2 + math.cos(math.radians(lat))*math.cos(math.radians(y))*math.sin(math.radians(x-lon)/2)**2
+    km = 12742 * math.asin(math.sqrt(a))
+    if row["utc_offset_seconds"] != 0 or not km <= MAX_GRID_KM:
+        raise ValueError(f"invalid forecast grid ({km:.1f} km)")
+    hourly = row["hourly"]
+    times = hourly["time"]
+    if len(set(times)) != len(times) or any(type(t) is not int or t % 3600 for t in times):
+        raise ValueError("invalid timestamps")
+    for key, (unit, _) in fields.items():
+        if row["hourly_units"][key] != unit or len(hourly[key]) != len(times):
+            raise ValueError(f"invalid {key} units or length")
+    def valid(value, cap):
+        return value if type(value) in (int, float) and 0 <= value <= cap else None
+    return [round(x, 5), round(y, 5), round(km, 1)], {
+        t: [valid(hourly[k][i], fields[k][1]) for k in fields] for i, t in enumerate(times)}
+
+
+def collect(now, previous, fetch=request):
+    ports = sites()
+    points = [p["point"] for p in ports.values()]
+    air, sea = fetch(points, False), fetch(points, True)
+    start = int(now.timestamp()) // 3600 * 3600
+    fresh = 0
+    for (pid, site), a, s in zip(ports.items(), air, sea):
+        try:
+            ag, atm = grid(a, site["point"], AIR)
+            sg, ocean = grid(s, site["point"], SEA)
+            hours = []
+            for t in range(start, start + HOURS * 3600, 3600):
+                values = atm.get(t, [None]*3) + ocean.get(t, [None]*2)
+                berth, cargo, flags = levels(pid, *values)
+                hours.append([*values, berth, cargo, flags])
+            if not any(h[6] is not None for h in hours[:6]):
+                raise ValueError("no near-term wind forecast")
+            if not any(h[5] is not None for h in hours[:6]):
+                print(f"::warning::{pid} {site['name']}: no valid near-term berthing score")
+            site.update(start=start, air_grid=ag, sea_grid=sg, hours=hours)
+            fresh += 1
+        except (KeyError, ValueError, TypeError) as exc:
+            print(f"::warning::{pid} {site['name']}: {exc}")
+            old = previous.get("ports", {}).get(pid, {})
+            if (old.get("point") == site["point"] and old.get("lane") == site["lane"]
+                    and 0 <= start - old.get("start", 0) < 30 * 3600):
+                ports[pid] = dict(old, fallback=True)
+            else:
+                site["hours"] = []
+    if not any(not p.get("fallback") and any(h[5] is not None for h in p["hours"][:6]) for p in ports.values()):
+        raise ValueError("no paired forecasts, keeping previous file")
+    return {"schema": "port_weather_v1", "collected_at": now.isoformat(), "fresh": fresh,
+            "source": "Open-Meteo / NOAA GFS Global + DWD GWAM", "ports": ports}
+
+
+if __name__ == "__main__":
+    prev = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
+    result = collect(datetime.now(timezone.utc), prev)
+    tmp = OUTPUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
+    tmp.replace(OUTPUT)
+    print(f"{result['fresh']}/{len(SITES)} fresh")
+    for pid, site in result["ports"].items():
+        print(pid, site["name"], site.get("sea_grid"), site["hours"][:1])

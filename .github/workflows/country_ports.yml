@@ -15,11 +15,21 @@ on:
   schedule:
     # Mondays 05:37 KST (Sun 20:37 UTC).
     - cron: '37 20 * * 0'
+    # Daily at 07:17 KST, independently of the weekly PortWatch refresh.
+    - cron: '17 22 * * *'
   workflow_dispatch:
+    inputs:
+      weather_only:
+        description: 'Refresh only bulk port forecasts'
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/country_ports.py'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/resource_ports.py'
+      - 'New for anti/scripts/resource_monitor/port_weather.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
+      - 'tests/resource-monitor/port-weather.test.cjs'
       - '.github/workflows/country_ports.yml'
 
 concurrency:
@@ -27,7 +37,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  weather:
+    if: github.event_name == 'pull_request' || github.event.schedule == '17 22 * * *' || inputs.weather_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify weather rules, units, time windows and port links
+        run: |
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
+          node --test tests/resource-monitor/port-weather.test.cjs
+      - name: Collect hourly forecasts
+        if: github.event_name != 'pull_request'
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python -B 'New for anti/scripts/resource_monitor/port_weather.py'
+      - name: Publish forecast only
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'New for anti/public/data/port_weather_v1.json'
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: refresh bulk port weather"
+          bash tools/ops/git_push_retry.sh
+
   collect:
+    if: github.event_name == 'pull_request' || github.event.schedule == '37 20 * * 0' || (github.event_name == 'workflow_dispatch' && !inputs.weather_only)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:

@@ -487,7 +487,9 @@
     const railApplies = () => !!ui.iso && T.applies(ui.iso, ui.commodity) && ui.view === 'facilities' && ui.tab === 'facilities';
     const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
+    const wxSegment = () => ui.view === 'ports' ? ui.riskSeg : ui.commodity;
     const portLayer = (ports) => {
+        const seg = wxSegment();
         const max = Math.max(1, ...ports.map((p) => p._t || 0));
         const size = ports.length > 60 ? 0.6 : 1;
         return new ui.host.ScatterplotLayer({
@@ -495,8 +497,9 @@
             radiusUnits: 'pixels', lineWidthUnits: 'pixels',
             getPosition: (p) => p.coordinates,
             getRadius: (p) => size * (5 + 6 * Math.sqrt((p._t || 0) / max)) + (p.portid === ui.portId ? 3 : 0),
-            getFillColor: [15, 23, 42, 200], getLineColor: (p) => (p.portid === ui.portId ? [255, 255, 255, 255] : [125, 211, 252, 255]), getLineWidth: size * 2.5,
-            updateTriggers: { getRadius: [ui.portId], getLineColor: [ui.portId] },
+            getFillColor: (p) => X.wxEnabled(seg) ? X.wxColor(X.weather(p, seg)?.now?.[5]) : [15, 23, 42, 200],
+            getLineColor: (p) => (p.portid === ui.portId ? [255, 255, 255, 255] : [125, 211, 252, 255]), getLineWidth: size * 2.5,
+            updateTriggers: { getRadius: [ui.portId], getLineColor: [ui.portId], getFillColor: [seg, X.wxHour(), X.peek('port_weather_v1.json')] },
         });
     };
     // The power view shows plants in place of mines and fields.
@@ -764,6 +767,7 @@
         const label = S.SEG[seg];
         const max = rows[0]?.t || 1;
         return `<p class="rm-summary"><b>${label}</b>${eul(label)} 배로 수출하는 국가 <b>${rows.length}</b>곳 · 선적 항만 <b>${ports.length}</b>곳</p>
+            ${X.wxSummary(ports, seg)}
             <p class="rm-small rm-dim">연간 해상 수출량입니다. 육로와 파이프라인 물량은 뺐습니다. 지도의 원은 선적 항만, 선은 큰 항로 70개이며, 국가나 항만을 누르면 그곳에서 나가는 항로만 남습니다.</p>
             <h4>수출국</h4><ol class="rm-rank">${rows.slice(0, ui.listLimit).map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}"><span class="rm-rank-n">${i + 1}</span>
                 <span class="ec-name">${esc(nameOf(r.iso))}<span class="ec-iso">${r.iso}</span><br><span class="rm-dim">${[...r.years].sort().join('·')}년 · 항만 ${r.ports}곳 · 최대 상대국 ${esc(nameOf(r.top.destination))} ${(r.top.sea_t / r.t * 100).toFixed(0)}%</span></span><span class="rm-count">${X.tons(r.t)}</span></button><span class="rm-dest-bar"><i style="width:${Math.max(1, r.t / max * 100).toFixed(1)}%"></i></span></li>`).join('')}</ol>
@@ -1320,7 +1324,7 @@
         } else if (ui.view === 'pipes') {
             el.innerHTML = `<div class="rm-leg">${P.legendHtml(ui.commodity)}</div>`;
         } else if (ui.view === 'ports') {
-            el.innerHTML = `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>${S.SEG[ui.riskSeg]} 선적 항만(크기 = 추정 선적량)</span><span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span></div>`;
+            el.innerHTML = `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>${S.SEG[ui.riskSeg]} 선적 항만(크기 = 추정 선적량)</span><span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span>${X.wxEnabled(ui.riskSeg) ? `<span class="rm-wx-key">접안 기상 ${X.wxLegend()}</span>` : ''}</div>`;
         } else if (ui.view === 'power') {
             el.innerHTML = `<div class="rm-leg"><b>화력발전 가동 설비 용량</b>${['~1', '1~5', '5~20', '20~100', '100+'].map((l, i) => `<span><i class="rm-sw" style="background:rgba(${(SEQ[i] || SEQ[SEQ.length - 1]).slice(0, 3).join(',')},.9)"></i>${l} GW</span>`).join('')}${D.ready('power') ? `<b class="rm-leg-b">발전소(크기 = 설비 용량)</b>${D.fuelLegend()}` : ''}</div>`;
         } else if (ui.iso) {
@@ -1878,7 +1882,7 @@
         }
         if (info.layer?.id === 'resource-monitor-ports') {
             const p = info.object;
-            h.showTooltip(info, `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.rep ? `${p.cargo.map((x) => X.SEG_KO[x]).join('·')} 선적(연, 추정)` : '항만 전체 수출(연, 추정)'}</span><span>${X.tons(p._t)}</span></div>`);
+            h.showTooltip(info, `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.rep ? `${p.cargo.map((x) => X.SEG_KO[x]).join('·')} 선적(연, 추정)` : '항만 전체 수출(연, 추정)'}</span><span>${X.tons(p._t)}</span></div>${X.wxTip(p, wxSegment())}`);
             return;
         }
         if (info.layer?.id === 'resource-monitor-lanes') {
@@ -1930,8 +1934,19 @@
     };
 
     // ---- lifecycle ------------------------------------------------------
+    let weatherTimer;
+    let lastWeatherHour = X.wxHour();
+    const refreshWeather = async () => {
+        if (lastWeatherHour === X.wxHour() || !ui.host?.isActive()) return;
+        lastWeatherHour = X.wxHour();
+        if (X.peek('port_weather_v1.json') === undefined) return;
+        await X.reloadWeather();
+        if (ui.host?.isActive() && X.wxEnabled(wxSegment())) { ui.keepScroll = true; redraw(); }
+    };
     const mount = async (host, opts = {}) => {
         ui.host = host;
+        clearInterval(weatherTimer);
+        weatherTimer = setInterval(refreshWeather, 60000);
         ui.panel = document.getElementById('resource-monitor-content');
         ui.legend = document.getElementById('resource-monitor-legend');
         if (ui.panel && !ui.panel.dataset.wired) {
@@ -1965,9 +1980,11 @@
         const iso = opts.iso && index?.[opts.iso] ? opts.iso : null;
         if (iso) selectCountry(iso);
         else { ui.iso = null; redraw(); openTab(); }
+        refreshWeather();
     };
 
     const unmount = () => {
+        clearInterval(weatherTimer);
         document.body.classList.remove('rm-mode');
         ui.legend?.classList.add('hidden');
         ui.host?.hideTooltip();
