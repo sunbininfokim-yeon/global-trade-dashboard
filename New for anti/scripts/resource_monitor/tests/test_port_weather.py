@@ -648,3 +648,142 @@ class GlobalActivityTests(unittest.TestCase):
         self.assertEqual(summary["windows"][0]["due"], 1)
         with self.assertRaises(ValueError):
             feed.normalize(rows, now + timedelta(days=2))
+
+
+class RegionalTest(unittest.TestCase):
+    now = datetime(2026, 12, 28, 23, tzinfo=timezone.utc)
+
+    def test_western_bulk_filter_and_clock(self):
+        import port_regional as p
+
+        v = dict(
+            portId="bunbury",
+            vesselType="Bulk Carrier",
+            status="At anchor",
+            vesselImo="1234567",
+            eta="2026-12-26T06:00:00",
+            etd="2026-12-31T12:00:00",
+            berthing="2026-12-30T10:00:00",
+        )
+        result = p.southern(
+            [v, v, dict(v, vesselType="Tanker"), dict(v, portId="esperance")],
+            "bunbury",
+            self.now,
+        )
+        self.assertEqual(result["anchor"], 1)
+        self.assertEqual(result["plans"], [1798596000])
+        with self.assertRaises(ValueError):
+            p.southern([v, dict(v, status="Due")], "bunbury", self.now)
+        with self.assertRaises(ValueError):
+            p.southern([dict(v, vesselType="Tanker")], "bunbury", self.now)
+
+    def test_au_history_no_same_day_or_cross_time(self):
+        from datetime import timedelta
+        from port_evidence import compare_samples
+
+        prior = dict(
+            samples=[[(self.now - timedelta(days=d)).isoformat(), 4] for d in range(14)]
+        )
+        data = dict(anchor=9, at=self.now.isoformat())
+        compare_samples(data, prior, data, self.now)
+        self.assertNotIn("stats", data)
+        self.assertEqual(len(data["samples"]), 14)
+        prior["samples"].append(
+            [(self.now - timedelta(days=14, hours=5)).isoformat(), 4]
+        )
+        compare_samples(data, prior, data, self.now)
+        self.assertEqual(data["days"], 13)
+        prior["samples"].append([(self.now - timedelta(days=15)).isoformat(), 4])
+        compare_samples(data, prior, data, self.now)
+        self.assertEqual(data["stats"]["label"], "정박 증가")
+
+    def test_santos_midnight_and_reberthing(self):
+        import port_regional as p
+
+        def row(cells):
+            return "<tr>" + "".join("<td>" + s + "</td>" for s in cells) + "</tr>"
+
+        header = row([""] * 5 + ["IMO", "Carga", "Evento", "Viagem", "DUV"])
+        item = row(
+            [
+                "28/12/2026",
+                "19:00/01:00",
+                "",
+                "",
+                "",
+                "",
+                "MILHO A GRANEL",
+                "ATRACACAO",
+                "",
+                "45",
+            ]
+        )
+        html = (
+            header
+            + item * 2
+            + item.replace("ATRACACAO", "REATRACACAO").replace("45", "46")
+        )
+        self.assertEqual(
+            p.santos(html, self.now)["windows"], [[1798495200, 1798516800, 1, 1]]
+        )
+        with self.assertRaises(ValueError):
+            p.santos(html.replace("28/12", "23/12"), self.now)
+
+    def test_indonesia_rollover_no_eta_or_identifiers(self):
+        import port_regional as p
+        import json
+
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            rows = [
+                dict(
+                    nomor_pkk="PKK.LN.IDSGQ." + k,
+                    pelabuhan_kode="IDSGQ",
+                    ais_atd=t,
+                    dwt="75000",
+                )
+                for k, t in [
+                    ("1", "2026-12-29 12:00:00"),
+                    ("2", None),
+                    ("3", "2027-01-01 00:00:00"),
+                ]
+            ]
+            return json.dumps(dict(recordsTotal=len(rows), data=rows))
+
+        now = datetime(2026, 12, 31, 23, tzinfo=timezone.utc)
+        d = p.indonesia("IDSGQ", now, get)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(d["n"], 1)
+        self.assertEqual(d["sizes"], {"6.5~10만": 1})
+        self.assertNotIn("PKK", str(d))
+        with self.assertRaises(ValueError):
+            p.indonesia("IDBPN", now, get)
+
+    def test_bulletin_dates_duplicate_and_failed_refresh(self):
+        import port_regional as p
+
+        html = (
+            "Ships in Port (on berth): as at 11 December 2026 A, B "
+            "Ships at the Inner Anchorage: as at 11 December 2026 C, C Ships at the OPL: Nil"
+        )
+        item = p.africa("saldanha", html, self.now)
+        self.assertEqual((item["day"], item["anchor"]), ("2026-12-11", 1))
+        with self.assertRaises(ValueError):
+            p.africa("saldanha", html.replace("2026", "2027"), self.now)
+        old = dict(item, at="2026-12-11T08:00:00Z")
+        ports = {"port1133": {}}
+        with patch.object(p, "bulletin", return_value=dict(item, day="2026-12-10")):
+            p.collect(ports, {"port1133": dict(regional=old)}, self.now)
+        self.assertEqual(ports["port1133"]["regional"], dict(old, fallback=True))
+
+    def test_ice_links_only(self):
+        import port_regional as p
+
+        html = "".join(
+            f'<a href="/wp-content/getinfo/vanino/2026/12/ICESTATE-{d}122026.pdf">ice</a>'
+            for d in (25, 28, 31)
+        )
+        result = p.vanino(html, self.now)
+        self.assertEqual(result, dict(day="2026-12-28", kind="ice", url=p.RU))

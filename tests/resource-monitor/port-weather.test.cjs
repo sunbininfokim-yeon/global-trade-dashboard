@@ -245,3 +245,23 @@ test('NSW time horizon and reported rotation stay distinct, old RBCT lists are d
     s.movements={at,url:'https://africaports.co.za/',day:'2026-12-11',listed:['301','306']};
     assert.match(detail(),/2026-12-11 과거 기록/);
 });
+
+test('Regional schedules expire independently and never reuse a failed observation as current',()=>{
+    hour=Date.parse('2026-12-28T23:00:00Z')/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port190');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    const at=new Date(hour*1000).toISOString();
+    const detail=()=>X.wxDetails(p,'weather');
+    s.regional={kind:'southern',at,days:1,anchor:3,inside:2,plans:[hour+9000],due:[hour+3000],url:'https://invalid.test/'};
+    assert.match(detail(),/벌크선 정박 3척/);
+    assert.match(detail(),/가장 빠른 접안 예정/);
+    assert.doesNotMatch(detail(),/invalid.test/);
+    s.regional.fallback=true;
+    assert.match(detail(),/갱신 실패 · 이전 수집/);
+    assert.doesNotMatch(detail(),/가장 빠른 접안 예정/);
+    s.regional={kind:'santos',at,windows:[[hour-3600,hour+60,3,2]]};
+    assert.match(detail(),/전체 3건 중 건화물 확인 2건/);
+    hour+=90;
+    assert.match(detail(),/접안 예정표 만료/);
+    assert.doesNotMatch(detail(),/건화물 확인 2건/);
+});

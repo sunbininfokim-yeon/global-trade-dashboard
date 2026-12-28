@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import port_baltic
 import port_context
 import port_movements
+import port_regional
 import port_visits
 import port_china
 import os
@@ -489,21 +490,37 @@ def enrich(result, previous, now):
             compare_anchors(site, old.get(pid, {}), now)
     port_context.collect_cyclones(ports, now)
     port_movements.collect(ports, old, now)
+    port_regional.collect(ports, old, now)
+    for pid in port_regional.WEST.keys() & ports.keys():
+        data = ports[pid].get("regional")
+        if data and not data.get("fallback"):
+            previous = old.get(pid, {}).get("regional", {})
+            if previous.get("kind") != data["kind"]:
+                previous = {}
+            compare_samples(data, previous, data, now)
 
 
 def compare_anchors(site, old, now):
     # Keep one complete KST sample per date. Compare only similar times of day.
-    offset = timedelta(hours=9)
     source = site["aisSource"]
     prior = old.get("aisSource", {})
+    if prior.get("code") != source["code"] or old.get("point") != site["point"]:
+        prior = {}
+    current = site.get("radar")
+    if current and (not current.get("bulk") or current["unclassifiedAnchor"]):
+        current = None
+    compare_samples(source, prior, current, now)
+
+
+def compare_samples(source, prior, current, now):
+    offset = timedelta(hours=9)
     rows = {}
-    if prior.get("code") == source["code"] and old.get("point") == site["point"]:
+    if prior:
         for stamp, n in prior.get("samples", []):
             t = dt(stamp)
             if timedelta(0) <= now - t <= timedelta(days=36):
                 rows[(t + offset).date()] = [stamp, n]
-    current = site.get("radar")
-    if current and current.get("bulk") and not current["unclassifiedAnchor"]:
+    if current:
         t = dt(current["at"])
         day = (t + offset).date()
         comparable = []

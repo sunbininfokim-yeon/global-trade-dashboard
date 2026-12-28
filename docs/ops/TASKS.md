@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-REGION-20261229 | 6개국 벌크항 자료 보강 | codex | 항만 자료·수집기·화면·시험 | codex/port-regional-20261229 | review | #1598 후속 |
 | PORT-GLOBAL-FLOW-20261229 | 전체 국가 건화물 기항 비교 | codex | port_evidence.py·자료·시험·문서 | codex/port-global-flow-20261229 | review | #1597 후속 |
 | PORT-TURN-20261229 | 공식 선박 일정과 회전율·러시아 남아공 자동 갱신 | codex | port_weather 수집기·데이터·상세·시험 | codex/port-turnaround-20261229 | review | #1596 후속 |
 | PORT-AIS-20261229 | 무료 AIS 수신 범위와 정박 전망 검증 | codex | resource-monitor-detail.js, port_weather 데이터·수집기·시험 | codex/port-ais-validation-20261229 | review | #1595 후속. 배포 제외. |

@@ -126,8 +126,17 @@ def schedule(html, now):
     )
 
 
+def names(value):
+    if value.casefold() == "nil":
+        return 0
+    parts = {x.strip().casefold() for x in value.strip(" ,").split(",")}
+    if not all(re.fullmatch(r"[\w .’'/-]{1,45}", x) and any(c.isalpha() for c in x) for x in parts):
+        raise ValueError("unrecognised vessel list")
+    return len(parts)
+
+
 def rbct(html, now):
-    text = " ".join(Page(html).words)
+    text = " ".join(" ".join(Page(html).words).split())
     match = re.search(
         r"SHIP MOVEMENTS AT THE RICHARDS BAY COAL TERMINAL\s*[-–—]\s*as at (\d{1,2} \w+ \d{4}) SHIPS IN PORT (.*?) SHIPS DUE TO BERTH TODAY",
         text,
@@ -141,7 +150,24 @@ def rbct(html, now):
     fields = re.split(r"\b(30[1-6]):\s*", match[2])
     if fields[1::2] != [str(i) for i in range(301, 307)]:
         raise ValueError("incomplete berths")
+    extra = {}
+    dated = r"\s*[-–—]\s*as at " + re.escape(match[1]) + " "
+    for key, heading, stop in (
+        ("today", "SHIPS DUE TO BERTH TODAY", "SHIPS BERTHING WITHIN 24 HOURS"),
+        ("within24", "SHIPS BERTHING WITHIN 24 HOURS", "SHIPS AT THE ANCHORAGE"),
+    ):
+        section = re.search(heading + dated + "(.*?) " + stop, text, re.I)
+        if section:
+            parts = re.split(r"\b(30[1-6]):\s*", section[1])
+            if parts[1::2] == fields[1::2]:
+                extra[key] = sum(bool(re.search("[a-zA-Z]", x)) for x in parts[2::2])
+    anchorage = re.search(
+        "SHIPS AT THE ANCHORAGE:" + dated + "(.*?) SHIPS EXPECTED IN THE PORT OF RICHARDS BAY", text, re.I
+    )
+    if anchorage:
+        extra["anchor"] = names(anchorage[1])
     return dict(
+        **extra,
         day=str(day),
         listed=[
             b

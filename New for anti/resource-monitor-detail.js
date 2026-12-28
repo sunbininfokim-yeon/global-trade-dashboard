@@ -858,6 +858,60 @@
     };
     const futureMoves = m => m?.events && portAge(m.at,30) ?
         m.events.filter(([t]) => t*1000 >= Date.now()) : [];
+    const regionalLive = r => r && !r.fallback && portAge(r.at,30) &&
+        (!r.day || dayRecent(r.day, r.kind==='inaport' ? 4 : 2));
+    const berthWindows = r => r.windows.filter(([,end])=>end*1000>Date.now());
+    const regionalNote = r => {
+        if (!regionalLive(r)) return '';
+        if (r.kind==='southern') return '벌크선 정박 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
+        if (r.kind==='santos' && berthWindows(r).length) return '산투스 접안 예정표';
+        if (r.kind==='inaport') return '7일간 국제항로 출항 '+esc(r.n)+'건';
+        if (r.kind==='saldanha') return '내항 정박 '+esc(r.anchor)+'척';
+        if (r.kind==='portelizabeth') return '항만 정박 '+esc(r.anchor)+'척';
+        if (r.kind==='durban') return '메이던 부두 재항 '+esc(r.inside)+'척';
+        return '';
+    };
+    const regionalDetail = r => {
+        if (!r) return '';
+        const live=regionalLive(r);
+        const time=t=>sourceTime(new Date(t*1000).toISOString()).slice(5);
+        const link = /^https:\/\/(www\.southernports\.com\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
+            ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
+        let title=regionalNote(r), body;
+        if (r.kind==='southern') {
+            title ||= '서호주 벌크선 일정';
+            const due=r.due.filter(t=>t*1000>=Date.now() && t*1000<Date.now()+7*86400000);
+            const plan=r.plans.find(t=>t*1000>=Date.now());
+            body='Southern Ports · 벌크선 재항 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
+                (live && due.length ? '<br>7일 내 입항 예정 '+due.length+'척' : '')+
+                (live && plan ? '<br>정박선 중 가장 빠른 접안 예정 '+time(plan) : '')+
+                '<br>정박 사유는 확인되지 않습니다.'+
+                (r.stats ? '<br>비슷한 시각 '+esc(r.stats.n)+'일 중앙값 '+esc(r.stats.base)+'척' :
+                '<br>평소와 비교할 표본 부족 · 이전 '+esc(r.days)+'일 확보');
+        } else if (r.kind==='santos') {
+            title ||= '산투스 접안 예정표 만료';
+            body='산투스 항만청 · 재접안 제외, 건화물은 품목이 확인된 건만 집계합니다. 진행 중인 시간대에는 이미 접안한 선박이 포함될 수 있습니다.'+
+                (live ? berthWindows(r).map(([start,end,n,dry])=>'<br>'+time(start).slice(0,-4)+' ~ '+time(end)+
+                '<br>전체 '+esc(n)+'건 중 건화물 확인 '+esc(dry)+'건').join('') : '');
+        } else if (r.kind==='inaport') {
+            title ||= '국제항로 출항 기록';
+            const sizes=Object.entries(r.sizes).map(([k,n])=>esc(k)+' '+esc(n)+'건');
+            body='인도네시아 교통부 Inaportnet · '+esc(r.start)+' ~ '+esc(r.end)+
+                '<br>국제항로 신고 중 AIS 출항 시각이 있는 전 선종 '+esc(r.n)+'건'+
+                '<br>DWT 기준 · '+sizes.join(' / ')+'<br>마지막 표본 '+esc(r.day)+' · 대기시간은 확인되지 않습니다.';
+        } else if (r.kind==='ice') {
+            title='바니노 해빙 공지 · '+esc(r.day);
+            body='항만청 게시 목록에서 확인한 최근 공지일입니다. 쇄빙선 지원 및 운항 제한은 원문 확인이 필요합니다.';
+        } else {
+            const label={saldanha:'살다냐베이 접안',durban:'메이던 다목적 부두 재항',portelizabeth:'망간 부두 접안'}[r.kind];
+            if (!label) return '';
+            title='Africa Ports · '+esc(r.day);
+            body=label+' '+esc(r.inside)+'척'+(r.anchor!=null?'<br>'+(r.kind==='saldanha'?'내항':'항만 전체')+
+                ' 정박 '+esc(r.anchor)+'척 · 대기 사유 미확인':'');
+        }
+        return '<details class="rm-port-observation"><summary>'+title+(live?'':' · 과거 기록')+
+            '</summary><p>'+body+'</p><p>'+(r.fallback?'갱신 실패 · 이전 수집 ':'수집 ')+sourceTime(r.at)+link+'</p></details>';
+    };
     const movementDetail = (s, w) => {
         const m=s.movements;
         if (!m) return '';
@@ -869,7 +923,10 @@
             return '<details class="rm-port-observation"><summary>RBCT 선석표 · '+esc(m.day)+(historical?' 과거 기록':'')+
                 '</summary><p>Africa Ports · 석탄 터미널 6개 선석 중 선박 기재 '+esc(m.listed.length)+'곳'+
                 (m.listed.length ? ' ('+m.listed.map(esc).join(', ')+')' : '')+
-                '<br>미기재 선석의 가용 여부는 미확인입니다.</p><p>'+checked+'</p></details>';
+                (m.today!=null ? '<br>당일 접안 예정 '+esc(m.today)+'곳' : '')+
+                (m.within24!=null ? '<br>24시간 내 접안 예정 '+esc(m.within24)+'곳' : '')+
+                (m.anchor!=null ? '<br>항만 정박 명단 '+esc(m.anchor)+'척 · 석탄선 외 선종 포함' : '')+
+                '<br>예정표 간 중복이 가능하며 미기재 선석의 가용 여부는 미확인입니다.</p><p>'+checked+'</p></details>';
         }
         const rows=futureMoves(m);
         if (!rows.length) return '<p class="rm-small">NSW 벌크선 일정 만료 · '+checked+'</p>';
@@ -898,6 +955,8 @@
         if (conflict) return '동일 선석 일정 겹침';
         const next=futureMoves(s.movements)[0];
         if (next && !s.movements.fallback) return '벌크선 '+(next[1]?'입항':'출항')+' 예정 '+sourceTime(new Date(next[0]*1000).toISOString()).slice(5);
+        const note=regionalNote(s.regional);
+        if (note) return note;
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
             (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
         if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS ' + esc(s.radar.stats?.label || '벌크 정박') + ' ' + esc(s.radar.anchor) + '척';
@@ -954,7 +1013,7 @@
                 (b.span === 4 ? '앞선 8주의 4주 환산 평균' : '앞선 8주 중앙값') + ' 대비');
         }
         if (!paragraphs.length) return '';
-        return '<details class="rm-port-observation"><summary>' + portNote(s) + ' · 근거</summary><p>' +
+        return '<details class="rm-port-observation"><summary>' + (s.regional && a ? '건화물 기항·물량 추이' : portNote(s)) + ' · 근거</summary><p>' +
             paragraphs.join('</p><p>') + '</p><p>정박선과 접안 대기선은 다를 수 있습니다. 활동 둔화나 일정 중복으로 실제 지연을 확정하지 않습니다.</p></details>';
     };
     const localLimits = (s, r) => {
@@ -1104,7 +1163,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${movementDetail(site,w)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
