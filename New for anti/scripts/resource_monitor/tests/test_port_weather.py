@@ -194,3 +194,135 @@ class EvidenceTests(unittest.TestCase):
         payload["dataUpdatedTime"] = stamp(-40)
         with self.assertRaises(ValueError):
             portnet(payload, now, {"TEST": "1"})
+
+
+class OperationsTest(unittest.TestCase):
+    now = datetime(2026, 12, 28, 12, tzinfo=timezone.utc)
+
+    def test_norm_swell_missing(self):
+        from port_context import apply_context, percentile
+
+        self.assertIsNone(percentile([5] * 604))
+        self.assertEqual(percentile([5] * 605), 5)
+        site = dict(
+            norm=dict(wind=5.8, wave=0.5),
+            hours=[
+                [6, 8, 8000, 0.8, 6, 0, 0, [], [0]],
+                [3, 8, 8000, 0.8, 6, 0, 0, [], [0]],
+                [3, 8, 8000, None, None, None, 0, [], [0]],
+            ],
+            extra=dict(values=[3.5, 3.51, 4]),
+        )
+        apply_context("port1099", site)
+        self.assertEqual([r[5] for r in site["hours"]], [1, 2, None])
+        self.assertEqual(site["hours"][0][7], ["high_wind"])
+        self.assertIn("swell", site["hours"][1][7])
+        self.assertEqual(site["hours"][1][9], 3.51)
+
+    def test_reports_walk_forward(self):
+        from port_china import forecast, build
+        from datetime import timedelta
+
+        today = self.now.date()
+        data = {today - timedelta(days=i): (10 if i % 2 else 30) for i in range(65)}
+        out = forecast(data, today)
+        self.assertEqual([r["day"] for r in out], [3, 5, 7])
+        data[today + timedelta(days=1)] = 2000
+        self.assertEqual(forecast(data, today), out)
+        self.assertFalse(forecast(data, today + timedelta(days=5)))
+        self.assertFalse(forecast(dict.fromkeys(data, 5), today))
+        item = dict(
+            scope="test",
+            rows=[["2026-12-28", 8, 12, "26122815/" + "A" * 16]],
+            conflicts={"2026-12-28": "26122815/" + "B" * 16},
+        )
+        self.assertNotIn("forecast", build("port154", item, self.now))
+        item["rows"] *= 2
+        with self.assertRaises(ValueError):
+            build("port154", item, self.now)
+
+    def test_official_shutdown_requires_flag(self):
+        from port_baltic import winter
+
+        current = self.now.isoformat()
+        prop = dict(
+            type="PORT",
+            locodeList="FIRAA",
+            restrictions=[],
+            suspensions=[dict(startTime=current, portsClosed=b) for b in (False, True)],
+        )
+        prop["suspensions"].append(
+            dict(
+                startTime="2026-12-01T12:00Z",
+                endTime="2026-12-04T12:00Z",
+                portsClosed=True,
+            )
+        )
+        feed = dict(lastUpdated=current, features=[dict(properties=prop)])
+        events = winter(feed, self.now, {"FIRAA": "1079"})["port1079"]["events"]
+        self.assertEqual([x["kind"] for x in events], ["suspension", "closed"])
+        feed["lastUpdated"] = "2026-12-26T12:00Z"
+        with self.assertRaises(ValueError):
+            winter(feed, self.now, {})
+
+    def test_ais_size_dedup_and_unknown(self):
+        from port_baltic import radar
+
+        t = self.now.timestamp() * 1000
+        points = {"port1095": dict(point=[28.4, 59.68])}
+        rows = [
+            dict(
+                mmsi=i,
+                imo=1000000 + i,
+                shipType=70,
+                timestamp=t,
+                destination="UST LUGA",
+            )
+            for i in range(4)
+        ]
+
+        def feature(i, age=0):
+            return dict(
+                mmsi=i,
+                geometry=dict(coordinates=[28.45, 59.68]),
+                properties=dict(timestampExternal=t - age, navStat=1, sog=0),
+            )
+
+        loc = dict(
+            dataUpdatedTime=self.now.isoformat(),
+            features=[
+                feature(0),
+                feature(0),
+                feature(1),
+                feature(2),
+                feature(3, 3700000),
+            ],
+        )
+        out = radar(
+            dict(portCalls=[dict(vesselTypeCode=60, imoLloyds=1000001)]),
+            loc,
+            rows,
+            self.now,
+            points,
+            {"1000000": [65000]},
+            {},
+        )["port1095"]
+        self.assertEqual(out["anchor"], 2)
+        self.assertEqual(out["buckets"], {"6.5~10만": 1, "미상": 1})
+        self.assertEqual(out["unclassifiedAnchor"], 1)
+
+    def test_cyclone_feed_age_and_end(self):
+        from port_context import cyclones
+
+        xml = """<rss xmlns:gdacs="http://www.gdacs.org" xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#">
+        <channel><pubDate>Mon, 28 Dec 2026 11:30:00 GMT</pubDate><item>
+        <gdacs:eventtype>TC</gdacs:eventtype><gdacs:iscurrent>true</gdacs:iscurrent>
+        <gdacs:eventid>123</gdacs:eventid><gdacs:datemodified>Mon, 28 Dec 2026 11:00:00 GMT</gdacs:datemodified>
+        <gdacs:fromdate>Mon, 28 Dec 2026 04:00:00 GMT</gdacs:fromdate>
+        <gdacs:todate>Mon, 28 Dec 2026 15:00:00 GMT</gdacs:todate>
+        <geo:lat>-20</geo:lat><geo:long>118</geo:long></item></channel></rss>"""
+        ports = {"port955": dict(iso="AUS", point=[118, -20])}
+        cyclones(xml, ports, self.now)
+        self.assertEqual(len(ports["port955"]["cyclone"]["events"]), 1)
+        cyclones(xml, ports, self.now.replace(hour=15))
+        self.assertFalse(ports["port955"]["cyclone"]["events"])

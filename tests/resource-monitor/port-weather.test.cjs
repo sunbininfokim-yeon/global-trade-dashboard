@@ -160,3 +160,38 @@ test('risk factors and source dates distinguish forecast origin, reports and fal
     assert.doesNotMatch(detail(),/22:29 KST/);
     assert.match(detail(),/이전 예보 · 시작/);
 });
+
+test('Official closures expire separately from forecast and AIS samples', () => {
+    hour = Date.parse('2026-12-28T11:00:00Z')/1000;
+    const p = X.wxPorts().find(s => s.portid === 'port867');
+    const s = X.peek('port_weather_v1.json').ports[p.portid];
+    const at='2026-12-28T10:00:00Z';
+    s.winter={at,code:'FIOUL',events:[{kind:'closed',start:at,end:'2026-12-28T12:00:00Z',detail:'<test>'}]};
+    s.radar={at,cargo:3,bulk:2,anchor:1,unclassifiedAnchor:1,buckets:{'4만 미만':1}};
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(X.wxSummary([p],'weather'),/항만 폐쇄/);
+    assert.doesNotMatch(detail(),/<test>/);
+    assert.match(detail(),/4만 미만 1척/);
+    hour+=3600;
+    assert.match(X.wxSummary([p],'weather'),/폐쇄 공지 종료 · 재개 미확인/);
+    hour+=30*3600;
+    assert.doesNotMatch(detail(),/항만 폐쇄|4만 미만 1척/);
+    assert.match(detail(),/공지 조회 기한 만료/);
+});
+
+test('Forecast respects the observation, conflict and Korean target date', () => {
+    hour = Date.parse('2026-12-28T14:00:00Z')/1000;
+    const p = X.wxPorts().find(s => s.portid === 'port154');
+    const s = X.peek('port_weather_v1.json').ports[p.portid];
+    s.report={scope:'황화',day:'2026-12-28',count:32,ref:'26122817/B9619C5709798D96',
+        flow:{inbound:61,stock:176},forecast:[{day:3,as_of:'2026-12-28',observed:'2026-12-28',
+        target:'2026-12-31',estimate:34,low:16,high:51,mae:11,baseline:12,n:33,trend:'방향 불확실'}]};
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/정박선 전망 · 3일 후 34척/);
+    assert.match(detail(),/재고 176 만 톤/);
+    s.report.comparison='26122817/0000000000000000';
+    assert.doesNotMatch(detail(),/정박선 전망|재고 176/);
+    delete s.report.comparison;
+    hour+=3600;
+    assert.doesNotMatch(detail(),/정박선 전망/);
+});

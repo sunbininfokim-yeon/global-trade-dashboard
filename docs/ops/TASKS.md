@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-OPS-20261228 | 항만 정박 전망·공식 제한·현지 변수 | codex | resource-monitor-detail.js, port_weather 데이터·수집기·시험 | codex/port-operations-20261228 | review | #1594 기반. 배포 제외. |
 | PORT-CROSSCHECK-20261228 | 항만별 시간대 대조 | codex | resource-monitor-detail.js, resource-monitor.css, 설명·시험 | codex/port-crosscheck-20261228 | review | #1593 기반. 지연시간 역산 및 배포 제외. |
 | PORT-EVIDENCE-20261228 | 항만별 기상·정박·물동량 독립 지표 | codex | resource-monitor*.js, port_weather 데이터·수집기·시험 | codex/port-evidence-20261228 | review | #1591 기반. 배포 제외. |
 | BULK-PORT-WX-20261228 | 자원 모니터 석탄·철광석 항만의 접안·하역 기상 영향 | codex | resource-monitor.js, resource-monitor-detail.js, resource-monitor.css, port_weather 수집·데이터·시험, country_ports.yml 한 파일 예외 및 검사 | codex/bulk-port-weather-20261228 | in_progress | 사용자 승인 범위는 PR까지. 혼잡도와 기타 화물은 후속. |

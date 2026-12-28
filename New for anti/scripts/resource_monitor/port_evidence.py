@@ -7,6 +7,9 @@ from statistics import median
 from math import ceil
 import json, csv, tempfile, subprocess, re
 from urllib.parse import urlsplit
+import port_baltic
+import port_context
+import os
 
 HERE = Path(__file__).parent
 
@@ -411,8 +414,27 @@ def enrich(result, previous, now):
     ports = result["ports"]
     old = previous.get("ports", {})
     reports = json.loads((HERE / "port_reports.json").read_text())
+    source = os.getenv("PORT_CHINA_FILE")
+    if source:
+        from port_china import build
+
+        for pid, item in json.loads(Path(source).read_text()).items():
+            candidate = build(pid, item, now)
+            current = reports[pid]
+            if candidate["day"] < current["day"] or (
+                candidate["day"] == current["day"]
+                and candidate["count"] != current["count"]
+            ):
+                raise ValueError("older/conflicting local report")
+            reports[pid] = candidate
+    terminals = json.loads((HERE / "port_terminals.json").read_text())
     for pid, site in ports.items():
+        site.pop("cyclone", None)
+        if pid in terminals:
+            site["terminal"] = terminals[pid]
         site["issues"] = capture(site, old.get(pid, {}), now)
+        site.pop("winter", None)
+        site.pop("radar", None)
         site.pop("report", None)
         site.pop("portnet", None)
         if pid in reports:
@@ -421,6 +443,7 @@ def enrich(result, previous, now):
         weekly(ports, old, now)
     except Exception as exc:
         print(f"::warning::HDX index {type(exc).__name__}")
+    payload = {}
     try:
         start = (now - timedelta(days=175)).strftime("%Y-%m-%dT00:00:00Z")
         url = (
@@ -451,3 +474,5 @@ def enrich(result, previous, now):
             cached = old.get(pid, {}).get('portnet')
             if cached and timedelta(0) <= now - dt(cached['at']) < timedelta(hours=30):
                 ports[pid]['portnet'] = dict(cached, fallback=True)
+    port_baltic.collect(ports, payload, FI)
+    port_context.collect_cyclones(ports, now)

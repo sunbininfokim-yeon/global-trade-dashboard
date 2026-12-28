@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import port_evidence
+import port_context
 from port_limits_weather import LOCAL, assess
 import os
 import subprocess
@@ -125,7 +126,7 @@ def sites():
     return out
 
 
-def request(points, marine):
+def request(points, marine, *, history=None, extra=None):
     prefix = "marine-api" if marine else "api"
     path = "marine" if marine else "forecast"
     params = {"latitude": ",".join(str(p[1]) for p in points),
@@ -133,6 +134,14 @@ def request(points, marine):
               "hourly": ",".join(SEA if marine else AIR),
               "models": "ecmwf_wam" if marine else "gfs_global", "timeformat": "unixtime",
               "cell_selection": "sea" if marine else "nearest", "forecast_hours": HOURS + 2, "past_hours": 1}
+    if history:
+        params.pop("past_hours")
+        params.pop("forecast_hours")
+        params.update(past_days=28,forecast_days=1,hourly=history)
+    if extra:
+        params["hourly"]=extra
+        if marine:
+            params.pop("models")
     if not marine:
         params["wind_speed_unit"] = "ms"
     key = os.getenv("OPEN_METEO_API_KEY")
@@ -167,10 +176,11 @@ def grid(row, point, fields):
     for key, (unit, _) in fields.items():
         if row["hourly_units"][key] != unit or len(hourly[key]) != len(times):
             raise ValueError(f"invalid {key} units or length")
-    def valid(value, cap):
-        return value if type(value) in (int, float) and 0 <= value <= cap else None
+    def valid(field, value, cap):
+        low = -cap if field in ("temperature_2m","sea_level_height_msl") else 0
+        return value if type(value) in (int, float) and low <= value <= cap else None
     return [round(x, 5), round(y, 5), round(km, 1)], {
-        t: [valid(hourly[k][i], fields[k][1]) for k in fields] for i, t in enumerate(times)}
+        t: [valid(k, hourly[k][i], fields[k][1]) for k in fields] for i, t in enumerate(times)}
 
 
 def collect(now, previous, fetch=request):
@@ -246,6 +256,7 @@ if __name__ == "__main__":
         result = dict(prev, fresh=0, ports={pid: dict(s, fallback=True)
                                            for pid,s in prev["ports"].items()})
     result["checked_at"] = now.isoformat()
+    port_context.enrich(result, prev, now, request, grid, SEA_POINTS)
     port_evidence.enrich(result, prev, now)
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")

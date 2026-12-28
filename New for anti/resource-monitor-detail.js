@@ -723,7 +723,7 @@
     const WX = 'port_weather_v1.json';
     const WX_LEVELS = ['영향 낮음', '주의', '어려움', '중단 위험'];
     const WX_COLORS = [[45, 212, 191], [250, 204, 21], [251, 146, 60], [251, 85, 100]];
-    const WX_FACTORS = { wind: '강풍', gust: '돌풍', fog: '시정 저하', wave: '높은 파도', period: '긴 파주기',
+    const WX_FACTORS = { high_wind: '최근 상위 5% 풍속', high_wave: '최근 상위 5% 파고', swell:'너울 한도 초과', wind: '강풍', gust: '돌풍', fog: '시정 저하', wave: '높은 파도', period: '긴 파주기',
         berth_wind: '접안 풍속 기준 초과', berth_visibility: '접안 시정 기준 미달', load_wind: '하역 풍속 기준 초과' };
     const wxEnabled = (seg) => seg === 'weather' || seg === 'coal' || seg === 'iron_ore';
     const wxTime = (t) => new Date((t + 32400) * 1000).toISOString().slice(5, 13).replace('-', '/').replace('T', ' ') + '시';
@@ -765,11 +765,89 @@
         return { report, recent, increase, visit, conflict, activity, current, slow };
     };
     const shortDate = (d) => esc(d?.slice(5, 10).replace('-', '/'));
+    const currentNotices = s => {
+        const now = Date.now();
+        const valid = (x) => !x.end || Date.parse(x.end) > now;
+        const events = portAge(s.winter?.at, 30) ? s.winter.events.filter(x => valid(x) ||
+            (x.kind === 'closed' && portAge(x.end,30))) : [];
+        const active = events.filter(x => valid(x) && Date.parse(x.start) <= now);
+        const storms = portAge(s.cyclone?.at, 30) ? s.cyclone.events.filter(x => valid(x) && portAge(x.at,30)) : [];
+        const title = active.some(x => x.kind === 'closed') ? '동절기 공지 · 항만 폐쇄' :
+            active.some(x => x.kind === 'suspension') ? '동절기 지원 중단 공지' :
+            storms.length ? '주변 열대저기압 확인' : active.length ? '쇄빙 지원 조건 적용' : events.some(e => e.kind==='closed' && !valid(e)) ? '폐쇄 공지 종료 · 재개 미확인' : '';
+        return {title, events, storms};
+    };
+    const operations = (s) => {
+        const {title,events,storms} = currentNotices(s);
+        const info = [];
+        const terminal = s.terminal;
+        if (terminal) {
+            const links = Object.entries(terminal.sources).filter(([,url]) => url.startsWith('https://'))
+                .map(([label,url]) => '<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(label)+'</a>');
+            info.push(esc(terminal.scope) + (terminal.berths ? ' · 선석 ' + terminal.berths + '개' : '') +
+                '<br>' + esc(terminal.detail) + ' ' + links.join(' · '));
+        }
+        if (s.lane === 'lane:AUS_NEW') info.push('<a href="https://www.portauthoritynsw.com.au/media/sl5lmg5s/vessel-arrival-system-rules.pdf#page=6" target="_blank" rel="noopener">뉴캐슬 입항 순번제</a>는 항해 중인 선박도 포함할 수 있습니다. 실제 순번과 <a href="https://pwcs.com.au/case-studies/hunter-valley-coal-chain" target="_blank" rel="noopener">철도 반입</a>은 미확인입니다.');
+        if (s.lane === 'lane:AUS_PHE' && s.limits?.url) info.push('<a target="_blank" rel="noopener" href="' + esc(s.limits.url.split('#')[0]) + '#page=5">출항 B16 기준</a> · 실측과 선박별 출항 가능 시각은 미확인입니다.');
+        if (s.winter) {
+            const labels = {ice:'쇄빙 지원 조건',suspension:'동절기 지원 중단',closed:'항만 폐쇄'};
+            info.push('<a href="https://meri.digitraffic.fi/api/winter-navigation/v2/locations" target="_blank" rel="noopener">Fintraffic 동절기 공지</a> ' +
+                esc(s.winter.code) + ' · ' + sourceTime(s.winter.at) + ' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>');
+            if (!events.length) info.push(portAge(s.winter.at,30) ? '조회된 적용·예정 조건 없음 · 개항 여부 별도 확인' : '공지 조회 기한 만료');
+            for (const e of events) info.push((Date.parse(e.start)>Date.now()?'예정 · ':'') + labels[e.kind] + ' ' + esc(e.detail) + '<br>' +
+                sourceTime(e.start) + '부터 ' + (e.end ? sourceTime(e.end) + '까지' : '종료 시각 미정'));
+        }
+        if (s.cyclone) {
+            info.push('<a href="https://www.gdacs.org/xml/rss.xml" target="_blank" rel="noopener">GDACS 열대저기압</a> · ' + sourceTime(s.cyclone.at) +
+                (portAge(s.cyclone.at,30) ? ' · 반경 500km 내 유효한 발표 지점 ' + storms.length + '건 · 항만 통제 여부 별도 확인' : ' · 자료 만료'));
+            for (const e of storms) info.push('<a target="_blank" rel="noopener" href="https://www.gdacs.org/report.aspx?eventtype=TC&amp;eventid=' +
+                esc(e.id) + '">' + esc(e.name) + '</a> · ' + esc(e.km) + 'km · ' + sourceTime(e.at));
+        }
+        if (!info.length) return '';
+        return '<details class="rm-port-observation"' + (title ? ' open' : '') + '><summary>' + (title || '선석·운영 참고자료') +
+            '</summary><p>' + info.join('</p><p>') + '</p></details>';
+    };
+    const coalOutlook = r => {
+        if (!r || r.comparison || !dayRecent(r.day,4)) return '';
+        const today = new Date(Date.now()+32400000).toISOString().slice(0,10);
+        const rows = (r.forecast || []).filter(x => x.as_of === today && x.observed === r.day && x.n >= 12 && x.mae < x.baseline);
+        if (!rows.length) return '';
+        return '<details class="rm-port-observation"><summary>정박선 전망 · ' + rows.map(x => esc(x.day)+'일 후 '+esc(x.estimate)+'척').join(' / ') +
+            '</summary><p>관측 ' + esc(r.day) + ' · ' + esc(r.scope) + ' · 실제 대기선 수와 다릅니다.</p>' +
+            rows.map(x => '<p>' + esc(x.target) + ' · ' + esc(x.trend) + ' · ' + esc(x.low) + '~' + esc(x.high) + '척<br>과거 ' + esc(x.n) +
+                '회 평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척' +
+                (x.comparison?.used ? ' · 물량 보정 적용' : '') + '</p>').join('') +
+            '<p>최근 10회 중앙값과 마지막 관측치를 결합했습니다. 범위는 과거 절대오차의 80백분위로 계산합니다.</p></details>';
+    };
+    const wxContext = (s,t) => {
+        const lines = [];
+        const n = s.norm;
+        if (n && (n.wind != null || n.wave != null)) lines.push('직전 28일 상위 5% 경계 · ' + esc(n.end) + ' UTC 종료<br>풍속 ' +
+            wxValue(n.wind,'m/s') + ' · 파고 ' + wxValue(n.wave,'m') + '<br>풍속 6 m/s 또는 파고 1 m부터 해당 경계를 넘으면 최소 주의로 표시합니다.');
+        const x = s.extra;
+        if (x) {
+            const i = (t-s.start)/3600;
+            const a = x.values.slice(i,i+24);
+            const full = a.length===24 && a.every(Number.isFinite);
+            if (x.field==='swell_wave_height') lines.unshift('주 너울 ' + wxValue(a[0],'m') + ' · 24시간 최대 ' + wxValue(full ? Math.max(...a) : null,'m'));
+            if (x.field==='sea_level_height_msl') lines.unshift('평균해수면 대비 ' + wxValue(a[0],'m') +
+                (full ? ' · 24시간 범위 ' + Math.min(...a) + '~' + Math.max(...a) + ' m' : '') + ' · 항해용 조위표와 다릅니다.');
+            if (x.field==='temperature_2m') lines.unshift('기온 ' + wxValue(a[0],'°C') + (full ? ' · 24시간 중 영하 '+a.filter(v=>v<0).length+'시간' : '') + ' · 해빙·결빙 여부 미확인');
+            if (x.field==='precipitation') {
+                const next = x.values.slice(i+1,i+25);
+                lines.unshift('향후 24시간 누적 강수 ' + wxValue(next.length===24 && next.every(Number.isFinite) ? Math.round(next.reduce((a,b)=>a+b,0)*10)/10 : null,'mm') + ' · 작업 제한 여부 별도 확인');
+            }
+            lines.push('Open-Meteo ' + (['swell_wave_height','sea_level_height_msl'].includes(x.field) ? '자동 선택 해양 모델' : 'GFS') +
+                ' · 항만에서 ' + wxValue(x.grid[2],'km') + ' 떨어진 격자');
+        }
+        return lines.length ? '<details><summary>'+(x ? lines[0].split(' · ')[0] : '최근 28일과 비교')+'</summary><p>'+lines.join('</p><p>')+'</p></details>' : '';
+    };
     const portNote = (s) => {
         const {report, recent, visit, conflict, activity, current} = portSignals(s);
         if (conflict) return '동일 선석 일정 겹침';
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
             (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
+        if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS 벌크 정박 ' + esc(s.radar.anchor) + '척';
         if (visit) return '최근 7일 출항 ' + esc(visit.departures7) + '건';
         if (current && activity.benchmark) return shortDate(activity.end) + ' · 활동 ' + esc(activity.label);
         return '최근 비교자료 부족';
@@ -782,6 +860,19 @@
             paragraphs.push(reportLink(r.ref, 'Mysteel ' + r.day) + ' · ' + esc(r.scope) + ' ' + esc(r.count) + '척' +
                 (!recent ? ' · 과거 기록' : '') + (r.comparison ? ' · ' + reportLink(r.comparison, '다른 집계') + '와 불일치로 보류' :
                 r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 비교 표본 부족'));
+        }
+        const f = r?.flow;
+        if (f && !r.comparison) {
+            const fields = [[f.inbound, '반입', '만 톤'],[f.volume, '처리', '만 톤'],[f.stock, '재고', '만 톤'],[f.due,'입항 예정','척']];
+            const text = fields.filter(([value])=>Number.isFinite(value)).map(([value,label,u])=>label+' '+wxValue(value,u));
+            if (text.length) paragraphs.push(esc(r.day)+' · '+text.join(' · '));
+        }
+        const radar = s.radar;
+        if (radar && portAge(radar.at,30)) {
+            const bands = Object.entries(radar.buckets).map(([label,n])=>esc(label)+' '+esc(n)+'척');
+            paragraphs.push('AIS 표본 · 목적지 일치 화물선 '+esc(radar.cargo)+'척 중 벌크 확인 '+esc(radar.bulk)+'척 · 이 중 정박 '+esc(radar.anchor)+'척' +
+                (bands.length ? '<br>DWT 기준 · '+bands.join(' / ') : '') + '<br>선종 미분류 정박 '+esc(radar.unclassifiedAnchor)+'척 · 대기 여부 미확인');
+            paragraphs.push('<a target="_blank" rel="noopener" href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / Digitraffic</a> AIS 집계 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 반경 2~45km에서 정박 신고와 속력 1kt 이하를 함께 확인했습니다.');
         }
         if (v) {
             paragraphs.push('Portnet ' + wxTime(Date.parse(v.at)/1000) + ' KST 집계 · 56일 출항 ' + esc(v.departures56) +
@@ -869,7 +960,7 @@
             || (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
             || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
         const row = ({ p, w, watch }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}<small class="rm-port-note">${watch ? `<strong>${watch.title} · ${watch.at}</strong>` : portNote(w.site)}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}<small class="rm-port-note">${currentNotices(w.site).title || (watch ? `<strong>${watch.title} · ${watch.at}</strong>` : portNote(w.site))}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
             ${flagged ? `<p class="rm-small">24시간 내 함께 볼 신호 ${flagged}곳 · KST<br>주황색 시각은 접안 위험 예보입니다. 현재 단계는 오른쪽에 표시합니다.</p>` : ''}
             <div class="rm-small rm-dim">Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}</div>
@@ -890,12 +981,13 @@
             '수집 ' + sourceTime(peek(WX)?.collected_at);
         return `<div class="rm-small rm-dim rm-port-date">Open-Meteo · ${weatherDate}
             ${s.report ? '<br>Mysteel · 일보 ' + esc(s.report.day) : ''}
+            ${s.radar ? '<br>발트해 AIS · 표본 ' + sourceTime(s.radar.at) + (portAge(s.radar.at,30) ? '' : ' · 만료') : ''}
             ${v ? '<br>Portnet · 원천 갱신 ' + sourceTime(v.issued) + (portSignals(s).visit ? '' : ' · 만료') : ''}
             ${a ? '<br>IMF PortWatch / HDX · 통계 종료 ' + esc(a.end) : ''}</div>`;
     };
     const wxReasons = (r, site) => {
         if (!r || r[5] == null) return '';
-        const labels = {wind:[0,'m/s'],gust:[1,'m/s'],fog:[2,'m'],wave:[3,'m'],period:[4,'초']};
+        const labels = {swell:[9,'m'],high_wind:[0,'m/s'],high_wave:[3,'m'],wind:[0,'m/s'],gust:[1,'m/s'],fog:[2,'m'],wave:[3,'m'],period:[4,'초']};
         const reasons = (r[7] || []).filter(k => WX_FACTORS[k] && k !== 'load_wind').map(k => {
             const info = labels[k];
             return WX_FACTORS[k] + (info ? ' ' + wxValue(r[info[0]],info[1]) : '');
@@ -948,7 +1040,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${portHistory(site)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
@@ -972,9 +1064,10 @@
             ${wxReasons(now, site) ? `<p class="rm-small">현재 접안 위험 요인 · ${wxReasons(now, site)}</p>` : ''}
             ${!period ? '<p class="rm-small">유효한 파주기 자료가 없습니다.</p>' : ''}
             ${localLimits(site, now)}
+            ${wxContext(site,t)}
             <details><summary>현재 수치와 24시간 시간별 예보</summary>
             ${wxValues(now)}
-            ${rows.slice(0,24).map((r,i) => `<div class="rm-wx-link"><span>${wxTime(t+i*3600)}</span>${wxBadge(r[5])}${wxBadge(r[6])}</div><small>풍속 ${wxValue(r[0],'m/s')} · 파고 ${wxValue(r[4] ? r[3] : null,'m')}</small>`).join('')}</details>
+            ${rows.slice(0,24).map((r,i) => `<div class="rm-wx-link"><span>${wxTime(t+i*3600)}</span>${wxBadge(r[5])}${wxBadge(r[6])}</div><small>풍속 ${wxValue(r[0],'m/s')} · 파고 ${wxValue(r[4] ? r[3] : null,'m')}${r.length > 9 ? ' · 너울 ' + wxValue(r[9],'m') : ''}</small>`).join('')}</details>
             ${wxOutlook(rows, t, site)}
             ${next > 0 ? `<p class="rm-small">다음 접안 단계 변화　${wxTime(t + next * 3600)} ${wxBadge(rows[next][5])}</p>` : ''}
             ${wxSpell(rows, t, site)}
