@@ -20,7 +20,7 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     const ids = new Set(X.cargoPorts(['coal','iron_ore']).map(p => p.portid));
     for (const s of Object.values(data.ports)) {
         assert.ok(ids.has(s.lane), s.name);
-        assert.ok([0,72].includes(s.hours.length));
+        assert.ok([0,222].includes(s.hours.length));
     }
     const p = X.findPort('lane:RUS_PAC');
     const file = X.peek('port_weather_v1.json');
@@ -38,4 +38,38 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     assert.equal(X.weather(p, 'coal').now, undefined);
     assert.match(X.portHtml(p, [], 'coal', 'coal'), /판단 보류/);
     assert.doesNotMatch(X.portHtml(p, [], 'coal', 'coal'), /rm-wx-values/);
+});
+
+test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and expiry', async () => {
+    hour = start;
+    await X.loadPorts();
+    const p = X.wxPorts().find((s) => s.portid === 'port1374');
+    assert.equal(X.wxPorts().length, 26);
+    assert.deepEqual([...p.coordinates], data.ports.port1374.point);
+    const site = X.peek('port_weather_v1.json').ports[p.portid];
+    site.hours = Array.from({length:222}, () => [4, 7, 8000, 1, 5, 0, 0, []]);
+    const summary = () => X.wxSummary([p], 'weather');
+    const detail = () => X.wxDetails(p, 'weather');
+    site.hours[72] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
+    site.hours[120] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
+    site.hours[168] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
+    site.hours[169] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
+    assert.match(summary(), /현재.*7일 후/s);
+    assert.match(summary(), /보스토치니.*영향 낮음.*어려움/s);
+    assert.doesNotMatch(summary(), /중단 위험|풍속|파주기/);
+    const days = detail().split('<details class="rm-wx-day">').slice(1).map(d => d.split('</details>')[0]);
+    assert.equal(days.length, 7);
+    assert.match(days[2], /3일 후.*주의.*8 m\/s/s);
+    assert.match(days[4], /5일 후.*어려움.*11 m\/s/s);
+    assert.match(days[6], /7일 후.*어려움.*영향 낮음.*이후 24시간 최고.*중단 위험/s);
+    hour += 3600;
+    assert.match(summary(), /중단 위험/);
+    site.hours[169][5] = null;
+    assert.match(summary(), /판단 보류/);
+    site.hours.length = 72;
+    assert.match(summary(), /판단 보류/);
+    assert.match(detail(), /7일 후[^]*판단 보류/);
+    hour = start + 30 * 3600;
+    assert.doesNotMatch(summary(), /영향 낮음|어려움/);
+    assert.doesNotMatch(detail(), /rm-wx-outlook/);
 });

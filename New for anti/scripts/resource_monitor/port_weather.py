@@ -11,8 +11,18 @@ from urllib.parse import urlencode
 
 DATA = Path(__file__).resolve().parents[2] / "public/data"
 OUTPUT = DATA / "port_weather_v1.json"
-HOURS = 72
+MAX_AGE = 30
+# Preserve the full 24 h starting seven days ahead even before the next daily refresh.
+HOURS = 8 * 24 + MAX_AGE
 MAX_GRID_KM = 35
+# Coastal WAM cells with no wave data. Use verified nearby sea grid centres
+# (lon, lat) only for waves. Check returned distance against the actual port.
+SEA_POINTS = {
+    "port833": (37.8, 44.60457),
+    "port398": (151.36363, -23.79613),
+    "port1350": (-123.23076, 49.17399),
+    "port506": (-44.38748, -2.49561),
+}
 # PortWatch ID -> shipping lane and specific monitored port (not its entire cluster).
 SITES = {
     "port1374": ("RUS_PAC", "보스토치니"),
@@ -111,7 +121,7 @@ def request(points, marine):
     params = {"latitude": ",".join(str(p[1]) for p in points),
               "longitude": ",".join(str(p[0]) for p in points),
               "hourly": ",".join(SEA if marine else AIR),
-              "models": "gwam" if marine else "gfs_global", "timeformat": "unixtime",
+              "models": "ecmwf_wam" if marine else "gfs_global", "timeformat": "unixtime",
               "cell_selection": "sea" if marine else "nearest", "forecast_hours": HOURS + 2, "past_hours": 1}
     if not marine:
         params["wind_speed_unit"] = "ms"
@@ -156,7 +166,8 @@ def grid(row, point, fields):
 def collect(now, previous, fetch=request):
     ports = sites()
     points = [p["point"] for p in ports.values()]
-    air, sea = fetch(points, False), fetch(points, True)
+    sea_points = [SEA_POINTS.get(pid, p["point"]) for pid, p in ports.items()]
+    air, sea = fetch(points, False), fetch(sea_points, True)
     start = int(now.timestamp()) // 3600 * 3600
     fresh = 0
     for (pid, site), a, s in zip(ports.items(), air, sea):
@@ -178,14 +189,18 @@ def collect(now, previous, fetch=request):
             print(f"::warning::{pid} {site['name']}: {exc}")
             old = previous.get("ports", {}).get(pid, {})
             if (old.get("point") == site["point"] and old.get("lane") == site["lane"]
-                    and 0 <= start - old.get("start", 0) < 30 * 3600):
+                    and 0 <= start - old.get("start", 0) < MAX_AGE * 3600):
                 ports[pid] = dict(old, fallback=True)
             else:
                 site["hours"] = []
     if not any(not p.get("fallback") and any(h[5] is not None for h in p["hours"][:6]) for p in ports.values()):
         raise ValueError("no paired forecasts, keeping previous file")
+    for day in (3, 5, 7):
+        n = sum(len(p["hours"]) > day*24 and p["hours"][day*24][5] is not None
+                for p in ports.values() if not p.get("fallback"))
+        print(f"D+{day}: {n}/{len(ports)} fresh berthing forecasts")
     return {"schema": "port_weather_v1", "collected_at": now.isoformat(), "fresh": fresh,
-            "source": "Open-Meteo / NOAA GFS Global + DWD GWAM", "ports": ports}
+            "source": "Open-Meteo / NOAA GFS Global + ECMWF WAM", "ports": ports}
 
 
 if __name__ == "__main__":

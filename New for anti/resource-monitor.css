@@ -301,3 +301,15 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
     body.rm-mode .split-layout .right-pane { width: 100%; flex: 0 0 65%; min-height: 300px; }
     button.rm-wx-link, .rm-wx summary { min-height: 34px; }
 }
+.rm-wx-list button.rm-wx-link, .rm-wx .rm-wx-day { border-top: 1px solid #283b50; }
+.rm-wx-list button.rm-wx-link { min-height: 32px; }
+.rm-wx .rm-wx-day { margin: 0; font-size: 12px; }
+.rm-wx-day summary.rm-wx-link { display: grid; color: #e2e8f0; min-height: 32px; list-style: none; }
+.rm-wx-day summary::-webkit-details-marker { display: none; }
+.rm-wx-day summary span::before { content: '▸'; display: inline-block; width: 13px; color: #7dd3fc; }
+.rm-wx-day[open] summary span::before { content: '▾'; }
+.rm-wx-outlook small { font-size: 11px; color: #9cb4cd; margin-left: 4px; }
+.rm-wx-day[open] { background: #162b41; }
+.rm-wx-day[open] > div { padding: 6px; font-size: 11px; }
+.rm-wx-day[open] .rm-wx-values { margin: 0; }
+.rm-wx-outlook { margin: 10px 0; }

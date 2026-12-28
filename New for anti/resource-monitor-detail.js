@@ -725,7 +725,7 @@
     const WX_COLORS = [[45, 212, 191], [250, 204, 21], [251, 146, 60], [251, 85, 100]];
     const WX_FACTORS = { wind: '강풍', gust: '돌풍', fog: '시정 저하', wave: '높은 파도', period: '긴 파주기',
         berth_wind: '접안 풍속 기준 초과', berth_visibility: '접안 시정 기준 미달', load_wind: '하역 풍속 기준 초과' };
-    const wxEnabled = (seg) => seg === 'coal' || seg === 'iron_ore';
+    const wxEnabled = (seg) => seg === 'weather' || seg === 'coal' || seg === 'iron_ore';
     const wxTime = (t) => new Date((t + 32400) * 1000).toISOString().slice(5, 13).replace('-', '/').replace('T', ' ') + '시';
     const wxLevel = (n) => (Number.isInteger(n) && WX_LEVELS[n]) || '판단 보류';
     const wxBadge = (n) => `<b class="rm-wx-grade" data-level="${WX_LEVELS[n] ? n : 'na'}">${wxLevel(n)}</b>`;
@@ -754,24 +754,50 @@
         return `<div class="tooltip-stat"><span>${esc(w.site.name)} · 접안</span><span>${wxLevel(w.now?.[5])}</span></div>
             <div class="tooltip-stat"><span>하역 · 바람 영향</span><span>${wxLevel(w.now?.[6])}</span></div>`;
     };
+    // Compare the same local hour, never the last available forecast or a weekly maximum.
+    const wxPorts = () => Object.entries(peek(WX)?.ports || {}).map(([portid, site]) =>
+        ({ portid, name: site.name, coordinates: site.point }));
     const wxSummary = (ports, seg) => {
         if (!wxEnabled(seg)) return '';
+        if (peek(WX) === undefined) return '<p class="rm-small">항만 기상 예보를 불러오는 중…</p>';
         if (!peek(WX)) return '<p class="rm-small rm-dim">항만 기상 예보를 확인할 수 없습니다.</p>';
         const sites = ports.map((p) => ({ p, w: weather(p, seg) })).filter(({ w }) => w);
-        const ranked = sites.sort((a, b) => (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1));
+        const ranked = sites.sort((a, b) => (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
+            || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
         const row = ({ p, w }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}</span>${wxBadge(w.now?.[5])}${wxBadge(w.now?.[6])}</button>`;
-        const count = sites.filter(({ w }) => w.now?.[5] != null).length;
-        return `<div class="rm-wx"><div class="rm-wx-top"><b>접안 기상 영향</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
-            <p class="rm-small">현재 예보로 ${count}곳 평가 · 지도 색은 개별 항만의 접안 위험입니다. 회색은 미평가 항만을 포함합니다.</p>
-            <div class="rm-wx-key">${wxLegend()}</div>
-            <div class="rm-wx-link rm-dim"><span>대상 항만</span><span>접안</span><span>하역 영향</span></div>
-            ${ranked.slice(0, 3).map(row).join('')}
-            ${ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
-            <p class="rm-small rm-dim">실제 작업 허가는 항만 공지를 확인하세요. 예보 자료는 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>의 NOAA GFS · DWD GWAM을 가공했습니다. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}</span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+        const all = seg === 'weather';
+        return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
+            <div class="rm-wx-link rm-dim"><span>항만</span><span>현재</span><span>7일 후</span></div>
+            ${ranked.slice(0, all ? ranked.length : 3).map(row).join('')}
+            ${!all && ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
+            <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
     };
     const wxReasons = (r) => (r?.[7] || []).map((k) => WX_FACTORS[k]).filter(Boolean).join(' · ');
     const wxValue = (v, unit) => Number.isFinite(v) ? `${v.toLocaleString('ko-KR')} ${unit}` : '—';
+    const wxValues = ([wind, gust, vis, hs, period]) => `<div class="rm-wx-values">
+        <span>유의파고 <b>${wxValue(period ? hs : null, 'm')}</b></span><span>파주기 <b>${wxValue(period || null, '초')}</b></span>
+        <span>풍속 <b>${wxValue(wind, 'm/s')}</b></span><span>돌풍 <b>${wxValue(gust, 'm/s')}</b></span>
+        <span>시정 <b>${wxValue(vis, 'm')}</b></span></div>`;
+    const wxPeak = (rows, k) => rows.length && rows.every((r) => Number.isInteger(r?.[k]))
+        ? Math.max(...rows.map((r) => r[k])) : null;
+    const wxOutlook = (rows, t) => {
+        const days = [1, 2, 3, 4, 5, 6, 7].map((day) => {
+            const i = day * 24;
+            const r = rows[i];
+            const part = rows.slice(i, i + 24);
+            const stamp = wxTime(t + i * 3600);
+            const name = `<span>${day}일 후 <small>${stamp.slice(0, 5)}</small></span>`;
+            if (!r || (r[5] == null && r[6] == null)) return `<div class="rm-wx-link">${name}${wxBadge(null)}${wxBadge(null)}</div>`;
+            return `<details class="rm-wx-day"><summary class="rm-wx-link">${name}${wxBadge(r[5])}${wxBadge(r[6])}</summary>
+                <div>${stamp} KST${wxReasons(r) ? ' · ' + wxReasons(r) : ''}</div>
+                ${wxValues(r)}
+                ${part.length === 24 ? `<div class="rm-wx-link"><span>이후 24시간 최고</span>${wxBadge(wxPeak(part, 5))}${wxBadge(wxPeak(part, 6))}</div>` : ''}
+            </details>`;
+        });
+        return `<div class="rm-wx-outlook"><div class="rm-wx-link rm-dim"><span>같은 시각 · KST</span><span>접안</span><span>하역(바람)</span></div>
+            ${days.join('')}<p class="rm-small rm-dim">날짜를 누르면 해당 시각의 예보와 이후 24시간 최고 단계가 표시됩니다.</p></div>`;
+    };
     // Report an uninterrupted difficult spell. A gap is not evidence of recovery.
     const wxSpell = (rows, t) => {
         const start = rows.findIndex((r) => r[5] >= 2);
@@ -786,13 +812,14 @@
         if (!wxEnabled(seg)) return '';
         const w = weather(p, seg);
         if (!w) return '<p class="rm-small rm-dim">이 지점의 접안 기상 자료가 없습니다.</p>';
-        const { site, rows, now, t } = w;
+        const { site, rows: available, now, t } = w;
+        const rows = available.slice(0, 8 * 24);
         if (!now) return `<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
-        const [wind, gust, vis, hs, period, berth, cargo] = now;
+        const [, , , , period, berth, cargo] = now;
         const blocks = [];
         for (let i = 0; i < rows.length; i += 6) {
             const part = rows.slice(i, i + 6);
-            const peak = (k) => part.some((r) => r[k] == null) ? null : Math.max(...part.map((r) => r[k]));
+            const peak = (k) => wxPeak(part, k);
             const worst = peak(5);
             const target = part.find((r) => r[5] === worst);
             blocks.push(`<div class="rm-wx-link"><span>${wxTime(t + i * 3600)} · ${part.length}h</span>${wxBadge(worst)}${wxBadge(peak(6))}</div>
@@ -809,20 +836,18 @@
             <div class="rm-wx-line">접안·진입 ${wxBadge(berth)}<span>하역(바람) ${wxBadge(cargo)}</span></div>
             ${wxReasons(now) ? `<p class="rm-small">${wxReasons(now)}</p>` : ''}
             ${!period ? '<p class="rm-small">유효한 파주기 자료가 없습니다.</p>' : ''}
-            <div class="rm-wx-values">
-              <span>유의파고 <b>${wxValue(period ? hs : null, 'm')}</b></span><span>파주기 <b>${wxValue(period || null, '초')}</b></span>
-              <span>풍속 <b>${wxValue(wind, 'm/s')}</b></span><span>돌풍 <b>${wxValue(gust, 'm/s')}</b></span>
-              <span>시정 <b>${wxValue(vis, 'm')}</b></span></div>
+            ${wxValues(now)}
+            ${wxOutlook(rows, t)}
             ${next > 0 ? `<p class="rm-small">다음 접안 단계 변화　${wxTime(t + next * 3600)} ${wxBadge(rows[next][5])}</p>` : ''}
             ${wxSpell(rows, t)}
-            <details><summary>남은 ${rows.length}시간 예보 · 6시간 구간별 최고 단계</summary>
+            <details><summary>향후 ${rows.length}시간 예보 · 6시간 구간별 최고 단계</summary>
               <div class="rm-wx-link rm-dim"><span>시작 시각 KST</span><span>접안</span><span>하역 영향</span></div>${blocks.join('')}</details>
             <p class="rm-small">항만 인근 예보입니다. 실제 접안 허가·작업 중단 여부는 항만 당국과 터미널에 확인하세요.</p>
             <details><summary>판정 기준과 출처</summary>
             ${local ? `<p>보스토치니 일반 수역의 접안 풍속 14 m/s 초과 또는 시정 926 m 미만, 일반 하역 풍속 15 m/s 초과 예보는 각각 중단 위험으로 표시합니다. 특수 수역·부유식 크레인은 제외합니다. <a href="${rule[0]}" target="_blank" rel="noopener">항만 규정 ${rule[1]}</a></p>` : ''}
             <p>공통 추정 단계는 주의·어려움·중단 위험 순으로 풍속 8/11/17.2 m/s, 돌풍 12/17/24 m/s, 유의파고 1.25/2.5/4 m 이상 또는 시정 5/2/1 km 미만 중 가장 높은 단계입니다. 하역은 풍속과 돌풍만 평가합니다.</p>
             <p>파주기 10초 이상이면 파고 1 m부터 주의, 1.5 m부터 어려움입니다. 바람과 파도가 모두 주의 이상이면 최소 어려움입니다. 공통 단계는 자체 추정치입니다. 조류·조석·결빙·선박 제원·예선·선석 차폐는 반영하지 않습니다.</p>
-            <p>예보 시작 ${wxTime(site.start)} KST · 항만에서 바람 격자까지 ${esc(site.air_grid?.[2])} km, 파랑 격자까지 ${esc(site.sea_grid?.[2])} km. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 제공 NOAA GFS · DWD GWAM 예보 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
+            <p>예보 시작 ${wxTime(site.start)} KST · 항만에서 바람 격자까지 ${esc(site.air_grid?.[2])} km, 파랑 격자까지 ${esc(site.sea_grid?.[2])} km. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 제공 NOAA GFS · ECMWF WAM 예보 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
             </div>`;
     };
 
@@ -1312,7 +1337,7 @@
 
     window.ResourceMonitorDetail = {
         portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
-        weather, wxSummary, wxTip, wxEnabled, wxLegend, wxColor, wxHour, reloadWeather,
+        weather, wxSummary, wxDetails, wxPorts, wxTip, wxEnabled, wxLegend, wxColor, wxHour, reloadWeather,
         loadPorts, loadTrade, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
         load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,

@@ -47,7 +47,7 @@ class PortWeatherTest(unittest.TestCase):
         def fake(points, marine):
             units = wx.SEA if marine else wx.AIR
             # Different array offsets for air and sea must still match the UTC hour.
-            ts = [start + 3600*i for i in range(-int(marine), 72)]
+            ts = [start + 3600*i for i in range(-int(marine), wx.HOURS)]
             return [dict(latitude=y, longitude=x + (2 if i == 1 else 0), utc_offset_seconds=0,
                          hourly_units={k:v[0] for k,v in units.items()},
                          hourly=dict(time=ts, **{k:[1 if t == start else 4 for t in ts] for k in units}))
@@ -55,6 +55,8 @@ class PortWeatherTest(unittest.TestCase):
         out = wx.collect(now, {}, fake)
         first, second = list(out["ports"])[:2]
         self.assertEqual(out["ports"][first]["hours"][0][:5], [1]*5)
+        self.assertGreaterEqual(len(out["ports"][first]["hours"]), 8 * 24 + wx.MAX_AGE)
+        self.assertIsNotNone(out["ports"][first]["hours"][29 + 168 + 23][5])
         old = out["ports"][second]
         old.update(start=start-86400, hours=[[0]])
         self.assertTrue(wx.collect(now, out, fake)["ports"][second]["fallback"])
