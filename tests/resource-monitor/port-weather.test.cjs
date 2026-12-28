@@ -93,3 +93,53 @@ test('Independent signals expire on their own clocks', async () => {
     hour+=11*86400;
     assert.match(summary(),/비교자료 부족/);
 });
+
+test('Concurrent signals preserve scope, evidence age and original weather', () => {
+    hour = Date.parse('2026-12-28T02:00Z')/1000;
+    const rows = Array.from({length:25}, () => [0,0,9000,1,5,0,0,[]]);
+    const site = {activity:{end:'2026-12-18',label:'동반 둔화',benchmark:{span:4}}};
+    const check = () => X.portWatch({site,rows,now:rows[0],t:hour});
+    rows[24][5] = 3;
+    assert.equal(check(), null);
+    rows[8][5] = 2;
+    assert.equal(check().rank,1);
+    site.activity.end = '2026-12-10';
+    assert.equal(check(),null);
+    site.report={day:'2026-12-25',count:20,scope:'coal',stats:{label:'정박 증가',increaseAt:18}};
+    assert.equal(check(),null);
+    site.report.day='2026-12-28';
+    assert.equal(check().rank,2);
+    assert.equal(rows[0][5],0);
+    site.fallback=true;
+    assert.equal(check(),null);
+    site.fallback=false;
+    site.report.comparison='disputed';
+    assert.equal(check(),null);
+    site.report=null;
+    site.portnet={at:'2026-12-28T01:50Z',issued:'2026-12-28T01:45Z',
+        overlaps:[{berth:'A',eta:'2026-12-28T07:00Z',etd:'2026-12-28T16:00Z'}]};
+    assert.equal(check(),null);
+    rows[7][5]=3;
+    assert.equal(check().rank,3);
+    assert.equal(check().at,'12/28 18시');
+    site.portnet.fallback=true;
+    assert.equal(check(),null);
+    site.portnet.fallback=false;
+    hour+=6*3600;
+    assert.equal(check(),null);
+    assert.equal(X.portWatch(null),null);
+});
+
+test('Only the point view raises a joint alert and shows its reason', async () => {
+    await X.loadPorts();
+    const p=X.wxPorts().find(s=>s.portid==='port1374');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    hour=Date.parse('2026-12-28T02:00Z')/1000;
+    Object.assign(s,{start:hour,fallback:false,hours:Array.from({length:24},()=>[5,6,5000,1,5,2,1,[]]),
+        activity:{end:'2026-12-18',label:'동반 둔화',benchmark:{span:4,count:10,tons:15,calls:{pct:-20},volume:{pct:-25}}}});
+    assert.match(X.wxSummary([p],'weather'),/함께 볼 신호 1곳/);
+    assert.match(X.wxDetails(p,'weather'),/현재 혼잡 여부는 미확인/);
+    assert.doesNotMatch(X.wxDetails(X.findPort('lane:RUS_PAC'),'coal'),/과거 활동 둔화·기상 확인/);
+    hour+=30*3600;
+    assert.doesNotMatch(X.wxSummary([p],'weather'),/함께 볼 신호/);
+});

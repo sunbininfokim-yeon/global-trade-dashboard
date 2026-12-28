@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-CROSSCHECK-20261228 | 항만별 시간대 대조 | codex | resource-monitor-detail.js, resource-monitor.css, 설명·시험 | codex/port-crosscheck-20261228 | review | #1593 기반. 지연시간 역산 및 배포 제외. |
 | PORT-EVIDENCE-20261228 | 항만별 기상·정박·물동량 독립 지표 | codex | resource-monitor*.js, port_weather 데이터·수집기·시험 | codex/port-evidence-20261228 | review | #1591 기반. 배포 제외. |
 | BULK-PORT-WX-20261228 | 자원 모니터 석탄·철광석 항만의 접안·하역 기상 영향 | codex | resource-monitor.js, resource-monitor-detail.js, resource-monitor.css, port_weather 수집·데이터·시험, country_ports.yml 한 파일 예외 및 검사 | codex/bulk-port-weather-20261228 | in_progress | 사용자 승인 범위는 PR까지. 혼잡도와 기타 화물은 후속. |
 | COMMODITY-OUTLOOK-20261226 | 정책 › 원자재 보고서 (`/policy/commodities`): 기관별 전망 비교, 주요 보고서 목록, 생산·환경 정책, 기관 최근 발표 | claude | `New for anti/commodity-outlook/**`, `public/data/commodity_outlooks_v1.json`, 워커 라우트, `tests/commodity-outlook/**` | `claude/affectionate-maxwell-atfqzd` | review | EIA 수치는 `scripts/commodity_outlooks/steo_outlook.py`가 발표일에 자동 갱신(`commodity_outlooks_auto_v1.json`, 키 없음). WASDE와 세계은행 CMO는 `wasde_cmo_outlook.py`(`commodity_outlooks_wasde_cmo_v1.json`, 키 없음). EU·IMO 발표는 `policy_news.py`가 4시간마다 수집(`commodity_policy_news_v1.json`). 나머지 전망·제재·탈탄소 항목은 손으로 정리하고 원문 대조 전이면 `reported`. |
