@@ -143,3 +143,20 @@ test('Only the point view raises a joint alert and shows its reason', async () =
     hour+=30*3600;
     assert.doesNotMatch(X.wxSummary([p],'weather'),/함께 볼 신호/);
 });
+
+test('risk factors and source dates distinguish forecast origin, reports and fallback', () => {
+    hour = Date.parse('2026-12-28T13:00Z')/1000;
+    const p = X.wxPorts().find(s => s.portid === 'port955');
+    const f = X.peek('port_weather_v1.json');
+    f.collected_at='2026-12-28T13:29:00Z';
+    const s=f.ports[p.portid];
+    Object.assign(s,{start:hour, fallback:false, hours:[[9,14,10000,1.7,6,3,1,['wind','gust','wave'],[3,1]]],
+        activity:{end:'2026-12-18',label:'표본 부족'},portnet:null,limits:{title:'입항',rules:[['FMG','1.7m'],['BHP','2m']]}});
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/Open-Meteo · 수집 2026-12-28 22:29 KST/);
+    assert.match(detail(),/통계 종료 2026-12-18/);
+    assert.match(detail(),/돌풍 14 m\/s.*높은 파도 1.7 m.*FMG 기준 도달/);
+    s.fallback=true;
+    assert.doesNotMatch(detail(),/22:29 KST/);
+    assert.match(detail(),/이전 예보 · 시작/);
+});
