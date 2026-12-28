@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import json
 import math
+import port_evidence
+from port_limits_weather import LOCAL, assess
 import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 
 DATA = Path(__file__).resolve().parents[2] / "public/data"
@@ -106,12 +109,19 @@ def sites():
     ports = {p["portid"]: (c["iso3"], p) for c in register["countries"] for p in c["ports"]}
     lanes = {p["id"]: p for p in json.loads((DATA / "bulk_lanes_v1.json").read_text())["ports"]}
     out = {}
+    roster = json.loads(Path(__file__).with_name("port_sites.json").read_text())
+    for pid, (country, label) in roster.items():
+        iso, port = ports[pid]
+        if iso != country:
+            raise ValueError(f"Country mismatch {pid}")
+        out[pid] = dict(iso=iso, name=label, lane=None, point=port["coordinates"],
+                        groups=port.get("industries", []))
     for pid, (lane, label) in SITES.items():
         iso, port = ports[pid]
         members = lanes[lane].get("portwatch", {}).get("dry_bulk", [])
         if lanes[lane]["iso3"] != iso or (members and port["name"] not in members):
             raise ValueError(f"{pid} no longer matches {lane}")
-        out[pid] = {"name": label, "lane": "lane:" + lane, "point": port["coordinates"]}
+        out[pid].update(name=label, lane="lane:"+lane)
     return out
 
 
@@ -131,7 +141,7 @@ def request(points, marine):
         params["apikey"] = key
     url = f"https://{prefix}.open-meteo.com/v1/{path}?" + urlencode(params)
     # Pass URL on stdin so a customer key is absent from logs and process arguments.
-    result = subprocess.run(["curl", "-fsS", "--max-time", "55", "--retry", "2", "--config", "-"],
+    result = subprocess.run(["curl", "-fsS", "--max-time", "24", "--retry", "1", "--config", "-"],
                             input=f'url = "{url}"\n', text=True, stdout=subprocess.PIPE)
     if result.returncode:
         raise RuntimeError(f"{path} request failed ({result.returncode})")
@@ -167,7 +177,22 @@ def collect(now, previous, fetch=request):
     ports = sites()
     points = [p["point"] for p in ports.values()]
     sea_points = [SEA_POINTS.get(pid, p["point"]) for pid, p in ports.items()]
-    air, sea = fetch(points, False), fetch(sea_points, True)
+    air, sea = [], []
+    def batch(first):
+        chunk = points[first:first+24]
+        try:
+            a = fetch(chunk, False)
+            b = fetch(sea_points[first:first+24], True)
+            if len(a) != len(chunk) or len(b) != len(chunk):
+                raise ValueError("Missing forecast rows")
+        except (KeyError, ValueError, OSError, RuntimeError, TypeError) as exc:
+            print(f"::warning::forecast batch {first} unavailable ({type(exc).__name__})")
+            a = b = [{}] * len(chunk)
+        return a,b
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for a,b in pool.map(batch, range(0,len(points),24)):
+            air.extend(a)
+            sea.extend(b)
     start = int(now.timestamp()) // 3600 * 3600
     fresh = 0
     for (pid, site), a, s in zip(ports.items(), air, sea):
@@ -175,10 +200,16 @@ def collect(now, previous, fetch=request):
             ag, atm = grid(a, site["point"], AIR)
             sg, ocean = grid(s, site["point"], SEA)
             hours = []
+            if pid in LOCAL:
+                title, note, url, rules = LOCAL[pid]
+                site["limits"] = dict(title=title, note=note, url=url, rules=[r[:2] for r in rules])
             for t in range(start, start + HOURS * 3600, 3600):
                 values = atm.get(t, [None]*3) + ocean.get(t, [None]*2)
                 berth, cargo, flags = levels(pid, *values)
-                hours.append([*values, berth, cargo, flags])
+                local = [assess(rule, values) for _, _, rule in LOCAL[pid][3]] if pid in LOCAL else []
+                if berth is not None and local:
+                    berth = max([berth] + [x for x in local if x is not None])
+                hours.append([*values, berth, cargo, flags] + ([local] if local else []))
             if not any(h[6] is not None for h in hours[:6]):
                 raise ValueError("no near-term wind forecast")
             if not any(h[5] is not None for h in hours[:6]):
@@ -190,7 +221,7 @@ def collect(now, previous, fetch=request):
             old = previous.get("ports", {}).get(pid, {})
             if (old.get("point") == site["point"] and old.get("lane") == site["lane"]
                     and 0 <= start - old.get("start", 0) < MAX_AGE * 3600):
-                ports[pid] = dict(old, fallback=True)
+                ports[pid] = dict(old, iso=site.get("iso"), fallback=True)
             else:
                 site["hours"] = []
     if not any(not p.get("fallback") and any(h[5] is not None for h in p["hours"][:6]) for p in ports.values()):
@@ -205,10 +236,20 @@ def collect(now, previous, fetch=request):
 
 if __name__ == "__main__":
     prev = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
-    result = collect(datetime.now(timezone.utc), prev)
+    now = datetime.now(timezone.utc)
+    try:
+        result = collect(now, prev)
+    except ValueError as exc:
+        if str(exc) != "no paired forecasts, keeping previous file" or not prev:
+            raise
+        print("::warning::No fresh paired forecast. Retaining original forecast times.")
+        result = dict(prev, fresh=0, ports={pid: dict(s, fallback=True)
+                                           for pid,s in prev["ports"].items()})
+    result["checked_at"] = now.isoformat()
+    port_evidence.enrich(result, prev, now)
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     tmp.replace(OUTPUT)
-    print(f"{result['fresh']}/{len(SITES)} fresh")
+    print(f"{result['fresh']}/{len(result['ports'])} fresh")
     for pid, site in result["ports"].items():
-        print(pid, site["name"], site.get("sea_grid"), site["hours"][:1])
+        print(pid, site['name'], site.get('activity', {}).get('end'), bool(site.get('portnet')))

@@ -19,7 +19,7 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     await X.loadPorts();
     const ids = new Set(X.cargoPorts(['coal','iron_ore']).map(p => p.portid));
     for (const s of Object.values(data.ports)) {
-        assert.ok(ids.has(s.lane), s.name);
+        if (s.lane) assert.ok(ids.has(s.lane), s.name);
         assert.ok([0,222].includes(s.hours.length));
     }
     const p = X.findPort('lane:RUS_PAC');
@@ -44,7 +44,7 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     hour = start;
     await X.loadPorts();
     const p = X.wxPorts().find((s) => s.portid === 'port1374');
-    assert.equal(X.wxPorts().length, 26);
+    assert.equal(X.wxPorts().length, 111);
     assert.deepEqual([...p.coordinates], data.ports.port1374.point);
     const site = X.peek('port_weather_v1.json').ports[p.portid];
     site.hours = Array.from({length:222}, () => [4, 7, 8000, 1, 5, 0, 0, []]);
@@ -72,4 +72,24 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     hour = start + 30 * 3600;
     assert.doesNotMatch(summary(), /영향 낮음|어려움/);
     assert.doesNotMatch(detail(), /rm-wx-outlook/);
+});
+
+test('Independent signals expire on their own clocks', async () => {
+    await X.loadPorts();
+    const p = X.wxPorts().find(s => s.portid === 'port1266');
+    const s = X.peek('port_weather_v1.json').ports[p.portid];
+    const summary = () => X.wxSummary([p], 'weather');
+    const detail = () => X.wxDetails(p, 'weather');
+    const day = '2026-12-25';
+    hour = Date.parse(day) / 1000;
+    Object.assign(s,{start:hour-40*3600,report:{day,count:12,scope:'<test>',stats:{label:'정박 증가',base:7.5,increaseAt:11}},
+        activity:{end:day,label:'동반 둔화',benchmark:{span:1,count:12,tons:10,calls:{pct:-21},volume:{pct:-31}}}});
+    assert.match(summary(),/정박 증가 12척/);
+    assert.match(detail(),/최신 기상 자료 부족/);
+    assert.match(detail(),/&lt;test&gt;/);
+    hour+=4*86400;
+    assert.doesNotMatch(summary(),/정박 증가/);
+    assert.match(summary(),/활동 동반 둔화/);
+    hour+=11*86400;
+    assert.match(summary(),/비교자료 부족/);
 });

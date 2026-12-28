@@ -742,11 +742,73 @@
         const file = peek(WX);
         if (file?.schema !== 'port_weather_v1' || !file.ports) return null;
         const site = p.rep ? Object.values(file.ports).find((s) => s?.lane === p.portid) : file.ports[p.portid];
-        if (!site) return null;
+        if (!site || (!site.lane && seg !== 'weather')) return null;
         const index = wxHour() - site.start / 3600;
         const valid = Number.isInteger(index) && index >= 0 && index < 30 && Array.isArray(site.hours);
         const rows = valid ? site.hours.slice(index) : [];
         return { site, rows, now: rows[0], t: wxHour() * 3600 };
+    };
+    const portAge = (stamp, hours) => {
+        const age = Date.now() - Date.parse(stamp);
+        return age >= 0 && age < hours * 3600000;
+    };
+    const dayRecent = (d, days) => portAge(d + 'T00:00:00Z', days * 24);
+    const portSignals = (s) => {
+        const report = s.report;
+        const recent = report && dayRecent(report.day, 4);
+        const increase = !!(recent && !report.comparison && report.stats?.label === '정박 증가');
+        const visit = portAge(s.portnet?.at, 30) && portAge(s.portnet?.issued, 36) ? s.portnet : null;
+        const conflict = visit?.overlaps?.find(x => Date.parse(x.eta) > Date.now() && Date.parse(x.etd) > Date.parse(x.eta));
+        const activity = s.activity;
+        const current = dayRecent(activity?.end, 15);
+        const slow = !!(current && activity?.benchmark && activity.label === '동반 둔화');
+        return { report, recent, increase, visit, conflict, activity, current, slow };
+    };
+    const shortDate = (d) => esc(d?.slice(5, 10).replace('-', '/'));
+    const portNote = (s) => {
+        const {report, recent, visit, conflict, activity, current} = portSignals(s);
+        if (conflict) return '동일 선석 일정 겹침';
+        if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
+            (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
+        if (visit) return '최근 7일 출항 ' + esc(visit.departures7) + '건';
+        if (current && activity.benchmark) return shortDate(activity.end) + ' · 활동 ' + esc(activity.label);
+        return '최근 비교자료 부족';
+    };
+    const reportLink = (ref, label) => '<a target="_blank" rel="noopener" href="https://coal.mysteel.com/a/' + esc(ref) + '.html">' + esc(label) + '</a>';
+    const portHistory = (s) => {
+        const {report:r, recent, visit:v, conflict, activity:a, current} = portSignals(s);
+        const paragraphs = [];
+        if (r) {
+            paragraphs.push(reportLink(r.ref, 'Mysteel ' + r.day) + ' · ' + esc(r.scope) + ' ' + esc(r.count) + '척' +
+                (!recent ? ' · 과거 기록' : '') + (r.comparison ? ' · ' + reportLink(r.comparison, '다른 집계') + '와 불일치로 보류' :
+                r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 비교 표본 부족'));
+        }
+        if (v) {
+            paragraphs.push('Portnet ' + wxTime(Date.parse(v.at)/1000) + ' KST 집계 · 56일 출항 ' + esc(v.departures56) +
+                '건 · 향후 입항 예정 누적 ' + v.windows.map(x => esc(x.days) + '일 ' + esc(x.due) + '건').join(' / '));
+            if (conflict) paragraphs.push(esc(conflict.berth) + ' 선석 · 입항 예정 ' + wxTime(Date.parse(conflict.eta)/1000) +
+                ' · 기존 선박 출항 예정 ' + wxTime(Date.parse(conflict.etd)/1000) + ' KST · 변경 가능');
+            paragraphs.push('<a href="https://www.digitraffic.fi/en/marine-traffic/" target="_blank" rel="noopener">Fintraffic / Digitraffic</a> 선종 60 신고분 가공 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>');
+        }
+        if (a) {
+            const b = a.benchmark;
+            paragraphs.push('<a target="_blank" rel="noopener" href="https://data.humdata.org/dataset/' + esc(a.slug) + '">IMF PortWatch / HDX</a> · ' +
+                esc(a.end) + ' 종료' + (!current ? ' · 과거 기록' : '') + ' · 건화물 ' + esc(a.label));
+            if (b) paragraphs.push(esc(b.span) + '주 기항 ' + esc(b.count) + '회 (' + esc(b.calls.pct) + '%) · 선적·양하 추정 합계 ' +
+                wxValue(Math.round(b.tons/1000), '천 톤') + ' (' + esc(b.volume.pct) + '%) · ' +
+                (b.span === 4 ? '앞선 8주의 4주 환산 평균' : '앞선 8주 중앙값') + ' 대비');
+        }
+        if (!paragraphs.length) return '';
+        return '<details class="rm-port-observation"><summary>' + portNote(s) + ' · 근거</summary><p>' +
+            paragraphs.join('</p><p>') + '</p><p>정박선과 접안 대기선은 다를 수 있습니다. 활동 둔화나 일정 중복으로 실제 지연을 확정하지 않습니다.</p></details>';
+    };
+    const localLimits = (s, r) => {
+        if (!s.limits || !r?.[8]) return '';
+        const {title, note, url, rules} = s.limits;
+        const lines = rules.map(([name, rule], i) => '<p>' + esc(name) + ' · ' +
+            (['해당 없음','주의','기준 이탈','적색'][r[8][i]] || '미확인') + ' · ' + esc(rule) + '</p>');
+        return '<details><summary>' + esc(title) + ' 기준</summary>' + lines.join('') + '<p>' + esc(note) +
+            ' <a href="' + esc(url) + '" target="_blank" rel="noopener">원문</a></p></details>';
     };
     const wxTip = (p, seg) => {
         const w = weather(p, seg);
@@ -765,10 +827,10 @@
         const ranked = sites.sort((a, b) => (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
             || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
         const row = ({ p, w }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}</span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}<small class="rm-port-note">${portNote(w.site)}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
         const all = seg === 'weather';
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
-            <div class="rm-wx-link rm-dim"><span>항만</span><span>현재</span><span>7일 후</span></div>
+            <div class="rm-wx-link rm-dim"><span>항만 · 최근 관측</span><span>현재</span><span>7일 후</span></div>
             ${ranked.slice(0, all ? ranked.length : 3).map(row).join('')}
             ${!all && ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
             <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
@@ -814,7 +876,10 @@
         if (!w) return '<p class="rm-small rm-dim">이 지점의 접안 기상 자료가 없습니다.</p>';
         const { site, rows: available, now, t } = w;
         const rows = available.slice(0, 8 * 24);
-        if (!now) return `<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
+        const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
+        const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${portHistory(site)}</div>`;
+        if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
         for (let i = 0; i < rows.length; i += 6) {
@@ -830,13 +895,16 @@
         const rule = t < Date.parse('2027-02-28T14:00Z') / 1000
             ? ['https://base.garant.ru/12185244/53f89421bbdaf741eb2d1ecc4ddb4c33/', '제70·107·109조']
             : ['https://base.garant.ru/414849072/', '제70·111·113조'];
-        return `<div class="rm-wx">
+        return `${facts}<div class="rm-wx">
             <div class="rm-wx-top"><b>${esc(site.name)} · 기상 영향</b><span>${wxTime(t)} KST 예보</span></div>
             ${site.fallback ? '<p class="rm-banner">갱신 실패 · 이전 예보 사용</p>' : ''}
             <div class="rm-wx-line">접안·진입 ${wxBadge(berth)}<span>하역(바람) ${wxBadge(cargo)}</span></div>
             ${wxReasons(now) ? `<p class="rm-small">${wxReasons(now)}</p>` : ''}
             ${!period ? '<p class="rm-small">유효한 파주기 자료가 없습니다.</p>' : ''}
+            ${localLimits(site, now)}
+            <details><summary>현재 수치와 24시간 시간별 예보</summary>
             ${wxValues(now)}
+            ${rows.slice(0,24).map((r,i) => `<div class="rm-wx-link"><span>${wxTime(t+i*3600)}</span>${wxBadge(r[5])}${wxBadge(r[6])}</div><small>풍속 ${wxValue(r[0],'m/s')} · 파고 ${wxValue(r[4] ? r[3] : null,'m')}</small>`).join('')}</details>
             ${wxOutlook(rows, t)}
             ${next > 0 ? `<p class="rm-small">다음 접안 단계 변화　${wxTime(t + next * 3600)} ${wxBadge(rows[next][5])}</p>` : ''}
             ${wxSpell(rows, t)}
