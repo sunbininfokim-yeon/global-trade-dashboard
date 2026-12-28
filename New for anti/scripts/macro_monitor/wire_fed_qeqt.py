@@ -18,11 +18,20 @@ substitute value to put there, only an absent one.
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "public" / "data"
 PACK = ROOT / "macro_monitor_v1.json"
 QEQT = ROOT / "fed_qe_qt_history_v1.json"
+
+
+def headline_date(month: str, last_obs: str | None) -> tuple[str, bool]:
+    """(as-of date, month finished?). The as-of is the last weekly observation, never a date still to come."""
+    if not last_obs or last_obs[:7] != month:
+        return month, True
+    done = (date.fromisoformat(last_obs) + timedelta(days=7)).isoformat()[:7] != month
+    return last_obs, done
 
 
 def main() -> int:
@@ -48,10 +57,11 @@ def main() -> int:
     ops["value"] = month_total
     ops["display"] = f"{month_total:+.1f}B"
     ops["display_chip"] = ops["display"]
-    ops["asof"] = f"{last['month']}-28"
+    asof, done = headline_date(last["month"], qq.get("last_observation"))
+    ops["asof"] = asof
     ops["observed_at"] = ops["asof"]
     ops["reference_period"] = last["month"]
-    ops["note_ko"] = (f"{last['month']} 한 달 순증감. 국채 {last['treasuries_bn']:+.1f}B, "
+    ops["note_ko"] = (f"{last['month']} {'한 달' if done else '들어 ' + asof[5:].replace('-', '/') + '까지'} 순증감. 국채 {last['treasuries_bn']:+.1f}B, "
                       f"MBS {last['mbs_bn']:+.1f}B.")
 
     ops["qe_qt_history"] = {

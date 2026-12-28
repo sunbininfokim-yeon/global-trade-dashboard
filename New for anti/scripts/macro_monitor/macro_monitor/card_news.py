@@ -58,7 +58,8 @@ MOF_JP = "https://www.mof.go.jp/english/news.rss"
 NBS = "https://www.stats.gov.cn/sj/zxfb/rss.xml"
 RBI_PRESS = "https://www.rbi.org.in/pressreleases_rss.xml"                         # 10 latest
 RBI_NOTIF = "https://www.rbi.org.in/notifications_rss.xml"                                 # 数据发布, ~500 posts                  # 산업통상부 보도/해명 (POST)
-FEEDS = {"fed": FED, "fed_speech": FED_SPEECH, "fed_testimony": FED_TESTIMONY, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
+FED_OTHER = "https://www.federalreserve.gov/feeds/press_other.xml"      # surveys of banks (SFOS) are announced here, not in the monetary feed
+FEEDS = {"fed": FED, "fed_other": FED_OTHER, "fed_speech": FED_SPEECH, "fed_testimony": FED_TESTIMONY, "bea": BEA, "cbc": CBC_TW, "cier": CIER_PMI,
          "bok_mpc": BOK_MPC, "bok": BOK_STATS, "bok_outlook": BOK_OUTLOOK, "bok_speech": BOK_SPEECH, "bok_etc": BOK_ETC, "mods": MODS, "moef": MOEF, "motir": MOTIR,
          "boe_news": BOE + "news", "boe_pub": BOE + "publications", "boe_speech": BOE + "speeches",
          "boe_stats": BOE + "statistics", "ons": ONS, "hmt": HMT, "boj": BOJ, "mof_jp": MOF_JP, "nbs": NBS, "rbi_press": RBI_PRESS, "rbi_notif": RBI_NOTIF}
@@ -74,6 +75,7 @@ NOISE = {"fed": re.compile(r"discount rate meetings", re.I),
 # Speeches and testimony about policy, not supervision or community banking. Topic, not speaker: no names.
 _FED_TALK = "fed_speech:[Mm]onetary [Pp]olicy|[Oo]utlook|[Ii]nflation|[Ee]conomy|[Ll]abor [Mm]arket"
 _FED_HILL = "fed_testimony:[Mm]onetary [Pp]olicy"
+_FED_SFOS = "fed_other:[Ss]enior [Ff]inancial [Oo]fficers?"
 SOURCE_CAP = {"한국은행 연설": 1, "연준 연설": 2, "연준 의회 증언": 1, "영란은행 연설": 2}
 TREASURY_STORE = Path(__file__).resolve().parents[1] / "config" / "ust_toolkit_feed_v1.json"
 GNEWS = "https://news.google.com/rss/search?q={q}&{loc}"
@@ -82,6 +84,7 @@ KEEP_OFFICIAL, KEEP_PRESS, PRESS_DAYS = 6, 8, 45
 
 # Official pages for sources with no free feed (or one that refuses automated readers): linked, never fetched.
 LINKS = {
+    "rmp": ("뉴욕연준 국채 매입 일정(RMP·재투자) — 최신", "https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/treasury-securities/treasury-securities-operational-details"),
     "h41": ("연준 H.4.1 대차대조표 — 최신", "https://www.federalreserve.gov/releases/h41/"),
     "h6": ("연준 H.6 통화량(M2) — 최신", "https://www.federalreserve.gov/releases/h6/"),
     "h8": ("연준 H.8 은행 자산·부채 — 최신", "https://www.federalreserve.gov/releases/h8/"),
@@ -98,6 +101,9 @@ LINKS = {
     "debt": ("미 재무부 Debt to the Penny — 최신", "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/"),
     "mts": ("미 재무부 월간 재정보고서(MTS) — 최신", "https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/"),
     "fdic_qbp": ("FDIC 분기 은행 보고서(QBP) — 최신", "https://www.fdic.gov/quarterly-banking-profile"),
+    "adp": ("ADP 전미 고용보고서 — 최신", "https://adpemploymentreport.com/"),
+    "jolts": ("BLS 구인·이직 보고서(JOLTS) — 최신", "https://www.bls.gov/news.release/jolts.nr0.htm"),
+    "ercot_bz": ("ERCOT Batch Zero 심사 보고서 (2026-12-10)", "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf"),
     "claims": ("미 노동부 주간 실업수당 청구 — 최신", "https://www.dol.gov/ui/data.pdf"),
     "eia_elec": ("EIA 전력 월보 — 최신", "https://www.eia.gov/electricity/monthly/"),
     "cleveland": ("클리블랜드 연은 절사평균 CPI — 최신", "https://www.clevelandfed.org/indicators-and-data/median-cpi"),
@@ -146,9 +152,9 @@ CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "fed_total_assets": (("fed",), "Federal Reserve balance sheet quantitative tightening", "연준 대차대조표 양적긴축", r"balance sheet|qt|quantitative|대차대조표|양적긴축|QT"),
     "fed_ust_holdings": (("fed",), "Federal Reserve Treasury holdings SOMA", "연준 국채 보유 SOMA", r"treasur|soma|balance sheet|국채|대차대조표"),
     "fed_ust_ops": (("fed",), "Federal Reserve Treasury purchases runoff", "연준 국채 매입 축소", r"treasur|purchase|runoff|qt|국채|매입"),
-    "bank_reserves": (("fed",), "bank reserves Federal Reserve", "지급준비금 연준", r"reserve|지준|지급준비"),
+    "bank_reserves": (("fed", _FED_SFOS, "link:rmp"), "bank reserves Federal Reserve", "지급준비금 연준", r"reserve|지준|지급준비"),
     "on_rrp": (("fed",), "Fed reverse repo facility usage", "역레포 연준", r"reverse repo|rrp|역레포"),
-    "srf_usage": (("fed",), "Fed standing repo facility", "상설레포 연준", r"standing repo|srf|repo|레포"),
+    "srf_usage": (("fed", _FED_SFOS), "Fed standing repo facility", "상설레포 연준", r"standing repo|srf|repo|레포"),
     "qra_issuance": (("treasury:refunding,issuance",), "Treasury quarterly refunding", "미 재무부 분기 국채 발행계획", r"refunding|treasury|국채|재무부"),
     "ust_auction_demand": (("treasury:issuance,refunding",), "Treasury auction demand bid to cover", "미국 국채 입찰 수요", r"auction|treasury|입찰|국채"),
     "ust_debt_wam": (("treasury:refunding",), "Treasury bills share debt maturity", "미 재무부 단기채 비중", r"bill|maturit|treasury|단기채|국채"),
@@ -195,6 +201,14 @@ CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "electricity_generation": (("link:eia_elec",), "US electricity demand power generation data centers", "미국 전력 수요 발전량", r"electric|power|grid|전력|발전"),
     "sahm": (("link:fred_sahm", "bls:jobs"), "Sahm rule recession indicator", "샴의 법칙 경기침체", r"sahm|recession|샴|침체"),
     "initial_claims": (("link:claims",), "US initial jobless claims", "미국 신규 실업수당 청구", r"jobless|claims|실업수당"),
+    "adp_private": (("link:adp",), "ADP private payrolls employment report", "ADP 민간고용", r"adp|payroll|jobs|hiring|고용"),
+    "job_openings": (("link:jolts",), "US job openings JOLTS", "미국 구인 건수 JOLTS", r"jolts|job openings|labor market|구인"),
+    "quits_rate": (("link:jolts",), "US quits rate JOLTS", "미국 퇴직률 JOLTS", r"jolts|quits|job openings|퇴직|구인"),
+    "wage_yoy": (("bls:jobs",), "US average hourly earnings wage growth", "미국 시간당 임금", r"wage|earnings|임금"),
+    "participation": (("bls:jobs",), "US labor force participation rate", "미국 경제활동참가율", r"participation|labor force|참가율|고용"),
+    "u6": (("bls:jobs",), "US unemployment underemployment U-6", "미국 실업률 고용", r"unemploy|jobless|jobs|실업|고용"),
+    "continuing_claims": (("link:claims",), "US continuing jobless claims", "미국 계속 실업수당 청구", r"jobless|claims|실업수당"),
+    "ercot_large_load": (("link:ercot_bz",), "ERCOT Batch Zero data center large load", "텍사스 ERCOT 데이터센터 전력", r"ercot|data center|large load|데이터센터|전력망"),
     "auto_loans": (("link:g19",), "US auto loans consumer credit", "미국 자동차 대출", r"auto loan|car loan|consumer credit|자동차 대출|소비자신용"),
     "ip_semis": (("link:g17",), "US semiconductor production chips factory output", "미국 반도체 생산", r"semiconductor|chip|industrial production|반도체|산업생산"),
     "cu_manufacturing": (("link:g17",), "US capacity utilization manufacturing output", "미국 제조업 가동률", r"capacity utilization|manufactur|industrial production|가동률|제조업"),
@@ -251,6 +265,9 @@ KR_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
     "gdp_qoq": (("bok:국내총생산|국민소득", "bok_outlook:"), "South Korea GDP growth", "한국 경제성장률 GDP", r"GDP|growth|성장"),
     "cpi_yoy": (("mods:소비자물가", "moef:물가", "bok_etc:물가", "bok_outlook:"), "South Korea inflation consumer prices", "소비자물가 상승률", r"inflation|consumer price|CPI|물가"),
     "core_cpi_yoy": (("mods:소비자물가", "moef:물가", "bok_etc:물가", "bok_outlook:"), "South Korea core inflation", "근원물가 소비자물가", r"inflation|consumer price|CPI|물가"),
+    "employment_change": (("mods:고용동향",), "South Korea jobs employment", "취업자 고용동향", r"job|employ|취업자|고용"),
+    "unemployment": (("mods:고용동향",), "South Korea unemployment rate", "실업률 고용동향", r"unemploy|jobless|job|실업|고용"),
+    "employment_rate": (("mods:고용동향",), "South Korea employment rate", "고용률 고용동향", r"employ|job|고용|취업"),
     "ip_yoy": (("mods:산업활동",), "South Korea industrial output", "산업활동동향 생산", r"industrial|output|production|산업활동|생산"),
     "ccsi": (("bok:소비자동향",), "South Korea consumer sentiment", "소비자심리지수", r"consumer|sentiment|소비자심리|CCSI|심리"),
     "bsi": (("bok:기업경기",), "South Korea business sentiment", "기업경기실사지수 BSI", r"business|sentiment|BSI|기업경기|기업심리|경기"),
@@ -477,7 +494,7 @@ IN_CARDS: dict[str, tuple[tuple[str, ...], str, str, str]] = {
 IN_MARK = re.compile(r"India|Indian|\bRBI\b|rupee|Muthoot|Manappuram|인도|루피", re.I)
 
 
-SOURCE_KO = {"fed": "연준", "fed_speech": "연준 연설", "fed_testimony": "연준 의회 증언", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
+SOURCE_KO = {"fed": "연준", "fed_other": "연준", "fed_speech": "연준 연설", "fed_testimony": "연준 의회 증언", "bea": "BEA", "cbc": "대만 중앙은행", "cier": "중화경제연구원",
              "bok_mpc": "한국은행", "bok": "한국은행", "bok_outlook": "한국은행 경제전망", "bok_speech": "한국은행 연설", "bok_etc": "한국은행", "mods": "국가데이터처", "moef": "재정경제부", "motir": "산업통상부",
              "boe_news": "영란은행", "boe_pub": "영란은행", "boe_speech": "영란은행 연설", "boe_stats": "영란은행 통계",
              "ons": "영국 통계청", "hmt": "영국 재무부", "boj": "일본은행", "mof_jp": "일본 재무성", "nbs": "중국 국가통계국", "rbi_press": "인도 중앙은행(RBI)", "rbi_notif": "인도 중앙은행(RBI)"}
@@ -807,6 +824,37 @@ def with_previous(new: list[dict[str, Any]], old: list[dict[str, Any]] | None,
     dated.update({x["url"]: x for x in new if x.get("published_at")})
     keep = sorted(dated.values(), key=lambda x: x["published_at"], reverse=True)[:max(KEEP_OFFICIAL - len(static), 0)]
     return static + keep
+
+
+# Documents that set policy or supply, as opposed to news about them. The rule is what the document does, not who
+# speaks or how widely it was covered: (1) it decides rates, the balance sheet or Treasury issuance, or is the formal
+# advice behind that decision, and (2) it comes out on a published schedule. (source, label, title pattern).
+KEY_DOCS = [
+    ("연준", "FOMC 성명", re.compile(r"issues FOMC statement", re.I)),
+    ("연준", "점도표·전망", re.compile(r"release economic projections", re.I)),
+    ("연준", "FOMC 의사록", re.compile(r"^Minutes of the Federal Open Market Committee", re.I)),
+    ("연준", "준비금 설문(SFOS)", re.compile(r"survey of senior financial officers", re.I)),
+    ("미 재무부", "발행계획 성명", re.compile(r"^Quarterly Refunding Statement", re.I)),
+    ("미 재무부", "차입 추정", re.compile(r"Marketable Borrowing Estimates", re.I)),
+    ("미 재무부", "TBAC 보고서", re.compile(r"^Report to the Secretary.*Borrowing Advisory Committee", re.I)),
+    ("미 재무부", "TBAC 의사록", re.compile(r"^Minutes of the Meeting of the Treasury Borrowing Advisory", re.I)),
+    ("미 재무부", "바이백 규모", re.compile(r"(Increased|Decreased|Changes?).*Buyback", re.I)),
+]
+KEY_DAYS = 100          # one quarter: until the next refunding or the next survey takes its place
+
+
+def with_key_docs(items: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
+    """Mark the newest document of each KEY_DOCS type and put those first; the rest keep their order."""
+    cutoff = (today - timedelta(days=KEY_DAYS)).isoformat()
+    items = [{k: v for k, v in x.items() if k != "key_ko"} for x in items]
+    taken: set[str] = set()
+    for x in sorted((x for x in items if x.get("published_at")), key=lambda x: x["published_at"], reverse=True):
+        for source, label, rx in KEY_DOCS:
+            if x["source"] == source and label not in taken and x["published_at"] >= cutoff and rx.search(x["title"]):
+                x["key_ko"] = label
+                taken.add(label)
+                break
+    return [x for x in items if x.get("key_ko")] + [x for x in items if not x.get("key_ko")]
 
 
 def _norm(t: str) -> str:

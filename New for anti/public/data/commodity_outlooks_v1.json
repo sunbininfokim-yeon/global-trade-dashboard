@@ -1,0 +1,2907 @@
+{
+ "schema_version": "commodity_outlooks_v1",
+ "as_of": "2026-12-26",
+ "sectors": [
+  {
+   "id": "energy",
+   "label_ko": "에너지",
+   "commodities": [
+    "oil",
+    "gas",
+    "light_oils",
+    "thermal_coal",
+    "met_coal",
+    "uranium",
+    "biomass"
+   ]
+  },
+  {
+   "id": "metals",
+   "label_ko": "금속·광물",
+   "commodities": [
+    "gold",
+    "silver",
+    "platinum",
+    "copper",
+    "aluminum",
+    "bauxite",
+    "zinc",
+    "tin",
+    "lead",
+    "nickel",
+    "cobalt",
+    "lithium",
+    "graphite",
+    "rare_earths"
+   ]
+  },
+  {
+   "id": "steel",
+   "label_ko": "철강·원료",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "manganese",
+    "chromium"
+   ]
+  },
+  {
+   "id": "grains",
+   "label_ko": "곡물·비료",
+   "commodities": [
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "canola",
+    "urea",
+    "potash"
+   ]
+  },
+  {
+   "id": "softs",
+   "label_ko": "소프트·팜유·고무",
+   "commodities": [
+    "sugar",
+    "coffee",
+    "cocoa",
+    "cotton",
+    "orange",
+    "orange_juice",
+    "palm_oil",
+    "rubber"
+   ]
+  }
+ ],
+ "commodity_labels": {
+  "wheat": "밀",
+  "corn": "옥수수",
+  "soybeans": "대두",
+  "soybean_meal": "대두박",
+  "rice": "쌀",
+  "canola": "유채",
+  "urea": "요소",
+  "potash": "칼륨",
+  "sugar": "설탕",
+  "coffee": "커피",
+  "cocoa": "코코아",
+  "cotton": "면화",
+  "orange": "오렌지",
+  "orange_juice": "오렌지주스",
+  "palm_oil": "팜유",
+  "rubber": "천연고무",
+  "oil": "원유",
+  "gas": "천연가스",
+  "light_oils": "경질유",
+  "thermal_coal": "연료탄",
+  "met_coal": "원료탄",
+  "uranium": "우라늄",
+  "biomass": "바이오매스",
+  "gold": "금",
+  "silver": "은",
+  "platinum": "백금족",
+  "copper": "구리",
+  "aluminum": "알루미늄",
+  "bauxite": "보크사이트",
+  "zinc": "아연",
+  "tin": "주석",
+  "lead": "납",
+  "nickel": "니켈",
+  "cobalt": "코발트",
+  "lithium": "리튬",
+  "graphite": "흑연",
+  "rare_earths": "희토류",
+  "steel": "철강",
+  "iron_ore": "철광석",
+  "manganese": "망간",
+  "chromium": "크롬"
+ },
+ "institutions": {
+  "eia": {
+   "name_ko": "미 에너지정보청",
+   "name": "EIA",
+   "group_ko": "미국",
+   "url": "https://www.eia.gov/"
+  },
+  "opec": {
+   "name_ko": "석유수출국기구",
+   "name": "OPEC",
+   "group_ko": "국제기구",
+   "url": "https://www.opec.org/"
+  },
+  "iea": {
+   "name_ko": "국제에너지기구",
+   "name": "IEA",
+   "group_ko": "국제기구",
+   "url": "https://www.iea.org/"
+  },
+  "disr": {
+   "name_ko": "호주 산업과학자원부 수석경제학실",
+   "name": "DISR · OCE",
+   "group_ko": "호주",
+   "url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly"
+  },
+  "minerba": {
+   "name_ko": "인도네시아 ESDM 광물석탄총국",
+   "name": "Ditjen Minerba",
+   "group_ko": "인도네시아",
+   "url": "https://www.minerba.esdm.go.id/"
+  },
+  "worldbank": {
+   "name_ko": "세계은행",
+   "name": "World Bank",
+   "group_ko": "국제기구",
+   "url": "https://www.worldbank.org/en/research/commodity-markets"
+  },
+  "usgs": {
+   "name_ko": "미 지질조사국",
+   "name": "USGS",
+   "group_ko": "미국",
+   "url": "https://www.usgs.gov/centers/national-minerals-information-center"
+  },
+  "cochilco": {
+   "name_ko": "칠레 구리위원회",
+   "name": "Cochilco",
+   "group_ko": "칠레",
+   "url": "https://www.cochilco.cl/"
+  },
+  "icsg": {
+   "name_ko": "국제구리연구그룹",
+   "name": "ICSG",
+   "group_ko": "국제기구",
+   "url": "https://icsg.org/"
+  },
+  "insg": {
+   "name_ko": "국제니켈연구그룹",
+   "name": "INSG",
+   "group_ko": "국제기구",
+   "url": "https://insg.org/"
+  },
+  "ilzsg": {
+   "name_ko": "국제납아연연구그룹",
+   "name": "ILZSG",
+   "group_ko": "국제기구",
+   "url": "https://www.ilzsg.org/"
+  },
+  "worldsteel": {
+   "name_ko": "세계철강협회",
+   "name": "worldsteel",
+   "group_ko": "업계 단체",
+   "url": "https://worldsteel.org/"
+  },
+  "wgc": {
+   "name_ko": "세계금위원회",
+   "name": "WGC",
+   "group_ko": "업계 단체",
+   "url": "https://www.gold.org/"
+  },
+  "silver": {
+   "name_ko": "실버인스티튜트",
+   "name": "Silver Institute",
+   "group_ko": "업계 단체",
+   "url": "https://silverinstitute.org/"
+  },
+  "wpic": {
+   "name_ko": "세계백금투자협회",
+   "name": "WPIC",
+   "group_ko": "업계 단체",
+   "url": "https://platinuminvestment.com/"
+  },
+  "wna": {
+   "name_ko": "세계원자력협회",
+   "name": "WNA",
+   "group_ko": "업계 단체",
+   "url": "https://world-nuclear.org/"
+  },
+  "nea": {
+   "name_ko": "OECD 원자력기구·IAEA",
+   "name": "NEA / IAEA",
+   "group_ko": "국제기구",
+   "url": "https://oecd-nea.org/"
+  },
+  "eurofer": {
+   "name_ko": "유럽철강협회",
+   "name": "EUROFER",
+   "group_ko": "업계 단체",
+   "url": "https://www.eurofer.eu/"
+  },
+  "iai": {
+   "name_ko": "국제알루미늄협회",
+   "name": "IAI",
+   "group_ko": "업계 단체",
+   "url": "https://international-aluminium.org/"
+  },
+  "ita": {
+   "name_ko": "국제주석협회",
+   "name": "ITA",
+   "group_ko": "업계 단체",
+   "url": "https://www.internationaltin.org/"
+  },
+  "cobalt": {
+   "name_ko": "코발트협회",
+   "name": "Cobalt Institute",
+   "group_ko": "업계 단체",
+   "url": "https://www.cobaltinstitute.org/"
+  },
+  "incoal": {
+   "name_ko": "인도 석탄부",
+   "name": "Ministry of Coal",
+   "group_ko": "인도",
+   "url": "https://www.coal.gov.in/"
+  },
+  "usda": {
+   "name_ko": "미 농무부",
+   "name": "USDA",
+   "group_ko": "미국",
+   "url": "https://www.usda.gov/"
+  },
+  "igc": {
+   "name_ko": "국제곡물이사회",
+   "name": "IGC",
+   "group_ko": "국제기구",
+   "url": "https://www.igc.int/"
+  },
+  "fao": {
+   "name_ko": "유엔 식량농업기구",
+   "name": "FAO",
+   "group_ko": "국제기구",
+   "url": "https://www.fao.org/worldfoodsituation/"
+  },
+  "amis": {
+   "name_ko": "농업시장정보시스템",
+   "name": "AMIS",
+   "group_ko": "국제기구",
+   "url": "https://www.amis-outlook.org/"
+  },
+  "abares": {
+   "name_ko": "호주 농업자원경제국",
+   "name": "ABARES",
+   "group_ko": "호주",
+   "url": "https://www.agriculture.gov.au/abares"
+  },
+  "conab": {
+   "name_ko": "브라질 국가식량공급공사",
+   "name": "CONAB",
+   "group_ko": "브라질",
+   "url": "https://www.gov.br/conab/"
+  },
+  "ifa": {
+   "name_ko": "국제비료협회",
+   "name": "IFA",
+   "group_ko": "업계 단체",
+   "url": "https://www.fertilizer.org/"
+  },
+  "iso": {
+   "name_ko": "국제설탕기구",
+   "name": "ISO",
+   "group_ko": "국제기구",
+   "url": "https://www.isosugar.org/"
+  },
+  "ico": {
+   "name_ko": "국제커피기구",
+   "name": "ICO",
+   "group_ko": "국제기구",
+   "url": "https://ico.org/"
+  },
+  "icco": {
+   "name_ko": "국제코코아기구",
+   "name": "ICCO",
+   "group_ko": "국제기구",
+   "url": "https://www.icco.org/"
+  },
+  "icac": {
+   "name_ko": "국제면화자문위원회",
+   "name": "ICAC",
+   "group_ko": "국제기구",
+   "url": "https://icac.org/"
+  },
+  "mpob": {
+   "name_ko": "말레이시아 팜유청",
+   "name": "MPOB",
+   "group_ko": "말레이시아",
+   "url": "https://mpob.gov.my/"
+  },
+  "anrpc": {
+   "name_ko": "천연고무생산국협회",
+   "name": "ANRPC",
+   "group_ko": "국제기구",
+   "url": "https://www.anrpc.org/"
+  },
+  "crea": {
+   "name_ko": "에너지·청정대기연구센터",
+   "name": "CREA",
+   "group_ko": "연구기관",
+   "url": "https://energyandcleanair.org/"
+  },
+  "kse": {
+   "name_ko": "키이우경제대 연구소",
+   "name": "KSE Institute",
+   "group_ko": "연구기관",
+   "url": "https://institute.kse.ua/"
+  },
+  "minenergo": {
+   "name_ko": "러시아 에너지부",
+   "name": "Minenergo",
+   "group_ko": "러시아",
+   "url": "https://minenergo.gov.ru/"
+  },
+  "bofit": {
+   "name_ko": "핀란드은행 신흥경제연구소",
+   "name": "BOFIT",
+   "group_ko": "연구기관",
+   "url": "https://www.bofit.fi/en/"
+  },
+  "oies": {
+   "name_ko": "옥스퍼드 에너지연구소",
+   "name": "OIES",
+   "group_ko": "연구기관",
+   "url": "https://www.oxfordenergy.org/"
+  },
+  "nornickel": {
+   "name_ko": "노르니켈",
+   "name": "Nornickel",
+   "group_ko": "러시아",
+   "url": "https://nornickel.com/"
+  },
+  "sovecon": {
+   "name_ko": "소브에콘",
+   "name": "SovEcon",
+   "group_ko": "러시아",
+   "url": "https://blog.sizov.report/"
+  },
+  "gem": {
+   "name_ko": "글로벌에너지모니터",
+   "name": "GEM",
+   "group_ko": "연구기관",
+   "url": "https://globalenergymonitor.org/"
+  },
+  "ember": {
+   "name_ko": "엠버",
+   "name": "Ember",
+   "group_ko": "연구기관",
+   "url": "https://ember-energy.org/"
+  },
+  "icap": {
+   "name_ko": "국제탄소행동파트너십",
+   "name": "ICAP",
+   "group_ko": "국제기구",
+   "url": "https://icapcarbonaction.com/"
+  }
+ },
+ "reports": [
+  {
+   "id": "eia-steo",
+   "institution": "eia",
+   "name_ko": "단기 에너지 전망 (STEO)",
+   "name": "Short-Term Energy Outlook",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "gas",
+    "light_oils",
+    "thermal_coal"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "유가·가스가격, 세계 석유 수급, 미국 석탄·전력을 내년까지 전망한다.",
+   "url": "https://www.eia.gov/outlooks/steo/",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "us_eia_whats_new",
+    "title_re": "^Short-Term Energy Outlook$"
+   }
+  },
+  {
+   "id": "eia-aeo",
+   "institution": "eia",
+   "name_ko": "연간 에너지 전망 (AEO)",
+   "name": "Annual Energy Outlook",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal"
+   ],
+   "cadence_ko": "부정기 (연 1회 안팎)",
+   "what_ko": "미국 에너지 수급을 2050년까지 시나리오로 본다.",
+   "url": "https://www.eia.gov/outlooks/aeo/",
+   "latest": {
+    "edition": "AEO2026",
+    "published": "2026-04-08",
+    "url": "https://www.eia.gov/outlooks/aeo/"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "us_eia_whats_new",
+    "title_re": "^Annual Energy Outlook"
+   }
+  },
+  {
+   "id": "eia-coal",
+   "institution": "eia",
+   "name_ko": "연간 석탄 보고서",
+   "name": "Annual Coal Report",
+   "type": "statistics",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "미국 석탄 생산·생산성·매장량·고용 실적.",
+   "url": "https://www.eia.gov/coal/annual/",
+   "latest": {
+    "edition": "2025년판",
+    "published": "2026-11-23",
+    "url": "https://www.eia.gov/coal/annual/"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "us_eia_whats_new",
+    "title_re": "^Annual Coal Report"
+   }
+  },
+  {
+   "id": "eia-uranium",
+   "institution": "eia",
+   "name_ko": "분기 우라늄 생산",
+   "name": "Domestic Uranium Production Report",
+   "type": "statistics",
+   "commodities": [
+    "uranium"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "미국 우라늄 정광 생산과 시설 가동 상태.",
+   "url": "https://www.eia.gov/uranium/production/quarterly/",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "us_eia_whats_new",
+    "title_re": "Uranium Production Report"
+   }
+  },
+  {
+   "id": "opec-momr",
+   "institution": "opec",
+   "name_ko": "월간 석유시장 보고 (MOMR)",
+   "name": "Monthly Oil Market Report",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "세계 석유 수요·비참여국 공급·회원국 생산과 재고.",
+   "url": "https://publications.opec.org/momr",
+   "latest": {
+    "edition": "2026년 12월호",
+    "published": "2026-12-14",
+    "url": "https://publications.opec.org/momr"
+   },
+   "next_release": null
+  },
+  {
+   "id": "opec-woo",
+   "institution": "opec",
+   "name_ko": "세계 석유 전망 (WOO)",
+   "name": "World Oil Outlook",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "2050년까지 석유 수요와 투자 소요.",
+   "url": "https://www.opec.org/pr-detail/1854607-18-june-2026.html",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-06-18",
+    "url": "https://www.opec.org/pr-detail/1854607-18-june-2026.html"
+   },
+   "next_release": null
+  },
+  {
+   "id": "iea-omr",
+   "institution": "iea",
+   "name_ko": "월간 석유시장 보고 (OMR)",
+   "name": "Oil Market Report",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "석유 수요·공급·재고·정제 마진. 요약은 무료, 전문은 유료.",
+   "url": "https://www.iea.org/reports/oil-market-report-december-2026",
+   "latest": {
+    "edition": "2026년 12월호",
+    "published": "2026-12-11",
+    "url": "https://www.iea.org/reports/oil-market-report-december-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "iea-coal",
+   "institution": "iea",
+   "name_ko": "석탄 보고서",
+   "name": "Coal 2026",
+   "type": "forecast",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "매년 12월",
+   "what_ko": "세계 석탄 수요·생산·무역을 5년 앞까지 전망한다.",
+   "url": "https://www.iea.org/files/fd0c5cf6-7a82-4b43-b915-036a68c9e03c/Coal2026.pdf",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-12-17",
+    "url": "https://www.iea.org/files/fd0c5cf6-7a82-4b43-b915-036a68c9e03c/Coal2026.pdf"
+   },
+   "next_release": null
+  },
+  {
+   "id": "iea-minerals",
+   "institution": "iea",
+   "name_ko": "핵심광물 전망",
+   "name": "Global Critical Minerals Outlook",
+   "type": "forecast",
+   "commodities": [
+    "copper",
+    "lithium",
+    "nickel",
+    "cobalt",
+    "graphite",
+    "rare_earths"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "핵심광물 6종의 수요·공급 집중도와 공급 부족 위험.",
+   "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": null,
+    "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "iea-weo",
+   "institution": "iea",
+   "name_ko": "세계 에너지 전망 (WEO)",
+   "name": "World Energy Outlook",
+   "type": "environment",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "uranium"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "정책 시나리오별 에너지 수요와 배출 경로.",
+   "url": "https://www.iea.org/reports/world-energy-outlook-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-11-25",
+    "url": "https://www.iea.org/reports/world-energy-outlook-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "disr-req",
+   "institution": "disr",
+   "name_ko": "자원·에너지 분기보고 (REQ)",
+   "name": "Resources and Energy Quarterly",
+   "type": "forecast",
+   "commodities": [
+    "thermal_coal",
+    "met_coal",
+    "gas",
+    "oil",
+    "uranium",
+    "iron_ore",
+    "steel",
+    "gold",
+    "copper",
+    "aluminum",
+    "bauxite",
+    "nickel",
+    "zinc",
+    "lithium"
+   ],
+   "cadence_ko": "분기 (3·6·9·12월)",
+   "what_ko": "호주 자원·에너지 수출액과 국제 가격 전망. 호주 수석경제학실이 낸다.",
+   "url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "latest": {
+    "edition": "2026년 12월호",
+    "published": "2026-12-21",
+    "url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "minerba-rkab",
+   "institution": "minerba",
+   "name_ko": "광산 생산계획 승인 (RKAB)",
+   "name": "Rencana Kerja dan Anggaran Biaya",
+   "type": "policy",
+   "commodities": [
+    "thermal_coal",
+    "met_coal",
+    "nickel",
+    "tin",
+    "bauxite"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "석탄·니켈 등 광산별 연간 생산 허용량. 정기 보고서가 아니라 총국장 발표로 물량이 먼저 알려진다.",
+   "url": "https://www.minerba.esdm.go.id/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "wb-cmo",
+   "institution": "worldbank",
+   "name_ko": "원자재 시장 전망 (CMO)",
+   "name": "Commodity Markets Outlook",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "aluminum",
+    "copper",
+    "iron_ore",
+    "lead",
+    "nickel",
+    "tin",
+    "zinc",
+    "gold",
+    "silver",
+    "platinum",
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "urea",
+    "potash",
+    "sugar",
+    "coffee",
+    "cocoa",
+    "cotton",
+    "palm_oil",
+    "rubber",
+    "orange"
+   ],
+   "cadence_ko": "반기 (4·10월)",
+   "what_ko": "에너지·금속·농산물 연평균 가격 전망.",
+   "url": "https://www.worldbank.org/en/research/commodity-markets",
+   "latest": {
+    "edition": "2026년 10월호",
+    "published": "2026-10-28",
+    "url": "https://openknowledge.worldbank.org/entities/publication/5d01aa6a-9580-44c9-b669-7a9bf9f89e4d"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "int_worldbank_commodity_markets",
+    "title_re": "Commodity Markets Outlook"
+   }
+  },
+  {
+   "id": "wb-pink",
+   "institution": "worldbank",
+   "name_ko": "월간 가격 자료 (Pink Sheet)",
+   "name": "Commodity Price Data",
+   "type": "statistics",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "aluminum",
+    "copper",
+    "iron_ore",
+    "lead",
+    "nickel",
+    "tin",
+    "zinc",
+    "gold",
+    "silver",
+    "platinum",
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "urea",
+    "potash",
+    "sugar",
+    "coffee",
+    "cocoa",
+    "cotton",
+    "palm_oil",
+    "rubber"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "원자재 월평균 가격 실적.",
+   "url": "https://www.worldbank.org/en/research/commodity-markets",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "int_worldbank_commodity_markets",
+    "title_re": "Pink Sheet"
+   }
+  },
+  {
+   "id": "usgs-mcs",
+   "institution": "usgs",
+   "name_ko": "광물자원 요약 (MCS)",
+   "name": "Mineral Commodity Summaries",
+   "type": "statistics",
+   "commodities": [
+    "gold",
+    "silver",
+    "platinum",
+    "copper",
+    "aluminum",
+    "bauxite",
+    "zinc",
+    "tin",
+    "lead",
+    "nickel",
+    "cobalt",
+    "lithium",
+    "graphite",
+    "rare_earths",
+    "iron_ore",
+    "manganese",
+    "chromium"
+   ],
+   "cadence_ko": "매년 초",
+   "what_ko": "광물별 세계 생산량·매장량과 미국 수입 의존도.",
+   "url": "https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-02-06",
+    "url": "https://pubs.usgs.gov/publication/mcs2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "cochilco-trend",
+   "institution": "cochilco",
+   "name_ko": "구리시장 동향 보고",
+   "name": "Informe de Tendencias del Mercado del Cobre",
+   "type": "forecast",
+   "commodities": [
+    "copper"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "구리 가격, 세계 수급, 칠레 생산을 내년까지 전망한다.",
+   "url": "https://www.cochilco.cl/",
+   "latest": {
+    "edition": "2026년 3분기",
+    "published": "2026-10-30",
+    "url": "https://www.cochilco.cl/web/cochilco-eleva-proyeccion-del-precio-del-cobre-a-us595-para-2027/"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "cl_cochilco",
+    "title_re": "^Informe de Tendencias del Mercado del Cobre"
+   }
+  },
+  {
+   "id": "cochilco-lithium",
+   "institution": "cochilco",
+   "name_ko": "리튬시장 보고",
+   "name": "Mercado del Litio: Desarrollo y Proyecciones",
+   "type": "forecast",
+   "commodities": [
+    "lithium"
+   ],
+   "cadence_ko": "매년 (격월 갱신)",
+   "what_ko": "리튬 수급과 가격 전망.",
+   "url": "https://www.cochilco.cl/web/estudio-mercado-del-litio-desarrollo-y-proyecciones/",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-11-12",
+    "url": "https://www.cochilco.cl/web/estudio-mercado-del-litio-desarrollo-y-proyecciones/"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "cl_cochilco",
+    "title_re": "Mercado del Litio"
+   }
+  },
+  {
+   "id": "icsg-forecast",
+   "institution": "icsg",
+   "name_ko": "구리 수급 전망",
+   "name": "Copper Market Forecast",
+   "type": "forecast",
+   "commodities": [
+    "copper"
+   ],
+   "cadence_ko": "반기 (4·10월)",
+   "what_ko": "세계 광산·정련 생산과 소비, 과부족.",
+   "url": "https://icsg.org/",
+   "latest": {
+    "edition": "2026년 10월",
+    "published": "2026-10-14",
+    "url": "https://icsg.org/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "insg-forecast",
+   "institution": "insg",
+   "name_ko": "니켈 수급 전망",
+   "name": "Nickel Market Forecast",
+   "type": "forecast",
+   "commodities": [
+    "nickel"
+   ],
+   "cadence_ko": "반기 (4·10월)",
+   "what_ko": "세계 1차 니켈 생산과 소비, 과부족.",
+   "url": "https://insg.org/",
+   "latest": {
+    "edition": "2026년 10월",
+    "published": "2026-10-13",
+    "url": "https://insg.org/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "ilzsg-forecast",
+   "institution": "ilzsg",
+   "name_ko": "납·아연 수급 전망",
+   "name": "ILZSG Session / Forecasts",
+   "type": "forecast",
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "cadence_ko": "반기 (4·10월)",
+   "what_ko": "세계 정련 납·아연 생산과 소비, 과부족.",
+   "url": "https://www.ilzsg.org/press-releases/",
+   "latest": {
+    "edition": "2026년 10월",
+    "published": "2026-10-19",
+    "url": "https://www.ilzsg.org/wp-content/uploads/3.PRESS%20RELEASES/ILZSG%20October%202026%20Press%20Release.pdf"
+   },
+   "next_release": null
+  },
+  {
+   "id": "worldsteel-sro",
+   "institution": "worldsteel",
+   "name_ko": "단기 철강수요 전망 (SRO)",
+   "name": "Short Range Outlook",
+   "type": "forecast",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "met_coal"
+   ],
+   "cadence_ko": "반기 (4·10월)",
+   "what_ko": "국가별 철강 수요를 내년까지 전망한다.",
+   "url": "https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-october-2026/",
+   "latest": {
+    "edition": "2026년 10월호",
+    "published": null,
+    "url": "https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-october-2026/"
+   },
+   "next_release": null,
+   "match": {
+    "source_id": "int_worldsteel",
+    "title_re": "Short Range Outlook"
+   }
+  },
+  {
+   "id": "wgc-outlook",
+   "institution": "wgc",
+   "name_ko": "금 전망",
+   "name": "Gold Outlook",
+   "type": "forecast",
+   "commodities": [
+    "gold"
+   ],
+   "cadence_ko": "매년 말",
+   "what_ko": "금리·성장 시나리오별 금 가격 방향.",
+   "url": "https://www.gold.org/news-and-events/press-releases",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "int_wgc_press",
+    "title_re": "2027 outlook"
+   }
+  },
+  {
+   "id": "silver-interim",
+   "institution": "silver",
+   "name_ko": "은 시장 중간 점검",
+   "name": "Silver Market Interim Review",
+   "type": "forecast",
+   "commodities": [
+    "silver"
+   ],
+   "cadence_ko": "매년 11월",
+   "what_ko": "세계 은 수급과 연간 과부족.",
+   "url": "https://silverinstitute.org/",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "int_silver_institute",
+    "title_re": "Silver Market Set for"
+   }
+  },
+  {
+   "id": "wpic-pq",
+   "institution": "wpic",
+   "name_ko": "백금 분기보고",
+   "name": "Platinum Quarterly",
+   "type": "forecast",
+   "commodities": [
+    "platinum"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "세계 백금 수급과 다음 해 과부족.",
+   "url": "https://platinuminvestment.com/",
+   "latest": {
+    "edition": "2026년 3분기",
+    "published": "2026-11-18",
+    "url": "https://platinuminvestment.com/files/841343/WPIC_Platinum_Quarterly_Q3_2026.pdf"
+   },
+   "next_release": null
+  },
+  {
+   "id": "wna-fuel",
+   "institution": "wna",
+   "name_ko": "세계 핵연료 보고서",
+   "name": "World Nuclear Fuel Report",
+   "type": "forecast",
+   "commodities": [
+    "uranium"
+   ],
+   "cadence_ko": "격년",
+   "what_ko": "원전 확대 시나리오별 우라늄 필요량과 공급.",
+   "url": "https://world-nuclear.org/our-association/publications/global-trends-reports/world-nuclear-fuel-report-2025",
+   "latest": {
+    "edition": "2025년판",
+    "published": null,
+    "url": "https://world-nuclear.org/our-association/publications/global-trends-reports/world-nuclear-fuel-report-2025"
+   },
+   "next_release": null
+  },
+  {
+   "id": "nea-redbook",
+   "institution": "nea",
+   "name_ko": "우라늄 자원·생산·수요 (레드북)",
+   "name": "Uranium: Resources, Production and Demand",
+   "type": "statistics",
+   "commodities": [
+    "uranium"
+   ],
+   "cadence_ko": "격년",
+   "what_ko": "나라별 우라늄 자원량·생산·수요. 최신호 링크는 발간을 알린 미국원자력학회 기사다.",
+   "url": "https://oecd-nea.org/jcms/pl_103179/uranium-2024-resources-production-and-demand",
+   "latest": {
+    "edition": "2026년판",
+    "published": null,
+    "url": "https://www.ans.org/news/2026-09-15/article-8391/newest-red-book-notes-the-need-for-more-u-investment/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "eia-biomass",
+   "institution": "eia",
+   "name_ko": "월간 목재펠릿 보고",
+   "name": "Monthly Densified Biomass Fuel Report",
+   "type": "statistics",
+   "commodities": [
+    "biomass"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "미국 펠릿 공장의 생산·판매·재고·수출.",
+   "url": "https://www.eia.gov/biofuels/biomass/",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "us_eia_whats_new",
+    "title_re": "Densified Biomass"
+   }
+  },
+  {
+   "id": "incoal-monthly",
+   "institution": "incoal",
+   "name_ko": "월간 석탄 통계",
+   "name": "Monthly Coal Statistics",
+   "type": "statistics",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "인도 석탄 생산과 출하 실적.",
+   "url": "https://www.coal.gov.in/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "eurofer-outlook",
+   "institution": "eurofer",
+   "name_ko": "유럽 철강시장 전망",
+   "name": "Economic and Steel Market Outlook",
+   "type": "forecast",
+   "commodities": [
+    "steel"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "EU 철강 소비와 수요 산업 생산.",
+   "url": "https://www.eurofer.eu/publications/all-publications",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "eu_eurofer_outlook",
+    "title_re": "steel market outlook"
+   }
+  },
+  {
+   "id": "worldsteel-monthly",
+   "institution": "worldsteel",
+   "name_ko": "월간 조강 생산",
+   "name": "Crude Steel Production",
+   "type": "statistics",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "met_coal"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "나라별 조강 생산 실적.",
+   "url": "https://worldsteel.org/",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "int_worldsteel",
+    "title_re": "crude steel production$"
+   }
+  },
+  {
+   "id": "iai-stats",
+   "institution": "iai",
+   "name_ko": "알루미늄 생산 통계",
+   "name": "IAI Statistics",
+   "type": "statistics",
+   "commodities": [
+    "aluminum",
+    "bauxite"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "지역별 1차 알루미늄·알루미나 생산과 탄소 배출.",
+   "url": "https://international-aluminium.org/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "ita-news",
+   "institution": "ita",
+   "name_ko": "주석 시장 자료",
+   "name": "ITA Market News",
+   "type": "statistics",
+   "commodities": [
+    "tin"
+   ],
+   "cadence_ko": "수시",
+   "what_ko": "주석 광산·제련소 생산과 수요 조사.",
+   "url": "https://www.internationaltin.org/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "cobalt-report",
+   "institution": "cobalt",
+   "name_ko": "코발트 시장 보고",
+   "name": "Cobalt Market Report",
+   "type": "statistics",
+   "commodities": [
+    "cobalt"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "코발트 수급·가격과 나라별 비중.",
+   "url": "https://www.cobaltinstitute.org/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "usda-wasde",
+   "institution": "usda",
+   "name_ko": "세계 농산물 수급전망 (WASDE)",
+   "name": "World Agricultural Supply and Demand Estimates",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "cotton",
+    "sugar"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "곡물·유지작물·면화·설탕의 세계 생산·소비·기말재고.",
+   "url": "https://www.usda.gov/oce/commodity/wasde",
+   "latest": {
+    "edition": "2026년 12월호",
+    "published": "2026-12-10",
+    "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf"
+   },
+   "next_release": "2027-01-12",
+   "match": {
+    "source_id": "us_usda_wasde",
+    "title_re": "WASDE"
+   }
+  },
+  {
+   "id": "usda-fas",
+   "institution": "usda",
+   "name_ko": "품목별 세계 시장·무역",
+   "name": "World Markets and Trade",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "canola",
+    "palm_oil",
+    "cotton",
+    "coffee",
+    "sugar",
+    "orange",
+    "orange_juice"
+   ],
+   "cadence_ko": "매월~반기",
+   "what_ko": "나라별 생산·수출입 전망. 품목마다 따로 나온다.",
+   "url": "https://apps.fas.usda.gov/psdonline/app/index.html#/app/downloads",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "us_fas_wmt_circulars",
+    "title_re": "World Markets and Trade",
+    "by_commodity": true
+   }
+  },
+  {
+   "id": "usda-ers",
+   "institution": "usda",
+   "name_ko": "품목별 시장 전망",
+   "name": "ERS Market Outlook",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "soybeans",
+    "soybean_meal",
+    "rice",
+    "canola",
+    "cotton",
+    "sugar"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "미국 중심 수급·가격 해설. WASDE 며칠 뒤에 나온다.",
+   "url": "https://www.ers.usda.gov/topics/crops",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "us_ers_market_outlook",
+    "title_re": "Outlook",
+    "by_commodity": true
+   }
+  },
+  {
+   "id": "igc-gmr",
+   "institution": "igc",
+   "name_ko": "곡물시장 보고 (GMR)",
+   "name": "Grain Market Report",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "soybeans",
+    "rice"
+   ],
+   "cadence_ko": "연 10회 안팎",
+   "what_ko": "밀·옥수수·쌀·대두 수급 전망. 요약은 무료, 전문은 유료.",
+   "url": "https://igc.int/en/public-site/press.aspx",
+   "latest": {
+    "edition": "2026년 11월호 (582호)",
+    "published": "2026-11-19",
+    "url": "https://igc.int/en/public-site/press.aspx"
+   },
+   "next_release": null
+  },
+  {
+   "id": "fao-csdb",
+   "institution": "fao",
+   "name_ko": "곡물 수급 요약",
+   "name": "Cereal Supply and Demand Brief",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "rice"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "세계 곡물 생산·소비·재고.",
+   "url": "https://www.fao.org/worldfoodsituation/csdb/en/",
+   "latest": {
+    "edition": "2026년 12월",
+    "published": "2026-12-04",
+    "url": "https://www.fao.org/worldfoodsituation/csdb/en/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "amis-monitor",
+   "institution": "amis",
+   "name_ko": "시장 모니터",
+   "name": "AMIS Market Monitor",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "corn",
+    "rice",
+    "soybeans",
+    "urea"
+   ],
+   "cadence_ko": "연 10회 안팎",
+   "what_ko": "주요 4개 작물의 수급·작황·정책 변화.",
+   "url": "https://www.amis-outlook.org/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "abares-crop",
+   "institution": "abares",
+   "name_ko": "호주 작황 보고",
+   "name": "Australian Crop Report",
+   "type": "forecast",
+   "commodities": [
+    "wheat",
+    "canola",
+    "cotton",
+    "rice"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "호주 밀·보리·유채 생산 전망.",
+   "url": "https://www.agriculture.gov.au/abares/research-topics/agricultural-outlook/australian-crop-report",
+   "latest": {
+    "edition": "2026년 12월호",
+    "published": "2026-12-01",
+    "url": "https://www.agriculture.gov.au/abares/research-topics/agricultural-outlook/australian-crop-report/december-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "conab-safra",
+   "institution": "conab",
+   "name_ko": "브라질 작황 보고",
+   "name": "Acompanhamento da Safra Brasileira",
+   "type": "forecast",
+   "commodities": [
+    "soybeans",
+    "corn",
+    "wheat",
+    "rice",
+    "cotton",
+    "coffee",
+    "sugar"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "브라질 곡물 생산 전망. 커피·사탕수수는 따로 낸다.",
+   "url": "https://www.gov.br/conab/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "ifa-outlook",
+   "institution": "ifa",
+   "name_ko": "비료 중기 전망",
+   "name": "Medium-Term Fertilizer Outlook",
+   "type": "forecast",
+   "commodities": [
+    "urea",
+    "potash"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "질소·인산·칼륨 수요와 생산능력 5년 전망.",
+   "url": "https://www.fertilizer.org/resource/public-summary-medium-term-fertilizer-outlook-2026-2030/",
+   "latest": {
+    "edition": "2026–2030년",
+    "published": "2026-05-19",
+    "url": "https://www.fertilizer.org/resource/public-summary-medium-term-fertilizer-outlook-2026-2030/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "iso-qmo",
+   "institution": "iso",
+   "name_ko": "설탕 분기 전망",
+   "name": "Quarterly Market Outlook",
+   "type": "forecast",
+   "commodities": [
+    "sugar"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "세계 설탕 수급과 과부족.",
+   "url": "https://www.isosugar.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": null,
+    "url": "https://www.isosugar.org/publication/471/quarterly-market-outlook---november-2026"
+   },
+   "next_release": null
+  },
+  {
+   "id": "ico-cmr",
+   "institution": "ico",
+   "name_ko": "커피시장 보고",
+   "name": "Coffee Market Report",
+   "type": "statistics",
+   "commodities": [
+    "coffee"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "커피 가격·수출·생산·소비.",
+   "url": "https://ico.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": null,
+    "url": "https://ico.org/documents/cy2026-27/cmr-1126-e.pdf"
+   },
+   "next_release": null
+  },
+  {
+   "id": "icco-qbcs",
+   "institution": "icco",
+   "name_ko": "코코아 통계 분기보고",
+   "name": "Quarterly Bulletin of Cocoa Statistics",
+   "type": "statistics",
+   "commodities": [
+    "cocoa"
+   ],
+   "cadence_ko": "분기",
+   "what_ko": "코코아 생산·가공·재고와 과부족. 최신호 링크는 수치를 옮긴 기사다.",
+   "url": "https://www.icco.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": null,
+    "url": "https://www.comunicaffe.com/global-cocoa-surplus-2025-26-icco-estimates/"
+   },
+   "next_release": null
+  },
+  {
+   "id": "icac-month",
+   "institution": "icac",
+   "name_ko": "이달의 면화",
+   "name": "Cotton This Month",
+   "type": "forecast",
+   "commodities": [
+    "cotton"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "세계 면화 생산·소비·교역 전망.",
+   "url": "https://icac.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": null,
+    "url": "https://icac.org/7974-2"
+   },
+   "next_release": null
+  },
+  {
+   "id": "mpob-stats",
+   "institution": "mpob",
+   "name_ko": "팜유 월간 통계",
+   "name": "Malaysian Palm Oil Statistics",
+   "type": "statistics",
+   "commodities": [
+    "palm_oil"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "말레이시아 팜유 생산·재고·수출.",
+   "url": "https://mpob.gov.my/",
+   "latest": null,
+   "next_release": null
+  },
+  {
+   "id": "anrpc-monthly",
+   "institution": "anrpc",
+   "name_ko": "천연고무 월간 통계",
+   "name": "Monthly NR Statistical Report",
+   "type": "forecast",
+   "commodities": [
+    "rubber"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "생산국 수급과 올해 세계 전망.",
+   "url": "https://www.anrpc.org/media/news-from-secretariat",
+   "latest": null,
+   "next_release": null,
+   "match": {
+    "source_id": "int_anrpc",
+    "title_re": "monthly nr statistical report"
+   }
+  },
+  {
+   "id": "crea-russia",
+   "institution": "crea",
+   "name_ko": "러시아 화석연료 수출·제재 월간 분석",
+   "name": "Monthly analysis of Russian fossil fuel exports and sanctions",
+   "type": "sanctions",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas",
+    "thermal_coal"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "러시아의 원유·석유제품·가스·석탄 수출액과 구매국, 제재 우회 물량을 집계한다.",
+   "url": "https://energyandcleanair.org/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": "2026-12-11",
+    "url": "https://energyandcleanair.org/november-2026-monthly-analysis-of-russian-fossil-fuel-exports-and-sanctions/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "kse-rot",
+   "institution": "kse",
+   "name_ko": "러시아 석유 추적",
+   "name": "Russian Oil Tracker",
+   "type": "sanctions",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "cadence_ko": "매월",
+   "what_ko": "러시아 석유 수출량과 수입, 그림자 선단, 가격상한 효과를 본다. 우크라이나 기관의 분석이다.",
+   "url": "https://institute.kse.ua/regular-products/russian-oil-tracker/",
+   "latest": {
+    "edition": "2026년 11월호",
+    "published": "2026-12-01",
+    "url": "https://institute.kse.ua/news/russian-oil-tracker-november-2026-russias-oil-export-revenues-rose-to-21-1-billion-on-higher-global-prices-even-as-export-volumes-remained-below-last-year/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "minenergo-outlook",
+   "institution": "minenergo",
+   "name_ko": "석유·가스·석탄 생산 전망 발표",
+   "name": "Energy Ministry production outlook",
+   "type": "policy",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "부정기 발표",
+   "what_ko": "에너지부와 부총리가 밝히는 생산·수출 전망이다. 정기 보고서가 아니라 발표를 전한 보도로 확인한다.",
+   "url": "https://minenergo.gov.ru/",
+   "latest": {
+    "edition": "2027년 석탄 생산 전망",
+    "published": "2026-12-18",
+    "url": "https://tass.com/economy/2238113"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "bofit-russia",
+   "institution": "bofit",
+   "name_ko": "러시아 경제 전망",
+   "name": "BOFIT Forecast for Russia",
+   "type": "forecast",
+   "commodities": [
+    "oil",
+    "gas"
+   ],
+   "cadence_ko": "연 2회",
+   "what_ko": "유가 전제, 석유·가스 재정수입, 제재 영향을 담은 러시아 전망이다.",
+   "url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/",
+   "latest": {
+    "edition": "2026~2028년 전망",
+    "published": "2026-10-05",
+    "url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "oies-russia",
+   "institution": "oies",
+   "name_ko": "러시아 석유·가스 논평",
+   "name": "OIES Energy Comments on Russia",
+   "type": "statistics",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "cadence_ko": "부정기",
+   "what_ko": "러시아 정유시설 피격, 수출 경로, 재정수입을 다룬다.",
+   "url": "https://www.oxfordenergy.org/",
+   "latest": {
+    "edition": "에너지 시설 피격의 영향",
+    "published": "2026-07",
+    "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2026/07/Comment-The-Impact-of-Ukraine-attacks-on-Russian-energy-infrastructure.pdf"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "nornickel-review",
+   "institution": "nornickel",
+   "name_ko": "금속시장 전망",
+   "name": "Metals market review",
+   "type": "forecast",
+   "commodities": [
+    "nickel",
+    "platinum",
+    "copper"
+   ],
+   "cadence_ko": "연 2회 안팎",
+   "what_ko": "니켈·팔라듐 수급을 전망한다. 러시아 생산 기업의 견해다.",
+   "url": "https://nornickel.com/news-and-media/press-releases-and-news/nornickel-publishes-its-latest-metals-market-review-141226/",
+   "latest": {
+    "edition": "2026년 12월",
+    "published": "2026-12-14",
+    "url": "https://nornickel.com/news-and-media/press-releases-and-news/nornickel-publishes-its-latest-metals-market-review-141226/"
+   },
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "sovecon-wheat",
+   "institution": "sovecon",
+   "name_ko": "러시아 밀 수확·수출 전망",
+   "name": "SovEcon Russian grain forecasts",
+   "type": "forecast",
+   "commodities": [
+    "wheat"
+   ],
+   "cadence_ko": "수시",
+   "what_ko": "러시아 밀 수확과 수출 전망, 흑해 선적 차질을 다룬다.",
+   "url": "https://blog.sizov.report/",
+   "latest": null,
+   "next_release": null,
+   "match": null,
+   "about_ko": "러시아"
+  },
+  {
+   "id": "wb-carbon",
+   "institution": "worldbank",
+   "name_ko": "탄소가격 현황과 추세",
+   "name": "State and Trends of Carbon Pricing",
+   "type": "environment",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "steel",
+    "aluminum"
+   ],
+   "cadence_ko": "매년 5월",
+   "what_ko": "세계 탄소세·배출권 제도의 가격과 적용 범위를 정리한다.",
+   "url": "https://www.worldbank.org/en/publication/state-and-trends-of-carbon-pricing",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05-19",
+    "url": "https://www.worldbank.org/en/publication/state-and-trends-of-carbon-pricing"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "icap-status",
+   "institution": "icap",
+   "name_ko": "세계 배출권거래 현황",
+   "name": "Emissions Trading Worldwide",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal",
+    "gas",
+    "steel",
+    "aluminum"
+   ],
+   "cadence_ko": "매년 4월",
+   "what_ko": "나라별 배출권거래제의 적용 업종, 가격, 제도 변경을 비교한다.",
+   "url": "https://icapcarbonaction.com/en/icap-status-report",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-04",
+    "url": "https://icapcarbonaction.com/system/files/document/260610_ICAP_SR26_Web.pdf"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "iea-methane",
+   "institution": "iea",
+   "name_ko": "세계 메탄 추적",
+   "name": "Global Methane Tracker",
+   "type": "environment",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "석유·가스·석탄의 메탄 배출과 감축 여력을 나라별로 본다.",
+   "url": "https://www.iea.org/reports/global-methane-tracker-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05",
+    "url": "https://www.iea.org/reports/global-methane-tracker-2026"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "gem-coal",
+   "institution": "gem",
+   "name_ko": "석탄발전 증감",
+   "name": "Boom and Bust Coal",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "세계 석탄발전소의 신설, 폐쇄, 계획 물량을 집계한다.",
+   "url": "https://globalenergymonitor.org/coal",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05-21",
+    "url": "https://globalenergymonitor.org/sites/default/files/2026-05/GEM-Boom-and-Bust-Coal-2026.pdf"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "gem-steel",
+   "institution": "gem",
+   "name_ko": "철강 탈탄소 현황",
+   "name": "Pedal to the Metal",
+   "type": "environment",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "met_coal"
+   ],
+   "cadence_ko": "매년",
+   "what_ko": "고로와 전기로 설비, 수소환원제철 계획을 집계한다.",
+   "url": "https://globalenergymonitor.org/research/pedal-metal-2026",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-05",
+    "url": "https://globalenergymonitor.org/research/pedal-metal-2026"
+   },
+   "next_release": null,
+   "match": null
+  },
+  {
+   "id": "ember-ger",
+   "institution": "ember",
+   "name_ko": "세계 전력 현황",
+   "name": "Global Electricity Review",
+   "type": "environment",
+   "commodities": [
+    "thermal_coal",
+    "gas",
+    "uranium"
+   ],
+   "cadence_ko": "매년 4월",
+   "what_ko": "석탄·가스·원전·재생에너지 발전량 변화를 나라별로 본다.",
+   "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/",
+   "latest": {
+    "edition": "2026년판",
+    "published": "2026-04-21",
+    "url": "https://ember-energy.org/latest-insights/global-electricity-review-2026/"
+   },
+   "next_release": null,
+   "match": null
+  }
+ ],
+ "forecasts": [
+  {
+   "commodity": "oil",
+   "metric_ko": "세계 석유 수요 증감",
+   "unit": "백만 배럴/일",
+   "report": "opec-momr",
+   "edition": "2026년 12월호",
+   "published": "2026-12-14",
+   "values": [
+    {
+     "period": "2026",
+     "value": 0.12
+    },
+    {
+     "period": "2027",
+     "value": 2.6
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.ief.org/_resources/files/news/comparative-analysis-of-monthly-reports-on-the-oil-market/december-2026/ief-comparative-analysis-12-2026.pdf",
+   "note_ko": null
+  },
+  {
+   "commodity": "oil",
+   "metric_ko": "세계 석유 수요 증감",
+   "unit": "백만 배럴/일",
+   "report": "iea-omr",
+   "edition": "2026년 12월호",
+   "published": "2026-12-11",
+   "values": [
+    {
+     "period": "2026",
+     "value": -2.7
+    },
+    {
+     "period": "2027",
+     "value": 2.2
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.ief.org/_resources/files/news/comparative-analysis-of-monthly-reports-on-the-oil-market/december-2026/ief-comparative-analysis-12-2026.pdf",
+   "note_ko": null
+  },
+  {
+   "commodity": "thermal_coal",
+   "metric_ko": "세계 석탄 수요",
+   "unit": "억 톤",
+   "report": "iea-coal",
+   "edition": "2026년판",
+   "published": "2026-12-17",
+   "values": [
+    {
+     "period": "2026",
+     "value": 89
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://edgeconsultancykw.com/global-coal-demand-record-8-9-billion-tonnes-2026-iea/",
+   "note_ko": null
+  },
+  {
+   "commodity": "thermal_coal",
+   "metric_ko": "호주 연료탄 수출액",
+   "unit": "억 호주달러",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026–27",
+     "value": 330
+    },
+    {
+     "period": "2030–31",
+     "value": 240
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": "호주 회계연도(7월~다음 해 6월) 기준. 물가를 뺀 실질 금액."
+  },
+  {
+   "commodity": "met_coal",
+   "metric_ko": "호주 원료탄 수출액",
+   "unit": "억 호주달러",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026–27",
+     "value": 450
+    },
+    {
+     "period": "2030–31",
+     "value": 360
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": "호주 회계연도(7월~다음 해 6월) 기준. 물가를 뺀 실질 금액."
+  },
+  {
+   "commodity": "iron_ore",
+   "metric_ko": "철광석 가격",
+   "unit": "달러/톤",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026",
+     "value": 86
+    },
+    {
+     "period": "2031",
+     "value": 63
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": "물가를 뺀 실질 가격. 다른 기준연도로 79달러라고 적은 보도도 있다."
+  },
+  {
+   "commodity": "iron_ore",
+   "metric_ko": "호주 철광석 수출액",
+   "unit": "억 호주달러",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026–27",
+     "value": 1030
+    },
+    {
+     "period": "2030–31",
+     "value": 770
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": "호주 회계연도(7월~다음 해 6월) 기준. 물가를 뺀 실질 금액."
+  },
+  {
+   "commodity": "uranium",
+   "metric_ko": "우라늄 현물 가격",
+   "unit": "달러/파운드",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026",
+     "value": 88.7
+    },
+    {
+     "period": "2031",
+     "value": 103.9
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": "물가를 뺀 실질 가격."
+  },
+  {
+   "commodity": "uranium",
+   "metric_ko": "원자로 우라늄 필요량",
+   "unit": "톤U",
+   "report": "wna-fuel",
+   "edition": "2025년판",
+   "published": null,
+   "values": [
+    {
+     "period": "2025",
+     "value": 68920
+    },
+    {
+     "period": "2040",
+     "value": 150000
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://world-nuclear.org/news-and-media/press-statements/world-nuclear-fuel-report-2025-investment-in-nuclear-fuel-cycle-needed-as-demand-for-nuclear-power-grows",
+   "note_ko": "2040년은 기준 시나리오이며 15만 톤을 넘는다고 적혀 있다."
+  },
+  {
+   "commodity": "oil",
+   "metric_ko": "세계 석유 수요 장기 전망",
+   "unit": "백만 배럴/일",
+   "report": "opec-woo",
+   "edition": "2026년판",
+   "published": "2026-06-18",
+   "values": [
+    {
+     "period": "2050",
+     "value": 124
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://www.opec.org/pr-detail/1854607-18-june-2026.html",
+   "note_ko": null
+  },
+  {
+   "commodity": "platinum",
+   "metric_ko": "백금 과부족",
+   "unit": "천 온스",
+   "report": "wpic-pq",
+   "edition": "2026년 3분기",
+   "published": "2026-11-18",
+   "values": [
+    {
+     "period": "2026",
+     "value": 468
+    },
+    {
+     "period": "2027",
+     "value": -279
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.prnewswire.com/news-releases/world-platinum-investment-council-platinum-market-to-return-to-deficit-in-2027-with-a-279-koz-shortfall-as-investment-demand-rebounds-and-industrial-growth-continues-302942222.html",
+   "note_ko": null
+  },
+  {
+   "commodity": "wheat",
+   "metric_ko": "세계 밀 생산",
+   "unit": "백만 톤",
+   "report": "igc-gmr",
+   "edition": "2026년 10월호",
+   "published": "2026-10",
+   "values": [
+    {
+     "period": "2026/27",
+     "value": 820
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.world-grain.com/articles/23336-igc-revises-global-maize-production-higher",
+   "note_ko": null
+  },
+  {
+   "commodity": "corn",
+   "metric_ko": "세계 옥수수 생산",
+   "unit": "백만 톤",
+   "report": "igc-gmr",
+   "edition": "2026년 10월호",
+   "published": "2026-10",
+   "values": [
+    {
+     "period": "2026/27",
+     "value": 1307
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.world-grain.com/articles/23336-igc-revises-global-maize-production-higher",
+   "note_ko": "11월호는 옥수수를 낮췄으나 수치를 확인하지 못했다."
+  },
+  {
+   "commodity": "soybeans",
+   "metric_ko": "세계 대두 생산",
+   "unit": "백만 톤",
+   "report": "igc-gmr",
+   "edition": "2026년 11월호 (582호)",
+   "published": "2026-11-19",
+   "values": [
+    {
+     "period": "2026/27",
+     "value": 439
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.indexbox.io/blog/igc-raises-2026-27-global-maize-forecast-but-output-still-down-3-year-on-year/",
+   "note_ko": null
+  },
+  {
+   "commodity": "canola",
+   "metric_ko": "호주 유채 생산",
+   "unit": "백만 톤",
+   "report": "abares-crop",
+   "edition": "2026년 12월호",
+   "published": "2026-12-01",
+   "values": [
+    {
+     "period": "2026–27",
+     "value": 8.6
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.agriculture.gov.au/abares/research-topics/agricultural-outlook/australian-crop-report/december-2026",
+   "note_ko": null
+  },
+  {
+   "commodity": "sugar",
+   "metric_ko": "세계 설탕 과부족",
+   "unit": "백만 톤",
+   "report": "iso-qmo",
+   "edition": "2026년 11월호",
+   "published": null,
+   "values": [
+    {
+     "period": "2025/26",
+     "value": -0.2
+    },
+    {
+     "period": "2026/27",
+     "value": -1.0
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.isosugar.org/publication/471/quarterly-market-outlook---november-2026",
+   "note_ko": null
+  },
+  {
+   "commodity": "coffee",
+   "metric_ko": "세계 커피 과부족",
+   "unit": "백만 포대",
+   "report": "ico-cmr",
+   "edition": "2026년 11월호",
+   "published": null,
+   "values": [
+    {
+     "period": "2025/26",
+     "value": 3.0
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://ico.org/documents/cy2026-27/cmr-1126-e.pdf",
+   "note_ko": "생산 183.6에서 소비 180.6을 뺀 값. 1포대는 60kg."
+  },
+  {
+   "commodity": "cocoa",
+   "metric_ko": "세계 코코아 과부족",
+   "unit": "천 톤",
+   "report": "icco-qbcs",
+   "edition": "2026년 11월호",
+   "published": null,
+   "values": [
+    {
+     "period": "2024/25",
+     "value": 25
+    },
+    {
+     "period": "2025/26",
+     "value": 550
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.comunicaffe.com/global-cocoa-surplus-2025-26-icco-estimates/",
+   "note_ko": null
+  },
+  {
+   "commodity": "cotton",
+   "metric_ko": "세계 면화 과부족",
+   "unit": "천 톤",
+   "report": "icac-month",
+   "edition": "2026년 11월호",
+   "published": null,
+   "values": [
+    {
+     "period": "2025/26",
+     "value": 961
+    },
+    {
+     "period": "2026/27",
+     "value": -353
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://icac.org/7974-2",
+   "note_ko": "생산에서 소비를 뺀 값."
+  },
+  {
+   "commodity": "nickel",
+   "metric_ko": "인도네시아 니켈광석 생산 허용량",
+   "unit": "백만 톤",
+   "report": "minerba-rkab",
+   "edition": "총국장 발언",
+   "published": "2026-12-11",
+   "values": [
+    {
+     "period": "2027",
+     "value": 250
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.cnbcindonesia.com/news/20261211135531-4-793321/biar-gak-banjir-produksi-nikel-dalam-rkab-2027-dibatasi-250-juta-ton",
+   "note_ko": "총국장 발언 기준이며 확정 고시가 아니다. 2026년은 보도가 2억 6천만~2억 7천만 톤으로 갈린다."
+  },
+  {
+   "commodity": "copper",
+   "metric_ko": "구리 가격",
+   "unit": "달러/파운드",
+   "report": "cochilco-trend",
+   "edition": "2026년 3분기",
+   "published": "2026-10-30",
+   "values": [
+    {
+     "period": "2026",
+     "value": 6.18
+    },
+    {
+     "period": "2027",
+     "value": 5.95
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://infomineria.cl/cochilco-eleva-su-proyeccion-del-precio-del-cobre-a-us618-en-2026-y-us595-en-2027/",
+   "note_ko": null
+  },
+  {
+   "commodity": "copper",
+   "metric_ko": "정련 구리 과부족",
+   "unit": "천 톤",
+   "report": "icsg-forecast",
+   "edition": "2026년 10월",
+   "published": "2026-10-14",
+   "values": [
+    {
+     "period": "2026",
+     "value": 104
+    },
+    {
+     "period": "2027",
+     "value": 368
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://theoregongroup.com/latest-news/coppers-104000-tonne-surplus-masks-continued-mine-supply-constraint/",
+   "note_ko": "9만 6천 톤·37만 7천 톤으로 적은 보도도 있다."
+  },
+  {
+   "commodity": "nickel",
+   "metric_ko": "1차 니켈 과부족",
+   "unit": "천 톤",
+   "report": "insg-forecast",
+   "edition": "2026년 10월",
+   "published": "2026-10-13",
+   "values": [
+    {
+     "period": "2026",
+     "value": 19
+    },
+    {
+     "period": "2027",
+     "value": 70
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.mining.com/web/global-nickel-market-set-for-surplus-this-year-and-next-insg-says",
+   "note_ko": null
+  },
+  {
+   "commodity": "zinc",
+   "metric_ko": "정련 아연 과부족",
+   "unit": "천 톤",
+   "report": "ilzsg-forecast",
+   "edition": "2026년 10월",
+   "published": "2026-10-19",
+   "values": [
+    {
+     "period": "2026",
+     "value": -88
+    },
+    {
+     "period": "2027",
+     "value": 25
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.miningweekly.com/article/ilzsg-sees-global-zinc-lead-markets-in-surplus-in-2027-2026-10-19",
+   "note_ko": null
+  },
+  {
+   "commodity": "lead",
+   "metric_ko": "정련 납 과부족",
+   "unit": "천 톤",
+   "report": "ilzsg-forecast",
+   "edition": "2026년 10월",
+   "published": "2026-10-19",
+   "values": [
+    {
+     "period": "2026",
+     "value": 90
+    },
+    {
+     "period": "2027",
+     "value": 163
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.miningweekly.com/article/ilzsg-sees-global-zinc-lead-markets-in-surplus-in-2027-2026-10-19",
+   "note_ko": null
+  },
+  {
+   "commodity": "lithium",
+   "metric_ko": "호주 리튬 수출액",
+   "unit": "억 호주달러",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026–27",
+     "value": 129
+    },
+    {
+     "period": "2027–28",
+     "value": 146
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://news.metal.com/newscontent/CKS5QTBJEBJ66EGGHA5PPXWJQZJR6L54S5XECUA-smm-lithium-flash-australia-forecasts-lithium-export-earnings-at-a146bn-in-2027-28-mine-output-up-10-a-year",
+   "note_ko": "호주 회계연도(7월~다음 해 6월) 기준."
+  },
+  {
+   "commodity": "steel",
+   "metric_ko": "세계 철강 수요",
+   "unit": "백만 톤",
+   "report": "worldsteel-sro",
+   "edition": "2026년 10월호",
+   "published": null,
+   "values": [
+    {
+     "period": "2026",
+     "value": 1722
+    },
+    {
+     "period": "2027",
+     "value": 1752
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-october-2026/",
+   "note_ko": null
+  },
+  {
+   "commodity": "oil",
+   "metric_ko": "러시아산 원유 수출가격",
+   "unit": "달러/배럴",
+   "report": "bofit-russia",
+   "edition": "2026년 10월",
+   "published": "2026-10-05",
+   "values": [
+    {
+     "period": "2026",
+     "value": 72
+    },
+    {
+     "period": "2027",
+     "value": 66
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://www.bofit.fi/en/forecasting/latest-forecast-for-russia/",
+   "note_ko": "9월 말 선물가격에 20달러 할인을 적용한 전제값."
+  },
+  {
+   "commodity": "palm_oil",
+   "metric_ko": "세계 팜유 생산",
+   "unit": "백만 톤",
+   "report": "usda-fas",
+   "edition": "2026년 12월호",
+   "published": "2026-12",
+   "values": [
+    {
+     "period": "2025/26",
+     "value": 82.1
+    },
+    {
+     "period": "2026/27",
+     "value": 78.92
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://apps.fas.usda.gov/psdonline/circulars/oilseeds.pdf",
+   "note_ko": null
+  },
+  {
+   "commodity": "orange",
+   "metric_ko": "주요국 오렌지 생산",
+   "unit": "백만 톤",
+   "report": "usda-fas",
+   "edition": "2026년 1월호",
+   "published": "2026-01",
+   "values": [
+    {
+     "period": "2024/25",
+     "value": 45.489
+    },
+    {
+     "period": "2025/26",
+     "value": 45.919
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://apps.fas.usda.gov/psdonline/circulars/citrus.pdf",
+   "note_ko": null
+  },
+  {
+   "commodity": "orange_juice",
+   "metric_ko": "주요국 오렌지주스 생산",
+   "unit": "천 톤",
+   "report": "usda-fas",
+   "edition": "2026년 1월호",
+   "published": "2026-01",
+   "values": [
+    {
+     "period": "2024/25",
+     "value": 1340
+    },
+    {
+     "period": "2025/26",
+     "value": 1351
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://apps.fas.usda.gov/psdonline/circulars/citrus.pdf",
+   "note_ko": "65브릭스 농축액 환산."
+  },
+  {
+   "commodity": "rubber",
+   "metric_ko": "세계 천연고무 수요",
+   "unit": "백만 톤",
+   "report": "anrpc-monthly",
+   "edition": "2026년 10월호",
+   "published": "2026-11-27",
+   "values": [
+    {
+     "period": "2025",
+     "value": 15.301
+    },
+    {
+     "period": "2026",
+     "value": 15.356
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://www.anrpc.org/newsla/anrpc-releases-monthly-nr-statistical-report-october-2026",
+   "note_ko": null
+  },
+  {
+   "commodity": "rubber",
+   "metric_ko": "세계 천연고무 생산",
+   "unit": "백만 톤",
+   "report": "anrpc-monthly",
+   "edition": "2026년 10월호",
+   "published": "2026-11-27",
+   "values": [
+    {
+     "period": "2025",
+     "value": 15.029
+    },
+    {
+     "period": "2026",
+     "value": 15.042
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://www.anrpc.org/newsla/anrpc-releases-monthly-nr-statistical-report-october-2026",
+   "note_ko": null
+  },
+  {
+   "commodity": "cobalt",
+   "metric_ko": "세계 코발트 수요",
+   "unit": "천 톤",
+   "report": "iea-minerals",
+   "edition": "2026년판",
+   "published": null,
+   "values": [
+    {
+     "period": "2030",
+     "value": 305
+    },
+    {
+     "period": "2040",
+     "value": 343
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://iea.blob.core.windows.net/assets/19c60aa0-ee07-4a20-a138-33c967ac5008/GlobalCriticalMineralsOutlook2026.pdf",
+   "note_ko": "2025년 259. 발표된 정책을 반영한 시나리오(STEPS)."
+  },
+  {
+   "commodity": "rare_earths",
+   "metric_ko": "세계 희토류 수요",
+   "unit": "천 톤",
+   "report": "iea-minerals",
+   "edition": "2026년판",
+   "published": null,
+   "values": [
+    {
+     "period": "2030",
+     "value": 116
+    },
+    {
+     "period": "2040",
+     "value": 140
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://iea.blob.core.windows.net/assets/19c60aa0-ee07-4a20-a138-33c967ac5008/GlobalCriticalMineralsOutlook2026.pdf",
+   "note_ko": "2025년 93. 발표된 정책을 반영한 시나리오(STEPS). 네오디뮴·프라세오디뮴·디스프로슘·테르븀 4종 합계."
+  },
+  {
+   "commodity": "graphite",
+   "metric_ko": "세계 흑연 수요",
+   "unit": "백만 톤",
+   "report": "iea-minerals",
+   "edition": "2026년판",
+   "published": null,
+   "values": [
+    {
+     "period": "2030",
+     "value": 8.65
+    },
+    {
+     "period": "2040",
+     "value": 10.95
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://iea.blob.core.windows.net/assets/19c60aa0-ee07-4a20-a138-33c967ac5008/GlobalCriticalMineralsOutlook2026.pdf",
+   "note_ko": "2025년 5.78. 발표된 정책을 반영한 시나리오(STEPS). 천연·인조 합계."
+  },
+  {
+   "commodity": "lithium",
+   "metric_ko": "세계 리튬 수요",
+   "unit": "천 톤",
+   "report": "iea-minerals",
+   "edition": "2026년판",
+   "published": null,
+   "values": [
+    {
+     "period": "2030",
+     "value": 476
+    },
+    {
+     "period": "2040",
+     "value": 932
+    }
+   ],
+   "basis": "official",
+   "source_url": "https://iea.blob.core.windows.net/assets/19c60aa0-ee07-4a20-a138-33c967ac5008/GlobalCriticalMineralsOutlook2026.pdf",
+   "note_ko": "2025년 275. 발표된 정책을 반영한 시나리오(STEPS). 리튬 금속 환산."
+  },
+  {
+   "commodity": "bauxite",
+   "metric_ko": "세계 보크사이트 수요",
+   "unit": "백만 톤",
+   "report": "disr-req",
+   "edition": "2026년 12월호",
+   "published": "2026-12-21",
+   "values": [
+    {
+     "period": "2026",
+     "value": 393
+    },
+    {
+     "period": "2031",
+     "value": 447
+    }
+   ],
+   "basis": "reported",
+   "source_url": "https://www.industry.gov.au/publications/resources-and-energy-quarterly-december-2026",
+   "note_ko": null
+  }
+ ],
+ "policies": [
+  {
+   "id": "eu-oil-cap",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "집행위원회"
+   ],
+   "name_ko": "러시아산 원유 가격상한제",
+   "commodities": [
+    "oil"
+   ],
+   "summary_ko": "상한을 넘는 가격의 러시아산 원유에는 EU 운송·보험을 제공할 수 없다. 2026년 2월 1일부터 배럴당 44.10달러다. 6개월마다 시세에 맞춰 바꾸는 절차는 2026년 7월 24일부터 2027년 7월 14일까지 멈춰 있다.",
+   "events": [
+    {
+     "date": "2026-07-24",
+     "title_ko": "상한 자동 조정 중단",
+     "url": "https://www.skadden.com/-/media/files/publications/2026/08/eu_adopts_21st_russia_sanctions_package.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-01-15",
+     "title_ko": "상한 중간 검토 기한"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-package-22",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회"
+   ],
+   "name_ko": "제22차 대러 제재 — 유조선·LNG선·항만·정유소",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "summary_ko": "러시아 보험에 든 유조선과 LNG선에 해상 서비스를 금지했다. 부흐타 세베르 항만과 페테르부르크 석유터미널, 모스크바·옴스크 정유소는 거래 금지 대상에 올렸다. 제재는 3년 더 연장됐다.",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "title_ko": "제22차 제재 채택",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/en/qanda_26_2868"
+    }
+   ],
+   "upcoming": [],
+   "basis": "official",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-gas",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "유럽의회"
+   ],
+   "name_ko": "러시아산 가스·LNG 수입 금지",
+   "commodities": [
+    "gas"
+   ],
+   "summary_ko": "러시아산 가스 수입을 단계적으로 끊는다. 단기 LNG 계약은 2026년 4월 25일부터 금지됐다. 장기 LNG 계약은 2027년 1월 1일부터, 장기 배관가스 계약은 늦어도 2027년 11월 1일부터 금지된다.",
+   "events": [
+    {
+     "date": "2026-04-25",
+     "title_ko": "단기 LNG 계약 수입 금지",
+     "url": "https://www.consilium.europa.eu/en/policies/ending-russian-energy-imports/"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-01-01",
+     "title_ko": "장기 LNG 계약 수입 금지"
+    },
+    {
+     "date": "2027-11-01",
+     "title_ko": "장기 배관가스 수입 금지 최종 시한"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-rosneft-lukoil",
+   "theme": "sanctions",
+   "country_ko": "미국",
+   "issuers": [
+    "재무부 OFAC"
+   ],
+   "name_ko": "로스네프트·루코일 거래 차단",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "summary_ko": "2025년 10월 러시아 최대 석유회사 두 곳을 차단 명단에 올렸다. 루코일 해외 자산 매각 협상 등은 일반허가로만 할 수 있다. 러시아산 경유는 2026년 10월 9일 나온 일반허가(GL 135)로 거래를 허용했다. 허가 범위와 기한이 자주 바뀌므로 OFAC 원문을 확인해야 한다.",
+   "events": [
+    {
+     "date": "2026-12-18",
+     "title_ko": "루코일 해외 자산 매각 협상 허가(GL 131M) 갱신",
+     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-metals",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회"
+   ],
+   "name_ko": "러시아산 알루미늄·구리·코발트 수입 금지",
+   "commodities": [
+    "aluminum",
+    "copper",
+    "cobalt"
+   ],
+   "summary_ko": "구리와 코발트는 2026년 7월 25일부터 수입이 전면 금지됐다. 1차 알루미늄은 쿼터를 거쳐 2026년 12월 31일부터 금지된다.",
+   "events": [
+    {
+     "date": "2026-07-25",
+     "title_ko": "구리·코발트 수입 전면 금지",
+     "url": "https://www.lme.com/-/media/files/news/notices/2026/06/26-164-warranting-of-russian-copper-and-cobalt-in-eu-warehouses.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2026-12-31",
+     "title_ko": "1차 알루미늄 수입 전면 금지"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-uk-ru-metals",
+   "theme": "sanctions",
+   "country_ko": "미국·영국",
+   "issuers": [
+    "재무부",
+    "영국 정부"
+   ],
+   "name_ko": "러시아산 알루미늄·구리·니켈 거래소 반입 금지",
+   "commodities": [
+    "aluminum",
+    "copper",
+    "nickel"
+   ],
+   "summary_ko": "2024년 4월 13일 이후 러시아에서 생산된 알루미늄·구리·니켈은 LME와 CME에 새로 들일 수 없다.",
+   "events": [
+    {
+     "date": "2024-04-13",
+     "title_ko": "LME·CME 신규 반입 금지",
+     "url": "https://www.lme.com/news/sanctions-and-tariffs"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "us-ru-uranium",
+   "theme": "sanctions",
+   "country_ko": "미국",
+   "issuers": [
+    "에너지부"
+   ],
+   "name_ko": "러시아산 저농축우라늄 수입 금지",
+   "commodities": [
+    "uranium"
+   ],
+   "summary_ko": "2024년 8월부터 수입을 금지하고, 대체 공급원이 없을 때만 연간 한도 안에서 예외를 준다. 예외 제도는 2027년 말에 끝난다.",
+   "events": [
+    {
+     "date": "2024-08-11",
+     "title_ko": "수입 금지 시행",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2024-05-24/pdf/2024-11392.pdf"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2028-01-01",
+     "title_ko": "예외 종료, 전면 금지"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-ru-fertiliser",
+   "theme": "sanctions",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "EU 이사회",
+    "유럽의회"
+   ],
+   "name_ko": "러시아·벨라루스산 비료 추가 관세",
+   "commodities": [
+    "urea",
+    "potash"
+   ],
+   "summary_ko": "제재가 아니라 관세 조치다. 요소 등 질소비료의 톤당 추가 관세가 2026년 7월 60유로, 2027년 7월 80유로로 오르고 2028년 7월에는 수입을 사실상 막는 수준이 된다. 이후 변경 여부는 확인하지 못했다.",
+   "events": [
+    {
+     "date": "2025-05-22",
+     "title_ko": "유럽의회 관세안 승인",
+     "url": "https://www.europarl.europa.eu/news/en/press-room/20250515IPR28464/parliament-approves-new-tariffs-on-russian-and-belarussian-agricultural-goods"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-07-01",
+     "title_ko": "질소비료 톤당 80유로로 인상"
+    }
+   ],
+   "basis": "reported",
+   "about_ko": "러시아"
+  },
+  {
+   "id": "eu-cbam",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "집행위원회"
+   ],
+   "name_ko": "탄소국경조정제도(CBAM)",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "aluminum",
+    "urea"
+   ],
+   "summary_ko": "철강·알루미늄·비료 등을 수입할 때 생산 과정의 탄소배출량만큼 인증서를 사야 한다. 2026년 수입분부터 비용이 생기고 인증서는 2027년 2월부터 판다. 유럽의회와 이사회는 2028년부터 철강·알루미늄이 많이 든 제품 417개로 넓히기로 합의했다. 정식 채택은 남아 있다.",
+   "events": [
+    {
+     "date": "2026-12-01",
+     "title_ko": "하류 제품 확대 등 개정안 정치적 합의",
+     "url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2634"
+    },
+    {
+     "date": "2026-01-01",
+     "title_ko": "본 시행 시작",
+     "url": "https://icapcarbonaction.com/en/news/eu-cbam-enters-compliance-phase-and-outlines-path-ahead"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-02-01",
+     "title_ko": "2026년 수입분 인증서 판매 시작"
+    },
+    {
+     "date": "2027-09-30",
+     "title_ko": "첫 연간 신고·제출 기한"
+    },
+    {
+     "date": "2028-01-01",
+     "title_ko": "하류 제품 417개로 확대 (정식 채택 전)"
+    }
+   ],
+   "basis": "official"
+  },
+  {
+   "id": "eu-methane",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "유럽의회",
+    "EU 이사회"
+   ],
+   "name_ko": "수입 원유·가스·석탄 메탄 규제",
+   "commodities": [
+    "oil",
+    "gas",
+    "thermal_coal",
+    "met_coal"
+   ],
+   "summary_ko": "수입 연료에도 EU 수준의 메탄 측정·보고를 요구한다. 유럽의회가 시행을 2027년 1월에서 2년 미루는 안을 가결했고, EU 이사회도 12월 10일 승인한 것으로 보도됐다.",
+   "events": [
+    {
+     "date": "2026-11-26",
+     "title_ko": "유럽의회, 수입업체 의무 2년 연기안 가결",
+     "url": "https://www.europarl.europa.eu/news/en/press-room/20261123IPR49035/methane-deal-to-delay-reporting-and-monitoring-obligations-for-energy-importers"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2029-01-01",
+     "title_ko": "수입 연료 측정·보고 의무 적용"
+    }
+   ],
+   "basis": "reported"
+  },
+  {
+   "id": "cn-ets",
+   "theme": "decarbon",
+   "country_ko": "중국",
+   "issuers": [
+    "생태환경부"
+   ],
+   "name_ko": "전국 배출권거래제 — 철강·시멘트·알루미늄 확대",
+   "commodities": [
+    "steel",
+    "aluminum",
+    "thermal_coal"
+   ],
+   "summary_ko": "발전에 이어 철강·시멘트·알루미늄 제련을 넣었다. 지금은 생산량에 연동해 무상으로 배출권을 준다. 배출이 안정된 업종은 이르면 2027년부터 총량을 제한할 방침이다.",
+   "events": [
+    {
+     "date": "2025-08-25",
+     "title_ko": "총량 제한 전환 지침 발표",
+     "url": "https://icapcarbonaction.com/en/news/china-issues-landmark-guidelines-transition-absolute-cap-and-expand-scope-national-ets"
+    }
+   ],
+   "upcoming": [],
+   "basis": "reported"
+  },
+  {
+   "id": "eu-eudr",
+   "theme": "decarbon",
+   "country_ko": "유럽연합",
+   "issuers": [
+    "집행위원회"
+   ],
+   "name_ko": "산림전용방지규정(EUDR)",
+   "commodities": [
+    "palm_oil",
+    "soybeans",
+    "soybean_meal",
+    "coffee",
+    "cocoa",
+    "rubber"
+   ],
+   "summary_ko": "2020년 말 이후 숲을 없앤 땅에서 나온 팜유·대두·커피·코코아·천연고무는 EU에서 팔 수 없다. 두 차례 미뤄져 2026년 12월 30일 대기업부터 적용한다.",
+   "events": [
+    {
+     "date": "2026-12-15",
+     "title_ko": "집행위, 12월 30일 적용 시작 확인",
+     "url": "https://environment.ec.europa.eu/news/groundbreaking-eu-deforestation-law-apply-end-year-2026-12-15_en"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2026-12-30",
+     "title_ko": "대·중견기업 적용"
+    },
+    {
+     "date": "2027-06-30",
+     "title_ko": "소기업 적용"
+    }
+   ],
+   "basis": "reported"
+  },
+  {
+   "id": "imo-nzf",
+   "theme": "decarbon",
+   "country_ko": "국제기구",
+   "issuers": [
+    "국제해사기구"
+   ],
+   "name_ko": "해운 탄소가격제(IMO 넷제로 프레임워크)",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "summary_ko": "선박 연료의 온실가스 기준과 부담금을 정하는 안이다. 2025년 10월 채택 회의가 중단된 뒤 아직 효력이 없다. 2026년 12월 회의에서 조치 묶음의 뼈대를 정리했지만 합의된 문안은 아니다. 중단된 채택 회의는 이르면 2027년 10월 15일 다시 열 수 있다.",
+   "events": [
+    {
+     "date": "2026-12-04",
+     "title_ko": "MEPC 85, 중기 감축조치 뼈대 정리",
+     "url": "https://www.imo.org/en/MediaCentre/PressBriefings/pages/MEPC-85-IMO-moves-towards-convergence-on-new-rules-to-cut-ship-emissions.aspx"
+    }
+   ],
+   "upcoming": [
+    {
+     "date": "2027-04-08",
+     "title_ko": "MEPC 86 (하루 회의)"
+    },
+    {
+     "date": "2027-10-11",
+     "title_ko": "MEPC 87 시작"
+    }
+   ],
+   "basis": "official"
+  }
+ ]
+}

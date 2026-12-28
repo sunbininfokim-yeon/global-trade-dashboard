@@ -1,6 +1,6 @@
 {
   "schema_version": "liquidity-intel-v1",
-  "generated_at": "2026-12-21T05:32:16.902951+00:00",
+  "generated_at": "2026-12-28T06:18:38.753234+00:00",
   "model": {
     "name": "macro_liquidity_official_v1",
     "description": "QRA / Fed official liquidity + priority-reporter ARTICLES mined for liquidity indicators (FIMA, TGA, RRP, FX intervention…) — not reporter news fluff.",
@@ -142,17 +142,8 @@
       {
         "author": "양영빈",
         "articles_scanned": 8,
-        "articles_with_hits": 5,
+        "articles_with_hits": 3,
         "top_indicators": [
-          {
-            "id": "tga",
-            "score": 7.8,
-            "label_ko": "TGA 재무부 일반계정",
-            "evidence": [
-              "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
-              "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
-            ]
-          },
           {
             "id": "fomc_liquidity",
             "score": 3.4,
@@ -163,28 +154,26 @@
             ]
           },
           {
-            "id": "reserves",
-            "score": 2.3,
-            "label_ko": "은행 지준·초과지준",
+            "id": "tga",
+            "score": 2.6,
+            "label_ko": "TGA 재무부 일반계정",
             "evidence": [
-              "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
+              "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인"
             ]
           }
         ],
         "themes_ko": [
-          "TGA 재무부 일반계정 (점수 7.8)",
           "FOMC·금리 유동성 (점수 3.4)",
-          "은행 지준·초과지준 (점수 2.3)"
+          "TGA 재무부 일반계정 (점수 2.6)"
         ],
         "hint_weights": {
-          "tga": 7.8,
           "policy": 3.4,
-          "reserves": 2.3
+          "tga": 2.6
         },
         "reporter_signals": [
           "reporter_tga_focus"
         ],
-        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
+        "headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마",
         "per_article": [
           {
             "title": "미 재무부 125억 달러 국채 바이백, '유동성 살포' 아닌 '세수 급증 대비 현금 관리'",
@@ -239,57 +228,19 @@
                 ]
               }
             ]
-          },
-          {
-            "title": "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가?",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017483",
-            "published": "2026-12-03 17:06",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "tga",
-                "label_ko": "TGA 재무부 일반계정",
-                "mentions": 4,
-                "hint": "tga",
-                "evidence": [
-                  "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한",
-                  "] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결",
-                  "글로벌 금융시장에서는 미국 재무부가 연준에 예치한 현금 잔고인 TGA(Treasury General Account)의 일별 증감이 주식, 금, 비트코인 등 위험자산의 향방을 결정짓는 핵심 변수처럼 다뤄지고 있다. 이른바"
-                ]
-              }
-            ]
-          },
-          {
-            "title": "불안한 SOFR 금리 상승…유럽계 은행은 돈을 덜 빌리는데 왜 금리는 오를까?",
-            "url": "http://www.economy21.co.kr/news/articleView.html?idxno=1017468",
-            "published": "2026-12-01 16:25",
-            "author": "양영빈",
-            "indicators": [
-              {
-                "id": "reserves",
-                "label_ko": "은행 지준·초과지준",
-                "mentions": 2,
-                "hint": "reserves",
-                "evidence": [
-                  "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan",
-                  "에서는 기묘한 쇼가 벌어진다. 평소 연준의 지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보"
-                ]
-              }
-            ]
           }
         ],
         "finance_panel_fields": {
-          "reporter_liquidity_primary": "tga",
-          "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
+          "reporter_liquidity_primary": "fomc_liquidity",
+          "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
           "reporter_liquidity_themes": [
-            "TGA 재무부 일반계정 (점수 7.8)",
             "FOMC·금리 유동성 (점수 3.4)",
-            "은행 지준·초과지준 (점수 2.3)"
+            "TGA 재무부 일반계정 (점수 2.6)"
           ],
           "reporter_liquidity_signals": [
             "reporter_tga_focus"
           ],
-          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마"
+          "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마"
         }
       }
     ],
@@ -300,22 +251,21 @@
       "liquidity_bias": "tightening",
       "liquidity_headline_ko": "유동성: 재무부 순발행·현금 잔고 신호가 타이트 쪽으로 기울음 · 지정기자 분석 테마 반영",
       "beige_tone": null,
-      "reporter_liquidity_primary": "tga",
-      "reporter_liquidity_primary_ko": "TGA 재무부 일반계정",
+      "reporter_liquidity_primary": "fomc_liquidity",
+      "reporter_liquidity_primary_ko": "FOMC·금리 유동성",
       "reporter_liquidity_themes": [
-        "TGA 재무부 일반계정 (점수 7.8)",
         "FOMC·금리 유동성 (점수 3.4)",
-        "은행 지준·초과지준 (점수 2.3)"
+        "TGA 재무부 일반계정 (점수 2.6)"
       ],
       "reporter_liquidity_signals": [
         "reporter_tga_focus"
       ],
-      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마"
+      "reporter_liquidity_headline_ko": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마"
     }
   },
   "ticker_items": [
     {
-      "id": "qra-713077973028",
+      "id": "qra-622311907558",
       "published_at": null,
       "source": {
         "id": "us_treasury",
@@ -348,7 +298,7 @@
       "event_type": "qra"
     },
     {
-      "id": "fed-429325997095",
+      "id": "fed-648182286438",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -379,7 +329,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-361196710400",
+      "id": "fed-958847196448",
       "published_at": "Wed, 9 Dec 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -410,7 +360,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-427645365790",
+      "id": "fed-785015183393",
       "published_at": "Wed, 28 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -441,7 +391,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-529738011867",
+      "id": "fed-44725412881",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -472,7 +422,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-974704858162",
+      "id": "fed-835632698480",
       "published_at": "Wed, 16 Sep 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -503,7 +453,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-752669398130",
+      "id": "fed-394097018271",
       "published_at": "Wed, 29 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -534,7 +484,7 @@
       "event_type": "fomc"
     },
     {
-      "id": "fed-520918070542",
+      "id": "fed-549400032434",
       "published_at": "Tue, 24 Nov 2026 19:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -565,7 +515,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-208719102262",
+      "id": "fed-847967224258",
       "published_at": "Tue, 13 Oct 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -596,7 +546,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-213201256262",
+      "id": "fed-917320375511",
       "published_at": "Tue, 25 Aug 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -627,7 +577,7 @@
       "event_type": "press"
     },
     {
-      "id": "fed-119707246445",
+      "id": "fed-549945771979",
       "published_at": "Tue, 14 Jul 2026 18:00:00 GMT",
       "source": {
         "id": "federal_reserve",
@@ -658,7 +608,7 @@
       "event_type": "press"
     },
     {
-      "id": "liq-ind-104977369479",
+      "id": "liq-ind-283832438347",
       "published_at": null,
       "source": {
         "id": "reporter_liquidity",
@@ -670,11 +620,11 @@
       "category": "liquidity_indicator",
       "commodities": [],
       "title": {
-        "original": "TGA 재무부 일반계정 · FOMC·금리 유동성 · 은행 지준·초과지준",
+        "original": "FOMC·금리 유동성 · TGA 재무부 일반계정",
         "original_lang": "ko",
-        "ko": "[유동성지표·양영빈] TGA 재무부 일반계정 · FOMC·금리 유동성 · 은행 지준·초과지준"
+        "ko": "[유동성지표·양영빈] FOMC·금리 유동성 · TGA 재무부 일반계정"
       },
-      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: TGA 재무부 일반계정 · 외 2개 테마",
+      "summary": "[유동성 분석·양영빈] 최근 기사 핵심 지표: FOMC·금리 유동성 · 외 1개 테마",
       "scores": {
         "commodity": 0,
         "diplomacy": 0,
@@ -683,21 +633,12 @@
         "final": 7.5
       },
       "rank_reasons": [
-        "indicator:tga",
+        "indicator:fomc_liquidity",
         "reporter_tga_focus"
       ],
       "translation_status": "ok",
       "event_type": "liquidity_indicator",
       "indicators": [
-        {
-          "id": "tga",
-          "score": 7.8,
-          "label_ko": "TGA 재무부 일반계정",
-          "evidence": [
-            "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인",
-            "미 재무부 일반계정(TGA)은 정말 시장을 움직이는가? [이코노미21 양영빈] 최근 글로벌 금융시장에서는 미국 재무부가 연준에 예치한"
-          ]
-        },
         {
           "id": "fomc_liquidity",
           "score": 3.4,
@@ -708,11 +649,11 @@
           ]
         },
         {
-          "id": "reserves",
-          "score": 2.3,
-          "label_ko": "은행 지준·초과지준",
+          "id": "tga",
+          "score": 2.6,
+          "label_ko": "TGA 재무부 일반계정",
           "evidence": [
-            "지급준비금에 지급하는 금리인 IORB(Intereston Rate On Reserve Balances) 부근에서 얌전히 움직이던 초단기 국채담보부 금리, 즉 SOFR(Secured Overnight Finan"
+            "다. 실상을 들여다보면 연말 대규모 세금 유입에 대비해 재무부 일반계정(TGA) 잔고 변동성을 부드럽게 하려는 지극히 교과서적인"
           ]
         }
       ]
@@ -754,7 +695,7 @@
     "ticker_items": 12,
     "qra_parsed": true,
     "reporter_analyses": 1,
-    "reporter_indicator_hits": 3,
+    "reporter_indicator_hits": 2,
     "sources_ok": 5,
     "sources_failed": 0
   }

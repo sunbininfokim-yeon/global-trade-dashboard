@@ -506,6 +506,13 @@
         return `${c.since || ''} ~${c.until ? ` ${c.until}` : ' 현재'}`;
     };
 
+    // A change seen only in reports or search excerpts. It sits under the row's
+    // official text and never replaces it until the original has been read.
+    const pendingHtml = (p) => (p?.note_ko ? `<div class="ec-src ec-pending">
+        <span class="ec-recheck">보조 · 원문 확인 전</span> ${esc(p.date)} ${esc(p.note_ko)}
+        ${p.points_ko?.length ? `<br><b>NADI 수출 포털</b><ul class="ec-points">${p.points_ko.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${tariffSources(p.sources || [])}${p.checked_at ? ` · 확인 ${esc(p.checked_at)}` : ''}</div>` : '');
+
     // withCountry: the per-commodity view lists several countries' measures,
     // so each row names its country instead of its commodities.
     const measureHtml = (c, withCountry = false) => {
@@ -528,6 +535,7 @@
                 ${c.needs_reconfirm ? ' · <span class="ec-recheck">재확인 필요</span>' : ''}
             </div>
             ${c.sources?.length > 1 ? `<div class="ec-src">${tariffSources(c.sources.slice(1))}</div>` : ''}
+            ${pendingHtml(c.pending_update)}
         </li>`;
     };
 

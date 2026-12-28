@@ -118,6 +118,7 @@ def main():
     status['last_full_attempt_at'] = previous.get('last_full_attempt_at') if args.resume_only or args.skip_global else now.isoformat()
     status['last_full_status'] = previous.get('last_full_status')
     status['last_full_execution_status'] = previous.get('last_full_execution_status')
+    status['last_full_source_failures'] = previous.get('last_full_source_failures', [])
     status['last_successful_execution_at'] = previous.get('last_successful_execution_at')
     atomic_json(status_path, status)
     gateway = bool(os.getenv('TRADE_GATEWAY_URL') and os.getenv('TRADE_PIPELINE_TOKEN'))
@@ -168,14 +169,18 @@ def main():
         # Completion of bounded execution is distinct from worldwide acquisition.
         required = [s for s in status['stages'] if s.get('required',True)]
         status['execution_status'] = 'completed' if valid and all(
-            s.get('exit_code',0) == 0 and not s.get('source_failures')
-            and s['status'] != 'failed' for s in required) else 'failed'
+            s.get('exit_code',0) == 0 and s['status'] != 'failed' for s in required) else 'failed'
+        # One provider answering 403/429 is a coverage gap: reported by
+        # check_freshness.py as a warning, not a failed execution.
         status['coverage_status'] = 'partial_observed_not_global_coverage'
         if status['execution_status'] == 'completed':
             status['last_successful_execution_at'] = datetime.now(timezone.utc).isoformat()
         if not args.resume_only and not args.skip_global:
             status['last_full_status'] = status['status']
             status['last_full_execution_status'] = status['execution_status']
+            status['last_full_source_failures'] = [
+                {'stage': s['stage'], 'source_failures': s['source_failures']}
+                for s in status['stages'] if s.get('source_failures')]
         if status['status']=='completed' and not args.skip_global and not args.resume_only:
             status['last_success_at'] = datetime.now(timezone.utc).isoformat()
         return 0 if valid else 1

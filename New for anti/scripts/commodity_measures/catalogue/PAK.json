@@ -1,0 +1,50 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "PAK",
+  "country_ko": "파키스탄",
+  "measures": [
+    {
+      "id": "pak-sindh-rice-ban",
+      "commodities": [
+        "rice"
+      ],
+      "kind": "government_measure",
+      "name_ko": "신드주 인더스강 좌안 벼 재배 금지",
+      "name_local": "Ban on rice cultivation, Sindh",
+      "issuers": [
+        "신드주 농업확대국"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "water"
+      ],
+      "lever": "farming_limit",
+      "scope": "regional",
+      "summary_ko": "인더스강 왼쪽 상시 수로 지역의 벼 재배를 전면 금지하고 물을 적게 쓰는 작물로 바꾸게 했다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2026-04-28",
+          "action": "issued",
+          "title_ko": "벼 재배 전면 금지 발표",
+          "url": "https://www.nation.com.pk/28-Apr-2026/dg-extension-announces-complete-ban-rice-cultivation-canals-left-side-indus-river",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "The Nation",
+          "url": "https://www.nation.com.pk/28-Apr-2026/dg-extension-announces-complete-ban-rice-cultivation-canals-left-side-indus-river",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bSindh\\b.{0,60}\\b(?:rice|paddy)\\b.{0,40}\\bban|\\bban\\b.{0,40}\\b(?:rice|paddy)\\b.{0,60}\\bSindh\\b"
+      ]
+    }
+  ]
+}

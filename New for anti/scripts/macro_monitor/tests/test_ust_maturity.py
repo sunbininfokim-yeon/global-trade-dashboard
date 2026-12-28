@@ -95,5 +95,30 @@ class Toolkit(unittest.TestCase):
         self.assertEqual((e["on"], e["before_pct"], e["d1_bp"], e["d5_bp"], e["d20_bp"]), ("2026-08-19", 5.28, -9, -11, None))
 
 
+class Ati(unittest.TestCase):
+    MONTHS = [{"date": f"{y}-11-30", "total_bn": t, "bills_share_pct": b / t * 100, "by_class_bn": {"bills": b}}
+              for y, t, b in ((2024, 1000.0, 200.0), (2025, 1100.0, 240.0))]
+    SOMA = [("2024-11-27", 10.0), ("2025-11-26", 22.0), ("2025-12-03", 99.0)]
+
+    def test_stock_flow_and_fed_share(self):
+        r, = um.ati_rows(self.MONTHS, self.SOMA)
+        self.assertAlmostEqual(r["over20"], 20.0)
+        self.assertAlmostEqual(r["over15"], 75.0)
+        self.assertAlmostEqual(r["flow_pct"], 40.0)
+        self.assertAlmostEqual(r["missing"], 22.0)              # 40 of new bills less 18% of 100 borrowed
+        self.assertAlmostEqual(r["d_fed"], 12.0)                # the reading on or before each month end
+
+    def test_panel_wording_flips_below_the_norm(self):
+        card = {"panels": [{"id": "bills_share"}]}
+        um.add_ati_panel(card, self.MONTHS, self.SOMA)
+        self.assertEqual([p["id"] for p in card["panels"]], ["ati", "bills_share"])
+        self.assertIn("낮아져 있다는", card["panels"][0]["note_ko"])
+        low = [self.MONTHS[0], {**self.MONTHS[1], "bills_share_pct": 19.0, "by_class_bn": {"bills": 209.0}}]
+        card = {"panels": []}
+        um.add_ati_panel(card, low, self.SOMA)
+        self.assertIn("높아져 있다는", card["panels"][0]["note_ko"])
+        self.assertIn("0.01조 달러 적고, 15%", card["panels"][0]["note_ko"])
+
+
 if __name__ == "__main__":
     unittest.main()

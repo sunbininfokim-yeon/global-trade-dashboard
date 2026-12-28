@@ -133,8 +133,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           # Keep collecting to artifacts/checkpoints without opening one PR/day.
-          OPEN_PR=$(gh pr list --base main --state open --search 'in:title "Monthly commodity trade update"' --json number --jq 'length')
-          if [ "$OPEN_PR" -gt 0 ]; then
+          # A full refresh is the only run with new monthly values, so it replaces
+          # an unreviewed older data PR instead of being hidden behind it.
+          RUN_KIND=$(python3 -c "import json;print(json.load(open('New for anti/public/data/commodity_trade_refresh_status_v1.json'))['run_kind'])")
+          OPEN_PRS=$(gh pr list --base main --state open --limit 100 --json number,headRefName,isCrossRepository \
+            --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("automation/commodity-monthly-"))) | .number')
+          if [ -n "$OPEN_PRS" ] && [ "$RUN_KIND" != full ]; then
             echo 'A data PR awaits review; newest candidate is retained as an artifact.'
             exit 0
           fi
@@ -148,3 +152,7 @@ jobs:
           # a fresh branch cannot race, and git_push_retry.sh would target the run ref (main).
           git push origin HEAD
           gh pr create --base main --head "automation/commodity-monthly-${GITHUB_RUN_ID}" --title 'Monthly commodity trade update' --body 'Collection contracts and release validation passed in the producing workflow. Review commodity_trade_refresh_status_v1.json for source failures or missing authentication; partial data is not complete coverage. Merge uses the existing production deployment.'
+          # Only after the replacement exists; branches are kept.
+          for PR in $OPEN_PRS; do
+            gh pr close "$PR" --comment "Superseded by the full refresh in run ${GITHUB_RUN_ID}."
+          done

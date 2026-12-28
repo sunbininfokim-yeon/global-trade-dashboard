@@ -127,7 +127,11 @@ class CaptureTests(unittest.TestCase):
         self.assertIn('needs: [validate, capture]',refresh_job)
         self.assertIn('actions/download-artifact@v4',refresh_job)
         self.assertIn('--retry-capture',refresh_job)
-        self.assertIn("group: us-election-polls-",text);self.assertIn("cron: '10 21 * * *'",text)
+        self.assertIn("group: us-election-polls-",text)
+        # The 2026 cycle is over and the provider moved its API, so this workflow
+        # must stay unscheduled; current opinion polls have their own schedule.
+        self.assertNotIn('schedule:',text.split('permissions:',1)[0]);self.assertIn('workflow_dispatch:',text)
+        self.assertIn('cron:',path.with_name('us_opinion_polls_refresh.yml').read_text())
 
 
 class TransportTests(unittest.TestCase):

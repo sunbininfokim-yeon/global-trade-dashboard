@@ -100,5 +100,17 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(m.SourceError):
             m.fetch_eia_lower48_history(fetch, 'TEST_SECRET')
 
+    def test_eia_api_gets_default_user_agent(self):
+        sent = []
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *_): return False
+            def read(self, _): return b'{}'
+        with patch.object(m, 'urlopen', lambda req, timeout: sent.append(req) or Reply()):
+            m.get_bytes('https://api.eia.gov/v2/x')
+            m.get_bytes('https://agsi.gie.eu/api')
+        self.assertIsNone(sent[0].get_header('User-agent'))
+        self.assertEqual(sent[1].get_header('User-agent'), 'ChokeMonitor-GasStorage/1.0')
+
 if __name__ == '__main__':
     unittest.main()

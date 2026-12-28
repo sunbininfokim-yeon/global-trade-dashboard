@@ -67,6 +67,11 @@ python3 build_registry.py --check          # 검증
 
 전체 규격: `New for anti/scripts/yield_model/MODEL_MANIFEST.md`
 
+## 자원 모니터에 국가·품목을 추가할 때 (2026-12-23)
+
+시설 좌표만 넣고 끝내지 않는다. **그 나라의 수출 항만 위치와 취급 품목까지 같은 작업 범위다.**
+계약·출처 후보·금지 사항: [`docs/ops/handoff/2026-12-23-claude-to-codex-resource-ports.md`](docs/ops/handoff/2026-12-23-claude-to-codex-resource-ports.md)
+
 ## 미국 선거 주별 데이터 작업 (2026-10-10)
 
 주별 PR을 시작하기 전에 `docs/ops/US_ELECTION_STATE_INPUTS.md`를 읽는다.

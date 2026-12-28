@@ -9,7 +9,8 @@ name: Shadow fleet
 
 on:
   schedule:
-    - cron: '37 2 * * 1'
+    # 매주 월요일 04:55 KST (= 일요일 19:55 UTC)
+    - cron: '55 19 * * 0'
   workflow_dispatch:
   push:
     branches: [main, 'claude/shadow-fleet-data']
@@ -54,7 +55,7 @@ jobs:
         env:
           GFW_API_TOKEN: ${{ secrets.GFW_API_TOKEN }}
         run: python -m shipping_capacity.gfw_sts --months 12
-      # LLM 검색은 한 달에 한 번: 매달 첫 월요일 정기 실행, 또는 수동 실행(workflow_dispatch). push 로는 돌지 않는다.
+      # LLM 검색은 한 달에 한 번: 매달 첫 월요일(KST) 04:55 정기 실행, 또는 수동 실행(workflow_dispatch). push 로는 돌지 않는다.
       - name: Hotspot cards — newer reports, monthly (Grok via XAI_API_KEY, else Gemini via AI_STUDIO_API_KEY)
         if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         continue-on-error: true
@@ -63,7 +64,7 @@ jobs:
           AI_STUDIO_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
           GROK_MODEL: ${{ vars.GROK_MODEL }}
         run: |
-          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%d)" -gt 7 ]; then
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(TZ=Asia/Seoul date +%d)" -gt 7 ]; then
             echo "not the first Monday of the month: skipping LLM refresh"; exit 0
           fi
           python -m shipping_capacity.shadow_hotspots_refresh

@@ -26,6 +26,10 @@ KEEP = 200
 def main() -> int:
     doc = json.loads(STORE.read_text(encoding="utf-8")) if STORE.exists() else {"schema": "ust_toolkit_feed_v1", "items": []}
     fresh, errors = tf.fetch_fresh()
+    try:
+        fresh += tf.fetch_refunding({x["url"] for x in doc["items"]})
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"refunding documents: {exc}")
     items = tf.update(doc["items"], fresh, tf.page_text, ups.now_iso()[:10])[:KEEP]
     new = len(items) - len(doc["items"])
     if items != doc["items"]:

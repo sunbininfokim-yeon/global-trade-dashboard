@@ -1,4 +1,4 @@
-# AI Casino brief — 2026-12-18
+# AI Casino brief — 2026-12-24
 
 _Market Ear / Soc Gen AI Casino closing — quantitative mirror, not advice_
 
@@ -8,13 +8,13 @@ _Market Ear / Soc Gen AI Casino closing — quantitative mirror, not advice_
 
 비유: 주차장(코스피 거래)에 차 100대가 들어오면, 그 중 약 25대가 ‘가속 페달 달린 특수차(레버·인버스 ETF)’입니다. 특수차 1대는 일반차 2대 분량의 힘을 씁니다(2배 레버).
 
-- 오늘 코스피 현금 거래 중, 레버·인버스 ETF 거래는 대략 27.1% 수준
-- ETF 시장 안에서는 레버·인버스가 약 36.3%
-- ‘한 종목’ 레버(삼전·하닉)만 보면 코스피 거래의 약 2.44% — 나머지는 지수/섹터 레버
+- 오늘 코스피 현금 거래 중, 레버·인버스 ETF 거래는 대략 47.5% 수준
+- ETF 시장 안에서는 레버·인버스가 약 35.2%
+- ‘한 종목’ 레버(삼전·하닉)만 보면 코스피 거래의 약 3.84% — 나머지는 지수/섹터 레버
 - 하닉: 현물 거래 100원이면 레버 ETF가 약 9원 같이 움직임(당일 기준)
 - 삼전: 현물 100원 대비 레버 ETF 약 4원
 - 레버리지 2배 ETF를 100만 원어치 사면, 하이닉스가 1% 움직일 때 그 상품은 대략 2%를 목표로 합니다. 그래서 ‘지갑의 100만 원’이 시장에서는 ‘약 200만 원짜리 베팅’처럼 움직입니다. 우리가 쓰는 노셔널(AUM×2)이 그 의미입니다.
-- 시총 쏠림: 삼성+하닉만 코스피의 약 45.157%
+- 시총 쏠림: 삼성+하닉만 코스피의 약 44.2953%
 
 ## 전문가 — 상세
 
@@ -36,11 +36,11 @@ _Market Ear / Soc Gen AI Casino closing — quantitative mirror, not advice_
 
 | metric | value |
 |--------|------:|
-| 레버+인버스 / 전체 ETF % | 36.3 |
-| 레버+인버스 / KOSPI % | 27.1 |
-| 단일종목 LETF / KOSPI % | 2.44 |
-| 레버 TV 조 | 4.7 |
-| KOSPI TV 조 | 17.36 |
+| 레버+인버스 / 전체 ETF % | 35.2 |
+| 레버+인버스 / KOSPI % | 47.5 |
+| 단일종목 LETF / KOSPI % | 3.84 |
+| 레버 TV 조 | 3.34 |
+| KOSPI TV 조 | 7.02 |
 
 ## Product UX (목록 vs 검색)
 
@@ -55,9 +55,9 @@ _Market Ear / Soc Gen AI Casino closing — quantitative mirror, not advice_
 
 ### Concentration matters / 집중도
 
-**Conc_top2 45.2%**
+**Conc_top2 44.3%**
 
-삼성+하닉 45.2% · Top5 52.2% · Top10 59.3% · tickers Top5=['005930', '000660', '005935', '402340', '373220'] (분모=KOSPI 전체시총)
+삼성+하닉 44.3% · Top5 51.3% · Top10 58.5% · tickers Top5=['005930', '000660', '005935', '402340', '373220'] (분모=KOSPI 전체시총)
 
 > paper: elevated concentration amplifies idiosyncratic + leverage feedback
 
@@ -79,7 +79,7 @@ paper-style AUM/FF = 0.0% (paper 2.1%). 단일종목 LETF AUM/KOSPI FF = 0.0%. �
 
 ### Foreign vs retail / 외인 vs 개인
 
-**foreign -0.03조 · retail -0.06조**
+**foreign -0.24조 · retail -0.76조**
 
 scope=covered_underlyings_spot · quality=estimated
 
@@ -95,9 +95,9 @@ KR KODEX SK하이닉스단일종목레버리지 · underlying 000660 · L=2.0 ·
 
 ### Hynix wag-the-dog / 하이닉스 ETF 영향도
 
-**LETF/ADV 7.76% · IR None%**
+**LETF/ADV 9.46% · IR None%**
 
-현물 ADV 4.646조 · LETF TV 0.36조 · AUM 0.0조
+현물 ADV 2.152조 · LETF TV 0.204조 · AUM 0.0조
 
 > paper: YouTube reverse: turnover ratio + short-gamma IR
 
@@ -107,7 +107,7 @@ KR KODEX SK하이닉스단일종목레버리지 · underlying 000660 · L=2.0 ·
 
 | metric | value |
 |--------|------:|
-| KOSPI free float (USD bn, approx) | 2262.41 |
+| KOSPI free float (USD bn, approx) | 2305.84 |
 | KR all levered ETF AUM / KOSPI FF % | 0.0 |
 | KR single-stock LETF AUM / KOSPI FF % | 0.0 |
 | KR single-stock notional / covered FF % | None |
@@ -119,11 +119,11 @@ Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30
 
 | metric | value |
 |--------|------:|
-| Conc_top2 삼성+하닉 % | 45.157 |
-| Conc_top5 % | 52.2317 |
-| Conc_top10 % | 59.2711 |
+| Conc_top2 삼성+하닉 % | 44.2953 |
+| Conc_top5 % | 51.2506 |
+| Conc_top10 % | 58.5353 |
 | Top5 tickers | 005930, 000660, 005935, 402340, 373220 |
-| Top10 tickers | 005930, 000660, 005935, 402340, 373220, 009150, 207940, 005380, 032830, 068270 |
+| Top10 tickers | 005930, 000660, 005935, 402340, 373220, 009150, 207940, 005380, 032830, 028260 |
 
 ## Top 3 ETF by AUM/NAV
 
@@ -137,27 +137,27 @@ AUM≈NAV×발행좌수 프록시 (KR MarCap / HK Yahoo marketCap)
 
 ## Hynix — YouTube wag-the-dog reverse
 
-현물 ADV **4.646조** ($3.32bn) · 시총 $618.45bn · day R 0.0008
+현물 ADV **2.152조** ($1.54bn) · 시총 $594.72bn · day R 0.0008
 
-KR LETF AUM **0.0조** ($0.0bn) · 일거래 **0.36조** · 노셔널 $0.0bn
+KR LETF AUM **0.0조** ($0.0bn) · 일거래 **0.204조** · 노셔널 $0.0bn
 
 | YouTube metric | value |
 |---------------|------:|
-| LETF 일거래대금 / 현물 당일 거래대금 % | 7.76 (mid) |
+| LETF 일거래대금 / 현물 당일 거래대금 % | 9.46 (mid) |
 | LETF AUM / 하이닉스 시총 % | 0.0 |
 | LETF AUM×|L| / 유동시총 % | 0.0 |
 | 실현 IR (순합 리밸런싱 추정) % | None |
-| 인버스 ETF 거래대금 비중 % | 50.68 |
+| 인버스 ETF 거래대금 비중 % | 34.33 |
 
 ### Hynix KR LETF Top3 AUM
 
 | ticker | name | L | AUM 조 | day TV 조 |
 |--------|------|--:|------:|----------:|
-| 0193T0 | KODEX SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.118 |
-| 0195S0 | TIGER SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.058 |
+| 0193T0 | KODEX SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.100 |
+| 0195S0 | TIGER SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.033 |
 | 0194T0 | ACE SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.000 |
 
-HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 10.89% of KR cash turnover (observed) · crypto OI $0.0bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
+HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 0.0% of KR cash turnover (observed) · crypto OI $0.0bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
 
 ## Ranked leverage ETFs (click / open detail)
 
@@ -189,5 +189,5 @@ HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미�
 
 | ticker | day_R | LETF/ADV | lev% FF | wag | realized IR% |
 |--------|------:|---------:|--------:|-----|-------------:|
-| 000660 | 0.0008 | 0.0776 | None | mid | None |
-| 005930 | -0.005 | 0.0184 | None | low | None |
+| 000660 | 0.0008 | 0.0946 | None | mid | None |
+| 005930 | 0.016 | 0.0293 | None | low | None |

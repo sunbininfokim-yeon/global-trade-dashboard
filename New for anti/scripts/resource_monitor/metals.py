@@ -8,7 +8,7 @@ from pypdf import PdfReader
 from pyproj import Transformer
 
 from fetch_gem import SOURCES, verify
-from regional import MENA, SEA
+from regional import SUMMARY_REGIONS
 
 # Exact source labels only. Unsupported by-products remain in the raw fields.
 LABELS = {name: name for name in (
@@ -54,7 +54,9 @@ def icmm_site(row, iso):
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
-    regional = iso in MENA or iso in SEA
+    # Saudi Arabia joined REGIONS for GEM detail only. Its ICMM sites keep the scope of the first release, which
+    # has no dedicated smelter such as Ras Al Khair (ICMM08715). Adding one is a separate, reviewed change.
+    regional = any(iso in codes for name, codes in SUMMARY_REGIONS.items() if name != "saudi_arabia")
     if regional:
         details["group_names"] = [v.strip() for v in (group_names or "").split(";") if v.strip()]
         # These two IDs also have explicit nickel ore or refined nickel observations.
@@ -155,12 +157,18 @@ def refinery_references(cache, cross):
     return refs
 
 
+EXTRA_PRODUCTS = {"AUS": ("uranium_ore",), "NAM": ("uranium_ore",), "NER": ("uranium_ore",), "RUS": ("uranium_ore",),
+                  "KAZ": ("uranium_ore",), "UZB": ("uranium_ore",), "UKR": ("uranium_ore",),
+                  "CAN": ("uranium_ore",), "USA": ("uranium_ore",), "CHN": ("uranium_ore",), "IND": ("uranium_ore",),
+                  "CZE": ("uranium_ore",), "DEU": ("uranium_ore",)}
+
+
 def metal_index(items, iso, facilities, covered):
     sites = [f for f in facilities if f["facility_type"] in TYPES]
-    for product in PRODUCTS:
+    for product in PRODUCTS + EXTRA_PRODUCTS.get(iso, ()):
         matches = [f for f in sites if product in f["commodities"]]
         if matches:
             items[product] = dict(count=len(matches), status="ok",
                                   types=dict(sorted(Counter(f["facility_type"] for f in matches).items())))
         else:
-            items[product] = dict(count=None, status="none_in_source" if iso in covered else "not_covered")
+            items[product] = dict(count=None, status="none_in_source" if iso in covered and product in PRODUCTS else "not_covered")

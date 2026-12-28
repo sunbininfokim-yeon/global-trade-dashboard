@@ -47,6 +47,12 @@ jobs:
           set -euo pipefail
           python -u tools/ops/build_kfa_affiliates.py --cache "$RUNNER_TEMP/dart" --max-calls "$MAX_CALLS" \
             --max-minutes 270 ${GROUPS:+--groups "$GROUPS"}
+      # 발전설비(전력거래소 EPSIS)·항공기 대수(항공포털)와 비상장 발전사 목록. 실패해도 계열사 재무는 커밋한다
+      - name: Power plants and aircraft from public statistics
+        continue-on-error: true
+        env:
+          DART_API_KEY: ${{ secrets.DART_API }}
+        run: python -u tools/ops/build_kfa_operating_assets.py --cache "$RUNNER_TEMP/dart" --max-calls 150
       - name: Refuse to publish a key
         run: |
           if grep -rqF "${{ secrets.DART_API }}" 'New for anti/public/data/kfa_pecr'; then echo 'key found in output'; exit 1; fi
@@ -57,7 +63,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add 'New for anti/public/data/kfa_pecr/affiliates.json'
+          git add 'New for anti/public/data/kfa_pecr/affiliates.json' 'New for anti/public/data/kfa_pecr/operating_assets_v1.json'
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: refresh KFA unlisted affiliates"
           for attempt in 1 2 3; do

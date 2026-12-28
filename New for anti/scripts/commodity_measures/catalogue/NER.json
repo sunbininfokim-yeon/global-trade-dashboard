@@ -1,0 +1,63 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "NER",
+  "country_ko": "니제르",
+  "measures": [
+    {
+      "id": "ner-somair-nationalisation",
+      "commodities": [
+        "uranium",
+        "uranium_ore"
+      ],
+      "kind": "government_measure",
+      "name_ko": "소마이르 우라늄 광산 국유화",
+      "name_local": "Nationalisation de la Somaïr",
+      "issuers": [
+        "니제르 군사정부"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "contract"
+      ],
+      "lever": "seizure",
+      "scope": "site",
+      "summary_ko": "오라노가 지분보다 많은 우라늄을 가져갔다는 이유를 들어 국유화했다. 2026년 8월 새 국영회사에 채굴권을 줬다. 현재 생산 여부는 확인하지 못했다.",
+      "supply_effect": "unclear",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-06",
+          "action": "issued",
+          "title_ko": "소마이르 국유화",
+          "url": "https://www.fpri.org/article/2026/04/why-niger-can-seize-uranium-but-cannot-sell-it/",
+          "basis": "reported"
+        },
+        {
+          "date": "2026-08-22",
+          "action": "issued",
+          "title_ko": "국영회사에 광산 배정 (보도일)",
+          "url": "https://www.bloomberg.com/news/articles/2026-08-22/niger-awards-former-orano-operated-uranium-mine-to-state-company",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "Bloomberg",
+          "url": "https://www.bloomberg.com/news/articles/2026-08-22/niger-awards-former-orano-operated-uranium-mine-to-state-company",
+          "basis": "reported"
+        },
+        {
+          "label": "FPRI",
+          "url": "https://www.fpri.org/article/2026/04/why-niger-can-seize-uranium-but-cannot-sell-it/",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\b(?:Soma[iï]r|Orano)\\b.{0,80}\\bNiger\\b|\\bNiger\\b.{0,80}\\b(?:Soma[iï]r|Orano|uranium)\\b"
+      ]
+    }
+  ]
+}

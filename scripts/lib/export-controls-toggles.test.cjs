@@ -305,3 +305,15 @@ test('opening a country fresh starts on 수출 통제; only a card that names a 
     assert.match(h.ui.panel.innerHTML, /class="ec-items"/);
     assert.doesNotMatch(h.ui.panel.innerHTML, /class="uss-section"/);
 });
+
+test('a change without a read original sits under the official text, marked auxiliary', () => {
+    const h = harness({ docInput: { ...doc, controls: doc.controls.map((c) => (c.id === 'idn-coal-single-gate'
+        ? { ...c, measure_ko: '공식 본문', pending_update: { date: '2026-12-16', note_ko: '<b>새 규칙</b>', checked_at: '2026-12-23', sources: [{ label: '보도', url: 'https://example.org/a' }] } }
+        : { ...c, pending_update: undefined })) } });
+    h.ui.selected = 'IDN';
+    h.renderCountryPanel('IDN');
+    const html = h.ui.panel.innerHTML;
+    assert.ok(html.indexOf('공식 본문') >= 0 && html.indexOf('공식 본문') < html.indexOf('보조 · 원문 확인 전'));
+    assert.equal(html.split('보조 · 원문 확인 전').length, 2);
+    assert.ok(!html.includes('<b>새 규칙</b>'));
+});

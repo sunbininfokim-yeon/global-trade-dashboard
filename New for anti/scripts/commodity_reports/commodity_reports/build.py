@@ -18,7 +18,7 @@ from . import newsfilter
 from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id, fetch_fas_gain_pages, fetch_source, parse_fas_gain_cards, parse_feed, parse_html_list
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
-from .tag import CommodityTagger, CountryTagger, Tagged, tag_report
+from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -129,7 +129,7 @@ def load_trusted_outlets() -> List[str]:
     return list(load_json(path).get("trusted_domains") or []) if path.exists() else []
 
 
-def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any]], trusted: List[str]):
+def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any]], trusted: List[str], dropped=None):
     """Aggregator items from an outlet we do not list never get tagged.
 
     Only a fresh, still-unresolved aggregator link is checked; a carried item
@@ -143,6 +143,8 @@ def drop_untrusted_outlets(raw: List[RawReport], by_src: Dict[str, Dict[str, Any
         if src.get("item_publisher") and newsfilter.is_google_news_url(r.url):
             if not newsfilter.trusted_outlet(r.publisher_url, trusted):
                 domains[newsfilter.registrable_domain(r.publisher_url or "") or "(no outlet named)"] += 1
+                if dropped:
+                    dropped(r, "untrusted_outlet")
                 continue
         kept.append(r)
     return kept, sum(domains.values()), domains
@@ -328,6 +330,26 @@ def previous_raws(
     return out
 
 
+# Google answered 429 in 3 of 8 builds when 25 searches went out back to back (2026-12-26).
+GNEWS_PAUSE = 4.0          # seconds between two searches
+GNEWS_COOL_DOWN = 60.0     # after a refusal, once
+GNEWS_PAUSED = "paused: Google News asked us to slow down"
+
+
+def _asks_google(source: Dict[str, Any]) -> bool:
+    """A Google News search. newsfilter.is_google_news_url knows only the article links inside one."""
+    return "//news.google.com/" in (source.get("url") or "")
+
+
+def google_news_turns(sources: List[Dict[str, Any]], turn: int) -> List[Dict[str, Any]]:
+    """Same sources, but a different Google search goes first each build, so a refusal never hits the same ones."""
+    spots = [i for i, s in enumerate(sources) if _asks_google(s)]
+    out = list(sources)
+    for k, spot in enumerate(spots):
+        out[spot] = sources[spots[(k + turn) % len(spots)]]
+    return out
+
+
 def _collect_live(
     sources: List[Dict[str, Any]], *, ua: str, timeout: float, max_per: int,
     carried: Optional[Dict[str, List[RawReport]]] = None,
@@ -335,9 +357,27 @@ def _collect_live(
     raw: List[RawReport] = []
     status: List[Dict[str, Any]] = []
     carried = carried or {}
-    for s in sources:
-        res = fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per,
-                           known=carried.get(s["id"]))
+    asked_google, refused = False, 0
+    for s in google_news_turns(sources, int(time.time() // (4 * 3600))):
+        def fetch(s=s):
+            return fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per, known=carried.get(s["id"]))
+
+        if not _asks_google(s):
+            res = fetch()
+        elif refused >= 2:
+            # Told twice: leave Google alone until the next build; last good headlines carry over.
+            res = {"source_id": s["id"], "ok": False, "count": 0, "items": [], "error": GNEWS_PAUSED}
+        else:
+            if asked_google:
+                time.sleep(GNEWS_PAUSE)
+            asked_google = True
+            res = fetch()
+            if "429" in str(res.get("error") or ""):
+                refused += 1
+                if refused == 1:
+                    time.sleep(GNEWS_COOL_DOWN)
+                    res = fetch()
+                    refused += "429" in str(res.get("error") or "")
         raw.extend(res["items"])
         row = {"source_id": res["source_id"], "ok": res["ok"], "count": res["count"],
                "error": res["error"], "mode": "live"}
@@ -398,6 +438,22 @@ def _recency_sort_key(report: ScoredReport) -> tuple:
     return (has_date, report.published_at or "")
 
 
+MINED_KEYS = {"coal": ("thermal_coal", "met_coal"), **{k: (k,) for k in (
+    "iron_ore", "bauxite", "chromium", "cobalt", "copper", "gold", "graphite", "lead", "lithium", "manganese",
+    "nickel", "platinum", "rare_earths", "silver", "tin", "zinc", "uranium_ore")}}
+
+
+def mined_by_country() -> Dict[str, List[str]]:
+    """ISO3 -> what the country mines, from the resource monitor's facility counts."""
+    path = CONFIG.parents[2] / "public" / "data" / "resource_monitor" / "index.json"
+    try:
+        rows = load_json(path)
+    except (OSError, ValueError):
+        return {}
+    return {iso: [c for key, names in MINED_KEYS.items() if ((row or {}).get(key) or {}).get("count") for c in names]
+            for iso, row in rows.items() if isinstance(row, dict)}
+
+
 def build_index(
     reports: List[ScoredReport], *, per_bucket: int, skip_sources: Iterable[str] = ()
 ) -> Dict[str, Dict[str, List[str]]]:
@@ -419,7 +475,8 @@ def build_index(
     skip = set(skip_sources)
     index: Dict[str, Dict[str, List[str]]] = {}
     for r in sorted(reports, key=lambda x: -x.importance):
-        if r.source_id in skip:
+        # A mining-wide step would sit on a dozen windows; the measures card shows it instead.
+        if r.source_id in skip or r.mine_wide:
             continue
         buckets = r.countries if r.scope == "country" else [GLOBAL_BUCKET]
         for commodity in r.commodities:
@@ -516,6 +573,7 @@ def build_commodity_reports(
     now: Optional[datetime] = None,
     previous_path: Optional[Path] = None,
     news_resolver=None,
+    drop_log: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     sources_cfg = load_json(CONFIG / "sources.json")
@@ -545,6 +603,8 @@ def build_commodity_reports(
             sources, ua=ua, timeout=timeout, max_per=max_per,
             carried=previous_raws(previous, sources, now),
         )
+        if any(s.get("error") == GNEWS_PAUSED for s in feed_status):
+            news_resolver = None   # new links wait too; the addresses already known still work
     else:
         raw, feed_status = [], [{"source_id": "_", "ok": False, "count": 0,
                                  "error": "no_fetch", "mode": "none"}]
@@ -563,13 +623,30 @@ def build_commodity_reports(
     # 2027 Tickets & Pricing") are marketing, not news: dropped from every news source.
     news_noise = re.compile(sources_cfg["news_title_exclude"], re.I) if sources_cfg.get("news_title_exclude") else None
     noise_ids = {sid for sid, s in by_src.items() if s.get("publisher_type") == "news"} if news_noise else set()
+
+    drop_counts: Dict[str, Counter] = {}
+
+    def dropped(r: RawReport, reason: str) -> None:
+        """Every news headline that goes no further says why (logs/dropped_headlines.json)."""
+        if (by_src.get(r.source_id) or {}).get("publisher_type") != "news":
+            return
+        drop_counts.setdefault(r.source_id, Counter())[reason] += 1
+        if drop_log is not None:
+            drop_log.append({"id": hashlib.sha1(f"{r.source_id}|{r.title}".encode()).hexdigest()[:12], "date": (r.published_at or now.isoformat())[:10],
+                             "source_id": r.source_id, "outlet": newsfilter.registrable_domain(r.publisher_url or r.url or ""),
+                             "reason": reason, "title": r.title})
+
     if exclusions or noise_ids:
-        raw = [r for r in raw if not (
-            (r.source_id in exclusions and exclusions[r.source_id].search(r.title))
-            or (r.source_id in noise_ids and news_noise.search(r.title)))]
+        kept = []
+        for r in raw:
+            if (r.source_id in exclusions and exclusions[r.source_id].search(r.title)) or (r.source_id in noise_ids and news_noise.search(r.title)):
+                dropped(r, "title_rule")
+            else:
+                kept.append(r)
+        raw = kept
     # News outlets: an aggregator item from an outlet we do not list is dropped
     # before anything is spent on it (config/news_outlets.json).
-    raw, untrusted_n, untrusted_domains = drop_untrusted_outlets(raw, by_src, load_trusted_outlets())
+    raw, untrusted_n, untrusted_domains = drop_untrusted_outlets(raw, by_src, load_trusted_outlets(), dropped)
     news_stats: Dict[str, Any] = {"resolved_new": 0, "resolved_cached": 0, "unresolved": 0, "outlet_mismatch": 0,
                                   "skipped_known": 0, "deferred": 0}
     # Links already judged not worth showing (folded into another outlet's
@@ -581,7 +658,7 @@ def build_commodity_reports(
         it["src_ref"]: it["url"]
         for it in (previous or {}).get("items") or [] if it.get("src_ref") and it.get("url")
     }
-    if news_resolver is None and fetch_live and not fixture_dir:
+    if news_resolver is None and fetch_live and not fixture_dir and not any(s.get("error") == GNEWS_PAUSED for s in feed_status):
         news_resolver = make_gnews_resolver(ua, timeout)
     notes = annotate_raws(raw, by_src, previous, annotator)
     gemini_status = {
@@ -594,6 +671,7 @@ def build_commodity_reports(
     scored: List[ScoredReport] = []
     unclassified = 0
     rejected = 0
+    mined = mined_by_country()
     for r in raw:
         note = notes.get(report_id(r)) or {}
         tagged = tag_report(
@@ -621,16 +699,25 @@ def build_commodity_reports(
         # dropped like any untagged item.
         if r.commodity_scope:
             tagged.commodities = [c for c in tagged.commodities if c in r.commodity_scope]
+        head = "" if r.commodity_scope or r.fixed_commodities else mine_wide_head(r.title)
+        wide = False
+        if head and not commodity_tagger.tag(head):
+            where = country_tagger.tag(head) or ([r.default_country] if r.default_country else [])
+            if len(where) == 1 and mined.get(where[0]):
+                tagged.commodities, tagged.countries, tagged.scope, wide = list(mined[where[0]]), where, "country", True
         item = scorer.score(r, tagged, now=now)
+        if item is not None:
+            item.mine_wide = wide
         # No commodity this dashboard tracks, or rejected outright (photo
-        # galleries etc.) -- dropped, not queued anywhere. A review loop over
-        # what got dropped is a real feature; it isn't built yet, so there is
-        # nothing here pretending to be one.
+        # galleries etc.) -- dropped. News headlines are logged with the reason;
+        # `commodity_measures/measures.py review` reads the log.
         if item is None:
             if not tagged.commodities:
                 unclassified += 1
+                dropped(r, "no_commodity")
             else:
                 rejected += 1
+                dropped(r, "not_market_news")
             continue
         if note.get("en"):
             item.title_en = note["en"]
@@ -645,23 +732,28 @@ def build_commodity_reports(
                 news_stats["resolved_cached"] += 1
             elif ref in skip_refs:
                 news_stats["skipped_known"] += 1
+                dropped(r, "seen_before")
                 new_skip.add(ref)
                 continue
             elif news_resolver is None:
                 news_stats["unresolved"] += 1
+                dropped(r, "no_article_address")
                 continue
             elif asked >= RESOLVE_BUDGET:
                 # A first run over a long backlog: the rest wait for the next build.
                 news_stats["deferred"] += 1
+                dropped(r, "waits_for_next_run")
                 continue
             else:
                 asked += 1
                 direct = news_resolver(item.url)
                 if not direct:
                     news_stats["unresolved"] += 1
+                    dropped(r, "no_article_address")
                     continue
                 if not newsfilter.same_outlet(direct, r.publisher_url):
                     news_stats["outlet_mismatch"] += 1
+                    dropped(r, "outlet_mismatch")
                     new_skip.add(ref)
                     continue
                 news_stats["resolved_new"] += 1
@@ -710,7 +802,15 @@ def build_commodity_reports(
     boards = build_boards(reports)
     referenced = {rid for buckets in index.values() for ids in buckets.values() for rid in ids}
     referenced |= {rid for ids in boards.values() for rid in ids}
+    # On no window by design; commodity_measures reads these from the item list.
+    referenced |= {r.id for r in reports if r.mine_wide}
     items = [r.to_item() for r in reports if r.id in referenced]
+    # A feed that brings in headlines and shows none must be visible at a glance.
+    shown = Counter(it["source_id"] for it in items)
+    for row in feed_status:
+        if (by_src.get(row.get("source_id")) or {}).get("publisher_type") == "news":
+            row["published"] = shown.get(row["source_id"], 0)
+            row["dropped"] = dict(drop_counts.get(row["source_id"], {}))
     # The publisher's own site, so the card's agency name links there (the
     # title already links the report itself). A source's "home" wins; else
     # the scheme and host of the URL it is collected from.

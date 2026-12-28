@@ -1,28 +1,33 @@
 {
  "notes": [
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
-  "2026-12-11: JS-rendered list pages (KTC, EU TRON, KOSA, CISA, SEAISI) rendered in Chrome, with the XHR/fetch calls they make."
+  "2026-12-26: WASDE and World Bank CMO files for scripts/commodity_outlooks/wasde_cmo_outlook.py. The January WASDE answers 200 with a not-yet-available page until its release."
  ],
  "targets": [
   {
-   "group": "stainless",
-   "id": "worldstainless_feed_body",
-   "url": "https://worldstainless.org/feed/",
-   "show_body": 2500
+   "group": "outlooks",
+   "id": "wasde_xml",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.xml"
   },
   {
-   "group": "stainless",
-   "id": "worldstainless_release_guess",
-   "url": "https://worldstainless.org/media/press-releases/stainless-steel-melt-shop-production-increases-by-4-2-in-the-first-nine-months-of-2026/",
-   "context": [
-    "thousand",
-    "Europe",
-    "China",
-    "Total",
-    "Q3",
-    "Region"
-   ],
-   "context_width": 900
+   "group": "outlooks",
+   "id": "wasde_pdf",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf"
+  },
+  {
+   "group": "outlooks",
+   "id": "wasde_next",
+   "url": "https://www.usda.gov/oce/commodity/wasde/wasde0127.xml"
+  },
+  {
+   "group": "outlooks",
+   "id": "cmo_search",
+   "url": "https://openknowledge.worldbank.org/server/api/discover/search/objects?query=%22Commodity%20Markets%20Outlook%22&dsoType=item&sort=dc.date.issued,DESC&size=5"
+  },
+  {
+   "group": "outlooks",
+   "id": "cmo_pdf",
+   "url": "https://openknowledge.worldbank.org/server/api/core/bitstreams/ae1d039f-e6b0-4656-9e5f-7ca8f186436d/content"
   }
  ]
 }

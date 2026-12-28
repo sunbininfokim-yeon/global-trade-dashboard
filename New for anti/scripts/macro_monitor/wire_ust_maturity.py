@@ -202,6 +202,14 @@ def main() -> int:
             print(f"FAILED outlook: {exc}", file=sys.stderr)
             failed += 1
         try:
+            um.add_ati_panel(card, months, um.fetch_soma_bills())
+        except Exception as exc:  # noqa: BLE001
+            print(f"FAILED ATI: {exc}", file=sys.stderr)
+            failed += 1
+            old_p = next((x for x in (prev or {}).get("panels", []) if x["id"] == "ati"), None)
+            if old_p:
+                card["panels"].insert(0, old_p)
+        try:
             rdiff = refunding_diff(feed)
             if rdiff:
                 card["refunding_diff"] = rdiff

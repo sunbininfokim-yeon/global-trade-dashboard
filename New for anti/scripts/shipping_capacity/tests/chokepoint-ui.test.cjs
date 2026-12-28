@@ -229,7 +229,7 @@ test('shipping views are grouped into question tabs with sub-tabs', () => {
   const groups = source.match(/const VIEW_GROUPS = \[([\s\S]*?)\n  \];/)[1];
   assert.deepEqual(
     [...groups.matchAll(/label: '([^']+)'/g)].map(match => match[1]),
-    ['컨테이너 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)', '트레이딩 (데모)'],
+    ['화물 흐름', '초크포인트', '선대·항로', '탈탄소 규제 비용', '벙커(선박유)', '트레이딩 (데모)'],
   );
   for (const target of ['shipping_global', 'shipping_fleet', 'shipping_routes', 'shipping_arctic', 'shipping_chokepoints', 'shipping_intra_asia',
     'shipping_simulator', 'shipping_regcost', 'shipping_carbon', 'shipping_fueleu', 'shipping_netzero']) {
@@ -333,4 +333,109 @@ test('global container flow page reads the engine output and does not invent tra
   // Ocean trade lanes come from the engine, each direction separately.
   assert.match(page, /mix\.trade_lanes\?\.flows/);
   assert.match(page, /반대 방향/);
+});
+
+test('flow pages: a clicked lane opens its voyage box, with sailing days on every lane list', () => {
+  const box = source.slice(source.indexOf('const renderGlobalFlowsInto'), source.indexOf('const renderBulkFlowsInto'));
+  const bulk = source.slice(source.indexOf('const renderBulkFlowsInto'), source.indexOf('const renderGlobalFlows = '));
+  for (const page of [box, bulk]) {
+    assert.match(page, /\$\{voyageHtml\(\)\}/);
+    assert.match(page, /통상 기간/);
+    assert.match(page, /querySelector\('\.flow-voyage'\)\?\.scrollIntoView/);
+  }
+  // The benchmark-route and timecharter tables carry the days too.
+  assert.equal(bulk.match(/평균 통상 편도/g).length, 2);
+  // Bulk voyages, ships and port days come from the engine output, not the browser.
+  assert.match(bulk, /mix\.port_days_per_round_trip/);
+  assert.match(bulk, /row\.voyages \+= p\.voyages/);
+  // Usual days carry a weather allowance, kept in one place for monthly data later.
+  assert.match(source, /const seaMargin = \(lane, ship, month = isWeek\(\) \? 'week' : flowMonth, from = null\) =>/);
+  // This week's file is used only while it is current.
+  assert.match(source, /Date\.parse\(seaWeek\?\.valid_to \|\| ''\) > Date\.now\(\)/);
+  assert.match(source, /lazyJson\('\/public\/data\/sea_state_monthly_v1\.json'\)/);
+  assert.match(box, /linerMonthStrip\(/); // a liner's days are fixed: the months show fuel instead
+  assert.match(bulk, /monthStrip\(/);
+  // The container numbers are sailing arithmetic and say so.
+  assert.match(box, /선사 운항표가 아닙니다/);
+});
+
+test('a liner keeps its days: weather, delays and detours turn into speed and fuel', () => {
+  const start = source.indexOf('  const BOX_VOYAGE = '), end = source.indexOf('  const pctChange = ');
+  assert.ok(start > 0 && end > start);
+  const { linerCase, linerDays } = new Function('lazyJson', 'asArray', 'formatNumber',
+    `${source.slice(start, end)}; return { linerCase, linerDays };`)(() => () => null, x => Array.isArray(x) ? x : [], String);
+  const lane = { a: 'X', b: 'Y', distance_nm: 9600 }; // no wave data: flat 5%
+  const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-6, `${x} vs ${y}`);
+  near(linerDays(lane), 25 * 1.05);
+  const plan = linerCase(lane);
+  near(plan.fuel, 1); near(plan.speedKn, 16);
+  // Rougher sea, same days: fuel rises with the cube of the speed needed.
+  near(linerCase(lane, { margin: 0.10 }).fuel, Math.pow(1.10 / 1.05, 3));
+  // A day late: fewer days at sea, so fuel goes with the square of the speed.
+  const late = linerCase(lane, { lateDays: 1 });
+  near(late.days, 25.25); near(late.fuel, Math.pow(26.25 / 25.25, 2));
+  // The fuel block prices the voyage at the speed made good, so both show the same tonnes.
+  const madeGood = lane.distance_nm / (linerDays(lane) * 24);
+  near(lane.distance_nm / (madeGood * 24) * 88, linerDays(lane) * 88);
+  assert.match(source, /speedKn: madeGoodKn, burnPerSeaDay: mrvBurn, ecaSharePct/);
+  // The Cape instead of Suez cannot be made up by speed.
+  assert.equal(linerCase(lane, { extraNm: 3300 }).ok, false);
+  assert.equal(linerCase({ ...lane, distance_nm: 300 }, { lateDays: 2 }).ok, false);
+});
+
+test('zooming a flow map keeps the point under the pointer and stays inside the world', () => {
+  const start = source.indexOf('  const GF_MAX_ZOOM = '), end = source.indexOf('  const gfWrap = ', start);
+  assert.ok(start > 0 && end > start);
+  const GMAP = { W: 960, H: 450 };
+  const zoom = new Function('GMAP', 'gY', `${source.slice(start, end)}; return gfZoomAt;`)(GMAP, y => y);
+  const under = (v, x, y) => [v.lon0 + x / GMAP.W * 360 / v.k, v.ty + y / v.k];
+  const near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} vs ${b}`));
+  const full = { k: 1, ty: 0, lon0: -100 };
+  const once = zoom(full, 2, 600, 200);
+  assert.equal(once.k, 2);
+  near(under(once, 600, 200), under(full, 600, 200));
+  const twice = zoom(once, 1.5, 100, 300);
+  near(under(twice, 100, 300), under(once, 100, 300));
+  // Limits: never past the world's edge, never beyond the largest scale.
+  const out = zoom(twice, 0.01, 0, 450);
+  assert.deepEqual([out.k, out.ty], [1, 0]);
+  assert.equal(zoom(full, 1000, 0, 0).k, 8);
+});
+
+test('both flow maps share the zoom and the country toggle', () => {
+  assert.equal(source.match(/bindMapView\(mapEl, view, \{/g).length, 2);
+  assert.match(source, /countryToggle\(sorted, groups, c => c\.lane_group, origin, openGroup, 'gflow'\)/);
+  assert.match(source, /countryToggle\(sortedCountries, asArray\(mix\.groups\), c => c\.group, origin, openGroup, 'bflow'\)/);
+  assert.equal(source.match(/gfView = GF_FULL;/g).length, 4); // start + after each of the three maps draws (container, bulk, Korean coal)
+});
+
+test('container view opens on the liner trades, and no view is preset to Korea', () => {
+  // A plain top-N of port lanes is half intra-Asia; the opening map takes each trade's largest.
+  assert.match(source, /const LINER_TRADES = ROUTE_PICKS\.filter\(x => x\.lanes\)/);
+  for (const [a, b] of [['east_asia', 'north_america'], ['east_asia', 'europe'], ['europe', 'north_america'], ['europe', 'africa'], ['north_america', 'latin_america']]) {
+    assert.match(source, new RegExp(`a: '${a}', b: '${b}', lanes: \\d`));
+  }
+  assert.doesNotMatch(source, /laneFlows\.slice\(0, 40\)/);
+  assert.doesNotMatch(source, /iso: 'KOR'|\? 'KOR' :|id: 'kor_us'/);
+});
+
+test('Korean coal is shown port by port and says what the data cannot tell', () => {
+  assert.match(source, /lazyJson\('\/public\/data\/korea_coal_v1\.json'\)/);
+  assert.match(source, /어느 적재항에서 얼마가 한국으로 왔는지는 무료 공개 자료에 없어/);
+  assert.match(source, /sea: 'kr_coal'/);
+});
+
+test('a country opens with exports and imports together, told apart by colour', () => {
+  // Korea imports coal and exports none: a one-way default left its coal map empty.
+  assert.equal((source.match(/let direction = 'both';/g) || []).length, 2);
+  assert.match(source, /dirToggle\('bflow-direction', direction/);
+  assert.match(source, /dirToggle\('gflow-direction', direction/);
+  const [out, inn] = [...source.matchAll(/id: '(?:out|in)', name: '[^']+', short: '[^']+', color: '(#[0-9a-f]{6})'/g)].map(m => m[1]);
+  assert.ok(out && inn && out !== inn);
+});
+
+test('widening the bulk map to every lane never drops a benchmark lane', () => {
+  // Both views were cut at 45 lines, so "all lanes" lost the smaller benchmark ones.
+  assert.match(source, /withFeatured = list => featuredOn\(\) \? list : \[\.\.\.list\.slice\(0, mapMax\(\)\), \.\.\.list\.slice\(mapMax\(\)\)\.filter\(r => featuredLanes\(\)\.has\(r\.key\)\)\]/);
+  assert.match(source, /origin === ALL \? list : list\.slice\(0, mapMax\(\)\)/);
 });

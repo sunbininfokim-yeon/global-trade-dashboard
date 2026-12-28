@@ -1,0 +1,47 @@
+name: Refresh US executive board
+
+# 정책 › 미국 › 행정부: department reports, presidential directives, Federal
+# Register rules and bills, joined per department.
+# Script: New for anti/scripts/us_executive/build.py (README there)
+# Output: New for anti/public/data/us_executive/*.json
+
+on:
+  schedule:
+    - cron: '41 11,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-executive-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet beautifulsoup4 'pypdf[crypto]'
+      - name: Unit tests
+        working-directory: New for anti/scripts/us_executive
+        run: python -m unittest discover -s tests -v
+      - name: Build
+        working-directory: New for anti/scripts/us_executive
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        run: python build.py --inspect
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'New for anti/public/data/us_executive' 'New for anti/scripts/us_executive/state'
+          git commit -m 'chore: refresh US executive board' || exit 0
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"

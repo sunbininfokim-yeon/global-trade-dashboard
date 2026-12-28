@@ -7,6 +7,7 @@ Any failed discovery/download/contract/regression leaves public output intact.
 import argparse
 import hashlib
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -60,7 +61,7 @@ def main():
         print(json.dumps({'latest_month': month, 'points': len(points), 'bilateral_available': False}))
         return 0
     except (OSError, ValueError, KeyError) as exc:
-        print(f'GASTAT bulletin not published: {type(exc).__name__}: {exc}')
+        print(f'GASTAT bulletin not published: {type(exc).__name__}: {exc}', file=sys.stderr)
         return 2
 
 

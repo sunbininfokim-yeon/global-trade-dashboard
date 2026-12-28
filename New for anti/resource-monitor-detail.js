@@ -1,0 +1,1215 @@
+// 자원 모니터 상세 자료 -- lazy loaders and HTML for the parts that sit next to
+// the facility records: monthly national series, individual wells, prospects /
+// offshore areas, dated ownership history.
+//
+// resource-monitor.js owns state, map and events; this file only turns the
+// published JSON into series, point lists and HTML. Everything is reached from
+// resource_monitor/manifest.json (file keys, regional_detail) and matched by
+// ISO3 or facility id -- never by country name.
+//
+// Rules kept here:
+//  - series with different definitions or units are drawn separately, never
+//    summed, joined or converted;
+//  - STEO outlook months are not drawn (history only);
+//  - a missing month is a gap in the line, a reported 0 is drawn as 0;
+//  - ownership without a source year is labelled as such, older records go
+//    under 과거 기록 and never replace the current owner line.
+(() => {
+    const BASE = '/public/data/';
+    const RM = 'resource_monitor/';
+    const pending = new Map();
+    const done = new Map(); // path -> data, or null when the file failed
+
+    const load = (path) => {
+        if (done.get(path)) return Promise.resolve(done.get(path));
+        if (!pending.has(path)) {
+            pending.set(path, fetch(BASE + path, { cache: 'no-cache' })
+                .then((r) => { if (!r.ok) throw new Error(`${path} ${r.status}`); return r.json(); })
+                .then((d) => { done.set(path, d); return d; })
+                .catch((err) => { console.error('[ResourceMonitor] load failed', path, err); done.set(path, null); return null; })
+                .finally(() => pending.delete(path)));
+        }
+        return pending.get(path);
+    };
+    const peek = (path) => done.get(path);
+    const loadAll = (paths) => Promise.all(paths.filter((p) => done.get(p) === undefined || done.get(p) === null).map(load));
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (v) => {
+        if (v == null || !Number.isFinite(Number(v))) return '—';
+        const n = Number(v);
+        return Math.abs(n) >= 100 ? Math.round(n).toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { maximumFractionDigits: 3 });
+    };
+
+    // ---- which files a country needs ------------------------------------
+    const regionsOf = (manifest, iso) => {
+        const out = Object.entries(manifest?.regional_detail || {}).filter(([, list]) => list.includes(iso)).map(([k]) => k);
+        if (iso === 'SAU' && !out.includes('mena')) out.push('mena'); // listed under country_summary.additional_countries
+        return out;
+    };
+    const isEnergy = (c) => c === 'oil_gas' || c === 'oil' || c === 'gas';
+
+    const REGION_FILES = {
+        mena: ['mena_sea_supply'], southeast_asia: ['mena_sea_supply'], africa: ['africa_supply'],
+        latin_america: ['latin_america_supply', 'latin_primary'], russia: ['russia_supply'], oceania: ['oceania_supply'], cis_central_asia: [],
+        ukraine: [], mongolia: [], north_america: ['port_cargo'], northeast_asia: ['northeast_asia_supply'], south_asia: [], saudi_arabia: [], europe: [],
+    };
+    const REGION_MONTHLY = {
+        mena: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'], southeast_asia: ['mena_sea_steo_v1', 'mena_sea_monthly_v1'],
+        africa: ['africa_monthly_v1'], latin_america: ['latin_monthly_v1'], russia: ['russia_monthly_v1'], oceania: ['oceania_monthly_v1'],
+        cis_central_asia: ['cis_monthly_v1'], ukraine: ['ukr_mng_monthly_v1'], mongolia: ['ukr_mng_monthly_v1'],
+        northeast_asia: ['northeast_asia_monthly_v1'],
+        north_america: ['north_america_monthly_v1'], south_asia: ['south_asia_monthly_v1'], saudi_arabia: [], europe: ['europe_monthly_v1'],
+    };
+    const REGION_WELLS = {
+        mena: ['mena_sea'], southeast_asia: ['mena_sea'], africa: ['IHFC'], russia: ['IHFC'], latin_america: ['latin_america'], oceania: ['oceania'],
+        cis_central_asia: ['cis'], ukraine: ['ukr_mng'], mongolia: ['ukr_mng'], north_america: [], northeast_asia: ['northeast_asia'], south_asia: ['south_asia'], saudi_arabia: [], europe: ['europe'],
+    };
+    // National statistics offices' own monthly files (states / provinces inside).
+    const DOMESTIC = { USA: 'usa_domestic_v1', CAN: 'can_domestic_v1', MEX: 'mex_domestic_v1' };
+    // Eurostat and Sodir, one small file per country. No file for the United Kingdom and Kosovo (reuse terms).
+    for (const iso of 'ALB AUT BEL BGR BIH CYP CZE DEU DNK ESP EST FIN FRA GRC HRV HUN IRL ISL ITA LTU LUX LVA MKD MLT MNE NLD NOR POL PRT ROU SRB SVK SVN SWE TUR'.split(' ')) DOMESTIC[iso] = `europe_domestic/${iso}`;
+    const domesticPath = (iso) => (DOMESTIC[iso] ? `energy_production/${DOMESTIC[iso]}.json` : null);
+    const TH = { oil: 'thoil_v1', gas: 'thgas_v1', cond: 'thcond_v1' };
+    const supplyPath = (manifest, key) => (manifest?.[key] ? RM + manifest[key] : null);
+    const wellIndexes = (manifest, iso) => {
+        const dirs = regionsOf(manifest, iso).flatMap((r) => REGION_WELLS[r] || []);
+        if (iso === 'BRA') dirs.push('BRA');
+        if (iso === 'COL' || iso === 'VEN') dirs.push('SGC');
+        if (iso === 'THA') dirs.push('THA');
+        return [...new Set(dirs)];
+    };
+
+    const pathsFor = (manifest, iso, commodity) => {
+        const regs = regionsOf(manifest, iso);
+        const p = [supplyPath(manifest, 'prospects'), ...regs.flatMap((r) => REGION_FILES[r] || []).map((k) => supplyPath(manifest, k))];
+        if (isEnergy(commodity)) {
+            p.push('energy_production/monthly_v1.json');
+            for (const r of regs) for (const f of REGION_MONTHLY[r] || []) p.push(`energy_production/${f}.json`);
+            if (iso === 'BRA') p.push('energy_production/BRA_states_v1.json');
+            if (iso === 'MEX') p.push('energy_production/north_america_monthly_v1.json');
+            if (iso === 'THA') for (const f of Object.values(TH)) p.push(`energy_production/${f}.json`);
+            for (const d of wellIndexes(manifest, iso)) p.push(`wells/${d}/index.json`);
+        }
+        p.push(domesticPath(iso));
+        if (iso === 'MEX') p.push(supplyPath(manifest, 'port_cargo'));
+        return [...new Set(p.filter(Boolean))];
+    };
+    const supply = (manifest, key) => (manifest?.[key] ? peek(RM + manifest[key]) : null) || null;
+
+    // ---- series ---------------------------------------------------------
+    const COLOR = { oil: '#338ced', gas: '#e76624', rig: '#00a888' };
+    const pointsOf = (months, at = 0) => Object.entries(months || {})
+        .map(([m, row]) => [m, Array.isArray(row) ? row[at] : row])
+        .filter(([, v]) => v != null && Number.isFinite(Number(v)))
+        .map(([m, v]) => [m, Number(v)])
+        .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+
+    // ---- domestic statistics (United States, Canada, Mexico) -------------
+    // Own definitions and units, so each stays its own card. `part` = one grade
+    // of a total that is already shown.
+    const DOM = {
+        oil_state: { ko: '원유(미국 국내 통계)', unit: '천 배럴/일', kind: 'oil' },
+        gas_dry: { ko: '건성 천연가스', unit: '백만 입방피트/월', kind: 'gas' },
+        gas_marketed: { ko: '시장 출하 천연가스(액체분 포함)', unit: '백만 입방피트/월', kind: 'gas', note: '건성 가스보다 범위가 넓어 서로 더하지 않습니다.' },
+        coal_month: { ko: '석탄', unit: '천 쇼트톤/월', kind: 'coal', note: '최근 몇 달은 광산 조사로 바뀌기 전의 EIA 추정치일 수 있습니다.' },
+        coal_state: { ko: '석탄 광산 생산', unit: '쇼트톤/년' },
+        uranium: { ko: '우라늄 정광(U3O8)', unit: '백만 파운드/년' },
+        oil_total: { ko: '원유 생산 합계(역청·합성원유 포함)', unit: 'm³/월', kind: 'oil' },
+        oil_light: { ko: '경질·중질(中質) 원유', unit: 'm³/월', kind: 'oil', part: true },
+        oil_heavy: { ko: '중질(重質) 원유', unit: 'm³/월', kind: 'oil', part: true },
+        oil_bitumen: { ko: '비개질 역청(오일샌드)', unit: 'm³/월', kind: 'oil', part: true },
+        oil_synthetic: { ko: '합성원유', unit: 'm³/월', kind: 'oil', part: true },
+        oil_condensate: { ko: '콘덴세이트(원유 합계에 없음)', unit: 'm³/월', kind: 'oil', part: true },
+        oil_pentanes: { ko: '펜탄 플러스(원유 합계에 없음)', unit: 'm³/월', kind: 'oil', part: true },
+        gas_marketable: { ko: '판매 가능 천연가스', unit: '천 m³/월', kind: 'gas' },
+        coal_total: { ko: '석탄', unit: '천 톤/월', kind: 'coal' },
+        mx_gold: { ko: '금', unit: 'kg/월' }, mx_silver: { ko: '은', unit: 'kg/월' }, mx_lead: { ko: '납', unit: '톤/월' }, mx_copper: { ko: '구리', unit: '톤/월' },
+        mx_zinc: { ko: '아연', unit: '톤/월' }, mx_coal: { ko: '비점결탄', unit: '톤/월' }, mx_iron_ore: { ko: '철광석 펠릿', unit: '톤/월' },
+        mx_manganese: { ko: '망간', unit: '톤/월' }, mx_graphite: { ko: '흑연', unit: '톤/월' },
+        eu_crude: { ko: '원유 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'oil', note: '무게 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.' },
+        eu_gas: { ko: '천연가스 국내 생산(Eurostat)', unit: '백만 m³/월', kind: 'gas' },
+        eu_hard_coal: { ko: '경질탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal', note: '갈탄과 열량이 달라 더하지 않습니다.' },
+        eu_brown_coal: { ko: '갈탄 국내 생산(Eurostat)', unit: '천 톤/월', kind: 'coal' },
+        no_oil: { ko: '원유 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의·단위가 달라 더하지 않습니다.' },
+        no_gas: { ko: '천연가스 판매 가능량(노르웨이 Sodir)', unit: '십억 Sm³/월', kind: 'gas', note: '노르웨이 대륙붕 전체입니다. 다른 출처와 정의가 달라 더하지 않습니다.' },
+        no_ngl: { ko: '천연가스액 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
+        no_condensate: { ko: '콘덴세이트 판매 가능량(노르웨이 Sodir)', unit: '백만 Sm³/월', kind: 'oil', part: true },
+    };
+    const DOM_AREA = { USA: '주', CAN: '주·준주' };
+    const domesticSeries = (iso, commodity) => (peek(domesticPath(iso))?.series || [])
+        .filter((s) => (commodity === 'oil_gas' ? s.commodity === 'oil' || s.commodity === 'gas' : s.commodity === commodity));
+    const periodAt = (item, i, monthly) => (monthly ? mLabel(mIndex(item.start) + i) : String(Number(item.start) + i));
+    const areaPoints = (s, area) => {
+        const item = s.areas[area];
+        return (item?.values || []).map((v, i) => [periodAt(item, i, s.frequency === 'M'), v]).filter(([, v]) => v != null);
+    };
+    const domesticSource = (iso, s) => {
+        const x = peek(domesticPath(iso))?.sources?.[s.source];
+        return x ? `${x.dataset}(${x.collected} 수집)` : s.source;
+    };
+    const domesticCard = (iso, s) => {
+        const d = DOM[s.key] || {};
+        const hidden = s.withheld?.[s.national]?.length;
+        const note = [d.note, s.note_ko, s.preliminary_from ? `${s.preliminary_from}부터 잠정치입니다.` : '', hidden ? `출처가 공개하지 않은 달 ${hidden}개는 비워 두었습니다(0이 아님).` : ''].filter(Boolean).join(' ');
+        return { key: `dom-${s.key}`, kind: d.kind, color: COLOR[d.kind] || '#94a3b8', title: d.ko || s.basis, unit: d.unit || s.unit, source: domesticSource(iso, s), note: note || null, points: areaPoints(s, s.national) };
+    };
+    /** Latest value of every state or province. Suppressed is said, not zero. */
+    const domesticAreasHtml = (iso, s) => {
+        const names = [...new Set([...Object.keys(s.areas), ...Object.keys(s.withheld || {})])].filter((a) => a !== s.national);
+        if (!names.length) return '';
+        const d = DOM[s.key] || {};
+        const all = areaPoints(s, s.national);
+        const latest = all[all.length - 1][0];
+        const rows = names.map((a) => {
+            const pts = areaPoints(s, a);
+            const hit = pts.find(([p]) => p === latest);
+            const last = pts[pts.length - 1];
+            const hidden = s.withheld?.[a]?.includes(latest);
+            return [a, hit ? hit[1] : null, hidden ? '출처 비공개(0이 아님)' : last ? `자료 없음 · 마지막 ${last[0]} ${fmt(last[1])}` : '자료 없음'];
+        }).sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1) || a[0].localeCompare(b[0]));
+        return `<details class="rm-table"><summary>${DOM_AREA[iso] || '지역'}별 ${esc(d.ko || s.basis)} · ${latest}</summary><div class="rm-table-box"><table class="rm-metrics"><thead><tr><th>${DOM_AREA[iso] || '지역'}</th><th>${esc(d.unit || s.unit)}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td class="rm-num">${r[1] == null ? `<span class="rm-dim">${esc(r[2])}</span>` : fmt(r[1])}</td></tr>`).join('')}</tbody></table></div>
+            <p class="rm-small rm-dim">출처 ${esc(domesticSource(iso, s))}</p></details>`;
+    };
+    const domesticAnnualHtml = (iso, s) => {
+        const d = DOM[s.key] || {};
+        const pts = areaPoints(s, s.national);
+        const last = pts[pts.length - 1];
+        const rows = [...pts.map(([y, v]) => [y, fmt(v)]), ...(s.withheld?.[s.national] || []).map((y) => [y, '출처 비공개(W)'])].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+        return `<div class="rm-nat"><div class="rm-nat-head"><span>${esc(d.ko || s.basis)}</span><span class="rm-nat-v">${fmt(last[1])} <em>${esc(d.unit || s.unit)}</em> <small>${last[0]}</small></span></div>
+            ${s.withheld?.[s.national] ? `<p class="rm-small">${s.withheld[s.national].map(esc).join(', ')}년은 출처가 비공개(W)로 두었습니다. 0이 아닙니다.</p>` : ''}
+            <div class="rm-small rm-dim">연간 · 출처 ${esc(domesticSource(iso, s))}</div>${tableHtml(['연도', d.unit || s.unit], rows)}${domesticAreasHtml(iso, s)}</div>`;
+    };
+    const domesticMinesHtml = (iso, commodity) => {
+        const m = commodity === 'coal' ? peek(domesticPath(iso))?.coal_mines : null;
+        if (!m) return '';
+        return `<details class="rm-table"><summary>석탄광별 생산량 ${m.year} · 상위 50곳 / 생산 ${fmt(m.producing)}곳</summary><div class="rm-table-box"><table class="rm-metrics"><thead><tr><th>광산(운영사)</th><th>쇼트톤</th></tr></thead><tbody>${m.rows.slice(0, 50).map((r) => `<tr><td>${esc(r[1])}<br><span class="rm-dim">${esc(r[5])} · ${esc(r[2])}</span></td><td class="rm-num">${fmt(r[6])}</td></tr>`).join('')}</tbody></table></div>
+            <p class="rm-small rm-dim">출처에 좌표가 없어 지도와 시설 목록에는 연결하지 않았습니다. 출처 ${esc(domesticSource(iso, { source: m.source }))}</p></details>`;
+    };
+    const domesticTables = (iso, commodity) => domesticSeries(iso, commodity).map((s) => (s.frequency === 'A' ? domesticAnnualHtml(iso, s) : domesticAreasHtml(iso, s))).join('') + domesticMinesHtml(iso, commodity);
+    /** Coal and metals, for the countries with a monthly national file. */
+    const domesticOnlyHtml = (iso, commodity, months) => {
+        if (!DOMESTIC[iso]) return '';
+        const doc = peek(domesticPath(iso));
+        if (doc === undefined) return '<section class="rm-sec"><h4>국내 통계</h4><p class="rm-small rm-dim">불러오는 중…</p></section>';
+        const list = domesticSeries(iso, commodity);
+        if (!list.length) return doc === null ? '<section class="rm-sec"><h4>국내 통계</h4><p class="rm-small rm-warn">국내 통계 파일을 불러오지 못했습니다.</p></section>' : '';
+        const monthly = list.filter((s) => s.frequency === 'M');
+        return `<section class="rm-sec"><h4>${monthly.length ? '월간 생산량' : '국내 통계'} <span class="rm-tag">국가 합계</span></h4>
+            ${monthly.length ? rangeHtml(months) : ''}${monthly.map((s) => seriesCard(domesticCard(iso, s), months)).join('')}${domesticTables(iso, commodity)}</section>`;
+    };
+
+    const EIA = '미국 에너지정보청(EIA)';
+    /** Monthly national series for one country; each entry keeps its own basis and unit. */
+    const monthlySeries = (manifest, iso, commodity) => {
+        const out = [];
+        const push = (s) => { if (s.points.length) out.push(s); };
+        const get = (f) => peek(`energy_production/${f}.json`);
+        const wantOil = commodity !== 'gas';
+        const wantGas = commodity !== 'oil';
+        const latin = supply(manifest, 'latin_primary');
+        if (wantOil) {
+            const m = get('monthly_v1');
+            push({ key: 'eia', kind: 'oil', title: '원유(리스 콘덴세이트 포함)', unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, points: pointsOf(m?.countries?.[iso]) });
+            for (const [f, node] of [['mena_sea_steo_v1', get('mena_sea_steo_v1')], ['africa_monthly_v1', get('africa_monthly_v1')?.steo], ['cis_monthly_v1', get('cis_monthly_v1')?.steo], ['north_america_monthly_v1', get('north_america_monthly_v1')?.steo]]) {
+                const c = node?.countries?.[iso];
+                if (c) push({ key: `steo-${f}`, kind: 'oil', title: '원유(STEO)', unit: c.unit === 'million barrels per day' ? '백만 배럴/일' : c.unit, source: `${EIA} 단기 에너지 전망 · 실적 구간만`, note: `${c.last_historical}까지 실적입니다. 그 뒤 전망 구간은 그리지 않습니다. 위 시계열과 정의·단위가 달라 잇거나 더하지 않습니다.`, points: pointsOf(c.history).filter(([p]) => p <= c.last_historical) });
+            }
+            if (iso === 'BRA') push({ key: 'anp-oil', kind: 'oil', title: '원유(ANP 월보)', unit: '배럴/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.oil]))) });
+        }
+        if (wantGas && iso === 'BRA') push({ key: 'anp-gas', kind: 'gas', title: '천연가스(ANP 월보)', unit: '천 m³/일', source: '브라질 석유청(ANP) 월간 생산 보고', points: pointsOf(Object.fromEntries(Object.entries(latin?.BRA?.monthly?.months || {}).map(([k, v]) => [k, v.gas]))) });
+        const tw = iso === 'TWN' ? get('northeast_asia_monthly_v1')?.official?.TWN : null;
+        for (const [k, kind, on, title] of [['crude', 'oil', wantOil, '원유 자체 생산(정부 통계)'], ['natural_gas', 'gas', wantGas, '천연가스 자체 생산(정부 통계)']]) {
+            if (tw && on) push({ key: `tw-${k}`, kind, title, unit: '천 석유환산톤/월', source: '대만 경제부 에너지서 월간 에너지 공급', note: '에너지 환산 단위라 EIA의 배럴 값과 비교하거나 더하지 않습니다.', points: pointsOf(tw.series[k]) });
+        }
+        const extra = [];
+        for (const s of domesticSeries(iso, commodity)) if (s.frequency === 'M') (DOM[s.key]?.part ? extra : out).push(domesticCard(iso, s));
+        const seen = new Set();
+        const addX = (title, node, note) => {
+            const pts = pointsOf(node?.countries?.[iso]);
+            if (!pts.length || seen.has(title)) return;
+            seen.add(title);
+            extra.push({ key: `x-${title}`, kind: 'oil', title, unit: '천 배럴/일', source: `${EIA} 국제 석유 월간`, note, points: pts });
+        };
+        for (const n of [get('mena_sea_monthly_v1'), get('africa_monthly_v1')?.ngpl, get('latin_monthly_v1'), get('oceania_monthly_v1'), get('russia_monthly_v1')?.ngpl, get('cis_monthly_v1')?.ngpl, get('ukr_mng_monthly_v1')?.ngpl, get('north_america_monthly_v1')?.ngpl, get('northeast_asia_monthly_v1')?.ngpl, get('south_asia_monthly_v1')?.ngpl, get('europe_monthly_v1')?.ngpl]) {
+            addX('천연가스액(NGPL)', n, '가스 처리 과정에서 나온 액체입니다. 원유나 천연가스 생산량이 아닙니다.');
+        }
+        const ru = get('russia_monthly_v1');
+        addX('원유·NGPL·기타 액체 합(출처 집계)', ru?.crude_ngpl_other);
+        addX('석유·기타 액체 총계(출처 집계)', ru?.total_petroleum_liquids);
+        return { main: out, extra };
+    };
+
+    // ---- line chart -----------------------------------------------------
+    // One series, one axis. Charts that share `group` move their crosshair
+    // together (rig count above, production below).
+    const charts = new Map();
+    let chartSeq = 0;
+    const W = 320;
+    const PAD = { l: 38, r: 8, t: 8, b: 16 };
+    const mIndex = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;
+    const mLabel = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+    const niceMax = (v) => {
+        if (!(v > 0)) return 1;
+        const p = 10 ** Math.floor(Math.log10(v));
+        return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((k) => k * p).find((x) => x >= v * 0.999) || v;
+    };
+    const tick = (v) => (v >= 10000 ? `${(v / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}K` : v.toLocaleString('ko-KR', { maximumFractionDigits: 3 }));
+
+    const clip = (points, months) => {
+        if (!months || !points.length) return points;
+        const from = mIndex(points[points.length - 1][0]) - months + 1;
+        return points.filter(([m]) => mIndex(m) >= from);
+    };
+
+    const chartSvg = (s, { height = 104, domain = null, group = null } = {}) => {
+        const pts = s.points;
+        const id = `rmc${chartSeq += 1}`;
+        const x0 = domain ? domain[0] : mIndex(pts[0][0]);
+        const x1 = domain ? domain[1] : mIndex(pts[pts.length - 1][0]);
+        const max = niceMax(Math.max(...pts.map((p) => p[1])));
+        const X = (i) => PAD.l + (x1 === x0 ? 0.5 : (i - x0) / (x1 - x0)) * (W - PAD.l - PAD.r);
+        const Y = (v) => PAD.t + (1 - v / max) * (height - PAD.t - PAD.b);
+        let d = '';
+        let prev = null;
+        for (const [m, v] of pts) {
+            const i = mIndex(m);
+            // A month the source does not have breaks the line.
+            d += `${prev !== null && i - prev === 1 ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`;
+            prev = i;
+        }
+        const lone = pts.filter(([m], k) => {
+            const i = mIndex(m);
+            return (k === 0 || i - mIndex(pts[k - 1][0]) !== 1) && (k === pts.length - 1 || mIndex(pts[k + 1][0]) - i !== 1);
+        });
+        const last = pts[pts.length - 1];
+        const years = [];
+        const y0 = Math.ceil(x0 / 12);
+        const y1 = Math.floor(x1 / 12);
+        const step = Math.max(1, Math.ceil((y1 - y0 + 1) / 5));
+        for (let y = y0; y <= y1; y += step) years.push(y);
+        charts.set(id, { pts: new Map(pts.map(([m, v]) => [mIndex(m), v])), x0, x1, X, Y, unit: s.unit, title: s.title, height, group });
+        return `<div class="rm-chart" data-rmc="${id}"${group ? ` data-rmc-group="${group}"` : ''}>
+            <svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(s.title)} ${esc(pts[0][0])}–${esc(last[0])}, 최근 ${fmt(last[1])} ${esc(s.unit)}">
+                ${[0, max / 2, max].map((v) => `<line class="rm-c-grid" x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="rm-c-t" x="${PAD.l - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${tick(v)}</text>`).join('')}
+                ${years.map((y) => `<text class="rm-c-t" x="${X(y * 12).toFixed(1)}" y="${height - 4}" text-anchor="${X(y * 12) > W - 24 ? 'end' : 'middle'}">${y}</text>`).join('')}
+                <path d="${d}" fill="none" stroke="${s.color || COLOR[s.kind]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                ${lone.map(([m, v]) => `<circle cx="${X(mIndex(m)).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2" fill="${s.color || COLOR[s.kind]}"/>`).join('')}
+                <circle class="rm-c-end" cx="${X(mIndex(last[0])).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="4" fill="${s.color || COLOR[s.kind]}"/>
+                <g class="rm-c-hover" visibility="hidden"><line class="rm-c-cross" y1="${PAD.t}" y2="${height - PAD.b}"/><circle class="rm-c-end" r="4" fill="${s.color || COLOR[s.kind]}"/></g>
+            </svg><div class="rm-c-tip" hidden></div></div>`;
+    };
+
+    const tableHtml = (cols, rows, label = '표로 보기') => `<details class="rm-table"><summary>${label}</summary><div class="rm-table-box"><table class="rm-metrics"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="rm-num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+
+    const seriesCard = (s, months) => {
+        const pts = clip(s.points, months);
+        const last = pts[pts.length - 1];
+        const head = `<div class="rm-nat-head"><span>${esc(s.title)}</span><span class="rm-nat-v">${fmt(last[1])} <em>${esc(s.unit)}</em> <small>${last[0]}</small></span></div>`;
+        const src = `<div class="rm-small rm-dim">출처 ${esc(s.source)} · ${pts[0][0]}–${last[0]}${s.note ? ` · ${esc(s.note)}` : ''}</div>`;
+        if (s.points.every((p) => p[1] === 0)) {
+            return `<div class="rm-nat">${head}<p class="rm-small">출처가 전 기간 <b>0으로 보고</b>했습니다(자료 미확보가 아님).</p>${src}</div>`;
+        }
+        return `<div class="rm-nat">${head}${chartSvg({ ...s, points: pts })}${src}${tableHtml(['월', s.unit], pts.slice().reverse().map(([m, v]) => [m, fmt(v)]))}</div>`;
+    };
+
+    /** Pointer over a chart: crosshair + value in it and in its group. */
+    const onChartMove = (e) => {
+        const el = e.target.closest?.('[data-rmc]');
+        if (!el) { clearHover(e.currentTarget); return; }
+        const c = charts.get(el.dataset.rmc);
+        const box = el.querySelector('svg').getBoundingClientRect();
+        if (!c || !box.width) return;
+        const vx = (e.clientX - box.left) / box.width * W;
+        const i = Math.round(c.x0 + (vx - PAD.l) / (W - PAD.l - PAD.r) * (c.x1 - c.x0));
+        const idx = Math.max(c.x0, Math.min(c.x1, i));
+        const peers = c.group ? [...e.currentTarget.querySelectorAll(`[data-rmc-group="${c.group}"]`)] : [el];
+        if (!c.group) clearHover(e.currentTarget, el);
+        for (const p of peers) {
+            const k = charts.get(p.dataset.rmc);
+            if (!k) continue;
+            const v = k.pts.get(idx);
+            const g = p.querySelector('.rm-c-hover');
+            const x = k.X(idx);
+            g.setAttribute('visibility', 'visible');
+            const ln = g.querySelector('line');
+            ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+            const dot = g.querySelector('circle');
+            dot.setAttribute('visibility', v == null ? 'hidden' : 'inherit');
+            if (v != null) { dot.setAttribute('cx', x); dot.setAttribute('cy', k.Y(v)); }
+            const tip = p.querySelector('.rm-c-tip');
+            tip.hidden = false;
+            tip.innerHTML = `<span>${mLabel(idx)}</span> <b>${v == null ? '자료 없음' : `${fmt(v)} ${esc(k.unit)}`}</b>`;
+            tip.classList.toggle('is-left', x > W / 2);
+        }
+    };
+    const clearHover = (root, keep) => {
+        for (const p of root?.querySelectorAll?.('[data-rmc]') || []) {
+            if (p === keep) continue;
+            p.querySelector('.rm-c-hover')?.setAttribute('visibility', 'hidden');
+            const t = p.querySelector('.rm-c-tip');
+            if (t) t.hidden = true;
+        }
+    };
+
+    // ---- rig count against production -----------------------------------
+    const rigLabel = (manifest, iso, fallback) => {
+        for (const key of ['mena_sea_supply']) {
+            const r = supply(manifest, key)?.rig_keys;
+            if (r && iso in r) return r[iso];
+        }
+        for (const key of ['oceania_supply', 'latin_america_supply']) {
+            const c = supply(manifest, key)?.countries?.[iso];
+            if (c) return c.rig_key;
+        }
+        if (iso === 'USA') return 'United States of America'; // rig_count_v1.json key
+        if (iso === 'CAN') return 'Canada';
+        if (iso === 'RUS' && supply(manifest, 'russia_supply')?.rig_count?.status === 'not_covered') return null;
+        return fallback;
+    };
+
+    const compareHtml = (manifest, iso, commodity, rig, label, months) => {
+        const kind = commodity === 'gas' ? 'gas' : 'oil';
+        const base = rig?.by_country?.[label];
+        const split = rig?.by_country_drill_for?.[label]?.[kind];
+        const prod = monthlySeries(manifest, iso, kind).main[0];
+        const word = kind === 'gas' ? '가스' : '원유';
+        const wrap = (body) => `<section class="rm-sec"><h4>리그 수와 생산량 비교 <span class="rm-tag">국가 합계</span></h4>${body}</section>`;
+        if (!base?.length || !split) return wrap(`<p class="rm-small rm-dim">Baker Hughes 자료에 이 나라의 ${word} 리그 구분이 없어 비교하지 않습니다(미확보 · 0이 아님).</p>`);
+        if (!prod) return wrap(`<p class="rm-small rm-dim">이 나라의 월간 ${word} 생산량을 확보하지 못해 비교하지 않습니다. 연간 값은 월간 리그 수와 섞지 않습니다.</p>`);
+        const rigPts = base.map((p, i) => [p.period, split[i]]).filter((p) => p[1] != null && Number.isFinite(Number(p[1])));
+        const end = Math.max(mIndex(rigPts[rigPts.length - 1][0]), mIndex(prod.points[prod.points.length - 1][0]));
+        const start = Math.max(end - (months || 9999) + 1, Math.min(mIndex(rigPts[0][0]), mIndex(prod.points[0][0])));
+        const from = Math.max(start, mIndex(rigPts[0][0]), mIndex(prod.points[0][0]));
+        const domain = [from, end];
+        const inD = (l) => l.filter(([m]) => mIndex(m) >= from && mIndex(m) <= end);
+        const a = inD(rigPts);
+        const b = inD(prod.points);
+        if (a.length < 2 || b.length < 2) return wrap('<p class="rm-small rm-dim">두 자료가 겹치는 기간이 짧아 비교하지 않습니다.</p>');
+        const group = `cmp${chartSeq}`;
+        const saudi = iso === 'SAU' ? ' 2024-01의 리그 수 급증은 출처의 집계 방식 변경이며 실제 시추 급증이 아닙니다.' : '';
+        const rows = [];
+        const am = new Map(a);
+        const bm = new Map(b);
+        for (let i = end; i >= from; i -= 1) rows.push([mLabel(i), fmt(am.get(mLabel(i))), fmt(bm.get(mLabel(i)))]);
+        return wrap(`<div class="rm-nat">
+            <div class="rm-c-name"><i style="background:${COLOR.rig}"></i>${word} 시추 리그 수 (기)</div>
+            ${chartSvg({ title: `${word} 시추 리그 수`, unit: '기', color: COLOR.rig, points: a }, { height: 84, domain, group })}
+            <div class="rm-c-name"><i style="background:${COLOR[kind]}"></i>${esc(prod.title)} (${esc(prod.unit)})</div>
+            ${chartSvg({ ...prod, points: b }, { height: 84, domain, group })}
+            <div class="rm-small rm-dim">같은 달끼리 위아래로 맞췄습니다. 단위가 달라 축을 겹치지 않았고, 리그 수로 생산량을 추정하지 않습니다.${saudi} 출처 Baker Hughes · ${esc(prod.source)}</div>
+            ${tableHtml(['월', '리그(기)', prod.unit], rows)}</div>`);
+    };
+
+    // Brazil: reported monthly volume by state, land and sea apart.
+    const statesHtml = (iso, commodity) => {
+        if (iso !== 'BRA') return '';
+        const d = peek('energy_production/BRA_states_v1.json');
+        if (!d) return '';
+        const use = Object.values(d.series).filter((s) => (s.product === 'PETRÓLEO' ? commodity !== 'gas' : commodity !== 'oil'));
+        return use.map((s) => {
+            const rows = [];
+            let latest = '';
+            for (const bySide of Object.values(s.states)) for (const mm of Object.values(bySide)) for (const m of Object.keys(mm)) if (m > latest) latest = m;
+            for (const [st, bySide] of Object.entries(s.states)) for (const [side, mm] of Object.entries(bySide)) {
+                rows.push([st, side === 'MAR' ? '해상' : '육상', mm[latest] ? mm[latest][0] : null]);
+            }
+            rows.sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
+            const unit = s.unit === '1000 m³' ? '천 m³' : s.unit;
+            return `<details class="rm-table"><summary>주별 ${s.product === 'PETRÓLEO' ? '원유' : '천연가스'} 생산량 · ${latest} (${unit}/월)</summary>
+                <div class="rm-table-box"><table class="rm-metrics"><thead><tr><th>주</th><th>구분</th><th>${unit}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td class="rm-num">${r[2] == null ? '자료 없음' : fmt(r[2])}</td></tr>`).join('')}</tbody></table></div>
+                <p class="rm-small rm-dim">출처 브라질 석유청(ANP) · 월 물량이며 위 일평균 값과 단위가 다릅니다.</p></details>`;
+        }).join('');
+    };
+
+    // Thailand: DMF source groups. One line per source row group and block.
+    // records: the CSV record numbers (last column) reviewed as this one field;
+    // the same group name also holds rows of other blocks.
+    const thaiGroupSeries = (product, name, records) => {
+        const d = peek(`energy_production/${TH[product]}.json`);
+        const only = records && new Set(records);
+        const rows = d?.groups?.[name]?.filter((r) => !only || only.has(r[5]));
+        if (!rows) return [];
+        const by = new Map();
+        for (const r of rows) {
+            const k = r[2] || '';
+            if (!by.has(k)) by.set(k, []);
+            const v = r[1] == null || r[1] === '' ? NaN : Number(String(r[1]).replace(/,/g, ''));
+            if (Number.isFinite(v)) by.get(k).push([r[0], v]);
+        }
+        const out = [];
+        for (const [block, all] of by) {
+            // Two rows for one month in one block (e.g. 23 days and 7 days): the
+            // source gives no monthly figure, so that month stays empty.
+            const seen = new Map();
+            for (const [m] of all) seen.set(m, (seen.get(m) || 0) + 1);
+            const split = [...seen].filter(([, n]) => n > 1).map(([m]) => m).sort();
+            const pts = all.filter(([m]) => seen.get(m) === 1).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+            if (!pts.length) continue;
+            const note = [d.rate_basis ? '' : '일 단위인지 월 단위인지 출처에 적혀 있지 않습니다.', split.length ? `${split.join(', ')}은 출처에 값이 두 개라 비웠습니다.` : ''].filter(Boolean).join(' ');
+            const ko = { oil: '원유', gas: '천연가스', cond: '콘덴세이트' }[product];
+            out.push({ key: `th-${product}-${name}-${block}`, kind: product === 'gas' ? 'gas' : 'oil', title: `${ko} · ${name.trim()}${block ? ` (${block})` : ''}`, unit: d.unit === 'barrels' ? '배럴(출처 표기)' : d.unit, source: '태국 광물연료국(DMF)', note: note || null, points: pts });
+        }
+        return out;
+    };
+
+    const RANGES = [[36, '3년'], [120, '10년'], [0, '전체']];
+    const rangeHtml = (months) => `<div class="rm-ranges" role="group" aria-label="기간">${RANGES.map(([n, l]) => `<button type="button" class="rm-range${months === n ? ' is-on' : ''}" data-rm-range="${n}" aria-pressed="${months === n}">${l}</button>`).join('')}</div>`;
+
+    const nationalMonthlyHtml = (manifest, iso, commodity, months) => {
+        if (!isEnergy(commodity)) return domesticOnlyHtml(iso, commodity, months);
+        const paths = pathsFor(manifest, iso, commodity);
+        if (paths.some((p) => peek(p) === undefined)) return '<section class="rm-sec"><h4>월간 생산량</h4><p class="rm-small rm-dim">월간 자료를 불러오는 중…</p></section>';
+        const { main, extra } = monthlySeries(manifest, iso, commodity);
+        const failed = peek('energy_production/monthly_v1.json') === null;
+        const missing = [];
+        if (commodity !== 'gas' && !main.some((s) => s.kind === 'oil')) missing.push('원유');
+        if (commodity !== 'oil' && !main.some((s) => s.kind === 'gas')) missing.push('천연가스');
+        return `<section class="rm-sec"><h4>월간 생산량 <span class="rm-tag">국가 합계 · 실적</span></h4>
+            ${main.length || extra.length ? rangeHtml(months) : ''}
+            ${main.map((s) => seriesCard(s, months)).join('')}
+            ${failed ? '<p class="rm-small rm-warn">월간 자료 파일을 불러오지 못했습니다.</p>' : missing.length ? `<p class="rm-small rm-dim">월간 ${missing.join('·')} 생산량은 확보하지 못했습니다(미확보 · 0이 아님).</p>` : ''}
+            ${extra.length ? `<details class="rm-refs"><summary>${iso === 'CAN' ? '세부 유종·관련 액체' : '관련 액체 생산량'} ${extra.length}종</summary>${extra.map((s) => seriesCard(s, months)).join('')}</details>` : ''}
+            ${statesHtml(iso, commodity)}${domesticTables(iso, commodity)}</section>`;
+    };
+
+    // ---- wells ----------------------------------------------------------
+    // class of a well for colour: 'live' only when the source's own status
+    // says producing/active at its snapshot; 'hist' for old exploration sites.
+    const LIVE = new Set(['PRODUZINDO', 'PRODUZINDO E INJETANDO', 'ACTIVE', 'PRODUCING HYDROCARBONS', 'PRODUCTOR']);
+    const WELL_CLASS = {
+        live: { ko: '출처 표기 생산·활동', color: [0, 168, 136] },
+        other: { ko: '그 밖·상태 미상', color: [148, 163, 184] },
+        hist: { ko: '과거 탐사 시추 지점', color: [152, 135, 239] },
+    };
+    const wellSets = (manifest, iso) => {
+        const out = [];
+        const add = (key, label, dir, names, asOf, cls) => {
+            const idx = peek(`wells/${dir}/index.json`);
+            const hit = Object.entries(idx?.shards || {}).filter(([k]) => names(k));
+            if (hit.length) out.push({ key, label, asOf, cls, paths: hit.map(([k]) => `wells/${dir}/${k}`), count: hit.reduce((s, [, n]) => s + n, 0) });
+        };
+        for (const dir of wellIndexes(manifest, iso)) {
+            if (dir === 'BRA') add('bra', '브라질 석유청 유정', 'BRA', () => true, '2026-03 상태 기준');
+            else if (dir === 'SGC') add('sgc', '콜롬비아 지질조사국 유정', 'SGC', (k) => k.startsWith(`${iso}/`), '2022-10 기록');
+            else if (dir === 'IHFC') add('hist', '과거 탐사 시추 지점', 'IHFC', (k) => k === `${iso}.json`, '현재 상태 미상', 'hist');
+            else if (dir === 'THA') {
+                const idx = peek('wells/THA/index.json');
+                if (idx) out.push({ key: 'tha', label: '태국 DMF 시추 등록부', count: Object.values(idx.shards).reduce((s, n) => s + n, 0), paths: [], blocked: '좌표 기준계가 확인되지 않아 지도에 표시하지 않습니다' });
+            } else {
+                add('hist', '과거 탐사 시추 지점', dir, (k) => k === `${iso}/ihfc.json`, '현재 상태 미상', 'hist');
+                add('active', '정부 유정 목록(활동 표기)', dir, (k) => k.startsWith(`${iso}/active`), '수집 시점 표기');
+                add('other', '정부 유정 목록(그 밖)', dir, (k) => k.startsWith(`${iso}/other`), '수집 시점 표기');
+                add('inventory', '정부 유정 목록', dir, (k) => k.startsWith(`${iso}/inventory`), '수집 시점 표기');
+                const sum = peek(`wells/${dir}/index.json`)?.summaries?.[iso];
+                if (sum) out.push({ key: 'summary', label: sum.label_ko, count: sum.count, paths: [], blocked: sum.note_ko });
+                const named = peek(`wells/${dir}/index.json`)?.named_wells;
+                if (named?.path?.startsWith(`${iso}/`)) out.push({ key: 'named', label: '명칭 확인 시추공(USGS)', asOf: '2022년 자료', cls: 'hist', paths: [`wells/${dir}/${named.path}`], count: named.count });
+            }
+        }
+        if (iso === 'ECU') {
+            const w = supply(manifest, 'latin_primary')?.ECU?.wells;
+            if (w?.length) out.push({ key: 'ecu', label: '살리나스 지역 유정 표본', asOf: '2026-04 자료 · 전국 목록 아님', inline: w, paths: [], count: w.length });
+        }
+        return out;
+    };
+    const wellsReady = (set) => (set.inline || set.paths.every((p) => Array.isArray(peek(p))));
+    const wellRows = (set) => (set.inline || set.paths.flatMap((p) => peek(p) || []));
+    const wellClass = (w, set) => set.cls || (LIVE.has(w.status_raw) ? 'live' : 'other');
+    /** Zoom at which a set is drawn: long lists wait for a closer view. */
+    const wellZoom = (set) => (set.count > 1000 ? 5 : 3.5);
+
+    const wellHtml = (w, set, months) => {
+        const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v == null || v === '' ? '<span class="rm-dim">출처에 없음</span>' : esc(v)}</span></div>`;
+        const idx = w.id?.startsWith('anp:') ? peek('wells/BRA/index.json') : null;
+        const cards = [];
+        if (idx) {
+            const defs = [[1, '원유', 'm³/월', 'oil'], [2, '콘덴세이트', 'm³/월', 'oil'], [3, '수반가스', '천 m³/월', 'gas'], [4, '비수반가스', '천 m³/월', 'gas']];
+            for (const [at, title, unit, kind] of defs) {
+                const points = pointsOf(w.volumes, at);
+                if (points.some((p) => p[1] > 0)) cards.push(seriesCard({ title, unit, kind, points, source: 'ANP 유정별 월 물량(2024년 이후)' }, months));
+            }
+            for (const [at, title, unit, kind] of [[1, '원유 일평균', '배럴/일', 'oil'], [2, '천연가스 일평균', '천 m³/일', 'gas']]) {
+                const points = pointsOf(w.monthly, at);
+                if (points.some((p) => p[1] > 0)) cards.push(seriesCard({ title, unit, kind, points, source: 'ANP 2023년 일평균', note: '월 물량과 단위가 달라 이어 붙이지 않습니다.' }, 0));
+            }
+        }
+        const refs = w.references?.length ? w.references.join(', ') : null;
+        return `<div class="rm-detail">
+            <p class="rm-type"><span class="rm-dot" style="--c:rgb(${WELL_CLASS[wellClass(w, set)].color.join(',')})"></span>개별 시추공 · ${esc(set.label)}</p>
+            <h3>${esc(w.name || w.id)}</h3>
+            ${kv('상태(원문)', w.status_raw)}${kv('자료 시점', set.asOf)}${kv('유형(원문)', w.type_raw)}${kv('운영사', w.operator)}${kv('유전', w.field)}
+            ${kv('위치', `${fmt(w.location?.lat)}, ${fmt(w.location?.lon)}${w.location?.setting === 'offshore' ? ' · 해상' : ''}`)}
+            <h4>유정 생산량 <span class="rm-tag rm-tag-fac">이 유정만</span></h4>
+            ${cards.length ? cards.join('') : '<p class="rm-small rm-dim">이 유정의 생산량은 확보하지 못했습니다(0이 아님).</p>'}
+            <p class="rm-small rm-src">${refs ? `근거 문헌 ${esc(refs)}<br>` : ''}<span class="rm-dim">ID ${esc(w.id)}</span></p></div>`;
+    };
+
+    // ---- prospects, reference points, offshore areas --------------------
+    const STAGE_KO = { discovered: '발견·미개발', 'in-development': '개발 중', proposed: '제안·계획', mothballed: '장기 휴지', shelved: '보류' };
+    const stagesOf = (manifest, iso) => {
+        const by = supply(manifest, 'prospects')?.countries?.[iso]?.by_stage || {};
+        const map = new Map();
+        for (const [st, ids] of Object.entries(by)) for (const id of ids) map.set(id, [...(map.get(id) || []), st]);
+        return map;
+    };
+    const areasFor = (manifest, iso) => Object.entries(supply(manifest, 'prospects')?.areas || {})
+        .filter(([, a]) => a.parties?.includes(iso)).map(([id, a]) => ({ id, ...a }));
+    const AREA_KIND = { joint_regime: '공동개발구역', exploration_block: '탐사 광구', tender_area: '입찰 대상 구역' };
+    const outlinesFor = (manifest) => supply(manifest, 'mena_sea_supply')?.field_outlines || {};
+
+    /** Geological / deposit points that are not operating facilities. */
+    const refPoints = (manifest, iso, commodity) => {
+        const out = [];
+        const hit = (c) => (isEnergy(commodity) ? (commodity === 'oil_gas' ? c === 'oil' || c === 'gas' : c === commodity) : c === commodity);
+        if (iso === 'AUS') {
+            for (const m of supply(manifest, 'prospects')?.australia_minerals || []) {
+                if ((m.commodities || []).some(hit)) out.push({ id: m.id, name: m.name, location: m.location, kind: { deposit: '광상(미개발)', development: '개발 단계', care: '관리·휴지' }[m.stage] || m.stage, raw: `${m.status_raw} · ${m.commodities_raw}`, source: '호주 지구과학청(GA)' });
+            }
+        }
+        const usgs = supply(manifest, 'mena_sea_supply')?.usgs_observations || [];
+        for (const u of usgs) if (u.country_iso3 === iso && hit(u.commodity)) out.push({ id: u.id, name: u.name, location: u.location, kind: { Exploration: '탐사 지점', Deposits: '광상', Development: '개발 지점' }[u.layer] || u.layer, raw: [u.status_raw, u.source_year].filter(Boolean).join(' · '), source: 'USGS' });
+        if (commodity === 'rare_earths') {
+            const g = iso === 'RUS' ? supply(manifest, 'russia_supply')?.rare_earth_geology
+                : (supply(manifest, 'latin_america_supply')?.countries?.[iso] || supply(manifest, 'northeast_asia_supply')?.countries?.[iso])?.rare_earth_geology;
+            for (const [id, p] of Object.entries(g?.points || {})) out.push({ id: `ree:${id}`, name: p.name, location: p.location, kind: { Deposit: '광상', Showing: '징후', Occurrence: '산출지' }[p.category_raw] || p.category_raw, raw: p.production_raw, source: 'USGS 희토류 산출지 DB(2018)' });
+        }
+        return out;
+    };
+    const refProjects = (manifest, iso, commodity) => {
+        const af = supply(manifest, 'africa_supply');
+        const pick = (l) => (l || []).filter((p) => p.country_iso3 === iso && (p.commodity === commodity || (isEnergy(commodity) && ['oil', 'gas'].includes(p.commodity))));
+        return { projects: pick(af?.projects), events: pick(af?.events), output: (af?.reported_output || []).filter((o) => o.country_iso3 === iso && o.metrics.some((m) => m.commodity === commodity)) };
+    };
+
+    const areasHtml = (manifest, iso, commodity) => {
+        if (!isEnergy(commodity)) return '';
+        const list = areasFor(manifest, iso);
+        const src = manifest?.sources || {};
+        return `<section class="rm-sec"><h4>해상 광구·공동개발구역</h4>${list.length ? `<ul class="rm-areas">${list.map((a) => `<li><b>${esc(a.name)}</b> <span class="rm-dim">${AREA_KIND[a.kind] || esc(a.kind)}</span>
+            ${a.geometry ? '' : '<br><span class="rm-warn">확인된 경계 좌표가 없어 지도에 그리지 않습니다.</span>'}
+            ${a.treaty_url ? ` · <a href="${esc(a.treaty_url)}" target="_blank" rel="noopener">조약 원문</a>` : ''}${a.reference_url ? ` · <a href="${esc(a.reference_url)}" target="_blank" rel="noopener">참고</a>` : ''}
+            <span class="rm-cite-text">${esc(src[a.source_key]?.dataset || '')}</span></li>`).join('')}</ul><p class="rm-small rm-dim">참고용 경계이며 법적 경계가 아닙니다.</p>`
+            : '<p class="rm-small rm-dim">이 나라의 해상 광구 경계는 확보하지 못했습니다(광구가 없다는 뜻이 아님).</p>'}</section>`;
+    };
+
+    const EVENT_KO = { construction_started: '착공', infill_drilling: '추가 시추', production_started: '생산 시작', inactive: '비활동', interruption: '중단', commissioned: '가동 개시', expansion: '확장', mining_started: '채굴 시작' };
+    const projectsHtml = (manifest, iso, commodity) => {
+        const { projects, events, output } = refProjects(manifest, iso, commodity);
+        if (!projects.length && !events.length && !output.length) return '';
+        return `<section class="rm-sec"><h4>보고서에 나온 프로젝트 <span class="rm-tag">좌표 없음 · 지도 미표시</span></h4><ul class="rm-areas">
+            ${projects.map((p) => `<li><b>${esc(p.name)}</b> · ${esc(p.operator || '운영사 미상')} · ${esc(p.stage_raw)} <span class="rm-dim">(${esc(p.publication)} USGS)</span></li>`).join('')}
+            ${events.map((e) => `<li><b>${esc(e.name)}</b> · ${esc(EVENT_KO[e.event] || e.event)} · ${esc(e.participant || '')} <span class="rm-dim">(${e.year} USGS 연감)</span></li>`).join('')}
+            ${output.map((o) => `<li><b>${esc(o.name)}</b> <span class="rm-dim">${o.scope === 'combined' ? '여러 광산 합산 보고' : '운영사 단위 보고'}</span>${o.metrics.filter((m) => m.commodity === commodity).map((m) => `<br>${m.year} ${esc(m.basis)} ${fmt(m.value)} ${esc(m.unit)}`).join('')}</li>`).join('')}</ul></section>`;
+    };
+
+    // ---- facility: ownership with dates ---------------------------------
+    const share = (o) => `${esc(o.name)}${o.share_pct != null ? ` ${fmt(o.share_pct)}%` : ''}`;
+    const srcName = (manifest, key) => { const s = manifest?.sources?.[key]; return s ? `${s.dataset}${s.release ? ` (${s.release})` : ''}` : key; };
+
+    const historyHtml = (manifest, f) => {
+        const d = f.detail || {};
+        const rows = []; // [when, what, who, source]
+        for (const h of d.equity_history || []) rows.push([h.year, '지분', h.owners.map(share).join('<br>'), srcName(manifest, h.source_key)]);
+        for (const h of d.owner_history || []) rows.push([h.year, '소유', esc(h.owners_raw || h.operators_raw || ''), h.title || srcName(manifest, h.source_key)]);
+        for (const h of d.operator_history || []) rows.push([h.year, '운영', esc(h.operator), srcName(manifest, h.source_key)]);
+        if (d.operator_raw || d.owners_raw) {
+            // The source dates the location, not the ownership.
+            const y = d.location_year ? `연도 미상(위치 ${d.location_year})` : null;
+            if (d.operator_raw) rows.push([y, '운영', esc(d.operator_raw), srcName(manifest, 'africa_gis')]);
+            if (d.owners_raw) rows.push([y, '지분', [].concat(d.owners_raw).map((x) => esc(String(x).replace(/<null>/g, ''))).join('<br>'), srcName(manifest, 'africa_gis')]);
+        }
+        const r = d.historical_refinery;
+        if (r) {
+            if (r.operator) rows.push([r.year, '운영', esc(r.operator), `${srcName(manifest, r.source_key)}`]);
+            if (r.interests?.length) rows.push([r.year, '지분', r.interests.map(share).join('<br>'), srcName(manifest, r.source_key)]);
+        }
+        const lat = supply(manifest, 'latin_primary');
+        const issuer = lat?.refinery_equity?.issuer_disclosures?.[f.id];
+        if (issuer) rows.push([issuer.year, '공시', `${esc(issuer.owner)}${issuer.ownership === 'wholly_owned' ? ' 단독 소유(출처 표현)' : ''}${issuer.share_pct != null ? ` ${fmt(issuer.share_pct)}%` : ''}`, srcName(manifest, issuer.source_key)]);
+        const corp = lat?.corporate_history?.[f.id];
+        if (corp) {
+            if (corp.review_year) rows.push([corp.review_year, '거래 심사', `${esc(corp.company)} · 인수자 ${esc(corp.buyer || '')}`, srcName(manifest, corp.source_key)]);
+            else rows.push([String(corp.reported || '').slice(0, 7) || null, '회사 지분', (corp.shareholders || []).map(share).join('<br>') || esc(corp.company), srcName(manifest, corp.source_key)]);
+            const s = corp.subsequent_event;
+            if (s) rows.push([String(s.effective).slice(0, 7), '회사 지분', `${esc(s.shareholder)} ${s.share_pct != null ? `${fmt(s.share_pct)}%` : ''}`, srcName(manifest, s.source_key)]);
+        }
+        if (!rows.length) return '';
+        const uniq = new Map(rows.map((r) => [r.join('|'), r]));
+        rows.splice(0, rows.length, ...uniq.values());
+        rows.sort((a, b) => String(b[0] ?? '').localeCompare(String(a[0] ?? '')));
+        return `<h4>연도별 운영·소유 기록 <span class="rm-tag">해당 시점 기준</span></h4>
+            <table class="rm-metrics"><thead><tr><th>시점</th><th>구분</th><th>내용</th><th>출처</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${x[0] ? esc(x[0]) : '연도 미상'}</td><td>${x[1]}</td><td>${x[2]}</td><td class="rm-dim">${esc(x[3] || '')}</td></tr>`).join('')}</tbody></table>
+            <p class="rm-small rm-dim">각 시점의 기록입니다. 현재 소유관계로 읽지 마세요.</p>`;
+    };
+
+    /** Official registry rows for this facility (Brazil concessions, refinery groups). */
+    const registryHtml = (manifest, f) => {
+        const lat = supply(manifest, 'latin_primary');
+        const e = f.detail?.eia_refinery;
+        if (e) {
+            const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>`;
+            const cap = (v) => (v == null ? '출처에 없음' : `${fmt(v)} <em>배럴/일</em>`);
+            return `<h4>미국 정유소 조사 <span class="rm-tag">${esc(e.as_of)} 기준</span></h4>${e.listed ? `
+                ${kv('운영 회사', esc(e.company))}${kv('모기업', esc(e.corporation))}${kv('소재지', `${esc(e.site)}, ${esc(e.state)}`)}
+                ${kv('가동 가능 용량', cap(e.capacity.operable))}${kv('가동 중 용량', cap(e.capacity.operating))}${e.capacity.idle != null ? kv('쉬는 용량', cap(e.capacity.idle)) : ''}
+                <p class="rm-small rm-dim">원유 상압증류 설비 용량이며 처리량이나 생산량이 아닙니다. 위 처리용량과는 조사 시점이 다를 수 있습니다.` : '<p class="rm-small">이 시점의 가동 가능 정유소 목록에 없습니다. 폐쇄·전환 여부와 시점은 출처에 적혀 있지 않습니다.'} 출처 ${esc(srcName(manifest, e.source_key))}</p>`;
+        }
+        const c = lat?.BRA?.concessions?.fields?.[f.id];
+        const g = lat?.BRA?.refinery_groups?.sites?.[f.id];
+        let out = '';
+        if (c) {
+            out += `<h4>광권 지분 <span class="rm-tag">브라질 석유청 등록</span></h4>
+                <div class="rm-kv"><span>등록 운영사</span><span>${esc(c.operator_raw || '출처에 없음')}</span></div>
+                <div class="rm-kv"><span>참여사</span><span>${(c.participants || []).map((p) => `${esc(p.name)} ${p.share_pct != null ? `${fmt(p.share_pct)}%` : '지분율 미공개'}${p.operator ? ' (운영)' : ''}`).join('<br>') || '출처에 없음'}</span></div>
+                <p class="rm-small rm-dim">기준 ${esc(manifest?.sources?.anp_participants?.release || '')} · ${esc(srcName(manifest, 'anp_participants'))}</p>`;
+        }
+        if (g) out += `<div class="rm-kv"><span>소속 그룹</span><span>${esc(g.group_raw)} <span class="rm-dim">지분율 미공개 · ${esc(srcName(manifest, lat.BRA.refinery_groups.source_key))}</span></span></div>`;
+        return out;
+    };
+
+    /** Monthly / quarterly output published for this one facility. */
+    const facilitySeriesHtml = (manifest, f, months) => {
+        const out = [];
+        const lat = supply(manifest, 'latin_primary');
+        const cu = f.country_iso3 === 'CHL' ? lat?.CHL?.copper : null;
+        for (const s of Object.values(cu?.series || {})) {
+            if (s.id === f.id) out.push(seriesCard({ title: `구리(${s.label})`, unit: '천 톤(구리 함량)/월', kind: 'oil', points: pointsOf(s.months), source: srcName(manifest, cu.source_key) }, months));
+        }
+        if (f.country_iso3 === 'THA') {
+            for (const p of Object.keys(TH)) {
+                const d = peek(`energy_production/${TH[p]}.json`);
+                const links = [...Object.entries(d?.field_refs || {}).filter(([, id]) => id === f.id).map(([n]) => [n]),
+                    ...Object.entries(d?.block_refs || {}).filter(([, r]) => r.id === f.id).map(([n, r]) => [n, r.csv_records])];
+                for (const [n, records] of links) for (const s of thaiGroupSeries(p, n, records)) out.push(seriesCard(s, months));
+            }
+        }
+        if (f.country_iso3 === 'ARG' && lat?.lithium) {
+            const L = lat.lithium;
+            for (const [name, p] of Object.entries(L.annual?.projects || {})) {
+                if (p.facility_id !== f.id) continue;
+                const rows = Object.entries(p.years).map(([y, v]) => [y, v.value == null ? '자료 없음' : fmt(v.value)]);
+                if (L.issuer_quarterly?.project === name) for (const [q, v] of Object.entries(L.issuer_quarterly.periods)) rows.push([`${q} (운영사 공시, t)`, fmt(v.value)]);
+                out.push(`<div class="rm-nat"><div class="rm-nat-head"><span>리튬 · 프로젝트 전체</span><span class="rm-nat-v"><em>연간은 톤 LCE</em></span></div><table class="rm-metrics"><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td class="rm-num">${r[1]}</td></tr>`).join('')}</tbody></table><p class="rm-small rm-dim">출처 ${esc(srcName(manifest, L.annual.source_key))} · 연간과 분기는 출처가 달라 더하지 않습니다.</p></div>`);
+            }
+        }
+        return out.length ? `<h4>기간별 생산량 <span class="rm-tag rm-tag-fac">이 시설만</span></h4>${out.join('')}` : '';
+    };
+
+    // ---- export: ports and sea lanes ------------------------------------
+    // Three separate things, kept apart on screen:
+    //  - ports: IMF PortWatch yearly tonnes by ship type (whole port, all goods);
+    //  - destinations: UN Comtrade annual tonnes per country pair;
+    //  - lanes: searoute paths between representative ports (a model).
+    // No source here says which port a given mine or field uses, so a facility
+    // only gets straight-line distances.
+    const PORTS = 'country_ports_v1.json';
+    const MIX = 'bulk_trade_mix_v1.json';
+    const LANES = 'bulk_lanes_v1.json';
+    const BILATERAL = 'commodity_trade_bilateral_v1/';
+    const SHIP_KO = { dry_bulk: '벌크선', tanker: '탱커', container: '컨테이너선' };
+    const shipKinds = (c) => (isEnergy(c) ? ['tanker'] : ['coal', 'iron_ore', 'bauxite', 'manganese', 'chromium'].includes(c) ? ['dry_bulk'] : ['dry_bulk', 'container']);
+    const SEGMENTS = { oil_gas: ['crude', 'products', 'lng', 'lpg'], oil: ['crude', 'products'], gas: ['lng', 'lpg'], coal: ['coal'], iron_ore: ['iron_ore'], bauxite: ['bauxite'] };
+    const SEG_KO = { crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG', coal: '석탄', iron_ore: '철광석', bauxite: '보크사이트' };
+    const HS = { copper: [['2603', '구리 광석·정광'], ['7403', '정련 구리']], nickel: [['7502', '니켈 괴']], cobalt: [['8105', '코발트 제품']], aluminum: [['7601', '알루미늄 괴']], manganese: [['2602', '망간 광석']], graphite: [['2504', '천연 흑연']] };
+    const tons = (t) => {
+        if (t == null) return '—';
+        if (t >= 1e8) return `${(t / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}억 톤`;
+        if (t >= 1e4) return `${(t / 1e4).toLocaleString('ko-KR', { maximumFractionDigits: t >= 1e6 ? 0 : 1 })}만 톤`;
+        return `${Math.round(t).toLocaleString('ko-KR')}톤`;
+    };
+
+    // The full port list is written by the weekly PortWatch job; until it
+    // exists the per-country top ports are all there is.
+    const loadPorts = async () => {
+        const top = await load(PORTS);
+        if (top?.resource_ports) await load(top.resource_ports);
+        // Depths are optional: asked for once, not on every country.
+        await Promise.all([loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
+    };
+    const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
+    const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
+    let portCache = { file: null, all: [] };
+    const allPorts = () => {
+        const file = portFile();
+        if (file && portCache.file !== file) {
+            portCache = { file, all: (file.countries || []).flatMap((c) => c.ports.filter((p) => p.coordinates).map((p) => ({ ...p, iso3: c.iso3 }))) };
+        }
+        return file ? portCache.all : [];
+    };
+    const portExport = (p, kinds) => kinds.reduce((s, k) => s + (p.year?.[k]?.export_t || 0), 0);
+    // ---- what is loaded where, by commodity -------------------------------
+    // bulk_trade_mix splits each country pair's reported tonnes over the loading and
+    // unloading ports it knows, and bulk_lanes has the sea path of every such leg. So
+    // every port drawn for a commodity has a tonnage of that commodity and lanes of its
+    // own. The split is an estimate: no public record says which port a cargo used.
+    // PortWatch counts ships, not cargoes, and cannot tell coal from iron ore; it is
+    // used only where there is no such split (copper, nickel ...), and says so.
+    const legCache = new Map(); // segment -> legs, dropped when either file changes
+    let legFiles = null;
+    const legsOf = (seg) => {
+        const mix = peek(MIX);
+        const L = peek(LANES);
+        if (!mix || !L || !SEG_KO[seg]) return [];
+        if (legFiles?.mix !== mix || legFiles?.L !== L) { legFiles = { mix, L, ports: new Map(L.ports.map((q) => [q.id, q])), lanes: new Map(L.lanes.map((l) => [l.key, l])) }; legCache.clear(); }
+        if (!legCache.has(seg)) {
+            const by = new Map();
+            for (const p of mix.pairs) {
+                if (p.segment !== seg || !(p.sea_t > 0)) continue;
+                for (const x of p.mix?.length ? p.mix : [p]) {
+                    const lane = legFiles.lanes.get(x.lane);
+                    const from = legFiles.ports.get(x.from_port);
+                    // Some legs name only the lane; its other end is the unloading port.
+                    const to = legFiles.ports.get(x.to_port || (lane?.a === x.from_port ? lane?.b : lane?.a));
+                    if (!lane || !from || !to) continue;
+                    const key = `${x.from_port}>${x.lane}>${p.origin}>${p.destination}`;
+                    const leg = by.get(key) || { key, lane, from, to, origin: p.origin, destination: p.destination, year: p.year, t: 0 };
+                    leg.t += x.sea_t;
+                    by.set(key, leg);
+                }
+            }
+            legCache.set(seg, [...by.values()].sort((a, b) => b.t - a.t));
+        }
+        return legCache.get(seg);
+    };
+    const laneId = (p) => `lane:${p.id}`;
+    /** Ports that load a segment (or any of several), largest first, with estimated tonnes. */
+    const cargoPorts = (segs, iso) => {
+        const by = new Map();
+        for (const seg of segs) for (const g of legsOf(seg)) {
+            if (iso && g.origin !== iso) continue;
+            const p = by.get(g.from.id) || { portid: laneId(g.from), name: g.from.port_ko, iso3: g.from.iso3, coordinates: g.from.coordinates, rep: true, members: [...new Set(Object.values(g.from.portwatch || {}).flat())], cargo: [], _t: 0 };
+            if (!p.cargo.includes(seg)) p.cargo.push(seg);
+            p._t += g.t;
+            by.set(g.from.id, p);
+        }
+        return [...by.values()].sort((a, b) => b._t - a._t);
+    };
+    const repPorts = () => cargoPorts(Object.keys(SEG_KO));
+    /** Sea-borne exports of a segment per country, largest first, with the main buyer. */
+    const exportRank = (seg) => {
+        const by = new Map();
+        for (const p of peek(MIX)?.pairs || []) {
+            if (p.segment !== seg || !(p.sea_t > 0)) continue;
+            const r = by.get(p.origin) || { iso: p.origin, t: 0, to: [], years: new Set() };
+            r.t += p.sea_t;
+            r.years.add(p.year);
+            r.to.push(p);
+            by.set(p.origin, r);
+        }
+        return [...by.values()].map((r) => ({ ...r, top: r.to.sort((a, b) => b.sea_t - a.sea_t)[0], ports: cargoPorts([seg], r.iso).length })).sort((a, b) => b.t - a.t);
+    };
+    const portsFor = (iso, commodity, seg) => {
+        if (SEGMENTS[commodity]) return cargoPorts(seg ? [seg] : SEGMENTS[commodity], iso);
+        const kinds = shipKinds(commodity);
+        return allPorts().filter((p) => p.iso3 === iso && portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) })).sort((a, b) => b._t - a._t);
+    };
+    const findPort = (id) => allPorts().find((p) => p.portid === id) || repPorts().find((p) => p.portid === id);
+    const LANDLOCKED = new Set('AFG AND ARM AUT AZE BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KAZ KGZ LAO LIE LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SMR SRB SSD SVK SWZ TCD TJK TKM UGA UZB VAT XKX ZMB ZWE'.split(' '));
+    const kmBetween = (a, b) => {
+        const r = Math.PI / 180;
+        const h = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2;
+        return 12742 * Math.asin(Math.sqrt(h));
+    };
+    // PortWatch register sectors (HS sections).
+    const INDUSTRY_KO = {
+        'Mineral Products': '광물·연료', 'Vegetable Products': '곡물·식물성 생산품', 'Chemical & Allied Industries': '화학', 'Wood & Wood Products': '목재·펄프',
+        Metals: '금속', 'Prepared Foodstuffs & Beverages': '가공식품·음료', 'Plastics, Rubber, Leather': '플라스틱·고무·가죽', 'Stone & Glass': '석재·유리',
+        'Machinery & Electrical Equipment': '기계·전기', 'Textiles & Footwear': '섬유·신발', 'Vehicles & Equipment': '차량·운송장비',
+    };
+    const cargoLine = (p) => {
+        const named = p.rep ? [] : [...new Set((peek(LIMITS)?.ports?.[p.portid]?.official || []).map((o) => o.cargo).filter(Boolean))].map((c) => CARGO_KO[c] || c);
+        const l = p.rep ? p.cargo.map((s) => SEG_KO[s]) : (p.industries || []).map((x) => INDUSTRY_KO[x] || x);
+        return `${named.length ? `<span class="rm-dim">전용 선석 ${named.map(esc).join(', ')}</span>` : ''}${l.length ? `<span class="rm-dim">${p.rep ? '취급 화물' : '주요 품목군'} ${l.map(esc).join(', ')}</span>` : ''}`;
+    };
+    // ---- ships: what calls, and what cannot get in ----------------------
+    // Observed: PortWatch calls and tonnes per call, by ship type. The average
+    // mixes ship sizes and part cargoes, so it names a size, not a fleet.
+    const LIMITS = 'port_limits_v1.json';
+    const TERMINALS = 'port_terminals_v1.json';
+    const ALL_SHIPS = { ...SHIP_KO, general_cargo: '일반 화물선', roro: '로로선' };
+    const SIZE = {
+        dry_bulk: [[113000, '케이프사이즈급', '15~20만 DWT'], [64000, '파나막스급', '7~8.5만 DWT'], [42500, '수프라막스급', '5~6.5만 DWT'], [20000, '핸디사이즈급', '2.5~4만 DWT'], [0, '소형선급', '2.5만 DWT 미만']],
+        // Under Aframax the tanker group also holds product, chemical and gas carriers.
+        tanker: [[190000, 'VLCC급', '30만 DWT'], [104000, '수에즈막스급', '15만 DWT'], [60000, '아프라막스급', '8~12만 DWT']],
+    };
+    const perCall = (v) => (v?.calls ? (v.export_t + v.import_t) / v.calls : 0);
+    const sizeOf = (type, avg) => (avg > 0 && SIZE[type]?.find(([min]) => avg >= min)) || null;
+    const mainShip = (p, kinds = Object.keys(ALL_SHIPS)) => kinds.map((k) => [k, p.year?.[k]]).filter(([, v]) => v?.calls).sort((a, b) => (b[1].export_t + b[1].import_t) - (a[1].export_t + a[1].import_t))[0] || null;
+    const shipLine = (p, kinds) => {
+        const m = p.rep ? null : mainShip(p, kinds);
+        if (!m) return '';
+        const avg = perCall(m[1]);
+        return `<span class="rm-dim">${ALL_SHIPS[m[0]]} ${fmt(m[1].calls)}회 · 회당 평균 ${tons(avg)}${sizeOf(m[0], avg) ? ` (${sizeOf(m[0], avg)[1]})` : ''}</span>`;
+    };
+    const shipsHtml = (p) => {
+        const rows = Object.keys(ALL_SHIPS).map((k) => [k, p.year?.[k]]).filter(([, v]) => v?.calls).sort((a, b) => b[1].calls - a[1].calls);
+        if (!rows.length) return '';
+        const all = rows.reduce((s, [, v]) => s + v.calls, 0);
+        return `<h4>들어오는 배 <span class="rm-tag">최근 1년 실적</span></h4><ul class="rm-dest">${rows.map(([k, v]) => {
+            const avg = perCall(v);
+            const z = sizeOf(k, avg);
+            return `<li><span class="rm-dest-h"><b>${ALL_SHIPS[k]}</b><span>${fmt(v.calls)}회 · ${(v.calls / all * 100).toFixed(v.calls / all < 0.1 ? 1 : 0)}%</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, v.calls / rows[0][1].calls * 100).toFixed(1)}%"></i></span>
+                <span class="rm-dim">${avg ? `회당 평균 ${tons(avg)}` : '화물 추정 없음'}${z ? ` · ${z[1]}(${z[2]})` : ''} · 수출 ${tons(v.export_t)} · 수입 ${tons(v.import_t)}</span></li>`;
+        }).join('')}</ul><p class="rm-small rm-dim">크기는 입항 1회당 평균 화물로 본 등급입니다. 큰 배와 작은 배, 일부만 실은 배가 섞인 평균이라 개별 선박 크기가 아닙니다. 탱커에는 가스선이 섞여 있어 6만 톤 미만은 등급을 붙이지 않았습니다.</p>`;
+    };
+
+    // Limits. Two sources that must not be read alike:
+    //  - port documents (13 ports): per berth, so a class gets in if any one
+    //    berth takes its draft, deadweight, length and beam;
+    //  - World Port Index: port-wide, partly old and at odds with itself. It
+    //    gives a reference verdict only where its own figures agree and the
+    //    link to the port is firm, and never against the ships that do call.
+    const DEPTH_KO = { channel: '진입 수로', anchorage: '정박지', cargo_pier: '화물 부두', oil_terminal: '유조선 터미널', lng_terminal: 'LNG 터미널' };
+    const CARGO_KO = { coal: '석탄', iron_ore: '철광석', grain: '곡물', lng: 'LNG', oil: '원유·석유제품', crude: '원유', products: '석유제품', ngl: '천연가스액(NGL)' };
+    const BAND = 1.524; // depths marked `coded` are the shallow edge of a 5-foot band
+    const DEEPEST = 23.2; // the last band has no lower edge
+    const DOUBT = new Set(['wpi_contradiction', 'implausible_wpi_value', 'wpi_port_shared', 'wpi_vs_official']);
+    let doubtCache = { file: null, ids: new Set() };
+    const doubted = (file, id) => {
+        if (doubtCache.file !== file) doubtCache = { file, ids: new Set((file.review || []).filter((r) => DOUBT.has(r.code)).map((r) => r.portid)) };
+        return doubtCache.ids.has(id);
+    };
+    const ITEM = { max_draft: '흘수', depth: '수심', max_dwt: '재화중량', max_loa: '길이', max_beam: '폭' };
+    const itemText = (k, v) => `${ITEM[k]} ${fmt(v)}${k === 'max_dwt' ? '톤' : 'm'}`;
+    const berthsOf = (L) => {
+        const by = new Map();
+        for (const o of L.official || []) {
+            if (o.waterway) continue;
+            if (!by.has(o.terminal)) by.set(o.terminal, { name: o.terminal, ships: o.ships || null, cargo: o.cargo, scope: o.scope, as_of: o.as_of, url: o.url, tidal: false, v: {} });
+            const b = by.get(o.terminal);
+            b.v[o.item] = o.value;
+            if (o.tidal) b.tidal = true;
+        }
+        return [...by.values()];
+    };
+    const misfit = (c, v) => {
+        const out = [];
+        const draft = v.max_draft ?? v.depth;
+        if (draft && c.draft_m > draft) out.push(`흘수 ${fmt(c.draft_m)}m`);
+        if (v.max_loa && c.loa_m > v.max_loa) out.push(`길이 ${fmt(c.loa_m)}m`);
+        if (v.max_beam && c.beam_m > v.max_beam) out.push(`폭 ${fmt(c.beam_m)}m`);
+        if (v.max_dwt && c.dwt > v.max_dwt) out.push(`재화중량 ${fmt(c.dwt)}톤`);
+        return out;
+    };
+    const wpiLimit = (L, family) => {
+        const d = L.depth_m || {};
+        const key = family === 'tanker' ? (d.oil_terminal ? 'oil_terminal' : 'cargo_pier') : 'cargo_pier';
+        const mv = L.max_vessel || {};
+        let draft = mv.draft_m || null;
+        if (!draft && d[key]) draft = L.coded?.includes(key) ? (d[key] >= DEEPEST ? null : d[key] + BAND) : d[key];
+        const v = {};
+        if (draft) v.max_draft = draft;
+        if (mv.length_m) v.max_loa = mv.length_m;
+        if (mv.beam_m) v.max_beam = mv.beam_m;
+        return draft ? { v, draft, from: mv.draft_m ? `최대 흘수 ${fmt(mv.draft_m)}m` : `${DEPTH_KO[key]} 수심 ${fmt(d[key])}m${L.coded?.includes(key) ? ' 이상' : ''}` } : null;
+    };
+    /** Tankers may load at an offshore terminal whose limit is not the harbour's. */
+    const offshoreLimit = (L) => {
+        const mv = L.max_vessel_offshore || {};
+        if (!mv.draft_m) return null;
+        const v = { max_draft: mv.draft_m };
+        if (mv.length_m) v.max_loa = mv.length_m;
+        if (mv.beam_m) v.max_beam = mv.beam_m;
+        return { v, draft: mv.draft_m, from: `해상 터미널 최대 흘수 ${fmt(mv.draft_m)}m` };
+    };
+    const FAMILY = { dry_bulk: 'dry', tanker: 'tanker' };
+    /** { official, no:[{c,why}], ok:[c], basis } or null when no verdict is due. */
+    const verdict = (file, p, L, family) => {
+        const classes = (file.vessel_classes || []).filter((c) => c.family === family && c.draft_m).sort((a, b) => b.draft_m - a.draft_m);
+        const berths = berthsOf(L).filter((b) => b.ships?.includes(family));
+        const whole = berths.filter((b) => b.scope === 'port').map((b) => b.v);
+        const each = berths.filter((b) => b.scope !== 'port' && (b.v.max_draft || b.v.depth));
+        const caps = whole.some((v) => v.max_draft || v.depth);
+        if (each.length || caps) {
+            const rows = classes.map((c) => {
+                const port = whole.flatMap((v) => misfit(c, v));
+                const best = each.map((b) => misfit(c, b.v)).sort((a, b) => a.length - b.length)[0] || [];
+                return { c, why: [...new Set([...port, ...best])] };
+            });
+            return { official: true, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), tidal: berths.some((b) => b.tidal), basis: berths.some((b) => b.v.max_draft) ? '항만 공식 문서' : '항만 공식 문서의 부두 수심(흘수 한도는 적혀 있지 않음)' };
+        }
+        if (L.official?.length || doubted(file, p.portid) || !L.match || !(L.match.locode === true || L.match.manual || L.match.km <= 10)) return null;
+        // A class gets in if either the harbour or the offshore terminal takes it.
+        const lims = [wpiLimit(L, family), family === 'tanker' ? offshoreLimit(L) : null].filter(Boolean).sort((a, b) => b.draft - a.draft);
+        if (!lims.length) return null;
+        const rows = classes.map((c) => ({ c, why: lims.map((l) => misfit(c, l.v)).sort((a, b) => a.length - b.length)[0] }));
+        return { official: false, no: rows.filter((r) => r.why.length), ok: rows.filter((r) => !r.why.length).map((r) => r.c), basis: lims.map((l) => l.from).join(' · ') };
+    };
+    // GEM coal and LNG terminals within a few km. Capacity is per phase and is
+    // never added up; it is not the port's throughput or anyone's output.
+    const TERM_CARGO = { coal: '석탄', lng: 'LNG' };
+    const TERM_DIR = { export: '수출', import: '수입', domestic: '국내' };
+    const TERM_STATUS = { operating: '가동', construction: '건설 중', proposed: '계획', mothballed: '가동 중단', idled: '가동 중단' };
+    const TERM_UNIT = { 'Mt/y': '백만톤/년', mtpa: '백만톤/년', 'bcm/y': '십억㎥/년', 'bcf/d': '십억ft³/일', 'MMcf/d': '백만ft³/일', MMSCMD: '백만㎥/일', 't/h': '톤/시간' };
+    const terminalsHtml = (p) => {
+        const file = peek(TERMINALS);
+        const list = file?.ports?.[p.portid];
+        if (!list?.length) return '';
+        const used = [...new Set(list.map((t) => t.source))].map((k) => file.sources[k]);
+        return `<h4>석탄·LNG 터미널 <span class="rm-tag">${file.max_km}km 안</span></h4>
+            ${list.map((t) => `<div class="rm-term"><b>${esc(t.name)}</b> <span class="rm-dim">${TERM_CARGO[t.cargo]} · ${fmt(t.km)}km${t.accuracy === 'approximate' ? ' · <span class="rm-warn">위치 근사</span>' : ''}</span>
+                <table class="rm-metrics"><thead><tr><th>단계</th><th>상태</th><th>처리용량</th></tr></thead><tbody>${t.units.map((u) => `<tr><td>${esc(u.name === 'Expansion' ? '증설' : u.name || '본 시설')}${u.direction.length ? ` <span class="rm-dim">${u.direction.map((d) => TERM_DIR[d]).join('·')}</span>` : ''}${u.handles && u.handles !== 'Coal' ? '<br><span class="rm-dim">석탄 외 화물도 취급</span>' : ''}</td><td>${TERM_STATUS[u.status_raw] || esc(u.status_raw)}</td><td class="rm-num">${u.capacity ? `${fmt(u.capacity.value)} <em>${esc(TERM_UNIT[u.capacity.unit] || u.capacity.unit)}</em>` : '<span class="rm-dim">미확보</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+            <p class="rm-small rm-dim">처리할 수 있는 용량이며 실제 물량이나 생산량이 아닙니다. 단계별 용량은 더하지 않습니다. 가까운 터미널을 거리로 이은 것이라 이 항만 소속이라는 확인은 아닙니다. 출처 ${used.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> ${esc(s.release)}`).join(', ')} · CC BY 4.0</p>`;
+    };
+    const limitsHtml = (p) => {
+        const head = '<h4>수심과 선박 제한</h4>';
+        const file = peek(LIMITS);
+        const L = file?.ports?.[p.portid];
+        if (!L) return `${head}<p class="rm-small rm-dim">이 항만의 수심과 선박 제한을 확보하지 못했습니다(제한이 없다는 뜻이 아님).</p>`;
+        const mix = new Map((peek(MIX)?.classes || []).map((c) => [c.id, c]));
+        const ko = (c) => mix.get(c.id)?.class_ko || c.id;
+        const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>`;
+        const out = [];
+        for (const [type, family] of Object.entries(FAMILY)) {
+            const v = p.year?.[type];
+            if (!v || v.calls < 12) continue;
+            const r = verdict(file, p, L, family);
+            if (!r) continue;
+            const avg = perCall(v);
+            const cargo = (list) => list.map((c) => mix.get(c.id)?.cargo_t).filter(Boolean);
+            // Largest cargo the limit allows; with no class inside it, well under the smallest class outside it.
+            const room = cargo(r.ok).length ? Math.max(...cargo(r.ok)) : cargo(r.no.map((x) => x.c)).length ? Math.min(...cargo(r.no.map((x) => x.c))) * 0.7 : Infinity;
+            const bigger = r.no.length && avg > room * 1.15;
+            if (bigger && !r.official) {
+                out.push(kv(SHIP_KO[type], `<span class="rm-warn">판단 보류</span> — 세계 항만 목록의 값(${esc(r.basis)})보다 큰 배가 실제로 들어옵니다(회당 평균 ${tons(avg)}).`));
+                continue;
+            }
+            out.push(kv(SHIP_KO[type], `${r.no.length ? `만재로 들어가기 어려움: <b>${r.no.map((x) => `${ko(x.c)}(${x.why.join(', ')})`).join(', ')}</b><br>` : '비교한 선형은 모두 기준 안입니다.<br>'}${r.ok.length ? `기준 안에서 가장 큰 배: <b>${ko(r.ok[0])}</b>` : '비교한 선형 중 만재로 들어갈 수 있는 배가 없습니다.'}
+                ${bigger ? `<br>실제 평균은 회당 ${tons(avg)}으로 더 큽니다. 큰 배가 짐을 덜 싣고 들어오는 것으로 볼 수 있습니다.` : ''}<br><span class="rm-dim">${r.official ? `근거 ${r.basis}${r.tidal ? ' · 만조 이용 조건 포함' : ''}` : `참고 판정 · 세계 항만 목록 ${esc(r.basis)}`}</span>`));
+        }
+        for (const r of file.review || []) if (r.portid === p.portid && r.code === 'official_condition' && r.reason_ko) out.push(`<p class="rm-small rm-warn">조건: ${esc(r.reason_ko)}</p>`);
+        const berths = berthsOf(L);
+        const ways = (L.official || []).filter((o) => o.waterway);
+        if (berths.length || ways.length) {
+            const row = (b) => `<tr><td>${esc(b.name)}${b.cargo ? `<br><b>${esc(CARGO_KO[b.cargo] || b.cargo)}</b>` : ''}</td><td>${Object.entries(b.v).map(([k, v]) => itemText(k, v)).join('<br>')}${b.tidal ? '<br><span class="rm-dim">만조 이용</span>' : ''}</td><td class="rm-dim">${esc(b.as_of || '')}${b.url ? `<br><a href="${esc(b.url)}" target="_blank" rel="noopener">원문</a>` : ''}</td></tr>`;
+            out.push(`<table class="rm-metrics"><thead><tr><th>선석·취급 상품</th><th>한도</th><th>기준</th></tr></thead><tbody>${berths.map(row).join('')}${ways.map((o) => `<tr><td>${esc(o.terminal)}<br><span class="rm-dim">수로</span></td><td>${itemText(o.item, o.value)}</td><td class="rm-dim">${esc(o.as_of || '')}</td></tr>`).join('')}</tbody></table>`);
+        }
+        const d = Object.entries(DEPTH_KO).filter(([k]) => L.depth_m?.[k]);
+        const mv = L.max_vessel || {};
+        const m = [['length_m', '길이'], ['beam_m', '폭'], ['draft_m', '흘수']].filter(([k]) => mv[k]);
+        const off = L.max_vessel_offshore || {};
+        const mo = [['length_m', '길이'], ['beam_m', '폭'], ['draft_m', '흘수']].filter(([k]) => off[k]);
+        const wpi = [d.length ? kv('수심', d.map(([k, t]) => `${t} ${fmt(L.depth_m[k])}m${L.coded?.includes(k) ? ' 이상' : ''}`).join('<br>')) : '', m.length ? kv('최대 선박', m.map(([k, t]) => `${t} ${fmt(mv[k])}m`).join(' · ')) : '', mo.length ? kv('해상 터미널 최대 선박', mo.map(([k, t]) => `${t} ${fmt(off[k])}m`).join(' · ')) : ''].join('');
+        if (wpi) {
+            const warn = doubted(file, p.portid) ? '<p class="rm-small rm-warn">이 항만은 목록의 값이 서로 맞지 않거나 항만 문서와 달라 판정에 쓰지 않았습니다.</p>' : '';
+            out.push(berths.length ? `<details class="rm-table"><summary>세계 항만 목록 값</summary>${wpi}${warn}</details>` : wpi + warn);
+        }
+        if (L.wpi_parts?.length) {
+            const depths = (e) => Object.entries(DEPTH_KO).filter(([k]) => e.depth_m?.[k]).map(([k, t]) => `${t} ${fmt(e.depth_m[k])}m${e.coded?.includes(k) ? ' 이상' : ''}`).join('<br>');
+            out.push(L.wpi_parts.map((e) => kv(esc(e.wpi_name), depths(e) || '값 없음')).join('') + '<p class="rm-small rm-dim">세계 항만 목록이 이 항만을 여러 구역으로 나눠 적어 구역별로 보여줍니다. 구역마다 달라 선박 판정은 하지 않습니다.</p>');
+        }
+        const s = file.sources?.wpi;
+        return `${head}${out.join('') || '<p class="rm-small rm-dim">출처에 수심이나 선박 제한 값이 없습니다.</p>'}
+            <p class="rm-small rm-dim">선형별 대표 제원(만재)과 비교한 참고 자료입니다. 짐을 덜 싣거나 만조를 이용하면 더 큰 배도 들어갈 수 있습니다. 항해용으로 쓸 수 없습니다.${s ? ` 출처 <a href="${esc(s.terms_url || s.url)}" target="_blank" rel="noopener">NGA World Port Index</a> ${esc(s.release || '')}` : ''}</p>`;
+    };
+    const portsNote = () => (portsComplete() ? '' : ' 항만 자료가 나라마다 선종별 상위 3곳 정도라, 더 가까운 항만이 빠졌을 수 있습니다.');
+
+    const nearestPortsHtml = (f, commodity, nameOf) => {
+        const head = '<h4>가까운 수출 항만 <span class="rm-tag">직선거리</span></h4>';
+        if (peek(PORTS) === undefined) return `${head}<p class="rm-small rm-dim">불러오는 중…</p>`;
+        const L = f.location || {};
+        if (!Number.isFinite(L.lon) || !f.geo_check) return `${head}<p class="rm-small rm-dim">시설 좌표가 없어 거리를 재지 않습니다.</p>`;
+        const kinds = shipKinds(commodity);
+        const own = portsFor(f.country_iso3, commodity);
+        if (!own.length && !(LANDLOCKED.has(f.country_iso3) && portsComplete())) {
+            return `${head}<p class="rm-small rm-dim">${LANDLOCKED.has(f.country_iso3) ? '바다가 없는 나라입니다. 이웃 나라 항만 목록이 아직 불완전해 표시하지 않습니다.' : SEGMENTS[commodity] ? '이 나라에서 이 품목이 배로 나가는 물량이 확인되지 않았습니다.' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`;
+        }
+        const pool = own.length ? own : SEGMENTS[commodity] ? cargoPorts(SEGMENTS[commodity]) : allPorts().filter((p) => portExport(p, kinds) > 0).map((p) => ({ ...p, _t: portExport(p, kinds) }));
+        // A few hundred tonnes a year is a passing call, not an export port.
+        const real = pool.filter((p) => p.rep || p._t >= 1e4);
+        const near = (real.length ? real : pool).map((p) => ({ p, km: kmBetween([L.lon, L.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 3);
+        if (!near.length) return `${head}<p class="rm-small rm-dim">항만 자료를 확보하지 못했습니다.</p>`;
+        return `${head}${own.length ? '' : `<p class="rm-small">바다가 없는 나라라 다른 나라 항만에서 찾았습니다.</p>`}
+            <table class="rm-metrics"><thead><tr><th>항만</th><th>거리</th><th>${SEGMENTS[commodity] ? '추정 선적량(연)' : '항만 전체 수출(연)'}</th></tr></thead><tbody>${near.map(({ p, km }) => `<tr><td><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button>${own.length ? '' : ` <span class="rm-dim">${esc(nameOf(p.iso3))}</span>`}${shipLine(p, kinds) ? `<br>${shipLine(p, kinds)}` : ''}</td><td class="rm-num">${fmt(Math.round(km))} km</td><td class="rm-num">${tons(p._t)}${p.rep ? '' : ` <em>${kinds.map((k) => SHIP_KO[k]).join('·')}</em>`}</td></tr>`).join('')}</tbody></table>
+            <p class="rm-small rm-dim">이 시설이 실제로 쓰는 항만은 출처에 없습니다. 거리순으로 보여줄 뿐이며, 연 수출 1만 톤 미만 항만은 뺐습니다.${L.setting === 'offshore' ? ' 해상 시설은 항만을 거치지 않고 배에 바로 싣기도 합니다.' : ''}${SEGMENTS[commodity] ? ' 이 품목을 싣는 것으로 추정되는 항만만 비교했습니다.' : portsNote()}</p>`;
+    };
+
+    /** Where a loading port's cargo goes, one block per commodity it loads. */
+    const outboundHtml = (p, seg, nameOf) => {
+        const order = [...p.cargo].sort((a, b) => (b === seg) - (a === seg));
+        return order.map((s) => {
+            const legs = legsOf(s).filter((g) => laneId(g.from) === p.portid);
+            const by = {};
+            for (const g of legs) by[g.destination] = (by[g.destination] || 0) + g.t;
+            const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+            const total = rows.reduce((a, r) => a + r[1], 0);
+            const list = `<ul class="rm-dest">${rows.slice(0, 8).map(([iso, t]) => `<li><span class="rm-dest-h"><b>${esc(nameOf(iso))}</b><span>${tons(t)} · ${(t / total * 100).toFixed(1)}%</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, t / rows[0][1] * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>`;
+            return s === seg || order.length === 1 ? `<h4>${SEG_KO[s]} 행선지 <span class="rm-tag">추정 ${tons(total)}</span></h4>${list}` : `<details class="rm-refs"><summary>${SEG_KO[s]} 행선지 · 추정 ${tons(total)}</summary>${list}</details>`;
+        }).join('') + `<p class="rm-small rm-dim">${LOAD_NOTE} 출처 UN Comtrade 가공</p>`;
+    };
+    const portHtml = (p, facilities, commodity, seg, nameOf = (x) => x) => {
+        const real = p.rep ? allPorts().filter((q) => q.iso3 === p.iso3 && p.members.includes(q.name)) : [];
+        const near = facilities.filter((f) => Number.isFinite(f.location?.lon) && f.geo_check)
+            .map((f) => ({ f, km: kmBetween([f.location.lon, f.location.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 10);
+        return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot rm-dot-port"></i>항만</p><h3>${esc(p.name)}</h3>
+            ${p.industries?.length ? `<div class="rm-kv"><span>주요 취급 품목군</span><span>${p.industries.map((x) => esc(INDUSTRY_KO[x] || x)).join(', ')}<br><span class="rm-dim">교역 비중 상위 순, 수출입 합산</span></span></div>` : ''}
+            ${p.rep ? `${outboundHtml(p, seg, nameOf)}${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
+            ${real.map((q) => `<details class="rm-refs"><summary>${esc(q.name)} 입항 선박·시설·수심</summary>${shipsHtml(q)}${terminalsHtml(q)}${limitsHtml(q)}<p class="rm-small rm-dim">배의 흘수로 추정한 항만 전체 물량입니다. 출처 IMF PortWatch</p></details>`).join('')}`
+            : `<p class="rm-small rm-dim">최근 1년, 배의 흘수로 추정한 항만 전체 물량입니다. 선택한 품목의 수출량이 아닙니다. 출처 IMF PortWatch · ${esc(String(portFile()?.generated_at || '').slice(0, 10))}</p>${shipsHtml(p)}${terminalsHtml(p)}${limitsHtml(p)}`}
+            <h4>가까운 시설 <span class="rm-tag">직선거리</span></h4>
+            ${near.length ? `<ul class="rm-facs">${near.map(({ f, km }) => `<li><button type="button" class="rm-fac" data-rm-fac="${esc(f.id)}"><span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span><span class="rm-fac-sub">${fmt(Math.round(km))} km${f.operator ? ` · ${esc(f.operator)}` : ''}</span></span></button></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">이 품목의 시설이 없습니다.</p>'}
+            <p class="rm-small rm-dim">가깝다는 뜻이며, 이 항만으로 수출한다는 확인은 아닙니다.</p></div>`;
+    };
+
+    // Partner codes are UN M49; Comtrade uses its own for a few.
+    const M49 = { 842: 'US', 699: 'IN', 757: 'CH', 579: 'NO', 251: 'FR', 490: 'TW' };
+    let koNames = null;
+    try { koNames = new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (_) { /* old browser */ }
+    const partnerName = (code) => {
+        if (code === '490') return '기타 아시아(대만 포함)';
+        try {
+            const a2 = M49[code] || new Intl.Locale(Intl.getCanonicalLocales(`und-${String(code).padStart(3, '0')}`)[0]).region;
+            return /^[A-Z]{2}$/.test(a2) ? koNames.of(a2) : `코드 ${code}`;
+        } catch (_) { return `코드 ${code}`; }
+    };
+    const bilateralEntries = (iso, commodity) => {
+        const idx = peek(`${BILATERAL}index.json`);
+        return (HS[commodity] || []).map(([hs, ko]) => {
+            const e = (idx?.entries || []).filter((x) => x.reporter_iso3 === iso && x.hs === hs && x.flows.includes('X') && x.frequency === 'M').sort((a, b) => (a.period < b.period ? 1 : -1))[0];
+            return e ? { hs, ko, period: e.period, path: BILATERAL + e.path } : null;
+        }).filter(Boolean);
+    };
+
+    const loadTrade = async (iso, commodity) => {
+        await Promise.all([loadPorts(), SEGMENTS[commodity] ? loadAll([MIX, LANES]) : null, HS[commodity] ? load(`${BILATERAL}index.json`) : null]);
+        await loadAll(bilateralEntries(iso, commodity).map((e) => e.path));
+    };
+    const tradeReady = (commodity) => peek(PORTS) !== undefined && (!SEGMENTS[commodity] || (peek(MIX) !== undefined && peek(LANES) !== undefined)) && (!HS[commodity] || peek(`${BILATERAL}index.json`) !== undefined);
+
+    const pairsFor = (iso, seg) => (peek(MIX)?.pairs || []).filter((p) => p.origin === iso && p.segment === seg).sort((a, b) => b.t - a.t);
+    const segmentsFor = (iso, commodity) => (SEGMENTS[commodity] || []).filter((s) => pairsFor(iso, s).length);
+    const unwrap = (path) => {
+        let off = 0;
+        return path.map(([x, y], i) => {
+            if (i) { const d = x - path[i - 1][0]; if (d > 180) off -= 360; else if (d < -180) off += 360; }
+            return [x + off, y];
+        });
+    };
+    /** Sea lanes of a segment: of the world, one country, one loading port, or one strait. */
+    const lanesOut = (seg, { iso, port, strait, limit = 40 } = {}) => {
+        const by = new Map();
+        for (const g of legsOf(seg)) {
+            if ((iso && g.origin !== iso) || (port && laneId(g.from) !== port) || (strait && !(g.lane.corridors || []).includes(strait))) continue;
+            const key = `${g.from.id}>${g.lane.key}`;
+            const x = by.get(key);
+            if (x) x.t += g.t; else by.set(key, { ...g, t: g.t });
+        }
+        const top = [...by.values()].sort((a, b) => b.t - a.t).slice(0, limit);
+        const max = Math.max(1, top[0]?.t || 0);
+        return top.map((g) => ({ path: unwrap(g.lane.a === g.from.id ? g.lane.path : g.lane.path.slice().reverse()), from: g.from, to: g.to, corridors: g.lane.corridors || [], w: (iso || port ? 1.2 : 0.7) + 5 * Math.sqrt(g.t / max),
+            pair: { segment: seg, origin: g.origin, destination: g.destination, year: g.year, sea_t: g.t, distance_nm: g.lane.distance_nm } }));
+    };
+    const lanesFor = (iso, seg, port) => (seg ? lanesOut(seg, { iso, port, limit: port ? 25 : 30 }) : []);
+    const corridorKo = (id) => peek(LANES)?.corridors?.find((c) => c.id === id)?.name_ko || id;
+
+    const LOAD_NOTE = '나라 사이 교역량(공식 통계)을 선적항 비율로 나눈 추정이며 항만이 발표한 실적이 아닙니다.';
+    const exportsHtml = (iso, commodity, seg, nameOf) => {
+        if (!tradeReady(commodity)) return '<p class="rm-small rm-dim">수출 자료를 불러오는 중…</p>';
+        const segs = segmentsFor(iso, commodity);
+        const out = [];
+        if (segs.length > 1) out.push(`<div class="ec-filters rm-types" role="group" aria-label="수출 품목">${segs.map((s) => `<button type="button" class="ec-filter${s === seg ? ' is-on' : ''}" data-rm-segment="${s}">${SEG_KO[s]}</button>`).join('')}</div>`);
+        if (seg && segs.includes(seg)) {
+            const list = pairsFor(iso, seg);
+            const total = list.reduce((s, p) => s + p.t, 0);
+            const top = list.slice(0, 12);
+            const lanes = lanesFor(iso, seg);
+            const byDest = new Map(lanes.slice().reverse().map((l) => [l.pair.destination, l])); // the largest leg wins
+            const hidden = (peek(MIX).hidden_exports || []).find((h) => h.segment === seg && h.reporter === iso);
+            out.push(`<section class="rm-sec"><h4>수출 상대국 · ${SEG_KO[seg]} <span class="rm-tag">연간 물동량</span></h4>
+                <p class="rm-small">확인된 상대국 ${list.length}곳 합계 <b>${tons(total)}</b></p>
+                <ul class="rm-dest">${top.map((p) => {
+                    const l = byDest.get(p.destination);
+                    const via = l ? l.corridors.map(corridorKo).join(', ') : '';
+                    return `<li><span class="rm-dest-h"><b>${esc(nameOf(p.destination))}</b><span>${tons(p.t)} · ${(p.t / total * 100).toFixed(1)}%</span></span>
+                        <span class="rm-dest-bar"><i style="width:${Math.max(1, p.t / list[0].t * 100).toFixed(1)}%"></i></span>
+                        <span class="rm-dim">${p.year}년 ${p.basis === 'origin_exports' ? '수출국 신고' : '수입국 신고'}${p.distance_nm && l ? ` · 약 ${fmt(p.distance_nm)}해리` : ''}${via ? ` · ${esc(via)}` : ''}${p.sea_t > 0 ? '' : ` · 해상 아님${p.sea_note_ko ? `(${esc(p.sea_note_ko)})` : ''}`}</span></li>`;
+                }).join('')}</ul>
+                <p class="rm-small rm-dim">${lanes.length ? '지도의 항로는 나라 사이 교역량을 선적항과 하역항 비율로 나눠 계산한 추정이며 실제 운항 기록이 아닙니다. 선 굵기는 물동량입니다.' : '바다로 나가는 물량이 확인되지 않아 항로는 그리지 않았습니다.'}
+                ${hidden ? ` 수출국이 상대국을 밝히지 않은 물량 ${tons(hidden.t)}이 따로 있습니다.` : ''} 출처 UN Comtrade</p></section>`);
+        } else if (SEGMENTS[commodity]) {
+            out.push('<section class="rm-sec"><h4>수출 상대국</h4><p class="rm-small rm-dim">이 나라의 상대국별 수출 물동량을 확보하지 못했습니다(미확보 · 0이 아님).</p></section>');
+        }
+        for (const e of bilateralEntries(iso, commodity)) {
+            const rows = (peek(e.path)?.flows?.X?.rows || []).filter((r) => r.partner !== '0' && r.metrics.net_weight_kg >= 1000).sort((a, b) => b.metrics.net_weight_kg - a.metrics.net_weight_kg);
+            if (!rows.length) continue;
+            const m = rows[0].metrics.net_weight_kg;
+            out.push(`<section class="rm-sec"><h4>수출 상대국 · ${e.ko} <span class="rm-tag">${e.period.slice(0, 4)}-${e.period.slice(4)} 한 달</span></h4>
+                <ul class="rm-dest">${rows.slice(0, 8).map((r) => `<li><span class="rm-dest-h"><b>${esc(partnerName(r.partner))}</b><span>${tons(r.metrics.net_weight_kg / 1000)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, r.metrics.net_weight_kg / m * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>
+                <p class="rm-small rm-dim">HS ${e.hs} 총중량이며 금속 함량이 아닙니다. 한 달 자료라 연간으로 늘려 읽지 마세요. 출처 UN Comtrade</p></section>`);
+        }
+        if (!SEGMENTS[commodity] && !bilateralEntries(iso, commodity).length) out.push('<section class="rm-sec"><h4>수출 상대국</h4><p class="rm-small rm-dim">이 나라·품목의 상대국별 수출 자료를 확보하지 못했습니다(미확보 · 0이 아님).</p></section>');
+        const known = !!SEGMENTS[commodity];
+        const ports = portsFor(iso, commodity, seg);
+        const kinds = shipKinds(commodity);
+        const max = Math.max(1, ports[0]?._t || 0);
+        out.push(`<section class="rm-sec"><h4>${known ? `${SEG_KO[seg] || ''} 선적 항만` : '수출 항만'} <span class="rm-tag">${known ? '추정 선적량' : `${kinds.map((k) => SHIP_KO[k]).join('·')} 기준`}</span></h4>
+            ${ports.length ? `<ul class="rm-dest">${ports.slice(0, 15).map((p) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(p.portid)}">${esc(p.name)}</button><span>${tons(p._t)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, p._t / max * 100).toFixed(1)}%"></i></span>${known ? '' : `${shipLine(p, kinds)}${cargoLine(p)}`}</li>`).join('')}</ul>
+            <p class="rm-small rm-dim">${known ? `${LOAD_NOTE} 항만을 누르면 그 항만에서 나가는 항로만 남습니다. 출처 UN Comtrade 가공` : `최근 1년 항만 전체 수출 추정량입니다. 다른 화물도 들어 있어 이 품목의 수출량이 아닙니다. 어느 항만에서 이 품목을 싣는지 자료가 없어 항로도 그리지 않습니다.${portsNote()} 출처 IMF PortWatch`}</p>`
+            : `<p class="rm-small rm-dim">${known ? '이 나라에서 배로 나가는 물량이 확인되지 않았습니다(0이라는 뜻이 아님).' : '이 나라의 항만 자료를 확보하지 못했습니다(항만이 없다는 뜻이 아님).'}</p>`}</section>`);
+        return out.join('');
+    };
+
+    // ---- cargo reported for a port by commodity --------------------------
+    // USACE counts loaded and unloaded short tons per port and commodity. This is
+    // the port's own cargo, unlike PortWatch's whole-port estimate above it.
+    const FLOW_KO = { export: '수출', import: '수입', domestic_out: '국내 반출', domestic_in: '국내 반입' };
+    const USACE_KO = {
+        'Coal & Lignite': '석탄·갈탄', 'Coal Coke': '코크스', 'Crude Petroleum': '원유', Gasoline: '휘발유', Kerosene: '등유·항공유', 'Distillate Fuel Oil': '경유·난방유',
+        'Residual Fuel Oil': '중유', 'Naphtha & Solvents': '나프타·용제', 'Petroleum Coke': '석유 코크스', 'Hydrocarbon & Petrol Gases, Liquefied and Gaseous': 'LNG·LPG 등 가스',
+        'Iron Ore': '철광석', 'Copper Ore': '구리 광석', 'Aluminum Ore': '보크사이트 등 알루미늄 광석', 'Manganese Ore': '망간 광석', 'Pig Iron': '선철', 'I&S Primary Forms': '철강 반제품',
+        'I&S Plates & Sheets': '강판', 'I&S Bars & Shapes': '봉강·형강', 'I&S Pipe & Tube': '강관', 'Primary I&S NEC': '기타 1차 철강', Copper: '구리 금속', Aluminum: '알루미늄 금속',
+    };
+    const shortTons = (v) => `${v >= 1e4 ? `${(v / 1e4).toLocaleString('ko-KR', { maximumFractionDigits: v >= 1e6 ? 0 : 1 })}만` : fmt(v)} 쇼트톤`;
+    const cargoFits = (c, commodity) => (commodity === 'oil_gas' ? c.related === 'oil' || c.related === 'gas' : c.related === commodity);
+    const CARGO_NOTE = '미국 육군공병단 항만별 화물 통계(2023년). 1쇼트톤 = 0.907톤. 통과 화물은 뺐습니다. PortWatch 추정치와 기간·정의가 달라 비교하거나 더하지 않습니다.';
+    const HELD_KO = { license_pending: '자료는 있으나 이용 조건을 확인하지 못해 싣지 않았습니다', source_unavailable: '공식 자료 사이트가 자동 접속을 막아 확보하지 못했습니다', no_ports_in_source: '출처에 항만이 없습니다' };
+    const portCargoHtml = (manifest, p) => {
+        const doc = supply(manifest, 'port_cargo');
+        if (!doc || !(p.iso3 in doc.coverage)) return '';
+        const head = '<div class="rm-detail"><h4>품목별 물량 <span class="rm-tag">이 항만</span></h4>';
+        const item = doc.ports[p.portid];
+        if (!item) {
+            const held = doc.held.find((h) => h.portid === p.portid)?.reason || (p.iso3 === 'USA' ? null : doc.coverage[p.iso3]);
+            return `${head}<p class="rm-small rm-dim">${HELD_KO[held] || '이 항만과 같은 단위의 품목별 통계를 찾지 못했습니다'}(0이 아님).</p></div>`;
+        }
+        const table = (a) => {
+            const by = new Map();
+            for (const c of item.cargo) if (c.area === a.code) by.set(c.cargo_raw, { ...by.get(c.cargo_raw), [c.flow]: c.value });
+            const rows = [...by].sort((x, y) => Math.max(...Object.values(y[1])) - Math.max(...Object.values(x[1])));
+            return `${item.areas.length > 1 ? `<p class="rm-small"><b>${esc(a.name)}</b></p>` : ''}${rows.length ? `<table class="rm-metrics"><tbody>${rows.map(([k, v]) => `<tr><td>${esc(USACE_KO[k] || k)}</td><td>${Object.keys(FLOW_KO).filter((f) => v[f]).map((f) => `${FLOW_KO[f]} <b>${shortTons(v[f])}</b>`).join('<br>')}</td></tr>`).join('')}</tbody></table>` : '<p class="rm-small rm-dim">이 통계에 에너지·광물 화물 기록이 없습니다.</p>'}`;
+        };
+        return `${head}${item.areas.map(table).join('')}<p class="rm-small rm-dim">${CARGO_NOTE}</p></div>`;
+    };
+    /** Export tab: which ports load the selected commodity. */
+    const portCargoListHtml = (manifest, iso, commodity) => {
+        const doc = supply(manifest, 'port_cargo');
+        if (!doc || !(iso in doc.coverage) || iso === 'GRL') return '';
+        const wrap = (b) => `<section class="rm-sec"><h4>항만별 품목 물량 <span class="rm-tag">품목 실적</span></h4>${b}</section>`;
+        if (doc.coverage[iso] !== 'ok') return wrap(`<p class="rm-small rm-dim">${HELD_KO[doc.coverage[iso]]}(0이 아님).</p>`);
+        const labels = new Map();
+        for (const [pid, p] of Object.entries(doc.ports)) for (const c of p.cargo) {
+            if (c.flow !== 'export' && c.flow !== 'domestic_out') continue;
+            if (!cargoFits(c, commodity)) continue;
+            if (!labels.has(c.cargo_raw)) labels.set(c.cargo_raw, []);
+            labels.get(c.cargo_raw).push({ pid, name: p.areas.find((a) => a.code === c.area).name, ...c });
+        }
+        if (!labels.size) return wrap('<p class="rm-small rm-dim">이 품목으로 분류된 화물이 통계에 없습니다.</p>');
+        const sum = (l) => l.reduce((n, c) => Math.max(n, c.value), 0);
+        return wrap([...labels].sort((a, b) => sum(b[1]) - sum(a[1])).map(([k, l], i) => {
+            const top = l.filter((c) => c.value >= 1000).sort((a, b) => b.value - a.value).slice(0, 10);
+            return top.length ? `<details class="rm-refs"${i ? '' : ' open'}><summary>${esc(USACE_KO[k] || k)}</summary><ul class="rm-dest">${top.map((c) => `<li><span class="rm-dest-h"><button type="button" class="rm-link" data-rm-port="${esc(c.pid)}">${esc(c.name)}</button><span>${FLOW_KO[c.flow]} ${shortTons(c.value)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, c.value / top[0].value * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul></details>` : '';
+        }).join('') + `<p class="rm-small rm-dim">${CARGO_NOTE}</p>`);
+    };
+
+    window.ResourceMonitorDetail = {
+        portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
+        loadPorts, loadTrade, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
+        load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
+        nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
+        wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,
+        STAGE_KO, stagesOf, areasFor, outlinesFor, refPoints, projectsHtml, areasHtml, AREA_KIND,
+        historyHtml, registryHtml, facilitySeriesHtml, thaiGroupSeries,
+        onChartMove, clearHover, resetCharts: () => charts.clear(),
+    };
+})();

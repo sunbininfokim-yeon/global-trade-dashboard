@@ -26,6 +26,12 @@ class WorkflowContracts(unittest.TestCase):
         self.assertNotIn('gh pr merge',text)
         self.assertNotIn('git push origin main',text)
 
+    def test_full_refresh_replaces_stale_data_pr_after_creating_its_own(self):
+        text=self.workflow('commodity_trade_refresh.yml')
+        self.assertIn('[ "$RUN_KIND" != full ]',text)
+        self.assertIn('startswith("automation/commodity-monthly-")',text)
+        self.assertLess(text.index('gh pr create'),text.index('gh pr close'))
+
     def test_watchdog_tee_cannot_mask_python_failure(self):
         text=self.workflow('commodity_trade_watchdog.yml')
         self.assertIn('shell: bash',text)  # GitHub explicit bash enables pipefail.

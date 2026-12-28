@@ -675,13 +675,132 @@ const mmPanelNum = (v, unit) => (Number.isFinite(v)
     ? `${v.toLocaleString(undefined, { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 })}${unit === '%' ? '%' : unit ? ` ${unit}` : ''}`
     : '—');
 
+// Observed dots of one quantity against another (reserves against the EFFR-IORB gap), coloured by year so the
+// path is readable; no fitted curve. p.xrefs: vertical guide lines.
+const mmPanelScatter = (p, note) => {
+    const pts = (p.points || []).filter((q) => Number.isFinite(q.x) && Number.isFinite(q.y));
+    if (!pts.length) return `<p class="fin-note">그릴 수 있는 관측치가 없습니다.</p>${note}`;
+    const span = (vs) => { const a = Math.min(...vs), b = Math.max(...vs), pad = (b - a || 1) * 0.08; return [a - pad, b + pad]; };
+    const [x0, x1] = span([...pts.map((q) => q.x), ...(p.xrefs || []).map((r) => r.value)]);
+    const [y0, y1] = span(pts.map((q) => q.y));
+    const sx = (v) => MM_L + (v - x0) / (x1 - x0) * (MM_W - MM_L - MM_R);
+    const sy = (v) => MM_T + (1 - (v - y0) / (y1 - y0)) * (MM_H - MM_T - MM_B);
+    const years = [...new Set(pts.map((q) => q.date.slice(0, 4)))];
+    const color = (d) => MM_PANEL_COLORS[years.indexOf(d.slice(0, 4)) % MM_PANEL_COLORS.length];
+    const last = pts[pts.length - 1];
+    const at = [0, 0.25, 0.5, 0.75, 1];
+    return `
+    <p class="mm-view-title">${finEsc(last.date)} 기준 · ${mmPanelNum(last.x, p.x_unit)}, ${mmPanelNum(last.y, p.unit)} (흰 테두리 점)</p>
+    <div class="mm-panel-legend">${years.map((y) => `<span class="mm-panel-key"><i style="background:${color(y)}"></i>${y}</span>`).join('')}</div>
+    <svg class="mm-chart" viewBox="0 0 ${MM_W} ${MM_H}" preserveAspectRatio="none" role="img" aria-label="${finEsc(p.label || '')}">
+        ${at.map((t) => { const v = y0 + (y1 - y0) * t; return `<line x1="${MM_L}" y1="${sy(v).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(v).toFixed(1)}" class="mm-grid"/><text x="${MM_L - 7}" y="${(sy(v) + 3.5).toFixed(1)}" class="mm-tick" text-anchor="end">${(Math.round(v * 10) / 10 || 0).toFixed(1)}</text>`; }).join('')}
+        ${at.map((t) => { const v = x0 + (x1 - x0) * t; return `<text x="${sx(v).toFixed(1)}" y="${MM_H - 8}" class="mm-tick" text-anchor="middle">${v.toFixed(1)}</text>`; }).join('')}
+        ${(p.xrefs || []).map((r) => `<line x1="${sx(r.value).toFixed(1)}" y1="${MM_T}" x2="${sx(r.value).toFixed(1)}" y2="${MM_H - MM_B}" class="mm-panel-ref"/><text x="${(sx(r.value) + 4).toFixed(1)}" y="${MM_T + 11}" class="mm-tick">${finEsc(r.label)}</text>`).join('')}
+        ${pts.map((q) => `<circle cx="${sx(q.x).toFixed(1)}" cy="${sy(q.y).toFixed(1)}" r="${q === last ? 5 : 3}" fill="${color(q.date)}" fill-opacity="${q === last ? 1 : 0.65}"${q === last ? ' stroke="#fff" stroke-width="1.5"' : ''}><title>${finEsc(`${q.date} · ${mmPanelNum(q.x, p.x_unit)} · ${mmPanelNum(q.y, p.unit)}`)}</title></circle>`).join('')}
+    </svg>
+    <p class="fin-note">가로 ${finEsc(p.x_label || '')} · 세로 ${finEsc(p.y_label || '')}</p>${note}`;
+};
+
+// Employment by industry (macro_monitor/employment.py): the panel carries levels in thousands; the change against the
+// previous period or a year earlier is taken here, for the period picked on the bars.
+const mmJobsView = (p, note) => {
+    const yr = p.freq === 'Q' ? 4 : 12;
+    const lag = MM_CHART?.jobsBasis === 'yoy' ? yr : 1;
+    const dates = p.dates || [], rows = p.rows || [];
+    const at = dates.map((_, i) => i).filter((i) => i >= yr);
+    if (!at.length) return `<p class="fin-note">산업별 자료가 없습니다.</p>${note}`;
+    const chg = (vals, i) => (Number.isFinite(vals[i]) && Number.isFinite(vals[i - lag]) ? vals[i] - vals[i - lag] : null);
+    const cur = at.includes(dates.indexOf(MM_CHART?.jobsMonth)) ? dates.indexOf(MM_CHART.jobsMonth) : at[at.length - 1];
+    const tops = rows.map((_, k) => k).filter((k) => rows[k].parent === undefined);
+    const pal = [...MM_CPI_GROUP_COLORS, '#94a3b8', '#b45309', '#4ade80', '#be123c', '#0369a1', '#4d7c0f', '#7c3aed', '#fda4af', '#475569'];
+    const color = new Map(tops.map((k, i) => [k, pal[i % pal.length]]));
+    const kr = (v, d = 1) => {                                  // thousands -> 만 명 / 천 명
+        if (Math.abs(v) < 0.05) return '0';
+        const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '−' : '';
+        return a >= 10 ? `${s}${(a / 10).toLocaleString(undefined, { maximumFractionDigits: d })}만` : `${s}${a.toLocaleString(undefined, { maximumFractionDigits: 1 })}천`;
+    };
+    const basisKo = lag === 1 ? (p.freq === 'Q' ? '전분기비' : '전월비') : '전년비';
+
+    const W = 640, H = 190, pad = 22;
+    let hi = 0, lo = 0;
+    const cols = at.map((i) => {
+        let up = 0, dn = 0;
+        const segs = tops.map((k) => {
+            const v = chg(rows[k].values, i);
+            if (!v) return null;
+            const from = v > 0 ? up : dn;
+            if (v > 0) up += v; else dn += v;
+            return { k, from, to: from + v };
+        }).filter(Boolean);
+        const net = chg(p.total, i);
+        hi = Math.max(hi, up, net || 0); lo = Math.min(lo, dn, net || 0);
+        return { i, segs, net };
+    });
+    const y = (v) => pad + (hi - v) / ((hi - lo) || 1) * (H - 2 * pad);
+    const bw = (W - 20) / cols.length;
+    const every = Math.ceil(cols.length / 9);
+    const svg = `<svg class="mm-cpi-months" viewBox="0 0 ${W} ${H}" role="img" aria-label="산업별 고용 증감 막대">
+        ${cols.map((c, n) => {
+            const x = 10 + n * bw, sel = c.i === cur;
+            return `<g class="mm-cpi-month${sel ? ' on' : ''}" data-mm-jobs-month="${finEsc(dates[c.i])}" style="cursor:pointer">
+                <rect x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" fill="${sel ? 'rgba(148,163,184,0.18)' : 'transparent'}"/>
+                ${c.segs.map((s) => `<rect x="${(x + 1).toFixed(1)}" y="${y(Math.max(s.from, s.to)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${Math.max(0.5, Math.abs(y(s.from) - y(s.to))).toFixed(1)}" fill="${color.get(s.k)}"/>`).join('')}
+                ${Number.isFinite(c.net) ? `<circle cx="${(x + bw / 2).toFixed(1)}" cy="${y(c.net).toFixed(1)}" r="3" fill="#e2e8f0" stroke="#0f172a"/>` : ''}
+                ${(n % every === 0 && Math.abs(c.i - cur) >= every / 2) || sel ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="${sel ? '#e2e8f0' : '#64748b'}">${finEsc(dates[c.i].slice(2))}</text>` : ''}
+                <title>${finEsc(dates[c.i])} 전체 ${Number.isFinite(c.net) ? kr(c.net) : '—'} 명</title></g>`;
+        }).join('')}
+        <line x1="10" x2="${W - 10}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#64748b" stroke-width="1"/></svg>`;
+
+    const line = (k, sub) => ({ k, sub, d: chg(rows[k].values, cur), v: rows[k].values[cur], v0: rows[k].values[cur - lag] });
+    const main = tops.map((k) => line(k, false)).filter((r) => Number.isFinite(r.d)).sort((a, b) => b.d - a.d);
+    const list = main.flatMap((r) => [r, ...rows.map((_, k) => k).filter((k) => rows[k].parent === r.k).map((k) => line(k, true))
+        .filter((x) => Number.isFinite(x.d)).sort((a, b) => b.d - a.d)]);
+    const top = Math.max(...list.map((r) => Math.abs(r.d)), 1e-9);
+    const tot = p.total[cur], net = chg(p.total, cur);
+    const plus = main.filter((r) => r.d > 0), minus = main.filter((r) => r.d < 0);
+    const names = (rs) => rs.slice(0, 2).map((r) => `${rows[r.k].label} ${kr(r.d)}`).join(', ');
+    const pos = at.indexOf(cur);
+    const nav = (n, sign) => `<button type="button" class="pf-mode-btn" data-mm-jobs-month="${finEsc(dates[at[Math.min(at.length - 1, Math.max(0, n))]])}" ${n < 0 || n >= at.length ? 'disabled' : ''} aria-label="${sign === '◀' ? '이전' : '다음'}">${sign}</button>`;
+    return `
+        <div class="mm-cpi-head">
+            ${nav(pos - 1, '◀')}<b>${finEsc(dates[cur])}</b>${nav(pos + 1, '▶')}
+            <div class="pf-mode">
+                <button type="button" class="pf-mode-btn ${lag === 1 ? 'on' : ''}" data-mm-jobs-basis="prev">${p.freq === 'Q' ? '전분기비' : '전월비'}</button>
+                <button type="button" class="pf-mode-btn ${lag === 1 ? '' : 'on'}" data-mm-jobs-basis="yoy">전년비</button>
+            </div>
+            <span class="mm-cpi-sum">전체 <b>${Number.isFinite(net) ? kr(net) : '—'} 명</b></span>
+        </div>
+        <p class="mm-jobs-sum">늘어난 산업 ${plus.length}개${plus.length ? ` (${finEsc(names(plus))})` : ''} · 줄어든 산업 ${minus.length}개${minus.length ? ` (${finEsc(names(minus.slice().reverse()))})` : ''}</p>
+        <p class="mm-view-title">산업별 증감 (막대 = 산업, 점 = 전체 · 막대를 누르면 그 ${p.freq === 'Q' ? '분기' : '달'}로)</p>
+        ${svg}
+        <div class="co-table-wrap mm-table"><table class="co-table mm-cpi-table mm-jobs-table">
+            <thead><tr><th>산업</th><th>${basisKo} (명)</th><th></th><th>증감률</th><th>전체 중 비중</th></tr></thead>
+            <tbody>${list.map((r) => `<tr class="${r.sub ? 'mm-jobs-sub' : ''}">
+                <td class="co-label">${r.sub ? '└ ' : `<i style="background:${color.get(r.k)}"></i>`}${finEsc(rows[r.k].label)}</td>
+                <td>${kr(r.d)}</td>
+                <td class="mm-jobs-barcell"><span class="mm-jobs-bar ${r.d < 0 ? 'neg' : ''}" style="width:${(Math.abs(r.d) / top * 50).toFixed(1)}%"></span></td>
+                <td>${r.v0 > 0 ? `${r.d > 0 ? '+' : r.d < 0 ? '−' : ''}${Math.abs(r.d / r.v0 * 100).toFixed(lag === 1 ? 2 : 1)}%` : '—'}</td>
+                <td>${tot > 0 ? `${(r.v / tot * 100).toFixed(1)}%` : '—'}</td></tr>`).join('')}</tbody></table></div>${note}`;
+};
+
+// A plain table: head [..], rows [[cell, ..]], a cell being text or {text, url}.
+const mmPanelTable = (p, note) => `
+    <div class="co-table-wrap mm-table"><table class="co-table mm-panel-table">
+        <thead><tr>${(p.head || []).map((h) => `<th>${finEsc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${(p.rows || []).map((r) => `<tr>${r.map((c) => (c && c.url
+            ? `<td><a class="mm-quality-link" href="${finEsc(c.url)}" target="_blank" rel="noopener noreferrer">${finEsc(c.text)} ↗</a></td>`
+            : `<td>${finEsc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>${note}`;
+
 const mmPanelView = (p) => {
     if (!p) return '<p class="fin-note">패널 데이터가 없습니다.</p>';
-    const note = p.note_ko ? `<p class="fin-note">${finEsc(p.note_ko)}</p>` : '';
+    const note = p.note_ko ? `<p class="fin-note">${finEsc(p.note_ko)}${p.source_url ? ` <a class="mm-quality-link" href="${finEsc(p.source_url)}" target="_blank" rel="noopener noreferrer">${finEsc(p.source_label || '원문')} ↗</a>` : ''}</p>` : '';
     // Several charts on one tab, stacked on the same date axis (SOMA with TGA underneath).
     if (p.type === 'charts') {
-        return `${(p.charts || []).map((c) => `<div class="mm-panel-stacked"><p class="mm-panel-sub">${finEsc((c.series || [])[0]?.label || c.label || '')}</p>${mmPanelView(c)}</div>`).join('')}${note}`;
+        return `${(p.charts || []).map((c) => `<div class="mm-panel-stacked"><p class="mm-panel-sub">${finEsc(c.title_ko || (c.series || [])[0]?.label || c.label || '')}</p>${mmPanelView(c)}</div>`).join('')}${note}`;
     }
+    if (p.type === 'scatter') return mmPanelScatter(p, note);
+    if (p.type === 'jobs') return mmJobsView(p, note);
+    if (p.type === 'table') return mmPanelTable(p, note);
     if (p.type === 'hbar') {
         const rows = p.rows || [];
         const hi = Math.max(...rows.map((r) => Math.abs(r.value) || 0), 1e-9);
@@ -714,6 +833,8 @@ const mmPanelView = (p) => {
         series.forEach((s) => vals.push(...s.values.filter(Number.isFinite)));
     }
     if (line) vals.push(...line.values.filter(Number.isFinite));
+    const refs = (p.refs || []).filter((r) => Number.isFinite(r.value));      // labelled guide lines, kept in range
+    vals.push(...refs.map((r) => r.value));
     // p.log: a log axis for lines that grow at very different rates (an index where one line went x9), so
     // equal ratios look equal. Only when every value is positive.
     const logAx = p.log && p.type === 'lines' && vals.every((v) => v > 0);
@@ -790,6 +911,7 @@ const mmPanelView = (p) => {
         ${ticks.map((t) => `<line x1="${MM_L}" y1="${sy(t).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(t).toFixed(1)}" class="mm-grid"/>
             <text x="${MM_L - 7}" y="${(sy(t) + 3.5).toFixed(1)}" class="mm-tick" text-anchor="end">${mmFmt(t)}</text>`).join('')}
         ${marks}
+        ${refs.map((r) => `<line x1="${MM_L}" y1="${sy(r.value).toFixed(1)}" x2="${MM_W - MM_R}" y2="${sy(r.value).toFixed(1)}" class="mm-panel-ref"/><text x="${MM_L + 6}" y="${(sy(r.value) - 5).toFixed(1)}" class="mm-tick">${finEsc(r.label || '')}</text>`).join('')}
         ${p.type !== 'lines' ? `<line x1="${MM_L}" y1="${zero.toFixed(1)}" x2="${MM_W - MM_R}" y2="${zero.toFixed(1)}" class="mm-zero"/>` : ''}
         ${dates.map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${cx(i).toFixed(1)}" y="${MM_H - 8}" class="mm-tick" text-anchor="middle">${finEsc(d)}</text>` : '')).join('')}
     </svg>${note}`;
@@ -853,7 +975,7 @@ const mmUseBars = (ind) => {
     const pct = ind.unit === '%' || ind.unit === 'pct';
     if (!pct) return false;
     // a growth rate of anything (M2 YoY, household credit YoY) is a per-period change too
-    return ind.category === 'inflation' || ind.category === 'growth' || /_(yoy|qoq|mom)(_[a-z]{2})?$/.test(ind.id);
+    return ind.category === 'inflation' || ind.category === 'growth' || ind.category === 'jobs' || /_(yoy|qoq|mom)(_[a-z]{2})?$/.test(ind.id);
 };
 
 // Same fetch and computation as app.js's openChartModal (the 원자재/금융 home
@@ -3290,7 +3412,7 @@ const mmReservesRatioRail = (r, dates) => {
 let MM_NEWS_SEQ = 0;
 const mmNewsItems = (items) => items.map((it) => `
             <a class="mm-news-item" href="${finEsc(it.url)}" target="_blank" rel="noopener noreferrer">
-                <span class="mm-news-title">${finEsc(it.title)}</span>
+                <span class="mm-news-title">${it.key_ko ? `<b class="mm-news-key">핵심 · ${finEsc(it.key_ko)}</b>` : ''}${finEsc(it.title)}</span>
                 <span class="mm-news-meta">${finEsc(it.source || '')}${it.published_at ? ` · ${finEsc(String(it.published_at).slice(0, 10))}` : ''}</span>
             </a>`).join('');
 
@@ -3626,7 +3748,7 @@ const mmFomcMinutesHtml = (policy) => {
 // they publish, and the panel says so instead of filling the gap: the BOJ and the
 // BoE name who voted for and against, the BOK names only the dissenters, and the
 // ECB publishes no votes at all -- only how far members agreed.
-const MM_CB_ISO = ['KOR', 'JPN', 'GBR', 'EMU'];
+const MM_CB_ISO = ['KOR', 'JPN', 'GBR', 'EMU', 'AUS'];
 const MM_CB_QUANT_KO = { all: '전원', 'almost all': '거의 전원', most: '대부분', many: '다수', some: '일부', 'a large majority of': '압도적 다수', 'a majority of': '과반' };
 const MM_CB_ACTION_KO = { raise: '인상', lower: '인하', maintain: '동결' };
 const MM_CB_DIR_KO = { higher: '인상 선호', lower: '인하 선호', hold: '동결 선호' };
@@ -3683,6 +3805,7 @@ const mmCbVotesHtml = (cb) => {
     const forNames = Array.isArray(v.for) ? v.for.map((x) => x.name) : null;
     const forCount = forNames ? forNames.length : v.for_count;
     const against = v.against || [];
+    const againstN = against.length || v.against_count || 0;      // the RBA gives counts, no names
     const dissentLine = against.map((a) => {
         const alt = Number.isFinite(a.alt_rate_pct) ? ` · ${mmCbPct(a.alt_rate_pct)} 제안` : '';
         const dir = a.direction ? ` (${MM_CB_DIR_KO[a.direction] || a.direction})` : '';
@@ -3698,7 +3821,7 @@ const mmCbVotesHtml = (cb) => {
     return `
     <div class="mm-quality-card">
         <span class="mm-quality-label">공개 표결 · ${finEsc(v.meeting_date)}</span>
-        <strong>${against.length ? `반대 ${against.length}명` : '반대 없음'}${forCount != null ? ` · 찬성 ${forCount}명` : ''}</strong>
+        <strong>${againstN ? `반대 ${againstN}명` : '반대 없음'}${forCount != null ? ` · 찬성 ${forCount}명` : ''}</strong>
         ${against.length ? `<div class="mm-quality-names">${dissentLine}</div>` : ''}
         ${reasons.length ? `<details class="mm-quality-details"><summary>반대 사유 (원문)</summary>
             ${reasons.map((a) => `<p>${finEsc(a.reason)}</p>`).join('')}</details>` : ''}
@@ -3726,7 +3849,7 @@ const mmCbScheduleHtml = (cb) => {
         : (r.basis === 'bok_board' ? '한국은행 게시일'
             : (r.basis === 'boe_page' ? '영란은행 페이지 게시일'
                 : (r.basis === 'ecb_account' ? 'ECB 회의 요약 페이지 기준' + (r.status === 'released' ? '' : ' (직전 요약 페이지가 예고한 날짜)')
-                    : (String(r.basis).startsWith('recent_lag') ? '최근 공개 간격 기준 예상일이며 실제 게시 후 확정됩니다' : '성명서 기재')))));
+                    : r.basis === 'rba_two_weeks' ? '결정 2주 뒤 공개 원칙 기준' : (String(r.basis).startsWith('recent_lag') ? '최근 공개 간격 기준 예상일이며 실제 게시 후 확정됩니다' : '성명서 기재')))));
     const rows = (cb.releases || []).map((r) => `
         <li><b>${finEsc(String(r.meeting_date).slice(2))}</b> 회의 ${finEsc(r.kind_ko)} · ${finEsc(r.date)}
             <span class="mm-cb-badge mm-cb-${finEsc(r.status)}">${finEsc(statusKo[r.status] || r.status)}</span>
@@ -4088,10 +4211,10 @@ const mmCbPolicyPanel = (cb) => {
     const consensus = v && v.kind === 'consensus_only';
     const summary = [
         consensus ? (v.agreement ? `표결 비공개 · 합의 표현 "${MM_CB_QUANT_KO[v.agreement.quantifier] || v.agreement.quantifier}"` : '표결 비공개')
-            : (v ? (against.length ? `반대 ${against.length}명 (${against.map((a) => a.name).join(', ')})` : '반대 없음') : null),
+            : (v ? (against.length ? `반대 ${against.length}명 (${against.map((a) => a.name).join(', ')})` : (v.against_count ? `반대 ${v.against_count}명 (실명 비공개)` : '반대 없음')) : null),
         d.majority ? `표결 ${d.majority}` : null,
         ...releaseNote,
-        cb.schedule && cb.schedule.next_meeting_date ? `다음 회의 ${cb.schedule.next_meeting_date}` : null,
+        cb.schedule && cb.schedule.next_meeting_date ? (cb.iso3 === 'AUS' && cb.schedule.next_meeting_date < new Date().toISOString().slice(0, 10) ? `${cb.schedule.next_meeting_date} 회의 결과는 아직 반영 전` : `다음 회의 ${cb.schedule.next_meeting_date}`) : null,
     ].filter(Boolean).join(' · ');
     const also = d.also
         ? ` · 재대출(MRO) ${mmCbPct(d.also.mro_pct)} · 한계대출(MLF) ${mmCbPct(d.also.mlf_pct)}${d.also.effective_date ? ` · ${d.also.effective_date} 적용` : ''}` : '';
@@ -4120,6 +4243,7 @@ const mmCbPolicyPanel = (cb) => {
                 ${summary ? `<p class="mm-quality-muted mm-fomc-summary">${finEsc(summary)}</p>` : ''}
                 <div class="mm-fomc-detail" id="mm-cb-detail"${open ? '' : ' hidden'}>
                     <div class="mm-fomc-detail-grid">
+                        ${(cb.reasons_ko || []).length ? `<div class="mm-quality-card"><span class="mm-quality-label">결정 배경 요약</span><ul class="mm-cb-list">${cb.reasons_ko.map((t) => `<li>${finEsc(t)}</li>`).join('')}</ul></div>` : ''}
                         ${mmCbVotesHtml(cb)}
                         ${mmCbScheduleHtml(cb)}
                         ${mmCbMemberViewsHtml(cb)}
@@ -4136,6 +4260,7 @@ const mmCbPolicyPanel = (cb) => {
             KOR: '한국은행 결정문은 반대 위원만 실명으로 밝힙니다. 찬성 명단은 의사록 출석자에서 반대 위원을 뺀 것입니다.',
             JPN: '일본은행 성명서는 찬성·반대 위원 실명과 반대 사유를 그대로 싣습니다. 원문은 영어입니다.',
             GBR: '영란은행 의사록은 표결 문단에 찬성·반대 위원 실명과 반대 위원이 원한 금리를 싣고, 2025-11 회의부터 위원별 사유도 싣습니다. 원문은 영어입니다.',
+            AUS: 'RBA는 표결 인원수만 공개합니다. RBA 사이트가 자동 접속을 막아 회의마다 사람이 원문을 확인해 넣습니다.',
             EMU: 'ECB는 위원별 표결을 공개하지 않습니다. 결정과 성명은 당일, 회의 요약(account)은 약 4주 뒤 공개되며 아래는 그 원문입니다. 원문은 영어입니다.',
         }[cb.iso3] || '')} 문구 비교와 전망 수치는 공식 문서를 옮긴 것이며 다음 결정을 예측하지 않습니다.</p>
     </section>`;
@@ -4964,6 +5089,10 @@ const renderMacroMonitor = async () => {
             if (mb && MM_CHART) { MM_CHART.moverBasis = mb.getAttribute('data-mm-mover-basis'); mmPaint(); return; }
             const cr = t.closest('[data-mm-cpi-rank]');
             if (cr && MM_CHART) { MM_CHART.cpiRank = cr.getAttribute('data-mm-cpi-rank'); mmPaint(); return; }
+            const jm = t.closest('[data-mm-jobs-month]');
+            if (jm && MM_CHART) { MM_CHART.jobsMonth = jm.getAttribute('data-mm-jobs-month'); mmPaint(); return; }
+            const jb = t.closest('[data-mm-jobs-basis]');
+            if (jb && MM_CHART) { MM_CHART.jobsBasis = jb.getAttribute('data-mm-jobs-basis'); mmPaint(); return; }
             const cm = t.closest('[data-mm-cpi-month]');
             if (cm && MM_CHART) { MM_CHART.cpiMonth = cm.getAttribute('data-mm-cpi-month'); mmPaint(); return; }
             const cn = t.closest('[data-mm-cpi-node]');

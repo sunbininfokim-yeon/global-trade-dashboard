@@ -58,6 +58,12 @@ class GlobalLaneTests(unittest.TestCase):
         self.assertFalse(lane("CHL", "USA_E")["closure_detours"]["panama"]["no_alternative"])
         self.assertFalse(lane("TUR", "IND")["closure_detours"]["suez"]["no_alternative"])
 
+    def test_no_way_round_is_never_recorded_as_a_free_detour(self):
+        for lane in LANES["lanes"]:
+            for corridor, detour in lane["closure_detours"].items():
+                if not detour.get("no_alternative"):
+                    self.assertGreaterEqual(detour["distance_nm"], lane["distance_nm"], (lane["a"], lane["b"], corridor))
+
     def test_overland_neighbours_cross_no_sea_corridor(self):
         for a, b in (("USA_E", "CAN"), ("HKG", "CHN_S"), ("NLD", "DEU")):
             self.assertTrue(lane(a, b)["overland"])
