@@ -12,6 +12,84 @@ from pathlib import Path
 BASE = "https://meri.digitraffic.fi/api/"
 
 
+FI = {
+    "FIKTK": "597",
+    "FIMTY": "698",
+    "FIHMN": "448",
+    "FIKOK": "586",
+    "FIRAA": "1079",
+    "FIOUL": "867",
+    "FIRAU": "1092",
+    "FIINK": "497",
+    "FITOR": "1311",
+    "FIUKI": "2282",
+    "FIVAA": "1346",
+    "FIHEL": "460",
+    "FIHKO": "450",
+    "FITKU": "368",
+    "FIKEM": "557",
+    "FIPRS": "515",
+    "FIKAS": "550",
+    "FINLI": "783",
+}
+OTHER = {
+    "RUULU": "1095",
+    "RULED": "1150",
+    "RUVYS": "378",
+    "RUVYG": "1376",
+    "RUPRI": "1020",
+    "SELLA": "670",
+    "SEGVX": "379",
+    "SEOXE": "868",
+    "SESKE": "1205",
+}
+# Winter Navigation codes differ from the AIS destinations at these two ports.
+WINTER = {**OTHER, "RUUST": "1095", "RUSTP": "1150"}
+ALIASES = {
+    "RUUST": "RUULU",
+    "USTLUGA": "RUULU",
+    "USTLUGAPS": "RUULU",
+    "RUSTP": "RULED",
+    "STPETERSBURG": "RULED",
+    "SAINTPETERSBURG": "RULED",
+    "STPETERSBURGRUSSIA": "RULED",
+    "VYBORG": "RUVYG",
+    "VYSOTSK": "RUVYS",
+    "HELSINKI": "FIHEL",
+    "HANKO": "FIHKO",
+    "TURKU": "FITKU",
+    "KEMI": "FIKEM",
+    "NAANTALI": "FINLI",
+    "PIETARSAARI": "FIPRS",
+    "JAKOBSTAD": "FIPRS",
+    "KASKINEN": "FIKAS",
+    "KOTKA": "FIKTK",
+    "KOKKOLA": "FIKOK",
+    "RAAHE": "FIRAA",
+    "OULU": "FIOUL",
+    "RAUMA": "FIRAU",
+    "HAMINA": "FIHMN",
+    "MANTYLUOTO": "FIMTY",
+    "INKOO": "FIINK",
+    "TORNIO": "FITOR",
+    "VAASA": "FIVAA",
+    "UUSIKAUPUNKI": "FIUKI",
+    "FIRAAROADS": "FIRAA",
+    "LULEA": "SELLA",
+    "LULEÅ": "SELLA",
+    "GAVLE": "SEGVX",
+    "GÄVLE": "SEGVX",
+    "OXELOSUND": "SEOXE",
+    "OXELÖSUND": "SEOXE",
+    "SKELLEFTEHAMN": "SESKE",
+}
+
+
+def destinations(fi):
+    codes = {**fi, **OTHER}
+    return {**codes, **{k: codes[v] for k, v in ALIASES.items() if v in codes}}
+
+
 def dt(value):
     d = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if not d.tzinfo:
@@ -63,21 +141,23 @@ def fetch(path):
 
 
 def radar(calls, locations, vessels, now, points, ships, fi):
-    DEST = {
-        **fi,
-        "RUULU": "1095",
-        "RUUST": "1095",
-        "USTLUGA": "1095",
-        "USTLUGAPS": "1095",
-    }
+    DEST = destinations(fi)
     seen = dt(locations["dataUpdatedTime"])
     if not timedelta(0) <= now - seen < timedelta(hours=1):
         raise ValueError("AIS too old")
+    if not locations["features"] or not vessels:
+        raise ValueError("empty AIS feed")
     ships = dict(ships)
+    other_types = json.loads(
+        Path(__file__).with_name("port_other_ship_types.json").read_text()
+    )
     for v in calls.get("portCalls", []):
         if v.get("vesselTypeCode") == 60 and v.get("imoLloyds"):
             ships.setdefault(str(v["imoLloyds"]), [None])
-    metadata = {v["mmsi"]: v for v in vessels}
+    metadata = {}
+    for v in vessels:
+        if v.get("timestamp", 0) > metadata.get(v["mmsi"], {}).get("timestamp", 0):
+            metadata[v["mmsi"]] = v
     fresh = {}
     for f in locations["features"]:
         v = metadata.get(f["mmsi"], {})
@@ -90,19 +170,20 @@ def radar(calls, locations, vessels, now, points, ships, fi):
         if not 0 <= now.timestamp() - v["timestamp"] / 1000 <= 86400:
             continue
         dest = re.sub("[ ._-]", "", str(v.get("destination", "")).upper())
-        if dest not in DEST:
-            continue
         p = f["properties"]
         stamp = p["timestampExternal"] / 1000
         if not 0 <= now.timestamp() - stamp <= 3600:
+            continue
+        if imo in fresh and fresh[imo][0] >= stamp:
+            continue
+        fresh[imo] = (stamp, None, None)
+        if dest not in DEST:
             continue
         pid = "port" + DEST[dest]
         if pid not in points:
             continue
         km = distance(points[pid]["point"], *f["geometry"]["coordinates"])
         if km > 45:
-            continue
-        if imo in fresh and fresh[imo][0] >= stamp:
             continue
         nav = p.get("navStat")
         state = (
@@ -113,12 +194,24 @@ def radar(calls, locations, vessels, now, points, ships, fi):
         fresh[imo] = (stamp, pid, state)
     radar = {}
     for imo, (_, pid, state) in fresh.items():
+        if pid is None:
+            continue
         row = radar.setdefault(
             pid,
-            dict(cargo=0, bulk=0, anchor=0, buckets=Counter(), unclassifiedAnchor=0),
+            dict(
+                cargo=0,
+                bulk=0,
+                anchor=0,
+                buckets=Counter(),
+                unclassifiedAnchor=0,
+                otherAnchor=0,
+            ),
         )
         row["cargo"] += 1
-        if imo in ships:
+        if imo in other_types and imo not in ships:
+            if state == "anchor":
+                row["otherAnchor"] += 1
+        elif imo in ships and imo not in other_types:
             row["bulk"] += 1
             if state == "anchor":
                 row["anchor"] += 1
@@ -130,7 +223,7 @@ def radar(calls, locations, vessels, now, points, ships, fi):
 
 
 def winter(payload, now, fi):
-    lookup = {**fi, "RUUST": "1095"}
+    lookup = {**fi, **WINTER}
     at = dt(payload["lastUpdated"])
     if not timedelta(0) <= now - at < timedelta(hours=30):
         raise ValueError("winter issue expired")
@@ -169,6 +262,9 @@ def winter(payload, now, fi):
 
 
 def collect(ports, calls, fi):
+    for code, pid in {**fi, **OTHER}.items():
+        if "port" + pid in ports:
+            ports["port" + pid]["aisSource"] = dict(code=code)
     with ThreadPoolExecutor(max_workers=3) as pool:
         ice, locations, vessels = [
             pool.submit(fetch, path)
@@ -199,5 +295,10 @@ def collect(ports, calls, fi):
                 fi,
             ).items():
                 ports[pid]["radar"] = value
+            for s in ports.values():
+                if "aisSource" in s:
+                    s["aisSource"]["at"] = dt(
+                        locations.result()["dataUpdatedTime"]
+                    ).isoformat()
         except Exception as exc:
             print(f"::warning::Baltic AIS {type(exc).__name__}")

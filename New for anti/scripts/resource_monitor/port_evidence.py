@@ -19,19 +19,7 @@ def dt(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
-FI = {
-    "FIKTK": "597",
-    "FIMTY": "698",
-    "FIHMN": "448",
-    "FIKOK": "586",
-    "FIRAA": "1079",
-    "FIOUL": "867",
-    "FIRAU": "1092",
-    "FIINK": "497",
-    "FITOR": "1311",
-    "FIUKI": "2282",
-    "FIVAA": "1346",
-}
+FI = port_baltic.FI
 
 
 def portnet(payload, now, codes):
@@ -474,8 +462,42 @@ def enrich(result, previous, now):
     except Exception as exc:
         print(f"::warning::Portnet {type(exc).__name__}")
         for pid in ports:
-            cached = old.get(pid, {}).get('portnet')
-            if cached and timedelta(0) <= now - dt(cached['at']) < timedelta(hours=30):
-                ports[pid]['portnet'] = dict(cached, fallback=True)
+            cached = old.get(pid, {}).get("portnet")
+            if cached and timedelta(0) <= now - dt(cached["at"]) < timedelta(hours=30):
+                ports[pid]["portnet"] = dict(cached, fallback=True)
     port_baltic.collect(ports, payload, FI)
+    for pid, site in ports.items():
+        if site.get("aisSource"):
+            compare_anchors(site, old.get(pid, {}), now)
     port_context.collect_cyclones(ports, now)
+
+
+def compare_anchors(site, old, now):
+    # Keep one complete KST sample per date. Compare only similar times of day.
+    offset = timedelta(hours=9)
+    source = site["aisSource"]
+    prior = old.get("aisSource", {})
+    rows = {}
+    if prior.get("code") == source["code"] and old.get("point") == site["point"]:
+        for stamp, n in prior.get("samples", []):
+            t = dt(stamp)
+            if timedelta(0) <= now - t <= timedelta(days=36):
+                rows[(t + offset).date()] = [stamp, n]
+    current = site.get("radar")
+    if current and current.get("bulk") and not current["unclassifiedAnchor"]:
+        t = dt(current["at"])
+        day = (t + offset).date()
+        comparable = []
+        for date_key, (stamp, count) in rows.items():
+            gap = (t - dt(stamp)).total_seconds() / 3600
+            if (
+                date_key < day
+                and 20 <= gap <= 35 * 24 + 2
+                and abs(gap - round(gap / 24) * 24) <= 2
+            ):
+                comparable.append(count)
+        current["days"] = len(comparable)
+        if len(comparable) >= 14:
+            current["stats"] = crowd(current["anchor"], comparable)
+        rows.setdefault(day, [current["at"], current["anchor"]])
+    source["samples"] = list(rows.values())[-36:]

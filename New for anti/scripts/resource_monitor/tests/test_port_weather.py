@@ -41,7 +41,7 @@ class PortWeatherTest(unittest.TestCase):
 
     def test_registry(self):
         sites = wx.sites()
-        self.assertEqual(len(sites), 111)
+        self.assertEqual(len(sites), 126)
         self.assertEqual(len({s["lane"] for s in sites.values() if s["lane"]}), 26)
         self.assertEqual(sites["port1374"]["lane"], "lane:RUS_PAC")
         self.assertNotIn("port1369", sites)
@@ -370,3 +370,99 @@ class OperationsTest(unittest.TestCase):
         )
         self.assertFalse(track(dict(outcome, scope="different"), scored, at)["records"])
         self.assertFalse(track(outcome, scored, at + timedelta(days=91))["records"])
+
+    def test_baltic_registry_and_unambiguous_destinations(self):
+        import port_baltic as b
+
+        codes = b.destinations(b.FI)
+        self.assertEqual(len(set(codes.values())), 27)
+        self.assertTrue(all("port" + pid in wx.sites() for pid in set(codes.values())))
+        self.assertEqual(codes["RULED"], b.WINTER["RUSTP"])
+        self.assertEqual(codes["RUVYG"], "1376")
+        self.assertNotIn("FIPOR", codes)
+        self.assertNotIn("RULED>RUULU", codes)
+
+    def test_other_ship_types_and_newest_position(self):
+        from port_baltic import radar
+
+        t = self.now.timestamp() * 1000
+        ships = [
+            dict(mmsi=i, imo=n, shipType=70, timestamp=t, destination="RU LED")
+            for i, n in enumerate([9014755, 1027407, 1000000])
+        ]
+
+        def pos(i, lon=30.2, delay=0):
+            return dict(
+                mmsi=i,
+                geometry=dict(coordinates=[lon, 59.9]),
+                properties=dict(timestampExternal=t - delay, navStat=1, sog=0.1),
+            )
+
+        loc = dict(
+            dataUpdatedTime=self.now.isoformat(),
+            features=[pos(0), pos(1), pos(2, 26), pos(2, delay=500)],
+        )
+        p = {"port1150": dict(point=[30.1, 59.9])}
+        data = radar({}, loc, ships, self.now, p, {"1027407": [64691]}, {})
+        r = data["port1150"]
+        self.assertEqual(
+            (r["cargo"], r["anchor"], r["otherAnchor"], r["unclassifiedAnchor"]),
+            (2, 1, 1, 0),
+        )
+        self.assertNotIn("mmsi", str(data))
+        with self.assertRaises(ValueError):
+            radar({}, loc, [], self.now, p, {}, {})
+
+    def test_same_hour_only_no_missing_as_zero(self):
+        from datetime import timedelta
+        from port_evidence import compare_anchors
+
+        def stamp(days, hours=0):
+            return (self.now - timedelta(days=days, hours=hours)).isoformat()
+
+        samples = [[stamp(i), 5] for i in range(1, 15)] + [
+            [stamp(15, 5), 40],
+            [stamp(1), 5],
+        ]
+        old = dict(aisSource=dict(code="ABC", samples=samples), point=[2, 3])
+
+        def site(unclassified=0):
+            return dict(
+                aisSource=dict(code="ABC"),
+                point=[2, 3],
+                radar=dict(
+                    at=stamp(0), anchor=12, bulk=14, unclassifiedAnchor=unclassified
+                ),
+            )
+
+        current = site()
+        compare_anchors(current, old, self.now)
+        self.assertEqual(current["radar"]["stats"]["label"], "정박 증가")
+        self.assertEqual(current["radar"]["stats"]["n"], 14)
+        partial = site(1)
+        compare_anchors(partial, old, self.now)
+        self.assertNotIn("stats", partial["radar"])
+        self.assertNotIn(stamp(0), str(partial["aisSource"]["samples"]))
+        empty = site()
+        del empty["radar"]
+        compare_anchors(empty, old, self.now)
+        self.assertEqual(empty["aisSource"]["samples"], partial["aisSource"]["samples"])
+
+    def test_replay_does_not_train_on_target_or_issue_day(self):
+        import port_china
+        from datetime import timedelta
+
+        last = self.now.date()
+        series = {last - timedelta(days=i): 10 + i % 2 for i in range(32)}
+
+        def probe(known, issue, inputs):
+            self.assertTrue(all(d < issue for d in known))
+            self.assertEqual(set(known), set(inputs))
+            return [dict(day=3, estimate=10, low=10, high=11)]
+
+        with patch.object(port_china, "forecast", side_effect=probe):
+            results = port_china.replay(series, series)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["through"], str(last))
+        self.assertEqual(results[0]["hits"], results[0]["n"])
+        self.assertEqual(results[0]["n"], 9)

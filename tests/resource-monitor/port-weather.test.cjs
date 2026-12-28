@@ -44,7 +44,7 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     hour = start;
     await X.loadPorts();
     const p = X.wxPorts().find((s) => s.portid === 'port1374');
-    assert.equal(X.wxPorts().length, 111);
+    assert.equal(X.wxPorts().length, 126);
     assert.deepEqual([...p.coordinates], data.ports.port1374.point);
     const site = X.peek('port_weather_v1.json').ports[p.portid];
     site.hours = Array.from({length:222}, () => [4, 7, 8000, 1, 5, 0, 0, []]);
@@ -194,4 +194,40 @@ test('Forecast respects the observation, conflict and Korean target date', () =>
     delete s.report.comparison;
     hour+=3600;
     assert.doesNotMatch(detail(),/정박선 전망/);
+});
+
+test('Baltic ports distinguish no sample from zero anchors and insufficient classification', () => {
+    hour=Date.parse('2026-12-29T00:00Z')/1000;
+    const p=X.wxPorts().find(s=>s.portid==='port1150');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    const at='2026-12-28T23:10:00Z';
+    s.aisSource={code:'RULED',at};
+    s.radar=null;
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/일치 표본 없음/);
+    assert.doesNotMatch(detail(),/이 중 정박 0척/);
+    s.radar={at,bulk:2,cargo:3,anchor:0,buckets:{},unclassifiedAnchor:1};
+    assert.match(detail(),/이 중 정박 0척/);
+    assert.match(detail(),/증감을 보류/);
+    Object.assign(s.radar,{anchor:9,unclassifiedAnchor:0,stats:{base:5,n:14,label:'정박 증가'}});
+    assert.match(detail(),/같은 시간대 14일 중앙값 5척 · 정박 증가/);
+    hour+=31*3600;
+    assert.doesNotMatch(detail(),/이 중 정박 9척/);
+    assert.match(detail(),/AIS 표본 만료/);
+});
+
+test('Historical checks do not count as verified post-issue observations', () => {
+    hour=Date.parse('2026-12-29T00:00Z')/1000;
+    const p=X.wxPorts().find(s=>s.portid==='port154');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    s.report={scope:'황화',day:'2026-12-28',count:32,ref:'26122817/B9619C5709798D96',
+        forecast:[{day:3,as_of:'2026-12-29',observed:'2026-12-28',target:'2027-01-01',
+            estimate:34,low:15,high:52,mae:11,baseline:12,n:34,trend:'방향 불확실'}]};
+    s.report.replay=[{day:3,n:21,mae:11.9,baseline:12.48,hits:17,through:'2026-12-28'}];
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/과거 일보 검증/);
+    assert.match(detail(),/예상 범위 안에 든 관측 17건/);
+    assert.match(detail(),/발표 후 대조 · 아직/);
+    s.report.verification={metrics:[{day:3,n:1,through:'2027-01-01'}]};
+    assert.match(detail(),/1건 · 표본 축적 중/);
 });

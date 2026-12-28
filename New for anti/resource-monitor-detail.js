@@ -807,19 +807,31 @@
         return '<details class="rm-port-observation"' + (title ? ' open' : '') + '><summary>' + (title || '선석·운영 참고자료') +
             '</summary><p>' + info.join('</p><p>') + '</p></details>';
     };
+    const forecastChecks = r => {
+        const replay = r.replay || [];
+        const confirmed = r.verification?.metrics || [];
+        if (!replay.length && !confirmed.length) return '';
+        const scores = (series, historical) => series.map(x => '<p>' + esc(x.day) + '일 후 · ' + esc(x.through) +
+            '까지 ' + esc(x.n) + '건' + (x.n < 12 ? ' · 표본 축적 중' :
+                '<br>평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척' +
+                (historical ? '<br>예상 범위 안에 든 관측 ' + esc(x.hits) + '건' : '')) + '</p>').join('');
+        return '<details><summary>예측 오차 확인</summary>' +
+            (replay.length ? '<p>과거 일보 검증 · 예측일 전날까지의 자료로 다시 계산했습니다. 목표일 일보가 있는 전망만 대조했습니다.</p>' + scores(replay,true) : '') +
+            '<p>발표 후 대조' + (confirmed.length ? '</p>' + scores(confirmed,false) : ' · 아직 일치하는 목표일 일보가 없습니다.</p>') + '</details>';
+    };
     const coalOutlook = r => {
-        if (!r || r.comparison || !dayRecent(r.day,4)) return '';
+        if (!r || r.comparison) return '';
+        if (!dayRecent(r.day,4)) return forecastChecks(r);
         const today = new Date(Date.now()+32400000).toISOString().slice(0,10);
         const rows = (r.forecast || []).filter(x => x.as_of === today && x.observed === r.day && x.n >= 12 && x.mae < x.baseline);
-        if (!rows.length) return '';
+        if (!rows.length) return forecastChecks(r);
         const trend = rows.every(x=>x.trend===rows[0].trend) ? rows[0].trend : '기간별 차이';
         return '<details class="rm-port-observation"><summary>정박선 전망 · ' + esc(trend) + '<br>' +
             rows.map(x => esc(x.day)+'일 후 '+esc(x.estimate)+'척').join(' / ') +
             '</summary><p>관측 ' + esc(r.day) + ' · ' + esc(r.scope) + ' · 실제 대기선 수와 다릅니다.</p>' +
-            rows.map(x => '<p>' + esc(x.target) + ' · ' + esc(x.trend) + ' · ' + esc(x.low) + '~' + esc(x.high) + '척<br>과거 ' + esc(x.n) +
-                '회 평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척' +
+            rows.map(x => '<p>' + esc(x.target) + ' · ' + esc(x.trend) + ' · ' + esc(x.low) + '~' + esc(x.high) + '척' +
                 (x.comparison?.used ? ' · 물량 보정 적용' : '') + '</p>').join('') +
-            '<p>최근 10회 중앙값과 마지막 관측치를 결합했습니다. 범위는 과거 절대오차의 80백분위로 계산합니다.</p></details>';
+            '<p>최근 10회 중앙값과 마지막 관측치를 결합했습니다. 범위는 과거 절대오차의 80백분위로 계산합니다.</p>' + forecastChecks(r) + '</details>';
     };
     const wxContext = (s,t) => {
         const lines = [];
@@ -849,7 +861,7 @@
         if (conflict) return '동일 선석 일정 겹침';
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
             (report.stats?.label || '정박') + ' ' + esc(report.count) + '척');
-        if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS 벌크 정박 ' + esc(s.radar.anchor) + '척';
+        if (s.radar?.anchor && portAge(s.radar.at,30)) return sourceTime(s.radar.at).slice(5,10).replace('-','/') + ' · AIS ' + esc(s.radar.stats?.label || '벌크 정박') + ' ' + esc(s.radar.anchor) + '척';
         if (visit) return '최근 7일 출항 ' + esc(visit.departures7) + '건';
         if (current && activity.benchmark) return shortDate(activity.end) + ' · 활동 ' + esc(activity.label);
         return '최근 비교자료 부족';
@@ -863,10 +875,6 @@
                 (!recent ? ' · 과거 기록' : '') + (r.comparison ? ' · ' + reportLink(r.comparison, '다른 집계') + '와 불일치로 보류' :
                 r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 비교 표본 부족'));
         }
-        for (const x of r?.verification?.metrics || []) {
-            paragraphs.push('발표 후 대조 · ' + esc(x.day) + '일 전망 · ' + esc(x.through) + '까지 ' + esc(x.n) + '건' +
-                (x.n < 12 ? ' · 표본 축적 중' : ' · 평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척'));
-        }
         const f = r?.flow;
         if (f && !r.comparison) {
             const fields = [[f.inbound, '반입', '만 톤'],[f.volume, '처리', '만 톤'],[f.stock, '재고', '만 톤'],[f.due,'입항 예정','척']];
@@ -876,10 +884,20 @@
         const radar = s.radar;
         if (radar && portAge(radar.at,30)) {
             const bands = Object.entries(radar.buckets).map(([label,n])=>esc(label)+' '+esc(n)+'척');
-            paragraphs.push('AIS 표본 · 목적지 일치 화물선 '+esc(radar.cargo)+'척 중 벌크 확인 '+esc(radar.bulk)+'척 · 이 중 정박 '+esc(radar.anchor)+'척' +
-                (bands.length ? '<br>DWT 기준 · '+bands.join(' / ') : '') + '<br>선종 미분류 정박 '+esc(radar.unclassifiedAnchor)+'척 · 대기 여부 미확인');
-            paragraphs.push('<a target="_blank" rel="noopener" href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / Digitraffic</a> AIS 집계 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 반경 2~45km에서 정박 신고와 속력 1kt 이하를 함께 확인했습니다.');
+            const stats = radar.stats;
+            paragraphs.push('AIS 표본 · 목적지 일치 화물선 '+esc(radar.cargo)+'척' +
+                (radar.bulk ? ' 중 벌크 확인 '+esc(radar.bulk)+'척 · 이 중 정박 '+esc(radar.anchor)+'척' : ' · 확인된 벌크선 표본 없음') +
+                (bands.length ? '<br>DWT 기준 · '+bands.join(' / ') : '') +
+                (radar.otherAnchor ? '<br>그 외 선종 정박 '+esc(radar.otherAnchor)+'척' : '') +
+                '<br>선종 미분류 정박 '+esc(radar.unclassifiedAnchor)+'척 · 대기 여부 미확인');
+            if (radar.unclassifiedAnchor) paragraphs.push('선종 미확인 정박선이 있어 평소 대비 증감을 보류합니다.');
+            else if (stats) paragraphs.push('같은 시간대 '+esc(stats.n)+'일 중앙값 '+esc(stats.base)+'척 · '+esc(stats.label));
+            else if (radar.days != null) paragraphs.push('비교 가능한 같은 시간대 표본 '+esc(radar.days)+'일 · 최소 14일, 중앙값 3척부터 비교');
+        } else if (s.aisSource) {
+            paragraphs.push(!s.aisSource.at ? 'AIS 수집 실패 · 판단 보류' :
+                portAge(s.aisSource.at,30) ? 'AIS 목적지·위치 일치 표본 없음 · 정박 척수 미확인' : 'AIS 표본 만료 · 판단 보류');
         }
+        if (s.aisSource || radar) paragraphs.push('<a target="_blank" rel="noopener" href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / Digitraffic</a> AIS 집계 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 반경 2~45km에서 정박 신고와 속력 1kt 이하를 함께 확인합니다.');
         if (v) {
             paragraphs.push('Portnet ' + wxTime(Date.parse(v.at)/1000) + ' KST 집계 · 56일 출항 ' + esc(v.departures56) +
                 '건 · 향후 입항 예정 누적 ' + v.windows.map(x => esc(x.days) + '일 ' + esc(x.due) + '건').join(' / '));
@@ -982,12 +1000,12 @@
         return Number.isFinite(ms) ? new Date(ms+32400000).toISOString().slice(0,16).replace('T',' ') + ' KST' : '시각 미확인';
     };
     const sourceDates = s => {
-        const a = s.activity, v = s.portnet;
+        const a = s.activity, v = s.portnet, aisAt = s.radar?.at || s.aisSource?.at;
         const weatherDate = s.fallback ? '이전 예보 · 시작 ' + wxTime(s.start) + ' KST' :
             '수집 ' + sourceTime(peek(WX)?.collected_at);
         return `<div class="rm-small rm-dim rm-port-date">Open-Meteo · ${weatherDate}
             ${s.report ? '<br>Mysteel · 일보 ' + esc(s.report.day) : ''}
-            ${s.radar ? '<br>발트해 AIS · 표본 ' + sourceTime(s.radar.at) + (portAge(s.radar.at,30) ? '' : ' · 만료') : ''}
+            ${aisAt ? '<br>발트해 AIS · 원천 갱신 ' + sourceTime(aisAt) + (portAge(aisAt,30) ? '' : ' · 만료') : ''}
             ${v ? '<br>Portnet · 원천 갱신 ' + sourceTime(v.issued) + (portSignals(s).visit ? '' : ' · 만료') : ''}
             ${a ? '<br>IMF PortWatch / HDX · 통계 종료 ' + esc(a.end) : ''}</div>`;
     };

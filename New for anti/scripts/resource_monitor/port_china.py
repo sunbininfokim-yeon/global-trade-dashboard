@@ -179,6 +179,49 @@ CAPACITY = {"port154": 17, "port1266": 3}
 PORTS = {"port154", "port1266", "port1072", "port1195"}
 
 
+def replay(series, inputs):
+    """Replay the daily morning issue. Use only reports dated strictly before the forecast date."""
+    results = []
+    dates = sorted(series)
+    for h in (3, 5, 7):
+        trials = []
+        for target in dates[-90:]:
+            issue = target - timedelta(days=h)
+            known = {d: series[d] for d in dates if d < issue}
+            if len(known) < 20:
+                continue
+            forecasts = forecast(
+                known, issue, {d: inputs[d] for d in known if d in inputs}
+            )
+            for x in forecasts:
+                if x["day"] != h:
+                    continue
+                actual = series[target]
+                base = known[max(known)]
+                trials.append(
+                    (
+                        target,
+                        abs(x["estimate"] - actual),
+                        abs(base - actual),
+                        x["low"] <= actual <= x["high"],
+                    )
+                )
+        if trials:
+            targets, errors, baseline, hits = zip(*trials)
+            results.append(
+                dict(
+                    day=h,
+                    n=len(trials),
+                    first=str(min(targets)),
+                    through=str(max(targets)),
+                    mae=round(mean(errors), 2),
+                    baseline=round(mean(baseline), 2),
+                    hits=sum(hits),
+                )
+            )
+    return results
+
+
 def build(pid, item, now):
     today = (now + timedelta(hours=8)).date()
     if pid not in PORTS:
@@ -235,6 +278,7 @@ def build(pid, item, now):
     clean = dict(item, rows=[r for r in item["rows"] if r[0] not in banned])
     data = {date.fromisoformat(d): r[0] for d, r in series.items() if d not in banned}
     inputs = features(clean, dict(berths=CAPACITY.get(pid)), pid)
+    report["replay"] = replay(data, inputs)
     forecasts = []
     # Archive projections for the next daily collector runs; never treat them as new reports.
     for offset in range(4):
