@@ -1,11 +1,11 @@
-# 수출통제 주간 점검 2026-W52 (2026-12-21)
+# 수출통제 주간 점검 2026-W53 (2026-12-28)
 
 | 항목 | 건수 |
 |---|---|
 | 기한 지남·임박 | 11 |
 | 대표 링크 깨짐 / 자동 확인 불가 | 0 / 13 (확인 94) |
-| 이번 주 공고 → 기존 행 갱신 후보 | 0 |
-| 이번 주 공고 → 신규 행 후보 | 1 |
+| 이번 주 공고 → 기존 행 갱신 후보 | 1 |
+| 이번 주 공고 → 신규 행 후보 | 0 |
 | 카탈로그 행 / 재확인 필요 | 38 / 25 |
 | 감시 쌍: 현행 / 해제 / 미확인 | 47 / 1 / 254 |
 
@@ -13,17 +13,17 @@
 
 | 행 | 국가 | 구분 | 날짜 | 상태 |
 |---|---|---|---|---|
-| `cod-cobalt` | 콩고민주공화국 | 재검토 기한 | 2026-12-13 | **지남** (8일 지남) |
-| `idn-palm-oil` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `mys-palm-oil` | 말레이시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `chn-grain-export-permits` | 중국 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `mex-sugar-us-quota` | 멕시코 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `idn-coal-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `idn-ferroalloys-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `idn-copper-ore-concentrate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `idn-tin-ore-ingot` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (10일 남음) |
-| `zwe-lithium-ore-concentrates` | 짐바브웨 | 재검토 기한 | 2027-01-01 | **임박** (11일 남음) |
-| `chn-rare-earths` | 중국 | 재검토 기한 | 2027-01-10 | **임박** (20일 남음) |
+| `cod-cobalt` | 콩고민주공화국 | 재검토 기한 | 2026-12-13 | **지남** (15일 지남) |
+| `idn-palm-oil` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `mys-palm-oil` | 말레이시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `chn-grain-export-permits` | 중국 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `mex-sugar-us-quota` | 멕시코 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-coal-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-ferroalloys-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-copper-ore-concentrate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-tin-ore-ingot` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `zwe-lithium-ore-concentrates` | 짐바브웨 | 재검토 기한 | 2027-01-01 | **임박** (4일 남음) |
+| `chn-rare-earths` | 중국 | 재검토 기한 | 2027-01-10 | **임박** (13일 남음) |
 
 ## 2. 원문 링크
 
@@ -39,8 +39,8 @@
 | `i27` | 자동 확인 불가 | 응답 없음 | https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html |
 | `i19` | 자동 확인 불가 | 403 | https://www.nrc.gov/regulations-legislation/fact-sheets-brochures/backgrounder-on-uranium-import-ban |
 | `m13` | 자동 확인 불가 | 403 | https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf |
+| `m04` | 자동 확인 불가 | 응답 없음 | https://journal-officiel.ga/738-decret/ |
 | `m06` | 자동 확인 불가 | 403 | https://www.iea.org/policies/28970 |
-| `p07` | 자동 확인 불가 | 응답 없음 | https://adilet.zan.kz/rus/docs/K1700000125 |
 | `p09` | 자동 확인 불가 | 403 | https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html |
 
 「자동 확인 불가」는 사이트가 봇을 막거나 시간 초과된 것이다. 깨졌다는 뜻이 아니다.
@@ -49,37 +49,11 @@
 
 | 날짜 | 발표국 | 조치 | 공고 | 품목 | 판단 |
 |---|---|---|---|---|---|
-| 2026-12-15 | RUS | 수출금지 | [정부는 비생산 업체의 액화석유가스 수출에 대한 일시적 금지 조치를 도입했습니다.](http://government.ru/docs/60761/) | oil | **신규 후보** |
-
-<details><summary>신규 후보 초안 (원문 확인 후 분류 모듈 파일에 넣을 것)</summary>
-
-```json
-[
-  {
-    "id": "rus-oil",
-    "country": null,
-    "country_ko": null,
-    "iso": "RUS",
-    "category": "energy",
-    "commodities": [
-      "oil"
-    ],
-    "level": "prohibited",
-    "measure_type": null,
-    "since": "2026-12",
-    "measure_ko": "정부는 비생산 업체의 액화석유가스 수출에 대한 일시적 금지 조치를 도입했습니다.",
-    "source": "Government of the Russian Federation",
-    "url": "http://government.ru/docs/60761/",
-    "confidence": "low",
-    "verified_at": null,
-    "needs_reconfirm": true
-  }
-]
-```
-
-</details>
+| 2026-12-24 | RUS | 수출통제 | [정부는 곡물 수출세에 대한 모라토륨을 연장하고 해바라기유 및 박(meal)에 대한 관세도 고정했습니다](http://government.ru/docs/60864/) | oil, sunflower, sunflower_oil | 갱신 후보: `rus-sunflower-oil` |
 
 조치 종류·품목은 공고 제목 한 줄을 Gemini 가 읽은 값이다. 금지인지 제한인지는 원문으로 정한다.
+
+원자재를 명시하지 않은 수출통제 공고 1건(반도체·무기·항공 등 기술 통제)은 후보에서 뺐다. 수출통제 모니터 「최근 공고」 탭에서 볼 수 있다.
 
 ## 4. 열린 질문
 
@@ -89,6 +63,7 @@
 - 언론 출처 행(인도 밀, 러시아 밀, 인도네시아 팜유·석탄·합금철·니켈·보크사이트, 콩고 코발트, 칠레 리튬, 우크라이나 대두)은 정부 원문으로 바꿔야 한다. 결과표에서 「자동 확인 불가」로 뜨는 행이다.
 - 감시 쌍 대부분은 카탈로그에 행이 없다. 행이 없음은 통제 없음이 아니다.
 - 인도네시아 광물: 11월 24일자 30/2026·31/2026 자료는 관보 공포일 확인이 필요하다. 무역부 등록본의 31/2026 PDF는 초안으로 표시돼 있다. 두 문서 제II조의 공포 후 30일 시행 요건, 최종 별표 및 합금철 절차와의 관계를 확인한다.
+- 인도네시아 팜유·석탄·합금철: 무역부 규칙 36·37·38/2026은 보도자료(2026-12-21)로만 확인했다. 2026-12-24 JDIH 목록에는 전문이 없다. 게시되면 시행일, 허가 요건, 별표를 대조한다.
 
 ## 5. 수입통제·광물 가공조건·생산 규제
 
@@ -98,7 +73,7 @@
 |---|---|---|---|---|---|
 | 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-12-13 · 재검토 기한 | 기한 경과 · 재확인 |
 | 생산·채굴 규제 | [`p06`](https://www.coal.gov.in/sites/default/files/2026-11/23-11-2026d-wn.pdf) | 인도 | 석탄·갈탄 | 2026-12-20 · 시행일 | 시행 확인 필요 |
-| 생산·채굴 규제 | [`p09`](https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html) | 캐나다 | 달걀 | 2026-12-27 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p09`](https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html) | 캐나다 | 달걀 | 2026-12-27 · 재검토 기한 | 기한 경과 · 재확인 |
 | 수입통제 | [`i10`](https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en) | 유럽연합 | 소·코코아·커피·팜유·고무·대두 | 2026-12-30 · 시행일 | 임박 |
 | 수입통제 | [`i11`](https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en) | 유럽연합 | 대상 목재·펄프 등 | 2026-12-30 · 시행일 | 임박 |
 | 수입통제 | [`i03`](https://www.ndrc.gov.cn/xxgk/zcfb/gg/202510/P020251009506531316782.pdf) | 중국 | 밀·옥수수·쌀 | 2026-12-31 · 조치 종료일 | 임박 |
