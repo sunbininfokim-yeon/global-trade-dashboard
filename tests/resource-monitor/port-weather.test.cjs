@@ -187,7 +187,7 @@ test('Forecast respects the observation, conflict and Korean target date', () =>
         flow:{inbound:61,stock:176},forecast:[{day:3,as_of:'2026-12-28',observed:'2026-12-28',
         target:'2026-12-31',estimate:34,low:16,high:51,mae:11,baseline:12,n:33,trend:'방향 불확실'}]};
     const detail=()=>X.wxDetails(p,'weather');
-    assert.match(detail(),/정박선 전망 · 3일 후 34척/);
+    assert.match(detail(),/정박선 전망 · 방향 불확실<br>3일 후 34척/);
     assert.match(detail(),/재고 176 만 톤/);
     s.report.comparison='26122817/0000000000000000';
     assert.doesNotMatch(detail(),/정박선 전망|재고 176/);

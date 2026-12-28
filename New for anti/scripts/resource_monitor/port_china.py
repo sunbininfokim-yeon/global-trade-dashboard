@@ -255,18 +255,103 @@ def build(pid, item, now):
     return report
 
 
+def track(report, prior, now, item=None):
+    """Score only forecasts actually generated on their issue day, once per horizon."""
+    today = (now + timedelta(hours=9)).date()
+    observed = report["day"]
+    cutoff = str(today - timedelta(days=89))
+    scope = report["scope"]
+    records = {}
+    if prior.get("scope") == scope:
+        records = {
+            (x["issued"], x["day"]): dict(x)
+            for x in prior["records"]
+            if cutoff <= x["issued"] <= str(today)
+        }
+    bad = set()
+    facts = {}
+    if item is not None:
+        bad.update(item.get("excluded", {}))
+        bad.update(item.get("conflicts", {}))
+        if item.get("comparison"):
+            bad.add("2026-12-25")
+        facts = {d: n for d, n, _, _ in item["rows"] if d <= observed}
+    if report.get("comparison"):
+        bad.add(observed)
+    else:
+        facts[observed] = report["count"]
+        for x in report.get("forecast", []):
+            h = x["day"]
+            if (
+                x["as_of"] != str(today)
+                or x["observed"] != observed
+                or h not in (3, 5, 7)
+                or x["target"] != str(today + timedelta(days=h))
+                or not 0 <= (today - date.fromisoformat(observed)).days <= 3
+                or x["n"] < 12
+                or x["mae"] >= x["baseline"]
+            ):
+                continue
+            records.setdefault(
+                (str(today), h),
+                dict(
+                    issued=str(today),
+                    day=h,
+                    target=x["target"],
+                    observed=observed,
+                    base=report["count"],
+                    estimate=x["estimate"],
+                ),
+            )
+    for x in records.values():
+        target = x["target"]
+        if (
+            x["observed"] in bad
+            or target in bad
+            or facts.get(x["observed"], x["base"]) != x["base"]
+        ):
+            x["excluded"] = True
+            x.pop("actual", None)
+        if target in facts and target <= str(today) and not x.get("excluded"):
+            x["actual"] = facts[target]
+    metrics = []
+    for h in (3, 5, 7):
+        matches = [x for x in records.values() if x["day"] == h and "actual" in x]
+        if not matches:
+            continue
+
+        def mae(field):
+            return round(mean(abs(x[field] - x["actual"]) for x in matches), 2)
+
+        metrics.append(
+            dict(
+                day=h,
+                n=len(matches),
+                mae=mae("estimate"),
+                baseline=mae("base"),
+                through=max(x["target"] for x in matches),
+            )
+        )
+    return dict(scope=scope, records=list(records.values()), metrics=metrics)
+
+
 def export(source, target, now):
     data = json.loads(Path(source).read_text())
     if set(data) != PORTS:
         raise ValueError("missing ports")
     summaries = {pid: build(pid, item, now) for pid, item in data.items()}
-    if target.exists():
-        for pid, row in json.loads(target.read_text()).items():
+    old = json.loads(target.read_text()) if target.exists() else {}
+    if old:
+        for pid, row in old.items():
             current = summaries[pid]
             if current["day"] < row["day"] or (
                 current["day"] == row["day"] and current["count"] != row["count"]
             ):
                 raise ValueError("older/conflicting report")
+    for pid, current in summaries.items():
+        current["verification"] = track(
+            current, old.get(pid, {}).get("verification", {}), now, data[pid]
+        )
     temp = target.with_suffix(".tmp")
     temp.write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2, allow_nan=False) + "\n"

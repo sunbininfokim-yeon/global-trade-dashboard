@@ -326,3 +326,47 @@ class OperationsTest(unittest.TestCase):
         self.assertEqual(len(ports["port955"]["cyclone"]["events"]), 1)
         cyclones(xml, ports, self.now.replace(hour=15))
         self.assertFalse(ports["port955"]["cyclone"]["events"])
+
+    def test_verification_matches_once_without_future_or_conflicting_labels(self):
+        from port_china import track
+        from datetime import timedelta
+
+        x = dict(
+            as_of="2026-12-28",
+            observed="2026-12-28",
+            day=3,
+            target="2026-12-31",
+            estimate=34,
+            n=20,
+            mae=10,
+            baseline=11,
+        )
+        report = dict(
+            scope="exact terminal",
+            day=x["observed"],
+            count=32,
+            forecast=[x, dict(x, as_of="2026-12-29", target="2027-01-01")],
+        )
+        initial = track(report, {}, self.now)
+        self.assertEqual(len(initial["records"]), 1)
+        self.assertFalse(initial["metrics"])
+        rerun = track(dict(report, forecast=[dict(x, estimate=300)]), initial, self.now)
+        self.assertEqual(initial, rerun)
+        next_day = track(
+            dict(report, day="2026-12-30", count=17),
+            initial,
+            self.now + timedelta(days=2),
+        )
+        self.assertFalse(next_day["metrics"])
+        at = self.now + timedelta(days=3)
+        outcome = dict(report, day=x["target"], count=30)
+        scored = track(outcome, next_day, at)
+        self.assertEqual(
+            scored["metrics"],
+            [dict(day=3, n=1, mae=4, baseline=2, through=x["target"])],
+        )
+        self.assertFalse(
+            track(dict(outcome, comparison="other"), scored, at)["metrics"]
+        )
+        self.assertFalse(track(dict(outcome, scope="different"), scored, at)["records"])
+        self.assertFalse(track(outcome, scored, at + timedelta(days=91))["records"])

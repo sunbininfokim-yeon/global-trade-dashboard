@@ -9,6 +9,7 @@ import json, csv, tempfile, subprocess, re
 from urllib.parse import urlsplit
 import port_baltic
 import port_context
+import port_china
 import os
 
 HERE = Path(__file__).parent
@@ -416,10 +417,8 @@ def enrich(result, previous, now):
     reports = json.loads((HERE / "port_reports.json").read_text())
     source = os.getenv("PORT_CHINA_FILE")
     if source:
-        from port_china import build
-
         for pid, item in json.loads(Path(source).read_text()).items():
-            candidate = build(pid, item, now)
+            candidate = port_china.build(pid, item, now)
             current = reports[pid]
             if candidate["day"] < current["day"] or (
                 candidate["day"] == current["day"]
@@ -438,7 +437,11 @@ def enrich(result, previous, now):
         site.pop("report", None)
         site.pop("portnet", None)
         if pid in reports:
-            site["report"] = verified_report(reports[pid], now)
+            report = verified_report(reports[pid], now)
+            # Track the dashboard feed separately from optional local exports.
+            prior = old.get(pid, {}).get("report", {}).get("verification", {})
+            report["verification"] = port_china.track(report, prior, now)
+            site["report"] = report
     try:
         weekly(ports, old, now)
     except Exception as exc:

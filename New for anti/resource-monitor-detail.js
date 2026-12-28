@@ -812,7 +812,9 @@
         const today = new Date(Date.now()+32400000).toISOString().slice(0,10);
         const rows = (r.forecast || []).filter(x => x.as_of === today && x.observed === r.day && x.n >= 12 && x.mae < x.baseline);
         if (!rows.length) return '';
-        return '<details class="rm-port-observation"><summary>정박선 전망 · ' + rows.map(x => esc(x.day)+'일 후 '+esc(x.estimate)+'척').join(' / ') +
+        const trend = rows.every(x=>x.trend===rows[0].trend) ? rows[0].trend : '기간별 차이';
+        return '<details class="rm-port-observation"><summary>정박선 전망 · ' + esc(trend) + '<br>' +
+            rows.map(x => esc(x.day)+'일 후 '+esc(x.estimate)+'척').join(' / ') +
             '</summary><p>관측 ' + esc(r.day) + ' · ' + esc(r.scope) + ' · 실제 대기선 수와 다릅니다.</p>' +
             rows.map(x => '<p>' + esc(x.target) + ' · ' + esc(x.trend) + ' · ' + esc(x.low) + '~' + esc(x.high) + '척<br>과거 ' + esc(x.n) +
                 '회 평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척' +
@@ -860,6 +862,10 @@
             paragraphs.push(reportLink(r.ref, 'Mysteel ' + r.day) + ' · ' + esc(r.scope) + ' ' + esc(r.count) + '척' +
                 (!recent ? ' · 과거 기록' : '') + (r.comparison ? ' · ' + reportLink(r.comparison, '다른 집계') + '와 불일치로 보류' :
                 r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 비교 표본 부족'));
+        }
+        for (const x of r?.verification?.metrics || []) {
+            paragraphs.push('발표 후 대조 · ' + esc(x.day) + '일 전망 · ' + esc(x.through) + '까지 ' + esc(x.n) + '건' +
+                (x.n < 12 ? ' · 표본 축적 중' : ' · 평균 절대오차 ' + esc(x.mae) + '척 · 최근 척수 유지 시 ' + esc(x.baseline) + '척'));
         }
         const f = r?.flow;
         if (f && !r.comparison) {
