@@ -1,6 +1,6 @@
 {
   "schema_version": "energy_demand_global_v1",
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-28",
   "periods": [
     "2027-01",
     "2027-02",
@@ -19,13 +19,13 @@
           "forecast": [
             {
               "period": "2027-01",
-              "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 12.523,
-              "p50": 15.974,
-              "p90": 16.82,
-              "mae": 1.677,
-              "sample": 81,
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 13.706,
+              "p50": 16.821,
+              "p90": 19.142,
+              "mae": 1.688,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.832,
               "nino34_c": 3.304,
@@ -33,13 +33,13 @@
             },
             {
               "period": "2027-02",
-              "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 9.712,
-              "p50": 13.163,
-              "p90": 14.009,
-              "mae": 1.677,
-              "sample": 81,
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 10.514,
+              "p50": 13.629,
+              "p90": 15.95,
+              "mae": 1.688,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.389,
               "nino34_c": 2.979,
@@ -47,13 +47,13 @@
             },
             {
               "period": "2027-03",
-              "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 8.075,
-              "p50": 11.526,
-              "p90": 12.371,
-              "mae": 1.677,
-              "sample": 81,
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 9.33,
+              "p50": 12.445,
+              "p90": 14.766,
+              "mae": 1.688,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.21,
               "nino34_c": 2.361,
@@ -61,10 +61,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 13.456
-            },
             {
               "period": "2025-11",
               "value": 13.321
@@ -108,6 +104,10 @@
             {
               "period": "2026-09",
               "value": 16.334
+            },
+            {
+              "period": "2026-10",
+              "value": 15.727
             }
           ]
         },
@@ -119,12 +119,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 467.274,
-              "p50": 497.882,
-              "p90": 551.694,
-              "mae": 26.543,
-              "sample": 93,
+              "actual_through": "2026-11",
+              "p10": 467.422,
+              "p50": 497.857,
+              "p90": 551.545,
+              "mae": 26.422,
+              "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.714,
               "nino34_c": 3.304,
@@ -133,12 +133,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 433.282,
-              "p50": 464.063,
-              "p90": 517.998,
-              "mae": 26.715,
-              "sample": 92,
+              "actual_through": "2026-11",
+              "p10": 433.432,
+              "p50": 464.04,
+              "p90": 517.852,
+              "mae": 26.591,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.388,
               "nino34_c": 2.979,
@@ -147,12 +147,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 457.087,
-              "p50": 488.042,
-              "p90": 542.101,
-              "mae": 26.922,
-              "sample": 91,
+              "actual_through": "2026-11",
+              "p10": 457.153,
+              "p50": 487.934,
+              "p90": 541.869,
+              "mae": 26.794,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.19,
               "nino34_c": 2.361,
@@ -161,52 +161,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-11",
-              "value": 452.768
-            },
-            {
               "period": "2025-12",
-              "value": 533.527
+              "value": 533.41
             },
             {
               "period": "2026-01",
-              "value": 497.882
+              "value": 497.857
             },
             {
               "period": "2026-02",
-              "value": 464.063
+              "value": 464.04
             },
             {
               "period": "2026-03",
-              "value": 488.042
+              "value": 487.934
             },
             {
               "period": "2026-04",
-              "value": 421.864
+              "value": 421.772
             },
             {
               "period": "2026-05",
-              "value": 431.212
+              "value": 431.117
             },
             {
               "period": "2026-06",
-              "value": 455.007
+              "value": 454.907
             },
             {
               "period": "2026-07",
-              "value": 530.166
+              "value": 530.05
             },
             {
               "period": "2026-08",
-              "value": 545.789
+              "value": 545.669
             },
             {
               "period": "2026-09",
-              "value": 466.452
+              "value": 466.349
             },
             {
               "period": "2026-10",
-              "value": 433.652
+              "value": 433.529
+            },
+            {
+              "period": "2026-11",
+              "value": 466.06
             }
           ]
         },
@@ -614,12 +614,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 52.264,
+              "actual_through": "2026-11",
+              "p10": 52.388,
               "p50": 72.503,
-              "p90": 83.583,
-              "mae": 10.954,
-              "sample": 93,
+              "p90": 83.537,
+              "mae": 10.922,
+              "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 0.137,
               "nino34_c": 3.304,
@@ -628,12 +628,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 35.496,
+              "actual_through": "2026-11",
+              "p10": 35.62,
               "p50": 55.859,
-              "p90": 66.986,
-              "mae": 11.05,
-              "sample": 92,
+              "p90": 66.939,
+              "mae": 11.017,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.045,
               "nino34_c": 2.979,
@@ -642,12 +642,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 23.645,
+              "actual_through": "2026-11",
+              "p10": 23.769,
               "p50": 44.132,
-              "p90": 55.305,
-              "mae": 11.147,
-              "sample": 91,
+              "p90": 55.259,
+              "mae": 11.112,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": -0.169,
               "nino34_c": 2.361,
@@ -655,10 +655,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-11",
-              "value": 54.49
-            },
             {
               "period": "2025-12",
               "value": 66.871
@@ -702,6 +698,10 @@
             {
               "period": "2026-10",
               "value": 51.251
+            },
+            {
+              "period": "2026-11",
+              "value": 46.549
             }
           ]
         },
@@ -1112,8 +1112,8 @@
               "actual_through": "2026-11",
               "p10": 0,
               "p50": 0.02,
-              "p90": 0.218,
-              "mae": 0.479,
+              "p90": 0.207,
+              "mae": 0.504,
               "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.331,
@@ -1126,8 +1126,8 @@
               "actual_through": "2026-11",
               "p10": 0,
               "p50": 0.0,
-              "p90": 0.199,
-              "mae": 0.471,
+              "p90": 0.192,
+              "mae": 0.495,
               "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.29,
@@ -1140,8 +1140,8 @@
               "actual_through": "2026-11",
               "p10": 0,
               "p50": 0.013,
-              "p90": 0.213,
-              "mae": 0.471,
+              "p90": 0.209,
+              "mae": 0.495,
               "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.152,
@@ -1152,7 +1152,7 @@
           "actuals": [
             {
               "period": "2025-12",
-              "value": 0.046
+              "value": 0.047
             },
             {
               "period": "2026-01",
@@ -1180,7 +1180,7 @@
             },
             {
               "period": "2026-07",
-              "value": 0.021
+              "value": 0.044
             },
             {
               "period": "2026-08",
@@ -1188,7 +1188,7 @@
             },
             {
               "period": "2026-09",
-              "value": 0.059
+              "value": 0.06
             },
             {
               "period": "2026-10",
@@ -1196,7 +1196,7 @@
             },
             {
               "period": "2026-11",
-              "value": 0.057
+              "value": 0.058
             }
           ]
         },
@@ -1209,10 +1209,10 @@
               "period": "2027-01",
               "method": "last_year",
               "actual_through": "2026-11",
-              "p10": 0.098,
-              "p50": 1.242,
-              "p90": 1.94,
-              "mae": 0.577,
+              "p10": 0.178,
+              "p50": 1.323,
+              "p90": 1.987,
+              "mae": 0.549,
               "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.102,
@@ -1223,10 +1223,10 @@
               "period": "2027-02",
               "method": "last_year",
               "actual_through": "2026-11",
-              "p10": 0.019,
-              "p50": 1.164,
-              "p90": 1.865,
-              "mae": 0.577,
+              "p10": 0.031,
+              "p50": 1.177,
+              "p90": 1.841,
+              "mae": 0.549,
               "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.506,
@@ -1238,9 +1238,9 @@
               "method": "last_year",
               "actual_through": "2026-11",
               "p10": 0,
-              "p50": 0.953,
-              "p90": 1.656,
-              "mae": 0.577,
+              "p50": 0.903,
+              "p90": 1.568,
+              "mae": 0.549,
               "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.632,
@@ -1251,43 +1251,43 @@
           "actuals": [
             {
               "period": "2025-12",
-              "value": 0.511
+              "value": 0.48
             },
             {
               "period": "2026-01",
-              "value": 1.242
+              "value": 1.323
             },
             {
               "period": "2026-02",
-              "value": 1.164
+              "value": 1.177
             },
             {
               "period": "2026-03",
-              "value": 0.953
+              "value": 0.903
             },
             {
               "period": "2026-04",
-              "value": 0.621
+              "value": 0.59
             },
             {
               "period": "2026-05",
-              "value": 0.494
+              "value": 0.469
             },
             {
               "period": "2026-06",
-              "value": 0.662
+              "value": 0.629
             },
             {
               "period": "2026-07",
-              "value": 1.133
+              "value": 1.076
             },
             {
               "period": "2026-08",
-              "value": 1.298
+              "value": 1.268
             },
             {
               "period": "2026-09",
-              "value": 1.366
+              "value": 1.365
             },
             {
               "period": "2026-10",
@@ -1307,12 +1307,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-10",
-              "p10": 9.497,
+              "actual_through": "2026-11",
+              "p10": 9.489,
               "p50": 10.75,
-              "p90": 12.002,
-              "mae": 0.773,
-              "sample": 93,
+              "p90": 11.998,
+              "mae": 0.784,
+              "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 0.893,
               "nino34_c": 3.304,
@@ -1321,12 +1321,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-10",
-              "p10": 8.403,
+              "actual_through": "2026-11",
+              "p10": 8.395,
               "p50": 9.657,
-              "p90": 10.913,
-              "mae": 0.781,
-              "sample": 92,
+              "p90": 10.909,
+              "mae": 0.792,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.122,
               "nino34_c": 2.979,
@@ -1335,12 +1335,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-10",
-              "p10": 7.851,
+              "actual_through": "2026-11",
+              "p10": 7.843,
               "p50": 9.106,
-              "p90": 10.366,
-              "mae": 0.789,
-              "sample": 91,
+              "p90": 10.362,
+              "mae": 0.8,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.828,
               "nino34_c": 2.361,
@@ -1348,10 +1348,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-11",
-              "value": 10.788
-            },
             {
               "period": "2025-12",
               "value": 11.421
@@ -1395,6 +1391,10 @@
             {
               "period": "2026-10",
               "value": 9.592
+            },
+            {
+              "period": "2026-11",
+              "value": 8.981
             }
           ]
         }
@@ -1409,30 +1409,30 @@
       "forecast": [
         {
           "period": "2027-01",
-          "p10": 735.621,
-          "p50": 771.916,
-          "p90": 828.835,
-          "mae": 31.243,
+          "p10": 738.083,
+          "p50": 772.819,
+          "p90": 830.218,
+          "mae": 31.299,
           "sample": 81,
           "weather_markets": 0,
           "weather_delta": null
         },
         {
           "period": "2027-02",
-          "p10": 672.838,
-          "p50": 701.102,
-          "p90": 743.278,
-          "mae": 24.267,
+          "p10": 674.468,
+          "p50": 701.558,
+          "p90": 744.355,
+          "mae": 24.26,
           "sample": 63,
           "weather_markets": 1,
           "weather_delta": -0.074
         },
         {
           "period": "2027-03",
-          "p10": 691.104,
-          "p50": 727.399,
-          "p90": 784.318,
-          "mae": 31.243,
+          "p10": 693.424,
+          "p50": 728.16,
+          "p90": 785.559,
+          "mae": 31.299,
           "sample": 81,
           "weather_markets": 0,
           "weather_delta": null
@@ -1441,51 +1441,51 @@
       "actuals": [
         {
           "period": "2025-10",
-          "value": 686.557
+          "value": 686.619
         },
         {
           "period": "2025-11",
-          "value": 673.779
+          "value": 672.854
         },
         {
           "period": "2025-12",
-          "value": 795.058
+          "value": 794.911
         },
         {
           "period": "2026-01",
-          "value": 772.595
+          "value": 772.651
         },
         {
           "period": "2026-02",
-          "value": 700.808
+          "value": 700.798
         },
         {
           "period": "2026-03",
-          "value": 727.839
+          "value": 727.681
         },
         {
           "period": "2026-04",
-          "value": 645.969
+          "value": 645.846
         },
         {
           "period": "2026-05",
-          "value": 663.143
+          "value": 663.023
         },
         {
           "period": "2026-06",
-          "value": 704.826
+          "value": 704.693
         },
         {
           "period": "2026-07",
-          "value": 811.551
+          "value": 811.401
         },
         {
           "period": "2026-08",
-          "value": 822.213
+          "value": 822.063
         },
         {
           "period": "2026-09",
-          "value": 727.024
+          "value": 726.921
         }
       ],
       "coverage": {
@@ -1507,12 +1507,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 15.639,
+              "actual_through": "2026-10",
+              "p10": 15.459,
               "p50": 17.022,
-              "p90": 19.438,
-              "mae": 1.255,
-              "sample": 81,
+              "p90": 19.422,
+              "mae": 1.27,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.832,
               "nino34_c": 3.304,
@@ -1521,12 +1521,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 13.426,
+              "actual_through": "2026-10",
+              "p10": 13.246,
               "p50": 14.809,
-              "p90": 17.224,
-              "mae": 1.255,
-              "sample": 81,
+              "p90": 17.209,
+              "mae": 1.27,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.389,
               "nino34_c": 2.979,
@@ -1535,12 +1535,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 14.276,
+              "actual_through": "2026-10",
+              "p10": 14.097,
               "p50": 15.66,
-              "p90": 18.075,
-              "mae": 1.255,
-              "sample": 81,
+              "p90": 18.06,
+              "mae": 1.27,
+              "sample": 82,
               "weather_delta": null,
               "temperature_anomaly_c": 1.21,
               "nino34_c": 2.361,
@@ -1548,10 +1548,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 12.953
-            },
             {
               "period": "2025-11",
               "value": 13.984
@@ -1595,6 +1591,10 @@
             {
               "period": "2026-09",
               "value": 10.034
+            },
+            {
+              "period": "2026-10",
+              "value": 10.002
             }
           ]
         },
@@ -1606,12 +1606,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 25.686,
-              "p50": 27.805,
-              "p90": 32.384,
-              "mae": 2.398,
-              "sample": 93,
+              "actual_through": "2026-11",
+              "p10": 25.693,
+              "p50": 27.803,
+              "p90": 32.374,
+              "mae": 2.379,
+              "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.714,
               "nino34_c": 3.304,
@@ -1620,12 +1620,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 23.778,
-              "p50": 25.912,
-              "p90": 30.498,
-              "mae": 2.418,
-              "sample": 92,
+              "actual_through": "2026-11",
+              "p10": 23.786,
+              "p50": 25.91,
+              "p90": 30.489,
+              "mae": 2.4,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.388,
               "nino34_c": 2.979,
@@ -1633,14 +1633,14 @@
             },
             {
               "period": "2027-03",
-              "method": "air_sst",
-              "actual_through": "2026-10",
-              "p10": 23.829,
-              "p50": 25.474,
-              "p90": 29.617,
-              "mae": 2.171,
-              "sample": 62,
-              "weather_delta": 0.501,
+              "method": "last_year",
+              "actual_through": "2026-11",
+              "p10": 22.731,
+              "p50": 24.87,
+              "p90": 29.456,
+              "mae": 2.417,
+              "sample": 92,
+              "weather_delta": null,
               "temperature_anomaly_c": 1.19,
               "nino34_c": 2.361,
               "climate_issued_at": "2026-12-08"
@@ -1648,52 +1648,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-11",
-              "value": 24.689
-            },
-            {
               "period": "2025-12",
-              "value": 29.746
+              "value": 29.74
             },
             {
               "period": "2026-01",
-              "value": 27.805
+              "value": 27.803
             },
             {
               "period": "2026-02",
-              "value": 25.912
+              "value": 25.91
             },
             {
               "period": "2026-03",
-              "value": 24.875
+              "value": 24.87
             },
             {
               "period": "2026-04",
-              "value": 22.54
+              "value": 22.535
             },
             {
               "period": "2026-05",
-              "value": 22.17
+              "value": 22.165
             },
             {
               "period": "2026-06",
-              "value": 24.504
+              "value": 24.499
             },
             {
               "period": "2026-07",
-              "value": 35.129
+              "value": 35.121
             },
             {
               "period": "2026-08",
-              "value": 36.926
+              "value": 36.918
             },
             {
               "period": "2026-09",
-              "value": 28.757
+              "value": 28.751
             },
             {
               "period": "2026-10",
-              "value": 25.981
+              "value": 25.974
+            },
+            {
+              "period": "2026-11",
+              "value": 25.256
             }
           ]
         },
@@ -2101,12 +2101,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 144.894,
+              "actual_through": "2026-11",
+              "p10": 144.97,
               "p50": 151.63,
-              "p90": 165.818,
-              "mae": 7.532,
-              "sample": 93,
+              "p90": 165.748,
+              "mae": 7.549,
+              "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 0.137,
               "nino34_c": 3.304,
@@ -2115,12 +2115,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 125.276,
+              "actual_through": "2026-11",
+              "p10": 125.353,
               "p50": 132.089,
-              "p90": 146.312,
-              "mae": 7.466,
-              "sample": 92,
+              "p90": 146.209,
+              "mae": 7.483,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.045,
               "nino34_c": 2.979,
@@ -2129,12 +2129,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-10",
-              "p10": 120.485,
+              "actual_through": "2026-11",
+              "p10": 120.562,
               "p50": 127.375,
-              "p90": 141.702,
-              "mae": 7.446,
-              "sample": 91,
+              "p90": 141.598,
+              "mae": 7.464,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": -0.169,
               "nino34_c": 2.361,
@@ -2142,10 +2142,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-11",
-              "value": 131.565
-            },
             {
               "period": "2025-12",
               "value": 148.027
@@ -2189,6 +2185,10 @@
             {
               "period": "2026-10",
               "value": 148.781
+            },
+            {
+              "period": "2026-11",
+              "value": 140.646
             }
           ]
         },
@@ -2303,7 +2303,7 @@
               "p10": 7.974,
               "p50": 11.281,
               "p90": 12.323,
-              "mae": 1.521,
+              "mae": 1.518,
               "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.919,
@@ -2317,7 +2317,7 @@
               "p10": 5.135,
               "p50": 8.45,
               "p90": 9.494,
-              "mae": 1.536,
+              "mae": 1.533,
               "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.407,
@@ -2331,7 +2331,7 @@
               "p10": 4.243,
               "p50": 7.566,
               "p90": 8.612,
-              "mae": 1.538,
+              "mae": 1.535,
               "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.511,
@@ -2386,7 +2386,7 @@
             },
             {
               "period": "2026-10",
-              "value": 6.363
+              "value": 6.645
             }
           ]
         },
@@ -2584,7 +2584,7 @@
             },
             {
               "period": "2026-11",
-              "value": 13.494
+              "value": 13.492
             }
           ]
         },
@@ -2597,10 +2597,10 @@
               "period": "2027-01",
               "method": "seasonal_mean",
               "actual_through": "2026-11",
-              "p10": 2.373,
-              "p50": 4.256,
-              "p90": 6.133,
-              "mae": 1.197,
+              "p10": 2.741,
+              "p50": 4.527,
+              "p90": 6.511,
+              "mae": 1.229,
               "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.331,
@@ -2611,10 +2611,10 @@
               "period": "2027-02",
               "method": "seasonal_mean",
               "actual_through": "2026-11",
-              "p10": 1.225,
-              "p50": 3.127,
-              "p90": 5.038,
-              "mae": 1.196,
+              "p10": 1.552,
+              "p50": 3.339,
+              "p90": 5.337,
+              "mae": 1.229,
               "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.29,
@@ -2625,10 +2625,10 @@
               "period": "2027-03",
               "method": "seasonal_mean",
               "actual_through": "2026-11",
-              "p10": 1.049,
-              "p50": 2.971,
-              "p90": 4.914,
-              "mae": 1.195,
+              "p10": 1.419,
+              "p50": 3.206,
+              "p90": 5.218,
+              "mae": 1.228,
               "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.152,
@@ -2639,51 +2639,51 @@
           "actuals": [
             {
               "period": "2025-12",
-              "value": 5.572
+              "value": 5.841
             },
             {
               "period": "2026-01",
-              "value": 4.649
+              "value": 4.924
             },
             {
               "period": "2026-02",
-              "value": 2.865
+              "value": 3.086
             },
             {
               "period": "2026-03",
-              "value": 3.322
+              "value": 3.586
             },
             {
               "period": "2026-04",
-              "value": 3.055
+              "value": 3.276
             },
             {
               "period": "2026-05",
-              "value": 3.482
+              "value": 3.723
             },
             {
               "period": "2026-06",
-              "value": 4.174
+              "value": 4.456
             },
             {
               "period": "2026-07",
-              "value": 5.807
+              "value": 6.167
             },
             {
               "period": "2026-08",
-              "value": 5.503
+              "value": 5.904
             },
             {
               "period": "2026-09",
-              "value": 5.234
+              "value": 5.555
             },
             {
               "period": "2026-10",
-              "value": 5.152
+              "value": 5.435
             },
             {
               "period": "2026-11",
-              "value": 4.94
+              "value": 5.137
             }
           ]
         },
@@ -2696,10 +2696,10 @@
               "period": "2027-01",
               "method": "last_year",
               "actual_through": "2026-11",
-              "p10": 5.248,
-              "p50": 6.42,
-              "p90": 7.508,
-              "mae": 0.825,
+              "p10": 5.936,
+              "p50": 7.108,
+              "p90": 8.214,
+              "mae": 0.838,
               "sample": 94,
               "weather_delta": null,
               "temperature_anomaly_c": 1.102,
@@ -2710,10 +2710,10 @@
               "period": "2027-02",
               "method": "last_year",
               "actual_through": "2026-11",
-              "p10": 3.329,
-              "p50": 4.504,
-              "p90": 5.592,
-              "mae": 0.828,
+              "p10": 3.775,
+              "p50": 4.95,
+              "p90": 6.057,
+              "mae": 0.842,
               "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.506,
@@ -2724,10 +2724,10 @@
               "period": "2027-03",
               "method": "last_year",
               "actual_through": "2026-11",
-              "p10": 1.924,
-              "p50": 3.101,
-              "p90": 4.19,
-              "mae": 0.83,
+              "p10": 1.891,
+              "p50": 3.068,
+              "p90": 4.176,
+              "mae": 0.844,
               "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.632,
@@ -2738,43 +2738,43 @@
           "actuals": [
             {
               "period": "2025-12",
-              "value": 5.454
+              "value": 5.917
             },
             {
               "period": "2026-01",
-              "value": 6.42
+              "value": 7.108
             },
             {
               "period": "2026-02",
-              "value": 4.504
+              "value": 4.95
             },
             {
               "period": "2026-03",
-              "value": 3.101
+              "value": 3.068
             },
             {
               "period": "2026-04",
-              "value": 2.95
+              "value": 3.024
             },
             {
               "period": "2026-05",
-              "value": 3.468
+              "value": 3.472
             },
             {
               "period": "2026-06",
-              "value": 3.237
+              "value": 3.24
             },
             {
               "period": "2026-07",
-              "value": 2.94
+              "value": 2.955
             },
             {
               "period": "2026-08",
-              "value": 3.411
+              "value": 3.551
             },
             {
               "period": "2026-09",
-              "value": 2.924
+              "value": 2.948
             },
             {
               "period": "2026-10",
@@ -2782,7 +2782,7 @@
             },
             {
               "period": "2026-11",
-              "value": 5.618
+              "value": 5.629
             }
           ]
         },
@@ -2794,13 +2794,13 @@
             {
               "period": "2027-01",
               "method": "air_sst",
-              "actual_through": "2026-10",
-              "p10": 0.239,
-              "p50": 2.849,
-              "p90": 5.073,
-              "mae": 1.497,
-              "sample": 66,
-              "weather_delta": -3.757,
+              "actual_through": "2026-11",
+              "p10": 0.392,
+              "p50": 2.999,
+              "p90": 5.218,
+              "mae": 1.499,
+              "sample": 67,
+              "weather_delta": -3.608,
               "temperature_anomaly_c": 0.893,
               "nino34_c": 3.304,
               "climate_issued_at": "2026-12-08"
@@ -2808,13 +2808,13 @@
             {
               "period": "2027-02",
               "method": "air_sst",
-              "actual_through": "2026-10",
+              "actual_through": "2026-11",
               "p10": 0,
-              "p50": 1.127,
-              "p90": 2.876,
-              "mae": 1.501,
-              "sample": 64,
-              "weather_delta": -3.323,
+              "p50": 1.272,
+              "p90": 3.016,
+              "mae": 1.499,
+              "sample": 65,
+              "weather_delta": -3.178,
               "temperature_anomaly_c": 1.122,
               "nino34_c": 2.979,
               "climate_issued_at": "2026-12-08"
@@ -2822,23 +2822,19 @@
             {
               "period": "2027-03",
               "method": "air_sst",
-              "actual_through": "2026-10",
+              "actual_through": "2026-11",
               "p10": 0,
-              "p50": 1.25,
-              "p90": 2.685,
-              "mae": 1.39,
-              "sample": 62,
-              "weather_delta": -2.746,
+              "p50": 1.396,
+              "p90": 2.988,
+              "mae": 1.395,
+              "sample": 63,
+              "weather_delta": -2.6,
               "temperature_anomaly_c": 0.828,
               "nino34_c": 2.361,
               "climate_issued_at": "2026-12-08"
             }
           ],
           "actuals": [
-            {
-              "period": "2025-11",
-              "value": 6.322
-            },
             {
               "period": "2025-12",
               "value": 8.928
@@ -2882,6 +2878,10 @@
             {
               "period": "2026-10",
               "value": 3.364
+            },
+            {
+              "period": "2026-11",
+              "value": 3.172
             }
           ]
         }
@@ -2896,83 +2896,83 @@
       "forecast": [
         {
           "period": "2027-01",
-          "p10": 282.492,
-          "p50": 294.01,
-          "p90": 306.867,
-          "mae": 8.207,
+          "p10": 283.713,
+          "p50": 295.117,
+          "p90": 307.974,
+          "mae": 8.222,
           "sample": 65,
           "weather_markets": 1,
-          "weather_delta": -3.757
+          "weather_delta": -3.608
         },
         {
           "period": "2027-02",
-          "p10": 237.29,
-          "p50": 249.165,
-          "p90": 261.35,
-          "mae": 8.078,
+          "p10": 238.142,
+          "p50": 249.966,
+          "p90": 262.249,
+          "mae": 8.088,
           "sample": 63,
           "weather_markets": 1,
-          "weather_delta": -3.323
+          "weather_delta": -3.178
         },
         {
           "period": "2027-03",
-          "p10": 228.35,
-          "p50": 237.915,
-          "p90": 250.79,
-          "mae": 8.241,
+          "p10": 226.925,
+          "p50": 237.659,
+          "p90": 250.337,
+          "mae": 7.975,
           "sample": 61,
-          "weather_markets": 2,
-          "weather_delta": -2.245
+          "weather_markets": 1,
+          "weather_delta": -2.6
         }
       ],
       "actuals": [
         {
           "period": "2025-10",
-          "value": 266.943
+          "value": 267.235
         },
         {
           "period": "2025-11",
-          "value": 254.188
+          "value": 254.673
         },
         {
           "period": "2025-12",
-          "value": 284.975
+          "value": 285.701
         },
         {
           "period": "2026-01",
-          "value": 302.285
+          "value": 303.246
         },
         {
           "period": "2026-02",
-          "value": 250.854
+          "value": 251.519
         },
         {
           "period": "2026-03",
-          "value": 238.5
+          "value": 238.726
         },
         {
           "period": "2026-04",
-          "value": 219.886
+          "value": 220.176
         },
         {
           "period": "2026-05",
-          "value": 234.109
+          "value": 234.349
         },
         {
           "period": "2026-06",
-          "value": 267.465
+          "value": 267.745
         },
         {
           "period": "2026-07",
-          "value": 331.905
+          "value": 332.272
         },
         {
           "period": "2026-08",
-          "value": 338.86
+          "value": 339.393
         },
         {
           "period": "2026-09",
-          "value": 288.928
+          "value": 289.267
         }
       ],
       "coverage": {
@@ -2994,12 +2994,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 220.816,
-              "p50": 255.939,
-              "p90": 300.903,
-              "mae": 23.433,
-              "sample": 91,
+              "actual_through": "2026-10",
+              "p10": 221.056,
+              "p50": 255.938,
+              "p90": 300.738,
+              "mae": 23.185,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.832,
               "nino34_c": 3.304,
@@ -3008,12 +3008,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 174.818,
+              "actual_through": "2026-10",
+              "p10": 175.174,
               "p50": 210.176,
-              "p90": 255.342,
-              "mae": 23.526,
-              "sample": 90,
+              "p90": 255.058,
+              "mae": 23.274,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.389,
               "nino34_c": 2.979,
@@ -3022,12 +3022,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 201.082,
+              "actual_through": "2026-10",
+              "p10": 201.323,
               "p50": 235.241,
-              "p90": 280.61,
-              "mae": 23.347,
-              "sample": 89,
+              "p90": 280.205,
+              "mae": 23.097,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.21,
               "nino34_c": 2.361,
@@ -3036,40 +3036,32 @@
           ],
           "actuals": [
             {
-              "period": "2025-09",
-              "value": 203.042
-            },
-            {
-              "period": "2025-10",
-              "value": 175.996
-            },
-            {
               "period": "2025-11",
-              "value": 177.301
+              "value": 177.30085
             },
             {
               "period": "2025-12",
-              "value": 254.538
+              "value": 254.53781
             },
             {
               "period": "2026-01",
-              "value": 253.465
+              "value": 253.46451000000002
             },
             {
               "period": "2026-02",
-              "value": 232.521
+              "value": 232.52083
             },
             {
               "period": "2026-03",
-              "value": 236.412
+              "value": 236.41204000000002
             },
             {
               "period": "2026-04",
-              "value": 162.707
+              "value": 162.70691
             },
             {
               "period": "2026-05",
-              "value": 181.791
+              "value": 181.79053
             },
             {
               "period": "2026-06",
@@ -3077,11 +3069,19 @@
             },
             {
               "period": "2026-07",
-              "value": 193.604
+              "value": 193.60362
             },
             {
               "period": "2026-08",
-              "value": 201.474
+              "value": 201.47436
+            },
+            {
+              "period": "2026-09",
+              "value": 176.81322
+            },
+            {
+              "period": "2026-10",
+              "value": 213.319
             }
           ]
         },
@@ -3092,14 +3092,14 @@
           "forecast": [
             {
               "period": "2027-01",
-              "method": "air",
-              "actual_through": "2026-08",
-              "p10": 223.09,
-              "p50": 306.81,
-              "p90": 355.837,
-              "mae": 45.926,
-              "sample": 64,
-              "weather_delta": 18.096,
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 195.451,
+              "p50": 264.966,
+              "p90": 340.753,
+              "mae": 47.659,
+              "sample": 93,
+              "weather_delta": null,
               "temperature_anomaly_c": 1.714,
               "nino34_c": 3.304,
               "climate_issued_at": "2026-12-08"
@@ -3107,12 +3107,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-08",
-              "p10": 147.64,
+              "actual_through": "2026-10",
+              "p10": 148.383,
               "p50": 218.208,
-              "p90": 294.386,
-              "mae": 48.689,
-              "sample": 90,
+              "p90": 294.124,
+              "mae": 47.824,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.388,
               "nino34_c": 2.979,
@@ -3121,12 +3121,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-08",
-              "p10": 162.575,
+              "actual_through": "2026-10",
+              "p10": 163.442,
               "p50": 233.577,
-              "p90": 309.888,
-              "mae": 48.697,
-              "sample": 89,
+              "p90": 309.621,
+              "mae": 47.823,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.19,
               "nino34_c": 2.361,
@@ -3134,14 +3134,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-09",
-              "value": 337.678
-            },
-            {
-              "period": "2025-10",
-              "value": 341.147
-            },
             {
               "period": "2025-11",
               "value": 410.709
@@ -3181,6 +3173,14 @@
             {
               "period": "2026-08",
               "value": 305.455
+            },
+            {
+              "period": "2026-09",
+              "value": 332.231
+            },
+            {
+              "period": "2026-10",
+              "value": 328.734
             }
           ]
         },
@@ -3192,12 +3192,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 285.727,
+              "actual_through": "2026-10",
+              "p10": 284.57,
               "p50": 341.477,
-              "p90": 366.412,
-              "mae": 25.582,
-              "sample": 92,
+              "p90": 366.28,
+              "mae": 26.194,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.647,
               "nino34_c": 3.304,
@@ -3206,12 +3206,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 262.266,
+              "actual_through": "2026-10",
+              "p10": 261.263,
               "p50": 318.282,
-              "p90": 343.349,
-              "mae": 25.277,
-              "sample": 91,
+              "p90": 343.216,
+              "mae": 25.899,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.478,
               "nino34_c": 2.979,
@@ -3220,12 +3220,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 264.872,
+              "actual_through": "2026-10",
+              "p10": 263.868,
               "p50": 320.999,
-              "p90": 346.23,
-              "mae": 25.155,
-              "sample": 90,
+              "p90": 346.065,
+              "mae": 25.786,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.488,
               "nino34_c": 2.361,
@@ -3234,52 +3234,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 316.212
-            },
-            {
               "period": "2025-11",
-              "value": 258.709
+              "value": 258.70891
             },
             {
               "period": "2025-12",
-              "value": 357.587
+              "value": 357.58707
             },
             {
               "period": "2026-01",
-              "value": 341.477
+              "value": 341.47714
             },
             {
               "period": "2026-02",
-              "value": 318.282
+              "value": 318.28177
             },
             {
               "period": "2026-03",
-              "value": 320.999
+              "value": 320.99858
             },
             {
               "period": "2026-04",
-              "value": 233.501
+              "value": 233.50071
             },
             {
               "period": "2026-05",
-              "value": 216.568
+              "value": 216.56791
             },
             {
               "period": "2026-06",
-              "value": 258.006
+              "value": 258.00647
             },
             {
               "period": "2026-07",
-              "value": 274.197
+              "value": 274.19668
             },
             {
               "period": "2026-08",
-              "value": 272.914
+              "value": 272.91359
             },
             {
               "period": "2026-09",
-              "value": 261.357
+              "value": 261.35708999999997
+            },
+            {
+              "period": "2026-10",
+              "value": 233.71215
             }
           ]
         },
@@ -3291,12 +3291,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 94.768,
+              "actual_through": "2026-10",
+              "p10": 93.898,
               "p50": 100.513,
-              "p90": 114.93,
-              "mae": 7.169,
-              "sample": 92,
+              "p90": 114.891,
+              "mae": 7.197,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.936,
               "nino34_c": 3.304,
@@ -3305,12 +3305,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 83.842,
+              "actual_through": "2026-10",
+              "p10": 82.9,
               "p50": 89.619,
-              "p90": 104.074,
-              "mae": 7.223,
-              "sample": 91,
+              "p90": 104.036,
+              "mae": 7.25,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.694,
               "nino34_c": 2.979,
@@ -3319,12 +3319,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 93.362,
+              "actual_through": "2026-10",
+              "p10": 92.42,
               "p50": 99.244,
-              "p90": 113.726,
-              "mae": 7.257,
-              "sample": 90,
+              "p90": 113.699,
+              "mae": 7.284,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.552,
               "nino34_c": 2.361,
@@ -3332,10 +3332,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 113.377
-            },
             {
               "period": "2025-11",
               "value": 104.987
@@ -3379,6 +3375,10 @@
             {
               "period": "2026-09",
               "value": 108.975
+            },
+            {
+              "period": "2026-10",
+              "value": 103.678
             }
           ]
         },
@@ -3390,12 +3390,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 8.953,
+              "actual_through": "2026-10",
+              "p10": 9.004,
               "p50": 12.424,
-              "p90": 13.854,
-              "mae": 1.72,
-              "sample": 92,
+              "p90": 13.848,
+              "mae": 1.7,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.137,
               "nino34_c": 3.304,
@@ -3404,12 +3404,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
+              "actual_through": "2026-10",
               "p10": 0,
               "p50": 2.959,
-              "p90": 4.396,
-              "mae": 1.73,
-              "sample": 91,
+              "p90": 4.389,
+              "mae": 1.709,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.045,
               "nino34_c": 2.979,
@@ -3418,12 +3418,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
+              "actual_through": "2026-10",
               "p10": 0,
               "p50": 0.316,
-              "p90": 1.793,
-              "mae": 1.714,
-              "sample": 90,
+              "p90": 1.753,
+              "mae": 1.693,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": -0.169,
               "nino34_c": 2.361,
@@ -3431,10 +3431,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 0.198
-            },
             {
               "period": "2025-11",
               "value": 0.237
@@ -3477,7 +3473,11 @@
             },
             {
               "period": "2026-09",
-              "value": 0.0
+              "value": 0.514
+            },
+            {
+              "period": "2026-10",
+              "value": 0.51762
             }
           ]
         },
@@ -3489,12 +3489,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 36.945,
+              "actual_through": "2026-10",
+              "p10": 36.853,
               "p50": 41.306,
-              "p90": 63.642,
-              "mae": 7.004,
-              "sample": 92,
+              "p90": 63.635,
+              "mae": 6.987,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.348,
               "nino34_c": 3.304,
@@ -3503,12 +3503,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 28.52,
+              "actual_through": "2026-10",
+              "p10": 28.512,
               "p50": 32.967,
-              "p90": 55.311,
-              "mae": 7.081,
-              "sample": 91,
+              "p90": 55.302,
+              "mae": 7.063,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.582,
               "nino34_c": 2.979,
@@ -3517,12 +3517,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 48.298,
+              "actual_through": "2026-10",
+              "p10": 48.291,
               "p50": 52.746,
-              "p90": 75.206,
-              "mae": 7.16,
-              "sample": 90,
+              "p90": 75.09,
+              "mae": 7.141,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.622,
               "nino34_c": 2.361,
@@ -3531,52 +3531,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 30.093
-            },
-            {
               "period": "2025-11",
-              "value": 37.871
+              "value": 37.87075
             },
             {
               "period": "2025-12",
-              "value": 46.534
+              "value": 46.534459999999996
             },
             {
               "period": "2026-01",
-              "value": 41.306
+              "value": 41.306230000000006
             },
             {
               "period": "2026-02",
-              "value": 32.967
+              "value": 32.96657
             },
             {
               "period": "2026-03",
-              "value": 52.746
+              "value": 52.74636
             },
             {
               "period": "2026-04",
-              "value": 36.63
+              "value": 36.6299
             },
             {
               "period": "2026-05",
-              "value": 41.529
+              "value": 41.52852
             },
             {
               "period": "2026-06",
-              "value": 35.767
+              "value": 35.766769999999994
             },
             {
               "period": "2026-07",
-              "value": 25.136
+              "value": 25.135740000000002
             },
             {
               "period": "2026-08",
-              "value": 36.657
+              "value": 36.65693
             },
             {
               "period": "2026-09",
-              "value": 28.718
+              "value": 28.71886
+            },
+            {
+              "period": "2026-10",
+              "value": 24.69991
             }
           ]
         },
@@ -3588,12 +3588,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 57.825,
+              "actual_through": "2026-10",
+              "p10": 57.892,
               "p50": 88.309,
-              "p90": 133.203,
-              "mae": 24.092,
-              "sample": 92,
+              "p90": 133.057,
+              "mae": 24.06,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.919,
               "nino34_c": 3.304,
@@ -3602,12 +3602,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 53.483,
+              "actual_through": "2026-10",
+              "p10": 53.55,
               "p50": 84.034,
-              "p90": 129.074,
-              "mae": 24.101,
-              "sample": 91,
+              "p90": 128.928,
+              "mae": 24.068,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.407,
               "nino34_c": 2.979,
@@ -3616,12 +3616,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 26.374,
+              "actual_through": "2026-10",
+              "p10": 26.504,
               "p50": 57.055,
-              "p90": 102.142,
-              "mae": 24.027,
-              "sample": 90,
+              "p90": 102.095,
+              "mae": 23.995,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.511,
               "nino34_c": 2.361,
@@ -3629,10 +3629,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 39.561
-            },
             {
               "period": "2025-11",
               "value": 66.832
@@ -3676,6 +3672,10 @@
             {
               "period": "2026-09",
               "value": 15.461
+            },
+            {
+              "period": "2026-10",
+              "value": 11.634
             }
           ]
         },
@@ -3687,12 +3687,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 83.735,
+              "actual_through": "2026-10",
+              "p10": 83.802,
               "p50": 101.455,
-              "p90": 157.08,
-              "mae": 24.858,
-              "sample": 92,
+              "p90": 157.024,
+              "mae": 24.704,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.366,
               "nino34_c": 3.304,
@@ -3701,12 +3701,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 77.954,
+              "actual_through": "2026-10",
+              "p10": 78.021,
               "p50": 95.742,
-              "p90": 151.422,
-              "mae": 24.713,
-              "sample": 91,
+              "p90": 151.366,
+              "mae": 24.559,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.922,
               "nino34_c": 2.979,
@@ -3715,12 +3715,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 100.357,
-              "p50": 118.152,
-              "p90": 173.337,
-              "mae": 24.273,
-              "sample": 90,
+              "actual_through": "2026-10",
+              "p10": 100.365,
+              "p50": 118.153,
+              "p90": 173.282,
+              "mae": 24.123,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.871,
               "nino34_c": 2.361,
@@ -3729,52 +3729,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 87.59
-            },
-            {
               "period": "2025-11",
-              "value": 101.311
+              "value": 101.31072
             },
             {
               "period": "2025-12",
-              "value": 91.03
+              "value": 91.03007000000001
             },
             {
               "period": "2026-01",
-              "value": 99.486
+              "value": 99.48567
             },
             {
               "period": "2026-02",
-              "value": 90.904
+              "value": 90.90353999999999
             },
             {
               "period": "2026-03",
-              "value": 108.605
+              "value": 108.60479
             },
             {
               "period": "2026-04",
-              "value": 106.689
+              "value": 106.68861
             },
             {
               "period": "2026-05",
-              "value": 77.467
+              "value": 77.46655
             },
             {
               "period": "2026-06",
-              "value": 60.921
+              "value": 60.92107
             },
             {
               "period": "2026-07",
-              "value": 36.516
+              "value": 36.516169999999995
             },
             {
               "period": "2026-08",
-              "value": 58.223
+              "value": 58.22341
             },
             {
               "period": "2026-09",
-              "value": 91.24
+              "value": 91.23951
+            },
+            {
+              "period": "2026-10",
+              "value": 97.04862
             }
           ]
         },
@@ -3786,13 +3786,13 @@
             {
               "period": "2027-01",
               "method": "air",
-              "actual_through": "2026-09",
-              "p10": 57.613,
-              "p50": 67.076,
-              "p90": 85.33,
-              "mae": 9.672,
-              "sample": 65,
-              "weather_delta": 8.193,
+              "actual_through": "2026-10",
+              "p10": 56.733,
+              "p50": 67.033,
+              "p90": 85.281,
+              "mae": 9.81,
+              "sample": 66,
+              "weather_delta": 8.151,
               "temperature_anomaly_c": 1.321,
               "nino34_c": 3.304,
               "climate_issued_at": "2026-12-08"
@@ -3800,13 +3800,13 @@
             {
               "period": "2027-02",
               "method": "air",
-              "actual_through": "2026-09",
-              "p10": 52.052,
-              "p50": 62.635,
-              "p90": 81.886,
-              "mae": 10.063,
-              "sample": 63,
-              "weather_delta": 6.841,
+              "actual_through": "2026-10",
+              "p10": 51.524,
+              "p50": 62.594,
+              "p90": 81.826,
+              "mae": 10.194,
+              "sample": 64,
+              "weather_delta": 6.8,
               "temperature_anomaly_c": 1.124,
               "nino34_c": 2.979,
               "climate_issued_at": "2026-12-08"
@@ -3814,13 +3814,13 @@
             {
               "period": "2027-03",
               "method": "air",
-              "actual_through": "2026-09",
-              "p10": 56.059,
-              "p50": 65.997,
-              "p90": 86.037,
-              "mae": 10.055,
-              "sample": 61,
-              "weather_delta": 5.51,
+              "actual_through": "2026-10",
+              "p10": 55.9,
+              "p50": 65.962,
+              "p90": 85.995,
+              "mae": 10.196,
+              "sample": 62,
+              "weather_delta": 5.475,
               "temperature_anomaly_c": 1.006,
               "nino34_c": 2.361,
               "climate_issued_at": "2026-12-08"
@@ -3828,52 +3828,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 71.273
-            },
-            {
               "period": "2025-11",
-              "value": 67.682
+              "value": 67.68177
             },
             {
               "period": "2025-12",
-              "value": 72.791
+              "value": 72.79066999999999
             },
             {
               "period": "2026-01",
-              "value": 68.253
+              "value": 68.25280000000001
             },
             {
               "period": "2026-02",
-              "value": 61.566
+              "value": 61.56646
             },
             {
               "period": "2026-03",
-              "value": 70.35
+              "value": 70.35001
             },
             {
               "period": "2026-04",
-              "value": 66.88
+              "value": 66.88022
             },
             {
               "period": "2026-05",
-              "value": 74.825
+              "value": 74.82543
             },
             {
               "period": "2026-06",
-              "value": 54.733
+              "value": 54.73266
             },
             {
               "period": "2026-07",
-              "value": 67.216
+              "value": 67.21567999999999
             },
             {
               "period": "2026-08",
-              "value": 56.374
+              "value": 56.37399
             },
             {
               "period": "2026-09",
-              "value": 65.306
+              "value": 67.84898
+            },
+            {
+              "period": "2026-10",
+              "value": 41.85693
             }
           ]
         },
@@ -3885,12 +3885,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 58.731,
-              "p50": 79.877,
-              "p90": 112.019,
-              "mae": 16.594,
-              "sample": 92,
+              "actual_through": "2026-10",
+              "p10": 58.884,
+              "p50": 79.878,
+              "p90": 111.86,
+              "mae": 16.533,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.331,
               "nino34_c": 3.304,
@@ -3899,12 +3899,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 48.964,
+              "actual_through": "2026-10",
+              "p10": 49.118,
               "p50": 70.264,
-              "p90": 102.565,
-              "mae": 16.718,
-              "sample": 91,
+              "p90": 102.406,
+              "mae": 16.655,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.29,
               "nino34_c": 2.979,
@@ -3913,12 +3913,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 65.464,
-              "p50": 86.942,
-              "p90": 119.296,
-              "mae": 16.741,
-              "sample": 90,
+              "actual_through": "2026-10",
+              "p10": 65.642,
+              "p50": 86.941,
+              "p90": 119.242,
+              "mae": 16.678,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.152,
               "nino34_c": 2.361,
@@ -3927,52 +3927,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 88.345
-            },
-            {
               "period": "2025-11",
-              "value": 68.513
+              "value": 68.51292
             },
             {
               "period": "2025-12",
-              "value": 70.384
+              "value": 70.38403
             },
             {
               "period": "2026-01",
-              "value": 77.286
+              "value": 77.28636
             },
             {
               "period": "2026-02",
-              "value": 77.839
+              "value": 77.83911
             },
             {
               "period": "2026-03",
-              "value": 97.46
+              "value": 97.45953
             },
             {
               "period": "2026-04",
-              "value": 63.786
+              "value": 63.78618
             },
             {
               "period": "2026-05",
-              "value": 70.676
+              "value": 70.67602000000001
             },
             {
               "period": "2026-06",
-              "value": 47.418
+              "value": 47.41808
             },
             {
               "period": "2026-07",
-              "value": 43.922
+              "value": 43.9221
             },
             {
               "period": "2026-08",
-              "value": 64.952
+              "value": 64.95226
             },
             {
               "period": "2026-09",
-              "value": 59.427
+              "value": 59.42729
+            },
+            {
+              "period": "2026-10",
+              "value": 85.04275
             }
           ]
         },
@@ -3984,12 +3984,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 48.017,
+              "actual_through": "2026-10",
+              "p10": 48.241,
               "p50": 64.066,
-              "p90": 93.884,
-              "mae": 15.536,
-              "sample": 92,
+              "p90": 93.861,
+              "mae": 15.593,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.102,
               "nino34_c": 3.304,
@@ -3998,12 +3998,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 48.361,
+              "actual_through": "2026-10",
+              "p10": 48.585,
               "p50": 64.635,
-              "p90": 94.476,
-              "mae": 15.575,
-              "sample": 91,
+              "p90": 94.453,
+              "mae": 15.632,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.506,
               "nino34_c": 2.979,
@@ -4012,12 +4012,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 57.847,
+              "actual_through": "2026-10",
+              "p10": 57.898,
               "p50": 74.172,
-              "p90": 104.133,
-              "mae": 15.471,
-              "sample": 90,
+              "p90": 104.013,
+              "mae": 15.53,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.632,
               "nino34_c": 2.361,
@@ -4026,52 +4026,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 88.707
-            },
-            {
               "period": "2025-11",
-              "value": 72.649
+              "value": 72.64904
             },
             {
               "period": "2025-12",
-              "value": 68.07
+              "value": 68.07011
             },
             {
               "period": "2026-01",
-              "value": 64.066
+              "value": 64.06618
             },
             {
               "period": "2026-02",
-              "value": 64.635
+              "value": 64.63502
             },
             {
               "period": "2026-03",
-              "value": 74.172
+              "value": 74.17199000000001
             },
             {
               "period": "2026-04",
-              "value": 78.499
+              "value": 78.4988
             },
             {
               "period": "2026-05",
-              "value": 73.884
+              "value": 73.88438000000001
             },
             {
               "period": "2026-06",
-              "value": 87.014
+              "value": 87.01411999999999
             },
             {
               "period": "2026-07",
-              "value": 52.675
+              "value": 52.66278
             },
             {
               "period": "2026-08",
-              "value": 79.792
+              "value": 79.77853999999999
             },
             {
               "period": "2026-09",
-              "value": 82.986
+              "value": 81.6228
+            },
+            {
+              "period": "2026-10",
+              "value": 108.16512
             }
           ]
         },
@@ -4083,12 +4083,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 95.497,
-              "p50": 109.771,
-              "p90": 138.962,
-              "mae": 13.672,
-              "sample": 92,
+              "actual_through": "2026-10",
+              "p10": 95.592,
+              "p50": 109.772,
+              "p90": 138.753,
+              "mae": 13.542,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.893,
               "nino34_c": 3.304,
@@ -4097,12 +4097,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 83.471,
+              "actual_through": "2026-10",
+              "p10": 83.566,
               "p50": 97.84,
-              "p90": 127.24,
-              "mae": 13.68,
-              "sample": 91,
+              "p90": 127.031,
+              "mae": 13.548,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.122,
               "nino34_c": 2.979,
@@ -4111,12 +4111,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 59.11,
+              "actual_through": "2026-10",
+              "p10": 59.149,
               "p50": 73.518,
-              "p90": 103.339,
-              "mae": 13.686,
-              "sample": 90,
+              "p90": 102.919,
+              "mae": 13.553,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.828,
               "nino34_c": 2.361,
@@ -4125,52 +4125,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 25.258
-            },
-            {
               "period": "2025-11",
-              "value": 73.101
+              "value": 73.10112
             },
             {
               "period": "2025-12",
-              "value": 137.012
+              "value": 137.01164
             },
             {
               "period": "2026-01",
-              "value": 147.556
+              "value": 147.55597
             },
             {
               "period": "2026-02",
-              "value": 112.57
+              "value": 112.57036
             },
             {
               "period": "2026-03",
-              "value": 73.327
+              "value": 73.32711
             },
             {
               "period": "2026-04",
-              "value": 31.404
+              "value": 31.40415
             },
             {
               "period": "2026-05",
-              "value": 14.842
+              "value": 14.84249
             },
             {
               "period": "2026-06",
-              "value": 10.809
+              "value": 10.80874
             },
             {
               "period": "2026-07",
-              "value": 7.433
+              "value": 7.43289
             },
             {
               "period": "2026-08",
-              "value": 14.7
+              "value": 14.6995
             },
             {
               "period": "2026-09",
-              "value": 7.285
+              "value": 7.28481
+            },
+            {
+              "period": "2026-10",
+              "value": 18.24569
             }
           ]
         }
@@ -4198,47 +4198,39 @@
       "forecast": [
         {
           "period": "2027-01",
-          "p10": 1459.013,
-          "p50": 1569.023,
-          "p90": 1679.483,
-          "mae": 72.573,
-          "sample": 64,
-          "weather_markets": 2,
-          "weather_delta": 26.289
+          "p10": 1430.269,
+          "p50": 1527.137,
+          "p90": 1651.568,
+          "mae": 72.708,
+          "sample": 66,
+          "weather_markets": 1,
+          "weather_delta": 8.151
         },
         {
           "period": "2027-02",
-          "p10": 1248.393,
-          "p50": 1347.361,
-          "p90": 1467.693,
-          "mae": 72.939,
-          "sample": 62,
+          "p10": 1249.681,
+          "p50": 1347.32,
+          "p90": 1464.568,
+          "mae": 72.727,
+          "sample": 64,
           "weather_markets": 1,
-          "weather_delta": 6.841
+          "weather_delta": 6.8
         },
         {
           "period": "2027-03",
-          "p10": 1317.261,
-          "p50": 1417.959,
-          "p90": 1541.169,
-          "mae": 73.169,
-          "sample": 60,
+          "p10": 1319.304,
+          "p50": 1417.924,
+          "p90": 1539.113,
+          "mae": 72.915,
+          "sample": 62,
           "weather_markets": 1,
-          "weather_delta": 5.51
+          "weather_delta": 5.475
         }
       ],
       "actuals": [
         {
-          "period": "2025-09",
-          "value": 1303.911
-        },
-        {
-          "period": "2025-10",
-          "value": 1377.757
-        },
-        {
           "period": "2025-11",
-          "value": 1439.902
+          "value": 1439.901
         },
         {
           "period": "2025-12",
@@ -4254,11 +4246,11 @@
         },
         {
           "period": "2026-03",
-          "value": 1434.937
+          "value": 1434.936
         },
         {
           "period": "2026-04",
-          "value": 1112.609
+          "value": 1112.608
         },
         {
           "period": "2026-05",
@@ -4270,11 +4262,19 @@
         },
         {
           "period": "2026-07",
-          "value": 1153.372
+          "value": 1153.359
         },
         {
           "period": "2026-08",
-          "value": 1216.022
+          "value": 1216.009
+        },
+        {
+          "period": "2026-09",
+          "value": 1231.494
+        },
+        {
+          "period": "2026-10",
+          "value": 1266.654
         }
       ],
       "coverage": null
@@ -4292,12 +4292,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 123.014,
-              "p50": 128.38,
-              "p90": 146.666,
-              "mae": 9.867,
-              "sample": 91,
+              "actual_through": "2026-10",
+              "p10": 122.543,
+              "p50": 129.405,
+              "p90": 147.632,
+              "mae": 10.078,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.832,
               "nino34_c": 3.304,
@@ -4306,12 +4306,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 105.594,
+              "actual_through": "2026-10",
+              "p10": 104.211,
               "p50": 111.093,
-              "p90": 129.389,
-              "mae": 9.937,
-              "sample": 90,
+              "p90": 129.349,
+              "mae": 10.149,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.389,
               "nino34_c": 2.979,
@@ -4320,12 +4320,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-08",
-              "p10": 108.243,
+              "actual_through": "2026-10",
+              "p10": 106.974,
               "p50": 113.876,
-              "p90": 132.18,
-              "mae": 10.027,
-              "sample": 89,
+              "p90": 132.163,
+              "mae": 10.24,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.21,
               "nino34_c": 2.361,
@@ -4334,52 +4334,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-09",
-              "value": 90.092
-            },
-            {
-              "period": "2025-10",
-              "value": 92.461
-            },
-            {
               "period": "2025-11",
-              "value": 102.735
+              "value": 102.73466
             },
             {
               "period": "2025-12",
-              "value": 111.586
+              "value": 111.58628
             },
             {
               "period": "2026-01",
-              "value": 141.43
+              "value": 144.50638
             },
             {
               "period": "2026-02",
-              "value": 114.968
+              "value": 114.96772
             },
             {
               "period": "2026-03",
-              "value": 123.022
+              "value": 123.02183000000001
             },
             {
               "period": "2026-04",
-              "value": 102.52
+              "value": 102.51995
             },
             {
               "period": "2026-05",
-              "value": 95.44
+              "value": 95.44047
             },
             {
               "period": "2026-06",
-              "value": 90.102
+              "value": 90.10188000000001
             },
             {
               "period": "2026-07",
-              "value": 110.07
+              "value": 110.07005000000001
             },
             {
               "period": "2026-08",
-              "value": 102.384
+              "value": 103.98639999999999
+            },
+            {
+              "period": "2026-09",
+              "value": 76.27942999999999
+            },
+            {
+              "period": "2026-10",
+              "value": 73.7197
             }
           ]
         },
@@ -4391,12 +4391,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 167.152,
+              "actual_through": "2026-10",
+              "p10": 167.253,
               "p50": 207.709,
-              "p90": 216.699,
-              "mae": 20.815,
-              "sample": 92,
+              "p90": 216.689,
+              "mae": 20.925,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.647,
               "nino34_c": 3.304,
@@ -4405,12 +4405,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 129.258,
+              "actual_through": "2026-10",
+              "p10": 128.907,
               "p50": 168.202,
-              "p90": 177.202,
-              "mae": 20.497,
-              "sample": 91,
+              "p90": 177.191,
+              "mae": 20.611,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.478,
               "nino34_c": 2.979,
@@ -4419,12 +4419,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 116.605,
+              "actual_through": "2026-10",
+              "p10": 115.506,
               "p50": 154.45,
-              "p90": 163.608,
-              "mae": 20.013,
-              "sample": 90,
+              "p90": 163.45,
+              "mae": 20.134,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.488,
               "nino34_c": 2.361,
@@ -4433,52 +4433,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 159.81
-            },
-            {
               "period": "2025-11",
-              "value": 155.798
+              "value": 155.79787
             },
             {
               "period": "2025-12",
-              "value": 172.781
+              "value": 172.78101999999998
             },
             {
               "period": "2026-01",
-              "value": 207.709
+              "value": 207.7089
             },
             {
               "period": "2026-02",
-              "value": 168.202
+              "value": 168.20154
             },
             {
               "period": "2026-03",
-              "value": 154.45
+              "value": 154.44983
             },
             {
               "period": "2026-04",
-              "value": 116.153
+              "value": 116.15262
             },
             {
               "period": "2026-05",
-              "value": 116.047
+              "value": 116.0467
             },
             {
               "period": "2026-06",
-              "value": 119.178
+              "value": 119.17811999999999
             },
             {
               "period": "2026-07",
-              "value": 172.879
+              "value": 172.87949
             },
             {
               "period": "2026-08",
-              "value": 157.222
+              "value": 159.603
             },
             {
               "period": "2026-09",
-              "value": 126.27
+              "value": 124.65999000000001
+            },
+            {
+              "period": "2026-10",
+              "value": 128.03368
             }
           ]
         },
@@ -4490,12 +4490,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 77.857,
+              "actual_through": "2026-10",
+              "p10": 77.019,
               "p50": 82.913,
-              "p90": 94.442,
-              "mae": 6.417,
-              "sample": 92,
+              "p90": 94.365,
+              "mae": 6.543,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.936,
               "nino34_c": 3.304,
@@ -4504,12 +4504,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 67.133,
+              "actual_through": "2026-10",
+              "p10": 66.315,
               "p50": 72.3,
-              "p90": 83.906,
-              "mae": 6.447,
-              "sample": 91,
+              "p90": 83.829,
+              "mae": 6.574,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.694,
               "nino34_c": 2.979,
@@ -4518,12 +4518,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 78.215,
+              "actual_through": "2026-10",
+              "p10": 77.22,
               "p50": 82.387,
-              "p90": 94.014,
-              "mae": 6.409,
-              "sample": 90,
+              "p90": 93.993,
+              "mae": 6.537,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.552,
               "nino34_c": 2.361,
@@ -4531,10 +4531,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 104.003
-            },
             {
               "period": "2025-11",
               "value": 83.006
@@ -4578,6 +4574,10 @@
             {
               "period": "2026-09",
               "value": 95.25
+            },
+            {
+              "period": "2026-10",
+              "value": 85.934
             }
           ]
         },
@@ -4589,12 +4589,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 7.199,
-              "p50": 12.757,
-              "p90": 13.947,
-              "mae": 2.639,
-              "sample": 92,
+              "actual_through": "2026-10",
+              "p10": 7.609,
+              "p50": 13.065,
+              "p90": 14.246,
+              "mae": 2.64,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.277,
               "nino34_c": 3.304,
@@ -4603,12 +4603,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 6.234,
-              "p50": 11.894,
-              "p90": 13.094,
-              "mae": 2.617,
-              "sample": 91,
+              "actual_through": "2026-10",
+              "p10": 6.63,
+              "p50": 12.181,
+              "p90": 13.371,
+              "mae": 2.618,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.245,
               "nino34_c": 2.979,
@@ -4617,12 +4617,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 8.407,
-              "p50": 13.15,
-              "p90": 14.391,
-              "mae": 2.584,
-              "sample": 90,
+              "actual_through": "2026-10",
+              "p10": 8.898,
+              "p50": 13.468,
+              "p90": 14.668,
+              "mae": 2.585,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.142,
               "nino34_c": 2.361,
@@ -4630,10 +4630,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 17.066
-            },
             {
               "period": "2025-11",
               "value": 18.866
@@ -4644,39 +4640,43 @@
             },
             {
               "period": "2026-01",
-              "value": 12.757
+              "value": 13.065
             },
             {
               "period": "2026-02",
-              "value": 11.894
+              "value": 12.181
             },
             {
               "period": "2026-03",
-              "value": 13.15
+              "value": 13.468
             },
             {
               "period": "2026-04",
-              "value": 13.009
+              "value": 12.915
             },
             {
               "period": "2026-05",
-              "value": 12.185
+              "value": 12.097
             },
             {
               "period": "2026-06",
-              "value": 11.949
+              "value": 11.862
             },
             {
               "period": "2026-07",
-              "value": 13.438
+              "value": 13.341
             },
             {
               "period": "2026-08",
-              "value": 13.157
+              "value": 13.062
             },
             {
               "period": "2026-09",
-              "value": 12.312
+              "value": 12.223
+            },
+            {
+              "period": "2026-10",
+              "value": 14.005
             }
           ]
         },
@@ -4688,12 +4688,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 1135.288,
+              "actual_through": "2026-10",
+              "p10": 1136.465,
               "p50": 1188.488,
-              "p90": 1315.964,
-              "mae": 63.218,
-              "sample": 92,
+              "p90": 1315.063,
+              "mae": 61.687,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.137,
               "nino34_c": 3.304,
@@ -4702,12 +4702,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 973.238,
+              "actual_through": "2026-10",
+              "p10": 974.415,
               "p50": 1027.615,
-              "p90": 1155.094,
-              "mae": 62.884,
-              "sample": 91,
+              "p90": 1154.625,
+              "mae": 61.341,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.045,
               "nino34_c": 2.979,
@@ -4716,12 +4716,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 942.82,
+              "actual_through": "2026-10",
+              "p10": 942.931,
               "p50": 997.308,
-              "p90": 1125.133,
-              "mae": 63.082,
-              "sample": 90,
+              "p90": 1124.752,
+              "mae": 61.519,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": -0.169,
               "nino34_c": 2.361,
@@ -4729,10 +4729,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 1122.478
-            },
             {
               "period": "2025-11",
               "value": 1014.528
@@ -4775,7 +4771,11 @@
             },
             {
               "period": "2026-09",
-              "value": 1509.115
+              "value": 1420.155
+            },
+            {
+              "period": "2026-10",
+              "value": 1132.3368500000001
             }
           ]
         },
@@ -4787,12 +4787,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-08",
-              "p10": 81.964,
+              "actual_through": "2026-09",
+              "p10": 82.025,
               "p50": 94.434,
-              "p90": 108.233,
-              "mae": 7.167,
-              "sample": 91,
+              "p90": 108.224,
+              "mae": 7.149,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.348,
               "nino34_c": 3.304,
@@ -4801,12 +4801,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-08",
-              "p10": 64.256,
+              "actual_through": "2026-09",
+              "p10": 64.307,
               "p50": 76.777,
-              "p90": 90.585,
-              "mae": 7.124,
-              "sample": 90,
+              "p90": 90.576,
+              "mae": 7.107,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.582,
               "nino34_c": 2.979,
@@ -4815,12 +4815,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-08",
-              "p10": 36.549,
+              "actual_through": "2026-09",
+              "p10": 36.661,
               "p50": 48.633,
-              "p90": 62.45,
-              "mae": 7.064,
-              "sample": 89,
+              "p90": 62.441,
+              "mae": 7.048,
+              "sample": 90,
               "weather_delta": null,
               "temperature_anomaly_c": 0.622,
               "nino34_c": 2.361,
@@ -4829,12 +4829,8 @@
           ],
           "actuals": [
             {
-              "period": "2025-09",
-              "value": 30.565
-            },
-            {
               "period": "2025-10",
-              "value": 46.793
+              "value": 46.79294
             },
             {
               "period": "2025-11",
@@ -4842,7 +4838,7 @@
             },
             {
               "period": "2025-12",
-              "value": 72.478
+              "value": 72.47835
             },
             {
               "period": "2026-01",
@@ -4850,31 +4846,35 @@
             },
             {
               "period": "2026-02",
-              "value": 76.777
+              "value": 76.77654
             },
             {
               "period": "2026-03",
-              "value": 48.633
+              "value": 48.63256
             },
             {
               "period": "2026-04",
-              "value": 37.92
+              "value": 37.91989
             },
             {
               "period": "2026-05",
-              "value": 31.161
+              "value": 31.160619999999998
             },
             {
               "period": "2026-06",
-              "value": 27.192
+              "value": 27.192349999999998
             },
             {
               "period": "2026-07",
-              "value": 23.524
+              "value": 23.52369
             },
             {
               "period": "2026-08",
               "value": 25.435
+            },
+            {
+              "period": "2026-09",
+              "value": 25.0
             }
           ]
         },
@@ -4886,12 +4886,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 56.515,
+              "actual_through": "2026-10",
+              "p10": 56.563,
               "p50": 79.927,
-              "p90": 91.789,
-              "mae": 12.134,
-              "sample": 92,
+              "p90": 91.722,
+              "mae": 12.068,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.919,
               "nino34_c": 3.304,
@@ -4900,12 +4900,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 42.949,
+              "actual_through": "2026-10",
+              "p10": 42.997,
               "p50": 66.408,
-              "p90": 78.336,
-              "mae": 12.231,
-              "sample": 91,
+              "p90": 78.27,
+              "mae": 12.163,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.407,
               "nino34_c": 2.979,
@@ -4914,12 +4914,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 27.705,
+              "actual_through": "2026-10",
+              "p10": 27.775,
               "p50": 51.234,
-              "p90": 63.254,
-              "mae": 12.336,
-              "sample": 90,
+              "p90": 63.162,
+              "mae": 12.266,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.511,
               "nino34_c": 2.361,
@@ -4927,10 +4927,6 @@
             }
           ],
           "actuals": [
-            {
-              "period": "2025-10",
-              "value": 45.375
-            },
             {
               "period": "2025-11",
               "value": 50.798
@@ -4974,6 +4970,10 @@
             {
               "period": "2026-09",
               "value": 29.542
+            },
+            {
+              "period": "2026-10",
+              "value": 39.382
             }
           ]
         },
@@ -4984,13 +4984,13 @@
           "forecast": [
             {
               "period": "2027-01",
-              "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 4.294,
-              "p50": 12.697,
-              "p90": 17.98,
-              "mae": 4.944,
-              "sample": 92,
+              "method": "last_year",
+              "actual_through": "2026-10",
+              "p10": 7.491,
+              "p50": 15.6,
+              "p90": 22.873,
+              "mae": 4.949,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.366,
               "nino34_c": 3.304,
@@ -4999,12 +4999,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
+              "actual_through": "2026-10",
               "p10": 0,
               "p50": 2.317,
-              "p90": 9.721,
-              "mae": 4.976,
-              "sample": 91,
+              "p90": 9.656,
+              "mae": 4.974,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.922,
               "nino34_c": 2.979,
@@ -5013,12 +5013,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
+              "actual_through": "2026-10",
               "p10": 0,
               "p50": 2.146,
-              "p90": 9.585,
-              "mae": 4.971,
-              "sample": 90,
+              "p90": 9.55,
+              "mae": 4.968,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.871,
               "nino34_c": 2.361,
@@ -5027,52 +5027,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 5.195
-            },
-            {
               "period": "2025-11",
-              "value": 5.629
+              "value": 5.628760000000001
             },
             {
               "period": "2025-12",
-              "value": 7.912
+              "value": 7.9116599999999995
             },
             {
               "period": "2026-01",
-              "value": 15.6
+              "value": 15.59958
             },
             {
               "period": "2026-02",
-              "value": 2.317
+              "value": 2.3170300000000004
             },
             {
               "period": "2026-03",
-              "value": 2.146
+              "value": 2.14574
             },
             {
               "period": "2026-04",
-              "value": 2.08
+              "value": 2.0803000000000003
             },
             {
               "period": "2026-05",
-              "value": 0.953
+              "value": 0.95289
             },
             {
               "period": "2026-06",
-              "value": 5.554
+              "value": 5.55448
             },
             {
               "period": "2026-07",
-              "value": 6.633
+              "value": 6.632899999999999
             },
             {
               "period": "2026-08",
-              "value": 8.795
+              "value": 8.79518
             },
             {
               "period": "2026-09",
-              "value": 6.339
+              "value": 6.33947
+            },
+            {
+              "period": "2026-10",
+              "value": 9.960719999999998
             }
           ]
         },
@@ -5084,12 +5084,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 71.095,
-              "p50": 87.13,
-              "p90": 99.877,
-              "mae": 9.748,
-              "sample": 92,
+              "actual_through": "2026-10",
+              "p10": 71.1,
+              "p50": 87.129,
+              "p90": 102.345,
+              "mae": 10.173,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.321,
               "nino34_c": 3.304,
@@ -5098,12 +5098,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 57.02,
+              "actual_through": "2026-10",
+              "p10": 57.026,
               "p50": 73.06,
-              "p90": 85.886,
-              "mae": 9.842,
-              "sample": 91,
+              "p90": 88.387,
+              "mae": 10.271,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.124,
               "nino34_c": 2.979,
@@ -5112,12 +5112,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 47.935,
-              "p50": 63.988,
-              "p90": 76.96,
-              "mae": 9.842,
-              "sample": 90,
+              "actual_through": "2026-10",
+              "p10": 47.948,
+              "p50": 63.987,
+              "p90": 79.425,
+              "mae": 10.276,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.006,
               "nino34_c": 2.361,
@@ -5126,52 +5126,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 69.044
-            },
-            {
               "period": "2025-11",
-              "value": 83.234
+              "value": 83.23411999999999
             },
             {
               "period": "2025-12",
-              "value": 96.705
+              "value": 96.70466
             },
             {
               "period": "2026-01",
-              "value": 104.341
+              "value": 104.34084
             },
             {
               "period": "2026-02",
-              "value": 73.512
+              "value": 73.51244
             },
             {
               "period": "2026-03",
-              "value": 65.548
+              "value": 65.54762
             },
             {
               "period": "2026-04",
-              "value": 44.982
+              "value": 44.98171
             },
             {
               "period": "2026-05",
-              "value": 47.071
+              "value": 47.070910000000005
             },
             {
               "period": "2026-06",
-              "value": 66.267
+              "value": 66.26718
             },
             {
               "period": "2026-07",
-              "value": 89.431
+              "value": 89.43106
             },
             {
               "period": "2026-08",
-              "value": 69.863
+              "value": 83.45522
             },
             {
               "period": "2026-09",
-              "value": 80.403
+              "value": 89.80522
+            },
+            {
+              "period": "2026-10",
+              "value": 94.45455
             }
           ]
         },
@@ -5183,12 +5183,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 19.633,
+              "actual_through": "2026-10",
+              "p10": 19.661,
               "p50": 27.944,
-              "p90": 44.788,
-              "mae": 8.319,
-              "sample": 92,
+              "p90": 44.752,
+              "mae": 8.307,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.331,
               "nino34_c": 3.304,
@@ -5197,12 +5197,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 13.196,
+              "actual_through": "2026-10",
+              "p10": 13.224,
               "p50": 21.535,
-              "p90": 38.415,
-              "mae": 8.343,
-              "sample": 91,
+              "p90": 38.379,
+              "mae": 8.33,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.29,
               "nino34_c": 2.979,
@@ -5211,12 +5211,12 @@
             {
               "period": "2027-03",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 13.523,
-              "p50": 21.926,
-              "p90": 38.831,
-              "mae": 8.378,
-              "sample": 90,
+              "actual_through": "2026-10",
+              "p10": 13.481,
+              "p50": 21.82,
+              "p90": 38.701,
+              "mae": 8.365,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 1.152,
               "nino34_c": 2.361,
@@ -5225,52 +5225,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 41.087
-            },
-            {
               "period": "2025-11",
-              "value": 33.035
+              "value": 33.03509
             },
             {
               "period": "2025-12",
-              "value": 39.742
+              "value": 39.74212
             },
             {
               "period": "2026-01",
-              "value": 33.126
+              "value": 33.126349999999995
             },
             {
               "period": "2026-02",
-              "value": 23.701
+              "value": 23.7012
             },
             {
               "period": "2026-03",
-              "value": 28.648
+              "value": 28.33097
             },
             {
               "period": "2026-04",
-              "value": 24.073
+              "value": 24.07279
             },
             {
               "period": "2026-05",
-              "value": 26.423
+              "value": 26.42256
             },
             {
               "period": "2026-06",
-              "value": 30.917
+              "value": 30.91725
             },
             {
               "period": "2026-07",
-              "value": 43.728
+              "value": 43.72829
             },
             {
               "period": "2026-08",
-              "value": 42.609
+              "value": 42.60911
             },
             {
               "period": "2026-09",
-              "value": 40.487
+              "value": 40.48707
+            },
+            {
+              "period": "2026-10",
+              "value": 38.81072
             }
           ]
         },
@@ -5282,12 +5282,12 @@
             {
               "period": "2027-01",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 29.445,
+              "actual_through": "2026-10",
+              "p10": 29.461,
               "p50": 38.227,
-              "p90": 48.507,
-              "mae": 6.262,
-              "sample": 92,
+              "p90": 48.506,
+              "mae": 6.252,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 1.102,
               "nino34_c": 3.304,
@@ -5296,12 +5296,12 @@
             {
               "period": "2027-02",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 16.986,
+              "actual_through": "2026-10",
+              "p10": 17.001,
               "p50": 25.784,
-              "p90": 36.052,
-              "mae": 6.218,
-              "sample": 91,
+              "p90": 36.015,
+              "mae": 6.208,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 0.506,
               "nino34_c": 2.979,
@@ -5310,12 +5310,12 @@
             {
               "period": "2027-03",
               "method": "last_year",
-              "actual_through": "2026-09",
-              "p10": 6.069,
+              "actual_through": "2026-10",
+              "p10": 6.094,
               "p50": 14.892,
-              "p90": 24.834,
-              "mae": 6.156,
-              "sample": 90,
+              "p90": 24.798,
+              "mae": 6.147,
+              "sample": 91,
               "weather_delta": null,
               "temperature_anomaly_c": 0.632,
               "nino34_c": 2.361,
@@ -5324,52 +5324,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 24.141
-            },
-            {
               "period": "2025-11",
-              "value": 27.532
+              "value": 27.53167
             },
             {
               "period": "2025-12",
-              "value": 32.043
+              "value": 32.04286
             },
             {
               "period": "2026-01",
-              "value": 38.227
+              "value": 38.22697
             },
             {
               "period": "2026-02",
-              "value": 25.784
+              "value": 25.78356
             },
             {
               "period": "2026-03",
-              "value": 14.892
+              "value": 14.8922
             },
             {
               "period": "2026-04",
-              "value": 16.006
+              "value": 16.00594
             },
             {
               "period": "2026-05",
-              "value": 18.111
+              "value": 18.111060000000002
             },
             {
               "period": "2026-06",
-              "value": 19.057
+              "value": 19.05713
             },
             {
               "period": "2026-07",
-              "value": 17.276
+              "value": 17.27584
             },
             {
               "period": "2026-08",
-              "value": 21.076
+              "value": 21.07561
             },
             {
               "period": "2026-09",
-              "value": 16.911
+              "value": 17.81463
+            },
+            {
+              "period": "2026-10",
+              "value": 17.964650000000002
             }
           ]
         },
@@ -5381,12 +5381,12 @@
             {
               "period": "2027-01",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 16.615,
+              "actual_through": "2026-10",
+              "p10": 16.937,
               "p50": 38.027,
-              "p90": 48.931,
-              "mae": 10.864,
-              "sample": 92,
+              "p90": 48.884,
+              "mae": 10.749,
+              "sample": 93,
               "weather_delta": null,
               "temperature_anomaly_c": 0.893,
               "nino34_c": 3.304,
@@ -5395,12 +5395,12 @@
             {
               "period": "2027-02",
               "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 18.912,
+              "actual_through": "2026-10",
+              "p10": 19.234,
               "p50": 40.646,
-              "p90": 51.598,
-              "mae": 10.905,
-              "sample": 91,
+              "p90": 51.55,
+              "mae": 10.789,
+              "sample": 92,
               "weather_delta": null,
               "temperature_anomaly_c": 1.122,
               "nino34_c": 2.979,
@@ -5408,14 +5408,14 @@
             },
             {
               "period": "2027-03",
-              "method": "seasonal_mean",
-              "actual_through": "2026-09",
-              "p10": 20.356,
-              "p50": 42.197,
-              "p90": 53.411,
-              "mae": 10.997,
-              "sample": 90,
-              "weather_delta": null,
+              "method": "air",
+              "actual_through": "2026-10",
+              "p10": 28.424,
+              "p50": 38.971,
+              "p90": 50.176,
+              "mae": 7.117,
+              "sample": 62,
+              "weather_delta": -3.226,
               "temperature_anomaly_c": 0.828,
               "nino34_c": 2.361,
               "climate_issued_at": "2026-12-08"
@@ -5423,52 +5423,52 @@
           ],
           "actuals": [
             {
-              "period": "2025-10",
-              "value": 39.961
-            },
-            {
               "period": "2025-11",
-              "value": 38.176
+              "value": 38.17561
             },
             {
               "period": "2025-12",
-              "value": 36.139
+              "value": 36.139019999999995
             },
             {
               "period": "2026-01",
-              "value": 37.831
+              "value": 37.830870000000004
             },
             {
               "period": "2026-02",
-              "value": 39.028
+              "value": 39.02779
             },
             {
               "period": "2026-03",
-              "value": 39.121
+              "value": 39.12095
             },
             {
               "period": "2026-04",
-              "value": 37.823
+              "value": 37.82282
             },
             {
               "period": "2026-05",
-              "value": 39.624
+              "value": 39.62426
             },
             {
               "period": "2026-06",
-              "value": 38.096
+              "value": 38.09612
             },
             {
               "period": "2026-07",
-              "value": 38.395
+              "value": 38.39486
             },
             {
               "period": "2026-08",
-              "value": 39.663
+              "value": 39.66329
             },
             {
               "period": "2026-09",
-              "value": 37.706
+              "value": 37.7055
+            },
+            {
+              "period": "2026-10",
+              "value": 41.23414
             }
           ]
         }
@@ -5495,47 +5495,43 @@
       "forecast": [
         {
           "period": "2027-01",
-          "p10": 1902.153,
-          "p50": 1998.633,
-          "p90": 2115.357,
-          "mae": 66.03,
-          "sample": 91,
+          "p10": 1905.842,
+          "p50": 2002.868,
+          "p90": 2113.264,
+          "mae": 66.388,
+          "sample": 92,
           "weather_markets": 0,
           "weather_delta": null
         },
         {
           "period": "2027-02",
-          "p10": 1598.59,
-          "p50": 1697.631,
-          "p90": 1809.757,
-          "mae": 66.847,
-          "sample": 90,
+          "p10": 1599.797,
+          "p50": 1697.918,
+          "p90": 1808.952,
+          "mae": 66.785,
+          "sample": 91,
           "weather_markets": 0,
           "weather_delta": null
         },
         {
           "period": "2027-03",
-          "p10": 1506.227,
-          "p50": 1606.187,
-          "p90": 1719.404,
-          "mae": 67.333,
-          "sample": 89,
-          "weather_markets": 0,
-          "weather_delta": null
+          "p10": 1536.243,
+          "p50": 1603.172,
+          "p90": 1753.821,
+          "mae": 63.483,
+          "sample": 61,
+          "weather_markets": 1,
+          "weather_delta": -3.226
         }
       ],
       "actuals": [
-        {
-          "period": "2025-09",
-          "value": 1921.928
-        },
         {
           "period": "2025-10",
           "value": 1767.414
         },
         {
           "period": "2025-11",
-          "value": 1680.685
+          "value": 1680.684
         },
         {
           "period": "2025-12",
@@ -5543,11 +5539,11 @@
         },
         {
           "period": "2026-01",
-          "value": 2036.783
+          "value": 2040.167
         },
         {
           "period": "2026-02",
-          "value": 1702.506
+          "value": 1702.792
         },
         {
           "period": "2026-03",
@@ -5555,23 +5551,27 @@
         },
         {
           "period": "2026-04",
-          "value": 1484.636
+          "value": 1484.541
         },
         {
           "period": "2026-05",
-          "value": 1592.25
+          "value": 1592.161
         },
         {
           "period": "2026-06",
-          "value": 1832.301
+          "value": 1832.216
         },
         {
           "period": "2026-07",
-          "value": 2307.833
+          "value": 2307.736
         },
         {
           "period": "2026-08",
-          "value": 2298.573
+          "value": 2316.054
+        },
+        {
+          "period": "2026-09",
+          "value": 1975.261
         }
       ],
       "coverage": null
