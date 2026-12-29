@@ -935,7 +935,8 @@
             '<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
             '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+verified+
             checks.map(r=>'<p>'+esc(r.issued)+' 예측 → '+esc(r.target)+'<br>'+r.h+'일 후 예상 '+r.estimate+'척 · 관측 '+r.actual+'척</p>').join('')+
-            '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p></details>'+
+            '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p>'+
+            '<details><summary>미래 등급 표시 조건</summary><p>기간별 검증 30건 이상, 직전 값 유지보다 낮은 평균 절대오차, 등급 적중률 50% 이상이 필요합니다. 실제 혼잡 이상이 5건 이상이고, 경보 중 맞힌 비율과 실제 혼잡 중 감지한 비율이 모두 50% 이상이어야 합니다.</p></details></details>'+
             (q.replay?.length?'<details><summary>과거 자료 재검증 · 별도 집계</summary><p>당일 이전 자료로 당시 예측을 재현했습니다. 원문 발표 지연과 사후 수정은 복원하지 못합니다.</p>'+scores(q.replay)+'</details>':'')+'</details>';
     };
     const countryCoverage = data => {
@@ -1104,7 +1105,7 @@
         if (r) {
             paragraphs.push(reportLink(r.ref, 'Mysteel ' + r.day) + ' · ' + esc(r.scope) + ' ' + esc(r.count) + '척' +
                 (!recent ? ' · 과거 기록' : '') + (r.comparison ? ' · ' + reportLink(r.comparison, '다른 집계') + '와 불일치로 보류' :
-                r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 비교 표본 부족'));
+                r.stats ? ' · 직전 4주 같은 요일 중앙값 ' + esc(r.stats.base) + '척 · ' + esc(r.stats.increaseAt) + '척부터 증가' : ' · 직전 4주 같은 요일 비교 표본 부족'));
         }
         const f = r?.flow;
         if (f && !r.comparison) {

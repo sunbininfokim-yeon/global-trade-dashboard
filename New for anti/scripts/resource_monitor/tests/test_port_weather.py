@@ -1176,3 +1176,19 @@ C. EXPECTED VESSELS"""
         self.assertFalse(r["records"])
         self.assertFalse(r["metrics"])
         self.assertIsNone(r["grade"])
+
+    def test_daily_ingestion_matches_historical_replay(self):
+        import json
+        import port_queue as q
+
+        # Feed a single daily report at a time. The engine never sees later rows.
+        archive = json.loads(q.SEED.read_text())["port883"]
+        book = {}
+        for d, n, _ in archive:
+            book = q.evaluate(
+                {"bulletin": True}, {"queue": book}, "paradip", d, True,
+                [[d, n]], [], q.shift(d, 1)
+            )
+        self.assertEqual(book["metrics"], book["replay"])
+        self.assertTrue(sum(m["missed"] for m in book["metrics"]) > 0)
+        self.assertFalse(book["outlook"])
