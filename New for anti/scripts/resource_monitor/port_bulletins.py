@@ -22,6 +22,42 @@ DTR = re.compile(
 )
 
 
+def expected_mv(text, day):
+    """Listed MV arrivals on the report date and next two calendar days."""
+    section = re.search(
+        r"C\. EXPECTED VESS+EL\b(.*?)D\. BERTHING MOVEMENTS", text, re.S
+    )
+    if not section:
+        return None
+    n = total = 0
+    stamp = None
+    names = set()
+    for line in section[1].splitlines():
+        if re.fullmatch(r"\d{1,2}-[A-Za-z]{3}-\d{4}", line):
+            try:
+                stamp = datetime.strptime(line, "%d-%b-%Y").date()
+            except ValueError:
+                return None
+            continue
+        if not re.match(r"^\d+\s+", line):
+            continue
+        row = re.match(r"^(\d+) (MV|MT)\. (.+?) \d+\.\d+ .*? (\d\d-\d\d) \d{4}\b", line)
+        if (
+            not row
+            or int(row[1]) != n + 1
+            or not stamp
+            or row[4] != stamp.strftime("%d-%m")
+            or stamp < day
+            or row[3] in names
+        ):
+            return None
+        names.add(row[3])
+        n += 1
+        if row[2] == "MV" and (stamp - day).days < 3:
+            total += 1
+    return total if n and stamp and stamp >= day + timedelta(days=2) else None
+
+
 def paradip(text):
     stamp = re.search(r"WORKING VESSELS AS ON (\d{2}-\d{2}-\d{4}) AT 0600", text)
     block = re.search(r"B\. VESSELS WAITING AT ANCHORAGE(.*?)C\. EXPECTED", text, re.S)
@@ -45,9 +81,11 @@ def paradip(text):
         ships[name] = (state, cargo)
     if not ships:
         raise ValueError("no confirmed waiting rows")
+    day = datetime.strptime(stamp[1], "%d-%m-%Y").date()
     return dict(
         kind="paradip",
-        day=str(datetime.strptime(stamp[1], "%d-%m-%Y").date()),
+        day=str(day),
+        expected3=expected_mv(text, day),
         anchor=len(ships),
         ready=sum(x == "R" for x, _ in ships.values()),
         coal=sum("COAL" in c for _, c in ships.values()),
@@ -172,6 +210,7 @@ def update(pid, now, lib, previous):
         url = urls[0]
         # Recover intervening publication days following a missed daily run.
         additions = []
+        scheduled = {}
         last = previous.get("day", data["day"])
         for link in urls[1:5]:
             if (
@@ -182,11 +221,15 @@ def update(pid, now, lib, previous):
                 row = paradip(read(link, lib))
                 if last < row["day"] < data["day"]:
                     additions.append([row["day"], row["ready"], link])
+                    if row.get("expected3") is not None:
+                        scheduled[row["day"]] = row["expected3"]
                 else:
                     break
             except Exception:
                 break
         data["catchup"] = additions
+        if scheduled:
+            data["previousExpected"] = scheduled
     else:
         data = (bahia if pid == "port1048" else sept)(read(url, lib))
     if data["day"] > str(now.date()) or data["day"] < previous.get("day", ""):

@@ -1058,6 +1058,147 @@ class CoverageTest(unittest.TestCase):
 class QueueTest(unittest.TestCase):
     today = "2026-12-29"
 
+    def test_jump_needs_adjacent_observations_and_watch_level(self):
+        import port_alerts as a, port_queue as q
+
+        rows = {q.shift(self.today, -i): 4 + i % 5 for i in range(1, 41)}
+        rows[self.today] = 16
+        self.assertEqual(a.jump(rows, self.today, [3, 9, 12, 15])["delta"], 11)
+        self.assertIsNone(a.jump(rows, self.today, [3, 17, 18, 19]))
+        rows.pop(q.shift(self.today, -1))
+        self.assertIsNone(a.jump(rows, self.today, [3, 9, 12, 15]))
+
+    def test_risk_cost_coverage_and_different_penalties(self):
+        import port_queue as q
+
+        rows = [
+            dict(
+                h=3,
+                target="2026-12-20",
+                base=5,
+                actual=y,
+                estimate=x,
+                cuts=[1, 3, 5, 8],
+            )
+            for x, y in [(2, 8), (2, 5), (6, 3), (6, 7)]
+        ]
+        rows += [dict(h=3, target=d) for d in ("2026-12-23", self.today, "2027-01-01")]
+        m = q.metrics(rows, self.today)[0]
+        self.assertEqual(
+            [m[k] for k in ("cost", "false", "severeMissed", "missing")], [9, 1, 1, 1]
+        )
+        self.assertEqual([m["persistence"], m["silent"]], [1, 11])
+        good = dict(
+            n=32,
+            graded=32,
+            missing=8,
+            hits=21,
+            mae=1,
+            baseline=2,
+            confirmed=5,
+            missed=1,
+            alarms=7,
+            cost=5,
+            silent=18,
+            persistence=8,
+        )
+        self.assertTrue(q.publishable(good))
+        for change in (
+            dict(missing=9),
+            dict(cost=8),
+            dict(silent=5),
+            dict(confirmed=1),
+        ):
+            self.assertFalse(q.publishable(dict(good, **change)))
+
+    def test_trial_no_future_leak_and_no_reissue(self):
+        import port_queue as q
+
+        series = {q.shift(self.today, -i): i % 10 for i in range(50)}
+        arrivals = {d: n + 1 for d, n in series.items()}
+
+        def run(old, today, schedule):
+            return q.evaluate(
+                {},
+                {"queue": old},
+                "sample",
+                self.today,
+                True,
+                list(series.items()),
+                [],
+                today,
+                schedule,
+            )
+
+        first = run({}, self.today, arrivals)
+        r = first["records"][0]
+        self.assertIn("scheduled", r["trial"])
+        self.assertEqual(run(first, self.today, arrivals), first)
+        series[r["target"]] = 100
+        arrivals[r["target"]] = 100
+        later = run(first, r["target"], arrivals)
+        self.assertEqual(r["trial"], later["records"][0]["trial"])
+        self.assertEqual(r["trial"], q.port_alerts.analogs(series, r, arrivals))
+        self.assertFalse(first["metrics"])
+        self.assertEqual(later["metrics"][0]["trials"]["scheduled"]["n"], 1)
+        self.assertFalse(later["outlook"])
+        corrected = dict(later["records"][0], scheduleExcluded=True)
+        self.assertEqual(set(q.metrics([corrected])[0]["trials"]), {"counts"})
+
+    def test_scheduled_arrivals_and_replay(self):
+        import json, port_bulletins as b, port_queue as q
+
+        section = """C. EXPECTED VESSSEL
+29-Dec-2026
+1 MV. ONE 150.00 D 125 29-12 1215
+2 MT. TWO 150.00 D 100 29-12 1230
+01-Jan-2027
+3 MV. THREE 240.00 D 10 01-01 0500
+D. BERTHING MOVEMENTS"""
+        self.assertEqual(b.expected_mv(section, datetime(2026, 12, 29).date()), 1)
+        for invalid in ("2 MT.", "01-01", "D. BERTHING"):
+            self.assertIsNone(
+                b.expected_mv(
+                    section.replace(invalid, "X"), datetime(2026, 12, 29).date()
+                )
+            )
+        eta = json.loads(q.SEED.with_name("paradip_expected.json").read_text())
+        obs = {d: n for d, n, url in json.loads(q.SEED.read_text())["port883"]}
+        self.assertTrue(eta.keys() <= obs.keys())
+        records = q.replay_records(obs, eta)
+        for r in records:
+            cutoff = r["observed"]
+            limited = lambda x: {k: v for k, v in x.items() if k <= cutoff}
+            self.assertEqual(
+                r.get("trial"), q.port_alerts.analogs(limited(obs), r, limited(eta))
+            )
+        for m in q.metrics(records):
+            a = m["trials"]["scheduled"]
+            self.assertLessEqual(a["n"], m["n"])
+            self.assertEqual(
+                a["cost"], a["false"] + 3 * a["missed"] + 2 * a["severeMissed"]
+            )
+
+    def test_suspect_flow_does_not_remove_anchorage_count(self):
+        import port_china as c
+
+        row = dict(
+            scope="coal",
+            rows=[
+                ["2026-12-28", 8, 14.6, "26122817/D6F86BE7609BAB1C"],
+                [self.today, 16, 27, "26122910/23F64EA4FA74051C"],
+            ],
+            supply={
+                "2026-12-28": {"stock": 565},
+                self.today: {"inbound": 226, "stock": 564},
+            },
+        )
+        result = c.build("port1195", row, datetime(2026, 12, 29, tzinfo=timezone.utc))
+        self.assertTrue(result["inboundReview"])
+        self.assertNotIn("inbound", result["flow"])
+        self.assertEqual(result["count"], 16)
+        self.assertEqual(row["supply"][self.today]["inbound"], 226)
+
     def test_scale_minimum_and_ties(self):
         from port_queue import thresholds, level
 

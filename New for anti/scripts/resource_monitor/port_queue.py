@@ -4,8 +4,9 @@ import json
 from datetime import date, datetime, timedelta
 from math import ceil
 from pathlib import Path
-from statistics import median, mean
+from statistics import mean, median
 
+import port_alerts
 from port_coverage import recent, valid
 
 SEED = Path(__file__).with_name("port_queue_seed.json")
@@ -69,7 +70,15 @@ def make_record(issued, h, observed, base, history, estimate=None):
     )
 
 
-def metrics(records):
+def issue(series, expected, issued, h, obs, counts, estimate=None):
+    record = make_record(issued, h, obs, series[obs], counts, estimate)
+    trial = port_alerts.analogs(series, record, expected)
+    if trial:
+        record["trial"] = trial
+    return record
+
+
+def metrics(records, today=None):
     result = []
     for h in HORIZONS:
         rows = [
@@ -80,7 +89,20 @@ def metrics(records):
         if not rows:
             continue
 
-        def error(field):
+        # Include overdue missing targets in the denominator. No imputation.
+        missing = (
+            sum(
+                r["h"] == h
+                and "actual" not in r
+                and not r.get("excluded")
+                and r["target"] < today
+                for r in records
+            )
+            if today
+            else 0
+        )
+
+        def error(field, rows=rows):
             return mean(abs(r["actual"] - r[field]) for r in rows)
 
         labels = [
@@ -93,9 +115,26 @@ def metrics(records):
             return (x > 0) - (x < 0)
 
         mae, base = error("estimate"), error("base")
+        misses = [b for a, b in labels if a < 4 <= b]
+        false = sum(a >= 4 > b for a, b in labels)
+        loss = port_alerts.loss
+        keep = [
+            (level(r["base"], r["cuts"]), level(r["actual"], r["cuts"]))
+            for r in rows
+            if r["cuts"]
+        ]
         result.append(
             dict(
                 h=h,
+                trials=port_alerts.evaluate_alerts(rows),
+                missing=missing,
+                false=false,
+                severeMissed=misses.count(5),
+                cost=sum(map(loss, misses)) + port_alerts.FALSE * false,
+                silent=sum(loss(b) for a, b in labels),
+                persistence=sum(
+                    loss(b) if a < 4 else port_alerts.FALSE * (b < 4) for a, b in keep
+                ),
                 n=len(rows),
                 mae=round(mae, 2),
                 baseline=round(base, 2),
@@ -115,7 +154,21 @@ def metrics(records):
     return result
 
 
-def replay(series):
+def publishable(m):
+    # Require >=80% observation coverage, plus skill on both ordinary and tail days.
+    return (
+        m["graded"] >= 30
+        and m["n"] >= 4 * m["missing"]
+        and m["mae"] < m["baseline"]
+        and m["hits"] * 2 >= m["graded"]
+        and m["confirmed"] + m["missed"] >= 5
+        and m["confirmed"] >= m["missed"]
+        and m["confirmed"] * 2 >= m["alarms"]
+        and m["cost"] < min(m["silent"], m["persistence"])
+    )
+
+
+def replay_records(series, expected):
     # At the start of each simulated day only earlier reports are visible.
     records = []
     for target in sorted(series)[-90:]:
@@ -129,11 +182,15 @@ def replay(series):
                 continue
             records.append(
                 dict(
-                    make_record(issued, h, obs, series[obs], counts),
+                    issue(series, expected, issued, h, obs, counts),
                     actual=series[target],
                 )
             )
-    return metrics(records)
+    return records
+
+
+def replay(series, expected=None):
+    return metrics(replay_records(series, expected or {}))
 
 
 def facts(pid, site, now):
@@ -189,7 +246,9 @@ def facts(pid, site, now):
     return None
 
 
-def evaluate(site, previous, scope, day, usable, observations, seed, today):
+def evaluate(
+    site, previous, scope, day, usable, observations, seed, today, schedules=None
+):
     old = previous.get("queue", {})
     if (
         old.get("scope") != scope
@@ -233,6 +292,22 @@ def evaluate(site, previous, scope, day, usable, observations, seed, today):
         grade=level(series[day], cuts) if live else None,
         samples=[[d, n] for d, n in series.items()],
     )
+    if live and cuts:
+        q["jump"] = port_alerts.jump(series, day, cuts)
+    expected = dict(schedules or {})
+    expected.update(old.get("arrivals", {}))
+    b = site.get("bulletin") or {}
+    if isinstance(b, dict) and b.get("kind") == "paradip" and not b.get("fallback"):
+        expected.update(b.get("previousExpected", {}))
+        if b.get("expected3") is not None:
+            expected[b["day"]] = b["expected3"]
+        else:
+            expected.pop(b["day"], None)
+    expected = {
+        d: n for d, n in expected.items() if d in series and type(n) == int and n >= 0
+    }
+    if expected:
+        q["arrivals"] = expected
     # Never overwrite the first issue of a date/horizon, even when a refresh is retried.
     book = {}
     for orig in old.get("records", []):
@@ -243,6 +318,9 @@ def evaluate(site, previous, scope, day, usable, observations, seed, today):
             "actual" in r and series.get(r["target"]) != r["actual"]
         ):
             r["excluded"] = True
+        trial = r.get("trial", {})
+        if "expected" in trial and trial["expected"] != expected.get(r["observed"]):
+            r["scheduleExcluded"] = True
         if not r.get("excluded") and r["target"] <= today and r["target"] in series:
             r.setdefault("actual", series[r["target"]])
             r.setdefault("checked", today)
@@ -269,23 +347,14 @@ def evaluate(site, previous, scope, day, usable, observations, seed, today):
                     continue
                 estimate = match["estimate"]
             book.setdefault(
-                (today, h), make_record(today, h, day, series[day], history, estimate)
+                (today, h), issue(series, expected, today, h, day, history, estimate)
             )
     q["records"] = list(book.values())
     q["metrics"] = metrics(
-        [r for r in book.values() if r["target"] >= shift(today, -89)]
+        [r for r in book.values() if r["target"] >= shift(today, -89)], today
     )
     # Grade forecasts remain in shadow until prospective skill is demonstrated.
-    approved = {
-        m["h"]
-        for m in q["metrics"]
-        if m["graded"] >= 30
-        and m["mae"] < m["baseline"]
-        and m["hits"] * 2 >= m["graded"]
-        and m["confirmed"] + m["missed"] >= 5
-        and m["confirmed"] >= m["missed"]
-        and m["confirmed"] * 2 >= m["alarms"]
-    }
+    approved = {m["h"] for m in q["metrics"] if publishable(m)}
     q["outlook"] = [
         dict(
             h=r["h"],
@@ -296,23 +365,30 @@ def evaluate(site, previous, scope, day, usable, observations, seed, today):
         for r in book.values()
         if live
         and r["issued"] == today
+        and r["observed"] == day
         and r["h"] in approved
         and not r.get("excluded")
     ]
     if not report and len(series) > 30:
-        q["replay"] = replay(series)
+        q["replay"] = replay(series, expected)
     return q
 
 
 def collect(ports, old, now):
     seed = json.loads(SEED.read_text())
+    arrivals = json.loads(SEED.with_name("paradip_expected.json").read_text())
     today = str((now + KST).date())
     for pid, site in ports.items():
         site.pop("queue", None)
         feed = facts(pid, site, now)
         if feed:
             site["queue"] = evaluate(
-                site, old.get(pid, {}), *feed, seed.get(pid, []), today
+                site,
+                old.get(pid, {}),
+                *feed,
+                seed.get(pid, []),
+                today,
+                arrivals if pid == "port883" else None,
             )
     print(
         "Queue scales",

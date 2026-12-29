@@ -896,7 +896,7 @@
     };
     const queueTag = s => {
         const g=queueGrade(s);
-        return g ? '<span class="rm-queue-grade" data-pressure="'+g+'">혼잡도 '+pressureNames[g]+' · '+shortDate(s.queue.day)+'</span>' : '';
+        return g ? '<span class="rm-queue-grade" data-pressure="'+g+'">혼잡도 '+pressureNames[g]+(s.queue.jump?' · 급증':'')+' · '+shortDate(s.queue.day)+'</span>' : '';
     };
     const bulletinDetail = b => {
         if (!b) return '';
@@ -904,7 +904,8 @@
         const source={paradip:'파라디프 항만청',bahia:'바이아블랑카 항만권',sept:'셉틸 항만청'}[b.kind];
         const link=/^https:\/\/(paradipport\.gov\.in|puertobahiablanca\.com|www\.portsi\.com)\//.test(b.url) ?
             ' · <a target="_blank" rel="noopener" href="'+esc(b.url)+'">원문 PDF</a>':'';
-        const body=b.kind==='paradip'?'대기 명단 중 화물량이 있는 MV '+esc(b.anchor)+'척 · 석탄 '+esc(b.coal)+'척<br>작업 준비 완료 '+esc(b.ready)+'척 · 미완료 '+esc(b.anchor-b.ready)+'척':
+        const body=b.kind==='paradip'?'대기 명단 중 화물량이 있는 MV '+esc(b.anchor)+'척 · 석탄 '+esc(b.coal)+'척<br>작업 준비 완료 '+esc(b.ready)+'척 · 미완료 '+esc(b.anchor-b.ready)+'척'+
+                (Number.isInteger(b.expected3)?'<br>기준일 포함 3일간 입항 예정 MV '+b.expected3+'척 · 대기선 집계와 별도':''):
             b.kind==='bahia'?'정박 명단 '+esc(b.anchor)+'건 · 곡물 '+esc(b.grain)+'건<br>로살레스 포함 항만권 집계입니다.':
             '표 기준일부터 7일간 철광석 선적 일정 '+esc(b.ore)+'건 · 실제 접안 여부는 미확인입니다.';
         return '<details class="rm-port-observation"><summary>'+source+' · '+esc(b.day)+(fresh?'':' · 과거 기록')+
@@ -912,31 +913,40 @@
     };
     const queueDetail = s => {
         const q=s.queue, grade=queueGrade(s);
-        if (!q) return '<p class="rm-small rm-dim">혼잡도 판단 보류 · 비교할 정박·대기 자료 부족</p>';
+        if (!q) return '<p class="rm-small rm-dim">혼잡도 판단 보류 · '+
+            (s.activity?.flow ? '기항 통계만으로 현재 대기 척수를 알 수 없습니다.' : '비교할 정박·대기 자료 부족')+'</p>';
         const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
         const pending=q.records.filter(r=>!r.excluded && r.actual==null);
         const excluded=q.records.filter(r=>r.excluded).length;
         const issued=pending.filter(r=>r.target>=today).length;
-        const reason=grade?'':s.report?.comparison?' · 집계 불일치':!q.live?' · 유효한 최신 관측 없음':q.n<30?' · 비교 표본 '+q.n+'/30일':' · 관측 변동 부족';
+        const reason=grade?'':s.report?.comparison?' · 집계 불일치':s.radar?.unclassifiedAnchor?' · 선종 미분류 정박선 포함':!q.live?' · 유효한 최신 관측 없음':q.n<30?' · 비교 표본 '+q.n+'/30일':' · 관측 변동 부족';
         const percent=(hit,n)=>n?Math.round(hit*100/n)+'% ('+hit+'/'+n+')':'표본 없음';
+        const trials=m=>Object.entries(m.trials||{}).map(([key,t])=>
+            '<details><summary>시험 경보 · '+(key==='scheduled'?'입항 일정 포함':'척수만 사용')+' · '+t.n+'건</summary>'+
+            '<p>적중 '+t.confirmed+'건 · 오경보 '+t.false+'건 · 놓침 '+t.missed+'건 (심각 '+t.severeMissed+'건)'+
+            '<br>같은 표본의 벌점 · 시험 '+t.cost+'점 / 기존 예측 '+t.point+'점 / 직전 값 유지 '+t.persistence+'점 / 경보 없음 '+t.silent+'점</p></details>').join('');
         const scores=rows=>rows.map(m=>'<p><b>'+m.h+'일 후 · '+m.n+'건</b> · '+esc(m.through)+'까지'+
             '<br>척수 평균 절대오차 '+m.mae+'척 · 직전 값 유지 '+m.baseline+'척'+
             '<br>등급 일치 '+percent(m.hits,m.graded)+' · 방향 일치 '+percent(m.direction,m.n)+
-            '<br>혼잡 이상 경보 '+m.alarms+'건 · 적중 '+m.confirmed+'건 · 놓침 '+m.missed+'건</p>').join('');
+            '<br>혼잡 이상 경보 '+m.alarms+'건 · 적중 '+m.confirmed+'건 · 오경보 '+(m.alarms-m.confirmed)+'건 · 놓침 '+m.missed+'건'+
+            (m.cost!=null?'<br>심각 놓침 '+m.severeMissed+'건 · 벌점 '+m.cost+'점 · 직전 값 유지 '+m.persistence+'점 · 경보 없음 '+m.silent+'점'+
+                (m.missing?'<br>기한 경과 후 미수신 '+m.missing+'건':''):'')+'</p>'+trials(m)).join('');
         const checks=q.records.filter(r=>r.actual!=null && !r.excluded).sort((a,b)=>b.target.localeCompare(a.target)).slice(0,6);
         const outlook=(q.outlook||[]).filter(x=>x.issued===today && grade);
         const top=outlook.length?outlook.map(x=>x.h+'일 후 '+pressureNames[x.grade]).join(' · '):'향후 등급은 사후 검증 기준 충족 전까지 보류합니다.';
         const verified=q.metrics.length?scores(q.metrics):'<p>목표일과 일치하는 사후 관측이 아직 없습니다.</p>';
-        return '<details class="rm-port-observation"><summary>혼잡도 추정 · '+pressureNames[grade]+reason+
+        return '<details class="rm-port-observation"><summary>혼잡도 추정 · '+pressureNames[grade]+reason+(grade && q.jump?' · 전일 대비 '+q.jump.delta+'척 급증':'')+
             '</summary><p>'+esc(q.scope)+(q.count!=null?'<br>'+esc(q.day)+' 기준 '+esc(q.count)+'척':'')+
             (q.base!=null?'<br>직전 90일 중 '+esc(q.n)+'일 중앙값 '+esc(q.base)+'척':'')+
+            (grade && q.jump?'<br>직전 90일 중 연속 관측 '+q.jump.pairs+'쌍 · 하루 증가폭 상위 10% 기준 '+q.jump.threshold+'척 이상 (최소 2척)':'')+
             (q.cuts?'<br>주의 '+q.cuts[1]+'척 · 혼잡 '+q.cuts[2]+'척 · 심각 '+q.cuts[3]+'척부터':'')+
             '<br>평소 대비 척수로 추정합니다. 실제 지연시간은 별도 확인이 필요합니다.</p><p>'+top+'</p>'+
             '<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
             '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+verified+
             checks.map(r=>'<p>'+esc(r.issued)+' 예측 → '+esc(r.target)+'<br>'+r.h+'일 후 예상 '+r.estimate+'척 · 관측 '+r.actual+'척</p>').join('')+
             '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p>'+
-            '<details><summary>미래 등급 표시 조건</summary><p>기간별 검증 30건 이상, 직전 값 유지보다 낮은 평균 절대오차, 등급 적중률 50% 이상이 필요합니다. 실제 혼잡 이상이 5건 이상이고, 경보 중 맞힌 비율과 실제 혼잡 중 감지한 비율이 모두 50% 이상이어야 합니다.</p></details></details>'+
+            '<p>시험 벌점은 오경보 1점, 혼잡 놓침 3점, 심각 놓침 5점입니다. 낮을수록 좋습니다. 시험 경보는 실제 알림에 쓰지 않습니다.</p>'+
+            '<details><summary>미래 등급 표시 조건</summary><p>기간별 검증 30건 이상, 직전 값 유지보다 낮은 평균 절대오차, 등급 적중률 50% 이상이 필요합니다. 실제 혼잡 이상이 5건 이상이고, 경보 중 맞힌 비율과 실제 혼잡 중 감지한 비율이 모두 50% 이상이어야 합니다. 기한이 지난 예측을 포함해 관측 확인율 80% 이상이고, 직전 값 유지와 경보를 내지 않는 경우보다 벌점이 낮아야 합니다.</p></details></details>'+
             (q.replay?.length?'<details><summary>과거 자료 재검증 · 별도 집계</summary><p>당일 이전 자료로 당시 예측을 재현했습니다. 원문 발표 지연과 사후 수정은 복원하지 못합니다.</p>'+scores(q.replay)+'</details>':'')+'</details>';
     };
     const countryCoverage = data => {
@@ -1111,6 +1121,7 @@
         if (f && !r.comparison) {
             const fields = [[f.inbound, '반입', '만 톤'],[f.volume, '처리', '만 톤'],[f.stock, '재고', '만 톤'],[f.due,'입항 예정','척']];
             const text = fields.filter(([value])=>Number.isFinite(value)).map(([value,label,u])=>label+' '+wxValue(value,u));
+            if (r.inboundReview) text.push('반입량 검토 중 · 전일 재고와 수급 차이');
             if (text.length) paragraphs.push(esc(r.day)+' · '+text.join(' · '));
         }
         const radar = s.radar;

@@ -306,7 +306,7 @@ test('Congestion pressure expires and historical replay is separate from verific
     const file=X.peek('port_weather_v1.json');
     hour=Date.parse(file.checked_at)/1000;
     const p=X.wxPorts().find(x=>x.portid==='port883');
-    const site=file.ports[p.portid], original=site.queue;
+    const site=file.ports[p.portid], original=site.queue, saved=site.bulletin;
     const day=new Date(hour*1000).toISOString().slice(0,10);
     site.queue={scope:'대기선',day,n:40,count:11,base:6,grade:4,cuts:[2,8,10,14],
         live:true,records:[],metrics:[],replay:[{h:3,n:14,graded:14,hits:7,mae:2,baseline:3,
@@ -318,8 +318,17 @@ test('Congestion pressure expires and historical replay is separate from verific
     assert.match(detail(),/놓침 3건/);
     assert.doesNotMatch(detail(),/invalid.example/);
     assert.match(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
+    site.queue.jump={delta:6,threshold:4,pairs:23};
+    site.bulletin.expected3=14;
+    site.queue.replay[0].trials={scheduled:{n:12,confirmed:1,missed:3,false:4,severeMissed:1,cost:15,point:14,persistence:14,silent:14}};
+    assert.match(detail(),/입항 일정 포함 · 12건/);
+    assert.match(detail(),/오경보 4건 · 놓침 3건/);
+    assert.match(detail(),/입항 예정 MV 14척/);
+    assert.match(detail(),/전일 대비 6척 급증/);
+    assert.match(X.wxSummary([p],'weather'),/혼잡도 혼잡 · 급증/);
     hour+=31*3600;
+    assert.doesNotMatch(detail(),/전일 대비 6척 급증/);
     assert.doesNotMatch(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
     assert.match(detail(),/혼잡도 추정 · 판단 보류/);
-    site.queue=original;
+    site.queue=original; site.bulletin=saved;
 });

@@ -295,6 +295,15 @@ def build(pid, item, now):
         ):
             raise ValueError("supply")
         flow[k] = v
+    # A large stock-flow discrepancy is a review flag, never a numerical correction.
+    prev = str(date.fromisoformat(last) - timedelta(days=1))
+    stock = item.get("supply", {}).get(prev, {}).get("stock")
+    if (prev in series and prev not in banned and type(stock) in (int, float)
+            and vol is not None and "stock" in flow and "inbound" in flow):
+        gap = stock + flow["inbound"] - vol - flow["stock"]
+        if abs(gap) > max(10, 0.1 * stock, vol):
+            flow.pop("inbound")
+            report["inboundReview"] = True
     report.update(flow=flow, forecast=forecasts)
     return report
 
