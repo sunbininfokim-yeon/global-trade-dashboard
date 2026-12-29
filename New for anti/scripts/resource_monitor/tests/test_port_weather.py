@@ -1058,6 +1058,37 @@ class CoverageTest(unittest.TestCase):
 class QueueTest(unittest.TestCase):
     today = "2026-12-29"
 
+    def test_jump_followup_frozen_cut_late_or_corrected_report(self):
+        import port_queue as q
+
+        seed = [[q.shift(self.today, -i), 2 + i % 7, "ref"] for i in range(1, 50)]
+
+        def run(old, day, obs):
+            return q.evaluate(
+                {"bulletin": True}, {"queue": old}, "same", day, True, obs, seed, day
+            )
+
+        first = run({}, self.today, [[self.today, 16]])
+        self.assertEqual(len(first["jumps"]), 1)
+        self.assertNotIn("actual", first["jumps"][0])
+        self.assertEqual(
+            run(first, self.today, [[self.today, 16]])["jumps"], first["jumps"]
+        )
+        day = q.shift(self.today, 2)
+        skipped = run(first, day, [[day, 13]])
+        self.assertNotIn("actual", skipped["jumps"][0])
+        target = q.shift(self.today, 1)
+        late = run(skipped, day, [[target, 10]])
+        item = late["jumps"][0]
+        self.assertEqual(
+            (item["checked"], item["actual"], item["busy"]), (day, 10, first["cuts"][2])
+        )
+        self.assertTrue(run(late, day, [[target, 5]])["jumps"][0]["excluded"])
+        self.assertTrue(
+            run(late, day, [[q.shift(self.today, -1), 12]])["jumps"][0]["excluded"]
+        )
+        self.assertFalse(late["metrics"])
+
     def test_jump_needs_adjacent_observations_and_watch_level(self):
         import port_alerts as a, port_queue as q
 

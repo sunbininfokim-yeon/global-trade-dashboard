@@ -319,6 +319,10 @@ test('Congestion pressure expires and historical replay is separate from verific
     assert.doesNotMatch(detail(),/invalid.example/);
     assert.match(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
     site.queue.jump={delta:6,threshold:4,pairs:23};
+    site.queue.jumps=[{day,count:11,delta:6,busy:10,target:day,actual:10}];
+    assert.match(detail(),/다음 날 혼잡 이상 1건/);
+    site.queue.jumps[0].excluded=true;
+    assert.doesNotMatch(detail(),/급증 다음 날/);
     site.bulletin.expected3=14;
     site.queue.replay[0].trials={scheduled:{n:12,confirmed:1,missed:3,false:4,severeMissed:1,cost:15,point:14,persistence:14,silent:14}};
     assert.match(detail(),/입항 일정 포함 · 12건/);

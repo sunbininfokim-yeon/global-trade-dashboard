@@ -246,6 +246,40 @@ def facts(pid, site, now):
     return None
 
 
+def follow_jumps(old, series, queue, today):
+    """Track next-day conditions, separately from 3/5/7-day forecasts."""
+    book = {
+        row["day"]: dict(row)
+        for row in old.get("jumps", [])
+        if shift(today, -89) <= row["day"] <= today
+    }
+    day = queue["day"]
+    if queue.get("jump"):
+        book.setdefault(
+            day,
+            dict(
+                day=day,
+                seen=today,
+                count=queue["count"],
+                delta=queue["jump"]["delta"],
+                busy=queue["cuts"][2],
+                target=shift(day, 1),
+            ),
+        )
+    for d, row in book.items():
+        target = row["target"]
+        if (
+            series.get(d) != row["count"]
+            or series.get(shift(d, -1)) != row["count"] - row["delta"]
+            or ("actual" in row and series.get(target) != row["actual"])
+        ):
+            row["excluded"] = True
+        if not row.get("excluded") and target in series and target <= today:
+            row.setdefault("actual", series[target])
+            row.setdefault("checked", today)
+    return list(book.values())
+
+
 def evaluate(
     site, previous, scope, day, usable, observations, seed, today, schedules=None
 ):
@@ -294,6 +328,7 @@ def evaluate(
     )
     if live and cuts:
         q["jump"] = port_alerts.jump(series, day, cuts)
+    q["jumps"] = follow_jumps(old, series, q, today)
     expected = dict(schedules or {})
     expected.update(old.get("arrivals", {}))
     b = site.get("bulletin") or {}

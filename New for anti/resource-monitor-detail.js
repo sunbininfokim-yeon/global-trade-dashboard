@@ -925,6 +925,14 @@
             '<details><summary>시험 경보 · '+(key==='scheduled'?'입항 일정 포함':'척수만 사용')+' · '+t.n+'건</summary>'+
             '<p>적중 '+t.confirmed+'건 · 오경보 '+t.false+'건 · 놓침 '+t.missed+'건 (심각 '+t.severeMissed+'건)'+
             '<br>같은 표본의 벌점 · 시험 '+t.cost+'점 / 기존 예측 '+t.point+'점 / 직전 값 유지 '+t.persistence+'점 / 경보 없음 '+t.silent+'점</p></details>').join('');
+        const events=(q.jumps||[]).filter(x=>!x.excluded).slice().reverse();
+        const observed=events.filter(x=>Number.isInteger(x.actual));
+        const followed=observed.filter(x=>x.actual>=x.busy).length;
+        const review=events.length?'<details><summary>급증 다음 날 · '+observed.length+'/'+events.length+'건 확인</summary>'+
+            '<p>급증 당시의 혼잡 기준을 그대로 적용합니다. 다음 날 혼잡 이상 '+followed+'건 · 기준 미만 '+(observed.length-followed)+'건</p>'+
+            events.slice(0,6).map(x=>'<p>'+esc(x.day)+' · '+x.count+'척 (전일 대비 +'+x.delta+'척)'+
+                '<br>'+esc(x.target)+' · '+(Number.isInteger(x.actual)?x.actual+'척 · '+(x.actual>=x.busy?'혼잡 이상':'혼잡 기준 미만'):
+                    x.target<today?'관측 미수신':'관측 대기')+' · 혼잡 기준 '+x.busy+'척</p>').join('')+'</details>':'';
         const scores=rows=>rows.map(m=>'<p><b>'+m.h+'일 후 · '+m.n+'건</b> · '+esc(m.through)+'까지'+
             '<br>척수 평균 절대오차 '+m.mae+'척 · 직전 값 유지 '+m.baseline+'척'+
             '<br>등급 일치 '+percent(m.hits,m.graded)+' · 방향 일치 '+percent(m.direction,m.n)+
@@ -941,7 +949,7 @@
             (grade && q.jump?'<br>직전 90일 중 연속 관측 '+q.jump.pairs+'쌍 · 하루 증가폭 상위 10% 기준 '+q.jump.threshold+'척 이상 (최소 2척)':'')+
             (q.cuts?'<br>주의 '+q.cuts[1]+'척 · 혼잡 '+q.cuts[2]+'척 · 심각 '+q.cuts[3]+'척부터':'')+
             '<br>평소 대비 척수로 추정합니다. 실제 지연시간은 별도 확인이 필요합니다.</p><p>'+top+'</p>'+
-            '<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
+            review+'<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
             '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+verified+
             checks.map(r=>'<p>'+esc(r.issued)+' 예측 → '+esc(r.target)+'<br>'+r.h+'일 후 예상 '+r.estimate+'척 · 관측 '+r.actual+'척</p>').join('')+
             '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p>'+
