@@ -428,6 +428,8 @@ test('Repeated anchors expire, berth bands sum calls once and open verification 
             buckets:{},cargo:6,bulk:5,anchor:5,otherAnchor:0,unclassifiedAnchor:0,repeat:{matched:3,over24:2,over48:1,longest:52}}};
         assert.match(draw('port1095'),/반복 정박 관측 3\/5척/);
         assert.match(draw('port1095'),/48시간 이상 1척/);
+        u.radar.repeat={matched:1,over24:0,over48:0,longest:0};
+        assert.match(draw('port1095'),/첫 관측부터 최장 1시간 미만/);
         u.radar.at='2020-01-01T00:00:00Z';
         assert.doesNotMatch(draw('port1095'),/반복 정박 관측/);
         const k=file.ports.port597={...sites.port597,portnet:{...sites.port597.portnet,

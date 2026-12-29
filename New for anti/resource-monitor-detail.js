@@ -1301,7 +1301,7 @@
             if (repeated && radar.anchor) {
                 paragraphs.push('반복 정박 관측 '+esc(repeated.matched)+'/'+esc(radar.anchor)+'척'+
                     (repeated.matched?'<br>첫 관측 후 24시간 이상 '+esc(repeated.over24)+'척 · 48시간 이상 '+esc(repeated.over48)+'척'+
-                    '<br>첫 관측부터 최장 '+esc(repeated.longest)+'시간':' · 비교 가능한 직전 표본 부족')+
+                    '<br>첫 관측부터 최장 '+(repeated.longest===0?'1시간 미만':esc(repeated.longest)+'시간'):' · 비교 가능한 직전 표본 부족')+
                     '<br>같은 항만에서 30시간 이내 간격으로 정박이 확인된 선박입니다. 관측 사이에 이동했을 수 있습니다.');
             }
             if (radar.unclassifiedAnchor) paragraphs.push('선종 미확인 정박선이 있어 평소 대비 증감을 보류합니다.');
