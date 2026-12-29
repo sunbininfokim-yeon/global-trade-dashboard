@@ -132,7 +132,7 @@ def portnet(payload, now, codes, dwt=None):
             )
         result[pid] = dict(
             kind="portnet",
-            turnover=port_movements.turnover(visits,now,dwt or {}),
+            turnover=port_movements.turnover(visits, now, dwt or {}),
             at=now.isoformat(),
             issued=issued.isoformat(),
             departures56=len(done),
@@ -350,9 +350,15 @@ def weekly(ports, previous, now):
 
         def update(iso, direct=False):
             if direct:
-                slug = port_coverage.COUNTRIES[iso] + "-daily-port-activity-data-and-shipment-estimates"
+                slug = (
+                    port_coverage.COUNTRIES[iso]
+                    + "-daily-port-activity-data-and-shipment-estimates"
+                )
                 meta = Path(tmp) / (iso + ".json")
-                download("https://data.humdata.org/api/3/action/package_show?id=" + slug, meta)
+                download(
+                    "https://data.humdata.org/api/3/action/package_show?id=" + slug,
+                    meta,
+                )
                 row = json.loads(meta.read_text())["result"]
                 if row["name"] != slug or row["groups"][0]["name"].upper() != iso:
                     raise ValueError("wrong country")
@@ -400,7 +406,9 @@ def weekly(ports, previous, now):
                         update(iso, direct=True)
                         path = "direct"
                     except Exception as fallback:
-                        print(f"::warning::HDX recovery {iso} {type(fallback).__name__}")
+                        print(
+                            f"::warning::HDX recovery {iso} {type(fallback).__name__}"
+                        )
                         continue
                 for pid in by[iso]:
                     ports[pid]["activityCheck"] = path
@@ -471,6 +479,10 @@ def enrich(result, previous, now):
         weekly(ports, old, now)
     except Exception as exc:
         print(f"::warning::HDX index {type(exc).__name__}")
+    for code in FI.values():
+        pid = "port" + code
+        if pid in ports:
+            port_visits.retain_reference(ports[pid], old.get(pid, {}), now)
     payload = {}
     dwt = {}
     try:
@@ -498,12 +510,17 @@ def enrich(result, previous, now):
         for pid, summary in portnet(payload, now, FI, dwt).items():
             if payload.get("version") == 2:
                 summary["version"] = 2
-                summary["coverageDays"] = min(168, (now - port_visits.CUTOVER).days)
+                summary["coverageDays"] = min(
+                    168, (min(now, dt(summary["issued"])) - port_visits.CUTOVER).days
+                )
                 if summary["coverageDays"] < 168:
                     summary["turnover"] = []
+                    summary["service"] = []
                     for window in summary["windows"]:
-                        window["typical"] = None
+                        window.update(typical=None, matched=0, berths=0)
             if pid in ports:
+                if summary.get("coverageDays") == 168:
+                    ports[pid].pop("visitReference", None)
                 ports[pid]["portnet"] = summary
     except Exception as exc:
         print(f"::warning::Portnet {type(exc).__name__}")
@@ -585,7 +602,11 @@ def audit(result, now):
         count = 0
         for s in ports.values():
             i = (hour - s.get("start", hour)) // 3600 + day * 24
-            if not s.get("fallback") and 0 <= i < len(s["hours"]) and s["hours"][i][5] is not None:
+            if (
+                not s.get("fallback")
+                and 0 <= i < len(s["hours"])
+                and s["hours"][i][5] is not None
+            ):
                 count += 1
         scores[str(day)] = count
     print(f"Forecast availability {scores} / {len(ports)}")
@@ -595,8 +616,13 @@ def audit(result, now):
         ("lineup", port_lineups.SOURCES.keys()),
         ("bulletin", port_bulletins.PORTS.keys()),
         ("movements", port_movements.NSW.keys() | {"port1099"}),
-        ("regional", port_regional.WEST.keys() | port_regional.AFRICA.keys() |
-         port_regional.INDO.keys() | {"port1160", "port187", "port391"}),
+        (
+            "regional",
+            port_regional.WEST.keys()
+            | port_regional.AFRICA.keys()
+            | port_regional.INDO.keys()
+            | {"port1160", "port187", "port391"},
+        ),
     ]:
         counts = dict(live=0, stale=0, failed=0)
         for pid in sorted(targets & ports.keys()):
@@ -604,12 +630,16 @@ def audit(result, now):
             if not data or data.get("fallback"):
                 counts["failed"] += 1
                 continue
-            if key=="lineup" and (data["over7"] > data["timed"] or data["timed"] > data["anchor"] or sum(data["sizes"].values()) > data["anchor"]):
+            if key == "lineup" and (
+                data["over7"] > data["timed"]
+                or data["timed"] > data["anchor"]
+                or sum(data["sizes"].values()) > data["anchor"]
+            ):
                 raise ValueError("inconsistent offshore counts")
-            valid = port_coverage.valid(data,now)
+            valid = port_coverage.valid(data, now)
             counts["live" if valid else "stale"] += 1
         print(f"{key} {counts}")
         if counts["failed"]:
             print(f"::warning::{key} unavailable for {counts['failed']} ports")
         feeds[key] = counts
-    result["audit"] = dict(berth=scores,feeds=feeds)
+    result["audit"] = dict(berth=scores, feeds=feeds)

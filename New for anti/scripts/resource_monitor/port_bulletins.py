@@ -1,5 +1,6 @@
 """Dated public port authority PDFs. Keep only dated totals and public links."""
 
+import hashlib
 import os
 import re
 import subprocess
@@ -58,6 +59,70 @@ def expected_mv(text, day):
     return total if n and stamp and stamp >= day + timedelta(days=2) else None
 
 
+def service_day(text, day):
+    """Only the working table and the previous day's authority totals."""
+    header = text.partition("B. VESSELS WAITING")[0]
+    result = {
+        "digest": hashlib.sha256(text.encode()).hexdigest(),
+        "status": "missing",
+        "mv": None,
+    }
+    prior = day - timedelta(days=1)
+    for label, key in (("BERTHED", "total"), ("SAILOFF", "departures")):
+        matches = re.findall(
+            r"DAYS VESSEL " + label + r" :: DT:([.0-9]+) :: (\d+)\b", header
+        )
+        if len(matches) == 1 and matches[0][0] == prior.strftime("%d.%m.%y"):
+            result[key] = int(matches[0][1])
+    if "total" not in result:
+        return result
+    events = {}
+    lines = header.splitlines()
+    result["status"] = "unreadable"
+    for i, line in enumerate(lines):
+        if not re.match(r"^\S+ M[VT]\. ", line):
+            continue
+        row = re.match(
+            r"^([\w/-]+) (M[VT])\. (.+?) \d\d:\d\d \d\d:\d\d (\d\d:\d\d) ", line
+        )
+        days = re.findall(
+            r"\b\d{2}-\d{2}\b", lines[i + 1] if i + 1 < len(lines) else ""
+        )
+        if not row or len(days) < 3:
+            return result
+        berth, kind, name, clock = row.groups()
+        try:
+            time = datetime.strptime(clock, "%H:%M").time()
+            stamp = datetime.strptime(days[2] + "-" + str(day.year), "%d-%m-%Y").date()
+        except ValueError:
+            return result
+        if stamp > day and day.month == 1 and stamp.month == 12:
+            stamp = stamp.replace(year=day.year - 1)
+        cutoff = datetime.min.replace(hour=6).time()
+        if (stamp == prior and time > cutoff) or (stamp == day and time <= cutoff):
+            events.setdefault((kind, name, stamp, time), set()).add(berth)
+    result.update(unique=len(events), status="mismatch")
+    if len(events) != result["total"]:
+        return result
+    codes = {}
+    ambiguous = 0
+    for (kind, _, _, _), berths in events.items():
+        if kind != "MV":
+            continue
+        if len(berths) > 1:
+            ambiguous += 1
+        else:
+            code = next(iter(berths))
+            codes[code] = codes.get(code, 0) + 1
+    result.update(
+        status="matched",
+        codes=codes,
+        ambiguous=ambiguous,
+        mv=sum(codes.values()) + ambiguous,
+    )
+    return result
+
+
 def paradip(text):
     stamp = re.search(r"WORKING VESSELS AS ON (\d{2}-\d{2}-\d{4}) AT 0600", text)
     block = re.search(r"B\. VESSELS WAITING AT ANCHORAGE(.*?)C\. EXPECTED", text, re.S)
@@ -86,6 +151,7 @@ def paradip(text):
         kind="paradip",
         day=str(day),
         expected3=expected_mv(text, day),
+        service=service_day(text, day),
         anchor=len(ships),
         ready=sum(x == "R" for x, _ in ships.values()),
         coal=sum("COAL" in c for _, c in ships.values()),
@@ -211,6 +277,7 @@ def update(pid, now, lib, previous):
         # Recover intervening publication days following a missed daily run.
         additions = []
         scheduled = {}
+        throughput = {}
         last = previous.get("day", data["day"])
         for link in urls[1:5]:
             if (
@@ -221,6 +288,7 @@ def update(pid, now, lib, previous):
                 row = paradip(read(link, lib))
                 if last < row["day"] < data["day"]:
                     additions.append([row["day"], row["ready"], link])
+                    throughput[row["day"]] = dict(row["service"], url=link)
                     if row.get("expected3") is not None:
                         scheduled[row["day"]] = row["expected3"]
                 else:
@@ -228,6 +296,8 @@ def update(pid, now, lib, previous):
             except Exception:
                 break
         data["catchup"] = additions
+        if throughput:
+            data["previousService"] = throughput
         if scheduled:
             data["previousExpected"] = scheduled
     else:

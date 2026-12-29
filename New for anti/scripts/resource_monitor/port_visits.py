@@ -19,9 +19,13 @@ def normalize(rows, now):
         key = r["visitId"]
         if not key:
             raise ValueError("missing visit ID")
+        if key in latest and stamp == latest[key][0] and r != latest[key][1]:
+            raise ValueError("ambiguous visit revision")
         if key not in latest or stamp > latest[key][0]:
             latest[key] = (stamp, r)
     issued = max(stamp for stamp, _ in latest.values())
+    if now >= CUTOVER and issued < CUTOVER:
+        raise ValueError("pilot feed")
     if now - issued > timedelta(hours=36):
         raise ValueError("stale visits")
     calls = []
@@ -35,7 +39,11 @@ def normalize(rows, now):
         field = {"Expected to Arrive": "eta", "Arrived": "ata", "Departed": "atd"}[
             r["status"]
         ]
+        if stamp < CUTOVER and now >= CUTOVER:
+            continue
         if not r.get(field) or dt(r[field]) < CUTOVER:
+            continue
+        if field != "eta" and dt(r[field]) > now:
             continue
         area = {
             k: r.get(k)
@@ -49,6 +57,13 @@ def normalize(rows, now):
                 "atd",
             )
         }
+        if field == "eta":
+            area["ata"] = area["atd"] = None
+        elif field == "ata":
+            area["atd"] = None
+        elif area.get("ata") and dt(area["ata"]) < CUTOVER:
+            # Count a crossing departure but exclude pilot dwell from the new baseline.
+            area["ata"] = None
         calls.append(
             dict(
                 vesselTypeCode=60,
@@ -70,3 +85,23 @@ def visits(fetch, now, days=175):
         ),
         now,
     )
+
+
+def retain_reference(site, previous, now):
+    """Freeze the last available pre-cutover summary without ETA/ETD fields."""
+    site.pop("visitReference", None)
+    if not CUTOVER <= now < CUTOVER + timedelta(days=168, hours=36):
+        return
+    old = previous.get("portnet") or {}
+    prior = previous.get("visitReference")
+    if not prior and old and old.get("version", 1) == 1:
+        prior = {
+            k: old[k] for k in ("issued", "at", "turnover", "departures56") if k in old
+        }
+    if (
+        prior
+        and prior.get("issued")
+        and prior.get("at")
+        and dt(prior["issued"]) <= dt(prior["at"]) < CUTOVER
+    ):
+        site["visitReference"] = prior

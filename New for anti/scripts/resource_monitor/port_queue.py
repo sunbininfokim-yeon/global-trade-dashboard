@@ -1,6 +1,7 @@
 """Relative queue pressure. Never translate an anchor count to waiting hours."""
 
 import json
+import port_service
 from datetime import date, datetime, timedelta
 from math import ceil
 from pathlib import Path
@@ -326,6 +327,21 @@ def evaluate(
         grade=level(series[day], cuts) if live else None,
         samples=[[d, n] for d, n in series.items()],
     )
+    if live and not site.get("report") and not site.get("bulletin"):
+        stamp = next(
+            (
+                site[key].get("at")
+                for key in ("lineup", "movements", "regional", "radar")
+                if "anchor" in (site.get(key) or {}) and not site[key].get("fallback")
+            ),
+            None,
+        )
+        current = dict(observations).get(day)
+        if stamp and current is not None:
+            q["fixedAt"] = stamp
+            if day in dict(old.get("samples", [])):
+                q["fixedAt"] = old.get("fixedAt") if old.get("day") == day else None
+            q["latest"] = {"at": stamp, "count": current}
     if live and cuts:
         q["jump"] = port_alerts.jump(series, day, cuts)
     q["jumps"] = follow_jumps(old, series, q, today)
@@ -343,6 +359,13 @@ def evaluate(
     }
     if expected:
         q["arrivals"] = expected
+    service = (
+        port_service.inputs(b, old, series, today)
+        if isinstance(b, dict) and b.get("kind") == "paradip"
+        else {}
+    )
+    if service:
+        q["dailyService"] = service
     # Never overwrite the first issue of a date/horizon, even when a refresh is retried.
     book = {}
     for orig in old.get("records", []):
@@ -384,9 +407,24 @@ def evaluate(
             book.setdefault(
                 (today, h), issue(series, expected, today, h, day, history, estimate)
             )
+    if service:
+        port_service.freeze(
+            book, series, expected, service, today, site.get("bulletin")
+        )
+    port_service.score_events(
+        book.values(), series, thresholds, prior, port_alerts.jump
+    )
     q["records"] = list(book.values())
     q["metrics"] = metrics(
         [r for r in book.values() if r["target"] >= shift(today, -89)], today
+    )
+    q["verification"] = port_service.summary(
+        [
+            r
+            for r in book.values()
+            if r["target"] >= shift(today, -89) and not r.get("excluded")
+        ],
+        today,
     )
     # Grade forecasts remain in shadow until prospective skill is demonstrated.
     approved = {m["h"] for m in q["metrics"] if publishable(m)}
@@ -425,6 +463,19 @@ def collect(ports, old, now):
                 today,
                 arrivals if pid == "port883" else None,
             )
+    for pid, site in ports.items():
+        q = site.get("queue", {})
+        frozen = {
+            (r["issued"], r["h"])
+            for r in old.get(pid, {}).get("queue", {}).get("records", [])
+        }
+        for record in q.get("records", []):
+            if record["issued"] == today and (today, record["h"]) not in frozen:
+                record["issuedAt"] = now.isoformat()
+                if "sourceAt" not in record:
+                    record["sourceAt"] = q.get("fixedAt") or (
+                        site.get("bulletin") or {}
+                    ).get("at")
     print(
         "Queue scales",
         sum(bool(s.get("queue", {}).get("grade")) for s in ports.values()),

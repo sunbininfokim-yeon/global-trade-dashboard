@@ -358,3 +358,27 @@ test('Durban mixed AIS stays separate and expires',()=>{
     assert.doesNotMatch(detail(),/수집 당시 정박 17척/);
     site.durbanSample=saved;
 });
+
+test('Fixed daily count, live reading, paired service outcomes and archived visits',()=>{
+    const data=X.peek('port_weather_v1.json');
+    hour=Date.parse(data.checked_at)/1000;
+    const site=data.ports.port190;
+    const original=site.queue;
+    const p=X.wxPorts().find(x=>x.portid==='port190');
+    const render=()=>X.wxDetails(p,'weather');
+    const event={hits:1,cases:2,n:4};
+    site.queue={...original,count:4,fixedAt:null,latest:{count:5,at:data.checked_at},verification:[
+        {h:3,entered:event,jumped:event,service:{issued:5,paired:4,unavailable:1,corrected:0,overdue:0,
+        scores:{combined:{confirmed:1,false:1,missed:1,severeMissed:0,cost:4,entered:event,jumped:event}}}}]};
+    assert.match(render(),/고정 표본 4척/);
+    assert.match(render(),/최근 관측 5척/);
+    assert.match(render(),/급증일과 겹친 경보 1\/2건/);
+    assert.doesNotMatch(render(),/undefined/);
+    site.queue=original;
+    const fi=X.wxPorts().find(x=>x.portid==='port597');
+    const f=data.ports[fi.portid];
+    const ref=f.visitReference;
+    f.visitReference={at:data.checked_at,issued:data.checked_at,departures56:10,turnover:[]};
+    assert.match(X.wxDetails(fi,'weather'),/당시 56일 출항 10건/);
+    f.visitReference=ref;
+});

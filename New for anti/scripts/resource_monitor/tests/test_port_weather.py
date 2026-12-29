@@ -1478,3 +1478,178 @@ C. EXPECTED VESSELS"""
             with self.assertRaises(subprocess.CalledProcessError):
                 b.read(b.SEPT, "")
             self.assertEqual(get.call_count, 1)
+
+
+class SolIntegrationTest(unittest.TestCase):
+    def test_crossover_history_is_not_a_live_visit(self):
+        import port_visits as f
+        from datetime import timedelta
+
+        pre = (f.CUTOVER - timedelta(minutes=30)).isoformat()
+        post = f.CUTOVER + timedelta(hours=5)
+        old = dict(
+            at=pre,
+            issued=pre,
+            departures56=9,
+            turnover=[{"n": 5}],
+            windows=[{"due": 5}],
+            overlaps=[1],
+        )
+        site = {}
+        f.retain_reference(site, dict(portnet=old), f.CUTOVER)
+        self.assertEqual(
+            set(site["visitReference"]), {"at", "issued", "turnover", "departures56"}
+        )
+        latest = {}
+        f.retain_reference(latest, site, post)
+        self.assertEqual(latest, site)
+        f.retain_reference(latest, site, post + timedelta(days=170))
+        self.assertFalse(latest)
+        row = dict(
+            updateTime=post.isoformat(),
+            visitId="a",
+            portOfCall="FIKTK",
+            status="Departed",
+            vesselType="152",
+            ata=pre,
+            atd=post.isoformat(),
+        )
+        r = f.normalize([row, row], post)["portCalls"]
+        self.assertEqual(len(r), 1)
+        self.assertIsNone(r[0]["portAreaDetails"][0]["ata"])
+        self.assertFalse(
+            f.normalize([dict(row, atd=(post + timedelta(hours=1)).isoformat())], post)[
+                "portCalls"
+            ]
+        )
+        with self.assertRaises(ValueError):
+            f.normalize([dict(row, updateTime=pre)], post)
+        with self.assertRaises(ValueError):
+            f.visits(lambda _: [], post)
+
+    def test_close_of_service_day(self):
+        from port_bulletins import service_day
+        from datetime import date
+
+        text = """CB-1 MV. EXAMPLE 04:00 05:00 06:00 F
+31-12 31-12 01-01
+CB-2 MV. EXAMPLE 04:00 05:00 06:00 F
+31-12 31-12 01-01
+CB-2 MV. SECOND 04:00 05:00 06:00 F
+31-12 31-12 31-12
+CB-2 MT. OIL 04:00 05:00 06:01 F
+31-12 31-12 31-12
+DAYS VESSEL BERTHED :: DT:31.12.26 :: 2 |
+DAYS VESSEL SAILOFF :: DT:31.12.26 :: 0 |
+B. VESSELS WAITING
+D. BERTHING MOVEMENTS"""
+        day = date(2027, 1, 1)
+        result = service_day(text, day)
+        self.assertEqual(
+            (result["mv"], result["ambiguous"], result["departures"]), (1, 1, 0)
+        )
+        self.assertFalse(result["codes"])
+        self.assertNotIn("EXAMPLE", str(result))
+        self.assertIsNone(service_day(text.replace(":: 2 |", ":: 1 |"), day)["mv"])
+        self.assertIsNone(service_day("", day)["mv"])
+        zero = service_day("DAYS VESSEL BERTHED :: DT:31.12.26 :: 0 |", day)
+        self.assertEqual(zero["mv"], 0)
+
+    def test_same_day_latest_does_not_change_cuts_or_issued_estimates(self):
+        import port_queue as q
+
+        d = "2026-12-29"
+        seed = [[q.shift(d, -i), i % 12, "ref"] for i in range(1, 50)]
+
+        def run(old, n, t):
+            return q.evaluate(
+                {"regional": {"anchor": n, "at": t}},
+                {"queue": old},
+                "x",
+                d,
+                True,
+                [[d, n]],
+                seed,
+                d,
+            )
+
+        first = run({}, 4, "2026-12-29T00:00:00Z")
+        next_ = run(first, 5, "2026-12-29T09:00:00Z")
+        self.assertEqual(next_["latest"]["count"], 5)
+        self.assertEqual(first["fixedAt"], next_["fixedAt"])
+        self.assertEqual(next_["count"], 4)
+        self.assertEqual(first["records"], next_["records"])
+        first.pop("fixedAt")
+        self.assertIsNone(run(first, 5, "2026-12-29T09:00:00Z")["fixedAt"])
+
+    def test_shadow_replay_same_predictions_when_future_removed(self):
+        import port_queue as q, port_service as s, json
+
+        rows = json.loads(q.SEED.with_name("paradip_service.json").read_text())
+        counts = {d: n for d, n, u in json.loads(q.SEED.read_text())["port883"]}
+        eta = json.loads(q.SEED.with_name("paradip_expected.json").read_text())
+        signals = s.indicators(counts, eta, rows)
+        self.assertEqual(len(signals), 93)
+        records = q.replay_records(counts, eta)
+        paired = []
+        for r in records:
+            test = s.trial(r, counts, signals)
+            if test is None or "scheduled" not in r["trial"]:
+                continue
+            day = r["observed"]
+
+            def visible(series, day=day):
+                return {k: v for k, v in series.items() if k <= day}
+
+            self.assertEqual(
+                test,
+                s.trial(
+                    r,
+                    visible(counts),
+                    s.indicators(visible(counts), visible(eta), visible(rows)),
+                ),
+            )
+            paired.append(dict(r, serviceTrial=dict(alarm=test[0])))
+        self.assertEqual(len(paired), 216)
+        scores = s.compare(paired)
+        self.assertEqual(
+            [scores[k]["cost"] for k in ("combined", "scheduled", "silent")],
+            [77, 95, 66],
+        )
+        self.assertEqual(
+            [
+                scores["combined"][k]
+                for k in ("confirmed", "false", "missed", "severeMissed")
+            ],
+            [8, 39, 12, 1],
+        )
+        r = dict(paired[-1])
+        r.pop("serviceTrial")
+        r.pop("actual")
+        d = r["observed"]
+        book = {(r["issued"], r["h"]): r}
+        before = dict(
+            day=d, at="2026-12-20T00:00:00Z", url="https://example.org/test.pdf"
+        )
+        s.freeze(book, counts, eta, rows, r["issued"], before)
+        frozen = r["serviceTrial"].copy()
+        self.assertNotIn("actual", r)
+        rows[d] = dict(rows[d], digest="revision")
+        s.freeze(book, counts, eta, rows, r["issued"], before)
+        self.assertTrue(r["serviceExcluded"])
+        self.assertEqual(frozen, r["serviceTrial"])
+        r["actual"] = 10
+        self.assertNotIn("scores", s.summary([r], r["target"])[0]["service"])
+
+    def test_origin_and_jump_require_consecutive_days(self):
+        import port_queue as q, port_service as s, port_alerts as a
+
+        day = "2026-12-29"
+        counts = {q.shift(day, -i): i % 6 for i in range(1, 48)}
+        counts[day] = 13
+        record = dict(h=3, target=day, cuts=[1, 3, 6, 9], actual=13)
+        s.score_events([record], counts, q.thresholds, q.prior, a.jump)
+        self.assertTrue(record["events"]["entered"] and record["events"]["jumped"])
+        del counts[q.shift(day, -1)]
+        s.score_events([record], counts, q.thresholds, q.prior, a.jump)
+        self.assertEqual(s.summary([record], day)[0]["entered"]["n"], 0)
