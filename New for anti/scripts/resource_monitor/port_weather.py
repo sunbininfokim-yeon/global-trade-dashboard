@@ -19,6 +19,9 @@ MAX_AGE = 30
 # Preserve the full 24 h starting seven days ahead even before the next daily refresh.
 HOURS = 8 * 24 + MAX_AGE
 MAX_GRID_KM = 35
+# Reviewed coastal approaches only. River ports must not inherit an offshore grid.
+MFWAM_PORTS = {"port1188", "port432", "port540", "port1114", "port112", "port368"}
+MFWAM = "meteofrance_wave"
 # Coastal WAM cells with no wave data. Use verified nearby sea grid centres
 # (lon, lat) only for waves. Check returned distance against the actual port.
 SEA_POINTS = {
@@ -126,13 +129,13 @@ def sites():
     return out
 
 
-def request(points, marine, *, history=None, extra=None):
+def request(points, marine, *, history=None, extra=None, model=None):
     prefix = "marine-api" if marine else "api"
     path = "marine" if marine else "forecast"
     params = {"latitude": ",".join(str(p[1]) for p in points),
               "longitude": ",".join(str(p[0]) for p in points),
               "hourly": ",".join(SEA if marine else AIR),
-              "models": "ecmwf_wam" if marine else "gfs_global", "timeformat": "unixtime",
+              "models": (model or "ecmwf_wam") if marine else "gfs_global", "timeformat": "unixtime",
               "cell_selection": "sea" if marine else "nearest", "forecast_hours": HOURS + 2, "past_hours": 1}
     if history:
         params.pop("past_hours")
@@ -183,6 +186,43 @@ def grid(row, point, fields):
         t: [valid(k, hourly[k][i], fields[k][1]) for k in fields] for i, t in enumerate(times)}
 
 
+def fill_coastal(ports, sea, start, fetch):
+    # Keep one wave model per port and forecast cycle. Do not fill hourly gaps
+    # individually or turn masked ice cells into zero-wave observations.
+    def useful(row, point):
+        try:
+            cell, series = grid(row, point, SEA)
+        except (KeyError, TypeError, ValueError):
+            return False
+        return cell[2] <= 20 and all(
+            t in series and series[t][0] is not None and series[t][1]
+            for t in range(start, start + 6 * 3600, 3600)
+        )
+
+    pending = []
+    for i, (pid, site) in enumerate(ports.items()):
+        if pid not in MFWAM_PORTS:
+            continue
+        try:
+            _, existing = grid(sea[i], site["point"], SEA)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if all(existing.get(t) == [None, None] for t in range(start, start + 6 * 3600, 3600)):
+            pending.append((i, site))
+    if not pending:
+        return
+    try:
+        rows = fetch([s["point"] for _, s in pending], True, model=MFWAM)
+        if len(rows) != len(pending):
+            raise ValueError("incomplete alternate grid")
+        for (i, site), row in zip(pending, rows):
+            if useful(row, site["point"]):
+                sea[i] = row
+                site["waveModel"] = MFWAM
+    except (KeyError, ValueError, TypeError, OSError, RuntimeError) as exc:
+        print(f"::warning::coastal wave fallback unavailable ({type(exc).__name__})")
+
+
 def collect(now, previous, fetch=request):
     ports = sites()
     points = [p["point"] for p in ports.values()]
@@ -204,6 +244,7 @@ def collect(now, previous, fetch=request):
             air.extend(a)
             sea.extend(b)
     start = int(now.timestamp()) // 3600 * 3600
+    fill_coastal(ports, sea, start, fetch)
     fresh = 0
     for (pid, site), a, s in zip(ports.items(), air, sea):
         try:
@@ -241,7 +282,7 @@ def collect(now, previous, fetch=request):
                 for p in ports.values() if not p.get("fallback"))
         print(f"D+{day}: {n}/{len(ports)} fresh berthing forecasts")
     return {"schema": "port_weather_v1", "collected_at": now.isoformat(), "fresh": fresh,
-            "source": "Open-Meteo / NOAA GFS Global + ECMWF WAM", "ports": ports}
+            "source": "Open-Meteo / NOAA GFS Global + ECMWF WAM / MeteoFrance MFWAM", "ports": ports}
 
 
 if __name__ == "__main__":
@@ -258,6 +299,7 @@ if __name__ == "__main__":
     result["checked_at"] = now.isoformat()
     port_context.enrich(result, prev, now, request, grid, SEA_POINTS)
     port_evidence.enrich(result, prev, now)
+    port_evidence.audit(result, now)
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     tmp.replace(OUTPUT)

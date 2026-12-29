@@ -858,6 +858,41 @@
     };
     const futureMoves = m => m?.events && portAge(m.at,30) ?
         m.events.filter(([t]) => t*1000 >= Date.now()) : [];
+    const lineupLive = r => r && !r.fallback && portAge(r.at,30) &&
+        (r.kind==='appa' ? portAge(r.observed,30) : r.kind==='santos' && portAge(r.latest,48));
+    const lineupNote = r => '건화물 외항 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
+    const lineupDetail = r => {
+        if (!r) return '';
+        const appa=r.kind==='appa', live=lineupLive(r);
+        const link=/^https:\/\/(www\.appaweb\.appa\.pr\.gov\.br|www\.portodesantos\.com\.br)\//.test(r.url)
+            ? ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
+        const title=live ? lineupNote(r) : '외항 명단 · 과거 기록';
+        const source=appa ? '파라나과 항만청 · 기준 '+sourceTime(r.observed)
+            : '산투스 항만청 · 명단 내 최근 건화물 도착 '+sourceTime(r.latest);
+        const sizes=Object.entries(r.sizes).map(([k,n])=>esc(k)+' '+esc(n)+'척');
+        const stats=r.stats ? '비슷한 시각 '+esc(r.stats.n)+'일 중앙값 '+esc(r.stats.base)+'척'
+            : '평소와 비교할 표본 수집 중 · 이전 '+esc(r.days)+'일';
+        const elapsed=r.daysOffshore!=null ? '도착 후 경과 중앙값 '+esc(r.daysOffshore)+'일'
+            : '도착 시각 표본 부족';
+        return '<details class="rm-port-observation"><summary>'+title+'</summary><p>'+source+
+            '<br>'+(r.fallback?'갱신 실패 · 이전 수집 ':'수집 ')+sourceTime(r.at)+link+'</p><p>'+
+            (appa?'전 선종 접안 '+esc(r.inside)+'척 · 외항 '+esc(r.offshore)+'척<br>곡물·비료 등 ':'품목이 명시된 ')+
+            '건화물 외항 '+esc(r.anchor)+'척'+(sizes.length?'<br>DWT 기준 · '+sizes.join(' / '):'')+
+            '<br>'+stats+'</p><p>'+elapsed+'<br>시각 확인 '+esc(r.timed)+'척 중 7일 이상 '+esc(r.over7)+'척</p>'+
+            (appa ? '<p>해당 건화물 작업 선석 '+esc(r.used)+'곳'+(r.arrivalToBerth!=null ?
+                '<br>접안 중인 '+esc(r.pairs)+'척의 도착~접안 중앙값 '+esc(r.arrivalToBerth)+'일':'')+'</p>' : '')+
+            '<p>도착 이후 경과시간에는 운항·작업 준비도 포함될 수 있습니다. 앞으로 기다릴 시간은 알 수 없습니다.</p></details>';
+    };
+    const sourceAudit = data => {
+        const audit=data?.audit;
+        if (!audit) return '';
+        const f=audit.feeds, b=audit.berth;
+        const line=(label,x)=>label+' · 유효 '+x.live+' / 만료 '+x.stale+' / 실패 '+x.failed;
+        return '<details class="rm-port-observation"><summary>수집 당시 접안 기상 평가 가능 '+b[0]+' / '+Object.keys(data.ports).length+'곳</summary>'+
+            '<p>검사 '+sourceTime(data.checked_at)+'<br>3일 후 '+b[3]+'곳 · 5일 후 '+b[5]+'곳 · 7일 후 '+b[7]+'곳</p><p>'+
+            line('브라질 외항 명단',f.lineup)+'<br>'+line('호주·남아공 선박 일정',f.movements)+'<br>'+
+            line('지역별 운영 자료',f.regional)+'</p><p>자료별 수집 결과로, 한 항만에 여러 자료가 있을 수 있습니다.</p></details>';
+    };
     const regionalLive = r => r && !r.fallback && portAge(r.at,30) &&
         (!r.day || dayRecent(r.day, r.kind==='inaport' ? 4 : 2));
     const berthWindows = r => r.windows.filter(([,end])=>end*1000>Date.now());
@@ -955,6 +990,7 @@
         if (conflict) return '동일 선석 일정 겹침';
         const next=futureMoves(s.movements)[0];
         if (next && !s.movements.fallback) return '벌크선 '+(next[1]?'입항':'출항')+' 예정 '+sourceTime(new Date(next[0]*1000).toISOString()).slice(5);
+        if (lineupLive(s.lineup)) return lineupNote(s.lineup);
         const note=regionalNote(s.regional);
         if (note) return note;
         if (recent) return shortDate(report.day) + ' · ' + (report.comparison ? '집계 불일치' :
@@ -1013,7 +1049,7 @@
                 (b.span === 4 ? '앞선 8주의 4주 환산 평균' : '앞선 8주 중앙값') + ' 대비');
         }
         if (!paragraphs.length) return '';
-        return '<details class="rm-port-observation"><summary>' + (s.regional && a ? '건화물 기항·물량 추이' : portNote(s)) + ' · 근거</summary><p>' +
+        return '<details class="rm-port-observation"><summary>' + ((s.regional || s.lineup) && a ? '건화물 기항·물량 추이' : portNote(s)) + ' · 근거</summary><p>' +
             paragraphs.join('</p><p>') + '</p><p>정박선과 접안 대기선은 다를 수 있습니다. 활동 둔화나 일정 중복으로 실제 지연을 확정하지 않습니다.</p></details>';
     };
     const localLimits = (s, r) => {
@@ -1087,12 +1123,13 @@
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
             ${flagged ? `<p class="rm-small">24시간 내 함께 볼 신호 ${flagged}곳 · KST<br>주황색 시각은 접안 위험 예보입니다. 현재 단계는 오른쪽에 표시합니다.</p>` : ''}
             <div class="rm-small rm-dim">Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}</div>
+            ${all ? sourceAudit(peek(WX)) : ''}
             <div class="rm-wx-link rm-dim"><span>항만 · 최근 관측</span><span>현재</span><span>7일 후</span></div>
             ${flagged ? ranked.slice(0, flagged).map(row).join('') : ''}
             ${flagged && ranked.length > flagged ? '<p class="rm-small rm-dim">그 외 항만 · 현재 접안 위험순</p>' : ''}
             ${ranked.slice(flagged, all ? ranked.length : 3).map(row).join('')}
             ${!all && ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
-            <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
+            <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM / Météo-France MFWAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
     };
     const sourceTime = (stamp) => {
         const ms = Date.parse(stamp);
@@ -1163,7 +1200,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
@@ -1201,7 +1238,7 @@
             ${local ? `<p>보스토치니 일반 수역의 접안 풍속 14 m/s 초과 또는 시정 926 m 미만, 일반 하역 풍속 15 m/s 초과 예보는 각각 중단 위험으로 표시합니다. 특수 수역·부유식 크레인은 제외합니다. <a href="${rule[0]}" target="_blank" rel="noopener">항만 규정 ${rule[1]}</a></p>` : ''}
             <p>공통 추정 단계는 주의·어려움·중단 위험 순으로 풍속 8/11/17.2 m/s, 돌풍 12/17/24 m/s, 유의파고 1.25/2.5/4 m 이상 또는 시정 5/2/1 km 미만 중 가장 높은 단계입니다. 하역은 풍속과 돌풍만 평가합니다.</p>
             <p>파주기 10초 이상이면 파고 1 m부터 주의, 1.5 m부터 어려움입니다. 바람과 파도가 모두 주의 이상이면 최소 어려움입니다. 공통 단계는 자체 추정치입니다. 조류·조석·결빙·선박 제원·예선·선석 차폐는 반영하지 않습니다.</p>
-            <p>예보 시작 ${wxTime(site.start)} KST · 항만에서 바람 격자까지 ${esc(site.air_grid?.[2])} km, 파랑 격자까지 ${esc(site.sea_grid?.[2])} km. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 제공 NOAA GFS · ECMWF WAM 예보 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
+            <p>예보 시작 ${wxTime(site.start)} KST · 항만에서 바람 격자까지 ${esc(site.air_grid?.[2])} km, 파랑 격자까지 ${esc(site.sea_grid?.[2])} km. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 제공 NOAA GFS · ${site.waveModel==='meteofrance_wave' ? '<a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">Météo-France MFWAM · Copernicus Marine</a> (대체 파랑 격자)' : 'ECMWF WAM'} 예보 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
             </div>`;
     };
 

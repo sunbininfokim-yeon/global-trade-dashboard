@@ -11,6 +11,7 @@ import port_baltic
 import port_context
 import port_movements
 import port_regional
+import port_lineups
 import port_visits
 import port_china
 import os
@@ -491,6 +492,7 @@ def enrich(result, previous, now):
     port_context.collect_cyclones(ports, now)
     port_movements.collect(ports, old, now)
     port_regional.collect(ports, old, now)
+    port_lineups.collect(ports, old, now, compare_samples)
     for pid in port_regional.WEST.keys() & ports.keys():
         data = ports[pid].get("regional")
         if data and not data.get("fallback"):
@@ -537,3 +539,54 @@ def compare_samples(source, prior, current, now):
             current["stats"] = crowd(current["anchor"], comparable)
         rows.setdefault(day, [current["at"], current["anchor"]])
     source["samples"] = list(rows.values())[-36:]
+
+
+def audit(result, now):
+    """Check the final publishable snapshot, keeping stale inputs out of live totals."""
+    ports = result["ports"]
+    hour = int(now.timestamp()) // 3600 * 3600
+    scores = {}
+    for day in (0, 3, 5, 7):
+        count = 0
+        for s in ports.values():
+            i = (hour - s.get("start", hour)) // 3600 + day * 24
+            if not s.get("fallback") and 0 <= i < len(s["hours"]) and s["hours"][i][5] is not None:
+                count += 1
+        scores[str(day)] = count
+    print(f"Forecast availability {scores} / {len(ports)}")
+
+    def recent(t, hours):
+        return t and timedelta(0) <= now - dt(t) < timedelta(hours=hours)
+
+    feeds = {}
+    for key, targets in [
+        ("lineup", port_lineups.SOURCES.keys()),
+        ("movements", port_movements.NSW.keys() | {"port1099"}),
+        ("regional", port_regional.WEST.keys() | port_regional.AFRICA.keys() |
+         port_regional.INDO.keys() | {"port1160", "port187"}),
+    ]:
+        counts = dict(live=0, stale=0, failed=0)
+        for pid in sorted(targets & ports.keys()):
+            data = ports[pid].get(key)
+            if not data or data.get("fallback"):
+                counts["failed"] += 1
+                continue
+            valid = recent(data["at"], 30)
+            if data.get("day"):
+                valid = valid and recent(data["day"]+"T00:00:00Z", 96 if data.get("kind")=="inaport" else 48)
+            if key=="lineup":
+                if data["over7"] > data["timed"] or data["timed"] > data["anchor"] or sum(data["sizes"].values()) > data["anchor"]:
+                    raise ValueError("inconsistent offshore counts")
+                valid = valid and recent(data.get("observed", data["at"]),30)
+                if data.get("latest"):
+                    valid = valid and recent(data["latest"],48)
+            if data.get("windows"):
+                valid = valid and any(end > now.timestamp() for _,end,_,_ in data["windows"])
+            if data.get("events"):
+                valid = valid and any(t >= now.timestamp() for t,_,_ in data["events"])
+            counts["live" if valid else "stale"] += 1
+        print(f"{key} {counts}")
+        if counts["failed"]:
+            print(f"::warning::{key} unavailable for {counts['failed']} ports")
+        feeds[key] = counts
+    result["audit"] = dict(berth=scores,feeds=feeds)

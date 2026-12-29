@@ -787,3 +787,162 @@ class RegionalTest(unittest.TestCase):
         )
         result = p.vanino(html, self.now)
         self.assertEqual(result, dict(day="2026-12-28", kind="ice", url=p.RU))
+
+
+class LineupIntegrationTest(unittest.TestCase):
+    now = datetime(2026, 12, 29, 0, 25, tzinfo=timezone.utc)
+
+    @staticmethod
+    def html(rows):
+        return "".join(
+            "<tr>" + "".join("<td>" + col + "</td>" for col in row) + "</tr>"
+            for row in rows
+        )
+
+    def appa(self):
+        head = [
+            "",
+            "Programação",
+            "DUV",
+            "Berço",
+            "Embarcação",
+            "IMO",
+            "LOA",
+            "DWT",
+            "Mercadoria",
+        ]
+
+        def ship(n, arrived, berth=""):
+            return [
+                str(n),
+                "1",
+                "1",
+                str(200 + n),
+                "PRIVATE",
+                str(9000000 + n),
+                "200",
+                "72.000,00",
+                "SOJA",
+                berth,
+                arrived,
+            ]
+
+        return self.html(
+            [
+                ["PARANAGUÁ E ANTONINA", "Período selecionado: 28/12/2026 21:11"],
+                ["ATRACADOS"],
+                head + ["Atracação", "Chegada"],
+                *[ship(n, "21/12/2026 18:00", "23/12/2026 06:00") for n in (1, 2, 3)],
+                ["PROGRAMADOS"],
+                ["AO LARGO"],
+                head + ["ETA", "Chegada"],
+                ship(2, "21/12/2026 21:11"),
+                ship(4, "21/12/2026 21:11"),
+                ship(4, "21/12/2026 21:11"),
+                ship(5, "23/12/2026 21:11"),
+                ship(6, "27/12/2026 21:11"),
+                ship(7, "", "21/12/2026 00:00"),
+                ["ESPERADOS"],
+            ]
+        )
+
+    def test_lineup_to_audit_and_fallback(self):
+        import port_lineups as ln, port_evidence as e
+        import json
+
+        ports = {"port885": {"hours": []}}
+        with patch.object(ln, "fetch", return_value=self.appa()):
+            ln.collect(ports, {}, self.now, e.compare_samples)
+        item = ports["port885"]["lineup"]
+        self.assertEqual(
+            (item["offshore"], item["anchor"], item["timed"], item["over7"]),
+            (4, 4, 3, 1),
+        )
+        self.assertEqual(item["arrivalToBerth"], 1.5)
+        self.assertEqual(item["daysOffshore"], 5)
+        self.assertEqual(item["sizes"], {"6.5~10만": 4})
+        self.assertNotIn("PRIVATE", json.dumps(item))
+        self.assertNotIn("900000", json.dumps(item))
+        result = {"ports": ports}
+        e.audit(result, self.now)
+        self.assertEqual(result["audit"]["feeds"]["lineup"]["live"], 1)
+        next_run = {"port885": {"hours": []}}
+        with patch.object(
+            ln, "fetch", return_value=self.appa().replace("Chegada", "unknown")
+        ):
+            ln.collect(next_run, ports, self.now, e.compare_samples)
+        self.assertEqual(next_run["port885"]["lineup"], dict(item, fallback=True))
+        failed = {"ports": next_run}
+        e.audit(failed, self.now)
+        self.assertEqual(failed["audit"]["feeds"]["lineup"]["failed"], 1)
+        item["over7"] = 10
+        with self.assertRaises(ValueError):
+            e.audit(result, self.now)
+
+    def test_invalid_report_dates(self):
+        from port_lineups import appa
+
+        for day in ("25", "29"):
+            with self.assertRaises(ValueError):
+                appa(self.appa().replace("28/12", day + "/12"), self.now)
+
+    def test_santos_filters_and_stale(self):
+        from port_lineups import santos
+
+        head = ["Navio Ship", "", "", "", "Cheg/Arrival d/m/y", "", "", "", "Tipo Type"]
+        row = [
+            "PRIVATE",
+            "",
+            "",
+            "",
+            "28/12/2026 17:00:00",
+            "",
+            "",
+            "",
+            "SOJA A GRANEL",
+        ] + [""] * 5
+        html = self.html([head, row, row, row]).replace("PRIVATE", "A", 1)
+        data = santos(html, self.now)
+        self.assertEqual((data["anchor"], data["timed"]), (2, 2))
+        self.assertIsNone(data["daysOffshore"])
+        for h in [
+            html.replace("28/12", "25/12"),
+            html.replace("SOJA A GRANEL", "OLEO DIESEL"),
+        ]:
+            with self.assertRaises(ValueError):
+                santos(h, self.now)
+
+    def test_wave_replacement_requires_reviewed_grid_and_valid_period(self):
+        start = int(self.now.timestamp()) // 3600 * 3600
+
+        def grid(height, period, lon=127.75):
+            return dict(
+                latitude=34.83,
+                longitude=lon,
+                utc_offset_seconds=0,
+                hourly_units={"wave_height": "m", "wave_period": "s"},
+                hourly=dict(
+                    time=[start + i * 3600 for i in range(6)],
+                    wave_height=[height] * 6,
+                    wave_period=[period] * 6,
+                ),
+            )
+
+        def run(alt, initial=None, pid="port432"):
+            s = {"point": [127.72, 34.88]}
+            sea = [initial or grid(None, None)]
+
+            def fetch(pts, marine, model):
+                self.assertEqual(model, "meteofrance_wave")
+                return [alt]
+
+            wx.fill_coastal({pid: s}, sea, start, fetch)
+            return s.get("waveModel")
+
+        good = grid(1.5, 6)
+        self.assertEqual(run(good), wx.MFWAM)
+        self.assertIsNone(run(grid(1, 0)))
+        self.assertIsNone(run(grid(1, 5, 128)))
+        self.assertIsNone(run(good, grid(0, 0)))
+        self.assertIsNone(run(good, pid="port517"))
+        self.assertIsNone(run(good, good))

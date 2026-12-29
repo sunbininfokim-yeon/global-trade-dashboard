@@ -265,3 +265,21 @@ test('Regional schedules expire independently and never reuse a failed observati
     assert.match(detail(),/접안 예정표 만료/);
     assert.doesNotMatch(detail(),/건화물 확인 2건/);
 });
+
+test('Offshore list distinguishes elapsed and completed intervals, expires by source time',()=>{
+    hour=Date.parse('2026-12-29T01:00Z')/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port885');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    const detail=()=>X.wxDetails(p,'weather');
+    const at=new Date(hour*1000).toISOString();
+    const observed=new Date((hour-3600)*1000).toISOString();
+    s.lineup={kind:'appa',at,observed,anchor:8,timed:7,over7:2,daysOffshore:3.8,
+        sizes:{'4만 미만':4},days:2,used:3,pairs:4,arrivalToBerth:4.1,inside:7,offshore:11,url:'https://bad.test/'};
+    assert.match(detail(),/도착 후 경과 중앙값 3.8일/);
+    assert.match(detail(),/도착~접안 중앙값 4.1일/);
+    assert.doesNotMatch(detail(),/bad.test/);
+    assert.match(X.wxSummary([p],'weather'),/수집 당시 접안 기상 평가 가능/);
+    hour+=29*3600;
+    assert.match(detail(),/외항 명단 · 과거 기록/);
+    assert.doesNotMatch(X.wxSummary([p],'weather'),/건화물 외항 8척/);
+});

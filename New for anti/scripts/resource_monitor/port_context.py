@@ -53,11 +53,13 @@ def enrich(result, previous, now, request, grid, sea_points):
             norm
             and {"wind","wave"} <= norm.keys()
             and old.get("point") == s["point"]
+            and old.get("waveModel") == s.get("waveModel")
+            and old.get("sea_grid") == s.get("sea_grid")
             and 1 <= (now.date() - date.fromisoformat(norm["end"])).days <= 7
         ):
             s["norm"] = norm
 
-    def history(batch, marine):
+    def history(batch, marine, model):
         field, key, unit, cap = (
             ("wave_height", "wave", "m", 35)
             if marine
@@ -66,9 +68,11 @@ def enrich(result, previous, now, request, grid, sea_points):
         points = [
             (sea_points.get(k) if marine else None) or ports[k]["point"] for k in batch
         ]
-        rows = request(points, marine, history=field)
+        rows = request(points, marine, history=field, **({"model": model} if model else {}))
         for k, row in zip(batch, rows):
-            _, series = grid(row, ports[k]["point"], {field: (unit, cap)})
+            cell, series = grid(row, ports[k]["point"], {field: (unit, cap)})
+            if marine and cell != ports[k].get("sea_grid"):
+                continue
             norm = ports[k].setdefault(
                 "norm", dict(end=str(now.date() - timedelta(days=1)))
             )
@@ -94,8 +98,13 @@ def enrich(result, previous, now, request, grid, sea_points):
         jobs = []
         for marine, key in [(True, "wave"), (False, "wind")]:
             missing = [k for k in ids if key not in ports[k].get("norm", {})]
-            for i in range(0, len(missing), 20):
-                jobs.append(pool.submit(history, missing[i : i + 20], marine))
+            by_model = {}
+            for k in missing:
+                model = ports[k].get("waveModel") if marine else None
+                by_model.setdefault(model, []).append(k)
+            for model, group in by_model.items():
+                for i in range(0, len(group), 20):
+                    jobs.append(pool.submit(history, group[i : i + 20], marine, model))
         for group, field, marine, unit, cap in [
             (["port1099"], "swell_wave_height", True, "m", 35),
             (["port955"], "sea_level_height_msl", True, "m", 20),
