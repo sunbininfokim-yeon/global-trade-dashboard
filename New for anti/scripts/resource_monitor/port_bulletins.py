@@ -14,6 +14,8 @@ from port_movements import Page, fetch
 PARADIP = "https://paradipport.gov.in/traffic/"
 BAHIA = "https://puertobahiablanca.com/situacion_operativa/posicion.pdf"
 SEPT = "https://www.portsi.com/cedule-psi/"
+# Official 301 destination verified 2026-12-29. Still validate the date and layout.
+SEPT_PDF = "https://www.portsi.com/wp-content/uploads/2026/05/Cedule-PSI.pdf"
 PORTS = {"port883": PARADIP, "port1048": BAHIA, "port1181": SEPT}
 DTR = re.compile(
     r"https://paradipport\.gov\.in/uploads/20\d\d/\d\d/dtr[\w.-]+\.pdf", re.I
@@ -124,8 +126,8 @@ def extract(raw):
     )
 
 
-def read(url, lib):
-    raw = subprocess.check_output(
+def download_pdf(url):
+    return subprocess.check_output(
         [
             "curl",
             "-fsSL",
@@ -138,6 +140,15 @@ def read(url, lib):
             url,
         ]
     )
+
+
+def read(url, lib):
+    try:
+        raw = download_pdf(url)
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 28:
+            raise
+        raw = download_pdf(SEPT_PDF if url == SEPT else url)
     if not raw.startswith(b"%PDF"):
         raise ValueError("not PDF")
     return subprocess.check_output(

@@ -1186,9 +1186,38 @@ C. EXPECTED VESSELS"""
         book = {}
         for d, n, _ in archive:
             book = q.evaluate(
-                {"bulletin": True}, {"queue": book}, "paradip", d, True,
-                [[d, n]], [], q.shift(d, 1)
+                {"bulletin": True},
+                {"queue": book},
+                "paradip",
+                d,
+                True,
+                [[d, n]],
+                [],
+                q.shift(d, 1),
             )
         self.assertEqual(book["metrics"], book["replay"])
         self.assertTrue(sum(m["missed"] for m in book["metrics"]) > 0)
         self.assertFalse(book["outlook"])
+
+    def test_sept_iles_timeout_uses_linked_pdf_only(self):
+        import subprocess
+        import port_bulletins as b
+
+        with (
+            patch.object(
+                b,
+                "download_pdf",
+                side_effect=[subprocess.CalledProcessError(28, "curl"), b"%PDF"],
+            ) as get,
+            patch.object(b.subprocess, "check_output", return_value=b"ok"),
+        ):
+            self.assertEqual(b.read(b.SEPT, ""), "ok")
+            self.assertEqual(
+                [x.args[0] for x in get.call_args_list], [b.SEPT, b.SEPT_PDF]
+            )
+        with patch.object(
+            b, "download_pdf", side_effect=subprocess.CalledProcessError(22, "curl")
+        ) as get:
+            with self.assertRaises(subprocess.CalledProcessError):
+                b.read(b.SEPT, "")
+            self.assertEqual(get.call_count, 1)
