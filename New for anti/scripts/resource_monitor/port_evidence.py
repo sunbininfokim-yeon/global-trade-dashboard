@@ -13,6 +13,8 @@ import port_movements
 import port_regional
 import port_lineups
 import port_coverage
+import port_bulletins
+import port_queue
 import port_visits
 import port_china
 import os
@@ -520,6 +522,8 @@ def enrich(result, previous, now):
     port_movements.collect(ports, old, now)
     port_regional.collect(ports, old, now)
     port_lineups.collect(ports, old, now, compare_samples)
+    port_bulletins.collect(ports, old, now)
+    port_queue.collect(ports, old, now)
     port_coverage.observe(ports, now)
     result["coverage"] = port_coverage.coverage(ports, old, now)
     print("Country coverage", result["coverage"])
@@ -588,6 +592,7 @@ def audit(result, now):
     feeds = {}
     for key, targets in [
         ("lineup", port_lineups.SOURCES.keys()),
+        ("bulletin", port_bulletins.PORTS.keys()),
         ("movements", port_movements.NSW.keys() | {"port1099"}),
         ("regional", port_regional.WEST.keys() | port_regional.AFRICA.keys() |
          port_regional.INDO.keys() | {"port1160", "port187", "port391"}),

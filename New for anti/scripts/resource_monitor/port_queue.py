@@ -1,0 +1,326 @@
+"""Relative queue pressure. Never translate an anchor count to waiting hours."""
+
+import json
+from datetime import date, datetime, timedelta
+from math import ceil
+from pathlib import Path
+from statistics import median, mean
+
+from port_coverage import recent, valid
+
+SEED = Path(__file__).with_name("port_queue_seed.json")
+HORIZONS = (3, 5, 7)
+KST = timedelta(hours=9)
+SCOPES = {
+    "port883": "파라디프 · 작업 준비 완료 대기선(MV)",
+    "port1048": "바이아블랑카 항만권 · 정박 명단 전체",
+    "port1160": "산투스 · 확인된 건화물 정박선",
+    "port885": "파라나과 · 확인된 건화물 외항선",
+    "port391": "제럴턴 · 전 선종 정박선",
+    "port190": "번버리 · 벌크선 정박",
+    "port331": "에스페란스 · 벌크선 정박",
+    "port1099": "리처즈베이 · 항만 정박 명단 전체",
+    "port1133": "살다냐베이 · 내항 정박",
+    "port948": "포트엘리자베스 · 항만 정박",
+}
+
+
+def shift(day, days):
+    return str(date.fromisoformat(day) + timedelta(days=days))
+
+
+def thresholds(counts):
+    # Grade transitions are the first counts strictly above the empirical cutoffs.
+    if len(counts) < 30 or len(set(counts)) < 3:
+        return None
+    ordered = sorted(counts)
+    q = lambda p: ordered[ceil(len(ordered) * p) - 1]
+    low = q(0.2)
+    watch = max(low + 1, q(0.7) + 1, 2)
+    busy = max(watch + 1, q(0.85) + 1)
+    extreme = max(busy + 1, q(0.95) + 1)
+    return [low, watch, busy, extreme]
+
+
+def level(n, cuts):
+    return 1 + sum(n >= x for x in cuts) if cuts else None
+
+
+def prior(series, day):
+    start = shift(day, -90)
+    return [series[d] for d in sorted(series) if start <= d < day]
+
+
+def make_record(issued, h, observed, base, history, estimate=None):
+    # A short-window median dampens single-day spikes. Hold the grade scale fixed.
+    if estimate is None:
+        w = 0.5 ** (
+            ((date.fromisoformat(issued) - date.fromisoformat(observed)).days + h) / 3
+        )
+        estimate = round(base * w + median((history + [base])[-10:]) * (1 - w))
+    return dict(
+        issued=issued,
+        h=h,
+        target=shift(issued, h),
+        observed=observed,
+        base=base,
+        estimate=estimate,
+        cuts=thresholds(history),
+    )
+
+
+def metrics(records):
+    result = []
+    for h in HORIZONS:
+        rows = [
+            r
+            for r in records
+            if r["h"] == h and "actual" in r and not r.get("excluded")
+        ]
+        if not rows:
+            continue
+
+        def error(field):
+            return mean(abs(r["actual"] - r[field]) for r in rows)
+
+        labels = [
+            (level(r["estimate"], r["cuts"]), level(r["actual"], r["cuts"]))
+            for r in rows
+            if r["cuts"]
+        ]
+
+        def direction(x):
+            return (x > 0) - (x < 0)
+
+        mae, base = error("estimate"), error("base")
+        result.append(
+            dict(
+                h=h,
+                n=len(rows),
+                mae=round(mae, 2),
+                baseline=round(base, 2),
+                graded=len(labels),
+                hits=sum(a == b for a, b in labels),
+                alarms=sum(a >= 4 for a, b in labels),
+                confirmed=sum(a >= 4 and b >= 4 for a, b in labels),
+                missed=sum(a < 4 <= b for a, b in labels),
+                direction=sum(
+                    direction(r["estimate"] - r["base"])
+                    == direction(r["actual"] - r["base"])
+                    for r in rows
+                ),
+                through=max(r["target"] for r in rows),
+            )
+        )
+    return result
+
+
+def replay(series):
+    # At the start of each simulated day only earlier reports are visible.
+    records = []
+    for target in sorted(series)[-90:]:
+        for h in HORIZONS:
+            issued = shift(target, -h)
+            obs = max((x for x in series if x < issued), default=None)
+            if not obs or obs < shift(issued, -2):
+                continue
+            counts = prior(series, obs)
+            if len(counts) < 30 or not thresholds(counts):
+                continue
+            records.append(
+                dict(
+                    make_record(issued, h, obs, series[obs], counts),
+                    actual=series[target],
+                )
+            )
+    return metrics(records)
+
+
+def facts(pid, site, now):
+    # Return scope, latest source day, usability and a list of dated counts.
+    if site.get("report"):
+        r = site["report"]
+        clean = not r.get("comparison")
+        return (
+            r["scope"],
+            r["day"],
+            clean and recent(now, r["day"], 96),
+            ([[r["day"], r["count"]]] if clean else []),
+        )
+    if pid in SCOPES:
+        key = (
+            "bulletin"
+            if pid in ("port883", "port1048")
+            else "lineup"
+            if pid in ("port885", "port1160")
+            else "movements"
+            if pid == "port1099"
+            else "regional"
+        )
+        r = site.get(key) or {}
+        if "anchor" not in r:
+            return SCOPES[pid], None, False, []
+        dated = r.get("day")
+        stamp = datetime.fromisoformat(r["at"].replace("Z", "+00:00"))
+        day = dated or str((stamp + KST).date())
+        rows = [[d, n] for d, n, _ in r.get("catchup", [])]
+        if not r.get("fallback"):
+            rows.append([day, r["ready"] if pid == "port883" else r["anchor"]])
+        return SCOPES[pid], day, valid(r, now), rows
+    if site.get("aisSource"):
+        source = site["aisSource"]
+        x = site.get("radar") or {}
+        good = (
+            bool(x.get("bulk"))
+            and not x.get("unclassifiedAnchor")
+            and recent(now, x.get("at"), 30)
+        )
+        day = (
+            str((datetime.fromisoformat(x["at"].replace("Z", "+00:00")) + KST).date())
+            if good
+            else None
+        )
+        return (
+            source["code"] + " · AIS 목적지 일치 벌크선 정박 표본",
+            day,
+            good,
+            ([[day, x["anchor"]]] if good else []),
+        )
+    return None
+
+
+def evaluate(site, previous, scope, day, usable, observations, seed, today):
+    old = previous.get("queue", {})
+    if (
+        old.get("scope") != scope
+        or old.get("version") != 1
+        or previous.get("point") != site.get("point")
+    ):
+        old = {}
+    series = {d: n for d, n, _ in seed if d <= today}
+    series.update(dict(old.get("samples", [])))
+    if site.get("report"):
+        for d, n, _ in site["report"].get("previous", []):
+            if d <= today:
+                series[d] = n
+    for d, n in observations:
+        if d <= today and type(n) == int and n >= 0:
+            # One fixed snapshot per day, except explicit corrections to dated reports.
+            if site.get("report") or site.get("bulletin"):
+                series[d] = n
+            else:
+                series.setdefault(d, n)
+    report = site.get("report", {})
+    if report.get("comparison"):
+        series.pop(report["day"], None)
+    series = {
+        d: n for d, n in sorted(series.items()) if shift(today, -189) <= d <= today
+    }
+    live = bool(
+        usable and day in series and day == max(series) and day >= shift(today, -3)
+    )
+    history = prior(series, day) if day else []
+    cuts = thresholds(history)
+    q = dict(
+        version=1,
+        scope=scope,
+        day=day,
+        live=live,
+        n=len(history),
+        cuts=cuts,
+        base=median(history) if history else None,
+        count=series.get(day),
+        grade=level(series[day], cuts) if live else None,
+        samples=[[d, n] for d, n in series.items()],
+    )
+    # Never overwrite the first issue of a date/horizon, even when a refresh is retried.
+    book = {}
+    for orig in old.get("records", []):
+        r = dict(orig)
+        if not shift(today, -96) <= r["issued"] <= today:
+            continue
+        if series.get(r["observed"]) != r["base"] or (
+            "actual" in r and series.get(r["target"]) != r["actual"]
+        ):
+            r["excluded"] = True
+        if not r.get("excluded") and r["target"] <= today and r["target"] in series:
+            r.setdefault("actual", series[r["target"]])
+            r.setdefault("checked", today)
+        book[r["issued"], r["h"]] = r
+    if live and cuts:
+        for h in HORIZONS:
+            estimate = None
+            if report:
+                # Preserve the actual China forecast, including any upstream flow adjustment.
+                match = next(
+                    (
+                        x
+                        for x in report.get("forecast", [])
+                        if x["as_of"] == today
+                        and x["observed"] == day
+                        and x["day"] == h
+                        and x["target"] == shift(today, h)
+                        and x["n"] >= 12
+                        and x["mae"] < x["baseline"]
+                    ),
+                    None,
+                )
+                if not match:
+                    continue
+                estimate = match["estimate"]
+            book.setdefault(
+                (today, h), make_record(today, h, day, series[day], history, estimate)
+            )
+    q["records"] = list(book.values())
+    q["metrics"] = metrics(
+        [r for r in book.values() if r["target"] >= shift(today, -89)]
+    )
+    # Grade forecasts remain in shadow until prospective skill is demonstrated.
+    approved = {
+        m["h"]
+        for m in q["metrics"]
+        if m["graded"] >= 30
+        and m["mae"] < m["baseline"]
+        and m["hits"] * 2 >= m["graded"]
+        and m["confirmed"] + m["missed"] >= 5
+        and m["confirmed"] >= m["missed"]
+        and m["confirmed"] * 2 >= m["alarms"]
+    }
+    q["outlook"] = [
+        dict(
+            h=r["h"],
+            grade=level(r["estimate"], r["cuts"]),
+            target=r["target"],
+            issued=r["issued"],
+        )
+        for r in book.values()
+        if live
+        and r["issued"] == today
+        and r["h"] in approved
+        and not r.get("excluded")
+    ]
+    if not report and len(series) > 30:
+        q["replay"] = replay(series)
+    return q
+
+
+def collect(ports, old, now):
+    seed = json.loads(SEED.read_text())
+    today = str((now + KST).date())
+    for pid, site in ports.items():
+        site.pop("queue", None)
+        feed = facts(pid, site, now)
+        if feed:
+            site["queue"] = evaluate(
+                site, old.get(pid, {}), *feed, seed.get(pid, []), today
+            )
+    print(
+        "Queue scales",
+        sum(bool(s.get("queue", {}).get("grade")) for s in ports.values()),
+        "live issues",
+        sum(
+            r["issued"] == today
+            for s in ports.values()
+            for r in s.get("queue", {}).get("records", [])
+        ),
+    )

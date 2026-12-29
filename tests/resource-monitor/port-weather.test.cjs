@@ -301,3 +301,25 @@ test('Regional coverage separates airport observations and expiring ship lists',
     hour+=28*3600;
     assert.match(detail(),/제럴턴 선박 명단 · 과거 기록/);
 });
+
+test('Congestion pressure expires and historical replay is separate from verification',()=>{
+    const file=X.peek('port_weather_v1.json');
+    hour=Date.parse(file.checked_at)/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port883');
+    const site=file.ports[p.portid], original=site.queue;
+    const day=new Date(hour*1000).toISOString().slice(0,10);
+    site.queue={scope:'대기선',day,n:40,count:11,base:6,grade:4,cuts:[2,8,10,14],
+        live:true,records:[],metrics:[],replay:[{h:3,n:14,graded:14,hits:7,mae:2,baseline:3,
+            direction:9,alarms:2,confirmed:1,missed:3,through:day}]};
+    site.bulletin={kind:'paradip',day,ready:11,anchor:13,coal:8,at:file.checked_at,url:'https://invalid.example/'};
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/혼잡도 추정 · 혼잡/);
+    assert.match(detail(),/사후 관측이 아직 없습니다/);
+    assert.match(detail(),/놓침 3건/);
+    assert.doesNotMatch(detail(),/invalid.example/);
+    assert.match(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
+    hour+=31*3600;
+    assert.doesNotMatch(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
+    assert.match(detail(),/혼잡도 추정 · 판단 보류/);
+    site.queue=original;
+});

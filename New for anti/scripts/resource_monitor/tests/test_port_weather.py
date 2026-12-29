@@ -1053,3 +1053,126 @@ class CoverageTest(unittest.TestCase):
             geraldton(header + row + row.replace(b"AT_ANCHOR", b"IN_PORT"), self.now)
         with self.assertRaises(ValueError):
             geraldton(header.replace(b"29 Dec", b"20 Dec") + row, self.now)
+
+
+class QueueTest(unittest.TestCase):
+    today = "2026-12-29"
+
+    def test_scale_minimum_and_ties(self):
+        from port_queue import thresholds, level
+
+        self.assertIsNone(thresholds(list(range(29))))
+        self.assertIsNone(thresholds([1] * 60))
+        cuts = thresholds(list(range(1, 41)))
+        self.assertEqual(cuts, [8, 29, 35, 39])
+        self.assertEqual([level(n, cuts) for n in (6, 14, 29, 35, 39)], [1, 2, 3, 4, 5])
+
+    def test_frozen_prospective_book_and_late_reports(self):
+        from port_queue import evaluate, shift
+
+        seed = [[shift(self.today, -n), n % 11, "ref"] for n in range(1, 45)]
+
+        def run(prev, when, observations, scope="seat", active=True):
+            return evaluate(
+                {"bulletin": True},
+                {"queue": prev},
+                scope,
+                when,
+                active,
+                observations,
+                seed,
+                when,
+            )
+
+        first = run({}, self.today, [[self.today, 11]])
+        self.assertEqual(len(first["records"]), 3)
+        self.assertEqual(first["metrics"], [])
+        second = run(first, self.today, [[self.today, 11]])
+        self.assertEqual(first, second)
+        target = shift(self.today, 3)
+        late = shift(self.today, 4)
+        third = run(second, late, [[late, 7]])
+        self.assertEqual(third["metrics"], [])
+        matched = run(third, late, [[target, 9], [late, 7]])
+        issue = matched["records"][0]
+        self.assertEqual((issue["actual"], issue["checked"]), (9, late))
+        self.assertEqual(issue["cuts"], first["cuts"])
+        self.assertEqual(matched["metrics"][0]["n"], 1)
+        self.assertEqual(matched["outlook"], [])
+        self.assertEqual(matched, run(matched, late, [[late, 7]]))
+        corrected = run(matched, late, [[target, 8], [late, 7]])
+        self.assertTrue(corrected["records"][0]["excluded"])
+        self.assertEqual(corrected["metrics"], [])
+        other = run(first, late, [], scope="new", active=False)
+        self.assertFalse(other["records"])
+        self.assertIsNone(other["grade"])
+
+    def test_event_hits_misses_and_persistence(self):
+        from port_queue import metrics
+
+        rows = [
+            dict(
+                h=3, base=2, estimate=n, actual=a, cuts=[1, 4, 6, 8], target=self.today
+            )
+            for n, a in [(6, 7), (7, 3), (3, 6)]
+        ]
+        m = metrics(rows)[0]
+        self.assertEqual((m["alarms"], m["confirmed"], m["missed"]), (2, 1, 1))
+        self.assertEqual((m["hits"], m["direction"]), (1, 3))
+        self.assertEqual((m["mae"], m["baseline"]), (2.67, 3.33))
+
+    def test_no_future_or_conflicting_input(self):
+        import port_queue as q
+        import json
+
+        seed = json.loads(q.SEED.read_text())
+        now = datetime(2026, 12, 29, 1, tzinfo=timezone.utc)
+        site = {
+            "report": dict(
+                scope="test", day="2026-12-28", count=999, comparison="conflict"
+            )
+        }
+        feed = q.facts("port154", site, now)
+        x = q.evaluate(site, {}, *feed, seed["port154"], self.today)
+        self.assertIsNone(x["grade"])
+        self.assertFalse(x["records"])
+        self.assertNotIn("2026-12-28", dict(x["samples"]))
+        self.assertFalse(x["live"])
+
+    def test_public_bulletin_parsing(self):
+        import port_bulletins as b
+
+        text = """PARADIP PORT AUTHORITY
+A. WORKING VESSELS AS ON 25-12-2026 AT 0600 HRS
+B. VESSELS WAITING AT ANCHORAGE
+1 MV. FIRST ICT/R 222.10 36.00 11.00 C.COAL D 70000 NAME
+2 MV. SECOND NR 166.30 22.00 11.00 ORE L 12000 NAME
+1 MT. OTHER R 120.00 24.00 10.00 OIL L 5000 NAME
+C. EXPECTED VESSELS"""
+        result = b.paradip(text)
+        self.assertEqual((result["anchor"], result["ready"], result["coal"]), (2, 1, 1))
+        self.assertNotIn("FIRST", str(result))
+        with self.assertRaises(ValueError):
+            b.paradip(text.replace(" NR ", " UNKNOWN "))
+        ar = b.bahia(
+            "Bahía Blanca POSICION DE BUQUES 28-12-2026 BUQUES EN FONDEADERO\n20/12/2026 08:20 TRIGO Fond. Exterior\nMOVIMIENTOS PREVISTOS"
+        )
+        self.assertEqual((ar["anchor"], ar["grain"]), (1, 1))
+        ca = b.sept(
+            "CED0147 2026-12-28 SHIP DOCK BERTH\n02-janv 01:00 X 1C 450\n04-janv 00:00 Y 1C 100\n1. Minerai de fer"
+        )
+        self.assertEqual(ca["ore"], 1)
+
+    def test_archive_links_and_replay_are_separate(self):
+        import json, port_queue as q, port_bulletins as b
+
+        archive = json.loads(q.SEED.read_text())["port883"]
+        self.assertEqual(len({d for d, n, url in archive}), len(archive))
+        self.assertTrue(all(b.DTR.fullmatch(url) and n >= 0 for d, n, url in archive))
+        r = q.evaluate(
+            {}, {}, "scope", archive[-1][0], False, [], archive, "2026-12-29"
+        )
+        self.assertEqual([m["h"] for m in r["replay"]], [3, 5, 7])
+        self.assertFalse(r["records"])
+        self.assertFalse(r["metrics"])
+        self.assertIsNone(r["grade"])

@@ -883,6 +883,61 @@
                 '<br>접안 중인 '+esc(r.pairs)+'척의 도착~접안 중앙값 '+esc(r.arrivalToBerth)+'일':'')+'</p>' : '')+
             '<p>도착 이후 경과시간에는 운항·작업 준비도 포함될 수 있습니다. 앞으로 기다릴 시간은 알 수 없습니다.</p></details>';
     };
+    const pressureNames = ['판단 보류','원활','정상','주의','혼잡','심각'];
+    const queueGrade = s => {
+        const q=s.queue;
+        if (!q?.live || !q.grade || !portAge(peek(WX)?.checked_at,30)) return 0;
+        if (s.report) return !s.report.comparison && s.report.day===q.day && dayRecent(q.day,4) ? q.grade : 0;
+        if (s.bulletin || s.movements?.day || s.regional?.day) return dayRecent(q.day,2) ? q.grade : 0;
+        if (s.lineup && !lineupLive(s.lineup)) return 0;
+        if (s.regional && !regionalLive(s.regional)) return 0;
+        if (s.aisSource && !portAge(s.radar?.at,30)) return 0;
+        return q.grade;
+    };
+    const queueTag = s => {
+        const g=queueGrade(s);
+        return g ? '<span class="rm-queue-grade" data-pressure="'+g+'">혼잡도 '+pressureNames[g]+' · '+shortDate(s.queue.day)+'</span>' : '';
+    };
+    const bulletinDetail = b => {
+        if (!b) return '';
+        const fresh=!b.fallback && dayRecent(b.day,2) && portAge(b.at,30);
+        const source={paradip:'파라디프 항만청',bahia:'바이아블랑카 항만권',sept:'셉틸 항만청'}[b.kind];
+        const link=/^https:\/\/(paradipport\.gov\.in|puertobahiablanca\.com|www\.portsi\.com)\//.test(b.url) ?
+            ' · <a target="_blank" rel="noopener" href="'+esc(b.url)+'">원문 PDF</a>':'';
+        const body=b.kind==='paradip'?'대기 명단 중 화물량이 있는 MV '+esc(b.anchor)+'척 · 석탄 '+esc(b.coal)+'척<br>작업 준비 완료 '+esc(b.ready)+'척 · 미완료 '+esc(b.anchor-b.ready)+'척':
+            b.kind==='bahia'?'정박 명단 '+esc(b.anchor)+'건 · 곡물 '+esc(b.grain)+'건<br>로살레스 포함 항만권 집계입니다.':
+            '표 기준일부터 7일간 철광석 선적 일정 '+esc(b.ore)+'건 · 실제 접안 여부는 미확인입니다.';
+        return '<details class="rm-port-observation"><summary>'+source+' · '+esc(b.day)+(fresh?'':' · 과거 기록')+
+            '</summary><p>'+body+'</p><p>'+(b.fallback?'갱신 실패 · 이전 수집 ':'수집 ')+sourceTime(b.at)+link+'</p></details>';
+    };
+    const queueDetail = s => {
+        const q=s.queue, grade=queueGrade(s);
+        if (!q) return '<p class="rm-small rm-dim">혼잡도 판단 보류 · 비교할 정박·대기 자료 부족</p>';
+        const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+        const pending=q.records.filter(r=>!r.excluded && r.actual==null);
+        const excluded=q.records.filter(r=>r.excluded).length;
+        const issued=pending.filter(r=>r.target>=today).length;
+        const reason=grade?'':s.report?.comparison?' · 집계 불일치':!q.live?' · 유효한 최신 관측 없음':q.n<30?' · 비교 표본 '+q.n+'/30일':' · 관측 변동 부족';
+        const percent=(hit,n)=>n?Math.round(hit*100/n)+'% ('+hit+'/'+n+')':'표본 없음';
+        const scores=rows=>rows.map(m=>'<p><b>'+m.h+'일 후 · '+m.n+'건</b> · '+esc(m.through)+'까지'+
+            '<br>척수 평균 절대오차 '+m.mae+'척 · 직전 값 유지 '+m.baseline+'척'+
+            '<br>등급 일치 '+percent(m.hits,m.graded)+' · 방향 일치 '+percent(m.direction,m.n)+
+            '<br>혼잡 이상 경보 '+m.alarms+'건 · 적중 '+m.confirmed+'건 · 놓침 '+m.missed+'건</p>').join('');
+        const checks=q.records.filter(r=>r.actual!=null && !r.excluded).sort((a,b)=>b.target.localeCompare(a.target)).slice(0,6);
+        const outlook=(q.outlook||[]).filter(x=>x.issued===today && grade);
+        const top=outlook.length?outlook.map(x=>x.h+'일 후 '+pressureNames[x.grade]).join(' · '):'향후 등급은 사후 검증 기준 충족 전까지 보류합니다.';
+        const verified=q.metrics.length?scores(q.metrics):'<p>목표일과 일치하는 사후 관측이 아직 없습니다.</p>';
+        return '<details class="rm-port-observation"><summary>혼잡도 추정 · '+pressureNames[grade]+reason+
+            '</summary><p>'+esc(q.scope)+(q.count!=null?'<br>'+esc(q.day)+' 기준 '+esc(q.count)+'척':'')+
+            (q.base!=null?'<br>직전 90일 중 '+esc(q.n)+'일 중앙값 '+esc(q.base)+'척':'')+
+            (q.cuts?'<br>주의 '+q.cuts[1]+'척 · 혼잡 '+q.cuts[2]+'척 · 심각 '+q.cuts[3]+'척부터':'')+
+            '<br>평소 대비 척수로 추정합니다. 실제 지연시간은 별도 확인이 필요합니다.</p><p>'+top+'</p>'+
+            '<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
+            '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+verified+
+            checks.map(r=>'<p>'+esc(r.issued)+' 예측 → '+esc(r.target)+'<br>'+r.h+'일 후 예상 '+r.estimate+'척 · 관측 '+r.actual+'척</p>').join('')+
+            '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p></details>'+
+            (q.replay?.length?'<details><summary>과거 자료 재검증 · 별도 집계</summary><p>당일 이전 자료로 당시 예측을 재현했습니다. 원문 발표 지연과 사후 수정은 복원하지 못합니다.</p>'+scores(q.replay)+'</details>':'')+'</details>';
+    };
     const countryCoverage = data => {
         if (!data.coverage) return '';
         const names={CHN:'중국',AUS:'호주',RUS:'러시아',ZAF:'남아공',BRA:'브라질',IDN:'인도네시아'};
@@ -921,7 +976,7 @@
         return '<details class="rm-port-observation"><summary>수집 당시 접안 기상 평가 가능 '+b[0]+' / '+Object.keys(data.ports).length+'곳</summary>'+
             '<p>검사 '+sourceTime(data.checked_at)+'<br>3일 후 '+b[3]+'곳 · 5일 후 '+b[5]+'곳 · 7일 후 '+b[7]+'곳</p><p>'+
             line('브라질 외항 명단',f.lineup)+'<br>'+line('호주·남아공 선박 일정',f.movements)+'<br>'+
-            line('지역별 운영 자료',f.regional)+'</p><p>자료별 수집 결과로, 한 항만에 여러 자료가 있을 수 있습니다.</p>'+countryCoverage(data)+'</details>';
+            line('지역별 운영 자료',f.regional)+(f.bulletin?'<br>'+line('항만청 PDF',f.bulletin):'')+'</p><p>자료별 수집 결과로, 한 항만에 여러 자료가 있을 수 있습니다.</p>'+countryCoverage(data)+'</details>';
     };
     const regionalLive = r => r && !r.fallback && portAge(r.at,30) &&
         (!r.observed || portAge(r.observed,30)) && (!r.day || dayRecent(r.day, r.kind==='inaport' ? 4 : 2));
@@ -946,7 +1001,8 @@
         let title=regionalNote(r), body;
         if (r.kind==='geraldton') {
             title ||= '제럴턴 선박 명단';
-            body='Mid West Ports · 원문 갱신 '+sourceTime(r.observed)+'<br>전 선종 재항 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
+            body='Mid West Ports · 원문 갱신 '+sourceTime(r.observed)+'<br>재항 확인 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
+                (r.unidentified?'<br>선박번호 미기재 재항 '+esc(r.unidentified)+'행은 제외':'')+
                 '<br>정박 중 철광석 '+esc(r.ore)+'척 · 밀 '+esc(r.wheat)+'척<br>정박 사유와 실제 대기시간은 미확인입니다.';
         } else if (r.kind==='southern') {
             title ||= '서호주 벌크선 일정';
@@ -1023,6 +1079,12 @@
     const portNote = (s) => {
         const {report, recent, visit, conflict, activity, current} = portSignals(s);
         if (conflict) return '동일 선석 일정 겹침';
+        const b=s.bulletin;
+        if (b && !b.fallback && dayRecent(b.day,2) && portAge(b.at,30)) {
+            if (b.kind==='bahia') return '항만권 정박 '+esc(b.anchor)+'건 · 곡물 '+esc(b.grain)+'건';
+            if (b.kind==='paradip') return '준비 완료 대기선 '+esc(b.ready)+'척';
+            if (b.kind==='sept') return '7일간 철광석 선적 일정 '+esc(b.ore)+'건';
+        }
         const next=futureMoves(s.movements)[0];
         if (next && !s.movements.fallback) return '벌크선 '+(next[1]?'입항':'출항')+' 예정 '+sourceTime(new Date(next[0]*1000).toISOString()).slice(5);
         if (lineupLive(s.lineup)) return lineupNote(s.lineup);
@@ -1084,7 +1146,7 @@
                 (b.span === 4 ? '앞선 8주의 4주 환산 평균' : '앞선 8주 중앙값') + ' 대비');
         }
         if (!paragraphs.length) return '';
-        return '<details class="rm-port-observation"><summary>' + ((s.regional || s.lineup) && a ? '건화물 기항·물량 추이' : portNote(s)) + ' · 근거</summary><p>' +
+        return '<details class="rm-port-observation"><summary>' + ((s.regional || s.lineup || s.bulletin) && a ? '건화물 기항·물량 추이' : portNote(s)) + ' · 근거</summary><p>' +
             paragraphs.join('</p><p>') + '</p><p>정박선과 접안 대기선은 다를 수 있습니다. 활동 둔화나 일정 중복으로 실제 지연을 확정하지 않습니다.</p></details>';
     };
     const localLimits = (s, r) => {
@@ -1154,7 +1216,7 @@
             || (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
             || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
         const row = ({ p, w, watch }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}<small class="rm-port-note">${currentNotices(w.site).title || (watch ? `<strong>${watch.title} · ${watch.at}</strong>` : portNote(w.site))}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}${queueTag(w.site)}<small class="rm-port-note">${currentNotices(w.site).title || (watch ? `<strong>${watch.title} · ${watch.at}</strong>` : portNote(w.site))}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
             ${flagged ? `<p class="rm-small">24시간 내 함께 볼 신호 ${flagged}곳 · KST<br>주황색 시각은 접안 위험 예보입니다. 현재 단계는 오른쪽에 표시합니다.</p>` : ''}
             <div class="rm-small rm-dim">Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}</div>
@@ -1235,7 +1297,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];

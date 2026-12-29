@@ -318,3 +318,7 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-wx .rm-port-observation { border-left:2px solid #38bdf8; padding:5px 9px; line-height:1.55; }
 .rm-wx .rm-port-observation p { margin:6px 0; }
 .rm-wx .rm-port-note strong { color: #fdba74; font-weight: 600; }
+
+.rm-wx .rm-queue-grade { display: block; color: #88dfcc; font-size: 11px; font-weight: 600; }
+.rm-wx .rm-queue-grade[data-pressure="3"] { color: #fcd34d; }
+.rm-wx .rm-queue-grade:is([data-pressure="4"],[data-pressure="5"]) { color: #fda4af; }

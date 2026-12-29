@@ -235,6 +235,7 @@ def geraldton(raw, now):
     if not -timedelta(minutes=3) <= now - observed < timedelta(hours=30):
         raise ValueError("expired ship list")
     states = {}
+    unmatched = 0
     ore = set()
     wheat = set()
     for row in csv.reader(io.StringIO(body.decode("utf-8-sig"))):
@@ -250,6 +251,9 @@ def geraldton(raw, now):
         if row[9] not in {"IN_PORT", "AT_ANCHOR"}:
             continue
         key = row[1]
+        if not key and row[9] == "IN_PORT":
+            unmatched += 1
+            continue
         if (
             not re.fullmatch(r"[1-9]\d{6}", key)
             or states.setdefault(key, row[9]) != row[9]
@@ -267,6 +271,7 @@ def geraldton(raw, now):
         kind="geraldton",
         observed=observed.isoformat(),
         inside=count["IN_PORT"],
+        unidentified=unmatched,
         anchor=count["AT_ANCHOR"],
         ore=len(ore),
         wheat=len(wheat),

@@ -46,18 +46,14 @@ class Page(HTMLParser):
 
 
 def fetch(url):
-    return subprocess.check_output(
-        [
-            "curl",
-            "-fsS",
-            "--compressed",
-            "--max-time",
-            "15",
-            "--max-filesize",
-            "4000000",
-            url,
-        ]
-    ).decode()
+    args = ["curl", "-fsS", "--compressed", "--max-time", "25", "--max-filesize", "4000000", url]
+    try:
+        return subprocess.check_output(args).decode()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 28:
+            raise
+        # Discard any partial bytes before retrying a timeout.
+        return subprocess.check_output(args).decode()
 
 
 def local_time(value, now):
