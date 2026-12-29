@@ -1021,6 +1021,18 @@
                 (t?'<p>접안 실적 결합 시험 · 발행 '+t.issued+'건 중 같은 표본 '+t.paired+'건 비교 · 입력 부족 '+t.unavailable+'건 · 정정 제외 '+t.corrected+'건 · 기한 경과 미수신 '+t.overdue+'건</p>'+report:'')+'</details>';
         }).join('');
     };
+    const forecastAudit = q => {
+        const reasons={sample:'등급 검증 30건 필요',coverage:'관측 확보율 80% 미만',error:'직전 척수 유지 대비 오차 개선 필요',
+            grade:'등급 적중률 50% 미만',events:'실제 혼잡 5건 필요',recall:'혼잡 감지율 50% 미만',
+            precision:'경보 적중률 50% 미만',cost:'경보 벌점 개선 필요'};
+        return (q.auditWindows||[]).map(x=>{
+            const hold=(x.blockers||[]).map(k=>reasons[k]).filter(Boolean);
+            return '<p><b>'+esc(x.h)+'일 후 · 등급 검증 '+esc(x.graded)+'건</b>'+
+                (x.nextTarget?'<br>다음 대조일 '+esc(x.nextTarget)+' · 관측 대기 '+esc(x.awaiting)+'건':'')+
+                (x.late?'<br>미수신 '+esc(x.late)+'건':'')+(x.excluded?' · 정정 제외 '+esc(x.excluded)+'건':'')+
+                '<br>'+(hold.length?'공개 보류 · '+hold.join(' · '):'검증 기준 충족')+'</p>';
+        }).join('');
+    };
     const queueDetail = (s,evidence) => {
         const q=s.queue, grade=queueGrade(s);
         if (!q) return evidence ? '' : '<p class="rm-small rm-dim">혼잡도 판단 보류 · '+esc(observationReason(s))+'</p>';
@@ -1070,7 +1082,7 @@
             (q.cuts?'<br>주의 '+q.cuts[1]+'척 · 혼잡 '+q.cuts[2]+'척 · 심각 '+q.cuts[3]+'척부터':'')+
             '<br>평소 대비 척수로 추정합니다. 실제 지연시간은 별도 확인이 필요합니다.</p><p>'+top+'</p>'+
             review+'<details><summary>예측 사후 검증 · 관측 대기 '+issued+'건</summary>'+
-            '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+verified+serviceReview(q)+
+            '<p>최근 90일 목표일 기준 · 기한 경과 후 미수신 '+(pending.length-issued)+'건 · 제외 '+excluded+'건</p>'+forecastAudit(q)+verified+serviceReview(q)+
             checks.map(r=>'<p>'+esc(r.issued)+' 예측 → '+esc(r.target)+'<br>'+r.h+'일 후 예상 '+r.estimate+'척 · 관측 '+r.actual+'척</p>').join('')+
             '<p>같은 항만·같은 집계의 목표일 관측만 대조합니다. 경보는 혼잡·심각 단계입니다.</p>'+
             '<p>시험 벌점은 오경보 1점, 혼잡 놓침 3점, 심각 놓침 5점입니다. 낮을수록 좋습니다. 시험 경보는 실제 알림에 쓰지 않습니다.</p>'+
@@ -1222,9 +1234,22 @@
     };
     const berthDetail = v => {
         if (!v?.turnover?.length) return '';
+        const groups=new Map();
+        for (const r of v.turnover) {
+            if (r.size==='전체' || r.size==='미상' || r.n<4) continue;
+            if (!groups.has(r.size)) groups.set(r.size, {berths:new Set(), visits:0});
+            const group=groups.get(r.size);
+            const berth=JSON.stringify([r.area,r.berth]);
+            if (group.berths.has(berth)) continue;
+            group.berths.add(berth);
+            group.visits+=r.n;
+        }
+        const bySize=Array.from(groups,([size,g])=>'<p>'+esc(size)+' DWT · 실적 선석 '+g.berths.size+'개'+
+            '<br>168일 출항 '+g.visits+'회 · 일평균 '+(g.visits/168).toFixed(2)+'회</p>').join('');
         const lines=v.turnover.map(x=>'<p>'+esc(x.area)+' / '+esc(x.berth)+' · '+esc(x.size)+(x.size==='전체'?'':' DWT')+
             '<br>출항 '+esc(x.n)+'회 · 하루 '+esc(x.daily)+'회 · 체류 중앙값 '+esc(x.hours)+'시간</p>');
-        return '<details class="rm-port-observation"><summary>선석별 실제 출항 빈도·체류시간</summary><p>Portnet · 집계일 기준 168일 단일 선석 신고 중 입출항 시각이 모두 있는 4건 이상 집계입니다. 체류는 입항부터 출항까지입니다. 선형 미확인은 전체에만 포함합니다.</p>'+lines.join('')+'</details>';
+        return '<details class="rm-port-observation"><summary>선석별 실제 출항 빈도·체류시간</summary><p>Portnet · 집계일 기준 168일 단일 선석 신고 중 입출항 시각이 모두 있는 4건 이상 집계입니다. 체류는 입항부터 출항까지입니다. 선형 미확인은 전체에만 포함합니다.</p>'+
+            (bySize?'<b>선박 크기별 실적</b>'+bySize+'<p>한 선석이 여러 크기의 선박을 받으면 각 구간에 포함됩니다. 선석별 4건 미만은 집계에서 제외합니다.</p>':'')+lines.join('')+'</details>';
     };
     const portNote = (s) => {
         const {report, recent, visit, conflict, activity, current} = portSignals(s);
@@ -1272,6 +1297,13 @@
                 (bands.length ? '<br>DWT 기준 · '+bands.join(' / ') : '') +
                 (radar.otherAnchor ? '<br>그 외 선종 정박 '+esc(radar.otherAnchor)+'척' : '') +
                 '<br>선종 미분류 정박 '+esc(radar.unclassifiedAnchor)+'척 · 대기 여부 미확인');
+            const repeated=radar.repeat;
+            if (repeated && radar.anchor) {
+                paragraphs.push('반복 정박 관측 '+esc(repeated.matched)+'/'+esc(radar.anchor)+'척'+
+                    (repeated.matched?'<br>첫 관측 후 24시간 이상 '+esc(repeated.over24)+'척 · 48시간 이상 '+esc(repeated.over48)+'척'+
+                    '<br>첫 관측부터 최장 '+esc(repeated.longest)+'시간':' · 비교 가능한 직전 표본 부족')+
+                    '<br>같은 항만에서 30시간 이내 간격으로 정박이 확인된 선박입니다. 관측 사이에 이동했을 수 있습니다.');
+            }
             if (radar.unclassifiedAnchor) paragraphs.push('선종 미확인 정박선이 있어 평소 대비 증감을 보류합니다.');
             else if (stats) paragraphs.push('같은 시간대 '+esc(stats.n)+'일 중앙값 '+esc(stats.base)+'척 · '+esc(stats.label));
             else if (radar.days != null) paragraphs.push('비교 가능한 같은 시간대 표본 '+esc(radar.days)+'일 · 최소 14일, 중앙값 3척부터 비교');

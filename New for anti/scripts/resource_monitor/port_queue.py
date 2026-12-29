@@ -155,18 +155,57 @@ def metrics(records, today=None):
     return result
 
 
+def blockers(m):
+    """Return every failed publication condition, including missing observations."""
+    reasons = []
+    if not m or m["graded"] < 30:
+        reasons.append("sample")
+    if not m:
+        return reasons
+    if m["n"] < 4 * m["missing"]:
+        reasons.append("coverage")
+    if m["mae"] >= m["baseline"]:
+        reasons.append("error")
+    if m["hits"] * 2 < m["graded"]:
+        reasons.append("grade")
+    if m["confirmed"] + m["missed"] < 5:
+        reasons.append("events")
+    if m["confirmed"] < m["missed"]:
+        reasons.append("recall")
+    if m["confirmed"] * 2 < m["alarms"]:
+        reasons.append("precision")
+    if m["cost"] >= min(m["silent"], m["persistence"]):
+        reasons.append("cost")
+    return reasons
+
+
 def publishable(m):
-    # Require >=80% observation coverage, plus skill on both ordinary and tail days.
-    return (
-        m["graded"] >= 30
-        and m["n"] >= 4 * m["missing"]
-        and m["mae"] < m["baseline"]
-        and m["hits"] * 2 >= m["graded"]
-        and m["confirmed"] + m["missed"] >= 5
-        and m["confirmed"] >= m["missed"]
-        and m["confirmed"] * 2 >= m["alarms"]
-        and m["cost"] < min(m["silent"], m["persistence"])
-    )
+    return not blockers(m)
+
+
+def audit_windows(records, scores, today):
+    """Expose the next verification date without exposing tentative grades."""
+    result = []
+    for h in HORIZONS:
+        rows = [r for r in records if r["h"] == h]
+        if not rows:
+            continue
+        score = next((m for m in scores if m["h"] == h), None)
+        open_days = sorted(
+            r["target"] for r in rows if not r.get("excluded") and "actual" not in r
+        )
+        result.append(
+            dict(
+                h=h,
+                nextTarget=next((d for d in open_days if d >= today), None),
+                awaiting=sum(d >= today for d in open_days),
+                late=sum(d < today for d in open_days),
+                excluded=sum(bool(r.get("excluded")) for r in rows),
+                graded=score["graded"] if score else 0,
+                blockers=blockers(score),
+            )
+        )
+    return result
 
 
 def replay_records(series, expected):
@@ -415,17 +454,14 @@ def evaluate(
         book.values(), series, thresholds, prior, port_alerts.jump
     )
     q["records"] = list(book.values())
-    q["metrics"] = metrics(
-        [r for r in book.values() if r["target"] >= shift(today, -89)], today
-    )
+    start = shift(today, -89)
+    recent = [r for r in book.values() if r["target"] >= start]
+    q["metrics"] = metrics(recent, today)
     q["verification"] = port_service.summary(
-        [
-            r
-            for r in book.values()
-            if r["target"] >= shift(today, -89) and not r.get("excluded")
-        ],
-        today,
+        [r for r in recent if not r.get("excluded")], today
     )
+    if recent:
+        q["auditWindows"] = audit_windows(recent, q["metrics"], today)
     # Grade forecasts remain in shadow until prospective skill is demonstrated.
     approved = {m["h"] for m in q["metrics"] if publishable(m)}
     q["outlook"] = [

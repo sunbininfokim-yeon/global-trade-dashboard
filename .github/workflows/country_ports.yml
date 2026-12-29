@@ -54,9 +54,18 @@ jobs:
         run: |
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
           node --test tests/resource-monitor/port-weather.test.cjs
+      - name: Recover last bulk anchorage sample
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/port-samples/anchors.json
+          key: bulk-anchors-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bulk-anchors-v1-${{ github.ref }}-
       - name: Collect hourly forecasts
         if: github.event_name != 'pull_request'
         env:
+          PORT_ANCHOR_SAMPLE: ${{ runner.temp }}/port-samples/anchors.json
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: python -B 'New for anti/scripts/resource_monitor/port_weather.py'
       - name: Publish forecast only

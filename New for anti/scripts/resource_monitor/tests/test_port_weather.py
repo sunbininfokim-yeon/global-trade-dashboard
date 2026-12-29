@@ -1796,3 +1796,125 @@ class RegionalSourceTest(unittest.TestCase):
             local.saaff(raw.replace("13 December", "6 December"), url, self.now)
         with self.assertRaises(ValueError):
             local.saaff(raw, url.replace("ewc.org.za", "example.org"), self.now)
+
+
+class PortFollowupTest(unittest.TestCase):
+    def test_repeat_requires_same_vessel_port_and_fresh_sequence(self):
+        import tempfile
+        import port_baltic as b
+        from pathlib import Path
+        from datetime import timedelta
+
+        start = datetime(2026, 12, 28, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "cache.json"
+
+            def run(hour, ships=("1234567", "7654321"), pid="port1"):
+                seen = start + timedelta(hours=hour)
+                sites = {pid: {}}
+                b.repeated_anchors(
+                    path, {pid: [(imo, seen.timestamp()) for imo in ships]}, sites, seen
+                )
+                self.assertNotIn("1234567", path.read_text())
+                self.assertNotIn("port1", path.read_text())
+                return sites[pid].get("repeat")
+
+            self.assertEqual(run(0)["matched"], 0)
+            self.assertEqual(run(24)["over24"], 2)
+            self.assertIsNone(run(24))
+            self.assertEqual(
+                run(48, ("1234567", "9000000")),
+                dict(matched=1, over24=1, over48=1, longest=48),
+            )
+            self.assertEqual(run(72, pid="port2")["matched"], 0)
+            self.assertEqual(run(104, pid="port2")["matched"], 0)
+            run(120, ())
+            self.assertEqual(run(144)["matched"], 0)
+            path.write_text("bad")
+            self.assertEqual(run(168)["matched"], 0)
+
+    def test_radar_only_links_anchored_bulk(self):
+        import tempfile
+        import port_baltic as b
+        from pathlib import Path
+        from datetime import timedelta
+
+        start = datetime(2026, 12, 28, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+
+            def run(hour, nav):
+                now = start + timedelta(hours=hour)
+                t = now.timestamp() * 1000
+                ships = [
+                    dict(
+                        mmsi=i,
+                        imo=1000000 + i,
+                        shipType=70,
+                        timestamp=t,
+                        destination="RU LED",
+                    )
+                    for i in (1, 2)
+                ]
+                loc = dict(
+                    dataUpdatedTime=now.isoformat(),
+                    features=[
+                        dict(
+                            mmsi=i,
+                            geometry=dict(coordinates=[30.2, 59.9]),
+                            properties=dict(timestampExternal=t, navStat=nav, sog=0.3),
+                        )
+                        for i in (1, 2)
+                    ],
+                )
+                summary = b.radar(
+                    {},
+                    loc,
+                    ships,
+                    now,
+                    {"port1150": dict(point=[30.1, 59.9])},
+                    {"1000001": [65000]},
+                    {},
+                    Path(folder) / "cache.json",
+                )
+                self.assertNotIn("1000001", str(summary))
+                return summary["port1150"]
+
+            self.assertEqual(run(0, 1)["anchor"], 1)
+            self.assertEqual(run(24, 1)["repeat"]["matched"], 1)
+            self.assertNotIn("repeat", run(25, 0))
+            self.assertEqual(run(26, 1)["repeat"]["matched"], 0)
+
+    def test_horizon_audit_does_not_pool_grade_counts_or_corrected_targets(self):
+        import port_queue as q
+
+        today = "2026-12-30"
+        rows = [
+            dict(h=3, target="2027-01-01"),
+            dict(h=3, target="2026-12-29"),
+            dict(h=3, target="2026-12-30", excluded=True),
+            dict(
+                h=5,
+                target="2026-12-30",
+                actual=0,
+                estimate=2,
+                base=0,
+                cuts=[1, 2, 3, 4],
+            ),
+        ]
+        windows = q.audit_windows(rows, q.metrics(rows, today), today)
+        self.assertEqual(
+            windows[0],
+            dict(
+                h=3,
+                nextTarget="2027-01-01",
+                awaiting=1,
+                late=1,
+                excluded=1,
+                graded=0,
+                blockers=["sample"],
+            ),
+        )
+        self.assertEqual(windows[1]["graded"], 1)
+        self.assertEqual(windows[1]["awaiting"], 0)
+        self.assertIn("error", windows[1]["blockers"])
+        self.assertIn("events", windows[1]["blockers"])

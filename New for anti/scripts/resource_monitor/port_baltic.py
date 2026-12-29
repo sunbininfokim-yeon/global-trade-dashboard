@@ -1,7 +1,10 @@
 """Fintraffic Digitraffic aggregate data only, CC BY 4.0."""
 
+import hashlib
 import json
+import os
 import re
+import secrets
 import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -140,7 +143,58 @@ def fetch(path):
     )
 
 
-def radar(calls, locations, vessels, now, points, ships, fi):
+def repeated_anchors(path, anchors, summaries, seen):
+    """Link adjacent samples. The published site contains only port totals."""
+    try:
+        prior = json.loads(path.read_text())
+        salt = bytes.fromhex(prior["salt"])
+        if len(salt) != 32 or not isinstance(prior["rows"], dict):
+            raise ValueError("bad cache")
+        if not isinstance(prior["at"], str):
+            raise ValueError("bad sample time")
+        if dt(prior["at"]) >= seen:
+            return
+    except (ValueError, KeyError, TypeError, OSError):
+        salt = secrets.token_bytes(32)
+        prior = {"rows": {}}
+
+    # Rotate the join key at each collection. No stable identifier in successive files.
+    new_salt = secrets.token_bytes(32)
+    rows = {}
+    for pid, ships in anchors.items():
+        spans = []
+        for imo, stamp in ships:
+            value = f"{pid}/{imo}".encode()
+            key = hashlib.blake2s(value, key=salt).hexdigest()
+            pair = prior["rows"].get(key)
+            first = stamp
+            if (
+                isinstance(pair, list)
+                and len(pair) == 2
+                and all(type(t) in (float, int) for t in pair)
+                and 0 < pair[0] <= pair[1] < stamp
+                and stamp - pair[1] <= 30 * 3600
+            ):
+                first = pair[0]
+            if first < stamp:
+                spans.append((stamp - first) / 3600)
+            token = hashlib.blake2s(value, key=new_salt).hexdigest()
+            rows[token] = [first, stamp]
+        summaries[pid]["repeat"] = dict(
+            matched=len(spans),
+            over24=sum(h >= 24 for h in spans),
+            over48=sum(h >= 48 for h in spans),
+            longest=int(max(spans)) if spans else None,
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(
+        json.dumps(dict(salt=new_salt.hex(), at=seen.isoformat(), rows=rows))
+    )
+    tmp.replace(path)
+
+
+def radar(calls, locations, vessels, now, points, ships, fi, sample_path=None):
     DEST = destinations(fi)
     seen = dt(locations["dataUpdatedTime"])
     if not timedelta(0) <= now - seen < timedelta(hours=1):
@@ -193,7 +247,8 @@ def radar(calls, locations, vessels, now, points, ships, fi):
         )
         fresh[imo] = (stamp, pid, state)
     radar = {}
-    for imo, (_, pid, state) in fresh.items():
+    anchored = {}
+    for imo, (stamp, pid, state) in fresh.items():
         if pid is None:
             continue
         row = radar.setdefault(
@@ -215,10 +270,16 @@ def radar(calls, locations, vessels, now, points, ships, fi):
             row["bulk"] += 1
             if state == "anchor":
                 row["anchor"] += 1
+                anchored.setdefault(pid, []).append((imo, stamp))
                 row["buckets"][band(ships[imo][0])] += 1
         elif state == "anchor":
             row["unclassifiedAnchor"] += 1
 
+    if sample_path:
+        try:
+            repeated_anchors(Path(sample_path), anchored, radar, seen)
+        except (ValueError, TypeError, OSError, KeyError) as exc:
+            print(f"::warning::AIS repeats {type(exc).__name__}")
     return {pid: dict(r, at=seen.isoformat()) for pid, r in radar.items()}
 
 
@@ -305,6 +366,7 @@ def collect(ports, calls, fi, sizes=None):
                 ports,
                 merge_sizes(ships, sizes or {}),
                 fi,
+                os.getenv("PORT_ANCHOR_SAMPLE"),
             ).items():
                 ports[pid]["radar"] = value
             for s in ports.values():

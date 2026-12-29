@@ -417,3 +417,37 @@ test('Terminal reports, zero calls and ice orders retain their own scope and dat
         Object.assign(file.ports,old);
     }
 });
+
+test('Repeated anchors expire, berth bands sum calls once and open verification dates omit estimates',()=>{
+    const file=X.peek('port_weather_v1.json');
+    hour=Date.parse(file.checked_at)/1000;
+    const sites={...file.ports};
+    const draw=id=>X.wxDetails(X.wxPorts().find(p=>p.portid===id),'weather');
+    try {
+        const u=file.ports.port1095={...sites.port1095,radar:{...sites.port1095.radar,at:file.checked_at,
+            buckets:{},cargo:6,bulk:5,anchor:5,otherAnchor:0,unclassifiedAnchor:0,repeat:{matched:3,over24:2,over48:1,longest:52}}};
+        assert.match(draw('port1095'),/반복 정박 관측 3\/5척/);
+        assert.match(draw('port1095'),/48시간 이상 1척/);
+        u.radar.at='2020-01-01T00:00:00Z';
+        assert.doesNotMatch(draw('port1095'),/반복 정박 관측/);
+        const k=file.ports.port597={...sites.port597,portnet:{...sites.port597.portnet,
+            at:file.checked_at,issued:file.checked_at,version:2,coverageDays:168,windows:[],overlaps:[],
+            turnover:['A','B'].flatMap(area=>['전체','4만 미만'].map(size=>({area,berth:'17',size,n:5,daily:0.03,hours:15})))}};
+        assert.match(draw('port597'),/실적 선석 2개<br>168일 출항 10회 · 일평균 0.06회/);
+        k.portnet.coverageDays=12;
+        k.portnet.turnover=[];
+        assert.doesNotMatch(draw('port597'),/실적 선석/);
+        const q=sites.port154.queue;
+        file.ports.port154={...sites.port154,queue:{...q,records:[],auditWindows:[
+            {h:3,graded:0,nextTarget:'2027-01-01',awaiting:2,late:0,excluded:0,blockers:['sample']},
+            {h:5,graded:31,nextTarget:null,awaiting:0,late:2,excluded:1,blockers:['error','cost']},
+        ]}};
+        const view=draw('port154');
+        assert.match(view,/다음 대조일 2027-01-01 · 관측 대기 2건/);
+        assert.match(view,/공개 보류 · 등급 검증 30건 필요/);
+        assert.match(view,/미수신 2건 · 정정 제외 1건/);
+        assert.doesNotMatch(view,/undefined/);
+    } finally {
+        Object.assign(file.ports,sites);
+    }
+});
