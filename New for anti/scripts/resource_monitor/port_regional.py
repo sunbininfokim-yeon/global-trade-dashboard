@@ -1,5 +1,9 @@
 """Aggregate public port schedules, movements and dated notices without vessel identifiers."""
 
+import csv
+import io
+import subprocess
+from email.utils import parsedate_to_datetime
 import json
 import re
 from collections import Counter
@@ -216,6 +220,67 @@ def bulletin(pid, now):
     return dict(africa(slug, fetch(url), now), url=url)
 
 
+GERALD = "https://www.midwestports.com.au/operations/shipping/shipping-arrivals.aspx"
+GERALD_CSV = "https://www.midwestports.com.au/profiles/midwestports/Assets/ModuleData/FTP/trans/shipping-arrivals.csv"
+
+
+def geraldton(raw, now):
+    header, body = raw.split(b"\r\n\r\n", 1)
+    while body.startswith(b"HTTP/"):
+        header, body = body.split(b"\r\n\r\n", 1)
+    modified = re.search(rb"(?im)^last-modified:[ \t]*([^\r\n]+)", header)
+    if not modified:
+        raise ValueError("missing publication date")
+    observed = parsedate_to_datetime(modified[1].decode("ascii"))
+    if not -timedelta(minutes=3) <= now - observed < timedelta(hours=30):
+        raise ValueError("expired ship list")
+    states = {}
+    ore = set()
+    wheat = set()
+    for row in csv.reader(io.StringIO(body.decode("utf-8-sig"))):
+        if not row:
+            continue
+        if len(row) != 11 or row[9] not in {
+            "IN_PORT",
+            "AT_ANCHOR",
+            "SHIP_LIST",
+            "DEPARTED",
+        }:
+            raise ValueError("invalid shipping status")
+        if row[9] not in {"IN_PORT", "AT_ANCHOR"}:
+            continue
+        key = row[1]
+        if (
+            not re.fullmatch(r"[1-9]\d{6}", key)
+            or states.setdefault(key, row[9]) != row[9]
+        ):
+            raise ValueError("invalid or conflicting vessel")
+        if row[9] == "AT_ANCHOR":
+            if re.search(r"(?:^|\|)Iron Ore\b", row[7], re.I):
+                ore.add(key)
+            if re.search(r"(?:^|\|)Wheat\b", row[7], re.I):
+                wheat.add(key)
+    if not states:
+        raise ValueError("empty ship list")
+    count = Counter(states.values())
+    return dict(
+        kind="geraldton",
+        observed=observed.isoformat(),
+        inside=count["IN_PORT"],
+        anchor=count["AT_ANCHOR"],
+        ore=len(ore),
+        wheat=len(wheat),
+        url=GERALD,
+    )
+
+
+def fetch_geraldton(now):
+    raw = subprocess.check_output(
+        ["curl", "-fsSi", "--max-time", "20", "--max-filesize", "1000000", GERALD_CSV]
+    )
+    return geraldton(raw, now)
+
+
 def collect(ports, old, now):
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {}
@@ -226,6 +291,8 @@ def collect(ports, old, now):
                 jobs[pid] = pool.submit(
                     lambda slug: southern(source.result(), slug, now), WEST[pid]
                 )
+        if "port391" in ports:
+            jobs["port391"] = pool.submit(fetch_geraldton, now)
         if "port1160" in ports:
             jobs["port1160"] = pool.submit(lambda: santos(fetch(BR), now))
         if "port187" in ports:
@@ -241,6 +308,8 @@ def collect(ports, old, now):
                 data = job.result()
                 if prev and data.get("day", "") < prev.get("day", ""):
                     raise ValueError("older report")
+                if prev and data.get("observed", "") < prev.get("observed", ""):
+                    raise ValueError("older lineup")
                 ports[pid]["regional"] = dict(data, at=now.isoformat())
             except Exception as exc:
                 print(f"::warning::regional {pid} {type(exc).__name__}")

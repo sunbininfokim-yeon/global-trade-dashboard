@@ -283,3 +283,21 @@ test('Offshore list distinguishes elapsed and completed intervals, expires by so
     assert.match(detail(),/외항 명단 · 과거 기록/);
     assert.doesNotMatch(X.wxSummary([p],'weather'),/건화물 외항 8척/);
 });
+
+test('Regional coverage separates airport observations and expiring ship lists',()=>{
+    hour=Date.parse('2026-12-29T01:00Z')/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port391');
+    const s=X.peek('port_weather_v1.json').ports[p.portid];
+    const at=new Date(hour*1000).toISOString();
+    s.regional={at,observed:at,kind:'geraldton',anchor:3,ore:1,wheat:2,inside:6};
+    s.station={at,km:10,code:'YGEL',wind:6,visibilityKm:9.7,lowerBound:true};
+    s.coverage={station:true,history:[['2026-12-29',1,1,1]]};
+    const detail=()=>X.wxDetails(p,'weather');
+    assert.match(detail(),/정박 중 철광석 1척 · 밀 2척/);
+    assert.match(detail(),/시정 약 9.7 km 이상/);
+    assert.match(detail(),/자료 3\/3종/);
+    hour+=3*3600;
+    assert.match(detail(),/과거 관측/);
+    hour+=28*3600;
+    assert.match(detail(),/제럴턴 선박 명단 · 과거 기록/);
+});

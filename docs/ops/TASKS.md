@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-COVER-20261229 | 6개국 항만 대체 자료 및 확보율 | codex | 항만 수집·화면·시험·자료 | codex/port-source-coverage-20261229 | in_progress | #1600 후속 |
 | PORT-SOURCE-20261229 | 항만 운영자료 수집·검증 자동화 | codex | 항만 수집기·근거 화면·시험·자료 | codex/port-source-check-20261229 | review | #1599 후속 |
 | PORT-REGION-20261229 | 6개국 벌크항 자료 보강 | codex | 항만 자료·수집기·화면·시험 | codex/port-regional-20261229 | review | #1598 후속 |
 | PORT-GLOBAL-FLOW-20261229 | 전체 국가 건화물 기항 비교 | codex | port_evidence.py·자료·시험·문서 | codex/port-global-flow-20261229 | review | #1597 후속 |

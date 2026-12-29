@@ -12,6 +12,7 @@ import port_context
 import port_movements
 import port_regional
 import port_lineups
+import port_coverage
 import port_visits
 import port_china
 import os
@@ -315,15 +316,21 @@ def weekly(ports, previous, now):
     """Read only revised national files. A failure retains the original end date."""
     by = {}
     for pid, site in ports.items():
+        site["activityCheck"] = "failed"
         by.setdefault(site["iso"], []).append(pid)
         old = previous.get(pid, {})
         if old.get("iso") == site["iso"] and old.get("activity"):
             site["activity"] = old["activity"]
     with tempfile.TemporaryDirectory() as tmp:
         index = Path(tmp) / "list"
-        download(INDEX, index)
+        try:
+            download(INDEX, index)
+            listing = json.loads(index.read_text())["result"]["results"]
+        except Exception as exc:
+            print(f"::warning::HDX catalog {type(exc).__name__}")
+            listing = []
         files = {}
-        for row in json.loads(index.read_text())["result"]["results"]:
+        for row in listing:
             if (
                 not row["name"].endswith(
                     "-daily-port-activity-data-and-shipment-estimates"
@@ -339,8 +346,17 @@ def weekly(ports, previous, now):
                 if resource:
                     files[iso] = (resource, row["name"])
 
-        def update(iso):
-            source, slug = files[iso]
+        def update(iso, direct=False):
+            if direct:
+                slug = port_coverage.COUNTRIES[iso] + "-daily-port-activity-data-and-shipment-estimates"
+                meta = Path(tmp) / (iso + ".json")
+                download("https://data.humdata.org/api/3/action/package_show?id=" + slug, meta)
+                row = json.loads(meta.read_text())["result"]
+                if row["name"] != slug or row["groups"][0]["name"].upper() != iso:
+                    raise ValueError("wrong country")
+                source = next(x for x in row["resources"] if x["url"].endswith(".csv"))
+            else:
+                source, slug = files[iso]
             ids = by[iso]
             revision = source["last_modified"]
             if revision and all(
@@ -371,10 +387,21 @@ def weekly(ports, previous, now):
         with ThreadPoolExecutor(max_workers=5) as pool:
             jobs = {k: pool.submit(update, k) for k in by}
             for iso, job in jobs.items():
+                path = "index"
                 try:
                     job.result()
                 except Exception as exc:
                     print(f"::warning::HDX {iso} {type(exc).__name__}")
+                    if iso not in port_coverage.COUNTRIES:
+                        continue
+                    try:
+                        update(iso, direct=True)
+                        path = "direct"
+                    except Exception as fallback:
+                        print(f"::warning::HDX recovery {iso} {type(fallback).__name__}")
+                        continue
+                for pid in by[iso]:
+                    ports[pid]["activityCheck"] = path
 
 
 def capture(site, old, now):
@@ -493,6 +520,9 @@ def enrich(result, previous, now):
     port_movements.collect(ports, old, now)
     port_regional.collect(ports, old, now)
     port_lineups.collect(ports, old, now, compare_samples)
+    port_coverage.observe(ports, now)
+    result["coverage"] = port_coverage.coverage(ports, old, now)
+    print("Country coverage", result["coverage"])
     for pid in port_regional.WEST.keys() & ports.keys():
         data = ports[pid].get("regional")
         if data and not data.get("fallback"):
@@ -555,15 +585,12 @@ def audit(result, now):
         scores[str(day)] = count
     print(f"Forecast availability {scores} / {len(ports)}")
 
-    def recent(t, hours):
-        return t and timedelta(0) <= now - dt(t) < timedelta(hours=hours)
-
     feeds = {}
     for key, targets in [
         ("lineup", port_lineups.SOURCES.keys()),
         ("movements", port_movements.NSW.keys() | {"port1099"}),
         ("regional", port_regional.WEST.keys() | port_regional.AFRICA.keys() |
-         port_regional.INDO.keys() | {"port1160", "port187"}),
+         port_regional.INDO.keys() | {"port1160", "port187", "port391"}),
     ]:
         counts = dict(live=0, stale=0, failed=0)
         for pid in sorted(targets & ports.keys()):
@@ -571,19 +598,9 @@ def audit(result, now):
             if not data or data.get("fallback"):
                 counts["failed"] += 1
                 continue
-            valid = recent(data["at"], 30)
-            if data.get("day"):
-                valid = valid and recent(data["day"]+"T00:00:00Z", 96 if data.get("kind")=="inaport" else 48)
-            if key=="lineup":
-                if data["over7"] > data["timed"] or data["timed"] > data["anchor"] or sum(data["sizes"].values()) > data["anchor"]:
-                    raise ValueError("inconsistent offshore counts")
-                valid = valid and recent(data.get("observed", data["at"]),30)
-                if data.get("latest"):
-                    valid = valid and recent(data["latest"],48)
-            if data.get("windows"):
-                valid = valid and any(end > now.timestamp() for _,end,_,_ in data["windows"])
-            if data.get("events"):
-                valid = valid and any(t >= now.timestamp() for t,_,_ in data["events"])
+            if key=="lineup" and (data["over7"] > data["timed"] or data["timed"] > data["anchor"] or sum(data["sizes"].values()) > data["anchor"]):
+                raise ValueError("inconsistent offshore counts")
+            valid = port_coverage.valid(data,now)
             counts["live" if valid else "stale"] += 1
         print(f"{key} {counts}")
         if counts["failed"]:

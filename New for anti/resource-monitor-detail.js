@@ -883,6 +883,36 @@
                 '<br>접안 중인 '+esc(r.pairs)+'척의 도착~접안 중앙값 '+esc(r.arrivalToBerth)+'일':'')+'</p>' : '')+
             '<p>도착 이후 경과시간에는 운항·작업 준비도 포함될 수 있습니다. 앞으로 기다릴 시간은 알 수 없습니다.</p></details>';
     };
+    const countryCoverage = data => {
+        if (!data.coverage) return '';
+        const names={CHN:'중국',AUS:'호주',RUS:'러시아',ZAF:'남아공',BRA:'브라질',IDN:'인도네시아'};
+        const rows=Object.entries(names).map(([iso,name])=>{
+            const values=data.coverage[iso];
+            if (!values) return '';
+            const [n,wx,flow,ops,stations,seen]=values;
+            return '<p>'+name+' '+n+'곳 · 선박 운영자료 '+ops+'/'+n+'곳 ('+Math.round(100*ops/n)+'%)<br>접안 기상 '+wx+' · 기항 통계 '+flow+' · 인근 관측 '+seen+'/'+stations+'</p>';
+        });
+        return '<details><summary>6개국 항만별 자료 확보율</summary>'+rows.join('')+
+            '<p>검사 당시 유효한 자료입니다. 선박 운영자료는 정박 명단·일정·출항 신고·벌크선 AIS 중 하나 이상입니다. 인근 관측은 지정 관측소가 있는 항만만 집계합니다.</p></details>';
+    };
+    const coverageDetail = s => {
+        const h=s.coverage?.history;
+        if (!h?.length) return '';
+        const row=h[h.length-1], met=s.station;
+        const labels=['접안 기상','건화물 기항 통계','선박 운영자료'];
+        const ratios=labels.map((label,i)=>label+' '+h.filter(v=>v[i+1]).length+'/'+h.length+'일');
+        const at=met && portAge(met.at,2);
+        const air=met ? '<p><a href="https://aviationweather.gov/data/metar/?ids='+esc(met.code)+'" target="_blank" rel="noopener">NOAA METAR '+esc(met.code)+'</a> · 항만에서 '+esc(met.km)+' km'+
+            '<br>'+sourceTime(met.at)+(at?'':' · 과거 관측')+(met.backup?' · 개별 조회':'')+
+            '<br>공항 풍속 '+esc(met.wind)+' m/s'+(met.visibilityKm!=null?' · 시정 약 '+esc(met.visibilityKm)+' km'+(met.lowerBound?' 이상':''):'')+
+            (met.forecast!=null?'<br>가까운 정시 항만 예보 풍속 '+esc(met.forecast)+' m/s':'')+
+            '<br>공항과 부두의 조건이 달라 접안 등급에는 반영하지 않습니다.</p>' :
+            (s.coverage.station?'<p>유효한 인근 관측 없음</p>':'');
+        const check=s.activityCheck==='direct'?'HDX 국가별 경로로 복구':s.activityCheck==='failed'?'HDX 갱신 실패 · 기준일 확인':'';
+        return '<details class="rm-port-observation"><summary>수집 당시 자료 '+(row[1]+row[2]+row[3])+'/3종'+
+            (!row[3]?' · 선박 운영자료 부족':'')+'</summary><p>'+esc(row[0])+' 기준 · 최근 7일 중 검사한 '+h.length+'일<br>'+ratios.join('<br>')+
+            (check?'<br>'+check:'')+'</p>'+air+'</details>';
+    };
     const sourceAudit = data => {
         const audit=data?.audit;
         if (!audit) return '';
@@ -891,13 +921,14 @@
         return '<details class="rm-port-observation"><summary>수집 당시 접안 기상 평가 가능 '+b[0]+' / '+Object.keys(data.ports).length+'곳</summary>'+
             '<p>검사 '+sourceTime(data.checked_at)+'<br>3일 후 '+b[3]+'곳 · 5일 후 '+b[5]+'곳 · 7일 후 '+b[7]+'곳</p><p>'+
             line('브라질 외항 명단',f.lineup)+'<br>'+line('호주·남아공 선박 일정',f.movements)+'<br>'+
-            line('지역별 운영 자료',f.regional)+'</p><p>자료별 수집 결과로, 한 항만에 여러 자료가 있을 수 있습니다.</p></details>';
+            line('지역별 운영 자료',f.regional)+'</p><p>자료별 수집 결과로, 한 항만에 여러 자료가 있을 수 있습니다.</p>'+countryCoverage(data)+'</details>';
     };
     const regionalLive = r => r && !r.fallback && portAge(r.at,30) &&
-        (!r.day || dayRecent(r.day, r.kind==='inaport' ? 4 : 2));
+        (!r.observed || portAge(r.observed,30)) && (!r.day || dayRecent(r.day, r.kind==='inaport' ? 4 : 2));
     const berthWindows = r => r.windows.filter(([,end])=>end*1000>Date.now());
     const regionalNote = r => {
         if (!regionalLive(r)) return '';
+        if (r.kind==='geraldton') return '정박 '+esc(r.anchor)+'척 · 철광석 '+esc(r.ore)+'척';
         if (r.kind==='southern') return '벌크선 정박 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
         if (r.kind==='santos' && berthWindows(r).length) return '산투스 접안 예정표';
         if (r.kind==='inaport') return '7일간 국제항로 출항 '+esc(r.n)+'건';
@@ -910,10 +941,14 @@
         if (!r) return '';
         const live=regionalLive(r);
         const time=t=>sourceTime(new Date(t*1000).toISOString()).slice(5);
-        const link = /^https:\/\/(www\.southernports\.com\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
+        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
             ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
         let title=regionalNote(r), body;
-        if (r.kind==='southern') {
+        if (r.kind==='geraldton') {
+            title ||= '제럴턴 선박 명단';
+            body='Mid West Ports · 원문 갱신 '+sourceTime(r.observed)+'<br>전 선종 재항 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
+                '<br>정박 중 철광석 '+esc(r.ore)+'척 · 밀 '+esc(r.wheat)+'척<br>정박 사유와 실제 대기시간은 미확인입니다.';
+        } else if (r.kind==='southern') {
             title ||= '서호주 벌크선 일정';
             const due=r.due.filter(t=>t*1000>=Date.now() && t*1000<Date.now()+7*86400000);
             const plan=r.plans.find(t=>t*1000>=Date.now());
@@ -1200,7 +1235,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];

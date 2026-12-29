@@ -946,3 +946,110 @@ class LineupIntegrationTest(unittest.TestCase):
         self.assertIsNone(run(good, grid(0, 0)))
         self.assertIsNone(run(good, pid="port517"))
         self.assertIsNone(run(good, good))
+
+
+class CoverageTest(unittest.TestCase):
+    now = datetime(2026, 12, 29, 1, tzinfo=timezone.utc)
+
+    def test_station_fallback_range_and_age(self):
+        import json
+        import port_coverage as c
+
+        ports = {"port955": dict(point=[118.6, -20.3], hours=[])}
+        r = dict(
+            icaoId="YPPD",
+            obsTime=int(self.now.timestamp()),
+            lon=118.61,
+            lat=-20.3,
+            wspd=10,
+            visib="6+",
+        )
+        for changes in [
+            {},
+            {"obsTime": r["obsTime"] - 7200},
+            {"lon": 120},
+            {"wspd": -1},
+        ]:
+            with patch.object(
+                c, "get", side_effect=[OSError(), json.dumps([dict(r, **changes)])]
+            ):
+                c.observe(ports, self.now)
+            if changes:
+                self.assertNotIn("station", ports["port955"])
+            else:
+                item = ports["port955"]["station"]
+                self.assertTrue(item["backup"] and item["lowerBound"])
+                self.assertEqual((item["wind"], item["visibilityKm"]), (5.1, 9.7))
+
+    def test_status_history(self):
+        import port_coverage as c
+
+        s = dict(
+            iso="ZAF",
+            hours=[],
+            activityCheck="direct",
+            activity={"end": "2026-12-18"},
+            regional={
+                "kind": "durban",
+                "day": "2026-12-11",
+                "at": self.now.isoformat(),
+            },
+        )
+        ports = {"port311": s}
+        c.coverage(ports, {}, self.now)
+        self.assertEqual(s["coverage"]["history"], [["2026-12-29", 0, 1, 0]])
+        s["regional"]["day"] = "2026-12-29"
+        s["activityCheck"] = "failed"
+        c.coverage(ports, ports, self.now)
+        self.assertEqual(s["coverage"]["history"], [["2026-12-29", 0, 0, 1]])
+
+    def test_catalog_failure_recovers_country(self):
+        import port_evidence as e, json
+
+        slug = "china-daily-port-activity-data-and-shipment-estimates"
+
+        def get(url, path):
+            if url == e.INDEX:
+                raise ValueError()
+            self.assertTrue(url.endswith(slug))
+            path.write_text(
+                json.dumps(
+                    dict(
+                        result=dict(
+                            name=slug,
+                            groups=[dict(name="chn")],
+                            resources=[
+                                dict(
+                                    url="https://data.humdata.org/test.csv",
+                                    last_modified="r",
+                                )
+                            ],
+                        )
+                    )
+                )
+            )
+
+        old = {
+            "port154": dict(
+                iso="CHN", activity=dict(revision="r", flow={}, end="2026-12-18")
+            )
+        }
+        ports = {"port154": dict(iso="CHN")}
+        with patch.object(e, "download", side_effect=get):
+            e.weekly(ports, old, self.now)
+        self.assertEqual(ports["port154"]["activityCheck"], "direct")
+        self.assertEqual(ports["port154"]["activity"]["end"], "2026-12-18")
+
+    def test_geraldton_status_separation(self):
+        from port_regional import geraldton
+
+        header = b"HTTP/2 200\r\nLast-Modified: Tue, 29 Dec 2026 00:45:22 GMT\r\n\r\n"
+        row = b"NAME,9000001,,,,,,Iron Ore(60000t),,AT_ANCHOR,220\n"
+        data = geraldton(
+            header + row + row + row.replace(b"AT_ANCHOR", b"SHIP_LIST"), self.now
+        )
+        self.assertEqual((data["anchor"], data["ore"], data["inside"]), (1, 1, 0))
+        with self.assertRaises(ValueError):
+            geraldton(header + row + row.replace(b"AT_ANCHOR", b"IN_PORT"), self.now)
+        with self.assertRaises(ValueError):
+            geraldton(header.replace(b"29 Dec", b"20 Dec") + row, self.now)
