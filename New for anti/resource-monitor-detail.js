@@ -884,19 +884,101 @@
             '<p>도착 이후 경과시간에는 운항·작업 준비도 포함될 수 있습니다. 앞으로 기다릴 시간은 알 수 없습니다.</p></details>';
     };
     const pressureNames = ['판단 보류','원활','정상','주의','혼잡','심각'];
-    const queueGrade = s => {
+    const queueObserved = s => {
         const q=s.queue;
-        if (!q?.live || !q.grade || !portAge(peek(WX)?.checked_at,30)) return 0;
-        if (s.report) return !s.report.comparison && s.report.day===q.day && dayRecent(q.day,4) ? q.grade : 0;
-        if (s.bulletin || s.movements?.day || s.regional?.day) return dayRecent(q.day,2) ? q.grade : 0;
-        if (s.lineup && !lineupLive(s.lineup)) return 0;
-        if (s.regional && !regionalLive(s.regional)) return 0;
-        if (s.aisSource && !portAge(s.radar?.at,30)) return 0;
-        return q.grade;
+        if (!q?.live || !Number.isInteger(q.count) || q.count<0 || !portAge(peek(WX)?.checked_at,30)) return false;
+        if (s.report) return !s.report.comparison && s.report.day===q.day && dayRecent(q.day,4) ? true : false;
+        if (s.bulletin || s.movements?.day || s.regional?.day) return dayRecent(q.day,2) ? true : false;
+        if (s.lineup && !lineupLive(s.lineup)) return false;
+        if (s.regional && !regionalLive(s.regional)) return false;
+        if (s.aisSource && (!portAge(s.radar?.at,30) || !s.radar.bulk || s.radar.unclassifiedAnchor)) return false;
+        return true;
+    };
+    const queueGrade = s => queueObserved(s) && Number.isInteger(s.queue.grade) ? s.queue.grade : 0;
+    const observationReason = s => {
+        const q=s.queue;
+        if (s.report?.comparison) return '원문 집계 불일치';
+        if (s.aisSource) {
+            if (!portAge(s.radar?.at,30)) return s.radar?'AIS 관측 기한 경과':'AIS 정박 표본 대기';
+            if (s.radar?.unclassifiedAnchor) return '정박선 선종 확인 필요';
+            if (!s.radar?.bulk) return '확인된 벌크선 부족';
+        }
+        if (!q?.day && (s.movements?.fallback || s.regional?.fallback || s.lineup?.fallback || s.bulletin?.fallback)) return '원천 갱신 실패';
+        if (!q?.day && s.regional?.kind==='durban') return '부두 재항 명단만 확보';
+        if (!q?.day) return s.activity?.flow?'현재 대기 자료 부족':'정박·대기 관측 필요';
+        if (!portAge(peek(WX)?.checked_at,30)) return '전체 수집 기한 경과';
+        if (!q.live && q.day && !dayRecent(q.day,4)) return '과거 기록 '+shortDate(q.day);
+        if (!q.live) return '최신 관측 필요';
+        if (s.report && !dayRecent(q.day,4)) return '일보 유효기간 경과';
+        if ((s.bulletin || s.movements?.day || s.regional?.day) && !dayRecent(q.day,2)) return '명단 유효기간 경과';
+        if ((s.lineup && !lineupLive(s.lineup)) || (s.regional && !regionalLive(s.regional))) return '집계 시각 확인 필요';
+        if (!Number.isInteger(q.count) || q.count<0) return '정박 척수 확인 필요';
+        return q.n<30?'비교 표본 '+q.n+'/30일':'표본 변동 부족';
+    };
+    const evidenceDetail = s => {
+        const q=s.queue, g=queueGrade(s), d=s.radar, a=s.activity;
+        const reason=q?'자료 확인':'판단 보류 · '+observationReason(s);
+        const src = s.report?'석탄 일보':s.bulletin?'항만청 일보':
+            s.lineup?'정박 명단':s.movements?.anchor!=null?'항만 정박 명단':
+            s.regional?.anchor!=null?'정박 명단':s.aisSource?'벌크선 AIS 표본':'';
+        const rows=[];
+        const when=q?.day || s.movements?.day || s.regional?.day || s.bulletin?.day;
+        if (s.iso==='RUS' && !s.aisSource && !q && !src) rows.push('이 항만의 대기선 명단과 벌크선 AIS 정박 자료가 필요합니다.');
+        if (src) rows.push(esc(src)+(when?' · '+esc(when):'')+
+            (queueObserved(s)?' · 기준 '+esc(q.count)+'척':''));
+        if (s.aisSource && d && portAge(d.at,30)) {
+            rows.push('목적지 일치 화물선 '+esc(d.cargo)+'척 중 벌크선 '+esc(d.bulk)+'척<br>벌크 정박 '+esc(d.anchor)+'척 · 선종 미분류 정박 '+esc(d.unclassifiedAnchor)+'척');
+        }
+        if (q?.day) {
+            rows.push('직전 90일 비교 표본 '+esc(q.n)+'일'+(q.n<30?' · 최소 '+(30-q.n)+'일 더 필요':'')+
+                (q.cuts?' · 혼잡 '+esc(q.cuts[2])+'척부터':''));
+        }
+        if (s.portnet && portSignals(s).visit) rows.push('기항 일정과 출항 신고 · '+sourceTime(s.portnet.issued));
+        if (s.movements?.events || s.regional?.windows) rows.push('선박 일정은 예정 시각 기준입니다.');
+        const daily=a?.dailyBulk;
+        if (daily && daily.previous?.length===8) {
+            const sorted=daily.previous.slice().sort((a,b)=>a-b);
+            const mid=(sorted[3]+sorted[4])/2;
+            rows.push('IMF PortWatch · '+esc(a.end)+' 종료 7일간 건화물 기항 '+esc(daily.week)+'회'+
+                (s.activityCheck==='failed'?' · 이전 수집':'')+
+                '<br>직전 8주 주간 중앙값 '+mid+'회 · 28일 중 기항한 날 '+daily.days+'일'+
+                '<br>마지막 기항 기록 '+(daily.last?esc(daily.last):'63일 내 기록 없음')+
+                '<br>기항 감소만으로 정박 사유나 대기시간을 판단할 수 없습니다.');
+        }
+        if (!rows.length && !q) return '';
+        return '<details class="rm-port-observation"><summary>혼잡도 근거 · '+(g?'등급 산정 가능':esc(reason))+'</summary>'+
+            rows.map(x=>'<p>'+x+'</p>').join('')+
+            (q?'<p>같은 범위에서 30일 이상 척수를 관측하고 값이 세 종류 이상일 때 등급을 계산합니다.</p>':'')+'</details>';
+    };
+    const localReports = s => {
+        const orders=s.iceNotices, group=s.saWeekly;
+        let html='';
+        if (orders?.items?.length) {
+            const labels={introduce:'빙해 운항 제한 도입',end:'빙해 운항 제한 종료 관련',review:'빙해 운항 기준 변경'};
+            const rows=orders.items.filter(x=>/^https:\/\/ampvanino\.ru\/wp-content\/uploads\/20\d\d\/\d\d\/[\w-]+\.pdf$/.test(x.url));
+            if (rows.length) html+='<details class="rm-port-observation"><summary>바니노 항만장 공지 · '+esc(rows.map(x=>x.day).sort().pop())+(orders.fallback?' · 갱신 보류':'')+'</summary>'+
+                rows.map(x=>'<p>'+esc(x.day)+' · '+esc(x.zone)+'구역 · '+esc(labels[x.action]||'원문 확인')+' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">제'+esc(x.number)+'호</a></p>').join('')+
+                '<p>공고 제목 기준입니다. 선박별 적용일과 쇄빙선 동행 조건은 공문에서 확인하세요. <a href="https://ampvanino.ru/vanino/rasporyazheniya-kapitana-porta/" target="_blank" rel="noopener">항만청 목록</a> · 확인 '+sourceTime(orders.at)+'</p></details>';
+        }
+        const archive=(group?.rows||[]).filter(x=>/^https:\/\/ewc\.org\.za\/wp-content\/uploads\/20\d\d\/\d\d\/BUSA-Cargo-Movement-Update-20\d\d-\d\d-\d\d\.pdf$/i.test(x.url));
+        if (!archive.length) return html;
+        const terminal=archive[archive.length-1].terminal, coal=terminal==='RBCT';
+        const heading={RBCT:'리처즈베이 석탄터미널',MPT:'더반 다목적 터미널',PECT:'포트엘리자베스 컨테이너 터미널'}[terminal];
+        if (!heading) return html;
+        const unique=Array.from(new Map(archive.map(x=>[x.day,x])).values()).sort((a,b)=>b.day.localeCompare(a.day));
+        const latest=unique[0];
+        const value=x=>coal?'석탄 약 '+(x.coal/10000).toLocaleString('ko-KR')+'만 톤/일':'정박 '+esc(x.anchorage)+'일 · 접안 '+esc(x.berth)+'일';
+        const current=!group.fallback && dayRecent(latest.day,10) && portAge(group.at,30);
+        html+='<details class="rm-port-observation"><summary>'+esc(heading)+' · '+esc(latest.day)+(current?'':' · 과거 기록')+'</summary>'+
+            '<p>'+(coal?'주간 일평균 석탄 처리량':'터미널별 평균 정박·접안 기간 · SAAFF의 AIS 집계')+'</p>'+
+            unique.map(x=>'<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.day)+'</a> · '+value(x)+'</p>').join('')+
+            '<p>이 터미널의 과거 실적입니다. 현재 벌크선 혼잡 등급에서는 제외합니다.<br>SAAFF / BUSA · EWC · '+(group.fallback?'이전 수집 ':'확인 ')+sourceTime(group.at)+'</p></details>';
+        return html;
     };
     const queueTag = s => {
         const g=queueGrade(s);
-        return g ? '<span class="rm-queue-grade" data-pressure="'+g+'">혼잡도 '+pressureNames[g]+(s.queue.jump?' · 급증':'')+' · '+shortDate(s.queue.day)+'</span>' : '';
+        return g ? '<span class="rm-queue-grade" data-pressure="'+g+'">혼잡도 '+pressureNames[g]+(s.queue.jump?' · 급증':'')+' · '+shortDate(s.queue.day)+'</span>' :
+            (s.iso==='RUS' || s.iso==='ZAF' ? '<small class="rm-small rm-dim">혼잡 보류 · '+esc(observationReason(s))+'</small>' : '');
     };
     const bulletinDetail = b => {
         if (!b) return '';
@@ -939,15 +1021,14 @@
                 (t?'<p>접안 실적 결합 시험 · 발행 '+t.issued+'건 중 같은 표본 '+t.paired+'건 비교 · 입력 부족 '+t.unavailable+'건 · 정정 제외 '+t.corrected+'건 · 기한 경과 미수신 '+t.overdue+'건</p>'+report:'')+'</details>';
         }).join('');
     };
-    const queueDetail = s => {
+    const queueDetail = (s,evidence) => {
         const q=s.queue, grade=queueGrade(s);
-        if (!q) return '<p class="rm-small rm-dim">혼잡도 판단 보류 · '+
-            (s.activity?.flow ? '기항 통계만으로 현재 대기 척수를 알 수 없습니다.' : '비교할 정박·대기 자료 부족')+'</p>';
+        if (!q) return evidence ? '' : '<p class="rm-small rm-dim">혼잡도 판단 보류 · '+esc(observationReason(s))+'</p>';
         const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
         const pending=q.records.filter(r=>!r.excluded && r.actual==null);
         const excluded=q.records.filter(r=>r.excluded).length;
         const issued=pending.filter(r=>r.target>=today).length;
-        const reason=grade?'':s.report?.comparison?' · 집계 불일치':s.radar?.unclassifiedAnchor?' · 선종 미분류 정박선 포함':!q.live?' · 유효한 최신 관측 없음':q.n<30?' · 비교 표본 '+q.n+'/30일':' · 관측 변동 부족';
+        const reason=grade?'':' · '+esc(observationReason(s));
         const percent=(hit,n)=>n?Math.round(hit*100/n)+'% ('+hit+'/'+n+')':'표본 없음';
         const adjusted=a=>{
             if (!a?.original) return '';
@@ -1003,7 +1084,11 @@
             const values=data.coverage[iso];
             if (!values) return '';
             const [n,wx,flow,ops,stations,seen]=values;
-            return '<p>'+name+' '+n+'곳 · 선박 운영자료 '+ops+'/'+n+'곳 ('+Math.round(100*ops/n)+'%)<br>접안 기상 '+wx+' · 기항 통계 '+flow+' · 인근 관측 '+seen+'/'+stations+'</p>';
+            const members=Object.values(data.ports||{}).filter(s=>s.iso===iso);
+            const eligible=members.filter(queueGrade).length;
+            const fresh=members.filter(queueObserved).length;
+            return '<p>'+name+' '+n+'곳 · 선박 운영자료 '+ops+'/'+n+'곳 ('+Math.round(100*ops/n)+'%)'+
+                (members.length===n?'<br>유효한 대기·정박 관측 '+fresh+'곳 · 혼잡 등급 '+eligible+'곳':'')+'<br>접안 기상 '+wx+' · 기항 통계 '+flow+' · 인근 관측 '+seen+'/'+stations+'</p>';
         });
         return '<details><summary>6개국 항만별 자료 확보율</summary>'+rows.join('')+
             '<p>검사 당시 유효한 자료입니다. 선박 운영자료는 정박 명단·일정·출항 신고·벌크선 AIS 중 하나 이상입니다. 인근 관측은 지정 관측소가 있는 항만만 집계합니다.</p></details>';
@@ -1363,7 +1448,8 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${oldVisits(site)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
+        const evidence=evidenceDetail(site);
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site,evidence)}${evidence}${localReports(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${oldVisits(site)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];

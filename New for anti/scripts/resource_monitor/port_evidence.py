@@ -13,6 +13,7 @@ import port_movements
 import port_regional
 import port_lineups
 import port_coverage
+import port_local_sources
 import port_bulletins
 import port_queue
 import port_visits
@@ -245,6 +246,7 @@ def stats(rows):
     base = [median(s) for s in zip(*weeks[1:])]
     pct = [round((a / b - 1) * 100, 1) if b else None for a, b in zip(weeks[0], base)]
     return dict(
+        dailyBulk=port_local_sources.dry_bulk(rows, end),
         end=str(end),
         start=str(end - timedelta(days=6)),
         history=history[::-1],
@@ -370,6 +372,7 @@ def weekly(ports, previous, now):
             if revision and all(
                 ports[k].get("activity", {}).get("revision") == revision
                 and "flow" in ports[k].get("activity", {})
+                and (iso not in ("RUS", "ZAF") or "dailyBulk" in ports[k]["activity"])
                 for k in ids
             ):
                 return
@@ -384,6 +387,11 @@ def weekly(ports, previous, now):
                     revision=revision,
                     slug=slug,
                     flow=port_movements.flow(series),
+                    **(
+                        dict(dailyBulk=series["dailyBulk"])
+                        if iso in ("RUS", "ZAF")
+                        else {}
+                    ),
                     end=series["end"],
                     label=label,
                     last=series["weeks"][-1],
@@ -541,6 +549,7 @@ def enrich(result, previous, now):
     port_regional.collect(ports, old, now)
     port_lineups.collect(ports, old, now, compare_samples)
     port_bulletins.collect(ports, old, now)
+    port_local_sources.collect(ports, old, now)
     port_queue.collect(ports, old, now)
     port_coverage.observe(ports, now)
     result["coverage"] = port_coverage.coverage(ports, old, now)

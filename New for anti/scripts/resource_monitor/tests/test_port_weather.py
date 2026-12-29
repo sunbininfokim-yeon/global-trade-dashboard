@@ -1725,3 +1725,74 @@ D. BERTHING MOVEMENTS"""
         self.assertFalse(ledger["outlook"])
         self.assertEqual(first["serviceTrial"], frozen[0]["serviceTrial"])
         self.assertEqual(issued["port883"]["queue"]["records"], frozen)
+
+
+class RegionalSourceTest(unittest.TestCase):
+    now = datetime(2026, 12, 29, 22, tzinfo=timezone.utc)
+
+    def test_bulk_zero_requires_complete_daily_window(self):
+        from datetime import timedelta
+        import port_evidence as evidence
+
+        end = self.now.date()
+        rows = {end - timedelta(days=i): [int(i >= 7), 1, 2] for i in range(63)}
+        result = evidence.stats(rows)["dailyBulk"]
+        self.assertEqual(result["week"], 0)
+        self.assertEqual(result["previous"], [7] * 8)
+        self.assertEqual(result["days"], 21)
+        self.assertEqual(result["last"], "2026-12-22")
+        del rows[end - timedelta(days=1)]
+        with self.assertRaises(KeyError):
+            evidence.stats(rows)
+
+    def test_ice_order_zone_and_refresh(self):
+        import port_local_sources as local
+
+        def notice(number, day, zone):
+            return (
+                f'<p><a href="https://ampvanino.ru/wp-content/uploads/2026/12/{number}-kmp.pdf">'
+                f"капитана морского порта Ванино № {number}/КМП от {day} "
+                f"о введении ограничений ледового плавания на участке № {zone}</a></p>"
+            )
+
+        latest = notice(35, "29.12.2026", 1)
+        older = notice(32, "09.12.2026", 3)
+        page = (
+            latest + older + notice(31, "08.12.2026", 1) + notice(36, "31.12.2026", 2)
+        )
+        data = local.vanino(page, self.now)
+        self.assertEqual([r["number"] for r in data["items"]], [35, 32])
+        with self.assertRaises(ValueError):
+            local.vanino(latest.replace("ampvanino.ru", "example.com"), self.now)
+        sites = {"port187": {}}
+        with patch.object(local, "fetch", return_value=latest):
+            local.collect(sites, {"port187": {"iceNotices": data}}, self.now)
+        self.assertEqual(sites["port187"], {"iceNotices": dict(data, fallback=True)})
+
+    def test_za_terminal_metric_dates(self):
+        import port_local_sources as local
+
+        url = (
+            local.EWC
+            + "wp-content/uploads/2026/12/BUSA-Cargo-Movement-Update-2026-12-13.pdf"
+        )
+        raw = (
+            "www.saaff.org.za www.busa.org.za Cargo Movement Update Date: 13 December 2026 Weekly "
+            "Richards Bay At RBCT, t he daily average coal throughput for the week increased to "
+            "216,000 tons of coal per day. Average Time at Anchorage (days) Average Time at Berth (days) "
+            "Durban DCT 11.5 4.4 Durban MPT 10.3 2.7 Port Elizabeth PECT 1.4 1.4 "
+            "Source: Calculated from Marine Traffic AIS data, 2026 . Updated 15/12/2026"
+        )
+        result = local.saaff(raw, url, self.now)
+        self.assertEqual(result["port1099"]["coal"], 216000)
+        self.assertEqual(result["port311"]["day"], "2026-12-15")
+        self.assertEqual(result["port311"]["week"], "2026-12-13")
+        self.assertEqual(result["port311"]["anchorage"], 10.3)
+        self.assertEqual(result["port948"]["terminal"], "PECT")
+        self.assertEqual(
+            set(local.saaff(raw.replace("15/12", "31/12"), url, self.now)), {"port1099"}
+        )
+        with self.assertRaises(ValueError):
+            local.saaff(raw.replace("13 December", "6 December"), url, self.now)
+        with self.assertRaises(ValueError):
+            local.saaff(raw, url.replace("ewc.org.za", "example.org"), self.now)

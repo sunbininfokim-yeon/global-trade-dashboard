@@ -382,3 +382,38 @@ test('Fixed daily count, live reading, paired service outcomes and archived visi
     assert.match(X.wxDetails(fi,'weather'),/당시 56일 출항 10건/);
     f.visitReference=ref;
 });
+
+test('Terminal reports, zero calls and ice orders retain their own scope and date',()=>{
+    const file=X.peek('port_weather_v1.json');
+    hour=Date.parse(file.checked_at)/1000;
+    const draw=id=>X.wxDetails(X.wxPorts().find(p=>p.portid===id),'weather');
+    const old={...file.ports};
+    try {
+        const ru=file.ports.port1374={...old.port1374,queue:null,activity:{...old.port1374.activity,
+            end:'2026-12-18',dailyBulk:{week:0,last:'2026-12-05',days:4,previous:[1,1,1,1,2,2,2,2]}}};
+        assert.match(draw('port1374'),/건화물 기항 0회/);
+        assert.match(draw('port1374'),/중앙값 1.5회/);
+        delete ru.activity.dailyBulk;
+        assert.doesNotMatch(draw('port1374'),/건화물 기항 0회/);
+        const za=file.ports.port1099={...old.port1099,queue:null,saWeekly:{at:file.checked_at,rows:[
+            {day:'2026-12-13',coal:216000,terminal:'RBCT',url:'https://ewc.org.za/wp-content/uploads/2026/12/BUSA-Cargo-Movement-Update-2026-12-13.pdf'}]}};
+        assert.match(draw('port1099'),/2026-12-13 · 과거 기록/);
+        assert.match(draw('port1099'),/21.6만 톤/);
+        assert.doesNotMatch(draw('port1099'),/rm-queue-grade|undefined/);
+        za.saWeekly.rows[0].url='https://example.org/report.pdf';
+        assert.doesNotMatch(draw('port1099'),/21.6만 톤/);
+        file.ports.port187={...old.port187,iceNotices:{at:file.checked_at,items:[
+            {day:'2026-12-29',zone:'1',action:'introduce',number:35,url:'https://ampvanino.ru/wp-content/uploads/2026/12/35-kmp.pdf'}]}};
+        assert.match(draw('port187'),/1구역 · 빙해 운항 제한 도입/);
+        const ais=file.ports.port1095={...old.port1095,aisSource:{code:'TEST'},
+            radar:{...old.port1095.radar,buckets:{},at:file.checked_at,bulk:2,cargo:3,anchor:2,unclassifiedAnchor:1},
+            queue:{...old.port1095.queue,live:true,count:2,n:4,day:file.checked_at.slice(0,10),grade:4}};
+        assert.match(draw('port1095'),/정박선 선종 확인 필요/);
+        assert.doesNotMatch(draw('port1095'),/혼잡도 추정 · 혼잡/);
+        ais.radar.unclassifiedAnchor=0;
+        ais.queue.grade=null;
+        assert.match(draw('port1095'),/비교 표본 4\/30일/);
+    } finally {
+        Object.assign(file.ports,old);
+    }
+});

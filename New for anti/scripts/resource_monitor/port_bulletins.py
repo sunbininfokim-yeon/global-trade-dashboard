@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from port_movements import Page, fetch
+import port_local_sources as local
 
 PARADIP = "https://paradipport.gov.in/traffic/"
 BAHIA = "https://puertobahiablanca.com/situacion_operativa/posicion.pdf"
@@ -220,8 +221,11 @@ def extract(raw):
     from pypdf import PdfReader
 
     pdf = PdfReader(io.BytesIO(raw))
-    if not 1 <= len(pdf.pages) <= 18:
+    cargo = len(sys.argv) > 2 and sys.argv[2] == "weekly-za"
+    if not 1 <= len(pdf.pages) <= (30 if cargo else 18):
         raise ValueError("page count")
+    if cargo:
+        return " ".join(" ".join(page.extract_text().split()) for page in pdf.pages)
     return "\n".join(
         " ".join(line.split())
         for page in pdf.pages
@@ -256,7 +260,8 @@ def read(url, lib):
     if not raw.startswith(b"%PDF"):
         raise ValueError("not PDF")
     return subprocess.check_output(
-        [sys.executable, "-B", __file__, lib],
+        [sys.executable, "-B", __file__, lib]
+        + (["weekly-za"] if local.PDF.fullmatch(url) else []),
         input=raw,
         timeout=18,
         env={"PATH": os.defpath, "PYTHONIOENCODING": "utf-8"},
@@ -309,8 +314,14 @@ def update(pid, now, lib, previous):
 
 def collect(ports, old, now):
     targets = PORTS.keys() & ports.keys()
-    if not targets:
+    week = local.TERMINALS.keys() & ports.keys()
+    if not targets and not week:
         return
+    for k in week:
+        ports[k].pop("saWeekly", None)
+        prev = old.get(k, {}).get("saWeekly")
+        if prev:
+            ports[k]["saWeekly"] = dict(prev, fallback=True)
     for k in targets:
         prev = old.get(k, {}).get("bulletin")
         ports[k].pop("bulletin", None)
@@ -345,7 +356,12 @@ def collect(ports, old, now):
             except (OSError, subprocess.SubprocessError):
                 print("::warning::PDF reader unavailable")
                 return
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            weekly = (
+                pool.submit(local.reports, old, now, lambda url: read(url, lib))
+                if week
+                else None
+            )
             jobs = {
                 k: pool.submit(update, k, now, lib, old.get(k, {}).get("bulletin", {}))
                 for k in targets
@@ -355,6 +371,14 @@ def collect(ports, old, now):
                     ports[pid]["bulletin"] = job.result()
                 except Exception as exc:
                     print(f"::warning::bulletin {pid} {type(exc).__name__}")
+
+            if weekly:
+                try:
+                    for pid, group in weekly.result().items():
+                        if pid in week:
+                            ports[pid]["saWeekly"] = group
+                except Exception as exc:
+                    print(f"::warning::SAAFF {type(exc).__name__}")
 
 
 if __name__ == "__main__":
