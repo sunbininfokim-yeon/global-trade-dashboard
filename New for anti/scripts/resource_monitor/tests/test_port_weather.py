@@ -1058,6 +1058,91 @@ class CoverageTest(unittest.TestCase):
 class QueueTest(unittest.TestCase):
     today = "2026-12-29"
 
+    def test_durban_board_is_independent_and_stale_totals_are_withheld(self):
+        import port_regional as r, port_queue as q
+
+        now = datetime(2026, 12, 29, 11, tzinfo=timezone.utc)
+        board = """Durban 17 at anchor · 34 at the quay · 15 moving
+        Cape Town 3 at anchor · 20 at the quay · 3 moving
+        Latest report 6 days ago AIS, 92 ships heard"""
+        old = r.durban_sample(board, now)
+        self.assertEqual(old["ageMinutes"], 8640)
+        self.assertNotIn("anchored", old)
+        fresh = r.durban_sample(board.replace("6 days", "19 min"), now)
+        self.assertEqual(fresh["anchored"], 17)
+        self.assertIsNone(q.facts("port311", {"durbanSample": fresh}, now))
+        for bad in ("92 ships", "Durban", "6 days"):
+            with self.assertRaises(ValueError):
+                r.durban_sample(board.replace(bad, "?"), now)
+
+    def test_registry_size_and_class_disagreements(self):
+        import port_baltic as b, port_movements as m
+
+        def row(code, weight):
+            return dict(
+                imoLloyds=1234567,
+                vesselConstruction=dict(vesselTypeCode=code),
+                vesselDimensions=dict(deathWeight=weight),
+            )
+
+        self.assertEqual(m.sizes([row(60, 54000), row(50, 54000)]), {})
+        self.assertEqual(m.sizes([row(60, 54000), row(60, 58000)]), {})
+        sizes = m.sizes([row(60, 54000)])
+        self.assertEqual(b.merge_sizes({}, sizes)["1234567"], [54000])
+        self.assertEqual(b.merge_sizes({"1234567": [58000]}, sizes)["1234567"], [None])
+
+    def test_paired_adjustment_does_not_count_old_trials_as_misses(self):
+        import port_queue as q
+
+        def score(y, t):
+            return dict(
+                actual=y,
+                cuts=[2, 5, 8, 12],
+                estimate=6,
+                base=8,
+                trial=dict(version=1, scheduled=t),
+            )
+
+        rows = [
+            score(15, dict(alarm=True)),
+            score(3, dict(alarm=True, adjusted=False)),
+            score(9, dict(alarm=False, adjusted=False)),
+        ]
+        result = q.port_alerts.evaluate_alerts(rows)["scheduled"]
+        self.assertEqual(result["n"], 3)
+        adj = result["adjusted"]
+        self.assertEqual((adj["n"], adj["cost"], adj["original"]["cost"]), (2, 3, 4))
+        self.assertEqual(adj["original"]["confirmed"], 0)
+        self.assertEqual(result["confirmed"], 1)
+        rows[1]["scheduleExcluded"] = True
+        self.assertEqual(
+            q.port_alerts.evaluate_alerts(rows)["scheduled"]["adjusted"]["n"], 1
+        )
+
+    def test_earlier_port_authority_archive_scored_separately(self):
+        import json, port_queue as q, port_bulletins as b
+        from pathlib import Path
+
+        earlier = json.loads(
+            (Path(__file__).parent / "fixtures/paradip_jun_sep_2026.json").read_text()
+        )
+        training = json.loads(q.SEED.read_text())["port883"]
+        series = {d: n for d, n, e, url in earlier}
+        eta = {d: e for d, n, e, url in earlier if e is not None}
+        self.assertEqual(len(series), 81)
+        self.assertLess(max(series), min(d for d, n, url in training))
+        self.assertTrue(all(b.DTR.fullmatch(url) for d, n, e, url in earlier))
+        rows = q.replay_records(series, eta)
+        self.assertEqual(len(rows), 135)
+        for row in rows:
+            past = {k: v for k, v in series.items() if k <= row["observed"]}
+            self.assertEqual(row["trial"], q.port_alerts.analogs(past, row, eta))
+        result = q.port_alerts.evaluate_alerts(rows)["scheduled"]
+        a = result["adjusted"]
+        self.assertEqual((result["false"], a["false"]), (17, 4))
+        self.assertEqual((result["confirmed"], a["confirmed"]), (5, 1))
+        self.assertEqual((result["cost"], a["cost"], a["silent"]), (61, 62, 61))
+
     def test_jump_followup_frozen_cut_late_or_corrected_report(self):
         import port_queue as q
 

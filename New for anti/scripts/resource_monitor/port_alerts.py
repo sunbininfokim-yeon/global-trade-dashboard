@@ -7,6 +7,7 @@ from statistics import median
 # Trial costs, not estimates of commercial loss.
 BUSY, SEVERE, FALSE = 3, 5, 1
 VERSION = 1
+PRIOR_WEIGHT = 12
 
 
 def jump(series, day, cuts):
@@ -50,6 +51,14 @@ def analogs(series, record, expected):
     if len(pairs) < 12:
         return None
 
+    # Shrink a small group of neighbours toward the port's own 90-day
+    # prevalence. Neither the current count nor future targets enter this prior.
+    history = [n for d, n in series.items() if start <= d < day]
+    busy, severe = record["cuts"][2:]
+    prior_margin = sum(
+        SEVERE if n >= severe else BUSY if n >= busy else -FALSE for n in history
+    )
+
     def score(inputs):
         # Scale each feature by its historical median absolute deviation.
         for values, current in inputs:
@@ -64,16 +73,24 @@ def analogs(series, record, expected):
         distances = [sum(x) for x in zip(*score(features))]
         radius = sorted(distances)[11]
         targets = [r[2] for r, dist in zip(rows, distances) if dist <= radius]
-        busy, severe = record["cuts"][2:]
         b = sum(busy <= y < severe for y in targets)
         s = sum(y >= severe for y in targets)
-        alarm = BUSY * b + SEVERE * s > FALSE * (len(targets) - b - s)
-        return {"n": len(targets), "busy": b, "severe": s, "alarm": alarm}
+        margin = BUSY * b + SEVERE * s - FALSE * (len(targets) - b - s)
+        raw = {"n": len(targets), "busy": b, "severe": s, "alarm": margin > 0}
+        if len(history) >= 30:
+            raw["adjusted"] = margin * len(history) + PRIOR_WEIGHT * prior_margin > 0
+        return raw
 
     result = {"version": VERSION, "counts": trial(pairs, False)}
     paired = [r for r in pairs if r[0] in expected]
     if day in expected and len(paired) >= 12:
         result.update(scheduled=trial(paired, True), expected=expected[day])
+    if len(history) >= 30:
+        result["prior"] = {
+            "n": len(history),
+            "margin": prior_margin,
+            "weight": PRIOR_WEIGHT,
+        }
     return result
 
 
@@ -96,30 +113,42 @@ def evaluate_alerts(rows):
             actual = r["actual"]
             penalty = loss(5 if actual >= severe else 4 if actual >= busy else 0)
             pairs.append(
-                (penalty, trial[key]["alarm"], r["estimate"] >= busy, r["base"] >= busy)
+                (
+                    penalty,
+                    trial[key]["alarm"],
+                    r["estimate"] >= busy,
+                    r["base"] >= busy,
+                    trial[key].get("adjusted"),
+                )
             )
         if not pairs:
             continue
 
-        def cost(index, pairs=pairs):
-            return sum(
-                FALSE if p[index] and not p[0] else p[0] if not p[index] else 0
-                for p in pairs
-            )
-
-        confirmed = sum(bool(p[0]) and p[1] for p in pairs)
-        false = sum(not p[0] and p[1] for p in pairs)
-        missed = sum(bool(p[0]) and not p[1] for p in pairs)
-        severe = sum(p[0] == SEVERE and not p[1] for p in pairs)
-        output[key] = {
-            "n": len(pairs),
-            "confirmed": confirmed,
-            "false": false,
-            "missed": missed,
-            "severeMissed": severe,
-            "cost": cost(1),
-            "point": cost(2),
-            "persistence": cost(3),
-            "silent": sum(p[0] for p in pairs),
-        }
+        output[key] = scores(pairs, 1)
+        # Older issues have no frozen adjusted decision. Compare only the
+        # intersection, never treating an unavailable trial as a negative.
+        common = [p for p in pairs if p[4] is not None]
+        if common:
+            adjusted = scores(common, 4)
+            adjusted["original"] = scores(common, 1)
+            output[key]["adjusted"] = adjusted
     return output
+
+
+def scores(pairs, index):
+    def cost(i):
+        return sum(
+            FALSE if p[i] and not p[0] else p[0] if not p[i] else 0 for p in pairs
+        )
+
+    return {
+        "n": len(pairs),
+        "confirmed": sum(bool(p[0]) and p[index] for p in pairs),
+        "false": sum(not p[0] and p[index] for p in pairs),
+        "missed": sum(bool(p[0]) and not p[index] for p in pairs),
+        "severeMissed": sum(p[0] == SEVERE and not p[index] for p in pairs),
+        "cost": cost(index),
+        "point": cost(2),
+        "persistence": cost(3),
+        "silent": sum(p[0] for p in pairs),
+    }

@@ -261,7 +261,19 @@ def winter(payload, now, fi):
     return result
 
 
-def collect(ports, calls, fi):
+def merge_sizes(ships, sizes):
+    # Static registry entries are independently verified. Leave contradictory
+    # DWT unbanded and let radar handle conflicts with known non-bulk classes.
+    merged = dict(ships)
+    for imo, weight in sizes.items():
+        if not re.fullmatch("[1-9][0-9]{6}", imo):
+            continue
+        existing = ships.get(imo, [None])[0]
+        merged[imo] = [weight if existing in (None, weight) else None]
+    return merged
+
+
+def collect(ports, calls, fi, sizes=None):
     for code, pid in {**fi, **OTHER}.items():
         if "port" + pid in ports:
             ports["port" + pid]["aisSource"] = dict(code=code)
@@ -291,7 +303,7 @@ def collect(ports, calls, fi):
                 vessels.result(),
                 datetime.now(timezone.utc),
                 ports,
-                ships,
+                merge_sizes(ships, sizes or {}),
                 fi,
             ).items():
                 ports[pid]["radar"] = value

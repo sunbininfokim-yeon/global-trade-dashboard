@@ -209,13 +209,17 @@ def collect(ports, old, now):
 
 def sizes(rows):
     by = defaultdict(set)
+    conflict = set()
     for v in rows:
-        if (v.get("vesselConstruction") or {}).get("vesselTypeCode") != 60:
+        code = (v.get("vesselConstruction") or {}).get("vesselTypeCode")
+        if code != 60:
+            if code is not None:
+                conflict.add(str(v.get("imoLloyds")))
             continue
         n = (v.get("vesselDimensions") or {}).get("deathWeight")
         if v.get("imoLloyds") and isinstance(n, (int, float)) and 0 < n < 500000:
             by[str(v["imoLloyds"])].add(n)
-    return {k: next(iter(v)) for k, v in by.items() if len(v) == 1}
+    return {k: next(iter(v)) for k, v in by.items() if len(v) == 1 and k not in conflict}
 
 
 def turnover(visits, now, dwt):

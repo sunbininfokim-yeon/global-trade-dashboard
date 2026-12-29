@@ -286,9 +286,51 @@ def fetch_geraldton(now):
     return geraldton(raw, now)
 
 
+DURBAN_AIS = "https://dues.co.za/vessel-finder"
+
+
+def durban_sample(html, now):
+    """Public aggregate only. The relative age applies to the entire feed."""
+    text = " ".join(" ".join(Page(html).words).split())
+    report = re.findall(
+        r"Latest report (\d+) (min|minute|hour|day|hr)s? ago AIS, (\d+) ships heard",
+        text,
+    )
+    if len(report) != 1:
+        raise ValueError("missing AIS age")
+    number, unit, heard = report[0]
+    scale = {"min": 1, "minute": 1, "hr": 60, "hour": 60, "day": 1440}[unit]
+    totals = {}
+    for name in ("Durban", "Cape Town"):
+        rows = re.findall(
+            name + r" (\d+) at anchor · (\d+) at the quay · (\d+) moving", text
+        )
+        if len(rows) != 1:
+            raise ValueError("missing or duplicate port totals")
+        totals[name] = list(map(int, rows[0]))
+    if not int(heard) or sum(sum(v) for v in totals.values()) != int(heard):
+        raise ValueError("AIS total mismatch")
+    # A relative age is not a vessel timestamp. Never pass it to the queue engine.
+    sample = dict(at=now.isoformat(), ageMinutes=int(number) * scale)
+    if sample["ageMinutes"] < 60:
+        sample["anchored"], sample["quay"], sample["moving"] = totals["Durban"]
+    return sample
+
+
+def durban_update(site, previous, job, now):
+    site.pop("durbanSample", None)
+    try:
+        site["durbanSample"] = durban_sample(job.result(), now)
+    except Exception as exc:
+        print(f"::warning::Durban AIS {type(exc).__name__}")
+        if previous.get("durbanSample"):
+            site["durbanSample"] = dict(previous["durbanSample"], fallback=True)
+
+
 def collect(ports, old, now):
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {}
+        durban = pool.submit(fetch, DURBAN_AIS) if "port311" in ports else None
         # Both WA ports share a single schedule.
         if WEST.keys() & ports.keys():
             source = pool.submit(lambda: SouthernPage(fetch(AU)).props["vessels"])
@@ -320,3 +362,5 @@ def collect(ports, old, now):
                 print(f"::warning::regional {pid} {type(exc).__name__}")
                 if prev:
                     ports[pid]["regional"] = dict(prev, fallback=True)
+        if durban:
+            durban_update(ports["port311"], old.get("port311", {}), durban, now)

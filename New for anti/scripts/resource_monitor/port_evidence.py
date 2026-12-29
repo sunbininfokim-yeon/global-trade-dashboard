@@ -472,6 +472,7 @@ def enrich(result, previous, now):
     except Exception as exc:
         print(f"::warning::HDX index {type(exc).__name__}")
     payload = {}
+    dwt = {}
     try:
         if now >= port_visits.CUTOVER:
             payload = port_visits.visits(port_baltic.fetch, now)
@@ -514,7 +515,7 @@ def enrich(result, previous, now):
                 and timedelta(0) <= now - dt(cached["at"]) < timedelta(hours=30)
             ):
                 ports[pid]["portnet"] = dict(cached, fallback=True)
-    port_baltic.collect(ports, payload, FI)
+    port_baltic.collect(ports, payload, FI, dwt)
     for pid, site in ports.items():
         if site.get("aisSource"):
             compare_anchors(site, old.get(pid, {}), now)

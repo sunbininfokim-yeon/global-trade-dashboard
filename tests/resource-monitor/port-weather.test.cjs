@@ -325,7 +325,12 @@ test('Congestion pressure expires and historical replay is separate from verific
     assert.doesNotMatch(detail(),/급증 다음 날/);
     site.bulletin.expected3=14;
     site.queue.replay[0].trials={scheduled:{n:12,confirmed:1,missed:3,false:4,severeMissed:1,cost:15,point:14,persistence:14,silent:14}};
+    const scheduled=site.queue.replay[0].trials.scheduled;
+    scheduled.adjusted={n:10,original:{false:4,confirmed:1,missed:3,severeMissed:1,cost:15},
+        false:1,confirmed:0,missed:4,severeMissed:1,cost:15,silent:14};
     assert.match(detail(),/입항 일정 포함 · 12건/);
+    assert.match(detail(),/보정 · 같은 10건 비교/);
+    assert.match(detail(),/오경보 4 → 1건 · 적중 1 → 0건/);
     assert.match(detail(),/오경보 4건 · 놓침 3건/);
     assert.match(detail(),/입항 예정 MV 14척/);
     assert.match(detail(),/전일 대비 6척 급증/);
@@ -335,4 +340,21 @@ test('Congestion pressure expires and historical replay is separate from verific
     assert.doesNotMatch(X.wxSummary([p],'weather'),/혼잡도 혼잡/);
     assert.match(detail(),/혼잡도 추정 · 판단 보류/);
     site.queue=original; site.bulletin=saved;
+});
+
+test('Durban mixed AIS stays separate and expires',()=>{
+    const file=X.peek('port_weather_v1.json');
+    hour=Date.parse(file.checked_at)/1000;
+    const p=X.wxPorts().find(x=>x.portid==='port311');
+    const site=file.ports[p.portid],saved=site.durbanSample;
+    const detail=()=>X.wxDetails(p,'weather');
+    site.durbanSample={at:file.checked_at,ageMinutes:10,anchored:17,quay:34,moving:15};
+    assert.match(detail(),/수집 당시 정박 17척/);
+    assert.match(detail(),/벌크 혼잡도 산정에서 제외/);
+    site.durbanSample.ageMinutes=8640;
+    assert.doesNotMatch(detail(),/수집 당시 정박 17척/);
+    site.durbanSample.ageMinutes=10;
+    hour+=3700;
+    assert.doesNotMatch(detail(),/수집 당시 정박 17척/);
+    site.durbanSample=saved;
 });

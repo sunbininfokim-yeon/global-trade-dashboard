@@ -911,6 +911,16 @@
         return '<details class="rm-port-observation"><summary>'+source+' · '+esc(b.day)+(fresh?'':' · 과거 기록')+
             '</summary><p>'+body+'</p><p>'+(b.fallback?'갱신 실패 · 이전 수집 ':'수집 ')+sourceTime(b.at)+link+'</p></details>';
     };
+    const durbanAis = d => {
+        if (!d || !Number.isInteger(d.ageMinutes) || d.ageMinutes<0) return '';
+        const age=d.ageMinutes>=1440?Math.floor(d.ageMinutes/1440)+'일':d.ageMinutes>=60?Math.floor(d.ageMinutes/60)+'시간':d.ageMinutes+'분';
+        const show=!d.fallback && d.ageMinutes<60 && portAge(d.at,1) &&
+            [d.anchored,d.quay,d.moving].every(n=>Number.isInteger(n) && n>=0);
+        return '<details class="rm-port-observation"><summary>더반 보조 AIS · '+(show?'수집 당시 정박 '+d.anchored+'척':'최신 집계 보류')+
+            '</summary><p>'+ (d.fallback?'갱신 실패 · 이전 확인 ':'확인 ')+sourceTime(d.at)+' · 당시 전체 자료의 마지막 수신 약 '+age+' 전'+
+            (show?'<br>접안 '+d.quay+'척 · 이동 '+d.moving+'척':'')+
+            '<br>여러 선종을 포함해 벌크 혼잡도 산정에서 제외합니다. <a href="https://dues.co.za/vessel-finder" target="_blank" rel="noopener">Dues</a></p></details>';
+    };
     const queueDetail = s => {
         const q=s.queue, grade=queueGrade(s);
         if (!q) return '<p class="rm-small rm-dim">혼잡도 판단 보류 · '+
@@ -921,10 +931,20 @@
         const issued=pending.filter(r=>r.target>=today).length;
         const reason=grade?'':s.report?.comparison?' · 집계 불일치':s.radar?.unclassifiedAnchor?' · 선종 미분류 정박선 포함':!q.live?' · 유효한 최신 관측 없음':q.n<30?' · 비교 표본 '+q.n+'/30일':' · 관측 변동 부족';
         const percent=(hit,n)=>n?Math.round(hit*100/n)+'% ('+hit+'/'+n+')':'표본 없음';
+        const adjusted=a=>{
+            if (!a?.original) return '';
+            const before=a.original;
+            const pair=k=>before[k]+' → '+a[k];
+            return '<p><b>평소 혼잡 빈도로 보정 · 같은 '+a.n+'건 비교</b>'+
+                '<br>오경보 '+pair('false')+'건 · 적중 '+pair('confirmed')+'건'+
+                '<br>놓침 '+pair('missed')+'건 · 심각 놓침 '+pair('severeMissed')+'건'+
+                '<br>벌점 '+pair('cost')+'점 · 경보 없음 '+a.silent+'점'+
+                '<br>직전 90일 혼잡 빈도를 반영한 시험입니다. 실제 알림은 보류합니다.</p>';
+        };
         const trials=m=>Object.entries(m.trials||{}).map(([key,t])=>
             '<details><summary>시험 경보 · '+(key==='scheduled'?'입항 일정 포함':'척수만 사용')+' · '+t.n+'건</summary>'+
             '<p>적중 '+t.confirmed+'건 · 오경보 '+t.false+'건 · 놓침 '+t.missed+'건 (심각 '+t.severeMissed+'건)'+
-            '<br>같은 표본의 벌점 · 시험 '+t.cost+'점 / 기존 예측 '+t.point+'점 / 직전 값 유지 '+t.persistence+'점 / 경보 없음 '+t.silent+'점</p></details>').join('');
+            '<br>같은 표본의 벌점 · 시험 '+t.cost+'점 / 기존 예측 '+t.point+'점 / 직전 값 유지 '+t.persistence+'점 / 경보 없음 '+t.silent+'점</p>'+adjusted(t.adjusted)+'</details>').join('');
         const events=(q.jumps||[]).filter(x=>!x.excluded).slice().reverse();
         const observed=events.filter(x=>Number.isInteger(x.actual));
         const followed=observed.filter(x=>x.actual>=x.busy).length;
@@ -1317,7 +1337,7 @@
         const rows = available.slice(0, 8 * 24);
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
+        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
         if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
         const [, , , , period, berth, cargo] = now;
         const blocks = [];
