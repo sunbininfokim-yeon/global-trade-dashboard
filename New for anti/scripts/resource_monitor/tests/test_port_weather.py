@@ -1653,3 +1653,75 @@ D. BERTHING MOVEMENTS"""
         del counts[q.shift(day, -1)]
         s.score_events([record], counts, q.thresholds, q.prior, a.jump)
         self.assertEqual(s.summary([record], day)[0]["entered"]["n"], 0)
+
+    def test_full_paradip_issue_retry_and_target_match(self):
+        import copy
+        import json
+        import port_queue as q
+        from unittest.mock import patch
+
+        counts = json.loads(q.SEED.read_text())["port883"]
+        expected = json.loads(q.SEED.with_name("paradip_expected.json").read_text())
+        totals = json.loads(q.SEED.with_name("paradip_service.json").read_text())
+        reports = {d: (n, url) for d, n, url in counts}
+
+        def refresh(previous, observed, stamp):
+            now = datetime.fromisoformat(stamp)
+            waiting, url = reports[observed]
+            ports = {
+                "port883": dict(
+                    bulletin=dict(
+                        day=observed,
+                        anchor=waiting + 1,
+                        ready=waiting,
+                        url=url,
+                        at=stamp,
+                        expected3=expected.get(observed),
+                        kind="paradip",
+                        service=totals[observed],
+                    )
+                )
+            }
+            # Carry only archive reports that would have been visible at collection.
+            with patch.object(q, "SEED") as fixture:
+                fixture.read_text.return_value = json.dumps(
+                    {"port883": [x for x in counts if x[0] <= observed]}
+                )
+                fixture.with_name.return_value.read_text.return_value = json.dumps(
+                    expected
+                )
+                q.collect(ports, previous, now)
+            return ports
+
+        late = refresh({}, "2026-12-21", "2026-12-25T10:00:00+00:00")
+        self.assertFalse(late["port883"]["queue"]["records"])
+
+        issued = refresh({}, "2026-12-21", "2026-12-22T02:00:00+00:00")
+        records = issued["port883"]["queue"]["records"]
+        self.assertEqual([r["h"] for r in records], [3, 5, 7])
+        for r in records:
+            self.assertIn("serviceTrial", r)
+            self.assertEqual(r["sourceDigest"], totals["2026-12-21"]["digest"])
+            self.assertEqual(r["issuedAt"], "2026-12-22T02:00:00+00:00")
+            self.assertNotIn("actual", r)
+        frozen = copy.deepcopy(records)
+        retry = refresh(issued, "2026-12-22", "2026-12-22T09:00:00+00:00")
+        self.assertEqual(retry["port883"]["queue"]["records"], frozen)
+        target = refresh(retry, "2026-12-25", "2026-12-25T10:00:00+00:00")
+        ledger = target["port883"]["queue"]
+        first = ledger["records"][0]
+        self.assertEqual(first["actual"], reports["2026-12-25"][0])
+        self.assertNotIn("actual", ledger["records"][1])
+        paired = ledger["verification"][0]["service"]
+        self.assertEqual(paired["paired"], 1)
+        self.assertEqual(len(paired["scores"]), 5)
+        self.assertEqual(ledger["verification"][1]["service"]["paired"], 0)
+        self.assertIn("entered", first["events"])
+        self.assertEqual(paired["scores"]["combined"]["entered"]["n"], 1)
+        retry_target = refresh(target, "2026-12-25", "2026-12-25T11:00:00+00:00")
+        self.assertEqual(
+            retry_target["port883"]["queue"]["verification"], ledger["verification"]
+        )
+        self.assertFalse(ledger["outlook"])
+        self.assertEqual(first["serviceTrial"], frozen[0]["serviceTrial"])
+        self.assertEqual(issued["port883"]["queue"]["records"], frozen)
