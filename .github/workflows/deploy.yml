@@ -166,6 +166,34 @@ jobs:
             echo "ship=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # GitHub starts schedules hours late, but this workflow wakes about a hundred
+  # times a day. Each time, start the commodity news collection if it has not
+  # run for three hours. Separate from deploying: it never holds a deploy back.
+  news-clock:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: news-clock
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: tools/ops
+      - name: Start the news collection if it is due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/ops/news_clock.py
+
   deploy:
     needs: gate
     if: needs.gate.outputs.ship == 'true'

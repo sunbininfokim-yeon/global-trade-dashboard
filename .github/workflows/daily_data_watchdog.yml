@@ -27,7 +27,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Contract tests
-        run: python tools/ops/tests/test_data_freshness.py
+        run: |
+          python tools/ops/tests/test_data_freshness.py
+          python tools/ops/tests/test_news_clock.py
       - name: Check, re-run, report
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
