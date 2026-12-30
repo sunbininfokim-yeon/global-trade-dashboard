@@ -37,13 +37,17 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
-    let CC, study, loadingStudy;
+    let CC, study, fields, loadingStudy;
+    // The two study maps share one interface; at most one is open.
+    const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
-        import('./resource-monitor-study.js?v=4'),
-        import('./resource-monitor-ccus.js?v=6')
+        import('./resource-monitor-study.js?v=5'),
+        import('./resource-monitor-ccus.js?v=7'),
+        import('./resource-monitor-fields.js?v=1')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
+        fields = window.ResourceFields;
         return CC.load();
     }).catch(error => {
         loadingStudy = null;
@@ -584,7 +588,7 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
-        if (study?.active()) return [...out, study.layer(h)];
+        if (atlas()) return [...out, atlas().layer(h)];
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
@@ -1371,8 +1375,8 @@
     const renderLegend = () => {
         const el = ui.legend;
         if (!el) return;
-        if (study?.active()) {
-            el.innerHTML = `<div class="rm-leg">${study.legend()}</div>`;
+        if (atlas()) {
+            el.innerHTML = `<div class="rm-leg">${atlas().legend()}</div>`;
             el.classList.remove('hidden');
             return;
         }
@@ -1434,8 +1438,8 @@
         const pipe = ui.pipeKey ? P.find(ui.pipeKey) : null;
         const rail = railOn() && ui.railKey ? T.find(ui.railKey) : null;
         const zone = ui.view === 'potential' && ui.zoneId ? V.find(ui.commodity, ui.zoneId) : null;
-        if (study?.active()) {
-            html = study.panel();
+        if (atlas()) {
+            html = atlas().panel();
         } else if (zone) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${V.detailHtml(zone, ui.commodity, nameOf)}`;
         } else if (rail) {
@@ -1610,7 +1614,22 @@
     const loadingSets = new Set();
 
     // Opening anything else (a menu, a country, a site from the news pane) leaves the study map.
-    const leaveStudy = () => study?.toggle(false);
+    const leaveStudy = () => { study?.toggle(false); fields?.toggle(false); };
+    const openAtlas = (which) => {
+        leaveStudy();
+        which.toggle(true);
+        redraw();
+        ui.host.fitBounds(which.bounds());
+    };
+    const openFields = async (button) => {
+        if (!fields.ready()) {
+            const rows = await loadShard('NOR');
+            if (!ui.host.isActive()) return;
+            if (!Array.isArray(rows)) { button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
+            fields.install(rows, CC.areas());
+        }
+        openAtlas(fields);
+    };
     const selectCountry = async (iso) => {
         leaveStudy();
         ui.iso = iso || null;
@@ -1779,19 +1798,34 @@
             return;
         }
         if (t.hasAttribute('data-area-open')) {
-            study.toggle(true);
+            if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
+            openAtlas(study);
+            return;
+        }
+        if (t.hasAttribute('data-field-open')) { openFields(t); return; }
+        if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }
+        if (t.hasAttribute('data-field-list')) { fields.unpick(); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldPick) {
+            fields.pick(t.dataset.fieldPick);
             redraw();
-            ui.host.fitBounds(study.bounds());
+            ui.host.panTo(...fields.current().pos, 7);
+            return;
+        }
+        if (t.dataset.fieldSite) {
+            setCommodity('oil_gas');
+            openWorldPoint([t.dataset.fieldSite, '', 'NOR']);
             return;
         }
         if (t.hasAttribute('data-area-back')) {
-            study.toggle(false);
+            leaveStudy();
             redraw();
             if (ui.iso) flyToCountry(ui.iso);
             else ui.host.resetView();
             return;
         }
         if (t.dataset.areaPick) {
+            if (!study.active()) { leaveStudy(); study.focus('NOR', 'ep'); study.toggle(true); }
             study.pick(t.dataset.areaPick);
             redraw();
             const point = study.current();
@@ -1903,6 +1937,7 @@
         });
     };
     const onPanelChange = (e) => {
+        if (fields?.active() && fields.change(e.target)) { ui.keepScroll = true; redraw(); return; }
         if (study?.active() && study.change(e.target)) {
             redraw();
             const r = study.current();
@@ -2025,8 +2060,8 @@
     };
     const onMapClick = (info) => {
         if (!info?.object) return;
-        if (study?.active()) {
-            if (info.layer?.id === 'rm-study-wells') { study.pick(info.object.id); redraw(); }
+        if (atlas()) {
+            if (info.layer?.id.startsWith('rm-study-')) { atlas().pick(info.object.id); redraw(); }
             return;
         }
         if (D.pointOf(info)) { openWorldPoint(D.pointOf(info)); return; }
@@ -2071,8 +2106,8 @@
 
     const onMapHover = (info) => {
         const h = ui.host;
-        if (study?.active()) {
-            if (info.object && info.layer?.id === 'rm-study-wells') h.showTooltip(info,study.tooltip(info.object));
+        if (atlas()) {
+            if (info.object && info.layer?.id.startsWith('rm-study-')) h.showTooltip(info, atlas().tooltip(info.object));
             else h.hideTooltip();
             return;
         }

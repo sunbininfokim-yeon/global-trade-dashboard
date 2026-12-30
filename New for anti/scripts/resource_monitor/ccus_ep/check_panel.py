@@ -15,7 +15,7 @@ def route(req):
     name = urlparse(req.request.url).path.lstrip('/')
     if not name:
         req.fulfill(content_type='text/html', body='<div id="resource-monitor-content"></div><div id="resource-monitor-legend"></div>')
-    elif name in ('energy-carbon.html','energy-carbon.js','resource-monitor-study.js','policy-ccus.html','resource-monitor-ccus.js'):
+    elif name in ('energy-carbon.html','energy-carbon.js','resource-monitor-study.js','resource-monitor-fields.js','policy-ccus.html','resource-monitor-ccus.js'):
         req.fulfill(path=app/name)
     elif re.fullmatch(r'public/data/[\w./-]+\.json', name) and '..' not in name:
         if (app/name).is_file():
