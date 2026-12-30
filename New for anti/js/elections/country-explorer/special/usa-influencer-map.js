@@ -1,6 +1,6 @@
 import { escapeHtml, personLinkHtml } from '../../ui.js';
 import { influenceCases, recentFirst, stanceLabels } from './usa-influencers.js?v=4';
-import { influenceFeedHtml } from './usa-politics-news.js?v=usgeo13';
+import { influenceFeedHtml } from './usa-politics-news.js?v=usgeo14';
 
 // 사람이 원문을 확인한 날. 이날에서 180일이 지난 발언은 현재 입장처럼 보이지 않게 따로 표시한다.
 export const CHECKED = '2026-12-26';

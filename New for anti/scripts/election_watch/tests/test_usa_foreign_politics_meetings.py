@@ -70,7 +70,7 @@ class ForeignGovernmentMeetingsTest(unittest.TestCase):
                                  lambda _: atom, self.today)
         self.assertEqual(official[0]["sources"][0]["stream"], "official")
         rss = """<rss version="2.0"><channel><item><title>Serbia held a national security council meeting - Press</title>
-            <link>https://news.google.com/rss/articles/one</link><pubDate>Sun, 13 Dec 2026 13:00:00 GMT</pubDate>
+            <link>https://press.example/one</link><pubDate>Sun, 13 Dec 2026 13:00:00 GMT</pubDate>
             <source url="https://press.example">Press</source></item></channel></rss>"""
         press = search_entries({"locale": "US:en", "query": "meeting"}, lambda _: rss, self.today,
                                {"official_publishers": {}}, {"press.example": "Press"})
