@@ -38,7 +38,7 @@ CONTEXT_TERMS = [
     "regulation", "regulations", "regulatory", "rulebook", "policy", "sanctions", "ban",
     "critical mineral", "critical minerals", "strategic reserve",
     "levy", "export ban", "export duty", "export tax", "quota", "quotas",
-    "pungutan", "bea keluar", "harga referensi",
+    "pungutan", "bea keluar", "harga referensi", "RKAB", "kuota", "dipangkas",
     "생산", "수확", "수출", "수입", "재고", "가격", "전망", "출하",
     "produção", "producao", "safra", "colheita", "exportação", "exportacao",
     "estimada", "estimativa", "produccion", "producción",
@@ -70,6 +70,22 @@ def mine_wide_head(title: str) -> str:
     """The part of the headline that states a mining-wide step, or ''."""
     head = CAUSE.split(title or "", maxsplit=1)[0].strip()
     return head if MINE_WIDE.search(head) and MINE_STEP.search(head) and not NOT_MINES.search(title) else ""
+
+
+# Indonesia's yearly output approvals. A headline that names no ore is about the two that dominate them.
+RKAB = re.compile(r"\bRKAB\b")
+RKAB_GOODS = ["nickel", "thermal_coal"]
+# A charge on Indonesian miners at large (PMK 95/2026, a 60% state take): the ores its reports name.
+IDN_LEVY = re.compile(r"(?=.*\bIndonesian?\b)(?=.*\b(?:miners?|mining|mines)\b)(?=.*\b(?:lev(?:y|ies)|royalt(?:y|ies)|windfall|state (?:take|revenue))\b)|\bPMK 95\b", re.I)
+IDN_LEVY_GOODS = ["nickel", "thermal_coal", "copper", "tin"]
+
+
+def unnamed_goods(title: str, publisher_url: Optional[str], outlets: Dict[str, List[str]]) -> List[str]:
+    """Commodities for a headline that names none: the outlet's own market, else what the Indonesian rule covers."""
+    from .newsfilter import registrable_domain
+    own = outlets.get(registrable_domain(publisher_url or ""))
+    title = title or ""
+    return list(own or (RKAB_GOODS if RKAB.search(title) else IDN_LEVY_GOODS if IDN_LEVY.search(title) else []))
 
 
 def compile_terms(terms: Sequence[str]) -> List[re.Pattern[str]]:

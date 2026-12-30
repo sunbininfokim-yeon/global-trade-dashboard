@@ -358,12 +358,15 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
     </article>`;
 };
 
-const sourcesHtml = (data, stream, institution) => {
+const creditHtml = (data, stream) => data.search_through && stream === 'news'
+    ? `<p class="elections-panel-note">기사 검색: <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project ↗</a>. 제목과 링크만 싣고, 기사 권리는 각 언론사에 있습니다.</p>` : '';
+
+export const sourcesHtml = (data, stream, institution) => {
     const specific = data.executive_institutions?.[institution];
     const sources = data.sources.filter((source) => streamOf(source) === stream
         && (institution === 'no10' ? source.id === 'no10' : !specific || source.institutions?.includes(institution)));
-    if (!sources.length) return '';
-    return `<details class="elections-disclosure">
+    if (!sources.length) return creditHtml(data, stream);
+    return `${creditHtml(data, stream)}<details class="elections-disclosure">
         <summary>수집 출처 ${sources.length}개</summary>
         <ul class="usa-politics-news-sources">${sources.map((source) => {
             const url = safeUrl(source.feed_url);

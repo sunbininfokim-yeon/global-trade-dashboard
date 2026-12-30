@@ -12,6 +12,7 @@ from unicodedata import combining, normalize as unicode_normalize
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
+from gdelt_headlines import SEARCH
 from usa_politics_geography import ALIASES, GEOGRAPHY, counterpart_regions
 
 CONFIG = Path(__file__).with_name("config") / "usa_foreign_government_meetings.json"
@@ -249,10 +250,9 @@ def official_entries(source, reader, today):
 
 
 def search_entries(source, reader, today, config, publishers):
-    country, language = source["locale"].split(":")
-    params = {"q": f"({source['query']}) when:{WINDOW_DAYS}d", "gl": country,
-              "hl": f"{language}-{country}", "ceid": source["locale"]}
-    root = ET.fromstring(reader(f"https://news.google.com/rss/search?{urlencode(params)}"))
+    language = source["locale"].split(":")[1]
+    params = {"q": f"({source['query']}) when:{WINDOW_DAYS}d", "lang": language}
+    root = ET.fromstring(reader(SEARCH + urlencode(params)))
     if root.find("channel") is None:
         raise ValueError("Expected search RSS")
     official = config["official_publishers"]
@@ -265,7 +265,7 @@ def search_entries(source, reader, today, config, publishers):
         gov = official.get(domain)
         title = clean(item.findtext("title", "")).removesuffix(" - " + (origin.text or "").strip())
         link = urlsplit(item.findtext("link", ""))
-        if (not gov and domain not in publishers) or link.scheme != "https" or link.netloc != "news.google.com" or not link.path.startswith("/rss/articles/"):
+        if (not gov and domain not in publishers) or link.scheme != "https" or not f".{(link.hostname or '').removeprefix('www.')}".endswith("." + domain):
             continue
         posted_text = item.findtext("pubDate", "")
         try:
@@ -311,9 +311,7 @@ def official_feed(source, reader, today):
 
 
 def source_rank(source):
-    link = urlsplit(source["url"])
-    return (source["stream"] == "official", source["published_date"], PHASE_ORDER[source["status"]],
-            link.hostname != "news.google.com")
+    return source["stream"] == "official", source["published_date"], PHASE_ORDER[source["status"]]
 
 
 def merge_meetings(previous, candidates, today):
@@ -326,7 +324,13 @@ def merge_meetings(previous, candidates, today):
         current["urgent"] |= row["urgent"]
         if not current.get("incident"):
             current["incident"] = row.get("incident")
-        by_url = {source["url"]: source for source in [*current["sources"], *row["sources"]]}
+        # Google News RSS 는 재배포를 금지하므로 예전 수집분의 링크를 이어 쓰지 않는다.
+        by_url = {source["url"]: source for source in [*current["sources"], *row["sources"]]
+                  if urlsplit(source["url"]).hostname != "news.google.com"}
+        if not by_url:
+            if not current["sources"]:
+                del meetings[row["id"]]
+            continue
         ranked = sorted(by_url.values(), key=source_rank, reverse=True)[:MAX_SOURCE_LINKS]
         current["sources"] = ranked
         current["status"] = ranked[0]["status"]

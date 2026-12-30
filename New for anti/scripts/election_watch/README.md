@@ -239,6 +239,11 @@ python3 'New for anti/scripts/election_watch/refresh_gbr_politics_news.py'
 - 인물과 매체는 [설정](config/usa_influencer_news.json)에서 고친다. 성만 나온 제목은 미국 정치 낱말이 함께 있을 때만 받는다.
 - Google News RSS는 개인용 피드 리더 밖의 사용을 금지하므로 새로 붙이지 않는다. 남은 Google News 수집은 GDELT나 재사용이 허용된 피드로 차례로 바꾼다.
 
+### GDELT 기사 검색 (미국 브리핑)
+
+- `gdelt_headlines.py` 는 기존 검색식을 GDELT 공개 기사 목록에서 찾아 RSS 모양으로 돌려준다. 결과 링크는 언론사 원문이다. `search_through` 다음부터 읽고, 처음에는 30일치를 읽는다.
+- AP, Reuters, NYT, WSJ, Washington Post, Politico, Axios, The Hill은 GDELT에 거의 없다 (2026-12 30일 집계). 재사용이 허용된 직접 RSS를 따로 붙여야 나온다.
+
 ### 브리핑 발행 순서와 언론사 표시
 
 - 브리핑은 공식 발표·발언으로 먼저 열린다. 정부·의회·중앙은행이 발행한 보도자료, 연설·의회 증언, 회견 원문은 공식 발표·발언에 배치한다. 발행기관이 확인된 보고서는 주요 보고서에서 본다. 공직자의 발언을 매체가 인용하거나 요약한 결과는 언론 기사에 둔다. 언론 보도·해설·논평은 이 탭 안에서 구분하며 행정부·의회 카드에서는 별도 버튼으로 연다.
