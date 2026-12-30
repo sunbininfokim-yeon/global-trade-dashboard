@@ -196,7 +196,7 @@ def known_tonnes(f):
     return max(got, default=None)
 
 
-def accept(answer, f, kinds, text, source, today):
+def accept(answer, f, kinds, text, source, today, groups=False):
     """Rows of the reader's answer that hold up against the page itself, and why the others did not."""
     good, why = {}, {}
     if not isinstance(answer, dict) or not answer.get("same_mine"):
@@ -210,7 +210,7 @@ def accept(answer, f, kinds, text, source, today):
             return "다른 품목"
         if m.get("attributable_only"):
             return "한 회사의 몫만 적은 값"
-        if m.get("scope") != "mine":
+        if m.get("scope") != "mine" and not (groups and m.get("scope") == "project" and m.get("basis")):
             return "여러 광산을 합친 값"
         return None if prints(text, v) else "원문에서 숫자를 찾지 못함"
     if "reserves" in kinds:
@@ -224,7 +224,7 @@ def accept(answer, f, kinds, text, source, today):
                 why.setdefault("reserves", bad)
                 continue
             good.setdefault("reserves", []).append(dict(kind=m["kind"], commodity=m["commodity"], value=m["value"], unit=m["unit"], quantity=m["quantity"], grade=str(m["grade"])[:60] if m.get("grade") else None,
-                                                        category=m["category"], standard=str(m["standard"])[:60], as_of=m["as_of"], basis="회사 보고 매장량·자원량", scope="mine", source=source))
+                                                        category=m["category"], standard=str(m["standard"])[:60], as_of=m["as_of"], basis=m.get("basis") if groups and m.get("basis") else "회사 보고 매장량·자원량", scope=m["scope"], source=source))
     if "production" in kinds:
         base = known_tonnes(f)
         for m in answer.get("production") or []:
@@ -319,8 +319,17 @@ def work(f, kinds, docs, owned, models, grok_left, today, fetch=pages):
         if not left or not getattr(models, "gemini" if who == "gemini" else "xai") or who == "grok" and grok_left() <= 0:
             continue
         needs = dict(reserves="ore reserves and mineral resources with date, category and reporting standard", production=f"annual output {today.year - 3}-{today.year - 1}", owners="current owners with shares")
-        got = models.search(who, ASK.format(name=f["name"], kind=f["facility_type"].replace("_", " "), goods=", ".join(f["commodities"]), country=f["country_iso3"], lat=where.get("lat"), lon=where.get("lon"),
-                                           owner=", ".join(owners[:3]) or "unknown", needs="; ".join(needs[k] for k in left)))
+        ask = ASK.format(name=f["name"], kind=f["facility_type"].replace("_", " "), goods=", ".join(f["commodities"]), country=f["country_iso3"], lat=where.get("lat"), lon=where.get("lon"),
+                         owner=", ".join(owners[:3]) or "unknown", needs="; ".join(needs[k] for k in left))
+        try:
+            got = models.search(who, ask)
+        except Down as e:
+            if who == "grok" or not models.xai:
+                raise
+            print("  gemini did not answer, going on with grok:", str(e)[:120])
+            if "HTTP 40" in str(e):  # no credit or no access: it will not come back during this run
+                models.gemini = ""
+            continue
         for s in (got.get("sources") or [])[:4] if isinstance(got, dict) else []:
             if isinstance(s, dict):
                 take(s)

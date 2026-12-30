@@ -1,0 +1,62 @@
+"""Figures a person or session read in search results, kept only once the original page confirms them.
+
+seeds.json rows name the mine, the page and the figures. No model is involved: the page is opened, and the
+mine's name, the number and the date must stand on it. What fails is recorded as unverified, without a figure.
+
+    python seeds.py
+"""
+import json
+from datetime import date
+from pathlib import Path
+
+import search
+import store
+
+SEEDS = Path(__file__).resolve().parent / "seeds.json"
+
+
+def confirm(f, seed, today, fetch=search.pages):
+    """(accepted rows, reasons)"""
+    kinds = [k for k in ("reserves", "production") if seed.get(k)]
+    try:
+        url, sheets = fetch(seed["url"])
+    except Exception as e:  # noqa: BLE001 -- the site refused or the file broke
+        return {}, {k: f"원문을 열지 못함({type(e).__name__})" for k in kinds}
+    words = seed.get("words") or search.tokens(f["name"], [o["name"] for o in f.get("owners") or []])
+    named = [p for p in sheets if search.names_mine(p, words)]
+    source = dict(title=seed["title"], publisher=seed["publisher"], url=url if search.usable_url(url) else seed["url"], date=seed["date"])
+    if not named:
+        return {}, {k: "원문에 이 광산 이름이 없음" for k in kinds}
+    if seed.get("date_text") and not any(search.fold(seed["date_text"]) in search.fold(p) for p in sheets):
+        return {}, {k: "원문에서 기준일을 찾지 못함" for k in kinds}
+    good, why = {}, {}
+    for k in kinds:
+        for m in seed[k]:
+            page = next((p for p in named if search.prints(p, m["value"])), named[0])
+            row, bad = search.accept(dict(same_mine=True, **{k: [m]}), f, [k], page, source, today, groups=True)
+            good.setdefault(k, []).extend(row.get(k, []))
+            why.update(bad)
+        if len(good[k]) != len(seed[k]):  # half a table would mislead
+            del good[k]
+    return good, {k: v for k, v in why.items() if k not in good}
+
+
+def main():
+    today = date.today()
+    sites = {f["id"]: f for f in store.facilities()}
+    facts = store.found()
+    for seed in store.read(SEEDS, []):
+        f = sites[seed["id"]]
+        old = facts.get(f["id"], {})
+        kinds = [k for k in ("reserves", "production") if seed.get(k)]
+        if not store.due(old, kinds, today):
+            continue
+        good, why = confirm(f, seed, today)
+        checked = {k: dict(state="found", date=today.isoformat()) if k in good else dict(state="unverified", date=today.isoformat(), reason=why.get(k, "원문에서 확인되지 않음")) for k in kinds}
+        facts[f["id"]] = {**old, **good, "checked": {**(old.get("checked") or {}), **checked}}
+        print(" ", f["id"], f["name"], {k: (c["state"], c.get("reason", "")) for k, c in checked.items()})
+    print(store.save(facts, {i: f["country_iso3"] for i, f in sites.items()})["totals"])
+
+
+if __name__ == "__main__":
+    main()

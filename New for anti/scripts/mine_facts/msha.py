@@ -78,11 +78,16 @@ def match(sites, mines):
 
 def output(rows, wanted):
     """MSHA mine id -> {year: short tons}, all parts of the mine added up."""
-    out = {}
+    out, year_col, tons_col = {}, None, None
     for r in rows:
+        if year_col is None:
+            year_col = next((c for c in r if c and re.search(r"YEAR|_YR|^YR", c)), None)
+            tons_col = next((c for c in r if c and "COAL_PROD" in c), None)
+            if not year_col or not tons_col or "MINE_ID" not in r:
+                raise SystemExit(f"MinesProdYearly changed its columns: {list(r)}")
         if r["MINE_ID"] in wanted:
             try:
-                year, tons = int(r["CAL_YR"]), float(r["ANNUAL_COAL_PROD"] or 0)
+                year, tons = int(r[year_col]), float(r[tons_col] or 0)
             except ValueError:
                 continue
             out.setdefault(r["MINE_ID"], {}).setdefault(year, 0)

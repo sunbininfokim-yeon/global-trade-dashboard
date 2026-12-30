@@ -79,7 +79,7 @@ class Published(unittest.TestCase):
 class WholeRecords(unittest.TestCase):
     def test_owners_kept_in_facility_details_are_read(self):
         """The US and China list rows carry no owners; 26 refineries and fields went unmarked because of it."""
-        rows = [got for _, iso, _, got in build.facilities() if iso == "CHN"]
+        rows = [got for _, iso, _, got in B.facilities() if iso == "CHN"]
         self.assertGreater(sum(any(role == "owner" for _, role, _ in got) for got in rows), len(rows) / 2)
 
 if __name__ == "__main__":

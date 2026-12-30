@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import msha  # noqa: E402
 import search  # noqa: E402
+import seeds  # noqa: E402
 import store  # noqa: E402
 
 TODAY = date(2026, 12, 30)
@@ -94,6 +95,34 @@ class Search(unittest.TestCase):
         self.assertEqual(q(tried), [])
 
 
+class Seeds(unittest.TestCase):
+    SEED = dict(id="x:1", url="https://vale.com/r.pdf", title="R", publisher="Vale", date="2026-03", date_text="December 31, 2025", reserves=[{k: v for k, v in ANSWER["reserves"][0].items() if k != "quote"}])
+
+    def test_only_what_the_page_prints_is_kept_whole(self):
+        ok = lambda seed, page: seeds.confirm(MINE, seed, TODAY, lambda u: (u, [page]))
+        self.assertEqual(ok(self.SEED, PAGE)[0]["reserves"][0]["value"], 243.1)
+        self.assertEqual(ok(self.SEED, PAGE.replace("243.1", "243.7"))[0], {})
+        self.assertEqual(ok(self.SEED, PAGE.replace("December 31, 2025", "2025"))[0], {})
+        two = {**self.SEED, "reserves": [*self.SEED["reserves"], {**self.SEED["reserves"][0], "value": 999}]}
+        self.assertEqual(ok(two, PAGE)[0], {})
+
+    def test_every_entry_names_a_known_mine(self):
+        known = {f["id"] for f in store.facilities()}
+        for s in store.read(seeds.SEEDS, []):
+            self.assertIn(s["id"], known)
+            self.assertTrue(search.usable_url(s["url"]) and s["publisher"] and s["title"])
+
+    def test_grok_takes_over_when_gemini_has_no_credit(self):
+        class Broke(Fake):
+            def search(self, who, prompt):
+                if who == "gemini":
+                    raise search.Down("HTTP 402")
+                return super().search(who, prompt)
+        m = Broke(grok=dict(sources=[SRC]))
+        self.assertIn("reserves", run(m))
+        self.assertEqual(m.gemini, "")
+
+
 class Msha(unittest.TestCase):
     ROW = dict(MINE_ID="0100001", CURRENT_MINE_NAME="Absaloka", COAL_METAL_IND="C", LATITUDE="45.80", LONGITUDE="107.04", CURRENT_MINE_STATUS="Active", CURRENT_CONTROLLER_NAME="Westmoreland Mining", CURRENT_OPERATOR_NAME="Westmoreland Absaloka Mining LLC")
     SITE = dict(id="g:1", name="Absaloka Coal Mine", facility_type="coal_mine", location=dict(lat=45.804, lon=-107.045))
@@ -107,7 +136,7 @@ class Msha(unittest.TestCase):
         self.assertNotEqual(msha.core("No. 2 Mine"), msha.core("No. 3 Mine"))
 
     def test_output_adds_the_parts_of_one_mine_and_leaves_the_open_year(self):
-        rows = [dict(MINE_ID="0100001", CAL_YR=y, ANNUAL_COAL_PROD=t) for y, t in (("2025", "100"), ("2025", "50"), ("2026", "9"), ("2024", "0"))]
+        rows = [dict(MINE_ID="0100001", CALENDAR_YR=y, ANNUAL_COAL_PROD=t) for y, t in (("2025", "100"), ("2025", "50"), ("2026", "9"), ("2024", "0"))]
         rec = msha.record(self.ROW, msha.output(rows, {"0100001"})["0100001"], TODAY)
         self.assertEqual([(m["year"], m["value"]) for m in rec["production"]], [(2025, 150)])
         self.assertEqual(rec["owners"], [["Westmoreland Mining", None]])
