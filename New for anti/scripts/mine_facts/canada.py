@@ -74,7 +74,7 @@ def saskatchewan():
             continue
         url = f"{SK}/{layer['id']}"
         fields = [f["name"] for f in get(url, f="json")["fields"]]
-        place, operator, status = column(fields, r"^(?:producing_?)?pool_?name", r"pool"), column(fields, r"operator", r"licen[sc]ee"), column(fields, r"well_?status$", r"status")
+        place, operator, status = column(fields, r"^(?:producing_?)?pool_?name", r"pool"), column(fields, r"operator", r"licen[sc]ee", r"licencebusinessassociate"), column(fields, r"^well_?status$", r"status")
         print("  Saskatchewan", layer["name"], place, operator, status)
         if not place or not operator:
             raise RuntimeError(f"{layer['name']} columns: {fields}")
