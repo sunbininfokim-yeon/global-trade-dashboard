@@ -58,6 +58,10 @@ with sync_playwright() as pw:
     assert '건공' in p.inner_text('.rm-study-detail')
     p.select_option('[data-area-filter="stage"]','inject')
     assert '주입 중' in p.inner_text('.rm-study-detail')
+    p.evaluate("()=>ResourceMonitor.selectCountry('SAU')")
+    assert not p.locator('.rm-study-choices').count(), 'opening a country leaves the study map'
+    p.evaluate("()=>ResourceMonitor.selectCountry(null)")
+    p.click('[data-area-open]')
     p.click('[data-area-back]')
     for fid, site in sites.items():
         p.wait_for_selector('button[data-rm-study]',state='attached')
@@ -92,9 +96,7 @@ with sync_playwright() as pw:
     july=download.value.path().read_text(encoding='utf8')
     assert '2026-Q2' in july and '정기 정비' in july and '2026-Q3' not in july
     p.goto('https://local.test/energy-carbon.html')
-    p.wait_for_selector('[data-market="eua"]')
-    p.click('[data-market="kau"]')
-    assert '30,350' in p.inner_text('[data-energy-carbon]')
+    p.wait_for_selector('#carbon-impact b')
     assert '124.5' in p.inner_text('#carbon-impact')
     assert not errors, errors
     print('Verified',len(sites),'panel links')

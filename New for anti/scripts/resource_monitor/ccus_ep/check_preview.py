@@ -70,11 +70,6 @@ with sync_playwright() as pw:
         for tab in ["ccus", "ep", "reports", "carbon"]:
             page.locator('[data-page="'+tab+'"]').click()
             if tab == "carbon":
-                assert "80.86" in page.inner_text("#market")
-                page.locator('[data-market=kau]').click()
-                assert "30,350" in page.inner_text("#market")
-                page.locator('#market input').press('Home')
-                assert "29,550" in page.inner_text("#market")
                 assert '97.4%' in page.inner_text('#impact')
             if tab == "ep":
                 assert page.locator("aside button").count() == 19

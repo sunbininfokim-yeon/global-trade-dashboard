@@ -39,8 +39,8 @@
     const F = window.ResourceMonitorFacilityNews;
     let CC, study, loadingStudy;
     const loadStudy = () => loadingStudy ||= Promise.all([
-        import('./resource-monitor-study.js?v=3'),
-        import('./resource-monitor-ccus.js?v=5')
+        import('./resource-monitor-study.js?v=4'),
+        import('./resource-monitor-ccus.js?v=6')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -1534,6 +1534,7 @@
     const selectPipe = (key) => {
         const r = P.find(key);
         if (!r) return;
+        leaveStudy();
         ui.facilityId = null;
         ui.wellId = null;
         ui.portId = null;
@@ -1569,6 +1570,7 @@
         });
     };
     const selectPower = (id) => {
+        leaveStudy();
         const p = W.find(ui.iso, id);
         if (!p) return;
         ui.facilityId = null;
@@ -1607,7 +1609,10 @@
     };
     const loadingSets = new Set();
 
+    // Opening anything else (a menu, a country, a site from the news pane) leaves the study map.
+    const leaveStudy = () => study?.toggle(false);
     const selectCountry = async (iso) => {
+        leaveStudy();
         ui.iso = iso || null;
         ui.facilityId = null;
         ui.wellId = null;
@@ -1680,6 +1685,7 @@
     };
 
     const selectFacility = (id) => {
+        leaveStudy();
         ui.facilityId = id || null;
         ui.portId = null;
         ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
@@ -1695,6 +1701,7 @@
     };
 
     const setCommodity = (key, { view = 'facilities', type = null } = {}) => {
+        leaveStudy();
         const zoomedIn = regionsOn() && ui.region;
         const moved = ui.view !== view || ui.plantType !== type;
         ui.commodity = key;
@@ -1795,7 +1802,6 @@
             const id = t.dataset.rmStudy;
             const site = CC?.site(id);
             if (!site || !index?.[site.iso]) return;
-            study?.toggle(false);
             const power = site.view === 'power';
             setCommodity(power ? 'oil_gas' : site.view, { view: power ? 'power' : 'facilities' });
             openWorldPoint([id, site.name, site.iso]);
@@ -2230,6 +2236,7 @@
         ui.legend?.classList.add('hidden');
         ui.host?.hideTooltip();
         A.unmount();
+        leaveStudy();
         ui.iso = null;
         ui.facilityId = null;
         ui.wellId = null;

@@ -38,8 +38,8 @@ class WellEvidence(unittest.TestCase):
     def test_month(self):
         d=packet(self.data,'2026-12')
         self.assertIn('34/10-56 S',[a['name'] for a in d['candidates']])
-        self.assertEqual(d['markets']['kau'],[])
-        self.assertEqual(len(d['markets']['eua']),9)
+        # EEX and KRX prices need a redistribution licence; they must not come back.
+        self.assertNotIn('markets',self.data)
         a=self.data['abatement']
         self.assertIn('전망',a['scope'])
         self.assertAlmostEqual(a['net_mt'],a['stored_mt']-a['emitted_mt'],places=1)

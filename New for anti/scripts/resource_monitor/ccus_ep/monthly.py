@@ -22,9 +22,7 @@ def packet(data, month):
                   and (a.get('result') or {}).get('date','')[:7] == month]
     gulf = sorted((a for a in data.get('areas',[]) if a['id'].startswith('bsee-') and a['start'][:7]==month),
                   key=lambda a:(a['start'],a['id']))
-    markets = {k:[r for r in market['rows'] if r['date'][:7]==month]
-               for k,market in data.get('markets',{}).items()}
-    return dict(month=month, records=rows, revisions=changes, candidates=candidates, gulf=gulf, markets=markets, production=[
+    return dict(month=month, records=rows, revisions=changes, candidates=candidates, gulf=gulf, production=[
         dict(facility=fid, field=s['name'], oil_million_Sm3=oil, gas_billion_Sm3=gas)
         for fid,s in data['sites'].items() for period,oil,gas in s.get('monthly',[]) if period==month])
 
@@ -71,15 +69,6 @@ def render(data, packet):
         for a in packet['gulf']:
             lines.extend([md(a, a['start']+' · '+a['name']+' · '+a['licence']),
                           f"{a['operator']} · {a['raw']} ({a['updated'] or '상태일 미기재'}) · {a['reason']}",''])
-    lines.extend(['## 배출권 시장',''])
-    for k, series in packet['markets'].items():
-        label = 'EUA 경매 낙찰가' if k=='eua' else 'KAU26 종가'
-        source = data['markets'][k]
-        if not series:
-            lines.append(f"- {label} · 수록된 해당 월 자료 없음")
-            continue
-        last = series[-1]
-        lines.append(f"- {md(source,label)} · {len(series)}건 중 마지막 관측 {last['date']} · {last['price']:,} {source['currency']}/tCO₂")
     lines.extend(['','## 노르웨이 유·가스전별 생산 실적',''])
     if not packet['production']:
         lines.extend([f'해당 월 자료가 수록되지 않았다. 수록된 최근 실적은 {latest} 기준이다. 국가 합계는 개별 유전에 배분하지 않는다.',''])

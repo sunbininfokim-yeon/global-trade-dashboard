@@ -1,0 +1,31 @@
+# 2026-12-30 CCUS·석유가스 탐사 지도 검토 (#1627 이어받음)
+
+브랜치 `claude/ccus-ep-review`. Codex의 `codex/ccus-ep-review` 커밋 2개에 main을 합치고 고쳤다.
+
+## 고친 것
+
+- main과의 `resource-monitor.css` 충돌은 양쪽을 모두 살렸다.
+- 탐사 지도를 연 채 나라·시설·메뉴를 열거나 다른 화면에 갔다 오면 탐사 화면에 갇혔다. `resource-monitor.js`의 `leaveStudy()`가 다른 것을 열 때와 화면을 떠날 때 탐사 지도를 닫는다.
+- 배출권 가격(EUA 214건, KAU26 5건)을 자료, 화면, 생성 코드에서 뺐다. 원문 링크만 남겼다. 허가를 확인하기 전에는 다시 넣지 않는다. `test_areas.py`가 막는다.
+- 지도 안내문에 Global Energy Monitor와 노르웨이 해양청 자료의 이용 조건 표기를 넣었다.
+
+## 확인하지 못한 것
+
+출처 원문은 이 환경의 네트워크에서 열리지 않아 내용과 날짜를 원문과 대조하지 못했다. 확인하려면 아래 호스트가 필요하다.
+
+| 호스트 | 이유 |
+|---|---|
+| factpages.sodir.no, www.sodir.no | 노르웨이 시추공 좌표·상태·발표 |
+| www.data.bsee.gov | 멕시코만 탐사공 |
+| www.epa.gov | 시설별 저장 보고량 |
+| www.saskpower.com | Boundary Dam 3호기 포집량 |
+| norlights.com | 순감축 전망 |
+| www.energy.gov, hgeo.energy.gov | Parish와 West Ranch의 사업 연결 |
+
+나머지 기업·정부 발표 링크도 각 사이트가 막혀 확인하지 못했다. IEA와 EIA는 사이트가 자동 요청을 거절했다.
+
+## 남은 것
+
+- 공용 상단 메뉴에는 새 페이지 두 개를 넣지 않았다. 자원 모니터 안의 링크로 들어간다.
+- 병합할 때는 squash를 쓴다. 일반 병합은 가격 자료가 든 옛 커밋까지 main 기록에 남긴다.
+- `codex/ccus-ep-review` 브랜치에는 가격 자료가 그대로 있다. 지울지는 사용자가 정한다.

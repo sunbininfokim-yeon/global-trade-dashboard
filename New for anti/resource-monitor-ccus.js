@@ -100,7 +100,7 @@
         const links = Object.entries(data.sites).map(([id,s]) =>
             `<p><button type="button" class="rm-link" data-rm-study="${esc(id)}">${esc(s.iso)} · ${label(s)}</button> <small>${esc(s.theme)}</small></p>`).join('');
         return `${data.areas?.length && window.ResourceStudy?'<button class="ec-filter" type="button" data-area-open>세계 탐사·저장 지도</button>':''}
-            <p class="rm-small"><a class="rm-link" href="/policy-ccus.html">정책 자료와 월보</a> · <a class="rm-link" href="/energy-carbon.html">탄소 · 배출권</a></p>
+            <p class="rm-small"><a class="rm-link" href="/policy-ccus.html">정책 자료와 월보</a> · <a class="rm-link" href="/energy-carbon.html">탄소 감축 근거</a></p>
             <details class="rm-refs rm-ccus"><summary>CCUS · E&amp;P 연구 자료</summary>
             <h4>시설별 실적과 근거</h4>${links}
             <h4>기관 보고서 · 정책 · 속보</h4>${library()}

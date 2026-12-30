@@ -12,7 +12,6 @@ import tempfile
 import feeds
 import areas
 import international
-import carbon_data
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -167,7 +166,6 @@ def build(folder, refresh=False, through="2026Q3", old=None):
     feeds.merge(doc, old or {}, get)
     areas.build(get, doc, by_id)
     international.build(get, doc, by_id)
-    doc['markets'] = carbon_data.build(get)
     titles = READ(HERE / 'reviewed_titles.json')
     for row in doc['sources']:
         if row['id'] in titles:
@@ -179,9 +177,6 @@ def build(folder, refresh=False, through="2026Q3", old=None):
 def publish(data, path):
     if path.exists():
         old = READ(path)
-        for k, market in old.get('markets',{}).items():
-            if data['markets'][k]['rows'][-1]['date'] < market['rows'][-1]['date']:
-                raise ValueError('older market data')
         if {r['id'] for r in old.get('areas',[])} - {r['id'] for r in data['areas']}:
             raise ValueError('missing wellbore, check reclassification')
         if {x['id'] for x in old['sources']} - {x['id'] for x in data['sources']}:
@@ -216,7 +211,7 @@ if __name__ == '__main__':
     print(len(doc['sites']), 'facilities,', len(doc['sources']), 'sources')
     preview = (HERE / 'preview.html').read_text(encoding='utf8')
     module = '\n'.join((APP / f).read_text(encoding='utf8') for f in
-                       ('resource-monitor-study.js','resource-monitor-ccus.js','energy-carbon.js'))
+                       ('resource-monitor-study.js','resource-monitor-ccus.js'))
     preview = preview.replace('/*COAST*/', (HERE/'coast.json').read_text(encoding='utf8'))
     encoded = json.dumps(doc, ensure_ascii=False).replace('<', r'\u003c')
     (args.cache / 'ccus-ep.html').write_text(preview.replace('/*MODULE*/', module).replace('/*DATA*/', encoded), encoding='utf8')

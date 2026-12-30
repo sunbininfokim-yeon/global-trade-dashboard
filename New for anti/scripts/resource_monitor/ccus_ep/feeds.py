@@ -124,12 +124,6 @@ def history(old, doc):
                 rows['production/'+fid+'/'+month] = [oil,gas]
         for area in d.get('areas',[]):
             rows['area/'+area['id']] = {k:area.get(k) for k in ('name','status','raw','content','start','end','metric','annual','reason')}
-        for market,series in d.get('markets',{}).items():
-            for sample in series['rows']:
-                k = '/'.join(('market',market,sample['date'],sample['auction']))
-                if k in rows:
-                    raise ValueError('duplicate market observation '+k)
-                rows[k] = [sample['price'],sample['volume']]
         return rows
 
     previous, current = values(old), values(doc)

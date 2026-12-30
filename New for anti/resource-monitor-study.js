@@ -170,7 +170,7 @@
         <label>지도 기록 ${list.length}건 <select data-area-filter="selected" ${list.length?'':'disabled'}>
         ${list.map(r=>`<option value="${esc(r.id)}" ${r.id===id?'selected':''}>${esc(r.name)} · ${title(r)}</option>`).join('')}</select></label></div>`;
     };
-    const note=()=>`<p class="rm-small">${country==='USA'?'멕시코만 탐사공은 2026년 이후 착수분, EPA 저장 실적은 2023년 보고 시설입니다. ':country==='NOR'?'2026년 이후 탐사와 CCUS 이력입니다. ':''}자료 시점의 기록입니다. 폐공만으로 건공을 판정하지 않으며, 발견·저장 후보는 상업성이 확인된 곳과 구분합니다.</p>`;
+    const note=()=>`<p class="rm-small">${country==='USA'?'멕시코만 탐사공은 2026년 이후 착수분, EPA 저장 실적은 2023년 보고 시설입니다. ':country==='NOR'?'2026년 이후 탐사와 CCUS 이력입니다. ':''}자료 시점의 기록입니다. 폐공만으로 건공을 판정하지 않으며, 발견·저장 후보는 상업성이 확인된 곳과 구분합니다. ‘기존 시설 대표점’ 좌표는 Global Energy Monitor(CC BY 4.0) 자료이며 시추공이나 주입정의 위치가 아닙니다. 노르웨이 자료는 해양청 공개 자료(NLOD)를 가공했습니다.</p>`;
     const panel=()=>`<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>세계 탐사·저장 지도</h3>${controls()}${detail(current(),true)}${unlocated()}${note()}<details class="rm-refs"><summary>포집량과 순감축 전망</summary>${impact()}</details>`;
     const layer=h=>{
         const id=current()?.id;
