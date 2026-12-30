@@ -89,4 +89,14 @@ Boundary Dam 3호기는 발표 월에 해당 분기 자료를 한 번 수록한�
 
 첫 단계는 노르웨이 전통 유·가스전이다. resource-monitor-fields.js가 기존 countries/NOR.json(Global Energy Monitor)에서 전통형 139곳을 읽어 발견·미개발, 개발 중, 생산 중, 중단·해체로 나눈다. 별도 자료 파일은 만들지 않았다. 2026년 시추공은 등록부에 적힌 발견명이 유·가스전 이름과 같을 때만 연결하고 거리로 연결하지 않는다.
 
-다음에 필요한 것은 노르웨이 해양청 원본이다. 월별 생산량은 7곳, 개발 결정 연도는 일부에만 있다. factpages.sodir.no가 허용된 global-trade-dashboard 환경의 세션에서 유·가스전 목록, 월별 생산량, 매장량, 개발 승인일을 받아 Global Energy Monitor 값과 대조한다.
+해양청 원본은 `../norway_sodir.py`가 받아 `public/data/norway_fields_sodir.json`으로 만든다. 139곳 중 138곳을 이름, 발견 시추공 번호, 검토한 근거로 연결했다. 거리로는 연결하지 않는다. 대조 결과는 `../review/norway_sodir_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 단계, 연도, 생산량, 매장량은 해양청 값을 먼저 보여 주고 Global Energy Monitor와 다르면 두 값을 함께 적는다. 원래 `countries/NOR.json`은 바꾸지 않는다.
+- 연간 생산량은 월별 표를 더해 만든다. 해양청 연간 표는 합계가 0인 해를 대부분 빼고, 2026년 GIMLE와 SINDRE는 월별 표와 다르다(2026-12-30 확인).
+- 자원 표는 음수를 괄호로 적는다. 다른 발견이나 유·가스전에 포함된 발견은 자기 생산량이 없다.
+- 새 이름이 연결되지 않거나 연도가 어긋나면 스크립트가 멈춘다. `REVIEWED`나 `UNLINKED`에 근거를 적고 다시 실행한다.
+- 자동 갱신은 예약하지 않았다. 해양청 월별 자료가 새로 나오면 손으로 실행한다.
