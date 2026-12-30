@@ -17,6 +17,11 @@ if (politicsMenu) {
     politicsMenu.append(link);
 }
 let africaRoot = null;
+const closeAfrica = () => {
+    africaRoot?.remove();
+    africaRoot = null;
+    politicsMenu?.querySelector('a[href="/politics/africa"]')?.classList.remove('active');
+};
 const state = createElectionState();
 let host = null;
 // Restoring a deep link walks through showCountry/showUsaState, each of
@@ -123,12 +128,12 @@ state.subscribe(() => { render(); });
 
 const openWorld = async (nextHost) => {
     closeWar();
+    closeAfrica();
     if (nextHost.readRoute?.()?.country === 'RU-UA') {
         host = nextHost;
         return openWar(nextHost);
     }
     host = nextHost;
-    africaRoot?.remove();
     const route = host.readRoute?.() || {};
     if (route.country === 'AFRICA') {
         host.setPanels({ left: false, right: false });
@@ -195,9 +200,7 @@ const openWorld = async (nextHost) => {
 };
 
 const unmount = () => {
-    africaRoot?.remove();
-    africaRoot = null;
-    politicsMenu?.querySelector('a[href="/politics/africa"]')?.classList.remove('active');
+    closeAfrica();
     explorer?.modal?.close();
     closeWar();
     host?.roots?.timeline?.classList.add('hidden');
