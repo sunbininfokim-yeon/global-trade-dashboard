@@ -3,6 +3,11 @@ from tools.ops.ownership_rules import scoped_paths
 
 
 class PollingScopeTests(unittest.TestCase):
+    def test_port_weather_scope(self):
+        branch = 'codex/bulk-port-weather-20261228'
+        self.assertEqual(scoped_paths(branch), {'.github/workflows/country_ports.yml'})
+        self.assertFalse(scoped_paths(branch + '-extra'))
+
     def test_lobbying_automation_scope_is_exact(self):
         branch = 'codex/lobbying-policy-pipeline-20261105'
         self.assertEqual(scoped_paths(branch), {'_worker.js', '.github/workflows/lobbying_policy_refresh.yml'})
