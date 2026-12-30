@@ -8,14 +8,14 @@
 
 | 페이지 | 상태 | HTTP | 항목 |
 |---|---|---|---|
-| [상무부 공고 목록 (당해 연도)](https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html) | ok | 200 | 60 |
+| [상무부 공고 목록 (당해 연도)](https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html) | ok | 200 | 61 |
 | [상무부 산업안전·수출입통제국 첫 화면](https://aqygzj.mofcom.gov.cn/) | ok | 200 | 17 |
 | [재정부 관세사 정책문건 (국무원 관세세칙위원회 공고)](https://gss.mof.gov.cn/gzdt/zhengcefabu/index.htm) | ok | 200 | 10 |
 | [해관총서 공고](http://www.customs.gov.cn/customs/302249/zfxxgk/2799825/302274/302277/index.html) | disabled · 2026-12-26: urllib·브라우저 헤더·curl_cffi 모두 412(봇 차단). 자동 접속 불가. 상무부·해관총서 공동 공고는 상무부 목록에서 잡힌다. | - | 0 |
 
-## 후보 0건
+## 후보 1건
 
-없음 (카탈로그가 인용하지 않은 수출통제 공고 제목이 없다).
+- **신규 후보** 2026-12-30 [公布2027年度符合申领汽车、摩托车、非公路用两轮摩托车和全地形车出口许可证条件企业名单](https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/art/2026/art_770758ee228b462e8f5ce58de6969f1c.html) · 관련 행 -
 
 ## 재확인 기한 (30일 이내·경과)
 
