@@ -1357,6 +1357,9 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
         first = "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa"
         self.assertEqual(unnamed_goods(first, "https://nikel.co.id", outlets), ["nickel"])
         self.assertEqual(unnamed_goods("Sengkarut RKAB 2026, Blackout hingga Riuh Antrean Beli BBM", "https://www.bloombergtechnoz.com", outlets), ["nickel", "thermal_coal"])
+        for title in ("Indonesia to charge new levy on some miners", "Indonesian mining shares drop after new 60% government levy ruling"):
+            self.assertEqual(unnamed_goods(title, "https://reuters.com", outlets), ["nickel", "thermal_coal", "copper", "tin"], title)
+        self.assertEqual(unnamed_goods("Indonesia raises tourist levy in Bali", "https://reuters.com", outlets), [])
         self.assertEqual(unnamed_goods("Stocks little changed in US", "https://reuters.com", outlets), [])
 
     def test_every_google_search_is_limited_to_recent_news(self):

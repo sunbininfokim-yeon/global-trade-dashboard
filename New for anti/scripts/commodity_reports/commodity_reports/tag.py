@@ -75,13 +75,17 @@ def mine_wide_head(title: str) -> str:
 # Indonesia's yearly output approvals. A headline that names no ore is about the two that dominate them.
 RKAB = re.compile(r"\bRKAB\b")
 RKAB_GOODS = ["nickel", "thermal_coal"]
+# A charge on Indonesian miners at large (PMK 95/2026, a 60% state take): the ores its reports name.
+IDN_LEVY = re.compile(r"(?=.*\bIndonesian?\b)(?=.*\b(?:miners?|mining|mines)\b)(?=.*\b(?:lev(?:y|ies)|royalt(?:y|ies)|windfall|state (?:take|revenue))\b)|\bPMK 95\b", re.I)
+IDN_LEVY_GOODS = ["nickel", "thermal_coal", "copper", "tin"]
 
 
 def unnamed_goods(title: str, publisher_url: Optional[str], outlets: Dict[str, List[str]]) -> List[str]:
-    """Commodities for a headline that names none: the outlet's own market, else RKAB's."""
+    """Commodities for a headline that names none: the outlet's own market, else what the Indonesian rule covers."""
     from .newsfilter import registrable_domain
     own = outlets.get(registrable_domain(publisher_url or ""))
-    return list(own or (RKAB_GOODS if RKAB.search(title or "") else []))
+    title = title or ""
+    return list(own or (RKAB_GOODS if RKAB.search(title) else IDN_LEVY_GOODS if IDN_LEVY.search(title) else []))
 
 
 def compile_terms(terms: Sequence[str]) -> List[re.Pattern[str]]:
