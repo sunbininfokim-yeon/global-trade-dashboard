@@ -38,6 +38,11 @@ class TestNewsClock(unittest.TestCase):
         other = {**item, "source_id": "x"}
         self.assertEqual([t["file"] for t in df.news_trouble(doc(9, [other], [feed]), NOW)], ["news:gn_idn_nickel_coal_en"])
         self.assertEqual(df.news_trouble(doc(9, [other], [{**feed, "count": 7}]), NOW), [])
+        # Resting this build, it is still broken; and a build Google refused outright is named.
+        resting = {**feed, "count": 0, "mode": "waiting", "asked_count": 40}
+        self.assertEqual([t["file"] for t in df.news_trouble(doc(9, [other], [resting]), NOW)], ["news:gn_idn_nickel_coal_en"])
+        refused = [{"source_id": f"gn_{i}", "ok": False, "count": 0} for i in range(3)]
+        self.assertEqual([t["file"] for t in df.news_trouble(doc(9, [item], refused + [resting]), NOW)], ["news:refused"])
 
 
 if __name__ == "__main__":

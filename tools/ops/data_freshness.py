@@ -94,9 +94,15 @@ def news_trouble(doc: dict, now: datetime) -> list[dict]:
     if newest[:10] < (now - timedelta(days=NEWS_RECENT_DAYS)).date().isoformat():
         out.append({"name": "원자재 뉴스", "file": "news:none_recent", "value": newest[:10] or "없음", "hint": "최근 기사가 하나도 없음 — 구글 뉴스 차단이나 매체 목록 확인"})
     shown = {i["source_id"] for i in news}
-    for s in doc.get("feed_status", []):
-        if s["source_id"].startswith("gn_") and s.get("ok") and s.get("count", 0) >= NEWS_SEARCH_MIN and s["source_id"] not in shown:
-            out.append({"name": f"뉴스 검색 {s['source_id']}", "file": f"news:{s['source_id']}", "value": f"{s['count']}건 받아 0건 게시",
+    searches = [s for s in doc.get("feed_status", []) if s["source_id"].startswith("gn_")]
+    asked = [s for s in searches if s.get("mode") != "waiting"]
+    if len(asked) > 1 and not any(s.get("ok") for s in asked):
+        out.append({"name": "구글 뉴스 검색", "file": "news:refused", "value": f"{len(asked)}개 모두 거절", "hint": "구글이 막음 — 수동 수집을 멈추고 다음 회차를 기다림"})
+    for s in searches:
+        # A search resting this build reports what it returned when last asked.
+        count = s.get("asked_count", s.get("count", 0))
+        if s.get("ok") and count >= NEWS_SEARCH_MIN and s["source_id"] not in shown:
+            out.append({"name": f"뉴스 검색 {s['source_id']}", "file": f"news:{s['source_id']}", "value": f"{count}건 받아 0건 게시",
                         "hint": "옛 기사만 오거나 모두 걸러짐 — commodity_reports/logs/dropped_headlines.json 확인"})
     return out
 

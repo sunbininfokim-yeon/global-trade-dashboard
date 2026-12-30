@@ -15,6 +15,8 @@
     const SHOWN = 12;
     const EVENTS_SHOWN = 8;
     const FRESH_DAYS = 7;
+    const TOPIC_DAYS = 14;
+    const TOPICS_SHOWN = 6;
     const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력', control: '수출통제' };
     const TYPE_ORDER = ['issue', 'outlook', 'status', 'price', 'other'];
     const NOTE = {
@@ -101,6 +103,19 @@
             ${rest.length ? `${events.length || fresh.length ? '<p class="cm-head">아직 묶지 않은 기사</p>' : ''}${listHtml(d, rest, v.iso)}` : ''}`;
     }
 
+    /** What the trade watches here: each issue with its latest news, and plainly when there is none. */
+    function topicsHtml(d, v) {
+        const goods = goodsOf(d, v.key);
+        const since = new Date(Date.parse(d.generated_at) - TOPIC_DAYS * 864e5).toISOString().slice(0, 10);
+        const all = (d.topics || []).filter((t) => (!v.iso || t.iso3.includes(v.iso)) && (v.all || t.commodities.some((c) => goods.has(c))))
+            .map((t) => ({ ...t, rows: d.items.filter((r) => r.topic === t.id && r.kind !== 'control' && r.date >= since) }))
+            .sort((a, b) => b.rows.length - a.rows.length);
+        if (!all.length) return '';
+        const one = (t) => `<details class="cm-more"><summary><b class="cm-name">${esc(t.name_ko)}</b> <span class="cm-basis">${esc([v.iso ? '' : t.iso3.slice(0, 3).map((c) => place(d, v, c)).join('·'), t.rows.length ? `${t.rows.length}건 · 최근 ${t.rows[0].date}` : '최근 기사 없음'].filter(Boolean).join(' · '))}</span></summary>
+            <p class="cm-meta">${esc(t.why_ko)}</p>${t.rows.length ? `<ul class="cm-events">${t.rows.slice(0, SHOWN).map((r) => `<li><span class="cm-when">${esc(r.date)}</span> ${link(r)} <span class="cm-basis">${esc(r.agency)}</span></li>`).join('')}</ul>` : ''}</details>`;
+        return `<div class="cm-card"><p class="section-title">${esc(v.who)} 챙겨 볼 이슈</p><p class="cm-meta">업계가 주로 보는 이슈와 최근 ${TOPIC_DAYS}일 기사입니다.</p>${more(all, TOPICS_SHOWN, one, (x) => x)}</div>`;
+    }
+
     /** v: { iso, key, kind: 'power' | 'port' | null, type, site: id | null, who, what, nameOf } */
     function panelHtml(v, d = doc) {
         const title = `<p class="section-title">${esc(v.who)} ${v.all ? '전체 품목' : esc(v.what)} 기사·보고서</p>`;
@@ -111,7 +126,7 @@
         const shown = rows.filter((r) => r.type === type);
         const own = v.site ? d.items.filter((r) => r.facilities?.some((f) => f.id === v.site)) : [];
         const siteName = own[0]?.facilities.find((f) => f.id === v.site).name;
-        return `<div class="cm-card">${v.site ? `<p class="section-title">${own.length ? `${esc(siteName)} 기사 ${own.length}건` : '이 시설 기사'}</p>
+        return `${topicsHtml(d, v)}<div class="cm-card">${v.site ? `<p class="section-title">${own.length ? `${esc(siteName)} 기사 ${own.length}건` : '이 시설 기사'}</p>
                 ${own.length ? listHtml(d, own, '-') : '<p class="rm-small rm-dim">연결된 기사를 찾지 못했습니다. 소식이 없다는 뜻은 아닙니다.</p>'}` : ''}
             ${title}
             <div class="ec-filters" role="group" aria-label="품목 범위">${[['', v.what], ['1', '전체 품목']].map(([k, name]) => `<button type="button" class="ec-filter${!!k === !!v.all ? ' is-on' : ''}" aria-pressed="${!!k === !!v.all}" data-ca-all="${k}">${esc(name)}</button>`).join('')}</div>

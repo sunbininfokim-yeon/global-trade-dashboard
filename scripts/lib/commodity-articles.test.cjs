@@ -35,6 +35,13 @@ test('this week’s ungrouped news stands above the events, older below', () => 
     assert.match(html, /새로 들어온 기사[\s\S]*Fresh loose[\s\S]*사건별로 묶은 이슈[\s\S]*수출 금지[\s\S]*아직 묶지 않은 기사[\s\S]*Older loose/);
 });
 
+test('watched issues stand first, with their recent news or a plain word that there is none', () => {
+    const topics = [{ id: 'a', iso3: ['CHL'], name_ko: '광산 파업', why_ko: '이유', commodities: ['thermal_coal'] }, { id: 'b', iso3: ['CHL'], name_ko: '조용한 이슈', why_ko: '이유', commodities: ['thermal_coal'] }, { id: 'c', iso3: ['PER'], name_ko: '남의 이슈', why_ko: '이유', commodities: ['thermal_coal'] }];
+    const html = A.panelHtml(view({}), { ...doc([row({ topic: 'a', title: 'Strike row' }), row({ topic: 'a', title: 'Old row', date: '2026-11-01' })]), topics });
+    assert.match(html, /챙겨 볼 이슈[\s\S]*광산 파업[\s\S]*1건 · 최근 2026-12-19[\s\S]*Strike row[\s\S]*조용한 이슈[\s\S]*최근 기사 없음[\s\S]*기사·보고서/);
+    assert.ok(!html.includes('남의 이슈'));
+});
+
 test('kinds are kept apart; supply events open first and an empty pick falls back', () => {
     const d = doc([row({ type: 'price', title: 'Price row' }), row({ title: 'Issue row', impact: 'tighter' })]);
     const first = A.panelHtml(view({}), d);
