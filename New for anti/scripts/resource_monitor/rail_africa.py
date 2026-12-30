@@ -213,12 +213,14 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
     }
 
 
+# Lines under another licence, in a file of their own (rail_osm.py).
+TRACKS = {"asia_oceania": "china_osm_tracks_v1.json"}
 REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도"}
 
 
 def index(published):
     """Which bundle answers for a country and commodity. `published`: region key -> its data."""
-    bundles = [{"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json"}]
+    bundles = [{"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json", "tracks": "russia_osm_tracks_v1.json"}]
     for key, name in REGIONS.items():
         if key not in published:
             continue
@@ -227,7 +229,7 @@ def index(published):
             for iso in r["countries"]:
                 scope[iso].update(r["commodities"])
         scope = {iso: sorted(c) for iso, c in sorted(scope.items())}
-        bundles.append({"key": key, "name_ko": name, "countries": list(scope), "commodities": sorted({c for v in scope.values() for c in v}), "scope": scope, "file": f"{key}_v1.json", "news": f"{key}_news_v1.json"})
+        bundles.append({"key": key, "name_ko": name, "countries": list(scope), "commodities": sorted({c for v in scope.values() for c in v}), "scope": scope, "file": f"{key}_v1.json", "news": f"{key}_news_v1.json"} | ({"tracks": TRACKS[key]} if key in TRACKS else {}))
     return {"schema_version": "resource_rail_index_v1", "bundles": bundles}
 
 
