@@ -20,6 +20,10 @@ on:
         description: 'Refresh the US mine data too'
         type: boolean
         default: false
+  push:
+    branches: ['claude/canada-field-owners']
+    paths:
+      - 'New for anti/scripts/mine_facts/**'
   pull_request:
     paths:
       - 'New for anti/scripts/mine_facts/**'
@@ -53,6 +57,13 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
           python msha.py
+      - name: Canadian field operators (Saskatchewan, British Columbia)
+        id: canada
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
+          python canada.py
       - name: Hand entries, checked on the original page
         if: github.event_name != 'pull_request'
         env:
@@ -86,5 +97,5 @@ jobs:
           git push
       # Kept data is safe either way; a red run says that a source stopped answering.
       - name: Report failures
-        if: steps.msha.outcome == 'failure' || steps.search.outcome == 'failure'
+        if: steps.msha.outcome == 'failure' || steps.search.outcome == 'failure' || steps.canada.outcome == 'failure'
         run: exit 1

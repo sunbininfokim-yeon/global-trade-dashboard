@@ -1,0 +1,148 @@
+"""Who runs the wells of each Canadian oil and gas field, from two provinces' own well maps.
+
+  Saskatchewan      Petroleum map service        Standard Unrestricted Use Data Licence v2.0
+  British Columbia  well surface hole events     Open Government Licence - British Columbia
+
+The licence is read from the publisher on every run; when it is not the one above, that province is skipped.
+Alberta is left out: its regulator asks to be consulted about commercial use.
+
+A field has many operators, so the page lists the companies with the most wells and says how many each has. That is
+not ownership of the field. A field is matched by its full name only.
+
+    python canada.py          # needs gis.saskatchewan.ca, catalogue.data.gov.bc.ca, delivery.maps.gov.bc.ca
+"""
+import json
+import re
+import sys
+import urllib.parse
+import urllib.request
+from collections import Counter
+from datetime import date
+
+import search
+import store
+
+TOP = 5
+SK = "https://gis.saskatchewan.ca/egis/rest/services/economy/Petroleum/MapServer"
+BC = "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_mineral_tenure/MapServer/14"
+BC_RECORD = "5355cb39-2394-41ad-9734-5254bd096106"
+GONE = re.compile(r"aband|cancel|plug|reclaim|dry|expired|not drilled", re.I)
+
+
+def get(url, **params):
+    if params:
+        url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": search.UA}), timeout=120) as r:
+        return json.loads(r.read())
+
+
+def column(fields, *patterns):
+    for p in patterns:
+        for f in fields:
+            if re.search(p, f, re.I):
+                return f
+    return None
+
+
+def counts(layer, place, operator, status):
+    """Counter of (place, operator, status) over the wells of one layer, counted by the service."""
+    groups = ",".join(c for c in (place, operator, status) if c)
+    out, offset = Counter(), 0
+    stats = json.dumps([dict(statisticType="count", onStatisticField=place, outStatisticFieldName="WELLS")])
+    while True:
+        d = get(layer + "/query", f="json", where=f"{place} IS NOT NULL AND {operator} IS NOT NULL", groupByFieldsForStatistics=groups,
+                outStatistics=stats, orderByFields=groups, resultOffset=offset, resultRecordCount=1000, returnGeometry="false")
+        if "error" in d:
+            raise RuntimeError(f"{layer}: {d['error']}")
+        rows = d.get("features") or []
+        for x in rows:
+            a = {k.upper(): v for k, v in x["attributes"].items()}
+            out[(str(a[place.upper()]).strip(), str(a[operator.upper()]).strip(), str(a.get((status or "").upper()) or "").strip())] += a["WELLS"]
+        if len(rows) < 1000:
+            return out
+        offset += len(rows)
+
+
+def saskatchewan():
+    licence = str(get(SK + "/info/iteminfo", f="pjson").get("licenseInfo") or "")
+    if "Unrestricted_Use" not in licence and "Unrestricted Use" not in licence:
+        raise RuntimeError(f"licence is now: {licence[:200]}")
+    out = Counter()
+    for layer in get(SK, f="json")["layers"]:
+        if not re.fullmatch(r"(?i)(?:non )?vertical wells", layer["name"].strip()):
+            continue
+        url = f"{SK}/{layer['id']}"
+        fields = [f["name"] for f in get(url, f="json")["fields"]]
+        place, operator, status = column(fields, r"^(?:producing_?)?pool_?name", r"pool"), column(fields, r"operator", r"licen[sc]ee"), column(fields, r"well_?status$", r"status")
+        print("  Saskatchewan", layer["name"], place, operator, status)
+        if not place or not operator:
+            raise RuntimeError(f"{layer['name']} columns: {fields}")
+        out += counts(url, place, operator, status)
+    return out, dict(title="Petroleum (Vertical Wells, Non Vertical Wells)", publisher="서스캐처원주 에너지자원부", url=SK, licence="Government of Saskatchewan Standard Unrestricted Use Data Licence v2.0")
+
+
+def british_columbia():
+    record = get("https://catalogue.data.gov.bc.ca/api/3/action/package_show", id=BC_RECORD)["result"]
+    if "Open Government Licence - British Columbia" not in str(record.get("license_title")):
+        raise RuntimeError(f"licence is now: {record.get('license_title')}")
+    fields = [f["name"] for f in get(BC, f="json")["fields"]]
+    place, operator, status = column(fields, r"field_?name", r"well_?area_?name", r"area_?name"), column(fields, r"operator_?name", r"operator", r"permit_?holder|proponent"), column(fields, r"status")
+    print("  British Columbia", place, operator, status)
+    if not place or not operator:
+        raise RuntimeError(f"columns: {fields}")
+    return counts(BC, place, operator, status), dict(title=record["title"], publisher="브리티시컬럼비아 에너지규제청(BCER)", url=f"https://catalogue.data.gov.bc.ca/dataset/{BC_RECORD}", licence="Open Government Licence - British Columbia")
+
+
+def plain(name):
+    """'Dodsland Viking Oil Pool (Saskatchewan, Canada)' -> 'dodsland viking'"""
+    s = re.sub(r"\([^)]*\)", " ", search.fold(name))
+    s = re.sub(r"\b(?:oil|gas|and|field|pool|area)\b", " ", re.sub(r"[^a-z0-9]+", " ", s))
+    return " ".join(s.split())
+
+
+def by_field(wells):
+    """plain field name -> (Counter of operators of wells not given up, wells left out)"""
+    out = {}
+    for (place, operator, status), n in wells.items():
+        live, gone = out.setdefault(plain(place), (Counter(), Counter()))
+        (gone if GONE.search(status) else live)[operator] += n
+    return out
+
+
+def main():
+    today, failed = date.today(), []
+    everything = list(store.facilities())
+    facts = store.found()
+    for province, read in (("Saskatchewan", saskatchewan), ("British Columbia", british_columbia)):
+        try:
+            wells, source = read()
+        except Exception as e:  # noqa: BLE001 -- one province failing leaves its last values and the other province alone
+            print("  skipped", province, type(e).__name__, str(e)[:900])
+            failed.append(province)
+            continue
+        fields = by_field(wells)
+        sites = [f for f in everything if f["country_iso3"] == "CAN" and f["facility_type"] == "oil_gas_field" and (f.get("detail") or {}).get("subnational") == province]
+        names = Counter(plain(f["name"]) for f in sites)
+        n = empty = 0
+        for f in sites:
+            key = plain(f["name"])
+            if f.get("owners") or f.get("operator") or names[key] > 1 or key not in fields:
+                continue
+            live, gone = fields[key]
+            if not live:
+                empty += 1
+                continue
+            facts[f["id"]] = {**facts.get(f["id"], {}), "operators": live.most_common(TOP), "operators_total": len(live), "wells": sum(live.values()),
+                              "operators_as_of": today.isoformat()[:7], "operators_source": {k: v for k, v in source.items()}}
+            n += 1
+        missing = [f["name"] for f in sites if not (f.get("owners") or f.get("operator")) and plain(f["name"]) not in fields]
+        print(province, "wells", sum(wells.values()), "names", len(fields), "fields without operator", sum(not (f.get("owners") or f.get("operator")) for f in sites), "filled", n, "all wells given up", empty)
+        print("  statuses", Counter(s for _, _, s in wells).most_common(12))
+        print("  no such name", len(missing), missing[:25], "| service names", sorted(fields)[:25])
+    print(store.save(facts, {f["id"]: f["country_iso3"] for f in everything})["totals"])
+    if failed:
+        sys.exit("not read: " + ", ".join(failed))
+
+
+if __name__ == "__main__":
+    main()
