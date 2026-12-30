@@ -62,8 +62,11 @@ jobs:
       - name: Shared article pool
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_articles
+        # Paused 2026-12-27 (user: stop Gemini here until its answers are checked).
+        # Answers already given stay; new headlines get the rules' guess. To
+        # resume: GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
         env:
-          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+          GEMINI_API_KEY: ''
           SCORE: ${{ inputs.articles_only }}
         run: |
           if [ "$SCORE" = true ]; then

@@ -845,10 +845,31 @@ export function influenceHeadlines(items, row, limit = 3) {
     }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, limit);
 }
 
-// 화면 묶음 하나에 추적 인물 여럿의 최신 기사를 모은다. 동시 언급을 지지로 바꾸지 않는다.
-export async function influenceFeedHtml(voices, limit = 6) {
-    const articles = influenceHeadlines((await load('USA')).items, { voices }, limit);
-    return articles.map(item => `<li><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>
+// 논객 기사는 재배포가 허용된 GDELT 목록에서 온다 (scripts/election_watch/config/usa_influencer_news.json).
+let influencerFeed = null;
+const loadInfluencerNews = () => {
+    influencerFeed ||= (async () => {
+        const response = await fetch('/public/data/usa_influencer_news_v1.json', { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.schema !== 'usa_influencer_news_v1' || !Array.isArray(data.items)) throw new Error('unexpected influencer news');
+        return data;
+    })().catch((error) => { influencerFeed = null; throw error; });
+    return influencerFeed;
+};
+
+// 한 사람 기사나 같은 매체가 목록을 채우지 않게 인물마다 perVoice 건까지만 보인다.
+export const campArticles = (items, camp, limit = 10, perVoice = 3) => {
+    const count = new Map();
+    return items.filter((item) => item.camps?.includes(camp) && safeUrl(item.url)).filter((item) => {
+        if (item.voices.every((name) => (count.get(name) || 0) >= perVoice)) return false;
+        item.voices.forEach((name) => count.set(name, (count.get(name) || 0) + 1));
+        return true;
+    }).slice(0, limit);
+};
+
+export async function influenceFeedHtml(camp, limit = 10) {
+    return campArticles((await loadInfluencerNews()).items, camp, limit).map(item => `<li><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>
         <small>${escapeHtml(item.publisher || '')} · ${escapeHtml(dateLabel(item.published_at))}</small></li>`).join('');
 }
 
@@ -856,14 +877,16 @@ export async function mountInfluenceNews(root, cases) {
     const slots = root?.querySelectorAll('[data-influence-news], [data-influence-voice]');
     if (!slots?.length) return;
     try {
-        const data = await load('USA');
+        const feeds = await Promise.allSettled([loadInfluencerNews(), load('USA')]);
+        if (feeds.every((feed) => feed.status === 'rejected')) throw feeds[0].reason;
+        const items = feeds.flatMap((feed, i) => feed.status === 'fulfilled' ? feed.value.items.map((item) => i ? item : { ...item, stream: 'news' }) : []);
         const byVoice = new Map(cases.flatMap(row => row.voices.map(voice => [voice[1], { voices: [voice] }])));
         for (const slot of slots) {
             if (!slot.isConnected) continue;
             const speaker = slot.dataset.influenceVoice;
             const row = speaker ? byVoice.get(speaker) : cases[Number(slot.dataset.influenceNews)];
             if (!row) continue;
-            const articles = influenceHeadlines(data.items, row);
+            const articles = influenceHeadlines(items, row);
             slot.innerHTML = articles.length
                 ? (speaker ? '논객 관련 기사' : '두 이름이 함께 나온 기사') + articles.map(item =>
                     `<p><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>

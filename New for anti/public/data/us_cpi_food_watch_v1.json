@@ -1,8 +1,22 @@
 {
   "schema_version": "us-cpi-food-watch-v1",
   "country": "USA",
-  "status": "observed_no_alert",
-  "alerts": [],
+  "status": "watch",
+  "alerts": [
+    {
+      "id": "usda_shell_eggs",
+      "observation_id": "usda_ams_2843:2026-12-29",
+      "observed_on": "2026-12-29",
+      "published_at": null,
+      "expires_on_us_eastern": "2027-01-04",
+      "title_ko": "USDA 계란 도매가 +36.6% · 다음 발표에서 계란 CPI 확인",
+      "watch_ko": "USDA 전국 흰색 대란 도매가가 상승. 다음 CPI에서 소매 계란 가격도 같은 방향인지 확인.",
+      "interpretation": "external_price_watch_not_forecast",
+      "target_item_id": "eggs",
+      "target_cpi_reference_period": "2026-12",
+      "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2843"
+    }
+  ],
   "external_prices": [
     {
       "id": "usda_shell_eggs",
@@ -24,12 +38,12 @@
         "source_url": "https://www.bls.gov/news.release/cpi.t02.htm"
       },
       "observation": {
-        "reference_date": "2026-12-23",
-        "prior_reference_date": "2026-12-22",
-        "cents_per_dozen": 30.32,
-        "prior_cents_per_dozen": 39.89,
-        "change_cents": -9.57,
-        "change_pct": -23.991
+        "reference_date": "2026-12-29",
+        "prior_reference_date": "2026-12-28",
+        "cents_per_dozen": 26.09,
+        "prior_cents_per_dozen": 19.1,
+        "change_cents": 6.99,
+        "change_pct": 36.5969
       }
     }
   ],
@@ -62,12 +76,12 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-18",
-          "published_on": "2026-12-21",
+          "reference_date": "2026-12-25",
+          "published_on": "2026-12-28",
           "prior_reference_date": null,
-          "price": 365.68,
-          "prior_price": 367.39,
-          "change_pct": -0.4654,
+          "price": 365.62,
+          "prior_price": 365.68,
+          "change_pct": -0.0164,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
         "alert": null
@@ -118,19 +132,19 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-18",
-          "published_on": "2026-12-21",
+          "reference_date": "2026-12-25",
+          "published_on": "2026-12-28",
           "prior_reference_date": null,
-          "price": 68.31,
-          "prior_price": 69.97,
-          "change_pct": -2.3724,
+          "price": 64.49,
+          "prior_price": 68.31,
+          "change_pct": -5.5922,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
         "alert": {
-          "id": "usda_weekly:pork:2026-12-18",
+          "id": "usda_weekly:pork:2026-12-25",
           "target_reference_period": "2026-12",
           "direction": "down",
-          "expires_on_us_eastern": "2026-12-28",
+          "expires_on_us_eastern": "2027-01-04",
           "interpretation": "wholesale_watch_not_cpi_forecast"
         }
       },

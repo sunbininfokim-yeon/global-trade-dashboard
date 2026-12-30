@@ -28,6 +28,20 @@ test('a year-end payment that drifts a few days is not counted twice', () => {
     assert.equal(sum(divLastYear({ payments: [['2025-12-29', 566], ['2026-03-30', 372], ['2026-06-29', 374], ['2026-09-29', 4601]] }, NOW)), 5913);
 });
 
+test('a quarter whose date slips past last year\'s still leaves four payments', () => {
+    const mpt = [['2025-09-11', 0.08], ['2025-12-11', 0.09], ['2026-03-12', 0.09], ['2026-06-18', 0.09], ['2026-09-10', 0.09]];
+    assert.equal(divLastYear({ payments: mpt }, NOW).length, 4);
+    const pld = [['2025-12-16', 1.01], ['2026-03-17', 1.07], ['2026-06-16', 1.07], ['2026-09-16', 1.07], ['2026-12-16', 1.07]];
+    assert.equal(Math.round(sum(divLastYear({ payments: pld }, NOW)) * 100), 428);
+    assert.equal(divLastYear({ payments: [['2025-11-20', 1]] }, NOW).length, 0);     // 끊긴 배당은 남지 않는다
+});
+
+test('weekly and monthly funds keep a full year of payments', () => {
+    const every = (gap, n) => Array.from({ length: n }, (_, i) => [new Date(NOW - (n - i) * gap * 86400000 + 86400000).toISOString().slice(0, 10), 1]);
+    assert.equal(divLastYear({ payments: every(7, 60) }, NOW).length, 52);
+    assert.equal(divLastYear({ payments: every(30.4, 14) }, NOW).length, 12);
+});
+
 test('table shows yield and money per payment and says when the annual figure differs', () => {
     const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
     const args = { avg: 100, shares: 10, tax: 15, used: 3, money: (v) => `$${v.toFixed(2)}` };

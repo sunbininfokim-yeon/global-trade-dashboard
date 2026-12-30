@@ -1,10 +1,10 @@
 {
   "schema_version": "us-kr-transmission-v1",
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-29",
   "model_version": "uskr-scenario-2026-08",
   "headline": "high:downside",
   "headline_ko": "높음 · 하방",
-  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: KORU P/C거래량=3.0837 P/C OI=2.1487 프리마켓갭=None 공매증감%=-9.157 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)] · SOXL P/C거래량=1.0359 P/C OI=0.5979 프리마켓갭=None 공매증감%=46.275 [공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)] · 전이: KORU→005930(heat 0.9788, discovered_corr), KORU→000660(heat 0.75, korea_country), SOXL→000660(heat 0.4688, etf_beta), SOXL→005930(heat 0.375, etf_beta)",
+  "why_ko": "하방 heat는 공개 옵션의 풋 우위 조건 또는 큰 음의 프리마켓 갭 등 실제로 충족된 규칙을 한국 반도체·대형주 링크(Tier A/B)에 가중한 값이다. 근거: KORU P/C거래량=1.6371 P/C OI=2.5999 프리마켓갭=None 공매증감%=-9.157 [풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1] · 전이: KORU→005930(heat 1.7618, discovered_corr), KORU→000660(heat 1.35, korea_country)",
   "meaning_ko": {
     "headline": "오늘 US 레짐×KR 링크 heat의 최강 채널 요약. 투자 권유 아님.",
     "channels": "채널별 heat 합. 카드 클릭 시 drivers·US 옵션/숏 실측값 표를 열 것.",
@@ -16,46 +16,29 @@
     {
       "symbol": "KORU",
       "regimes": [
-        "downside_put_bid"
+        "downside_put_bid",
+        "gap_down_stress"
       ],
-      "stress_level": "watch",
-      "put_call_volume": 3.0837,
-      "put_call_oi": 2.1487,
-      "options_total_volume": 5901.0,
+      "stress_level": "high",
+      "put_call_volume": 1.6371,
+      "put_call_oi": 2.5999,
+      "options_total_volume": 3067.0,
       "short_chg_pct": -9.157,
-      "day_return": -0.016345,
+      "day_return": -0.042296,
       "premarket_gap": null,
       "premarket_gap_quality": "missing",
-      "downside_score": 1.875,
+      "downside_score": 3.375,
       "rules_ko": [
-        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)"
+        "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)",
+        "당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
       ],
-      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0)"
-    },
-    {
-      "symbol": "SOXL",
-      "regimes": [
-        "quiet"
-      ],
-      "stress_level": "quiet",
-      "put_call_volume": 1.0359,
-      "put_call_oi": 0.5979,
-      "options_total_volume": 96076.0,
-      "short_chg_pct": 46.275,
-      "day_return": -0.03196,
-      "premarket_gap": null,
-      "premarket_gap_quality": "missing",
-      "downside_score": 0.625,
-      "rules_ko": [
-        "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
-      ],
-      "rule_ko": "공매도 잔고 증감 ≥8% 그리고 당일 수익률 ≤-2% (보조 점수)"
+      "rule_ko": "풋/콜 거래량비 ≥1.1 그리고 (당일 수익률 ≤-2% 또는 풋/콜 OI ≥1.0) · 당일 수익률 ≤-2% 그리고 풋/콜 거래량비 ≥1.1"
     }
   ],
   "channels": {
     "downside": {
       "level": "high",
-      "heat": 2.5725,
+      "heat": 3.1118,
       "kr_tickers": [
         "000660",
         "005930"
@@ -64,50 +47,58 @@
         {
           "us": "KORU",
           "kr": "005930",
-          "heat": 0.9788,
+          "heat": 1.7618,
           "edge_type": "discovered_corr",
           "tier": "B",
           "regimes": [
-            "downside_put_bid"
+            "downside_put_bid",
+            "gap_down_stress"
           ]
         },
         {
           "us": "KORU",
           "kr": "000660",
-          "heat": 0.75,
+          "heat": 1.35,
           "edge_type": "korea_country",
           "tier": "A",
           "regimes": [
-            "downside_put_bid"
-          ]
-        },
-        {
-          "us": "SOXL",
-          "kr": "000660",
-          "heat": 0.4688,
-          "edge_type": "etf_beta",
-          "tier": "A",
-          "regimes": [
-            "quiet"
-          ]
-        },
-        {
-          "us": "SOXL",
-          "kr": "005930",
-          "heat": 0.375,
-          "edge_type": "etf_beta",
-          "tier": "A",
-          "regimes": [
-            "quiet"
+            "downside_put_bid",
+            "gap_down_stress"
           ]
         }
       ]
     },
     "upside": {
-      "level": "quiet",
-      "heat": 0.0,
-      "kr_tickers": [],
-      "drivers": []
+      "level": "high",
+      "heat": 2.7634,
+      "kr_tickers": [
+        "000660",
+        "005930"
+      ],
+      "drivers": [
+        {
+          "us": "SOXL",
+          "kr": "000660",
+          "heat": 1.5353,
+          "edge_type": "etf_beta",
+          "tier": "A",
+          "regimes": [
+            "upside_call_bid",
+            "short_cover_squeeze"
+          ]
+        },
+        {
+          "us": "SOXL",
+          "kr": "005930",
+          "heat": 1.2282,
+          "edge_type": "etf_beta",
+          "tier": "A",
+          "regimes": [
+            "upside_call_bid",
+            "short_cover_squeeze"
+          ]
+        }
+      ]
     },
     "vol_up": {
       "level": "quiet",
@@ -138,12 +129,30 @@
       "quality": "estimated",
       "channel": "downside",
       "weight": 0.522,
-      "us_score": 1.875,
-      "heat": 0.9788,
+      "us_score": 3.375,
+      "heat": 1.7618,
       "us_regimes": [
-        "downside_put_bid"
+        "downside_put_bid",
+        "gap_down_stress"
       ],
-      "us_stress_level": "watch"
+      "us_stress_level": "high"
+    },
+    {
+      "edge_id": "soxl_semis_beta",
+      "us": "SOXL",
+      "kr": "000660",
+      "edge_type": "etf_beta",
+      "tier": "A",
+      "quality": "structural",
+      "channel": "upside",
+      "weight": 0.75,
+      "us_score": 2.047,
+      "heat": 1.5353,
+      "us_regimes": [
+        "upside_call_bid",
+        "short_cover_squeeze"
+      ],
+      "us_stress_level": "high"
     },
     {
       "edge_id": "koru_korea_beta",
@@ -154,28 +163,13 @@
       "quality": "structural",
       "channel": "downside",
       "weight": 0.4,
-      "us_score": 1.875,
-      "heat": 0.75,
+      "us_score": 3.375,
+      "heat": 1.35,
       "us_regimes": [
-        "downside_put_bid"
+        "downside_put_bid",
+        "gap_down_stress"
       ],
-      "us_stress_level": "watch"
-    },
-    {
-      "edge_id": "soxl_semis_beta",
-      "us": "SOXL",
-      "kr": "000660",
-      "edge_type": "etf_beta",
-      "tier": "A",
-      "quality": "structural",
-      "channel": "downside",
-      "weight": 0.75,
-      "us_score": 0.625,
-      "heat": 0.4688,
-      "us_regimes": [
-        "quiet"
-      ],
-      "us_stress_level": "quiet"
+      "us_stress_level": "high"
     },
     {
       "edge_id": "soxl_samsung_beta",
@@ -184,14 +178,15 @@
       "edge_type": "etf_beta",
       "tier": "A",
       "quality": "structural",
-      "channel": "downside",
+      "channel": "upside",
       "weight": 0.6,
-      "us_score": 0.625,
-      "heat": 0.375,
+      "us_score": 2.047,
+      "heat": 1.2282,
       "us_regimes": [
-        "quiet"
+        "upside_call_bid",
+        "short_cover_squeeze"
       ],
-      "us_stress_level": "quiet"
+      "us_stress_level": "high"
     }
   ],
   "tier_b_edges_fired": 1,
@@ -212,95 +207,95 @@
         },
         "overnight_us_up": {
           "label": "us_up",
-          "n": 94,
-          "mean": 0.034894,
-          "median": 0.031389,
-          "p10": -0.006824,
-          "p90": 0.086734,
-          "frac_neg": 0.2234,
-          "frac_pos": 0.7766
+          "n": 93,
+          "mean": 0.035286,
+          "median": 0.03176,
+          "p10": -0.006947,
+          "p90": 0.086886,
+          "frac_neg": 0.2151,
+          "frac_pos": 0.7849
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 248,
-          "mean": 0.005394,
-          "median": 0.001121,
-          "p10": -0.044847,
-          "p90": 0.055823,
-          "frac_neg": 0.4758,
-          "frac_pos": 0.5242
+          "n": 249,
+          "mean": 0.005347,
+          "median": 0.001126,
+          "p10": -0.04476,
+          "p90": 0.055778,
+          "frac_neg": 0.4739,
+          "frac_pos": 0.5261
         },
         "open30m_us_down": {
           "label": "us_down",
-          "n": 25,
-          "mean": -0.014178,
-          "median": -0.009031,
-          "p10": -0.059567,
-          "p90": 0.024411,
-          "frac_neg": 0.64,
-          "frac_pos": 0.36
+          "n": 24,
+          "mean": -0.015312,
+          "median": -0.012097,
+          "p10": -0.060251,
+          "p90": 0.024653,
+          "frac_neg": 0.6667,
+          "frac_pos": 0.3333
         },
         "open30m_baseline": {
           "label": "all",
-          "n": 62,
-          "mean": 0.012701,
-          "median": 0.011446,
-          "p10": -0.043917,
-          "p90": 0.07515,
-          "frac_neg": 0.3387,
-          "frac_pos": 0.6452
+          "n": 61,
+          "mean": 0.012118,
+          "median": 0.00718,
+          "p10": -0.04415,
+          "p90": 0.075992,
+          "frac_neg": 0.3607,
+          "frac_pos": 0.623
         }
       },
       "SOXL": {
         "overnight_us_down": {
           "label": "us_down",
-          "n": 82,
-          "mean": -0.029467,
-          "median": -0.029988,
-          "p10": -0.070146,
-          "p90": 0.005026,
-          "frac_neg": 0.8415,
-          "frac_pos": 0.1585
+          "n": 83,
+          "mean": -0.029419,
+          "median": -0.029428,
+          "p10": -0.069895,
+          "p90": 0.004975,
+          "frac_neg": 0.8434,
+          "frac_pos": 0.1566
         },
         "overnight_us_up": {
           "label": "us_up",
-          "n": 112,
-          "mean": 0.031179,
-          "median": 0.029418,
-          "p10": -0.014274,
-          "p90": 0.076473,
-          "frac_neg": 0.2232,
-          "frac_pos": 0.7768
+          "n": 113,
+          "mean": 0.031059,
+          "median": 0.028409,
+          "p10": -0.013732,
+          "p90": 0.076149,
+          "frac_neg": 0.2212,
+          "frac_pos": 0.7788
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 248,
-          "mean": 0.005394,
-          "median": 0.001121,
-          "p10": -0.044847,
-          "p90": 0.055823,
-          "frac_neg": 0.4758,
-          "frac_pos": 0.5242
+          "n": 249,
+          "mean": 0.005347,
+          "median": 0.001126,
+          "p10": -0.04476,
+          "p90": 0.055778,
+          "frac_neg": 0.4739,
+          "frac_pos": 0.5261
         },
         "open30m_us_down": {
           "label": "us_down",
           "n": 26,
-          "mean": -0.018236,
-          "median": -0.016734,
+          "mean": -0.019521,
+          "median": -0.018601,
           "p10": -0.058883,
           "p90": 0.02237,
-          "frac_neg": 0.6538,
-          "frac_pos": 0.3462
+          "frac_neg": 0.6923,
+          "frac_pos": 0.3077
         },
         "open30m_baseline": {
           "label": "all",
-          "n": 62,
-          "mean": 0.012701,
-          "median": 0.011446,
-          "p10": -0.043917,
-          "p90": 0.07515,
-          "frac_neg": 0.3387,
-          "frac_pos": 0.6452
+          "n": 61,
+          "mean": 0.012118,
+          "median": 0.00718,
+          "p10": -0.04415,
+          "p90": 0.075992,
+          "frac_neg": 0.3607,
+          "frac_pos": 0.623
         }
       },
       "SMH": {
@@ -326,13 +321,13 @@
         },
         "overnight_baseline": {
           "label": "all",
-          "n": 248,
-          "mean": 0.005394,
-          "median": 0.001121,
-          "p10": -0.044847,
-          "p90": 0.055823,
-          "frac_neg": 0.4758,
-          "frac_pos": 0.5242
+          "n": 249,
+          "mean": 0.005347,
+          "median": 0.001126,
+          "p10": -0.04476,
+          "p90": 0.055778,
+          "frac_neg": 0.4739,
+          "frac_pos": 0.5261
         },
         "open30m_us_down": {
           "label": "us_down",
@@ -346,13 +341,13 @@
         },
         "open30m_baseline": {
           "label": "all",
-          "n": 62,
-          "mean": 0.012701,
-          "median": 0.011446,
-          "p10": -0.043917,
-          "p90": 0.07515,
-          "frac_neg": 0.3387,
-          "frac_pos": 0.6452
+          "n": 61,
+          "mean": 0.012118,
+          "median": 0.00718,
+          "p10": -0.04415,
+          "p90": 0.075992,
+          "frac_neg": 0.3607,
+          "frac_pos": 0.623
         }
       }
     },
@@ -365,8 +360,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": -0.028501,
-      "hit_rate_mean": 0.8043,
+      "mean_of_means": -0.028491,
+      "hit_rate_mean": 0.8047,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "upside_summary": {
@@ -378,8 +373,8 @@
         "SMH",
         "AMZN"
       ],
-      "mean_of_means": 0.032988,
-      "hit_rate_mean": 0.7424,
+      "mean_of_means": 0.033043,
+      "hit_rate_mean": 0.7444,
       "note_ko": "하방=익일 KR open R<0 비율 평균; 상방=R>0 비율 평균"
     },
     "vol_up": {
@@ -387,13 +382,13 @@
       "open_overnight": {
         "baseline": {
           "label": "all",
-          "n": 251,
-          "mean": 0.00553,
-          "median": 0.001566,
-          "p10": -0.044586,
-          "p90": 0.055686,
-          "frac_neg": 0.4701,
-          "frac_pos": 0.5299
+          "n": 252,
+          "mean": 0.005483,
+          "median": 0.001958,
+          "p10": -0.044551,
+          "p90": 0.05565,
+          "frac_neg": 0.4683,
+          "frac_pos": 0.5317
         },
         "vix_up": {
           "label": "vix_up",
