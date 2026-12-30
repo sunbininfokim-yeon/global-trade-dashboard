@@ -467,3 +467,20 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-port-meteo details:has(> summary:focus-visible) { background:#172e46; }
 .rm-port-meteo [open] > summary { font-weight:650; }
 .rm-board-head > span { white-space:nowrap; }
+
+/* Study controls share the map sidebar's narrow width. */
+.rm-panel .rm-study-choices, .rm-panel [data-ccus-library] { display:grid; gap:8px; grid-template-columns:minmax(0,1fr); }
+.rm-panel .rm-study-choices label, .rm-panel [data-ccus-library] label { display:grid; gap:3px; font-size:12px; color:#cbd5e1; }
+.rm-panel .rm-study-choices select, .rm-panel [data-ccus-library] select { width:100%; min-width:0; padding:7px; background:#102232; color:#e2e8f0; border:1px solid #475569; border-radius:6px; font:inherit; }
+.rm-panel .rm-study-detail, .rm-panel [data-ccus-library] { overflow-wrap:anywhere; font-size:13px; line-height:1.55; }
+.rm-panel .rm-study-detail a, .rm-panel .rm-ccus a { color:#7dd3fc; }
+.rm-panel [data-ccus-library] article { padding:10px 0; border-bottom:1px solid #334155; }
+
+.rm-neighbors { margin:14px 0; font-size:13px; }
+.rm-neighbors > div { margin:10px 0; }
+.rm-neighbors button.rm-link { display:block; text-align:left; width:100%; white-space:normal; padding:6px 0; font-size:13px; line-height:1.5; }
+
+.rm-capture table { width:100%; font-size:12px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.rm-capture th,.rm-capture td { padding:5px 2px; text-align:right; border-bottom:1px solid #93a7ad55; }
+.rm-capture td:first-child,.rm-capture th:first-child { text-align:left; }
+.rm-capture a { color:inherit; text-decoration:underline; }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCUS · 석유가스 | 정책</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f1f4f5;color:#183339;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#102f37;color:#f4faf9;padding:30px max(5vw,calc((100vw - 920px)/2))}
+header a{color:#8ddccc}h1{font-size:clamp(23px,4vw,34px);margin:12px 0}p{margin:6px 0}
+main{width:min(90%,920px);margin:26px auto}
+[data-ccus-library]{display:flex;gap:14px;flex-wrap:wrap}
+label{display:grid;gap:6px;font-size:14px;flex:1 1 190px}
+select{border-radius:8px;padding:10px;background:white;color:inherit;border:1px solid #b8cdd0;font:inherit}
+[data-results]{width:100%}
+details{padding:14px clamp(14px,3vw,28px);background:white;border:1px solid #d7e2e4;border-radius:12px;margin:10px 0}
+summary{cursor:pointer;font-weight:650;color:#105f58}
+article{border-top:1px solid #dce7e7;margin-top:14px;padding:16px 0 8px}
+.rm-dim{font-size:14px;color:#546e74}main a{color:#046865;text-underline-offset:4px;font-weight:650}
+</style>
+<header><a href="/">← 대시보드</a><h1>정책 · CCUS와 석유가스</h1>
+<p>기관 보고서, 규제 동향과 사업자 발표를 자료 기준 월별로 정리했습니다.</p></header>
+<main><section id="library">자료를 불러오는 중입니다.</section>
+<p class="rm-dim">선별 자료와 기관 피드를 함께 제공합니다. 규칙안과 최종 규칙, 발표일과 실적 기간을 구분해 확인하세요.</p>
+<a href="/energy-carbon.html">에너지 · 탄소와 배출권 →</a></main>
+<script src="/resource-monitor-ccus.js?v=4"></script>
+<script>
+const library=document.getElementById('library');
+const ccus=window.ResourceMonitorCCUS;
+ccus.load().then(()=>{
+    library.innerHTML=ccus.ready()?ccus.library():'자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    library.addEventListener('change',ccus.filter);
+});
+</script>
+</html>

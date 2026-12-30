@@ -37,6 +37,8 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
+    const CC = window.ResourceMonitorCCUS;
+    const study = window.ResourceStudy;
     const A = window.CommodityArticles; // every article and report, in the right pane
     const Z = window.ResourceMonitorSanctions;
     const D = window.ResourceMonitorWorld; // points and lanes of the world views
@@ -567,6 +569,7 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
+        if (study?.active()) return [...out, study.layer(h)];
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
@@ -705,6 +708,7 @@
             ${m.rows ? m.rows.map(([label, list]) => `<div class="ec-filters rm-chips rm-menu-row"><span class="rm-chip-l">${label}</span>${list.map(chip).join('')}</div>`).join('')
         : `<div class="ec-filters rm-chips">${m.items.map(chip).join('')}</div>`}
             ${m.note && ui.view !== 'weather' ? `<p class="rm-small rm-dim">${m.note}</p>` : ''}
+            ${CC?.menuHtml() || ''}
             ${ui.view === 'pipes' ? `<div class="ec-filters rm-types"><span class="rm-chip-l">연료</span>${[['oil_gas', '전체'], ['oil', '원유'], ['gas', '가스']].map(([c, l]) => `<button type="button" class="ec-filter${c === ui.commodity ? ' is-on' : ''}" data-rm-menu="pipes:${c}::">${l}</button>`).join('')}</div>` : ''}`;
     };
     const choose = (id) => {
@@ -1330,6 +1334,7 @@
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${f.update ? U.facilityHtml(f.update) : ''}
                 ${U.factsHtml(f)}
+                ${CC?.siteHtml(f.id) || ''}
                 ${Z.siteHtml(f.id)}
                 ${F.policyHtml(f.country_iso3, f.commodities || [], nameOf)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
@@ -1350,6 +1355,11 @@
     const renderLegend = () => {
         const el = ui.legend;
         if (!el) return;
+        if (study?.active()) {
+            el.innerHTML = `<div class="rm-leg">${study.legend()}</div>`;
+            el.classList.remove('hidden');
+            return;
+        }
         if (sancOn()) {
             el.innerHTML = `<div class="rm-leg">${Z.legendHtml()}<span><i class="rm-dot" style="--c:rgb(100,116,139)"></i>그 밖의 시설</span>${pipesOn() ? P.legendHtml(ui.commodity) : ''}</div>`;
             el.classList.remove('hidden');
@@ -1408,14 +1418,16 @@
         const pipe = ui.pipeKey ? P.find(ui.pipeKey) : null;
         const rail = railOn() && ui.railKey ? T.find(ui.railKey) : null;
         const zone = ui.view === 'potential' && ui.zoneId ? V.find(ui.commodity, ui.zoneId) : null;
-        if (zone) {
+        if (study?.active()) {
+            html = study.panel();
+        } else if (zone) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${V.detailHtml(zone, ui.commodity, nameOf)}`;
         } else if (rail) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${T.detailHtml(rail)}`;
         } else if (pipe) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${P.detailHtml(pipe, nameOf)}`;
         } else if (powerOn() && ui.powerId && W.find(ui.iso, ui.powerId)) {
-            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${W.detailHtml(W.find(ui.iso, ui.powerId), nameOf, (p, fuels) => `${Z.siteHtml(p.id)}${F.policyHtml(ui.iso, fuels, nameOf)}`)}`;
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${W.detailHtml(W.find(ui.iso, ui.powerId), nameOf, (p, fuels) => `${CC?.siteHtml(p.id) || ''}${Z.siteHtml(p.id)}${F.policyHtml(ui.iso, fuels, nameOf)}`)}`;
         } else if (port) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.portHtml(port, (resolvedShards.get(ui.iso) || []).filter((f) => ui.allInCountry || matchesCommodity(f)), ui.commodity, segmentNow(), nameOf)}${X.portCargoHtml(manifest, port)}`;
         } else if (well) {
@@ -1743,7 +1755,35 @@
             applyPortFilter(ui.panel);
             return;
         }
-        if (t.dataset.rmGroup) {
+        if (t.hasAttribute('data-area-open')) {
+            study.toggle(true);
+            redraw();
+            ui.host.fitBounds(study.bounds());
+            return;
+        }
+        if (t.hasAttribute('data-area-back')) {
+            study.toggle(false);
+            redraw();
+            if (ui.iso) flyToCountry(ui.iso);
+            else ui.host.resetView();
+            return;
+        }
+        if (t.dataset.areaPick) {
+            study.pick(t.dataset.areaPick);
+            redraw();
+            const point = study.current();
+            if (point) ui.host.panTo(...point.pos, 7);
+            return;
+        }
+        if (t.dataset.rmStudy) {
+            const id = t.dataset.rmStudy;
+            const site = CC?.site(id);
+            if (!site || !index?.[site.iso]) return;
+            study?.toggle(false);
+            const power = site.view === 'power';
+            setCommodity(power ? 'oil_gas' : site.view, { view: power ? 'power' : 'facilities' });
+            openWorldPoint([id, site.name, site.iso]);
+        } else if (t.dataset.rmGroup) {
             const m = MENU.find((x) => x.key === t.dataset.rmGroup);
             if (m && (m !== sectionNow() || m.key === 'port')) choose(itemId(itemsOf(m)[0]));
         } else if (t.dataset.rmMenu) choose(t.dataset.rmMenu);
@@ -1841,6 +1881,14 @@
         });
     };
     const onPanelChange = (e) => {
+        if (study?.active() && study.change(e.target)) {
+            redraw();
+            const r = study.current();
+            if (r && e.target.dataset.areaFilter === 'selected') ui.host.panTo(...r.pos, 7);
+            else ui.host.fitBounds(study.bounds());
+            return;
+        }
+        if (CC?.filter(e)) return;
         if (e.target.matches('[data-rm-all]')) {
             ui.allInCountry = e.target.checked;
             resetFilters();
@@ -1955,6 +2003,10 @@
     };
     const onMapClick = (info) => {
         if (!info?.object) return;
+        if (study?.active()) {
+            if (info.layer?.id === 'rm-study-wells') { study.pick(info.object.id); redraw(); }
+            return;
+        }
         if (D.pointOf(info)) { openWorldPoint(D.pointOf(info)); return; }
         if (D.straitOf(info)) { S.pick('strait', D.straitOf(info).id); ui.keepScroll = true; redraw(); return; }
         if (isFacilityLayer(info)) { selectFacility(info.object.id); return; }
@@ -1997,6 +2049,11 @@
 
     const onMapHover = (info) => {
         const h = ui.host;
+        if (study?.active()) {
+            if (info.object && info.layer?.id === 'rm-study-wells') h.showTooltip(info,study.tooltip(info.object));
+            else h.hideTooltip();
+            return;
+        }
         if (!info?.object) {
             h.hideTooltip();
             if (ui.hoverId) { ui.hoverId = null; h.updateLayers(layers()); }
@@ -2119,7 +2176,7 @@
             return;
         }
         if (!host.isActive()) return;
-        for (const m of [N, F, Z]) if (!m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
+        for (const m of [N, F, Z, CC]) if (m && !m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
         refreshWeather();
         if (!conflictCountries) {
             fetch('/public/data/africa_conflicts_v1.json', { cache: 'no-cache' })

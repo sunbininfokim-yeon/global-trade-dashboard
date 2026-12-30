@@ -1,0 +1,45 @@
+"""Prevent site status and abatement estimates from being mistaken for actual output."""
+import unittest
+from monthly import APP, packet
+import json
+
+
+class WellEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data=json.loads((APP/'public/data/resource_monitor/ccus_ep.json').read_text())
+        cls.rows={a['name']:a for a in cls.data['areas']}
+
+    def test_closed_bore_can_have_positive_result(self):
+        a=self.rows['9/6-1']
+        self.assertEqual(a['raw'],'P&A')
+        self.assertEqual(a['status'],'suitable')
+        self.assertIsNotNone(a['result'])
+
+    def test_results_over_stale_register(self):
+        a=self.rows['25/9-5 S']
+        self.assertEqual(a['status'],'dry')
+        self.assertIn('물이 차',a['reason'])
+        self.assertEqual(a['result']['date'],'2026-12-23')
+
+    def test_distinct_records_and_geography(self):
+        rows=self.data['areas']
+        self.assertEqual(len(rows),len({a['id'] for a in rows}))
+        self.assertEqual(self.rows['31/5-A-7 AH']['pos'],self.rows['31/5-7']['pos'])
+        self.assertNotEqual(self.rows['31/5-A-7 AH']['status'],self.rows['31/5-7']['status'])
+        for a in rows:
+            if a['iso']!='NOR':
+                continue
+            x,y=a['pos']
+            self.assertTrue(-4<x<29 and 55<y<74)
+            if a.get('permit'):
+                self.assertIn(a['name'],a['permit']['wells'])
+
+    def test_month(self):
+        d=packet(self.data,'2026-12')
+        self.assertIn('34/10-56 S',[a['name'] for a in d['candidates']])
+        self.assertEqual(d['markets']['kau'],[])
+        self.assertEqual(len(d['markets']['eua']),9)
+        a=self.data['abatement']
+        self.assertIn('전망',a['scope'])
+        self.assertAlmostEqual(a['net_mt'],a['stored_mt']-a['emitted_mt'],places=1)

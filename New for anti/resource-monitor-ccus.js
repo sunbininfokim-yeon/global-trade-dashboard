@@ -1,0 +1,79 @@
+(() => {
+    let data, pending, failed = false;
+    const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+    const install = d => {
+        if (d?.version !== 1 || !d.sites || !Array.isArray(d.sources)) throw Error('CCUS schema');
+        data = d;
+        window.ResourceStudy?.install(d);
+        failed = false;
+    };
+    const load = () => pending ||= fetch('/public/data/resource_monitor/ccus_ep.json', {cache:'no-cache'})
+        .then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(install)
+        .catch(e => { failed = true; pending = null; console.error('[CCUS]', e); });
+    const link = (r, title) => `<a href="${/^https:\/\//.test(r.url) ? esc(r.url) : '#'}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+    const source = r => `<article class="rm-small">
+        <div class="rm-dim">${esc(regions[r.region] || r.region)} · ${esc(r.agency)} · ${esc(r.kind)} · ${esc(r.date || '상시 자료')}</div>
+        ${link(r, r.title_ko || r.title)}
+        ${r.period ? `<div>실적 기간 · ${esc(r.period)}</div>` : ''}
+        ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
+        ${(r.permits || []).map(id=>data.sources.find(x=>x.id===id)).filter(Boolean)
+            .map(p=>`<div>${link(p, p.date+' 시추 허가 · '+p.wells.join(', '))}</div>`).join('')}</article>`;
+    const monthOf = r => r.date?.slice(0,7) || '상시 자료';
+    const topics = {all:'전체 주제', ccus:'포집·운송·저장·활용', ep:'탐사·생산', policy:'정책·규제', outlook:'에너지 전망'};
+    const regions = {USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국',EU:'EU','세계':'세계'};
+    const results = (month,topic,region='all') => {
+        const rows = data.sources.filter(r => (region==='all'||r.region===region) && (month==='all'||monthOf(r)===month) && (topic==='all'||topic===r.topic));
+        const groups = new Map();
+        for(const r of rows) {
+            const key=monthOf(r);
+            if(!groups.has(key)) groups.set(key,[]);
+            groups.get(key).push(r);
+        }
+        return `<p class="rm-small rm-dim">자료 ${rows.length}건 · 발표와 실적 기간은 다를 수 있습니다.</p>` +
+            [...groups].map(([key,group],i)=>`<details class="rm-refs" ${i===0?'open':''}><summary>${esc(key)} · ${group.length}건</summary>${group.map(source).join('')}</details>`).join('');
+    };
+    const library = () => {
+        const months = [...new Set(data.sources.map(monthOf))];
+        return `<div data-ccus-library>
+            <label>국가·지역 <select data-region><option value="all">전체 지역</option>${Object.entries(regions).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+            <label>자료 기준 월 <select data-month><option value="all">전체 자료</option>${months.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+            <label>주제 <select data-topic>${Object.entries(topics).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+            <div data-results aria-live="polite">${results('all','all')}</div></div>`;
+    };
+    const filter = e => {
+        const root = e.target.closest('[data-ccus-library]');
+        if (!root) return false;
+        root.querySelector('[data-results]').innerHTML = results(root.querySelector('[data-month]').value,root.querySelector('[data-topic]').value,root.querySelector('[data-region]').value);
+        return true;
+    };
+    const label = s => [s.name,s.unit].filter(Boolean).map(esc).join(' · ');
+    const amt = v => v == null ? '미보고' : v.toFixed(5);
+    const trend = rows => {
+        const last = rows.at(-1);
+        return `<details class="rm-refs">
+        <summary>${esc(last[0])} 원유 ${amt(last[1])} 백만 Sm³ · 가스 ${amt(last[2])} 십억 Sm³</summary>
+        <table class="rm-metrics"><thead><tr><th>기준월</th><th>원유<br>백만 Sm³</th><th>가스<br>십억 Sm³</th></tr></thead>
+        <tbody>${[...rows].reverse().map(([m,o,g])=>`<tr><td>${esc(m)}</td><td>${amt(o)}</td><td>${amt(g)}</td></tr>`).join('')}</tbody></table>
+        <p class="rm-small rm-dim">판매 가능 순생산량 · 원문 부호 유지 · 주입량과 별도</p></details>`;
+    };
+    const siteHtml = id => {
+        const s = data?.sites[id];
+        if (!s) return '';
+        return `<section class="rm-ccus"><h4>${esc(s.theme)} · ${label(s)}</h4>
+          ${s.monthly ? trend(s.monthly) : ''}
+          ${window.ResourceStudy?.captureHistory(id)||''}
+          ${data.sources.filter(r => s.refs.includes(r.id)).map(source).join('')}</section>`;
+    };
+    const menuHtml = () => {
+        if (!data) return failed ? '<p class="rm-small">CCUS · E&amp;P 자료 수신 실패</p>' : '';
+        const links = Object.entries(data.sites).map(([id,s]) =>
+            `<p><button type="button" class="rm-link" data-rm-study="${esc(id)}">${esc(s.iso)} · ${label(s)}</button> <small>${esc(s.theme)}</small></p>`).join('');
+        return `${data.areas?.length && window.ResourceStudy?'<button class="ec-filter" type="button" data-area-open>세계 탐사·저장 지도</button>':''}
+            <details class="rm-refs rm-ccus"><summary>CCUS · E&amp;P 연구 자료</summary>
+            <h4>시설별 실적과 근거</h4>${links}
+            <h4>기관 보고서 · 정책 · 속보</h4>${library()}
+            <p class="rm-small rm-dim">국가 정책의 개별 시설 적용 여부는 별도 확인이 필요합니다.</p>
+            </details>`;
+    };
+    window.ResourceMonitorCCUS = { load, install, source, menuHtml, siteHtml, library, filter, site:id=>data?.sites[id], ready:()=>!!data };
+})();
