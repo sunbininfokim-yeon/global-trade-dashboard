@@ -5,6 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import canada  # noqa: E402
 import msha  # noqa: E402
 import search  # noqa: E402
 import seeds  # noqa: E402
@@ -143,6 +144,31 @@ class Msha(unittest.TestCase):
         self.assertIn("현재 소유주가 아닐", msha.record({**self.ROW, "CURRENT_MINE_STATUS": "Abandoned"}, {}, TODAY)["owners_note"])
 
 
+class Canada(unittest.TestCase):
+    def test_pages_join_without_a_gap_or_a_double(self):
+        rows = [(p, o, "Active", 1) for p in ("A", "B's", "C", "D") for o in ("x", "y", "z")]
+
+        def ask(**k):  # a service that cuts every answer at 5 rows and ignores page numbers
+            m = canada.re.search(r">= '(.*)'$", k["where"])
+            got = [r for r in rows if not m or r[0] >= m[1].replace("''", "'")]
+            return dict(features=[dict(attributes=dict(POOL=p, OP=o, ST=s, WELLS=n)) for p, o, s, n in got[:5]], exceededTransferLimit=len(got) > 5)
+        self.assertEqual(canada.counts("u", "POOL", "OP", "ST", ask), {(p, o, s): n for p, o, s, n in rows})
+        with self.assertRaises(RuntimeError):
+            canada.counts("u", "POOL", "OP", "ST", lambda **k: dict(features=[dict(attributes=dict(POOL="A", OP=str(i), ST="", WELLS=1)) for i in range(5)], exceededTransferLimit=True))
+
+    def test_names_written_two_ways_meet(self):
+        for ours, theirs in (("Abbey East Milk River Gas Pool (Saskatchewan, Canada)", "ABBEY EAST MILK RIVER GAS POOL 219514"), ("Alida West Frob-Alida Oil Pool (Saskatchewan, Canada)", "Alida West Frobisher-Alida Beds Pool 435044"),
+                             ("Aberfeldy GP Oil Pool (Saskatchewan, Canada)", "Aberfeldy G.P. Sand 232501"), ("Aberfeldy South Sparky Oil Pool (Saskatchewan, Canada)", "Aberfeldy South Sparky Sand 232162")):
+            self.assertEqual(canada.plain(ours), canada.plain(theirs))
+        self.assertEqual([canada.company(n) for n in ("SATURN OIL & GAS INC. [12199]", "CNRL", "ORPHAN", "BENCH CREEK RES")], ["Saturn Oil & Gas Inc.", "Canadian Natural Resources", None, "BENCH CREEK RES"])
+        self.assertNotEqual(canada.plain("Alida East"), canada.plain("Alida West"))
+        self.assertTrue(canada.GONE.search("ABAN") and canada.GONE.search("Downhole Abandoned") and not canada.GONE.search("Active") and not canada.GONE.search("SUSP"))
+
+    def test_operators_are_counted_from_wells_still_in_use(self):
+        live, gone = canada.by_field({("DODSLAND VIKING OIL POOL", "Whitecap", "Active"): 9, ("Dodsland Viking", "Old Co", "Abandoned"): 40})[canada.plain("Dodsland Viking Oil Pool (Saskatchewan, Canada)")]
+        self.assertEqual((live.most_common(), gone["Old Co"]), ([("Whitecap", 9)], 40))
+
+
 class Published(unittest.TestCase):
     def test_every_published_row_has_a_source_and_a_known_mine(self):
         known = {f["id"] for f in store.facilities()}
@@ -150,6 +176,8 @@ class Published(unittest.TestCase):
             self.assertIn(i, known)
             for m in [*(r.get("production") or []), *(r.get("reserves") or [])]:
                 self.assertTrue(m["source"]["url"].startswith("https://") and m["value"] > 0 and m["unit"] and m["basis"], (i, m))
+            if r.get("operators"):
+                self.assertTrue(r["operators_source"]["licence"] and r["operators_total"] >= len(r["operators"]) and sum(n for _, n in r["operators"]) <= r["wells"], i)
             if r.get("owners"):
                 self.assertTrue(r["owners_source"]["url"] and r["owners_as_of"], i)
             for c in (r.get("checked") or {}).values():
