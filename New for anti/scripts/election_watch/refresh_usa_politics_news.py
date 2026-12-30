@@ -20,6 +20,7 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
+from gdelt_headlines import SEARCH, Headlines
 from politics_article_crawl import public_response
 from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
@@ -35,6 +36,7 @@ from usa_politics_topics import PEOPLE, TOPIC_LABELS, classify, institutions_for
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config/usa_politics_news_sources.json"
+MEETINGS_CONFIG = ROOT / "config/usa_foreign_government_meetings.json"
 REPORTS_CONFIG = ROOT / "config/usa_politics_major_reports.json"
 SCHEMA = "usa_politics_news_v1"
 OUTPUT = ROOT.parents[1] / f"public/data/{SCHEMA}.json"
@@ -116,8 +118,7 @@ def clean_url(url):
 def feed_url(source):
     if "url" in source:
         return source["url"]
-    params = {"q": source["query"], "hl": "en-US", "gl": "US", "ceid": "US:en"}
-    return "https://news.google.com/rss/search?" + urlencode(params)
+    return SEARCH + urlencode({"q": source["query"], "lang": "en"})
 
 
 def fetch(url):
@@ -221,7 +222,8 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
         return None
     origin = feed_url(source)
     raw_url = urljoin(origin, (link.get("href") or link.text or "").strip())
-    if host(raw_url) != host(origin):
+    is_search = "query" in source
+    if not is_search and host(raw_url) != host(origin):
         return None
     # The majority leader's official HTTPS feed still emits same-host HTTP links.
     if source["group"] != "media" and raw_url.startswith("http://"):
@@ -243,17 +245,15 @@ def normalize(entry, source, publishers, now, match_people, match_executive, aff
     group = source["group"]
     publisher_label = source["label"]
     publication_date = entry.findtext("{*}documentDate")
-    is_search = "query" in source
     domain = host(url)
     if is_search:
         publisher = entry.find("{*}source")
         domain = host(publisher.get("url", "")) if publisher is not None else ""
         if (domain not in publishers or domain not in source.get("allowed_publishers", publishers)
-                or not urlsplit(url).path.startswith("/rss/articles/")):
+                or not f".{host(url)}".endswith("." + domain)):
             return None
-        publisher_name = (publisher.text or "").strip()
-        title = title.removesuffix(" - " + publisher_name).strip()
         publisher_label = publishers[domain]
+        title = re.sub(rf"\s+[-–—|]\s+{re.escape(publisher_label)}$", "", title, flags=re.I)
         excerpt = ""
         content = ""
     else:
@@ -595,7 +595,8 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
         previous = reindex_people(previous, directory)
 
     prior_status = {row["id"]: row for row in previous.get("sources", [])}
-    previous_items = previous.get("items", [])
+    # Google News RSS 는 재배포를 금지하므로 예전 수집분도 이어 쓰지 않는다.
+    previous_items = [row for row in previous.get("items", []) if host(row["url"]) != "news.google.com"]
     current_time = now.isoformat()
     deadline = now - timedelta(days=WINDOW_DAYS)
     gathered = {}
@@ -741,9 +742,14 @@ def write_snapshot(output, payload):
             tmp_path.unlink(missing_ok=True)
 
 
-def collect_foreign_meetings(previous, config, now):
+def search_domains(config):
+    meetings = json.loads(MEETINGS_CONFIG.read_text(encoding="utf-8"))
+    return {*config["media_publishers"], *meetings["additional_publishers"], *meetings["official_publishers"]}
+
+
+def collect_foreign_meetings(previous, config, now, reader):
     return refresh_meetings(previous, now, config["media_publishers"],
-                            official_reader=lambda url: public_response(url)[0], search_reader=fetch)
+                            official_reader=lambda url: public_response(url)[0], search_reader=reader)
 
 
 def main():
@@ -768,7 +774,8 @@ def main():
     if args.refresh_meetings:
         if not previous:
             parser.error("Refreshing meetings requires an existing snapshot")
-        meetings = collect_foreign_meetings(previous, config, now)
+        headlines = Headlines.load(search_domains(config), now, window_days=7)
+        meetings = collect_foreign_meetings(previous, config, now, headlines.reader(fetch))
         write_snapshot(args.output, {**previous, **meetings})
         print(f"Published {len(meetings['foreign_government_meetings'])} foreign government meetings → {args.output}")
         return
@@ -794,9 +801,12 @@ def main():
         elif args.reindex_reports:
             payload = previous
         else:
-            payload = refresh(config, previous, now, directory=directory, catalog=catalog, releases=releases,
+            headlines = Headlines.load(search_domains(config), now, previous.get("search_through"))
+            reader = headlines.reader(fetch)
+            payload = refresh(config, previous, now, reader, directory=directory, catalog=catalog, releases=releases,
                               office_rosters=rosters, office_terms=terms)
-            payload.update(collect_foreign_meetings(previous, config, now))
+            payload["search_through"] = headlines.through
+            payload.update(collect_foreign_meetings(previous, config, now, reader))
         payload = publish_geography(with_major_reports(payload, now))
     except (RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
