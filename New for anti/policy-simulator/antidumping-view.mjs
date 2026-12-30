@@ -157,7 +157,12 @@ function reviewedNoticesMarkup(product) {
   </li>`).join('')}</ol></section>`;
 }
 function monitorNotices() {
-  if(hasADCase()){const c=REMEDY_DISCOVERY.cases?.[draft.case_id];return noticeReviewMarkup(c?.last_success_at?REMEDY_DISCOVERY:AD_DISCOVERY,draft.case_id);}
+  if (hasADCase()) {
+    const c = REMEDY_DISCOVERY.cases?.[draft.case_id];
+    const related = draft.case_id === 'A-580-914'
+      ? '<div class="ts-actions"><button type="button" data-material-open="sap">SAP 재심 요약</button><button type="button" data-material-open="propylene">프로필렌 원가 비교</button></div>' : '';
+    return related + noticeReviewMarkup(c?.last_success_at ? REMEDY_DISCOVERY : AD_DISCOVERY,draft.case_id);
+  }
   const product=selectedIndustry().product;
   const reviewed=reviewedNoticesMarkup(product);
   if (isNoticeProduct(product)) return reviewed;
@@ -186,7 +191,7 @@ function processMarkup() {
     <div class="ts-ad-roles"><p><b>상무부</b><span>덤핑 여부·마진과 재심 결과</span></p><p><b>USITC</b><span>신규 조사 등의 미국 산업피해</span></p><p><b>CBP · 세관</b><span>예치금 수납·수입 건별 관세 정산</span></p><p><b>CIT · 항소법원</b><span>행정판단의 적법성 심사</span></p></div>
     <p class="ts-help">예치금은 최종 세금이 아닙니다. 재심·적용되는 법원 판단과 세관 정산에 따라 추가 납부 또는 환급이 생길 수 있습니다. 소송에서 졌다고 예치금 전액이 그대로 최종 관세가 되는 구조는 아닙니다.</p>
     ${!manual && progress ? `<label class="ts-ad-process-picker">진행을 볼 재심 대상 기간<select data-ad-process-record aria-label="진행을 볼 재심 대상 기간">${records.map(r => `<option value="${r.id}"${r.id === record.id ? ' selected' : ''}>${r.por_start} ~ ${r.por_end}${r.id === records[0].id ? ' · 수록 최신 기간' : ''}</option>`).join('')}</select></label><p class="ts-help">${esc(c.case_id)} · ${esc(c.product)} · 이 기간의 사건 진행 표시입니다. 위 통관일의 예치 참고율과 별개이며, 기간을 바꿔도 계산 세율은 바뀌지 않습니다. 기업별 재심 취소·후속 정정 등 미수록 변경은 추가 확인이 필요합니다.</p><div class="ts-ad-legend"><span>● 확인됨</span><span>● 수록 최신 근거</span><span>○ 미확인</span></div>${!overview && progress.status_event ? `<p class="ts-ad-rescinded" data-ad-rescinded><b>${progress.status_event.date} · 이 기업의 해당 POR 재심 철회</b><br>${esc(progress.status_event.note)} · ${link(catalog.documents[progress.status_event.source])}</p>` : ''}${processStepsMarkup(progress.stages)}
-    ${!overview && progress.deposit ? `<p class="ts-basis">별도 경로 · 이후 통관의 새 예치율: ${progress.deposit.date}부터 해당 공고의 조건에 따라 적용 · ${link(catalog.documents[progress.deposit.source])}. 과거 POR 거래의 정산 완료·환급일을 뜻하지 않습니다.</p>` : `<p class="ts-basis">${overview ? '품목 전체에서는 기업별 예치율·선정·철회를 일괄 적용하지 않습니다. 기업을 선택하면 해당 법인의 기록을 확인할 수 있습니다.' : '이 재심의 새 예치율은 아직 수록하지 않았습니다. 개시만으로 기존 참고율을 바꾸지 않습니다.'}</p>`}` : '<p class="ts-basis">다른 사건·미확인 법인은 실제 진행 기록이 연결되지 않았습니다. 아래는 일반 절차 안내이며 해당 기업이 도달한 단계 표시가 아닙니다.</p>'}
+    ${!overview && progress.deposit ? `<p class="ts-basis">별도 경로 · 이후 통관의 새 예치율: ${progress.deposit.date}부터 해당 공고의 조건에 따라 적용 · ${link(catalog.documents[progress.deposit.source])}. 과거 POR 거래의 정산 완료·환급일을 뜻하지 않습니다.</p>` : `<p class="ts-basis">${overview ? '품목 전체에서는 기업별 예치율·선정·철회를 일괄 적용하지 않습니다. 기업을 선택하면 해당 법인의 기록을 확인할 수 있습니다.' : '이 재심의 새 예치율은 아직 수록하지 않았습니다. 예비결과까지는 직전 최종 공고의 적용 조건을 확인하세요.'}</p>`}` : '<p class="ts-basis">다른 사건·미확인 법인은 실제 진행 기록이 연결되지 않았습니다. 아래는 일반 절차 안내이며 해당 기업이 도달한 단계 표시가 아닙니다.</p>'}
     <details class="ts-ad-route"><summary>소송·항소 경로 · CIT → 환송 또는 판결 → Federal Circuit → 대법원 심리허가</summary><p>선택한 재심·기업의 법원 사건번호·명령을 이 자료에서 확인하지 못했습니다. 소송이 없다는 뜻이 아닙니다. 접수·금지명령·판결·항소를 각각 확인해야 불이 들어옵니다. 환송은 상무부 재결정과 CIT 재심사로 되돌아갈 수 있으며, 재심과 소송은 병행될 수 있습니다.</p>${processStepsMarkup(progress && !manual ? progress.litigation : AD_PROCESS_STEPS.litigation, manual || !progress)}</details>
     <details class="ts-ad-route"><summary>신규 조사·반덤핑 명령 절차</summary><p>기존 명령의 연례 재심과 구분합니다. 상무부가 덤핑을, USITC가 산업피해를 따로 판단합니다. 아래는 일반 경로로, 특정 사건의 앞 단계를 자동 완료 처리하지 않습니다. 조사 중지·철회 등 별도 경로도 가능합니다. ${link(AD_PROCESS_SOURCES.injury)}</p>${processStepsMarkup(AD_PROCESS_STEPS.investigation, true)}</details>
     <p class="ts-help">날짜 경과만으로 다음 단계에 불이 켜지지 않습니다. 수록 공고에 나온 사건·POR·공식 행위만 표시합니다. 법원·CBP의 실제 진행 자동 갱신은 아직 연결되지 않았습니다.</p></section>`;
