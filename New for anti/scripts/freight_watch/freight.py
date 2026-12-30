@@ -37,15 +37,15 @@ KINDS = [
     ("sea", R(r"\bbaltic(?:'s)?\s+(?:dry\s+)?(?:exchange|index)\b|\bBDI\b|\b(?:capesize|panamax|supramax|handysize|kamsarmax)\w*\b|\bfreight (?:rates?|costs?|market|index)\b"
               r"|\b(?:shipping|vessel|charter|bunker|tanker)\s+(?:rates?|costs?|prices?)\b|\bdry bulk\b|\bbulk carrier rates?\b|стоимость перевозки угля из порт|\bocean freight\b|\bfreight\b|фрахт|벌크선|해운\s*운임|해상\s*운임|운임지수|\btarif (?:kapal|angkutan laut)\b")),
 ]
-PRICE = R(r"\b(?:prices?|index|benchmark|assessed|assessment|harga|indeks)\b|цен[аыуе]?\b|индекс|котиров|가격|시세|지수")
+PRICE = R(r"\b(?:prices?|index|benchmark|assessed|assessment|harga|indeks)\b|цен[аыуе]?\b|подорож|подешев|индекс|котиров|가격|시세|지수")
 UP = R(r"\b(?:rise|rises|rising|rose|jump\w*|surge\w*|soar\w*|climb\w*|gain\w*|higher|increase[sd]?|increasing|hike[sd]?|rall(?:y|ies|ied)|firm(?:s|ed|er)?|spike[sd]?|record high|highest|peak|double[sd]?"
        r"|naik|melonjak|meroket|menguat|tertinggi)\b|\bup\b(?! to\b)|вырос|раст[уё]т|рост|подорож|повы[сш]|увелич|максимум|рекорд|상승|급등|인상|올라|최고")
 DOWN = R(r"\b(?:fall|falls|falling|fell|drop\w*|declin\w*|slid(?:e|es)?|slip\w*|lower|cuts?|decreas\w*|ease[sd]?|easing|plung\w*|tumbl\w*|weak(?:en\w*|er)?|discount\w*|lowest|slump\w*|retreat\w*"
          r"|turun|anjlok|melemah|terendah)\b|\bdown\b|сниз|снижен|пад(?:а|ен)|упал|подешев|скидк|минимум|하락|급락|인하|내려|최저")
 STOPPED = R(r"\b(?:disrupt\w*|halt\w*|strike|blockade|congest\w*|bottleneck|delay\w*|clos(?:ed|ure)|derail\w*|low water|low river|queues?|terhambat|terganggu|surut|mogok|antrean)\b|приостан|задерж|забастов|нехватк|дефицит|차질|중단|파업|적체|지연")
-NOT_MOVED = R(r"\bне\s+(?:повыш|вырас|сниж|увелич)|\b(?:unchanged|won't|will not|not to|no (?:increase|hike|cut))\b|\btidak (?:naik|turun)\b|동결")
+NOT_MOVED = R(r"\bне\s+(?:повыш|вырас|сниж|увелич)|\bholding up\b|\b(?:unchanged|won't|will not|not to|no (?:increase|hike|cut))\b|\btidak (?:naik|turun)\b|동결")
 # "Panamax" is also a canal lock and a container size; a tanker is not dry bulk; boxes and parcels are not commodities.
-NOT_OURS = R(r"\b(?:containers?|containerships?|TEU|air ?freight|air cargo|parcels?|e-?commerce|cruise|passenger|SCFI|WCI|Drewry|LTL|less-than-truckload|collision|grounding|capsiz\w*|(?:ter|di|me)?(?:tabrak|hantam)|senggol|stocks? to buy|share price|shares)\b|контейнер|пассажир|컨테이너|항공\s*화물|주가|관련주|특징주")
+NOT_OURS = R(r"\b(?:containers?|containerships?|TEU|air ?freight|air cargo|parcels?|e-?commerce|cruise|passenger|SCFI|WCI|Drewry|LTL|less-than-truckload|collision|grounding|capsiz\w*|(?:ter|di|me)?(?:tabrak|hantam)|senggol|stocks? to buy|share price|shares)\b|контейнер|пассажир|авиа|аэрофлот|туроператор|컨테이너|항공\s*화물|주가|관련주|특징주")
 
 CITES = [("Argus", R(r"\bargus\b|\bаргус\w*|아거스")), ("McCloskey", R(r"\bmc\s?closkey\b")), ("Platts", R(r"\bplatts\b|플래츠")),
          ("Baltic Exchange", R(r"\bbaltic\b|\bBDI\b|발틱")), ("ICI", R(r"\bICI\s?[1-5]\b|\bindonesian coal index\b")), ("CCI", R(r"\bЦЦИ\b|\bcoal price centre\b"))]
@@ -53,6 +53,7 @@ CITES = [("Argus", R(r"\bargus\b|\bаргус\w*|아거스")), ("McCloskey", R(r
 # Named no commodity: what the vessel or wagon mostly carries, shown as such.
 WIDE = {"sea": ["iron_ore", "thermal_coal", "met_coal", "bauxite", "wheat", "corn", "soybeans"], "wagon": ["thermal_coal", "met_coal"]}
 GRAIN = R(r"\bgrains?\b|зерн|\bgandum\b|곡물")
+COAL = R(r"\bcoal\b|\bугл[яюье]\w*|\bугол\w*|\bbatu ?bara\b|석탄")
 TANKER = R(r"\btankers?\b|\bVLCC\b|\bLNG\b|танкер|유조선")
 
 
@@ -96,7 +97,9 @@ def article(item: dict, source: dict) -> tuple[dict | None, str]:
         return None, "not_about_cost"
     commodities, wide = list(item.get("commodities") or []), False
     if not commodities:
-        if GRAIN.search(title):
+        if COAL.search(title):
+            commodities = ["thermal_coal"]
+        elif GRAIN.search(title):
             commodities, wide = ["wheat", "corn"], True
         elif note["kind"] == "sea" and (not TANKER.search(title) or re.search(r"\bbulk\b", title, re.I)):
             commodities, wide = WIDE["sea"], True

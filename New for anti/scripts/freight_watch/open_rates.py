@@ -47,6 +47,9 @@ def _barge_unit(text: str) -> str:
     """Read off the publisher's own wording, or refuse: a bare number helps nobody."""
     percent = re.search(r"percent(?:age)?[ -]of[ -](?:the )?(?:\w+ )?tariff|% of tariff", text, re.I)
     dollars = re.search(r"(?:dollars?|\$|USD)\s*(?:per|/|a)\s*(?:short )?ton", text, re.I)
+    # The table explains how to convert to dollars, so "quoted as" settles it.
+    if re.search(r"quoted as an? percent[ -]of[ -]tariff", text, re.I):
+        return "기준요율 대비 %"
     if bool(percent) == bool(dollars):
         raise ValueError(f"unit of the barge rate is not clear: {text[:600]!r}")
     return "기준요율 대비 %" if percent else "달러/톤"

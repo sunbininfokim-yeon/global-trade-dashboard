@@ -37,6 +37,7 @@ class Reading(unittest.TestCase):
             ("Harga batu bara naik versi Argus", "price", "up"),
             ("Tanker and bulk carrier rates ease as year-end approaches", "sea", "down"),
             ("Стоимость перевозки угля из портов Дальнего Востока обновила рекорд", "sea", "up"),
+            ("USG Supramax freight holding up strong", "sea", "unclear"),
             ("What could lower grain freight costs for Ukraine?", "sea", "unclear"),
         ]:
             note = freight.read(title)
@@ -44,7 +45,7 @@ class Reading(unittest.TestCase):
             self.assertEqual((note["kind"], note["direction"]), (kind, direction), title)
 
     def test_boxes_shares_and_parcels_are_not_ours(self):
-        for title in ("Container freight rates surge", "벌크선 운임 관련주 급등", "Air cargo rates climb", "Coal output rises", "Intake TSM Tertabrak Tongkang Batu Bara"):
+        for title in ("Container freight rates surge", "벌크선 운임 관련주 급등", "Air cargo rates climb", "Coal output rises", '"Аэрофлот" сдаст под фрахт туроператорам 14,1 млн кресел', "Intake TSM Tertabrak Tongkang Batu Bara"):
             self.assertIsNone(freight.read(title), title)
 
     def test_quoted_publisher_in_headline_or_only_in_the_search(self):
@@ -60,6 +61,10 @@ class Reading(unittest.TestCase):
         self.assertEqual([r["title"] for r in rows], ["Capesize rates slump"])
         self.assertTrue(rows[0]["wide"])
         self.assertIn("iron_ore", rows[0]["commodities"])
+
+    def test_coal_named_in_the_headline_is_coal(self):
+        row = built(item("Российский уголь в порту Восточный подорожал на 1,6%", source="gn_cited_coal_ru", commodities=()))["articles"][0]
+        self.assertEqual((row["kind"], row["direction"], row["commodities"], row["wide"]), ("price", "up", ["thermal_coal"], False))
 
     def test_other_feeds_add_freight_but_not_price_stories(self):
         rows = built(item("Coal prices rise, McCloskey says"), item("Coal barge rates rise", url="https://splash247.com/c"), board=False)["articles"]
@@ -108,6 +113,7 @@ class OpenRates(unittest.TestCase):
         with self.assertRaises(ValueError):
             open_rates._barge_unit("percent of tariff, or dollars per ton")
         self.assertEqual(open_rates._barge_unit("Rate, percent of tariff"), "기준요율 대비 %")
+        self.assertEqual(open_rates._barge_unit("barge freight rate, quoted as a percent-of-tariff. To calculate the barge rate in dollars per ton, multiply"), "기준요율 대비 %")
 
     def test_barge_series_is_read_by_the_published_wording(self):
         def fetch(url):
@@ -124,6 +130,7 @@ class Sources(unittest.TestCase):
         self.assertGreaterEqual(len(mine), 9)
         for s in mine:
             self.assertTrue(s["board_only"] and s["item_publisher"] and s["publisher_type"] == "news", s["id"])
+            self.assertTrue(s["title_re"], "every kept headline costs a request to Google")
             self.assertLessEqual(s["retention_days"], rights.RULES["retention_days"])
 
 
