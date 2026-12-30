@@ -105,4 +105,6 @@ python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더
 - 연간 생산량은 월별 표를 더해 만든다. 해양청 연간 표는 합계가 0인 해를 대부분 빼고, 2026년 GIMLE와 SINDRE는 월별 표와 다르다(2026-12-30 확인).
 - 자원 표는 음수를 괄호로 적는다. 다른 발견이나 유·가스전에 포함된 발견은 자기 생산량이 없다.
 - 새 이름이 연결되지 않거나 연도가 어긋나면 스크립트가 멈춘다. `REVIEWED`나 `UNLINKED`에 근거를 적고 다시 실행한다.
-- 자동 갱신은 예약하지 않았다. 해양청 월별 자료가 새로 나오면 손으로 실행한다.
+- 매달 25일 `.github/workflows/norway_fields_refresh.yml`이 다시 받아 만들고, 바뀐 것이 있으면 PR을 올린다. main에는 직접 쓰지 않는다. 이름이나 표가 달라져 멈추면 이슈를 연다.
+- 갱신할 때 `ccus_ep.json`의 노르웨이 시추공도 등록부와 비교해 PR 본문에 적는다. 그 파일은 사람이 확인하고 고친다.
+- Global Energy Monitor가 같은 이름의 다른 곳에 찍은 위치(Carmen, Othello)는 `../site_fixes.py`가 바로잡는다. 원래 좌표는 `detail.location_raw`에 남긴다.

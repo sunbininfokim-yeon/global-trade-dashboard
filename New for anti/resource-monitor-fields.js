@@ -250,7 +250,7 @@
             ${apart.length ? `<p class="rm-small">단계는 해양청 ${day(register.synced)} 기준입니다. ${GEM}와 단계가 다른 곳: ${apart.map((f) => `<button type="button" class="rm-link" data-field-pick="${esc(f.id)}">${esc(f.label)}</button>`).join(', ')}</p>` : ''}
             <div class="rm-study-choices"><label>정렬 <select data-field-sort>${sorts.map(([k, l]) => `<option value="${k}"${k === sort ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
             ${['oil', 'gas'].includes(sort) ? `<p class="rm-small rm-dim">${sort === 'oil' ? '원유 백만 Sm³/년' : '가스 십억 Sm³/년'} · 오른쪽 작은 숫자는 실적 연도입니다. 연도가 다른 값도 함께 정렬합니다.</p>` : ''}
-            ${sort === 'left' ? '<p class="rm-small rm-dim">남은 양, 백만 Sm³ 석유환산 · 2025년 말 기준. 다른 유·가스전에 포함된 발견은 값이 없습니다.</p>' : ''}
+            ${sort === 'left' ? `<p class="rm-small rm-dim">남은 양, 백만 Sm³ 석유환산 · ${day(rows.map((f) => f.reg?.reserves?.as_of || '').sort().at(-1))} 기준. 다른 유·가스전에 포함된 발견은 값이 없습니다.</p>` : ''}
             <ol class="rm-rank">${all.slice(0, limit).map((f, i) => `<li><button type="button" class="ec-country" data-field-pick="${esc(f.id)}"><span class="rm-rank-n">${i + 1}</span><span class="ec-name">${esc(f.label)}</span><span class="rm-count">${side(f)}</span></button></li>`).join('')}</ol>
             ${all.length > limit ? `<button type="button" class="ec-filter" data-field-more>더 보기 · ${all.length - limit}곳 남음</button>` : ''}`;
     };

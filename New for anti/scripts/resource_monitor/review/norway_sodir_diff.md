@@ -67,7 +67,7 @@
 
 ## 발견의 자원 등급
 
-Global Energy Monitor는 2023년, 해양청은 2025년 말 값이라 자원량은 비교하지 않았다. 해양청 공개 표에는 최신 값만 있다.
+Global Energy Monitor는 2023년, 해양청은 2025-12-31 값이라 자원량은 비교하지 않았다. 해양청 공개 표에는 최신 값만 있다.
 
 |이름|Global Energy Monitor 등급|해양청 등급|해양청 상태|
 |---|---|---|---|
@@ -88,6 +88,12 @@ Global Energy Monitor는 2023년, 해양청은 2025년 말 값이라 자원량�
 |7220/11-1 (Alta)|4F|4F, 5F|Production in clarification phase|
 |34/6-2 S (Garantiana)|4F|5F, 4F, 7F|Production in clarification phase|
 |Othello|없음|7F|Production not evaluated|
+
+## 등록부와 달라진 노르웨이 시추공
+
+`ccus_ep.json`의 시추공을 등록부와 비교했다. 그 파일은 자동으로 고치지 않는다.
+
+없음
 
 ## 투자 결정(FID)과 개발·운영 계획(PDO) 승인
 
