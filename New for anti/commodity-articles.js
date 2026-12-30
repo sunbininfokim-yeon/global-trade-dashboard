@@ -14,6 +14,7 @@
     const URL_DATA = '/public/data/commodity_articles_v1.json';
     const SHOWN = 12;
     const EVENTS_SHOWN = 8;
+    const FRESH_DAYS = 7;
     const KIND = { official: '기관 자료', news: '뉴스', measure: '조치 이력', control: '수출통제' };
     const TYPE_ORDER = ['issue', 'outlook', 'status', 'price', 'other'];
     const NOTE = {
@@ -92,8 +93,12 @@
         for (const r of rows) if (r.event) byEvent.set(r.event, [...(byEvent.get(r.event) || []), r]);
         const events = d.events.filter((e) => byEvent.has(e.id)); // already in order of importance
         const loose = rows.filter((r) => !byEvent.has(r.event));
-        return `${events.length ? more(events, EVENTS_SHOWN, (e) => eventHtml(d, e, byEvent.get(e.id), v), (x) => x) : ''}
-            ${loose.length ? `${events.length ? '<p class="cm-head">아직 묶지 않은 기사</p>' : ''}${listHtml(d, loose, v.iso)}` : ''}`;
+        // Events rank by importance, so news not yet grouped would sink below them all: this week's comes first.
+        const since = new Date(Date.parse(d.generated_at) - FRESH_DAYS * 864e5).toISOString().slice(0, 10);
+        const fresh = loose.filter((r) => r.date >= since);
+        const rest = loose.filter((r) => r.date < since);
+        return `${fresh.length ? `<p class="cm-head">새로 들어온 기사</p>${listHtml(d, fresh, v.iso)}${events.length ? '<p class="cm-head">사건별로 묶은 이슈</p>' : ''}` : ''}${events.length ? more(events, EVENTS_SHOWN, (e) => eventHtml(d, e, byEvent.get(e.id), v), (x) => x) : ''}
+            ${rest.length ? `${events.length || fresh.length ? '<p class="cm-head">아직 묶지 않은 기사</p>' : ''}${listHtml(d, rest, v.iso)}` : ''}`;
     }
 
     /** v: { iso, key, kind: 'power' | 'port' | null, type, site: id | null, who, what, nameOf } */

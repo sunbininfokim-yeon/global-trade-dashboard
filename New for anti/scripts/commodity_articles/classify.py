@@ -41,7 +41,7 @@ RULES = {
              r"|价格|цен[аы]|시세|가격",
     "issue": r"\b(?:shut ?downs?|shutdown|halts?|halted|suspen\w+|strikes?|walkout|force majeure|outages?|blockade|spill\w*|accident|explosion|collapse|flood\w*|trapped|missing"
              r"|quotas?|bans?|banned|curbs?|restrict\w*|embargo|sanctions?|tariffs?|duty|duties|antidumping|anti-dumping|safeguard|export (?:rules?|controls?|tax|levy|permits?|licen[cs]\w+)"
-             r"|new rules|royalty holiday|tax waiver|guidance|authori[sz]es? (?:imports?|exports?)|clears? .{0,30}exports?|resum\w+|restart\w*|attacks?|disrupt\w*|cuts? (?:output|production))\b"
+             r"|lev(?:y|ies)|new rules|royalty holiday|tax waiver|guidance|authori[sz]es? (?:imports?|exports?)|clears? .{0,30}exports?|resum\w+|restart\w*|attacks?|disrupt\w*|cuts? (?:output|production))\b"
              r"|\b(?:RKAB|pembatasan|dibatasi|dihentikan|larangan|kebijakan)\b|\bhuelga\b|停产|限产|禁止|出口管制|запрет|скидк|забастовк|파업|금지|정지|할당",
 }
 RULES = {k: re.compile(v, re.I) for k, v in RULES.items()}
