@@ -1,4 +1,4 @@
-import { canCalculate, dayAge, sourceHref } from './israel-analysis.js?v=2';
+import { canCalculate, dayAge, sourceHref } from './israel-analysis.js?v=3';
 import { groupSeatSummary } from './israel-context.js?v=3';
 
 const categories = [

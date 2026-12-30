@@ -1,84 +1,99 @@
 {
   "iso3": "ISR",
-  "as_of": "2026-08-08",
+  "as_of": "2026-12-30",
   "priority_tier": 2,
   "region": "middle_east",
   "system": "parliamentary",
-  "map_spectrum": "conservative",
+  "map_spectrum": "centrist",
   "head": {
     "role": "prime_minister",
-    "name_en": "Benjamin Netanyahu",
-    "party_id": "likud",
-    "spectrum": "conservative",
+    "name_en": "Gadi Eisenkot",
+    "name_ko": "가디 아이젠콧",
+    "party_id": "yashar",
+    "party_abbr": "야샤르",
+    "spectrum": "centrist",
+    "since": "2026-12-10",
     "sources": [
       {
-        "org": "Wikipedia 25th Knesset",
-        "url": "https://en.wikipedia.org/wiki/List_of_members_of_the_twenty-fifth_Knesset",
-        "note": "Likud faction leader / PM listing"
+        "org": "Times of Israel",
+        "url": "https://www.timesofisrael.com/gadi-eisenkot-sworn-in-as-israels-15th-prime-minister-ending-netanyahu-era/",
+        "date": "2026-12-10"
       },
       {
-        "org": "Central Elections Committee portal",
-        "url": "https://www.bechirot.gov.il/"
+        "org": "Jerusalem Post",
+        "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917786",
+        "date": "2026-12-10"
       }
     ]
   },
   "parties": [
     {
-      "id": "likud",
-      "abbr": "Likud",
-      "name_en": "Likud",
+      "id": "yashar",
+      "abbr": "야샤르",
+      "name_en": "Yashar",
+      "name_ko": "야샤르",
       "role": "ruling",
+      "spectrum": "centrist",
+      "confidence": "medium"
+    },
+    {
+      "id": "likud",
+      "abbr": "리쿠드",
+      "name_en": "Likud",
+      "name_ko": "리쿠드",
+      "role": "main_opposition",
       "spectrum": "conservative",
       "confidence": "high"
     },
     {
-      "id": "yesh_atid",
-      "abbr": "YA",
-      "name_en": "Yesh Atid",
-      "role": "main_opposition",
-      "spectrum": "centrist",
-      "confidence": "medium"
-    },
-    {
-      "id": "shas",
-      "abbr": "Shas",
-      "name_en": "Shas",
+      "id": "joint_list",
+      "abbr": "공동명부",
+      "name_en": "Joint List",
+      "name_ko": "공동명부",
       "role": "major_3",
-      "spectrum": "conservative",
+      "spectrum": "other",
       "confidence": "medium"
     },
     {
-      "id": "blue_white",
-      "abbr": "BW",
-      "name_en": "Blue and White",
+      "id": "democrats",
+      "abbr": "민주당",
+      "name_en": "The Democrats",
+      "name_ko": "민주당",
       "role": "major_4",
-      "spectrum": "centrist",
-      "confidence": "medium",
-      "notes": "National Unity split labels remain fluid into 2026 campaign"
+      "spectrum": "progressive",
+      "confidence": "medium"
     }
   ],
   "legislature": {
-    "chambers": ["knesset"],
+    "chambers": [
+      "knesset"
+    ],
     "member_roster_source": {
-      "id": "wiki_25th_knesset",
-      "url": "https://en.wikipedia.org/wiki/List_of_members_of_the_twenty-fifth_Knesset",
+      "id": "isr_26th_knesset_reported",
+      "url": "https://votes26.bechirot.gov.il/",
       "status": "extracted",
       "extract_file": "extracted/isr_knesset.json",
-      "note": "Cross-check CEC when 26th lists lock (2026-09)"
+      "note": "선거 결과 120석(중앙선관위)에 12월 비야하드 분열 보도를 반영: 6명은 야샤르로, 예시 아티드 5명은 별도 교섭단체로, 베네트는 무소속. 의회 공식 의석표는 열지 못함."
     }
   },
   "elections": {
     "calendar_file": "calendars/isr_2026.json"
   },
   "polls": {
-    "admit": ["pm_approval", "pm_preferred", "party_support"],
-    "reject": ["national_horserace_headline"],
+    "admit": [
+      "pm_approval",
+      "pm_preferred",
+      "party_support"
+    ],
+    "reject": [
+      "national_horserace_headline"
+    ],
     "status": "snapshot_wired",
     "extract": "extracted/governance_polls.json"
   },
   "ingest": {
     "mode": "document_text_extract",
     "wave": "2b_israel",
-    "depth": "knesset_composition_plus_pm_poll"
+    "depth": "knesset_26_composition"
   }
 }
