@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         if width == 1100:
             page.screenshot(path=str(Path(sys.argv[1]).with_suffix('.png')), full_page=True)
         for iso,n in [('USA',56),('AUS',4),('GBR',3),('CAN',4),('BRA',3),
-                      ('JPN',2),('KOR',2),('IDN',2),('MYS',2),('NOR',33)]:
+                      ('JPN',2),('KOR',3),('IDN',2),('MYS',2),('NOR',33)]:
             page.select_option('[data-area-filter="country"]',iso)
             assert page.locator('.chartmap button').count()==n, iso
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),iso

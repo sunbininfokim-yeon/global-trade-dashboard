@@ -125,6 +125,11 @@ def build(get, doc, points):
         if 'value' in src:
             a['metric'] = dict(kind='captured',value=src['value'],period=src['period'])
         rows.append(a)
+    src = next(r for r in doc['sources'] if r['id']=='posco')
+    fid, = src['facilities']
+    rows.append(dict(id='steel-posco', theme='ccus', iso='KOR', area='포항', status='pilot', name='포항제철소 CO₂ 재투입 실증',
+                     date=src['date'], agency=src['agency'], reason=src['summary'], url=src['url'],
+                     facility=fid, pos=points[fid][3:5], basis='기존 시설 대표점'))
     by_id = {a['id']:a for a in rows}
     # DOE documents this pair. The report does not allocate annual mass to a particular generator.
     plant, field = by_id['power-parish'], by_id['epa-1013810']

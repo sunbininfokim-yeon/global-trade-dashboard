@@ -10,7 +10,7 @@ class International(unittest.TestCase):
         root = APP / 'public/data/resource_monitor'
         cls.doc = json.loads((root.parent/'ccus_ep.json').read_text())
         cls.areas = {a['id']:a for a in cls.doc['areas']}
-        cls.points = {p[0]:p for k in ('oil_gas','power') for p in json.loads((root/'points'/(k+'.json')).read_text())}
+        cls.points = {p[0]:p for k in ('oil_gas','power','steel') for p in json.loads((root/'points'/(k+'.json')).read_text())}
 
     def test_gulf_status_and_coordinates(self):
         us = [a for k,a in self.areas.items() if k.startswith('bsee-')]
