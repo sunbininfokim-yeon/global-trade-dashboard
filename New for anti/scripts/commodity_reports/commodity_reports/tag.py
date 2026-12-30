@@ -16,6 +16,11 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 # Words that make a bare metal or crop noun a market statement rather than a
 # figure of speech ("lead the talks", "golden opportunity", "corn maze").
 CONTEXT_TERMS = [
+    # Coal mines and coal ports: compounds, so no other commodity is affected.
+    "coal mine", "coal mines", "coal handling", "coal transshipment", "coal transhipment",
+    "перевалка угля", "перевалку угля", "перевалки угля",
+    "перевозка угля", "перевозку угля", "перевозки угля", "перевозок угля", "экспорта угля",
+    "ржд", "coal rail", "rail tariff", "rail freight", "railway tariff", "railways",
     "production", "producer", "output", "harvest", "crop", "yield", "acreage",
     "planting", "planted", "sown", "supply", "demand", "stocks", "inventory",
     "inventories", "export", "exports", "import", "imports", "shipment",
@@ -33,7 +38,7 @@ CONTEXT_TERMS = [
     "regulation", "regulations", "regulatory", "rulebook", "policy", "sanctions", "ban",
     "critical mineral", "critical minerals", "strategic reserve",
     "levy", "export ban", "export duty", "export tax", "quota", "quotas",
-    "pungutan", "bea keluar", "harga referensi",
+    "pungutan", "bea keluar", "harga referensi", "RKAB", "kuota", "dipangkas",
     "생산", "수확", "수출", "수입", "재고", "가격", "전망", "출하",
     "produção", "producao", "safra", "colheita", "exportação", "exportacao",
     "estimada", "estimativa", "produccion", "producción",
@@ -45,6 +50,26 @@ CONTEXT_TERMS = [
     "ส่งออก", "ราคา", "ผลผลิต", "xuất khẩu", "sản lượng", "giá cả",
     "出口", "进口", "产量", "价格", "库存",
 ]
+
+
+# "Indonesia orders safety checks at all mines" names no commodity and concerns every one.
+MINE_WIDE = re.compile(
+    r"\bmine safety\b|\b(?:all|every|nationwide|illegal|[0-9][0-9,.]*)\s+(?:\w+\s+)?mines\b|\bmines (?:nationwide|across)\b|\bmine sites\b"
+    r"|\bmining (?:permits?|licen[cs]es?|concessions?|sector|operations|companies|safety|activit(?:y|ies))\b"
+    r"|\bkeselamatan (?:tambang|pertambangan)\b|\binspeksi tambang\b|\b(?:seluruh|semua) tambang\b|\bizin (?:usaha )?(?:tambang|pertambangan)\b|\bizin usaha pertambangan\b"
+    r"|非煤矿山|矿山安全|全国矿山", re.I)
+MINE_STEP = re.compile(
+    r"\b(?:safety|inspect|audit|crackdown|suspen|halt|revok|cancel|moratorium|shut)\w*|\b(?:keselamatan|inspeksi|pengawasan|penertiban|dicabut|cabut|dihentikan|dibekukan)\b"
+    r"|检查|整治|停产|监察", re.I)
+NOT_MINES = re.compile(r"\b(?:bitcoin|crypto\w*|data mining|land ?mines?|naval|sea mines?|minesweep\w*|minefield|Hormuz)\b", re.I)
+# What set the step off is not what it covers: "... after China coal mine disaster".
+CAUSE = re.compile(r"\b(?:after|following|in (?:the )?wake of|amid|usai|setelah|pasca|menyusul)\b", re.I)
+
+
+def mine_wide_head(title: str) -> str:
+    """The part of the headline that states a mining-wide step, or ''."""
+    head = CAUSE.split(title or "", maxsplit=1)[0].strip()
+    return head if MINE_WIDE.search(head) and MINE_STEP.search(head) and not NOT_MINES.search(title) else ""
 
 
 def compile_terms(terms: Sequence[str]) -> List[re.Pattern[str]]:
@@ -146,6 +171,12 @@ class CommodityTagger:
         return hits
 
 
+# "Centre to audit all mines": the Indian press's word for the union government.
+# Only as the opening subject; "Research Centre to open" is a building.
+_LEADING_GOVERNMENT = [("IND", re.compile(
+    r"^Centre (?i:to|orders?|asks?|announces?|plans?|approves?|directs?|seeks?|tells?|launches|bans?|proposes?)\b"))]
+
+
 @dataclass
 class CountryTagger:
     """ISO3 codes for the countries a report actually talks about."""
@@ -188,6 +219,8 @@ class CountryTagger:
                 claimed.append((m.start(), m.end()))
                 if iso not in found:
                     found.append(iso)
+        if not found:
+            found = [iso for iso, pat in _LEADING_GOVERNMENT if pat.search(text)]
         return found
 
 
@@ -214,6 +247,9 @@ _FALSE_COUNTRY_COLLOCATIONS = [
     # A sea and an island, not Guinea the country -- both landed on GIN, now
     # a bauxite window that matters (2026-10-16). "Papua New Guinea" is a
     # country alias of its own and must survive, hence the lookbehind.
+    # The miner, not the country (2026-12-24: its Chilean mine was filed under USA).
+    re.compile(r"anglo[\s-]american", re.I),
+    re.compile(r"bay\s+of\s+bengal", re.I),
     re.compile(r"gulf\s+of\s+guinea", re.I),
     re.compile(r"(?<!papua\s)new\s+guinea", re.I),
     # The dollar sign, not the country: "US$50 billion" matched the cased

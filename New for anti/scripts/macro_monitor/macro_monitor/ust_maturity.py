@@ -385,6 +385,78 @@ def add_outlook_panels(card: dict[str, Any], months: list[dict[str, Any]], ol: d
     ]
 
 
+SOMA_SUMMARY = "https://markets.newyorkfed.org/api/soma/summary.json"
+# Miran & Roubini, "ATI: Activist Treasury Issuance and the Tug-of-War Over Monetary Policy" (Hudson Bay Capital, July 2024)
+ATI_PAPER = "https://hudsonbaycapital.com/documents/FG/hudsonbay/research/635102_Activist_Treasury_Issuance_-_Hudson_Bay_Capital_Research.pdf"
+ATI_NORM = 18.0            # p.10: the bill share the paper nets out of new borrowing (inside Treasury's 15-20% range)
+ATI_BP_PER_TN = 30.0       # p.3, p.21: about $1tn of excess bills holds the 10-year yield about 30bp lower, lasting effect
+
+
+def fetch_soma_bills() -> list[tuple[str, float]]:
+    """Fed holdings of Treasury bills, weekly, bn USD."""
+    return sorted((r["asOfDate"], _num(r.get("bills")) / 1e9) for r in _get(SOMA_SUMMARY)["soma"]["summary"]
+                  if _num(r.get("bills")) is not None)
+
+
+def ati_rows(months: list[dict[str, Any]], soma: list[tuple[str, float]], since: str = "2019-01") -> list[dict[str, Any]]:
+    """Per month end: bills above 15%/20% of marketable debt (stock), and over the last 12 months the bills' part of net
+    new borrowing (flow, the paper's measure) with the part of the new bills the Fed took. $bn."""
+    by = {m["date"][:7]: m for m in months}
+
+    def fed(day: str) -> float | None:
+        return next((v for d, v in reversed(soma) if d <= day), None)
+    out = []
+    for m in months:
+        ym = m["date"][:7]
+        ago = by.get(f"{int(ym[:4]) - 1}{ym[4:]}")
+        if ym < since or not ago:
+            continue
+        tot, bills, bills0 = m["total_bn"], m["by_class_bn"]["bills"], ago["by_class_bn"]["bills"]
+        d_tot, d_bills, f1, f0 = tot - ago["total_bn"], bills - bills0, fed(m["date"]), fed(ago["date"])
+        out.append({"month": ym, "over20": bills - 0.20 * tot, "over15": bills - 0.15 * tot, "d_total": d_tot, "d_bills": d_bills,
+                    "flow_pct": d_bills / d_tot * 100, "missing": d_bills - ATI_NORM / 100 * d_tot,
+                    "d_fed": f1 - f0 if f1 is not None and f0 is not None else None})
+    return out
+
+
+def add_ati_panel(card: dict[str, Any], months: list[dict[str, Any]], soma: list[tuple[str, float]]) -> None:
+    rows = ati_rows(months, soma)
+    last, share = rows[-1], months[-1]["bills_share_pct"]
+    mean = sum(m["bills_share_pct"] for m in months) / len(months)
+    dates = [r["month"] for r in rows]
+    recent = [r for r in rows if r["d_fed"] is not None][-36:]
+    bp = last["over20"] / 1000 * ATI_BP_PER_TN
+
+    def gap(v: float) -> str:
+        return f"{abs(v) / 1000:.2f}조 달러 {'많습니다' if v >= 0 else '적습니다'}"
+    side = "낮아져 있다는" if bp >= 0 else "높아져 있다는"
+    fed_txt = (f" 같은 기간 늘어난 단기채 {last['d_bills'] * 10:,.0f}억 달러 중 {last['d_fed'] * 10:,.0f}억({last['d_fed'] / last['d_bills'] * 100:.0f}%)은 "
+               "연준 보유 증가로 흡수됐습니다(준비금 관리 매입과 MBS 상환금 재투자)." if last["d_fed"] is not None and last["d_bills"] > 0 else "")
+    card["panels"].insert(0, {
+        "id": "ati", "label": "ATI", "type": "charts", "asof": months[-1]["date"], "charts": [
+            {"title_ko": "① 기준을 넘는 단기채 잔액", "type": "lines", "unit": "조$", "compare_ko": "전월", "dates": dates,
+             "refs": [{"value": 0, "label": "0 = 기준과 같음"}],
+             "series": [{"label": "20% 초과분", "values": [round(r["over20"] / 1000, 3) for r in rows]},
+                        {"label": "15% 초과분", "values": [round(r["over15"] / 1000, 3) for r in rows]}]},
+            {"title_ko": "② 최근 1년 새로 빌린 돈 중 단기채 몫", "type": "lines", "unit": "%", "compare_ko": "전월", "dates": dates,
+             "refs": [{"value": 20, "label": "재무부 기준 범위 15~20%"}, {"value": 15, "label": ""}],
+             "series": [{"label": "단기채 몫", "values": [round(r["flow_pct"], 1) for r in rows]}]},
+            {"title_ko": "③ 최근 1년 늘어난 단기채를 누가 가져갔나", "type": "stack", "unit": "십억$", "compare_ko": "전월",
+             "dates": [r["month"] for r in recent],
+             "series": [{"label": "연준", "values": [round(r["d_fed"], 1) for r in recent]},
+                        {"label": "연준 외", "values": [round(r["d_bills"] - r["d_fed"], 1) for r in recent]}]}],
+        "note_ko": (
+            "ATI(Activist Treasury Issuance)는 재무부가 장기채 대신 단기채를 더 찍으면 시장이 떠안는 금리 위험이 줄어 장기금리가 눌리고, "
+            "결과가 양적완화와 비슷해진다는 주장입니다(미란·루비니, 2024년 7월). "
+            f"{months[-1]['date'][:7]} 말 단기채 비중은 {share:.1f}%로, 20%일 때보다 {gap(last['over20'])[:-3]}고, 15%일 때보다 {gap(last['over15'])}. "
+            f"최근 1년 순차입의 {last['flow_pct']:.0f}%가 단기채였고, 논문처럼 {ATI_NORM:.0f}%를 정상으로 보면 장기채 대신 찍은 단기채가 1년간 {last['missing'] * 10:,.0f}억 달러입니다.{fed_txt} "
+            f"논문 계수(초과 1조 달러당 약 {ATI_BP_PER_TN:.0f}bp)를 20% 초과분에 적용하면 10년물 금리가 약 {abs(bp):.0f}bp {side} 뜻이지만, 관측값이 아닌 추정이고 "
+            "논문도 2023~24년 효과를 14~40bp로 넓게 잡았습니다. "
+            f"반론도 있습니다. 15~20%는 법이 아닌 참고 범위이고, 2001년 이후 평균 비중은 {mean:.1f}%라 그에 비하면 지금은 {share - mean:+.1f}%p 차이입니다. 당시 재무부는 그런 전략은 없다고 반박했습니다. "
+            "출처: 재무부 MSPD, 뉴욕 연은 SOMA."),
+        "source_url": ATI_PAPER, "source_label": "논문 원문"})
+
+
 OFR_MMF_TSY = "https://data.financialresearch.gov/v1/series/timeseries?mnemonic=MMF-MMF_T_TOT-M"
 LLAMA_STABLES = "https://stablecoins.llama.fi/stablecoincharts/all?stablecoin="
 

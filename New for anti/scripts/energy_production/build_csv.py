@@ -19,6 +19,8 @@ INPUTS = {
     "gas": ("naturalgas_annual", "dry natural gas", "BCF", "billion cubic feet"),
     "coal": ("coal-prod_annual", "coal", "MST", "thousand short tons"),
 }
+# EIA prints no crude oil rows for Kosovo. That is a missing series, not zero output.
+ABSENT = {"oil": {"XKX"}}
 SKIP = re.compile(r"cedigaz|bn americas|joint oil data|wood mac|rystad|enverus|s&p|platts|enerdata|bnef", re.I)
 
 
@@ -56,7 +58,7 @@ def collect(path, key, countries):
             dest = "source_estimates" if note else "production"
             entry[dest].append(dict(year=year, value=value, raw=raw, unit=label, basis=product+" / production",
                                     source="eia_intl", origin=origin, row=row, kind="production", estimated=bool(note)))
-    if {i for i, _ in seen} != set(countries):
+    if {i for i, _ in seen} != set(countries) - ABSENT.get(key, set()):
         raise ValueError(("incomplete CSV", key))
     return dict(url=BASE+stem+".csv", bytes=path.stat().st_size, sha256=sha256(path.read_bytes()).hexdigest(),
                 collected=date.today().isoformat(), unit_code=unit, skipped_rows=skipped)

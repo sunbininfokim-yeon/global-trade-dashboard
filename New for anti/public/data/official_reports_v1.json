@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-23T00:31:38.839113+00:00",
+  "generated_at": "2026-12-29T22:15:29.115821+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,10 +17,10 @@
   "stats": {
     "sources_ok": 10,
     "sources_failed": 0,
-    "raw_items": 169,
-    "scored": 169,
+    "raw_items": 170,
+    "scored": 170,
     "selected": 40,
-    "indicators": 10
+    "indicators": 11
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 21,
+      "count": 22,
       "error": null,
       "mode": "live"
     },
@@ -137,6 +137,20 @@
       "published_at": "2026-12-09T19:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 3.445
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "title": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 3.326
     },
     {
       "series_id": "US_FED_FOMC",
@@ -340,6 +354,42 @@
       "site_slot": null
     },
     {
+      "id": "a41a60eed3e57e63",
+      "published_at": "2026-12-23T22:37:59+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "agriculture",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 11270 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 11270 Signed into Law"
+      },
+      "summary": "On Wednesday, December 23, 2026, the President signed into law: H.R. 11270, the “Farm, Food, and National Security Act of 2026,” which further modifies the Department of Agriculture programs and extends the smaller agriculture programs that were not included in Working Families T",
+      "scores": {
+        "significance": 3.473,
+        "final": 3.473
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "0306111af7c2ef3c",
       "published_at": "2026-12-09T19:00:00+00:00",
       "source": {
@@ -408,6 +458,77 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "6ac5f894e708b159",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.326,
+        "final": 3.326
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "97caff706736ac69",
+      "published_at": "2026-12-23T23:25:06+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "agriculture",
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+        "original_lang": "en",
+        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
+      },
+      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
+      "scores": {
+        "significance": 2.852,
+        "final": 2.852
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "5dd5395e9531571d",
@@ -826,6 +947,146 @@
       "site_slot": "ticker"
     },
     {
+      "id": "d50623a10115d03b",
+      "published_at": "2026-12-29T16:33:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-orders-precision-strikes-neutralizing-direct-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland"
+      },
+      "summary": "On December 28, at President Donald J. Trump’s direction, the U.S. military and U.S. Southern Command carried out precision strikes that destroyed the communist Cuban regime’s offensive drone and missile program — a direct threat just 90 miles from America’s shores. President Tru",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "a422bf7a00e8aa9c",
+      "published_at": "2026-12-28T18:54:33+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland"
+      },
+      "summary": "ELIMINATING A DIRECT THREAT TO THE AMERICAN HOMELAND: President Trump will never allow a hostile communist regime to develop and deploy lethal weapons capable of threatening Americans from within our own hemisphere. At his direction, the United States Military and U.S. Southern C",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8a2b8d0fd4be6649",
+      "published_at": "2026-12-24T17:18:47+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-signs-historic-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "WHAT THEY ARE SAYING: President Trump Signs Historic Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] WHAT THEY ARE SAYING: President Trump Signs Historic Farm Bill into Law"
+      },
+      "summary": "President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 — the first comprehensive, five-year Farm Bill since President Trump’s first term. After years of temporary extensions and Biden-era neglect, President Trump has once again delivered real ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9666288df6a50f25",
+      "published_at": "2026-12-23T22:04:31+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law"
+      },
+      "summary": "SUPPORTING AMERICA’S FARMERS: Today, President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 – the first comprehensive, five-year Farm Bill since President Trump’s first term, providing the long-term certainty rural America needs to make decisi",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "e6a1b3997de74fab",
       "published_at": "2026-12-21T21:49:00+00:00",
       "source": {
@@ -966,286 +1227,6 @@
       "site_slot": null
     },
     {
-      "id": "e09511ba9f10a498",
-      "published_at": "2026-12-16T22:53:48+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-framework-for-united-states-colombia-agreement-on-reciprocal-trade/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE",
-        "original_lang": "en",
-        "ko": "[USA·외교] JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE"
-      },
-      "summary": "The United States of America (the United States) and the Republic of Colombia (Colombia) have substantially concluded negotiation of an Agreement on Reciprocal Trade (Agreement) that further strengthens our bilateral economic and security relationship. The Agreement will build up",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "cc1e83ce4d8f8515",
-      "published_at": "2026-12-15T23:17:19+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/defend-our-nation-protect-our-troops-and-secure-our-homeland-the-time-to-reauthorize-fisa-section-702-is-now/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now",
-        "original_lang": "en",
-        "ko": "[USA·안보] Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now"
-      },
-      "summary": "FISA Section 702 is a vital national security tool that has helped thwart terrorist plots, dismantle fentanyl trafficking, and protect American troops overseas. It has unequivocally saved thousands of lives and remains an indispensable tool to identify and disrupt threats before ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "20e4b9543f1be264",
-      "published_at": "2026-12-15T20:07:44+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/first-lady-melania-trumps-fostering-the-future-togethers-g20-leaders-summit-features-private-sector-tech-companies-google-zoom-intel/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel",
-        "original_lang": "en",
-        "ko": "[USA·외교] First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel"
-      },
-      "summary": "First Lady Melania Trump’s Fostering the Future Together’s global coalition of 60 Member Nations reconvened for its second session at the G20 Leaders’ Summit in Miami today. Private-sector technology companies took the stage on day two, aligned with Mrs. Trump’s mission to empowe",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "55f5f91d529802f3",
-      "published_at": "2026-12-15T19:34:10+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Doral Declaration",
-        "original_lang": "en",
-        "ko": "[USA·외교] Doral Declaration"
-      },
-      "summary": "We, Leaders of the G20 who assembled in Miami, Florida, for a historic summit hosted by President Donald J. Trump in the 250th year of the United States’ independence, discussed ways to promote prosperity and development through regulatory modernization, energy abundance, innovat",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "0a0c51830316c1c4",
-      "published_at": "2026-12-14T20:57:45+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
-        "original_lang": "en",
-        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
-      },
-      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1310,6 +1291,40 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1561,15 +1576,15 @@
       "site_slot": null
     },
     {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
@@ -1578,11 +1593,11 @@
       ],
       "series_id": null,
       "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
         "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
       },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "summary": "",
       "scores": {
         "significance": 2.322,
         "final": 2.322
@@ -1688,6 +1703,28 @@
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
+      "title": "Minutes of the Standards Advisory Panel - November 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/standards-advisory-panel-november-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Meeting of the Court of Directors held on 22 October 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/december/court-minutes-22-october-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
       "title": "Minutes of the Money Market Committee meeting – December 2026",
       "url": "https://www.bankofengland.co.uk/minutes/2026/money-markets-committee-minutes-december-2026",
       "country": "GBR",
@@ -1696,6 +1733,26 @@
         "finance"
       ],
       "significance": 1.978,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
     }
   ],
@@ -1805,6 +1862,42 @@
       "site_slot": null
     },
     {
+      "id": "a41a60eed3e57e63",
+      "published_at": "2026-12-23T22:37:59+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "agriculture",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Congressional Bill H.R. 11270 Signed into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Congressional Bill H.R. 11270 Signed into Law"
+      },
+      "summary": "On Wednesday, December 23, 2026, the President signed into law: H.R. 11270, the “Farm, Food, and National Security Act of 2026,” which further modifies the Department of Agriculture programs and extends the smaller agriculture programs that were not included in Working Families T",
+      "scores": {
+        "significance": 3.473,
+        "final": 3.473
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "0306111af7c2ef3c",
       "published_at": "2026-12-09T19:00:00+00:00",
       "source": {
@@ -1873,6 +1966,77 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
+    },
+    {
+      "id": "6ac5f894e708b159",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.326,
+        "final": 3.326
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "97caff706736ac69",
+      "published_at": "2026-12-23T23:25:06+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "agriculture",
+        "economy",
+        "diplomacy",
+        "security"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
+        "original_lang": "en",
+        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
+      },
+      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
+      "scores": {
+        "significance": 2.852,
+        "final": 2.852
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
     },
     {
       "id": "5dd5395e9531571d",
@@ -2291,6 +2455,146 @@
       "site_slot": "ticker"
     },
     {
+      "id": "d50623a10115d03b",
+      "published_at": "2026-12-29T16:33:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-orders-precision-strikes-neutralizing-direct-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland"
+      },
+      "summary": "On December 28, at President Donald J. Trump’s direction, the U.S. military and U.S. Southern Command carried out precision strikes that destroyed the communist Cuban regime’s offensive drone and missile program — a direct threat just 90 miles from America’s shores. President Tru",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "a422bf7a00e8aa9c",
+      "published_at": "2026-12-28T18:54:33+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland"
+      },
+      "summary": "ELIMINATING A DIRECT THREAT TO THE AMERICAN HOMELAND: President Trump will never allow a hostile communist regime to develop and deploy lethal weapons capable of threatening Americans from within our own hemisphere. At his direction, the United States Military and U.S. Southern C",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "8a2b8d0fd4be6649",
+      "published_at": "2026-12-24T17:18:47+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-signs-historic-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "WHAT THEY ARE SAYING: President Trump Signs Historic Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] WHAT THEY ARE SAYING: President Trump Signs Historic Farm Bill into Law"
+      },
+      "summary": "President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 — the first comprehensive, five-year Farm Bill since President Trump’s first term. After years of temporary extensions and Biden-era neglect, President Trump has once again delivered real ",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "9666288df6a50f25",
+      "published_at": "2026-12-23T22:04:31+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-signs-the-farm-bill-into-law/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Donald J. Trump Signs the Farm Bill into Law"
+      },
+      "summary": "SUPPORTING AMERICA’S FARMERS: Today, President Donald J. Trump signed into law the Farm, Food, and National Security Act of 2026 – the first comprehensive, five-year Farm Bill since President Trump’s first term, providing the long-term certainty rural America needs to make decisi",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "e6a1b3997de74fab",
       "published_at": "2026-12-21T21:49:00+00:00",
       "source": {
@@ -2431,286 +2735,6 @@
       "site_slot": null
     },
     {
-      "id": "e09511ba9f10a498",
-      "published_at": "2026-12-16T22:53:48+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-framework-for-united-states-colombia-agreement-on-reciprocal-trade/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE",
-        "original_lang": "en",
-        "ko": "[USA·외교] JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE"
-      },
-      "summary": "The United States of America (the United States) and the Republic of Colombia (Colombia) have substantially concluded negotiation of an Agreement on Reciprocal Trade (Agreement) that further strengthens our bilateral economic and security relationship. The Agreement will build up",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "cc1e83ce4d8f8515",
-      "published_at": "2026-12-15T23:17:19+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/defend-our-nation-protect-our-troops-and-secure-our-homeland-the-time-to-reauthorize-fisa-section-702-is-now/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now",
-        "original_lang": "en",
-        "ko": "[USA·안보] Defend Our Nation, Protect our Troops, and Secure Our Homeland: The Time to Reauthorize FISA Section 702 Is Now"
-      },
-      "summary": "FISA Section 702 is a vital national security tool that has helped thwart terrorist plots, dismantle fentanyl trafficking, and protect American troops overseas. It has unequivocally saved thousands of lives and remains an indispensable tool to identify and disrupt threats before ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "20e4b9543f1be264",
-      "published_at": "2026-12-15T20:07:44+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/first-lady-melania-trumps-fostering-the-future-togethers-g20-leaders-summit-features-private-sector-tech-companies-google-zoom-intel/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel",
-        "original_lang": "en",
-        "ko": "[USA·외교] First Lady Melania Trump’s Fostering the Future Together’s G20 Leaders’ Summit Features Private Sector Tech Companies: Google, Zoom, Intel"
-      },
-      "summary": "First Lady Melania Trump’s Fostering the Future Together’s global coalition of 60 Member Nations reconvened for its second session at the G20 Leaders’ Summit in Miami today. Private-sector technology companies took the stage on day two, aligned with Mrs. Trump’s mission to empowe",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "55f5f91d529802f3",
-      "published_at": "2026-12-15T19:34:10+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Doral Declaration",
-        "original_lang": "en",
-        "ko": "[USA·외교] Doral Declaration"
-      },
-      "summary": "We, Leaders of the G20 who assembled in Miami, Florida, for a historic summit hosted by President Donald J. Trump in the 250th year of the United States’ independence, discussed ways to promote prosperity and development through regulatory modernization, energy abundance, innovat",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "0a0c51830316c1c4",
-      "published_at": "2026-12-14T20:57:45+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-argentine-republic-regarding-the-technology-prosperity-deal/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal",
-        "original_lang": "en",
-        "ko": "[USA·외교] Memorandum of Understanding Between The Government of the United States of America and the Government of the Argentine Republic Regarding the Technology Prosperity Deal"
-      },
-      "summary": "The Government of the United States of America and the Government of the Argentine Republic (hereinafter referred to as the “Participants”), Expressing mutual interest in science and technology capabilities and standards to usher in the next Golden Age of Innovation to fortify fr",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -2775,6 +2799,40 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -3026,15 +3084,15 @@
       "site_slot": null
     },
     {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
@@ -3043,11 +3101,11 @@
       ],
       "series_id": null,
       "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
         "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
       },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "summary": "",
       "scores": {
         "significance": 2.322,
         "final": 2.322

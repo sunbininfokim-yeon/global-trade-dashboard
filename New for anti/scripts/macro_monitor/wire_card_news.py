@@ -28,7 +28,7 @@ COUNTRIES = (("USA", cn.CARDS, None), ("TWN", cn.TW_CARDS, cn.TW_MARK), ("KOR", 
              ("IND", cn.IN_CARDS, cn.IN_MARK),
              *((iso, cn.EU_CARDS[iso], cn.EU_MARKS[iso]) for iso in ("FRA", "DEU", "ITA", "ESP", "SWE", "POL", "CHE")))
 # Feeds that hold only days or weeks of posts: keep what a card already showed so monthly releases do not vanish.
-KEEP_HISTORY = {"KOR", "GBR", "JPN", "CHN", "IND", "FRA", "DEU", "ITA", "ESP", "SWE", "POL", "CHE"}
+KEEP_HISTORY = {"USA", "KOR", "GBR", "JPN", "CHN", "IND", "FRA", "DEU", "ITA", "ESP", "SWE", "POL", "CHE"}
 
 
 def main() -> int:
@@ -53,6 +53,7 @@ def main() -> int:
                     prev = next((i.get("news_official") for i in country["indicators"] if i["id"] == card), None)
                     official[card] = cn.with_previous(official[card], prev,
                                                       lambda x, c=card: cn.admits(c, x, cards))
+                official[card] = cn.with_key_docs(official[card], date.today())
             try:
                 press[card] = cn.press_for(card, google, date.today(), cards, mark)
             except Exception as exc:  # noqa: BLE001

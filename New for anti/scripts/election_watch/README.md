@@ -232,6 +232,18 @@ python3 'New for anti/scripts/election_watch/refresh_gbr_politics_news.py'
 엘리제 공식 비서진과 정부 구성 페이지에서 확인되는 직책은 수집 주기마다 갱신한다. 하원 의장·원내대표는 [하원 공개 의정 데이터](https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice)에서 임기 시작일·종료일을 읽고, 상원 원내대표는 [상원 공식 교섭단체 명부](https://www.senat.fr/senateurs/grp.html)에서 확인한다. 정당 지도부와 일부 참모는 날짜가 붙은 검증 인사 명부에서 갱신한다. 초기 인사 PR이 반영되기 전엔 기존 공개 파일의 더 오래된 명부로 새 스냅샷을 덮지 않는다. 정부 RSS 접근 장애 시 직접 확인한 마티뇽 발표는 공식 원문 확인으로 표시한다. 읽던 공식 출처가 응답하지 않으면 현재 결과를 오래된 명부로 덮지 않는다. 본국의 국내정치·경제/재정·외교/안보는 프랑스어 주제 표현과 함께 분류한다.
 
 
+### 정치 논객 기사 (GDELT)
+
+- `refresh_us_influencer_news.py` 가 GDELT Article List 공개 파일에서 제목에 논객 이름이 있는 영어 기사를 찾아 `public/data/usa_influencer_news_v1.json` 에 최근 30일치를 둔다. 여섯 시간마다 지난 수집 이후만 읽는다.
+- GDELT 데이터는 용도 제한 없이 재배포할 수 있고 출처와 링크 표시가 조건이다. 기사 권리는 언론사에 있으므로 제목, 매체명, 링크만 저장한다. 본문, 요약, 사진은 저장하지 않는다.
+- 인물과 매체는 [설정](config/usa_influencer_news.json)에서 고친다. 성만 나온 제목은 미국 정치 낱말이 함께 있을 때만 받는다.
+- Google News RSS는 개인용 피드 리더 밖의 사용을 금지하므로 새로 붙이지 않는다. 남은 Google News 수집은 GDELT나 재사용이 허용된 피드로 차례로 바꾼다.
+
+### GDELT 기사 검색 (미국 브리핑)
+
+- `gdelt_headlines.py` 는 기존 검색식을 GDELT 공개 기사 목록에서 찾아 RSS 모양으로 돌려준다. 결과 링크는 언론사 원문이다. `search_through` 다음부터 읽고, 처음에는 30일치를 읽는다.
+- AP, Reuters, NYT, WSJ, Washington Post, Politico, Axios, The Hill은 GDELT에 거의 없다 (2026-12 30일 집계). 재사용이 허용된 직접 RSS를 따로 붙여야 나온다.
+
 ### 브리핑 발행 순서와 언론사 표시
 
 - 브리핑은 공식 발표·발언으로 먼저 열린다. 정부·의회·중앙은행이 발행한 보도자료, 연설·의회 증언, 회견 원문은 공식 발표·발언에 배치한다. 발행기관이 확인된 보고서는 주요 보고서에서 본다. 공직자의 발언을 매체가 인용하거나 요약한 결과는 언론 기사에 둔다. 언론 보도·해설·논평은 이 탭 안에서 구분하며 행정부·의회 카드에서는 별도 버튼으로 연다.
@@ -239,3 +251,17 @@ python3 'New for anti/scripts/election_watch/refresh_gbr_politics_news.py'
 - [매체 설정](config/politics_press.json)에 국내 주요 매체를 도메인별로 등록한다. 진보권·보수권·통신사 및 공영·전문 매체 묶음마다 검색을 실행해 단일 통합 검색에서 한쪽이 밀리는 현상을 줄인다. 검색 기사와 직접 RSS는 확인된 발행처로만 연결한다. 기사 발행일과 매칭을 유지하고 수집 건수의 정치 성향별 균등 배분은 요구하지 않는다.
 - 매체 옆의 성향은 링크된 평가·연구의 범위와 방법을 따른다. 미국은 온라인 보도와 사설을 별도 평가하는 경우 이를 나눈다. 영국·프랑스는 각국 언론 연구에서 확인한 매체 수준의 분류를 사용한다. 공영방송·통신사·경제 전문지는 매체 유형으로 표시한다. 근거가 부족한 매체는 성향 근거 미등록으로 표시하며, 개별 기사나 기자의 성향은 추정하지 않는다.
 - 다음 국가는 매체 설정에 현지 언어 검색어, 주요 발행처, 그 나라 맥락에서 확인한 평가 출처와 범위를 등록한다. 한국은 조선·중앙·동아, 한겨레·경향처럼 서로 다른 편집 전통의 주요 종합지와 한국경제·매일경제 등 경제 전문지, 통신·공영 출처를 함께 검토한다. 국가별 분류 항목은 적용 전에 확인하고, 공식 원문과 인용 보도가 섞이지 않는지 및 상반된 매체 묶음의 실제 수집을 확인한다.
+
+## 미국 여론 지표 (`usa_opinion_polls_v1`)
+
+`refresh_us_opinion_polls.py` → `public/data/usa_opinion_polls_v1.json`. 하루 두 번 `us_opinion_polls_refresh.yml`.
+
+- 자동: VoteHub API(전국 지지도·2028 경선, CC BY 4.0), Emerson 주별 RSS(한 문장에 찬반이 함께 있을 때만).
+- 수기: `config/usa_polls/opinion_2026.json`. 원문을 대조한 주별 조사와 법안·정책 문항. `--check-config` 로 검사.
+- 법안 연결은 `relation` 으로 구분한다: `bill`(법안을 직접 물음), `provision`(핵심 조항), `issue`(관련 쟁점).
+- 무료 이용 조건을 지킬 수 있는 출처만 쓴다. 기관마다 `source_terms` 에 근거를 적어야 하고, 없으면 `--check-config` 와 수집이 멈춘다.
+  - YouGov(비상업용 한정·자동 추출 금지), CBS(조건 미확인): 수치 없이 `policy_links` 로 원문만 연결.
+  - KFF(CC BY-NC-ND): 유료 화면에 쓰지 말 것. PDF 직접 링크 금지.
+  - Wave Research(체계적 수집 금지), Civiqs(접근 차단): 링크만.
+- 화면 섹터는 `sector`(president·party·next·mood)와 주별·법안으로 나뉜다.
+- 2026 후보 대결 조사(`refresh_live_polls.py`)는 선거가 끝나 예약 수집을 멈췄다.

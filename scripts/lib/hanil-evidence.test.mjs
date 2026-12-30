@@ -67,7 +67,10 @@ test('DOTP review opportunity and Indian safeguard listing are scoped reference 
   for(const r of references){assert.equal(r.rate_pct,undefined);assert.equal(r.company_id,undefined);}
   const html=hanilEvidenceMarkup('plasticizers');
   assert.match(html,/대상 원산지 한국/);assert.match(html,/신청 기한 경과만으로 재심 개시·완료/);
-  assert.match(html,/실제 부과 고시·발효일·거래 적용은 아직 미확인/);
+  assert.match(html,/40\/2026-Customs/);
+  assert.match(html,/2026-12-18 ~ 2027-12-17 · 7.50%/);
+  assert.match(html,/2027-12-18 ~ 2028-12-17 · 5.625%/);
+  assert.ok(!html.includes('실제 부과 미확인'));
   assert.match(html,/대상 거래기간 2025-08-01 ~ 2026-07-31/);
   assert.match(hanilEvidenceMarkup('coal'),/대상 원산지 러시아/);
 });

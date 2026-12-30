@@ -47,3 +47,29 @@
 @media(max-width:540px){.ts-logic dl>div{grid-template-columns:1fr;gap:3px}.ts-logic{font-size:11px}}
 
 .ts-ad-overview{margin:12px 0}.ts-ad-calculator{margin:22px 0;border:1px solid var(--ts-line);border-radius:10px;padding:16px}.ts-ad-calculator>summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--ts-accent)}.ts-ad-calculator>.ts-help{margin:14px 0}.ts-ad-calculator:not([open])>.ts-layout{display:none}
+
+.ts-tabs,.ts-material-menu{display:flex;flex-wrap:wrap}
+.ts-material-menu{gap:7px;margin:0 0 18px}
+.ts-material-menu button{padding:7px 15px;border:1px solid var(--ts-line);border-radius:18px;background:transparent;color:#b9cbd9}
+.ts-material-menu button[aria-pressed=true]{color:var(--ts-accent);background:#103332;border-color:#39706a}
+.ts-materials .ts-intro{margin-bottom:20px}
+.ts-materials .ts-editor,.ts-materials .ts-results{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ts-materials .ts-result-block{border:1px solid var(--ts-line);border-radius:12px;padding:18px;margin:0 0 14px;background:var(--ts-panel)}
+.ts-materials .ts-result-block p{color:#c4d2e0;margin:12px 0}
+.ts-materials .ts-result-block a,.ts-materials .ts-editor a{display:inline-block;font-size:12px;margin:6px 0}
+.ts-materials [data-material-results]{scroll-margin-top:90px}
+.ts-materials [data-material-results]:not(:empty){margin-bottom:14px;color:var(--ts-accent)}
+.ts-materials [data-material-results] .ts-result-block{border-color:#376562}
+.ts-materials fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}
+.ts-materials legend{font-weight:650;margin-bottom:9px;color:var(--ts-accent)}
+.ts-materials [data-coal-alert]:empty{display:none}
+.ts-materials .ts-fields label{min-width:0}
+.ts-material-period{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--ts-line)}
+.ts-material-period strong{color:var(--ts-accent);font-size:20px;letter-spacing:-.025em}
+@media(max-width:540px){
+  .ts-app .ts-tabs button{padding:7px 9px;font-size:13px}
+  .ts-material-menu button{padding:6px 10px;font-size:12px}
+  .ts-materials .ts-fields{grid-template-columns:minmax(0,1fr)}
+  .ts-materials .ts-result-block{padding:14px}
+  .ts-material-period strong{font-size:18px}
+}

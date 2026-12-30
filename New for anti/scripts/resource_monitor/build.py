@@ -10,6 +10,7 @@ from pathlib import Path
 from fetch_gem import BUILD_SOURCES, CACHE, DATA, SOURCES, verify, workbook
 from geo import World, boundaries
 from review_queue import QUEUE_PATH, review, swap_checks
+from shards import SPLIT, split
 from usgs import summaries, NATIONAL_PRODUCTS, SCOPE
 import africa_energy
 import africa_supply
@@ -17,15 +18,22 @@ import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import north_america
 import prospects
 import mena_sea
+import northeast_asia_supply
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
 from production import attach_history, regional_metals
-from regional import (HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS,
+from regional import (GEM_PENDING, HISTORIES, HISTORY_REGION, HISTORY, HISTORY_BASIS, QUEUE, REGIONS, SUMMARY_REGIONS,
                       REGIONAL_TYPES, add_detail, add_furnaces, coverage, link_projects, reported_history)
 
 BORDER_KM = 15
+# Written by refresh_north_america.py from port statistics, not by this build.
+PORT_CARGO = "port_cargo.json"
+REFINERY_DETAIL = tuple(iso for name in ("africa", "russia", "latin_america", "cis_central_asia", "ukraine", "northeast_asia",
+                                    "south_asia", "europe")
+                        for iso in REGIONS[name])
 MODULES = {
     "goget": ("oil_gas_field", ["oil", "gas"]),
     "gcmt": ("coal_mine", ["coal"]),
@@ -171,6 +179,8 @@ def oil_gas(book, audit, cross):
             add_metric(field, kind, r[q], r[unit], r["Data Year"], basis, audit)
     projects = list(rows(book, "Project-level main data"))
     for region, scope in REGIONS.items():
+        if region in GEM_PENDING:
+            continue
         link_projects(projects, fields, cross, audit[region], scope)
     return fields.values()
 
@@ -324,6 +334,8 @@ def generate(cache, cross):
     for region in HISTORIES:
         audit[region] = dict(self_references=[], cross_border_links=[],
                              excluded_history=[], different_output_and_rate=[])
+    for region in GEM_PENDING:
+        audit[region] = {}
     distances = []
     seen = set()
     audit["icmm"] = {"secondary_ree_excluded": []}
@@ -335,7 +347,7 @@ def generate(cache, cross):
         fid, iso = f["id"], f["country_iso3"]
         if fid in mena_sea.FIELDS:
             mena_sea.supplement(f, regional_rows)
-        if f["facility_type"] == "oil_refinery" and iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
+        if f["facility_type"] == "oil_refinery" and iso in REFINERY_DETAIL:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
             raise ValueError(fid)
@@ -369,6 +381,7 @@ def generate(cache, cross):
     for fid, item in records.items():
         item["related_iso3"] = related[fid]
     oceania.refinery_owners(cache, shards)
+    north_america.refineries(cache, shards)
     mena_sea.refineries(cache, shards, mena_sea.history(gis, regional_rows))
     add_furnaces(cache, shards, cross, rows)
     for region, scope in REGIONS.items():
@@ -381,19 +394,21 @@ def generate(cache, cross):
     manifest = dict(version=1, sources=BUILD_SOURCES, modules={
         key: dict(facility_type=kind, commodities=products) for key, (kind, products) in MODULES.items()},
         deferred_metals=METALS, africa_supply=africa_supply.OUTPUT,
-        country_summary=dict(regions=list(REGIONS), products=list(NATIONAL_PRODUCTS),
+        country_summary=dict(regions=list(SUMMARY_REGIONS), products=list(NATIONAL_PRODUCTS),
                              extra_products=EXTRA_PRODUCTS, additional_countries=["SAU"]),
         review_required=bool(queue["pending"]),
         regional_detail={k: list(v) for k, v in REGIONS.items()}, expansion_order=QUEUE,
         regional_types=REGIONAL_TYPES,
         rare_earth_refinery_references=references, production_reports=reports,
-        metal_regions=list(REGIONS),
+        metal_regions=list(SUMMARY_REGIONS),
         usgs_sites=dict(source_key="myb_sites", location_source_key="indopac",
                         location_source_keys=["indopac", "africa_gis", *("wd_" + k for k in WD_POINTS)],
                         facility_types=["metal_mine", "processing_plant", "smelter"]),
         copyright="© Global Energy Monitor, ICMM, Commonwealth of Australia (Geoscience Australia), IEA, Jasansky et al.",
         license_url="https://creativecommons.org/licenses/by/4.0/",
         changes="Selected facility data, normalized status and ownership, assigned ISO3, rounded and checked coordinates. USGS CC0 national series and facility references are linked separately.")
+    manifest["port_cargo"] = PORT_CARGO
+    manifest["facility_details"] = SPLIT
     manifest["modules"]["africa_gis"] = dict(facility_type="oil_gas_field", commodities=["oil", "gas"])
     manifest["modules"]["ct"] = dict(facility_type="oil_refinery", commodities=["oil"])
     for kind, (key, products) in TYPES.items():
@@ -428,6 +443,10 @@ def generate(cache, cross):
         cache, shards["RUS"], summary["RUS"], owners, world, display, cross)
     manifest["russia_supply_sha256"] = hashlib.sha256(
         encode(russia_supply.OUTPUT, output[russia_supply.OUTPUT])).hexdigest()
+    manifest["northeast_asia_supply"] = northeast_asia_supply.OUTPUT
+    output[northeast_asia_supply.OUTPUT] = northeast_asia_supply.build(cache, world, display, cross)
+    manifest["northeast_asia_supply_sha256"] = hashlib.sha256(
+        encode(northeast_asia_supply.OUTPUT, output[northeast_asia_supply.OUTPUT])).hexdigest()
     for iso, facilities in sorted(shards.items()):
         output[f"countries/{iso}.json"] = sorted(facilities, key=lambda r: r["id"])
     return output
@@ -451,7 +470,7 @@ def main():
     print(audit["counts"])
     if files["manifest.json"]["review_required"] and not args.draft:
         raise SystemExit("Pending location reviews. Use --draft for human review.")
-    for name, content in files.items():
+    for name, content in split(files).items():
         path = args.output / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encode(name, content))

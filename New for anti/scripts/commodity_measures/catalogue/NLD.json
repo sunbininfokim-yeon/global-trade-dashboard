@@ -1,0 +1,68 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "NLD",
+  "country_ko": "네덜란드",
+  "measures": [
+    {
+      "id": "nld-groningen-closure",
+      "commodities": [
+        "gas"
+      ],
+      "kind": "government_measure",
+      "name_ko": "흐로닝언 가스전 폐쇄",
+      "name_local": "Sluiting Groningenveld",
+      "issuers": [
+        "네덜란드 정부",
+        "의회"
+      ],
+      "legal_basis": null,
+      "grounds": [
+        "safety"
+      ],
+      "lever": "closure",
+      "scope": "site",
+      "summary_ko": "2024년 4월 19일 시행된 법으로 흐로닝언 가스전을 영구히 닫았다. 보도에 따르면 채굴로 생긴 지진 위험이 이유이고, 광산감독청은 재가동이 안전하지 않다는 입장이다.",
+      "supply_effect": "decrease",
+      "effect_basis": "document",
+      "status": "in_force",
+      "last_verified": "2026-12-24",
+      "events": [
+        {
+          "date": "2024-04",
+          "action": "issued",
+          "title_ko": "상원, 폐쇄법 가결",
+          "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+          "basis": "reported"
+        },
+        {
+          "date": "2024-04-19",
+          "action": "issued",
+          "title_ko": "흐로닝언 가스전 폐쇄법 시행",
+          "url": "https://www.rijksoverheid.nl/actueel/nieuws/2024/04/18/wet-sluiting-groningenveld-gaat-per-19-april-in",
+          "basis": "official"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "JPT",
+          "url": "https://jpt.spe.org/groningen-gas-field-to-shut-down-for-good",
+          "basis": "reported"
+        },
+        {
+          "label": "EECC (2026년 현황)",
+          "url": "https://eecc.energy/insights/blog-and-updates/groningen-gas-field",
+          "basis": "reported"
+        },
+        {
+          "label": "네덜란드 정부",
+          "url": "https://www.rijksoverheid.nl/actueel/nieuws/2024/04/18/wet-sluiting-groningenveld-gaat-per-19-april-in",
+          "basis": "official"
+        }
+      ],
+      "match": [
+        "\\bGroningen\\b.{0,60}\\b(?:gas|field|clos|reopen)"
+      ]
+    }
+  ]
+}

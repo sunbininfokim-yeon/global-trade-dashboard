@@ -1,0 +1,54 @@
+{
+  "schema_version": "commodity_measures_v1",
+  "iso3": "KAZ",
+  "country_ko": "카자흐스탄",
+  "measures": [
+    {
+      "id": "kaz-kazatomprom-output",
+      "commodities": [
+        "uranium",
+        "uranium_ore"
+      ],
+      "kind": "supply_factor",
+      "name_ko": "카자톰프롬 생산 하향",
+      "name_local": "Kazatomprom 2026 guidance",
+      "issuers": [],
+      "legal_basis": null,
+      "grounds": [
+        "market_order"
+      ],
+      "lever": "output_target",
+      "scope": "national",
+      "summary_ko": "정부 명령이 아니라 국영 상장사의 결정이다. 시장 여건이 완전 생산을 정당화하지 않는다며 2026년 생산 계획을 약 10% 낮췄다. 황산 확보도 변수다.",
+      "supply_effect": "decrease",
+      "effect_basis": "editorial",
+      "status": "needs_review",
+      "last_verified": null,
+      "events": [
+        {
+          "date": "2025-08-22",
+          "action": "issued",
+          "title_ko": "2026년 생산 계획 3만2,777 → 2만9,697 tU",
+          "url": "https://www.world-nuclear-news.org/articles/kazatomprom-to-lower-uranium-production-in-2026",
+          "basis": "reported"
+        }
+      ],
+      "schedule": [],
+      "sources": [
+        {
+          "label": "World Nuclear News",
+          "url": "https://www.world-nuclear-news.org/articles/kazatomprom-to-lower-uranium-production-in-2026",
+          "basis": "reported"
+        },
+        {
+          "label": "카자톰프롬 투자자 자료",
+          "url": "https://www.kazatomprom.kz/storage/41/kap_investor_handout_31052026.pdf",
+          "basis": "reported"
+        }
+      ],
+      "match": [
+        "\\bKazatomprom\\b.{0,60}\\b(?:cut|lower|reduc)"
+      ]
+    }
+  ]
+}

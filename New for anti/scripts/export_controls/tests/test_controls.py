@@ -86,5 +86,24 @@ class UniverseTest(unittest.TestCase):
         self.assertIn("ind-sugar: category agri filed in energy.json", errors)
 
 
+class PendingUpdateTest(unittest.TestCase):
+    def errors_for(self, **change):
+        doc = load_catalogue(DIRECTORY)
+        row = next(c for c in doc["controls"] if c["id"] == "idn-coal-single-gate")
+        row["pending_update"] = {"date": "2026-12-16", "note_ko": "x", "checked_at": "2026-12-23",
+                                 "sources": [{"label": "a", "url": "https://example.org/a"}]}
+        row["needs_reconfirm"] = change.pop("needs_reconfirm", True)
+        row["pending_update"].update(change)
+        errors = validate_document(doc, load(ROOT / "universe.json"), today=date(2026, 12, 23))
+        return [e for e in errors if "pending_update" in e]
+
+    def test_pending_update_contract(self):
+        self.assertEqual(self.errors_for(), [])
+        self.assertTrue(self.errors_for(sources=[]))
+        self.assertTrue(self.errors_for(date="2026-12"))
+        self.assertTrue(self.errors_for(note_ko=""))
+        self.assertTrue(self.errors_for(needs_reconfirm=False))
+
+
 if __name__ == "__main__":
     unittest.main()

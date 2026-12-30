@@ -6,12 +6,13 @@ from unittest.mock import patch
 
 from fetch_gem import DATA, SOURCES, public_file
 import prospects
+from shards import load_shards
 
 
 class ProspectTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.shards = {p.stem: json.loads(p.read_bytes()) for p in (DATA / "countries").glob("*.json")}
+        cls.shards = load_shards(DATA)
         cls.doc = json.loads((DATA / prospects.OUTPUT).read_bytes())
 
     def test_stages_and_holds(self):

@@ -131,6 +131,12 @@ def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed
             # route around it with it closed, rather than through a waypoint.
             closed = sorted(set(extra.get("restrictions", ["northwest"])) | set(detour["restrictions"]))
             legs = [route(a["coordinates"], b["coordinates"], units="naut", **{**extra, "restrictions": closed})]
+            if not float(legs[0]["properties"]["length"]) and "panama" in closed and corridor["id"] != "panama":
+                # searoute answers 0 when it finds no way: a port at the canal itself needs Panama open.
+                legs = [route(a["coordinates"], b["coordinates"], units="naut", **{**extra, "restrictions": [r for r in closed if r != "panama"]})]
+            if not float(legs[0]["properties"]["length"]):
+                out[corridor["id"]] = {"no_alternative": True, **inside_exit(a, b, corridor, route, extra)}
+                continue
         else:
             legs = [route(a["coordinates"], detour["waypoint"], units="naut", **extra), route(detour["waypoint"], b["coordinates"], units="naut", **extra)]
         path = [list(a["coordinates"])] + [[float(x), float(y)] for leg in legs for x, y in leg["geometry"]["coordinates"]] + [list(b["coordinates"])]
@@ -142,6 +148,27 @@ def closure_detours(a: dict[str, Any], b: dict[str, Any], distance: int, crossed
     return out
 
 
+def toll_free_extra(a: dict[str, Any], b: dict[str, Any], lane: dict[str, Any], route: Any, extra: dict[str, Any], rule: dict[str, Any] | None) -> int | None:
+    """Extra miles of the way that uses no toll canal at all; None when there is none (or none is used)."""
+
+    if not rule or not set(rule["passages"]) & set(lane["corridors"]):
+        return None
+    shut = sorted(set(extra.get("restrictions", [])) | set(rule["passages"]))
+    length = round(float(route(a["coordinates"], b["coordinates"], units="naut", **{**extra, "restrictions": shut})["properties"]["length"]))
+    return max(0, length - lane["distance_nm"]) if length else None
+
+
+def toll_restrictions(lane: dict[str, Any], rule: dict[str, Any] | None) -> set[str]:
+    """The canals to close on a lane where they are not worth their toll.
+
+    ``rule`` = {"passages": [...], "max_extra": share}: when sailing with no canal at all is at
+    most that much longer, ships do. Guinea bauxite to China goes by the Cape, not Suez (197 nm
+    shorter). Swapping one canal for another saves no toll, so all are closed together."""
+
+    extra = lane.get("toll_free_extra_nm")
+    return set(rule["passages"]) if rule and extra is not None and extra <= rule["max_extra"] * lane["distance_nm"] else set()
+
+
 def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
     ports = config["ports"]
     extra = {"restrictions": config["searoute_restrictions"]} if config.get("searoute_restrictions") else {}
@@ -149,16 +176,24 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
     lanes = []
     for a, b in combinations(ports, 2):
         overland = frozenset((a["node"], b["node"])) in overland_pairs
-        feature = route(a["coordinates"], b["coordinates"], units="naut", **extra)
-        raw = [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]]
-        # Pin the ends to the configured ports (searoute snaps to its network).
-        raw = unwrap([list(a["coordinates"])] + raw + [list(b["coordinates"])])
+        used = extra
+        while True:
+            feature = route(a["coordinates"], b["coordinates"], units="naut", **used)
+            raw = [[float(x), float(y)] for x, y in feature["geometry"]["coordinates"]]
+            # Pin the ends to the configured ports (searoute snaps to its network).
+            raw = unwrap([list(a["coordinates"])] + raw + [list(b["coordinates"])])
+            crossed = [] if overland else corridors_crossed(raw, config["corridors"])
+            distance = round(float(feature["properties"]["length"]))
+            detours = closure_detours(a, b, distance, crossed, config["corridors"], route, used)
+            found = {"corridors": crossed, "distance_nm": distance}
+            shut = toll_restrictions({**found, "toll_free_extra_nm": None if overland else toll_free_extra(a, b, found, route, used, config.get("toll_avoid"))}, config.get("toll_avoid"))
+            if shut <= set(used.get("restrictions", [])):
+                break
+            used = {"restrictions": sorted(set(used.get("restrictions", [])) | shut)}
         # Global lanes are drawn at world scale: a coarser tolerance and 1-decimal
         # coordinates keep 500 lanes small.
         tolerance, digits = config.get("simplify_deg", SIMPLIFY_DEG), config.get("coordinate_digits", 2)
         path = [[round(x, digits), round(y, digits)] for x, y in simplify(raw, tolerance)]
-        crossed = [] if overland else corridors_crossed(raw, config["corridors"])
-        distance = round(float(feature["properties"]["length"]))
         lanes.append({
             "a": a["node"],
             "b": b["node"],
@@ -166,7 +201,7 @@ def build(config: dict[str, Any], route: Any) -> dict[str, Any]:
             "overland": overland,
             # Overland trade is not on any sea corridor.
             "corridors": crossed,
-            "closure_detours": closure_detours(a, b, distance, crossed, config["corridors"], route, extra),
+            "closure_detours": detours,
             "path": path,
         })
     return {

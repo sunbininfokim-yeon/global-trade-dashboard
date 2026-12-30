@@ -9,21 +9,24 @@ from pathlib import Path
 
 from metals import TYPES, GA_IDS, PRODUCTS, EXTRA_PRODUCTS
 import africa_supply
+import northeast_asia_supply
 import russia_supply
 import latin_locations
 import latin_primary
 import oceania
+import north_america
 import prospects
 import mena_sea
-from usgs import map_entry, LINKS as USGS_LINKS, NATIONAL_PRODUCTS, SCOPE
+from usgs import map_entry, LINKS as USGS_LINKS, MARKED, MARKS, NATIONAL_PRODUCTS, NOT_PUBLISHED, SCOPE
 import africa_energy as ae
 from usgs_geo import POINTS, GIS_LINKS, WD_POINTS
 from review_queue import QUEUE_PATH, review
-from production import LINKS, UNVERIFIED, regional_metals, history_target
-from russia import GEM_HISTORY, SAYANOGORSK_UNITS
+from production import GEM_HISTORY, INDONESIAN_COAL, LINKS, UNVERIFIED, gem_country, regional_metals, history_target
+from russia import SAYANOGORSK_UNITS
+from shards import FOLDER, LIST_LIMIT, PART_LIMIT, SPLIT, load, split
 from regional import (DETAILS, REGIONAL_TYPES, FURNACES, HISTORY_BASIS, JOINT_LINKS,
-                      QUEUE, REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
-from build import owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, country_index, encode, generate, source
+                      QUEUE, REGIONS, SUMMARY_REGIONS, HISTORIES, HISTORY_REGION, coverage, in_scope)
+from build import PORT_CARGO, owners, BUILD_SOURCES, DATA, METALS, MODULES, SOURCES, REFINERY_DETAIL, country_index, encode, generate, source
 
 CHECKS = {"ok", "near_border", "offshore_ok", "mismatch"}
 STATUSES = {"operating", "development", "discovered", "shut_in", "closed", "unknown"}
@@ -62,7 +65,7 @@ def validate_record(f, iso):
         require(iso in SCOPE and re.fullmatch("ct:[0-9]+", fid) and kind == "oil_refinery"
                 and len(f["metrics"]) == 1 and f["status"] == "unknown"
                 and (iso in mena_sea.SCOPE or f["operator"] is None), fid)
-        if iso in REGIONS["africa"] + REGIONS["russia"] + REGIONS["latin_america"]:
+        if iso in REFINERY_DETAIL:
             detail = f["detail"]
             key_owner = detail["owner_source_key"]
             require(key_owner == "ct_owner_" + fid[3:] and SOURCES[key_owner]["license"] == "CC BY 4.0"
@@ -77,6 +80,8 @@ def validate_record(f, iso):
         elif iso in REGIONS["oceania"]:
             require(f["detail"]["owner_source_key"] == oceania.OWNER_KEY and
                     SOURCES[oceania.OWNER_KEY]["license"] == "CC BY 4.0", fid)
+        elif iso in REGIONS["north_america"]:
+            require(north_america.validate_refinery(f), fid)
         elif iso in mena_sea.SCOPE:
             detail = f["detail"]
             reports = detail["operator_records"]
@@ -168,8 +173,8 @@ def validate_record(f, iso):
                     and m["scope"] in ("mine", "operator", "refinery", "project") and m["kind"] == "production", fid)
         elif kind in TYPES or m.get("source_key") == "jasansky" or m.get("facility_id") in GEM_HISTORY:
             uid = m.get("facility_id")
-            expected_iso = "RUS" if uid in GEM_HISTORY else LINKS.get(uid, (None, None, None))[1]
-            require((fid, iso) == (history_target(uid), expected_iso)
+            expected_iso = gem_country(uid) if uid in GEM_HISTORY else LINKS.get(uid, (None, None, None))[1]
+            require((fid, iso) == (history_target(uid, m.get("row", "").partition(":")[0]), expected_iso)
                     and m.get("source_key") == "jasansky" and m.get("commodity") in f["commodities"]
                     and m["kind"] == "production" and m["unit"] == "t" and 2000 <= m["year"] <= 2021
                     and m["reporting_period"] in (None, "July-June", "April-March")
@@ -178,10 +183,12 @@ def validate_record(f, iso):
             if uid in GEM_HISTORY:
                 require(f["name"] == GEM_HISTORY[uid][2], fid)
                 if kind == "coal_mine":
-                    require(m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
+                    separate = uid in INDONESIAN_COAL and "paired_row" not in m and re.match(
+                        r"(Coal mined|Clean coal) / (?!Clean coal)", m["basis"])
+                    require(separate or m["row"].startswith("coal:") and re.fullmatch(r"coal:[0-9]+", m.get("paired_row", ""))
                             and m["row"] != m["paired_row"] and m["basis"].startswith("Coal mined / Clean coal"), fid)
                 elif kind == "steel_plant":
-                    require(m["basis"] == "Mass of output materials / Crude steel", fid)
+                    require(m["basis"] in ("Mass of output materials / Crude steel", "Mass of output materials / Raw steel"), fid)
                 else:
                     require(kind == "ore_mine" and m["basis"] in {"Concentrate / Iron ore concentrate",
                             "Ore mined / Ferrous ore", "Mass of output materials / Iron ore pellets"}, fid)
@@ -193,8 +200,7 @@ def validate_record(f, iso):
 
 
 def load_bundle(folder):
-    return {p.relative_to(folder).as_posix(): json.loads(p.read_bytes())
-            for p in sorted(folder.rglob("*.json"))}
+    return load(folder)
 
 
 def validate_regional(shards, manifest, audit):
@@ -273,11 +279,20 @@ def validate_summary(data, records, audit):
                     require(ident not in rows and m["source"] in ("myb_production", "mcs") and
                             m["row"].isdigit() and number(m["value"]) and m["value"] >= 0
                             and string(m["basis"]) and string(m["unit"]) and
-                            m["year"] in (range(2020, 2025) if m["source"] == "myb_production" else (2024, 2025))
+                            m["year"] in (range(2020, 2025) if m["source"] == "myb_production" else range(2021, 2026) if iso == "USA" else (2024, 2025))
                             and m["estimated"] is (field == "source_estimates")
                             and (m["kind"] == field or field == "source_estimates"), ident)
                     rows.add(ident)
                     counts[field] += 1
+            marks = entry.get("not_published", [])
+            require(("not_published" in entry) == (iso in REGIONS["north_america"] + MARKED), (iso, product, "not published"))
+            for m in marks:
+                ident = (m["source"], m["row"])
+                allowed = MARKS if iso in MARKED else NOT_PUBLISHED
+                require(ident not in rows and allowed.get(m["raw"]) == m["meaning"]
+                        and m.get("kind", "production") in ("production", "reserves")
+                        and "value" not in m and string(m["basis"]) and string(m["unit"]), ident)
+                rows.add(ident)
             for ref in entry["facility_refs"]:
                 uid, target = ref["id"], ref["linked_id"]
                 ident = (ref["source"], ref["row"])
@@ -313,7 +328,7 @@ def validate_summary(data, records, audit):
                             m["year"] in (2023, 2024) and m["scope"] in ("operator", "mine", "refinery", "project")
                             and type(m["line"]) is int, uid)
                     counts["site_observations"] += 1
-                    if target:
+                    if target and product in records[target]["commodities"]:
                         expected_metric = dict(kind="production", commodity=product, facility_id=uid,
                                                source_key="myb_reports", row="line:" + str(m["line"]),
                                                **{k: m[k] for k in ("scope", "year", "value", "basis", "unit")})
@@ -346,12 +361,14 @@ def validate(bundle):
     cross = bundle["country_crosswalk.json"]
     audit = bundle["audit/geo_check_report.json"]
     manifest = bundle["manifest.json"]
+    require(manifest["port_cargo"] == PORT_CARGO, "port cargo")
+    require(manifest["facility_details"] == SPLIT, "facility detail parts")
     require(manifest["sources"] == BUILD_SOURCES and manifest["deferred_metals"] == METALS, "manifest")
     require(all(string(c) and re.fullmatch("[A-Z]{3}", i) and i in index for c, i in cross.items()),
             "invalid crosswalk")
     require(all(re.fullmatch("[A-Z]{3}", iso) and iso != "ATA" for iso in index), "invalid ISO3")
     shards = {Path(k).stem: v for k, v in bundle.items() if k.startswith("countries/")}
-    require(set(shards) == set(cross.values()) - {"FLK", "ISL", "EST", "SOM", "HRV", "LBN", "TGO"}, "crosswalk and shard countries differ")
+    require(set(shards) == set(cross.values()) - {"FLK", "EST", "SOM", "LBN", "TGO"}, "crosswalk and shard countries differ")
     records = {}
     for iso, items in shards.items():
         require(isinstance(items, list) and items, iso)
@@ -366,7 +383,7 @@ def validate(bundle):
     require(set(refs) == {"EST", "FRA", "MYS", "USA", "VNM"} and all(
         ref["source_key"] == "iea" and ref["page"] == 30 and string(ref["owner"])
         and ref.keys() == {"source_key", "page", "owner", "name"} for ref in refs.values()), "IEA references")
-    require(manifest["metal_regions"] == list(REGIONS) and
+    require(manifest["metal_regions"] == list(SUMMARY_REGIONS) and
             audit["regional_metals"] == regional_metals(shards, refs), "regional metal coverage")
     reports = manifest["production_reports"]
     validate_summary(bundle["country_summary.json"], records, audit["usgs"])
@@ -398,6 +415,10 @@ def validate(bundle):
     require(manifest["russia_supply"] == russia_supply.OUTPUT and manifest["russia_supply_sha256"]
             == hashlib.sha256(encode(russia_supply.OUTPUT, ru)).hexdigest(), "Russia supply")
     russia_supply.validate(ru, shards["RUS"], bundle["country_summary.json"]["RUS"], owners)
+    east = bundle[northeast_asia_supply.OUTPUT]
+    require(manifest["northeast_asia_supply"] == northeast_asia_supply.OUTPUT and manifest["northeast_asia_supply_sha256"]
+            == hashlib.sha256(encode(northeast_asia_supply.OUTPUT, east)).hexdigest(), "Northeast Asia supply")
+    northeast_asia_supply.validate(east)
     metrics = [m for f in records.values() for m in f["metrics"] if m.get("source_key") == "jasansky"]
     require(SOURCES["jasansky"]["license"] == "CC BY 4.0" and
             {m["report_id"] for m in metrics} == reports.keys() and
@@ -461,11 +482,14 @@ def main():
     print("index.json", (args.data / "index.json").stat().st_size, "bytes")
     for size, name in sizes[:5]:
         print(name, size, "bytes")
-    require(sizes[0][0] < 5_000_000, "oversize shard")
+    require(sizes[0][0] < LIST_LIMIT, "oversize shard, add the country to shards.SPLIT")
+    parts = [p.stat().st_size for p in (args.data / FOLDER).rglob("*.json")]
+    print(FOLDER, len(parts), "files, largest", max(parts), "bytes")
+    require(max(parts) < PART_LIMIT, "oversize facility detail part")
     if args.cache:
         expected = generate(args.cache, bundle["country_crosswalk.json"])
-        require(expected.keys() == bundle.keys(), "stale or missing files")
-        for name, obj in expected.items():
+        require(expected.keys() == {k for k in bundle if not k.startswith("updates/")} - {PORT_CARGO}, "stale or missing files")
+        for name, obj in split(expected).items():
             require((args.data / name).read_bytes() == encode(name, obj), name)
         print("Verified against pinned workbooks and map. Missing crosswalk entries: 0")
     if args.data.resolve() == DATA.resolve():
@@ -477,6 +501,16 @@ def main():
         validate_oceania()
         from refresh_mena_sea import validate_public as validate_mena_sea
         validate_mena_sea()
+        from refresh_cis import validate_public as validate_cis
+        validate_cis()
+        from refresh_north_america import validate_public as validate_north_america
+        validate_north_america()
+        from refresh_northeast_asia import validate_public as validate_northeast_asia
+        validate_northeast_asia()
+        from refresh_south_asia import validate_public as validate_south_asia
+        validate_south_asia()
+        from refresh_europe import validate_public as validate_europe
+        validate_europe()
         check_monthly(read(MONTHLY))
         watch_sources(DATA.parent)
         print(rig_report(DATA.parent / "rig_count_v1.json"))

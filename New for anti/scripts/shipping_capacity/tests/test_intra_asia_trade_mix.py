@@ -113,9 +113,9 @@ class CollectTests(unittest.TestCase):
         out = run(client=FakeComtrade(fail={"410"}), previous=previous)
         self.assertEqual(out["status"], "partial_with_fallback")
         self.assertEqual(pair(out, "KOR", "TWN")["status"], "stale_fallback")
-        # Korea -> Vietnam is still fresh: Vietnam's import declarations stand in.
+        # Vietnam's declarations reach no further than Korea's last ones: Korea's stay.
         kor_vnm = pair(out, "KOR", "VNM")
-        self.assertEqual((kor_vnm["status"], kor_vnm["basis"]), ("fresh", "mirror_destination_imports_cif"))
+        self.assertEqual((kor_vnm["status"], kor_vnm["basis"]), ("stale_fallback", "origin_exports_fob"))
         with self.assertRaises(RuntimeError):
             run(client=FakeComtrade(fail={"410", "704"}))
 
@@ -182,7 +182,8 @@ class CollectTests(unittest.TestCase):
         client = FakeComtrade()
         run(client=client)
         self.assertTrue(all(n <= 12 for _, _, n in client.calls))
-        self.assertEqual(len(client.calls), 2 * 2 * 2)  # 2 reporters x 2 flows x 2 chunks
+        # 2 reporters x 2 flows x 2 chunks, plus two further years for Vietnam's missing exports.
+        self.assertEqual(len(client.calls), 2 * 2 * 2 + 2)
 
 
 def hub(hub_id, calls, import_t=1.0):
@@ -296,6 +297,174 @@ class ObservedCheckTests(unittest.TestCase):
         corridors = [{"id": "malacca", "container_core_teu_est": 1000}]
         self.assertIsNone(observed_check(corridors, None, 10, {"baseline_corridors": ["malacca"]}))
         self.assertIsNone(observed_check(corridors, {"malacca": self.live(1.0)}, 10, None))
+
+
+class OutageTests(unittest.TestCase):
+    """2026-12-23: Germany timed out and China->Germany vanished from the map."""
+
+    class Flaky(FakeComtrade):
+        """Fails a reporter's first ``times`` calls with a read timeout."""
+
+        def __init__(self, reporter, times, silent=()):
+            super().__init__()
+            self.reporter, self.times, self.silent = reporter, times, set(silent)
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            if reporter == self.reporter and self.times > 0:
+                self.times -= 1
+                raise TimeoutError("The read operation timed out")
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if (reporter, flow) not in self.silent]
+
+    def test_pair_survives_when_only_its_supplier_failed(self):
+        # Vietnam's imports supply KOR->VNM (Korea reports no exports), then Vietnam fails.
+        silent = {("410", "X")}
+        good = run(client=self.Flaky("704", 0, silent))
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "mirror_destination_imports_cif")
+        out = run(client=self.Flaky("704", 99, silent), previous=good)
+        kept = pair(out, "KOR", "VNM")
+        self.assertEqual(kept["status"], "stale_fallback")
+        self.assertEqual(kept["container_core_usd"], pair(good, "KOR", "VNM")["container_core_usd"])
+        self.assertEqual([e["id"] for e in out["errors"]], ["VNM"])
+
+    def test_partner_data_that_reaches_further_still_wins(self):
+        good = run()
+        for p in good["pairs"]:
+            p["period_to"] = "202601"
+        out = run(client=self.Flaky("410", 99), previous=good)
+        self.assertEqual((pair(out, "KOR", "VNM")["status"], pair(out, "KOR", "VNM")["basis"]), ("fresh", "mirror_destination_imports_cif"))
+
+    def test_a_slow_spell_gets_a_second_go(self):
+        out = run(client=self.Flaky("410", 3))  # all three tries of the first call
+        self.assertEqual((out["status"], out["errors"]), ("fetched", []))
+        self.assertEqual(pair(out, "KOR", "VNM")["basis"], "origin_exports_fob")
+
+
+class BehindReporterTests(unittest.TestCase):
+    """2026-12-23: Korea and France last reported December 2025; Morocco answered with nothing."""
+
+    SHORT = {**SMALL, "lookback_months": 12}
+
+    class Until(FakeComtrade):
+        """Korea's declarations stop at ``last``; Vietnam declares nothing."""
+
+        def __init__(self, last):
+            super().__init__()
+            self.last = last
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if reporter == "410" and str(r["period"]) <= self.last]
+
+    def test_a_lagging_reporter_is_read_a_year_further_back(self):
+        out = pair(run(client=self.Until("202512"), config=self.SHORT), "KOR", "VNM")
+        self.assertEqual((out["period_from"], out["period_to"], out["months_reported"]), ("202501", "202512", 12))
+
+    def test_a_reporter_wholly_behind_the_lookback_stays(self):
+        out = pair(run(client=self.Until("202511"), config=self.SHORT), "KOR", "VNM")
+        self.assertEqual((out["status"], out["period_to"]), ("fresh", "202511"))
+
+    def test_a_reporter_two_years_behind_gets_a_full_year_on_both_screens(self):
+        # China: one month (202412) was left in the 24-month lookback and was multiplied by 12.
+        for config in (self.SHORT, {**SMALL, "lookback_months": 24}):
+            out = pair(run(client=self.Until("202412"), config=config), "KOR", "VNM")
+            self.assertEqual((out["period_from"], out["period_to"], out["months_reported"]), ("202401", "202412", 12))
+
+    def test_a_reporter_three_years_behind_gets_a_full_year(self):
+        # Vietnam and Kenya: December 2023 was the last month within 36, and was multiplied by 12.
+        for config in (self.SHORT, {**SMALL, "lookback_months": 24}):
+            out = pair(run(client=self.Until("202312"), config=config), "KOR", "VNM")
+            self.assertEqual((out["period_from"], out["period_to"], out["months_reported"]), ("202301", "202312", 12))
+
+    def test_a_current_reporter_costs_no_extra_call(self):
+        client = FakeComtrade()
+        run(client=client, config=self.SHORT)
+        self.assertEqual([c for c in client.calls if c[0] == "410"], [("410", "X", 12), ("410", "M", 12)])
+
+    def test_an_empty_answer_keeps_last_figures_and_is_named(self):
+        silent = OutageTests.Flaky("704", 0, silent={("410", "X"), ("410", "M")})
+        good = run(config=self.SHORT)
+        out = run(client=silent, config=self.SHORT, previous=good)
+        self.assertEqual(pair(out, "KOR", "VNM")["container_core_usd"], pair(good, "KOR", "VNM")["container_core_usd"])
+        self.assertEqual(pair(out, "KOR", "VNM")["status"], "stale_fallback")
+        self.assertEqual([e["id"] for e in out["errors"]], ["KOR"])
+        self.assertEqual(out["status"], "partial_with_fallback")
+
+
+class SteadySideTests(unittest.TestCase):
+    """2026-12-25: US October declarations moved Hong Kong->US from $57B to $0.7B in one run."""
+
+    CONFIG = {**SMALL, "lookback_months": 12}
+
+    class Sides(FakeComtrade):
+        """Korea's exports and Vietnam's imports each stop at their own month."""
+
+        def __init__(self, origin_to, dest_to, fail=()):
+            super().__init__(fail)
+            self.last = {"410": origin_to, "704": dest_to}
+
+        def fetch(self, *, reporter, partners, flow, periods):
+            rows = super().fetch(reporter=reporter, partners=partners, flow=flow, periods=periods)
+            return [r for r in rows if str(r["period"]) <= self.last[reporter]]
+
+    def side(self, client, previous=None, config=None):
+        return pair(run(client=client, previous=previous, config=config or self.CONFIG), "KOR", "VNM")
+
+    def test_a_month_newer_on_the_other_side_does_not_swap(self):
+        good = run(client=self.Sides("202607", "202606"), config=self.CONFIG)
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "origin_exports_fob")
+        newer = self.Sides("202607", "202608")
+        self.assertEqual(self.side(newer)["basis"], "mirror_destination_imports_cif")  # no history: freshest
+        kept = self.side(newer, good)
+        self.assertEqual((kept["status"], kept["basis"], kept["period_to"]), ("fresh", "origin_exports_fob", "202607"))
+
+    def test_the_mirror_side_is_kept_as_well(self):
+        good = run(client=self.Sides("202606", "202607"), config=self.CONFIG)
+        self.assertEqual(self.side(self.Sides("202608", "202607"), good)["basis"], "mirror_destination_imports_cif")
+
+    def test_a_side_more_than_three_months_behind_is_dropped(self):
+        good = run(client=self.Sides("202604", "202604"), config=self.CONFIG)
+        for dest_to, basis in (("202607", "origin_exports_fob"), ("202608", "mirror_destination_imports_cif")):
+            self.assertEqual(self.side(self.Sides("202604", dest_to), good)["basis"], basis, dest_to)
+
+    def test_a_thin_side_is_not_kept(self):
+        # One month against the partner's twelve: annualizing it is worse than a change of side.
+        good = run(client=self.Sides("202608", "202607"), config=self.CONFIG)
+
+        class Thin(self.Sides):
+            def fetch(self, **kwargs):
+                return [r for r in super().fetch(**kwargs) if kwargs["reporter"] != "410" or str(r["period"]) == "202608"]
+
+        self.assertEqual(self.side(Thin("202608", "202608"), good)["basis"], "mirror_destination_imports_cif")
+
+    def test_one_outage_does_not_swap_the_side(self):
+        good = run(client=self.Sides("202607", "202606"), config=self.CONFIG)
+        out = self.side(self.Sides("202607", "202608", fail=("410",)), good)
+        self.assertEqual((out["status"], out["basis"]), ("stale_fallback", "origin_exports_fob"))
+
+    def test_a_mirror_only_pair_never_uses_the_origin(self):
+        config = {**self.CONFIG, "mirror_only_pairs": [{"origin": "KOR", "destination": "VNM"}]}
+        client = self.Sides("202608", "202604")
+        good = run(client=client, config=config)
+        self.assertEqual(pair(good, "KOR", "VNM")["basis"], "mirror_destination_imports_cif")
+        # A previous file on the other side does not hold it back; an outage keeps last figures.
+        self.assertEqual(self.side(client, run(client=client, config=self.CONFIG), config)["basis"], "mirror_destination_imports_cif")
+        out = self.side(self.Sides("202608", "202604", fail=("704",)), good, config)
+        self.assertEqual((out["status"], out["basis"]), ("stale_fallback", "mirror_destination_imports_cif"))
+
+    def test_hong_kong_to_the_us_is_read_from_the_us(self):
+        config = json.loads((ROOT / "config" / "global_trade_mix.json").read_text(encoding="utf-8"))
+        self.assertIn(("HKG", "USA"), {(p["origin"], p["destination"]) for p in config["mirror_only_pairs"]})
+
+
+class ChapterClassTests(unittest.TestCase):
+    def test_coffee_counts_as_container_cargo_on_both_screens(self):
+        root = Path(__file__).resolve().parents[1] / "config"
+        for name in ("global_trade_mix.json", "intra_asia_trade_mix.json"):
+            classes = json.loads((root / name).read_text(encoding="utf-8"))["chapter_classes"]
+            self.assertIn("09", classes["container_core"], name)
+            chapters = [c for group in classes.values() for c in group]
+            self.assertEqual(len(chapters), len(set(chapters)), name)
 
 
 class TradeLaneTests(unittest.TestCase):

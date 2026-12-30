@@ -430,6 +430,7 @@ const MS_TABS = [
     // Order and the 한국 미국 방향성 예측 name: user decision 2026-11-26.
     { id: 'levels', label: '가격대별 체결', blurb: '어느 가격에서 누가 샀는가 (Volume Profile)' },
     { id: 'uskr',   label: '한국 미국 방향성 예측', blurb: '한국 장 마감 → 그날 밤 미국 반도체 시가, 그리고 미국 장 마감 → 다음 한국 장 예측이 실제와 얼마나 맞았는지. 연구용 확률입니다.' },
+    { id: 'chain', label: '대장주 → 납품사', blurb: '삼성전자 같은 대장주와 그 회사에 납품하는 상장사를 업종별로 묶어, 같은 날 함께 움직이는지, 뒤따르는 시차가 있는지 매일 검정합니다.' },
     { id: 'derivatives', label: '파생 수급', blurb: '외국인 K200 선물·옵션 수급과 시장 전체 거래 활동' },
     { id: 'tangle', label: '수급 불균형', blurb: '집중도와 단일종목 레버리지 ETF (Distortion & Squeeze)' },
     { id: 'overseas', label: '해외 LETF', blurb: '삼성전자·SK하이닉스 해외 상품과 미국 주요 비교 상품 · 거래·구성·추정 리밸런싱' },
@@ -1854,9 +1855,8 @@ const MS_KRUS_CARDS = [
     { key: 'mu', ticker: 'MU', name: '마이크론', input: 'SK하이닉스의 코스피 대비 움직임',
       validation: '2016~2026년 2,531거래일 · 상승 출발일 83% 포착 · 하락 출발일 44% 포착',
       status: '하이닉스 후보 모델 학습 완료 · 매일 발행 연결 준비 중' },
-    { key: 'sndk', ticker: 'SNDK', name: '샌디스크', input: '삼성전자·SK하이닉스의 코스피 대비 움직임',
-      validation: '2026년 211거래일 · Brier 0.216 → 0.185 (연구 중)',
-      status: '과거 비교 완료 · 동결 모델 준비 중 (현재 엔진에 없음)' },
+    { key: 'sndk', ticker: 'SNDK', name: '샌디스크', input: '한국·대만·일본 반도체의 각 지수 대비 움직임',
+      validation: '', status: '이 카드의 예측이 아직 없습니다' },
 ];
 // Values come from kr_us_semiconductor_v1.json (engine output, written by
 // hand-run until a scheduled publisher exists). A replay is labelled so and
@@ -1869,7 +1869,28 @@ const msKrUsSection = (D) => {
     const byKey = Object.fromEntries(((L && L.cards) || []).map((c) => [c.key, c]));
     const replay = L && L.status === 'retrospective_replay';
     const head = L ? `${msDayLabel(L.target_date_us)} 미국장 · 한국 ${msDayLabel(L.kr_source_date)} 마감 반영${replay ? ' · 과거 재현' : ''}` : '';
+    // SanDisk is not in the frozen Korea -> US model (listed 2025-02). Its
+    // forecast comes from the Asia -> US memory engine, dated on its own card.
+    const A = D.asus && D.asus.schema_version === 'asia-semis-to-us-memory-v1' ? D.asus : null;
+    const sndkCard = (meta) => {
+        const row = ((A && A.rows) || []).filter((r) => (r.p || {}).sndk).slice(-1)[0];
+        const v = ((A && A.validation) || {}).sndk || {};
+        const best = (h) => { const b = (v[h] || {}).best; return b && b.n ? `${Math.round((b.hit / b.n) * 100)}% (${b.hit}/${b.n}일)` : '—'; };
+        const p = row && row.p.sndk, a = row && (row.actual || {}).sndk;
+        return `
+            <div class="ms-dir-card">
+                <div class="ms-dir-head"><span class="ms-dir-title">${finEsc(meta.name)} · ${finEsc(meta.ticker)}</span></div>
+                ${p ? `${msDirSplitRow('시가 · 전 거래일 종가 대비', { probability: p.opening_up }, Boolean(a))}
+                ${msDirSplitRow('종가 · 전 거래일 종가 대비', { probability: p.closing_up }, Boolean(a))}
+                <p class="ms-dir-note">${finEsc(msDayLabel(row.date))} 미국장 · 개장 전 실시간 예측</p>
+                ${a ? `<p class="ms-dir-note"><b>실제 시가 ${finEsc(msKrUsPct(a.open_pct / 100))}</b> · 종가 ${finEsc(msKrUsPct(a.close_pct / 100))}</p>` : ''}`
+                : `<div class="ms-dir-empty">—</div><p class="ms-dir-note">${finEsc(meta.status)}</p>`}
+                <p class="ms-dir-note">입력 · ${finEsc(meta.input)}</p>
+                <p class="ms-dir-note">과거 검증 · 시가 ${best('opening')} · 종가 ${best('closing')} 적중 · 2025-02 상장이라 기간이 짧음</p>
+            </div>`;
+    };
     const card = (meta) => {
+        if (meta.key === 'sndk') return sndkCard(meta);
         const c = byKey[meta.key];
         if (!c) return `
             <div class="ms-dir-card">
@@ -3989,6 +4010,10 @@ const renderMicrostructure = async (host) => {
     } else if (MS_TAB === 'overseas') {
         if (restSegs[0]) MS_OVERSEAS_GROUP = restSegs[0];
         if (restSegs[1]) MS_OVERSEAS_PRODUCT = restSegs[1];
+    } else if (MS_TAB === 'chain' && window.LeaderSuppliers) {
+        await window.LeaderSuppliers.load();
+        if (!alive()) return;
+        window.LeaderSuppliers.restore(restSegs);
     } else if (MS_TAB === 'crypto') {
         if (restSegs[0] === 'BTC' || restSegs[0] === 'ETH') MS_CR_COIN = restSegs[0];
     }
@@ -4013,6 +4038,8 @@ const renderMicrostructure = async (host) => {
         } else if (MS_TAB === 'overseas') {
             if (MS_OVERSEAS_GROUP !== 'hynix' || MS_OVERSEAS_PRODUCT) segs.push(MS_OVERSEAS_GROUP);
             if (MS_OVERSEAS_PRODUCT) segs.push(MS_OVERSEAS_PRODUCT);
+        } else if (MS_TAB === 'chain') {
+            segs.push(...(window.LeaderSuppliers ? window.LeaderSuppliers.segments() : []));
         } else if (MS_TAB === 'crypto' && MS_CR_COIN !== 'BTC') {
             segs.push(MS_CR_COIN);
         }
@@ -4040,6 +4067,7 @@ const renderMicrostructure = async (host) => {
                 : MS_TAB === 'levels' ? msLevelsTab(D)
                 : MS_TAB === 'derivatives' ? msDerivatives(D)
                 : MS_TAB === 'crypto' ? msCrypto(D)
+                : MS_TAB === 'chain' ? (window.LeaderSuppliers ? window.LeaderSuppliers.html() : '')
                 : msUsKr(D)}
             ${MS_MODAL ? `
             <div class="ms-modal-back" data-ms-modal-close="1">
@@ -4089,6 +4117,12 @@ const renderMicrostructure = async (host) => {
         if (MS_TAB === 'uskr' && MS_USKR_DIR === 'us_tw' && MS_TW_DATA === null && window.TwDirection) {
             window.TwDirection.load().then((d) => { MS_TW_DATA = d || false; if (alive() && MS_TAB === 'uskr') paint(); })
                 .catch(() => { MS_TW_DATA = false; });
+        }
+        if (MS_TAB === 'chain' && window.LeaderSuppliers) {
+            window.LeaderSuppliers.wire(host, () => { syncUrl(true); paint(); });
+            if (!window.LeaderSuppliers.loaded()) {
+                window.LeaderSuppliers.load().then(() => { if (alive() && MS_TAB === 'chain') paint(); });
+            }
         }
         on('[data-ms-ticker]', (b) => { MS_TICKER = b.dataset.msTicker || null; MS_TAB = 'levels'; syncUrl(true); paint(); });
         on('[data-ms-credit]', () => { MS_CREDIT_ON = !MS_CREDIT_ON; paint(); });

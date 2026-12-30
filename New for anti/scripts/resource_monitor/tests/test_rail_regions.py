@@ -1,0 +1,112 @@
+import copy
+import json
+import re
+import unittest
+
+from test_rail_africa import DATA, read, rail  # first: it puts the scripts on the path
+import rail_regions as regions
+
+MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
+NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
+
+
+class RegionsTest(unittest.TestCase):
+    """The rules test_rail_africa.py holds Africa to, for every other region."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sets = [(key, spec, regions.inputs(key), read(f"resource_rail/{key}_v1.json")) for key, spec in regions.REGIONS.items()]
+
+    def test_input_passes_and_is_what_was_published(self):
+        for key, spec, inputs, data in self.sets:
+            self.assertEqual(rail.check(inputs, spec["routes"]), [], key)
+            self.assertEqual([r["key"] for r in data["routes"]], [r["key"] for r in spec["routes"]])
+            self.assertEqual((data["schema_version"], data["note_ko"], data["groups"]), ("resource_rail_v2", rail.NOTE, spec["groups"]))
+            for r in data["routes"]:
+                for k in ("owners", "funders", "missing"):
+                    self.assertEqual(r[k], inputs["routes"][r["key"]][k], r["key"])
+            self.assertEqual(read(f"resource_rail/{key}_news_v1.json"), inputs["news"])
+
+    def test_check_uses_the_routes_it_is_given(self):
+        _, spec, inputs, _ = self.sets[0]
+        self.assertTrue(rail.check(inputs))  # Africa's routes
+        broken = copy.deepcopy(inputs)
+        next(o for r in broken["routes"].values() for o in r["owners"] if o["share_pct"])["verified"] = False
+        self.assertTrue(rail.check(broken, spec["routes"]))
+
+    def test_places_are_the_published_ones(self):
+        ports = {p["portid"]: p["coordinates"] for c in read("resource_ports_v1.json")["countries"] for p in c["ports"]}
+        for _, spec, _, data in self.sets:
+            facilities = rail.load_facilities({c for r in spec["routes"] for c in r["countries"]})
+            for r, asked in zip(data["routes"], spec["routes"]):
+                place = facilities[r["origin"]["facility_id"]]["location"]
+                self.assertEqual(r["origin"]["at"], [place["lon"], place["lat"]])
+                self.assertTrue(r["origin"]["source"], r["key"])
+                if r["port"]["id"]:
+                    self.assertEqual(r["port"]["at"], ports[r["port"]["id"]])
+                else:  # a town from Natural Earth, or nothing at all
+                    self.assertEqual(r["port"]["at"] is not None, "end_town" in asked, r["key"])
+
+    def test_every_end_is_near_or_reported(self):
+        for _, _, _, data in self.sets:
+            for r in data["routes"]:
+                if r["line_status"] == "no_track":
+                    self.assertEqual((r["path"], r["km"], r["gaps"]), ([], None, []))
+                    continue
+                reported = {g["at"]: g["km"] for g in r["gaps"]}
+                port = rail.port_label(r["port"]["id"], r["port"]["name_ko"])
+                self.assertTrue(set(reported) <= {r["origin"]["name_ko"], port}, r["key"])
+                for name, end, at in ((r["origin"]["name_ko"], r["path"][0], r["origin"]["at"]), (port, r["path"][-1], r["port"]["at"])):
+                    gap = rail.km(end, at)
+                    if name in reported:
+                        self.assertAlmostEqual(gap, reported[name], delta=1)
+                    else:
+                        self.assertLess(gap, rail.GAP_KM + 0.5, r["key"])
+                self.assertEqual(r["line_status"], "partial" if r["gaps"] else "drawn")
+
+    def test_lines_stop_where_the_source_does(self):
+        rows = {r["key"]: r for _, _, _, data in self.sets for r in data["routes"]}
+        for key in ("chn-shuohuang", "chn-haoji", "mng-tavantolgoi-gantsmod"):
+            self.assertEqual(rows[key]["line_status"], "no_track")
+        # Not round by Beijing or by Rio's commuter lines.
+        self.assertLess(rows["chn-daqin"]["path"][-1][0], 116)
+        self.assertLess(rows["bra-minas-itaguai"]["path"][-1][0], -43.6)
+
+    def test_index_answers_for_every_region(self):
+        index = read("resource_rail/index.json")
+        self.assertEqual(index, rail.index({k: read(f"resource_rail/{k}_v1.json") for k in rail.REGIONS}))
+        self.assertEqual([b["key"] for b in index["bundles"]], ["russia_coal", *rail.REGIONS])
+        keys = [r["key"] for b in index["bundles"] for r in read(f"resource_rail/{b['file']}")["routes"]]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_module_has_a_colour_and_a_name_for_everything(self):
+        colours, goods = (re.search(rf"const {n} = \{{(.*?)\n?\s*\}};", MODULE, re.S).group(1) for n in ("COLOR", "COMMODITY"))
+        for _, spec, inputs, data in self.sets:
+            for group in spec["groups"]:
+                self.assertRegex(colours, rf"(^|[\s,'])'?{re.escape(group)}'?: \[")
+            for r in data["routes"]:
+                self.assertIn(r["group"], spec["groups"])
+                self.assertTrue(all(f"{c}: '" in goods for c in r["commodities"]))
+                self.assertTrue(set(r["countries"]) <= set(inputs["country_names"]))
+
+    def test_news(self):
+        for _, spec, inputs, _ in self.sets:
+            news, routes = inputs["news"], {r["key"] for r in spec["routes"]}
+            self.assertEqual({k for n in news["items"] for k in n["routes"]}, routes)
+            for field in ("id", "url"):
+                self.assertEqual(len({n[field] for n in news["items"]}), len(news["items"]))
+            for n in news["items"]:
+                self.assertEqual(set(n), NEWS_KEYS, n["id"])
+                self.assertIn(n["title_from"], {"page", "url"})
+                self.assertIn(n["topic"], news["topics"])
+                self.assertTrue(n["url"].startswith("https://"))
+                self.assertTrue(n["date"] is None or re.fullmatch(r"\d{4}-\d\d-\d\d", n["date"]), n["id"])
+                if not n["verified"]:
+                    self.assertEqual(n["figures"], [], n["id"])
+                    self.assertNotRegex(n["title_ko"] + n["summary_ko"], rail.FIGURE, n["id"])
+                for f in n["figures"]:
+                    self.assertEqual(set(f), {"label", "value", "unit", "as_of", "agency"})
+
+
+if __name__ == "__main__":
+    unittest.main()

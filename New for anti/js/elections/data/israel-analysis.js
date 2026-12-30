@@ -1,3 +1,5 @@
+import { validateStability } from './israel-stability.js';
+import { validateOutlook } from './israel-outlook.js';
 import { validateGovernment } from './israel-government.js';
 import { validateCooperation } from './israel-cooperation.js';
 import { validateIsraelResults } from './israel-results.js';
@@ -60,6 +62,8 @@ export const validateIsraelBoard = (board, status, today = koreaToday()) => {
     validateIsraelResults(board.post_election, board, today);
     validateCooperation(board.cooperation_review, board, today);
     validateGovernment(board.government_formation, board, today);
+    validateStability(board.government_stability, board, today);
+    validateOutlook(board.government_outlook, today);
     return board;
 };
 

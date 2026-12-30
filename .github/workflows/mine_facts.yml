@@ -1,0 +1,98 @@
+name: Mine facts daily
+
+# 자원 모니터: 소유주·생산량·매장량이 빈 광산을 채운다 (New for anti/scripts/mine_facts).
+#   매주 월요일: 미국 광산안전보건청(MSHA) 공개 자료
+#   매일: 손으로 적은 값(seeds.json)의 원문 대조 → 이미 확인된 회사 보고서 → Gemini 검색 → 그래도 없으면 Grok 검색
+# 원문을 직접 열어 숫자와 광산 이름을 확인한 것만 싣고, 못 찾으면 찾아본 날짜를 남긴다.
+
+on:
+  schedule:
+    - cron: '41 18 * * *'
+  workflow_dispatch:
+    inputs:
+      mines:
+        description: 'Mines to look at'
+        default: '20'
+      grok:
+        description: 'Most Grok searches'
+        default: '12'
+      msha:
+        description: 'Refresh the US mine data too'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'New for anti/scripts/mine_facts/**'
+      - 'New for anti/public/data/mine_facts/**'
+
+concurrency:
+  group: mine-facts-${{ github.event_name == 'pull_request' && github.ref || 'write' }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: New for anti/scripts/mine_facts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q 'pypdf>=4' cryptography
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: US mines (MSHA)
+        id: msha
+        if: inputs.msha || github.event_name == 'schedule'
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
+          python msha.py
+      - name: Canadian field operators (Saskatchewan, British Columbia)
+        id: canada
+        timeout-minutes: 8
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
+          python canada.py
+      - name: Hand entries, checked on the original page
+        if: github.event_name != 'pull_request'
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python seeds.py
+      - name: Search
+        id: search
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          AI_STUDIO_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_MODEL: ${{ vars.GROK_MODEL }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          MINES: ${{ inputs.mines || '20' }}
+          GROK: ${{ inputs.grok || '12' }}
+        run: python search.py --mines "$MINES" --grok "$GROK"
+      - name: Commit
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          python -m unittest discover -s "New for anti/scripts/mine_facts/tests"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in "New for anti/public/data/mine_facts" "New for anti/scripts/mine_facts/documents.json"; do [ -e "$f" ] && git add "$f"; done
+          git commit -m "chore: refresh mine facts" || exit 0
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash
+          done
+          git push
+      # Kept data is safe either way; a red run says that a source stopped answering.
+      - name: Report failures
+        if: steps.msha.outcome == 'failure' || steps.search.outcome == 'failure' || steps.canada.outcome == 'failure'
+        run: exit 1

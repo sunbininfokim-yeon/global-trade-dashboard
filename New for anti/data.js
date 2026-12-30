@@ -287,8 +287,10 @@
     // provider for.
     try {
         const dailyQuoteSymbols = [
-            { symbol: "JP10Y", name: "JP10Y" },
-            { symbol: "UK10Y", name: "UK10Y" },
+            // Yahoo has no ticker for these two yields (it answers 404), so
+            // they go straight to CNBC.
+            { symbol: "JP10Y", name: "JP10Y", cnbcOnly: true },
+            { symbol: "UK10Y", name: "UK10Y", cnbcOnly: true },
             { symbol: "^SOX", name: "SOX" },
             { symbol: "^KS11", name: "KOSPI" },
             { symbol: "KRW=X", name: "KRW_USD" },
@@ -339,7 +341,7 @@
             // Yahoo first here (CNBC second, unlike the value-only ordering
             // before): CNBC returns a single quote, Yahoo a series, and the
             // slot now draws a sparkline beside the number.
-            const picked = await fetchYahooDaily(b.symbol).catch(() => null)
+            const picked = (b.cnbcOnly ? null : await fetchYahooDaily(b.symbol).catch(() => null))
                 || await fetchCnbcQuote(b.symbol).catch(() => null);
             if (picked) {
                 macroData[b.name] = {

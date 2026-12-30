@@ -71,7 +71,7 @@ def white_house_staff(usa):
         for row in white_house.get(field, []):
             title = office(row)
             group = "envoys" if "envoy" in title.lower() or "특사" in title else "advisors"
-            yield row, group, title, white_house.get("payroll_as_of")
+            yield row, group, title, row.get("since") if row.get("payroll") else white_house.get("payroll_as_of")
     topical = white_house.get("topical_advisors") or {}
     for row in [*topical.get("members", []), *topical.get("unscoped_senior_advisors", [])]:
         raw_title = row.get("office_en") or ""
@@ -90,6 +90,7 @@ def staff_office_id(row):
         "assistant to the president for economic policy and director of the national economic council": "nec_director",
         "deputy chief of staff for policy and homeland security advisor": "homeland_security_advisor",
         "정책부비서실장 국토안보보좌관": "homeland_security_advisor",
+        "homeland security advisor": "homeland_security_advisor",
     }
     # Topical payroll IDs include the person's name. The payroll title identifies the position.
     source_id = row.get("id") if not row.get("rank") else None

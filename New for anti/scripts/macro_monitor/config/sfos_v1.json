@@ -1,0 +1,27 @@
+{
+ "schema": "sfos_v1",
+ "note": "Senior Financial Officer Survey, read by hand from the Board's PDF (tables are not parsed). Twice a year: March wave published in May, September wave in November. To update, replace the figures and move the old wave into lclor.waves.",
+ "label_ko": "2026년 9월 고위재무책임자 설문(SFOS)",
+ "survey_end": "2026-09-28",
+ "released": "2026-11-20",
+ "checked_on": "2026-12-24",
+ "source_url": "https://www.federalreserve.gov/data/sfos/files/senior-financial-officer-survey-202609.pdf",
+ "n_banks": 91, "n_domestic": 56, "n_foreign": 35,
+ "lclor": {
+  "question": "September Q1, March Q4 (all respondents, percent of banks)",
+  "buckets": ["200억+", "100~200억", "50~100억", "10~50억", "10억 미만"],
+  "waves": [
+   {"label": "2026년 3월", "pct": [19.6, 19.6, 16.3, 26.1, 18.5]},
+   {"label": "2026년 9월", "pct": [18.7, 20.9, 16.5, 25.3, 18.7]}
+  ]
+ },
+ "sensitivity": {
+  "question": "September Q6: banks forecasting lower reserves at each SOFR - IORB spread, counts / respondents. The March wave asked about changes from current rates, so the two are not comparable.",
+  "spread_bp": [-5, 5, 10, 15, 20],
+  "domestic_banks": [7, 17, 22, 31, 31],
+  "foreign_banks": [2, 27, 29, 31, 32],
+  "domestic_pct": [12.5, 30.4, 39.3, 55.4, 55.4],
+  "foreign_pct": [5.7, 77.1, 82.9, 88.6, 91.4]
+ },
+ "finding_ko": "3월과 9월의 하한 분포는 거의 같았고, 금리가 오르면 외국계 은행이 훨씬 먼저 준비금을 줄이겠다고 답했습니다."
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "ercot-batch-zero-v1",
+  "checked_on": "2026-12-24",
+  "method": "Read by hand. ercot.com and puc.texas.gov refuse automated reads (403), so Table 1 of ERCOT's report is taken from two write-ups that reproduce it and agree; the rows are checked against the published totals in wire_ercot_load.py. Update after the next ERCOT/PUCT decision.",
+  "report_date": "2026-12-10",
+  "report_url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf",
+  "groups": [
+    {"id": "energized", "label_ko": "이미 가동 중", "audited": false, "qualified": 110, "qualified_mw": 24518, "disqualified": 0, "disqualified_mw": 0},
+    {"id": "advancing", "label_ko": "착공·추진 중", "audited": true, "qualified": 57, "qualified_mw": 31215, "disqualified": 12, "disqualified_mw": 7589},
+    {"id": "other_base", "label_ko": "그 밖의 확정 경로", "audited": true, "qualified": 41, "qualified_mw": 17043, "disqualified": 0, "disqualified_mw": 0},
+    {"id": "studied", "label_ko": "연구 단계", "audited": true, "qualified": 136, "qualified_mw": 107296, "disqualified": 6, "disqualified_mw": 3648}
+  ],
+  "published": {"qualified": 344, "qualified_mw": 180072, "disqualified": 18, "disqualified_mw": 11237, "audited": 252},
+  "events": [
+    {"date": "2026-06-18", "what_ko": "규제위원회(PUCT)가 75MW 이상 대형 수요를 한꺼번에 심사하는 Batch Zero 절차 승인", "source": "ERCOT", "url": "https://www.ercot.com/news/release/06182026-puct-approves-ercots"},
+    {"date": "2026-08-03", "what_ko": "주지사 지시로 심사하는 동안 신규 대형 데이터센터·채굴 시설의 전력 연결 중단", "source": "VLSI Korea", "url": "https://www.vlsi.kr/en/ercot-batch-zero-audit-180gw-flash-en/"},
+    {"date": "2026-12-10", "what_ko": "심사 결과 발표: 252건 중 234건 통과, 18건 탈락", "source": "MGRID", "url": "https://mgrid.org/2026/12/11/ercot-audit-disqualifies-18-texas-large-loads-totaling-11237-mw-and-clears-234-others/"},
+    {"date": "2026-12-17", "what_ko": "규제위원회가 송전요금 규칙 의결: 대형 수요는 계약 최대전력의 85% 이상에 대해 최소 15년간 송전요금 부담", "source": "Utility Dive", "url": "https://www.utilitydive.com/news/texas-to-require-large-loads-to-pay-transmission-costs-based-on-85-of-peak/886432/"},
+    {"date": "2027-04 ~ 10", "what_ko": "계통 영향 연구 예정, 결과 보고 2027-10-08. 이의 사건이 3월 말까지 끝나야 가능 (한 매체에서만 확인)", "source": "Cutrer Labs", "url": "https://datacenters.cutrerlabs.com/reports/batch-zero-coverage/"}
+  ]
+}

@@ -831,9 +831,14 @@ const renderPfInput = (root, onDone, onHoldingsChanged) => {
                 ? `<p class="pf-limit">${PF_MAX}종을 채웠습니다. 더 넣으려면 기존 종목을 지워 주세요.</p>` : ''}
 
             <div class="pf-upload">
+                <div class="pf-upload-main">
                 <label for="pf-file" class="pf-btn pf-btn-ghost">엑셀·CSV로 가져오기</label>
                 <input type="file" id="pf-file" accept=".csv,.xlsx,.xls" class="hidden">
+                <label for="pf-broker-file" class="pf-btn pf-btn-ghost">증권사 잔고 파일 가져오기</label>
+                <input type="file" id="pf-broker-file" accept=".json" class="hidden">
                 <span id="pf-upload-status" class="fin-note">${finEsc(pfLastUploadStatus)}</span>
+                </div>
+                ${brkSupportHtml()}
             </div>
             <p class="fin-note">
                 두 형식 다 헤더 이름은 대략 맞아도 됩니다. <strong>현재 보유 스냅샷</strong>(종목명/수량 또는 종목명/금액)이면
@@ -841,11 +846,15 @@ const renderPfInput = (root, onDone, onHoldingsChanged) => {
                 매수·매도를 순서대로 반영해 평단·평가손익까지 계산합니다.
                 이 브라우저 안에서만 읽습니다 — 파일도, 그 안의 수량·금액·단가도 서버로 올라가지 않습니다. 종목명만 검색에 쓰입니다.
             </p>
+            <p class="fin-note">
+                <strong>증권사 잔고 파일</strong>은 내 Mac에서 조회 전용 연결 프로그램으로 받은 토스증권·한국투자증권 보유내역입니다.
+                다시 가져오면 그 증권사 종목만 새 값으로 바뀌고 직접 입력한 종목은 그대로입니다.
+            </p>
             ${pfLastUnresolved.length ? `
             <div class="fin-alert">
-                <span class="fin-alert-mark">인식하지 못한 행 ${pfLastUnresolved.length}건</span>
+                <span class="fin-alert-mark">확인이 필요한 항목 ${pfLastUnresolved.length}건</span>
                 <ul>${pfLastUnresolved.map((x) => `<li>${finEsc(x)}</li>`).join('')}</ul>
-                <p class="fin-note">위 항목은 위 검색창으로 직접 추가해 주세요.</p>
+                <p class="fin-note">빠진 종목은 위 검색창으로 직접 추가할 수 있습니다.</p>
                 <button type="button" id="pf-upload-dismiss" class="pf-btn pf-btn-ghost">닫기</button>
             </div>` : ''}
         </section>
@@ -870,6 +879,7 @@ const renderPfInput = (root, onDone, onHoldingsChanged) => {
                                 ? `<span class="pf-row-sub">${p.shares.toLocaleString('ko-KR')}주 ·
                                    ${pfKrw(p.price * (p.fx || 1))} 기준 (${finEsc(p.pricedAt || '')})</span>`
                                 : ''}
+                            ${p.lots ? brkRowHtml(p) : ''}
                             ${p.avgCost ? (() => {
                                 const cur = p.price * (p.fx || 1);
                                 const pnl = (cur - p.avgCost) * p.shares;
@@ -1122,6 +1132,24 @@ const renderPfInput = (root, onDone, onHoldingsChanged) => {
             pfLastUploadStatus = err.message || '파일을 읽지 못했습니다.';
         } finally {
             fileEl.value = '';
+            renderPfInput(root, onDone, onHoldingsChanged);
+        }
+    });
+
+    // brkImport: broker-holdings.js
+    const brokerEl = root.querySelector('#pf-broker-file');
+    brokerEl?.addEventListener('change', async () => {
+        const file = brokerEl.files[0];
+        if (!file) return;
+        brokerEl.disabled = true;
+        try {
+            const { status, notes } = await brkImport(file, (msg) => { uploadStatusEl.textContent = msg; });
+            pfLastUnresolved = notes;
+            pfLastUploadStatus = status;
+        } catch (err) {
+            pfLastUnresolved = [];
+            pfLastUploadStatus = err.message || '파일을 읽지 못했습니다.';
+        } finally {
             renderPfInput(root, onDone, onHoldingsChanged);
         }
     });
@@ -1913,7 +1941,7 @@ const scenarioBuildInput = async (state, onProgress) => {
 };
 
 const PF_VIEW_KEY = 'portfolioLab.view';
-const pfGetView = () => (localStorage.getItem(PF_VIEW_KEY) === 'manual') ? 'manual' : 'report';
+const pfGetView = () => (['manual', 'dividend'].includes(localStorage.getItem(PF_VIEW_KEY)) ? localStorage.getItem(PF_VIEW_KEY) : 'report');
 const pfSetView = (v) => pfPersist(PF_VIEW_KEY, v);
 
 const renderPortfolioLab = async (host) => {
@@ -1926,11 +1954,12 @@ const renderPortfolioLab = async (host) => {
     <div class="fin-wrap">
         <div class="fin-head">
             <h1>포트폴리오 랩</h1>
-            <p>시나리오 백테스트로 과거 전략을 연구하거나, 직접 입력으로 지금 보유한 자산의 위험이 어디에 몰려 있는지 봅니다. 어느 쪽도 수익 예측이 아닙니다.</p>
+            <p>시나리오 백테스트로 과거 전략을 연구하거나, 직접 입력으로 지금 보유한 자산의 위험이 어디에 몰려 있는지, 배당 계산기로 배당을 얼마나 받는지 봅니다. 어느 쪽도 수익 예측이 아닙니다.</p>
         </div>
         <div class="pf-mode pf-view-tabs" role="tablist" aria-label="보기 방식">
             <button type="button" class="pf-mode-btn ${view === 'report' ? 'on' : ''}" data-view="report">시나리오 백테스트</button>
             <button type="button" class="pf-mode-btn ${view === 'manual' ? 'on' : ''}" data-view="manual">직접 입력</button>
+            <button type="button" class="pf-mode-btn ${view === 'dividend' ? 'on' : ''}" data-view="dividend">배당 계산기</button>
         </div>
         <div id="pf-panel"></div>
     </div>`;
@@ -1979,14 +2008,16 @@ const renderPortfolioLab = async (host) => {
     };
 
     const renderReport = () => renderScenarioLab(panel);
+    // renderDividendPortfolio: calculator-dividend.js
+    const renderView = (v) => (v === 'manual' ? renderManual() : v === 'dividend' ? renderDividendPortfolio(panel) : renderReport());
 
     host.querySelectorAll('.pf-view-tabs .pf-mode-btn').forEach((b) => b.addEventListener('click', () => {
         const v = b.dataset.view;
         if (v === pfGetView()) return;
         pfSetView(v);
         host.querySelectorAll('.pf-view-tabs .pf-mode-btn').forEach((x) => x.classList.toggle('on', x === b));
-        if (v === 'manual') renderManual(); else renderReport();
+        renderView(v);
     }));
 
-    if (view === 'manual') renderManual(); else renderReport();
+    renderView(view);
 };

@@ -11,11 +11,19 @@ on:
     # Saturdays 09:37 KST (Sat 00:37 UTC).
     - cron: '37 0 * * 6'
   workflow_dispatch:
+  # An official event or a tier override changed: re-derive tiers on the
+  # current file without fetching the circular (signals-only).
+  push:
+    branches: [main]
+    paths:
+      - 'New for anti/scripts/shipping_capacity/config/historical_events.json'
+      - 'New for anti/scripts/shipping_capacity/config/shipping_insurance.json'
   pull_request:
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/shipping_insurance.py'
       - 'New for anti/scripts/shipping_capacity/config/shipping_insurance.json'
       - 'New for anti/scripts/shipping_capacity/tests/test_shipping_insurance.py'
+      - 'New for anti/scripts/shipping_capacity/config/historical_events.json'
       - '.github/workflows/shipping_insurance.yml'
 
 concurrency:
@@ -52,8 +60,12 @@ jobs:
           [ -f "$RUNNER_TEMP/shipping_insurance_v1.json" ] && { echo "BEGIN_INSURANCE_JSON"; python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=False))" "$RUNNER_TEMP/shipping_insurance_v1.json"; echo "END_INSURANCE_JSON"; } || true
 
       - name: Collect
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m shipping_capacity.shipping_insurance
+
+      - name: Re-derive cover tiers (signals only)
+        if: github.event_name == 'push'
+        run: python -m shipping_capacity.shipping_insurance --signals-only
 
       - name: Commit refreshed insurance data
         if: github.event_name != 'pull_request'

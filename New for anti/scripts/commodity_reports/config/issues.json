@@ -1,0 +1,670 @@
+{
+ "version": 1,
+ "notes": "What traders and analysts watch in each producing country. A headline that matches a topic of its country gets the topic, and, when it names no commodity, the topic's goods. `example` is sample wording the pattern must catch (tests check every one), not a cited report; `source` is where the topic was seen to matter when it was added. Say here why a topic matters, not where it stands today: the articles do that. `anywhere`: the words are enough without the country.",
+ "checked_at": "2026-12-30",
+ "topics": [
+  {
+   "id": "idn-rkab",
+   "iso3": [
+    "IDN"
+   ],
+   "name_ko": "연간 생산 승인(RKAB)",
+   "why_ko": "광산별 연간 생산량을 정부가 승인한다. 니켈과 석탄 공급량을 사실상 정한다.",
+   "commodities": [
+    "nickel",
+    "thermal_coal"
+   ],
+   "match": "\\bRKAB\\b|production quota|ore quota|kuota produksi",
+   "example": "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa",
+   "source": "https://nikel.co.id/2026/12/28/rkab-2027-pt-akp-terbit-pada-hari-natal-ense-da-cunha-jadi-kado-istimewa/"
+  },
+  {
+   "id": "idn-levy",
+   "iso3": [
+    "IDN"
+   ],
+   "name_ko": "광산 부담금·로열티",
+   "why_ko": "정부가 광산 이익에서 가져가는 몫이 바뀌면 원가와 증산 판단이 달라진다.",
+   "commodities": [
+    "nickel",
+    "thermal_coal",
+    "copper",
+    "tin"
+   ],
+   "match": "\\bPMK 95\\b|(?=.*\\b(?:miners?|mining|mines|tambang)\\b)(?=.*\\b(?:lev(?:y|ies)|royalt(?:y|ies|i)|windfall|state (?:take|revenue))\\b)",
+   "example": "Indonesian mining shares drop after new 60% government levy ruling",
+   "source": "http://www.thejakartapost.com/business/2026/12/29/indonesian-mining-shares-drop-after-new-60-government-levy-ruling"
+  },
+  {
+   "id": "idn-single-gate",
+   "iso3": [
+    "IDN"
+   ],
+   "name_ko": "국영 수출 창구",
+   "why_ko": "석탄, 팜유, 합금철 수출을 지정 국영기업을 거치게 하는 제도다. 선적과 대금 흐름에 영향을 준다.",
+   "commodities": [
+    "thermal_coal",
+    "palm_oil",
+    "ferroalloys"
+   ],
+   "match": "Danantara|export platform|single[- ]gate|export rules|ekspor SDA",
+   "example": "Palm oil, nickel groups push back on Indonesia’s export platform fees",
+   "source": "https://gulfnews.com/amp/story/business%2Fmarkets%2Findonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift-1.500569090"
+  },
+  {
+   "id": "idn-biodiesel",
+   "iso3": [
+    "IDN"
+   ],
+   "name_ko": "바이오디젤 의무 혼합(B40·B50)",
+   "why_ko": "혼합 비율이 오르면 팜유 내수가 늘고 수출할 물량이 준다.",
+   "commodities": [
+    "palm_oil"
+   ],
+   "match": "\\bB[45]0\\b|biodiesel",
+   "example": "Indonesia to increase biodiesel allocation in 2027",
+   "source": "https://ukragroconsult.com/en/news/indonesia-to-increase-biodiesel-allocation-in-2027/"
+  },
+  {
+   "id": "phl-nickel-ore",
+   "iso3": [
+    "PHL"
+   ],
+   "name_ko": "니켈 원광 수출과 규제",
+   "why_ko": "인도네시아 다음가는 니켈 원광 공급지다. 수출 규제와 우기 선적이 변수다.",
+   "commodities": [
+    "nickel"
+   ],
+   "match": "nickel|bijih nikel",
+   "example": "Impor Bijih Nikel Filipina Capai 19,4 Juta Ton",
+   "source": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2698099-philippines-axes-planned-ban-on-nickel-ore-exports"
+  },
+  {
+   "id": "mmr-tin",
+   "iso3": [
+    "MMR"
+   ],
+   "name_ko": "와주 주석 광산",
+   "why_ko": "중국 제련소에 정광을 대는 만마우 광산의 재개 속도가 주석 수급을 좌우한다.",
+   "commodities": [
+    "tin",
+    "rare_earths"
+   ],
+   "match": "\\bWa State\\b|Man Maw|\\btin\\b|Kachin|rare earth",
+   "example": "Myanmar tin mega mine restarts operations: Think tank",
+   "source": "https://www.irrawaddy.com/news/burma/myanmar-tin-mega-mine-restarts-operations-think-tank.html"
+  },
+  {
+   "id": "chn-copper-tc",
+   "iso3": [
+    "CHN",
+    "CHL"
+   ],
+   "name_ko": "구리 제련 수수료(TC/RC)와 제련소 감산",
+   "why_ko": "정광이 모자라면 수수료가 마이너스로 떨어지고 제련소가 감산을 검토한다.",
+   "commodities": [
+    "copper"
+   ],
+   "match": "(?=.*copper)(?=.*treatment charges?)|\\bTC/?RCs?\\b|(?=.*copper smelters)(?=.*(?:China|Chinese|\\bcuts?\\b|fees?\\b|squeeze))|copper (?:smelting|concentrate) (?:fee|charge|treatment)",
+   "anywhere": true,
+   "example": "Chinese copper smelters propose 10% output cut as treatment charges stay negative",
+   "source": "https://www.northernminer.com/news/china-smelters-propose-10-copper-output-cuts/1003903436/"
+  },
+  {
+   "id": "chn-steel",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "조강 감산과 철강 수출 관리",
+   "why_ko": "조강 생산 통제와 수출 허가가 철광석 수요와 세계 철강 가격에 번진다.",
+   "commodities": [
+    "steel",
+    "iron_ore",
+    "met_coal"
+   ],
+   "match": "crude steel|steel (?:output|production|exports?|capacity)",
+   "example": "China tightens steel export controls to combat «grey» schemes",
+   "source": "https://gmk.center/en/news/china-tightens-steel-export-controls-to-combat-grey-schemes/"
+  },
+  {
+   "id": "chn-lithium",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "리튬 광산 인허가(이춘·젠샤워)",
+   "why_ko": "CATL 광산 등의 허가가 멈추거나 풀릴 때마다 리튬 공급 전망이 바뀐다.",
+   "commodities": [
+    "lithium"
+   ],
+   "match": "Yichun|Jianxiawo|lepidolite|lithium (?:mine|mining|licen)|宜春|枧下窝",
+   "example": "CATL’s Jianxiawo lithium mine remains closed pending environmental approval",
+   "source": "https://www.miningweekly.com/article/catls-jianxiawo-lithium-mine-remains-closed-pending-environmental-approval-state-media-reports-2026-08-07"
+  },
+  {
+   "id": "chn-critical-minerals",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "희토류·희소금속 수출 허가",
+   "why_ko": "허가제 강화와 유예가 자석, 반도체, 방산 공급망에 바로 영향을 준다.",
+   "commodities": [
+    "rare_earths",
+    "gallium",
+    "germanium",
+    "antimony",
+    "tungsten",
+    "graphite"
+   ],
+   "match": "(?=.*(?:rare[- ]earths?|gallium|germanium|antimony|tungsten|graphite|critical minerals?))(?=.*(?:export|ban|curb|control|licen|fine))",
+   "example": "China weighs broader rare earth export curbs in showdown over US chip bill, sources say"
+  },
+  {
+   "id": "chn-coal-safety",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "탄광 안전 점검과 감산",
+   "why_ko": "안전 점검과 초과 생산 단속이 석탄 공급과 수입 수요를 흔든다.",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "match": "(?=.*\\b(?:coal|mines?)\\b)(?=.*\\b(?:safety|inspect\\w*|output|overproduc\\w*|accident)\\b)|煤矿",
+   "example": "China Coal Output Falls, Copper Smelters Cut: Two Different Squeezes",
+   "source": "https://discoveryalert.com/analysis/china-coal-output-copper-smelters-december-2026/"
+  },
+  {
+   "id": "chn-fertiliser",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "요소·인산비료 수출 제한",
+   "why_ko": "수출 쿼터와 검사가 인도, 동남아 비료 가격을 움직인다.",
+   "commodities": [
+    "urea",
+    "phosphate"
+   ],
+   "match": "\\burea\\b|phosphate|\\bDAP\\b|fertili[sz]er|尿素|磷肥",
+   "example": "China to limit urea exports in new season"
+  },
+  {
+   "id": "cod-cobalt",
+   "iso3": [
+    "COD"
+   ],
+   "name_ko": "코발트 수출 쿼터",
+   "why_ko": "세계 코발트 대부분이 나오는 곳이라 쿼터가 곧 세계 공급량이다.",
+   "commodities": [
+    "cobalt"
+   ],
+   "match": "cobalt",
+   "example": "DR Congo cobalt export quota keeps market tight",
+   "source": "https://www.miningweekly.com/article/tight-monetary-policy-supply-disruptions-to-shape-metals-markets-in-2027-2026-12-11"
+  },
+  {
+   "id": "cod-conflict",
+   "iso3": [
+    "COD",
+    "RWA"
+   ],
+   "name_ko": "동부 분쟁과 광산",
+   "why_ko": "M23 등 무장세력의 광산·도로 장악이 주석, 탄탈럼, 금 공급에 영향을 준다.",
+   "commodities": [
+    "tin",
+    "gold",
+    "cobalt",
+    "copper"
+   ],
+   "match": "\\bM23\\b|Rubaya|\\bGoma\\b|Bisie|Walikale|rebels?",
+   "example": "M23 rebels tighten grip on mines in eastern Congo"
+  },
+  {
+   "id": "gin-bauxite",
+   "iso3": [
+    "GIN"
+   ],
+   "name_ko": "보크사이트 수출 관리와 면허 회수",
+   "why_ko": "세계 최대 수출국이다. 수출량 관리, 면허 회수, 제련소 건설 요구가 이어진다.",
+   "commodities": [
+    "bauxite",
+    "aluminum"
+   ],
+   "match": "bauxite|alumina",
+   "example": "Guinea weighs bauxite export controls to stabilise prices amid global market volatility",
+   "source": "https://www.fastmarkets.com/insights/top-bauxite-producer-considers-export-curbs-after-price-slump/"
+  },
+  {
+   "id": "gin-simandou",
+   "iso3": [
+    "GIN"
+   ],
+   "name_ko": "시만두 철광석 증산",
+   "why_ko": "고품위 철광석 대형 신규 공급이다. 증산 속도가 호주·브라질 물량과 경쟁한다.",
+   "commodities": [
+    "iron_ore"
+   ],
+   "match": "Simandou|iron ore",
+   "example": "Rio Tinto Ships First Ore From Giant Simandou Mine to Europe"
+  },
+  {
+   "id": "gab-manganese",
+   "iso3": [
+    "GAB"
+   ],
+   "name_ko": "망간 원광 수출 금지 계획",
+   "why_ko": "2029년부터 원광 수출을 막고 현지 가공으로 돌리려는 계획이다.",
+   "commodities": [
+    "manganese"
+   ],
+   "match": "manganese|Comilog|Moanda",
+   "example": "Gabon manganese ore export ban plan advances"
+  },
+  {
+   "id": "zwe-lithium",
+   "iso3": [
+    "ZWE"
+   ],
+   "name_ko": "리튬·크롬 수출 통제",
+   "why_ko": "리튬 정광 수출 금지 시행 시점과 쿼터가 중국 정제업체 원료에 직결된다.",
+   "commodities": [
+    "lithium",
+    "chromium"
+   ],
+   "match": "lithium|chrom(?:e|ium)|\\bMMCZ\\b",
+   "example": "Zimbabwe may delay lithium concentrate export ban, grant quotas"
+  },
+  {
+   "id": "zmb-copper",
+   "iso3": [
+    "ZMB"
+   ],
+   "name_ko": "전력난과 광산 세제",
+   "why_ko": "수력 의존 전력난과 세제가 구리 증산 계획을 좌우한다.",
+   "commodities": [
+    "copper",
+    "cobalt"
+   ],
+   "match": "(?=.*\\b(?:copper|mines?|mining)\\b)(?=.*\\b(?:power|electricity|tax|royalt\\w*|output|production)\\b)",
+   "example": "Zambia copper output rises despite power shortages"
+  },
+  {
+   "id": "zaf-chrome-power",
+   "iso3": [
+    "ZAF"
+   ],
+   "name_ko": "크롬 수출세, 전력과 철도",
+   "why_ko": "크롬 원광 수출세 논의, 전기요금, 철도·항만 병목이 합금철과 백금 공급을 정한다.",
+   "commodities": [
+    "chromium",
+    "ferroalloys",
+    "platinum",
+    "manganese",
+    "thermal_coal"
+   ],
+   "match": "Eskom|Transnet|ferrochrome|(?=.*\\bchrome\\b)(?=.*\\b(?:tax|export|smelter\\w*)\\b)|load[- ]shedding",
+   "example": "Chrome producers, ferrochrome smelters reject proposed chrome ore export tax",
+   "source": "https://www.dailymaverick.co.za/article/2026-06-09-sa-mining-sector-jolted-by-government-chrome-tax-beneficiation-proposals-.md"
+  },
+  {
+   "id": "ner-uranium",
+   "iso3": [
+    "NER"
+   ],
+   "name_ko": "우라늄 광산 국유화와 반출 분쟁",
+   "why_ko": "오라노와의 소유권 분쟁이 재고와 새 물량의 판로를 정한다.",
+   "commodities": [
+    "uranium",
+    "uranium_ore"
+   ],
+   "match": "uranium|Orano|SOMA[IÏ]R|yellowcake",
+   "example": "Niger uranium shipment faces Orano legal challenge"
+  },
+  {
+   "id": "kaz-uranium",
+   "iso3": [
+    "KAZ"
+   ],
+   "name_ko": "카자톰프롬 생산 목표",
+   "why_ko": "세계 최대 우라늄 생산사의 연간 목표와 황산 조달이 공급을 정한다.",
+   "commodities": [
+    "uranium",
+    "uranium_ore"
+   ],
+   "match": "Kazatomprom|uranium",
+   "example": "Kazatomprom to lower uranium production in 2026",
+   "source": "https://world-nuclear-news.org/Articles/Kazatomprom-to-lower-uranium-production-in-2026"
+  },
+  {
+   "id": "chl-copper",
+   "iso3": [
+    "CHL"
+   ],
+   "name_ko": "코델코 생산과 광산 사고·파업",
+   "why_ko": "노후 광산의 생산 회복, 사고, 임금 협상이 구리 공급의 큰 변수다.",
+   "commodities": [
+    "copper",
+    "lithium"
+   ],
+   "match": "Codelco|El Teniente|Escondida|Los Bronces|Andina|Collahuasi|\\bSQM\\b|(?=.*\\bcopper\\b)(?=.*\\b(?:strike|halt\\w*|output|shutdown)\\b)",
+   "example": "Codelco halts Andina after tailings spill"
+  },
+  {
+   "id": "per-blockade",
+   "iso3": [
+    "PER"
+   ],
+   "name_ko": "도로 봉쇄와 비공식 광부",
+   "why_ko": "광산 도로 봉쇄와 비공식 채굴 등록제(REINFO)가 구리 출하를 막곤 한다.",
+   "commodities": [
+    "copper",
+    "zinc",
+    "gold"
+   ],
+   "match": "REINFO|Las Bambas|Antamina|Constancia|blockad\\w*|informal min\\w*|(?=.*\\b(?:copper|mine|mina)\\b)(?=.*\\b(?:protest\\w*|halt\\w*|strike|output)\\b)",
+   "example": "Peru copper transport disrupted as informal miners block roads",
+   "source": "https://www.mining.com/web/peru-copper-snags-highlight-rising-clout-of-informal-miners"
+  },
+  {
+   "id": "pan-cobre",
+   "iso3": [
+    "PAN"
+   ],
+   "name_ko": "코브레파나마 재가동",
+   "why_ko": "대형 구리 광산이다. 재가동 여부와 시점이 구리 공급 전망을 바꾼다.",
+   "commodities": [
+    "copper"
+   ],
+   "match": "Cobre Panam[aá]|First Quantum",
+   "anywhere": true,
+   "example": "Cobre Panama restart talks advance"
+  },
+  {
+   "id": "arg-export-tax",
+   "iso3": [
+    "ARG"
+   ],
+   "name_ko": "곡물 수출세(레텐시오네스)",
+   "why_ko": "세율과 인하 일정이 농가 판매 시기와 대두박·옥수수 수출을 움직인다.",
+   "commodities": [
+    "soybeans",
+    "corn",
+    "wheat",
+    "soybean_meal"
+   ],
+   "match": "retenciones|(?=.*\\bexport)(?=.*\\b(?:tax\\w*|dut(?:y|ies))\\b)|\\bDJVE\\b",
+   "example": "Argentina to gradually reduce taxes on soybeans, corn exports in 2027 and 2028",
+   "source": "https://www.thepoultrysite.com/news/2026/05/argentina-to-slash-grain-export-taxes-through-2028"
+  },
+  {
+   "id": "bra-soy",
+   "iso3": [
+    "BRA"
+   ],
+   "name_ko": "대두 수확과 선적",
+   "why_ko": "세계 최대 대두 수출국이다. 강수, 수확 속도, 항만 대기가 가격을 움직인다.",
+   "commodities": [
+    "soybeans",
+    "corn"
+   ],
+   "match": "(?=.*\\b(?:soy\\w*|soja|corn|milho)\\b)(?=.*\\b(?:harvest|crop|safra|colheita|export\\w*|drought|rains?|rainfall|ports?|plant\\w*)\\b)",
+   "example": "Brazil soybean harvest starts under heavy rains"
+  },
+  {
+   "id": "bra-coffee",
+   "iso3": [
+    "BRA",
+    "VNM",
+    "COL"
+   ],
+   "name_ko": "커피 작황과 수출",
+   "why_ko": "브라질 아라비카와 베트남 로부스타의 날씨·작황이 세계 공급을 정한다.",
+   "commodities": [
+    "coffee"
+   ],
+   "match": "coffee|caf[eé]|robusta|arabica",
+   "example": "Coffee prices rise on Brazil dryness and Vietnam rains"
+  },
+  {
+   "id": "civ-cocoa",
+   "iso3": [
+    "CIV",
+    "GHA"
+   ],
+   "name_ko": "코코아 농가 매입가와 밀수",
+   "why_ko": "정부 고정 가격과 국가 간 가격 차이가 출하와 밀수를 좌우한다.",
+   "commodities": [
+    "cocoa"
+   ],
+   "match": "cocoa|Cocobod",
+   "example": "Ivory Coast cocoa smuggling to Ghana is lower than expected, sources say",
+   "source": "https://www.thestar.com.my/news/world/2026/12/04/ivory-coast-cocoa-smuggling-to-ghana-is-lower-than-expected-sources-say"
+  },
+  {
+   "id": "ind-food-export",
+   "iso3": [
+    "IND"
+   ],
+   "name_ko": "쌀·설탕·밀 수출입 규제",
+   "why_ko": "정부 재고와 물가에 따라 수출 제한과 관세가 자주 바뀐다.",
+   "commodities": [
+    "rice",
+    "sugar",
+    "wheat",
+    "corn"
+   ],
+   "match": "(?=.*\\b(?:rice|sugar|wheat|maize|corn)\\b)(?=.*\\b(?:export\\w*|import\\w*|dut(?:y|ies)|ban|stock\\w*|quota|procure\\w*)\\b)",
+   "example": "India allows unrestricted duty-free raw sugar imports until July 2027"
+  },
+  {
+   "id": "ind-steel",
+   "iso3": [
+    "IND"
+   ],
+   "name_ko": "철강 세이프가드와 원료 관세",
+   "why_ko": "수입 철강 관세와 철광석·코크스 규제가 아시아 철강 흐름을 바꾼다.",
+   "commodities": [
+    "steel",
+    "steel_hrc",
+    "iron_ore",
+    "met_coal"
+   ],
+   "match": "(?=.*\\b(?:steel|iron ore|coke|coking coal)\\b)(?=.*\\b(?:safeguard|dut(?:y|ies)|tariff\\w*|levy|anti-?dumping|quota)\\b)",
+   "example": "India imposes phased three-year safeguard duty on steel imports from China, Vietnam, Nepal",
+   "source": "https://www.steelorbis.com/steel-news/latest-news/india-imposes-phased-three-year-safeguard-duty-on-steel-imports-from-china-vietnam-nepal-1427200.htm"
+  },
+  {
+   "id": "ind-coal-safety",
+   "iso3": [
+    "IND"
+   ],
+   "name_ko": "탄광 사고와 안전 점검",
+   "why_ko": "대형 사고 뒤 점검과 조업 중단이 이어지면 석탄 재고와 수입이 움직인다.",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "match": "Chinakuri|\\bDGMS\\b|(?=.*\\bcoal\\b)(?=.*\\b(?:mine|blast|safety|output|stock\\w*)\\b)",
+   "example": "Parliamentary panel flags DGMS staff shortage after Chinakuri mine blast"
+  },
+  {
+   "id": "rus-refineries",
+   "iso3": [
+    "RUS",
+    "UKR"
+   ],
+   "name_ko": "정유시설 피격과 연료 수출 제한",
+   "why_ko": "드론 공격으로 정제 능력이 줄면 휘발유·경유 수출 제한으로 이어진다.",
+   "commodities": [
+    "oil",
+    "light_oils"
+   ],
+   "match": "refiner(?:y|ies)|(?=.*\\b(?:gasoline|diesel|fuel)\\b)(?=.*\\b(?:ban|export\\w*|shortage)\\b)|oil depot",
+   "example": "Ukrainian strikes destroy fuel tanks at Russian Ilsky oil refinery",
+   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027"
+  },
+  {
+   "id": "rus-grain",
+   "iso3": [
+    "RUS"
+   ],
+   "name_ko": "곡물 수출 쿼터와 수출세",
+   "why_ko": "세계 최대 밀 수출국이다. 쿼터, 가변 수출세, 흑해 선적이 가격을 움직인다.",
+   "commodities": [
+    "wheat",
+    "barley",
+    "corn",
+    "sunflower"
+   ],
+   "match": "\\b(?:wheat|grain|barley|sunflower)\\b|зерн|пшениц",
+   "example": "Euronext wheat edges up as Russia extends grain export duty waiver"
+  },
+  {
+   "id": "rus-coal-rail",
+   "iso3": [
+    "RUS"
+   ],
+   "name_ko": "석탄 철도 운임과 항만",
+   "why_ko": "동부 철도 용량과 운임 할인이 석탄 수출 채산성을 정한다.",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "match": "РЖД|\\bRZD\\b|(?=.*(?:coal|угл|уголь|груз))(?=.*(?:rail|port|тариф|скидк|порт))",
+   "example": "РЖД ввели скидки на перевозку грузов по МТК «Север – Юг»"
+  },
+  {
+   "id": "hormuz",
+   "iso3": [
+    "IRN",
+    "QAT",
+    "SAU",
+    "ARE",
+    "KWT",
+    "IRQ"
+   ],
+   "name_ko": "호르무즈 해협과 걸프 수출",
+   "why_ko": "원유와 LNG가 지나는 길목이다. 통항 차질과 불가항력 선언이 바로 물량을 줄인다.",
+   "commodities": [
+    "oil",
+    "gas",
+    "light_oils"
+   ],
+   "match": "Hormuz|QatarEnergy|Ras Laffan|Ras Tanura|(?=.*\\bQatar\\w*)(?=.*\\b(?:LNG|gas|force majeure)\\b)",
+   "anywhere": true,
+   "example": "QatarEnergy extends LNG force majeure for Bangladesh until November",
+   "source": "https://finance.yahoo.com/energy/articles/lng-glut-pushed-back-qatar-210000359.html"
+  },
+  {
+   "id": "opec",
+   "iso3": [
+    "SAU",
+    "IRQ",
+    "KWT",
+    "RUS"
+   ],
+   "name_ko": "OPEC+ 생산 결정",
+   "why_ko": "회원국 생산 목표와 이행 여부가 원유 공급의 기준선이다.",
+   "commodities": [
+    "oil"
+   ],
+   "match": "\\bOPEC\\b",
+   "anywhere": true,
+   "example": "OPEC+ agrees to keep output steady in first quarter",
+   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027"
+  },
+  {
+   "id": "red-sea",
+   "iso3": [
+    "YEM",
+    "EGY",
+    "SAU"
+   ],
+   "name_ko": "홍해·수에즈 항로",
+   "why_ko": "공격과 우회 항해가 운임과 도착 시간을 바꾼다.",
+   "commodities": [
+    "oil",
+    "light_oils",
+    "gas"
+   ],
+   "match": "Red Sea|Suez|Bab el-Mandeb|Houthis?",
+   "anywhere": true,
+   "example": "Yemen’s Houthis say they hit Saudi Ras Tanura oil refinery with missile"
+  },
+  {
+   "id": "usa-232",
+   "iso3": [
+    "USA"
+   ],
+   "name_ko": "232조 금속 관세",
+   "why_ko": "철강, 알루미늄, 구리와 핵심광물 관세가 미국 프리미엄과 재고 이동을 만든다.",
+   "commodities": [
+    "steel",
+    "aluminum",
+    "copper"
+   ],
+   "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?|anthracite)\\b)",
+   "example": "Trump updates Section 232 tariffs on steel, aluminum and copper imports",
+   "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/"
+  },
+  {
+   "id": "eu-trade",
+   "iso3": [
+    "EUU"
+   ],
+   "name_ko": "CBAM, 철강 쿼터, 산림전용방지법",
+   "why_ko": "탄소 비용과 수입 쿼터가 철강·비료·팜유·커피의 EU 수출 조건을 바꾼다.",
+   "commodities": [
+    "steel",
+    "aluminum",
+    "palm_oil",
+    "coffee",
+    "cocoa"
+   ],
+   "match": "\\bCBAM\\b|\\bEUDR\\b|deforestation|(?=.*\\b(?:EU|European Commission|Commission)\\b)(?=.*\\bsteel\\b)(?=.*\\b(?:quota\\w*|safeguard|dut(?:y|ies)|tariff\\w*)\\b)",
+   "anywhere": true,
+   "example": "Commission updates EU steel tariff quota distribution"
+  },
+  {
+   "id": "aus-supply",
+   "iso3": [
+    "AUS"
+   ],
+   "name_ko": "항만 날씨와 석탄·철광석 출하",
+   "why_ko": "사이클론과 항만 정비가 철광석과 원료탄 출하를 끊는다.",
+   "commodities": [
+    "iron_ore",
+    "met_coal",
+    "thermal_coal",
+    "gas"
+   ],
+   "match": "cyclone|(?=.*(?:Port Hedland|Pilbara))(?=.*(?:throughput|exports?|shipments?|closure|volumes|shut))|(?=.*\\b(?:Queensland|Hay Point|Dalrymple)\\b)(?=.*\\bcoal\\b)|(?=.*\\bLNG\\b)(?=.*\\b(?:strike|outage)\\b)",
+   "example": "Cyclone shuts Port Hedland iron ore terminal"
+  },
+  {
+   "id": "mys-palm",
+   "iso3": [
+    "MYS"
+   ],
+   "name_ko": "팜유 재고와 수출세",
+   "why_ko": "월간 재고와 수출세율이 팜유 가격의 기준이 된다.",
+   "commodities": [
+    "palm_oil"
+   ],
+   "match": "palm oil|\\bMPOB\\b|\\bCPO\\b",
+   "example": "Malaysia expects palm oil stocks to fall as imports from Indonesia decline"
+  },
+  {
+   "id": "tha-rubber",
+   "iso3": [
+    "THA"
+   ],
+   "name_ko": "천연고무 출하와 가격 지원",
+   "why_ko": "세계 최대 천연고무 생산국이다. 병해, 비, 정부 지원책이 공급을 정한다.",
+   "commodities": [
+    "rubber"
+   ],
+   "match": "rubber|ยางพารา",
+   "example": "Thailand rubber output hit by leaf disease"
+  }
+ ]
+}

@@ -55,12 +55,14 @@ def main() -> int:
     args = ap.parse_args()
 
     monthly: dict[str, dict[str, float]] = {}
+    last_obs: list[str] = []
     for key, sid in SERIES.items():
         weekly = [(d, v) for d, v in fetch(sid) if d >= args.start]
         if not weekly:
             print(f"refusing to write: {sid} returned nothing")
             return 1
         monthly[key] = month_end_snapshot(weekly)
+        last_obs.append(weekly[-1][0])
 
     months = sorted(set(monthly["treasuries"]) & set(monthly["mbs"]))
     rows = []
@@ -86,6 +88,8 @@ def main() -> int:
         "source": "FRED (Federal Reserve H.4.1: TREAST, WSHOMCB) — public CSV, no API key",
         "data_status": "live",
         "frequency": "monthly",
+        # The Wednesday the newest row runs to: that month is still open until the next Wednesday is in the next month.
+        "last_observation": min(last_obs),
         "unit": "bn_usd",
         "sign_convention_ko": ("월간 보유액 증감입니다. 양수(+)는 그 달 순매입, "
                                "음수(-)는 만기상환 후 재투자 미실시(런오프)입니다. "

@@ -79,9 +79,15 @@
 
     if (bulk) {
       const laneOf = laneIndex(bulkLanes, l => l.key);
-      arr(bulk.segments).forEach(s => segments.push({ id: s.id, name_ko: s.name_ko, group: s.group, color: s.color, unit: 't' }));
+      // Wheat, corn and soybeans are one segment here: national grain use is known only as a total.
+      const parentOf = Object.fromEntries(arr(bulk.segments).map(s => [s.id, s.parent || s.id]));
+      const parents = Object.fromEntries(arr(bulk.segment_parents).map(s => [s.id, s]));
+      arr(bulk.segments).forEach(x => {
+        const s = parents[x.parent] || x;
+        if (!segments.some(y => y.id === s.id)) segments.push({ id: s.id, name_ko: s.name_ko, group: s.group, color: s.color, unit: 't' });
+      });
       arr(bulk.pairs).forEach(p => {
-        const seg = p.segment;
+        const seg = parentOf[p.segment] || p.segment;
         const total = num(p.t);
         const parts = arr(p.mix).length ? p.mix : (p.lane && p.sea_t ? [{ sea_t: p.sea_t, lane: p.lane }] : []);
         [['import', p.destination, p.origin], ['export', p.origin, p.destination]].forEach(([dir, iso, partner]) => {

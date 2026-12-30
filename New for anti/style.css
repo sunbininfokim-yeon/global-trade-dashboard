@@ -2291,7 +2291,9 @@ body.trade-map-mode .right-pane {
 .shipping-sim-caption:first-child { margin-top: 0; }
 .shipping-shell .shipping-sim-row { margin-top: 6px; }
 .shipping-sim-row button:disabled { opacity: 0.4; cursor: not-allowed; }
-.shipping-sim-pane { margin-top: 16px; }
+.shipping-sim-picker .shipping-sim-caption { margin: 0; }
+.shipping-sim-pane .shipping-callout + .shipping-simulator-controls,
+.shipping-sim-pane .scenario-kpis { margin-top: 14px; }
 .shipping-open-simulator { margin-top: 12px; }
 
 /* 규제 비용 한눈에: inputs in one responsive row, labels above fields. */
@@ -4574,7 +4576,16 @@ a.ctlb-title:hover, a.ctlb-title:focus-visible { color: #38bdf8; text-decoration
 .pf-nav-field { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .pf-nav-field label { font-size: 13px; color: #94a3b8; }
 .pf-nav-field .pf-field { width: auto; flex: 0 1 220px; }
-.pf-upload { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.pf-upload { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; margin: 14px 0 10px; flex-wrap: wrap; }
+.pf-upload-main { display: flex; align-items: center; gap: 10px; flex: 1 1 380px; flex-wrap: wrap; }
+.pf-brokers { flex: 0 1 auto; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; color: #94a3b8; }
+.pf-brokers table { border-collapse: collapse; }
+.pf-brokers caption { text-align: left; padding-bottom: 4px; color: #cbd5e1; }
+.pf-brokers th, .pf-brokers td { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+.pf-brokers thead th { color: #7c8ba1; }
+.pf-brokers tbody th { color: #e2e8f0; }
+.pf-brokers p { margin: 5px 0 0; }
+.pf-brokers a { color: #7dd3fc; }
 .pf-upload .fin-note { margin: 0; }
 
 @media (max-width: 900px) {
@@ -5112,7 +5123,8 @@ body.macro-night .mm-hint { background: rgba(6, 11, 22, .88); }
 .mm-off-date { color: #475569; font-size: 10px; margin-left: 4px; }
 .mm-off-asof { font-size: 10px; color: #334155; }
 
-.mm-views { display: flex; gap: 4px; margin: 2px 0 12px; }
+.mm-views { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 12px; }
+.mm-views .mm-view-btn { white-space: nowrap; flex: 0 0 auto; }
 .mm-view-btn {
     background: rgba(148,163,184,.09); border: 1px solid transparent; border-radius: 7px;
     padding: 5px 12px; font-size: 11.5px; color: #64748b; cursor: pointer; font-family: inherit;
@@ -5262,6 +5274,8 @@ body.macro-night .mm-hint { background: rgba(6, 11, 22, .88); }
 .mm-bb-ylab { font-size: 9px; color: #64748b; margin-top: 3px; }
 .mm-tk-num { font-size: 10px; fill: #0f172a; font-weight: 700; }
 .mm-bb-band { display: inline-block; width: 14px; height: 8px; background: rgba(167,139,250,.3); margin: 0 4px 0 12px; vertical-align: middle; }
+.mm-news-key { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: rgba(251,191,36,.14); color: #fbbf24; font-size: 10px; font-weight: 600; }
+.mm-panel-ref { stroke: #fbbf24; stroke-width: 1; stroke-dasharray: 5 4; opacity: .7; }
 .mm-news-empty { font-size: 11.5px; color: #64748b; margin: 0 0 8px; }
 .mm-cpi-watch { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); }
 .mm-cpi-watch-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 12.5px; color: #e2e8f0; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
@@ -7692,6 +7706,17 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 /* raises vs lowers inflation -- not good/bad, so not the red/green pair */
 .mm-cpi-bar { display: block; height: 8px; border-radius: 2px; background: #f59e0b; opacity: 0.85; }
 .mm-cpi-bar.neg { background: #60a5fa; margin-left: auto; }
+/* employment by industry: bars grow right (added) and left (cut) from the middle */
+.mm-jobs-sum { font-size: 12.5px; color: #cbd5e1; margin: 2px 0 8px; }
+.mm-jobs-table td.co-label i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.mm-jobs-table .mm-jobs-sub td { color: #94a3b8; font-size: 11.5px; }
+.mm-jobs-table td.co-label { white-space: nowrap; }
+.mm-jobs-table .mm-jobs-sub td.co-label { padding-left: 22px; }
+.mm-jobs-barcell { width: 30%; min-width: 80px; }
+.mm-jobs-bar { display: block; height: 8px; border-radius: 2px; margin-left: 50%; background: #34d399; }
+.mm-jobs-bar.neg { background: #fb7185; margin-left: 0; float: right; margin-right: 50%; }
+.mm-panel-table td { white-space: normal; text-align: left; vertical-align: top; }
+.mm-panel-table td:first-child { white-space: nowrap; }
 
 /* --- 주정부 공식 개표(비공식) 줄 (official-results.js) ------------------------- */
 .elections-official-count { display: block; color: #e2e8f0; font-size: 11px; font-weight: 600; }
@@ -8019,6 +8044,10 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .usa-elect-unresolved { margin: 6px 0; padding-left: 18px; font-size: 13px; }
 .usa-elect-seats small { display: block; font-size: 11px; color: #94a3b8; }
 
+.kfa-mix { list-style: none; margin: 6px 0 4px; padding: 0; font-size: 12px; }
+.kfa-mix li { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; margin: 0 0 6px; }
+.kfa-mix-note { color: #64748b; font-variant-numeric: tabular-nums; }
+.kfa-mix i { grid-column: 1 / -1; height: 4px; border-radius: 0 2px 2px 0; background: var(--accent, #6aa9ff); }
 .kfa-industry .kfa-ent-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent, #6aa9ff); text-decoration: underline; cursor: pointer; }
 
 /* 역내 아시아 › 무엇이 실리나: HS chapter chips */
@@ -8032,6 +8061,14 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .shipping-link-button { background: none; border: 0; padding: 4px 0 0; color: #38bdf8; font: inherit; font-size: 12px; cursor: pointer; }
 .shipping-link-button:hover { text-decoration: underline; }
 .gflow-picks { flex-wrap: wrap; }
+.gflow-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.gflow-pick-label { color: #94a3b8; font-size: 11px; min-width: 52px; align-self: center; }
+.gflow-picks button[aria-expanded="true"] { color: #f8fafc; border-bottom: 2px dashed #38bdf8; }
+.gflow-zoom { position: absolute; right: 10px; bottom: 10px; z-index: 4; display: flex; flex-direction: column; gap: 4px; }
+.gflow-zoom button { min-width: 34px; height: 34px; padding: 0 6px; border: 1px solid #475569; border-radius: 6px; background: rgba(15, 23, 42, .9); color: #f1f5f9; font-size: 18px; line-height: 1; cursor: pointer; }
+.gflow-zoom button[data-gflow-zoom="reset"] { font-size: 11px; }
+.gflow-zoom button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 700px) { .gflow-zoom { top: 6px; right: 6px; bottom: auto; flex-direction: row; } .gflow-zoom button { min-width: 30px; height: 30px; } }
 .gflow-side .shipping-table { min-width: 0; }
 .gflow-port-count { font-size: 9.5px; fill: #e2e8f0; font-weight: 600; pointer-events: none; }
 .gflow-port-mark { cursor: pointer; }
@@ -8121,7 +8158,7 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .expo-bar span { position: relative; padding-left: 6px; font-size: 12px; line-height: 18px; font-weight: 600; }
 .impact-list { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
 
-.impact-map-head { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.impact-map-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
 .impact-via { color: #fbbf24; font-size: 13px; }
 .impact-bars { display: grid; gap: 6px; margin: 6px 0 4px; }
 .impact-bar-row { display: grid; grid-template-columns: 96px 1fr 84px 150px; align-items: center; gap: 8px; font-size: 13px; }
@@ -8144,9 +8181,17 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .impact-kind.is-restriction { background: rgba(245,158,11,.2); color: #fcd34d; }
 .impact-kind.is-war { background: rgba(168,85,247,.22); color: #d8b4fe; }
 .impact-evidence { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; color: #cbd5e1; }
-.impact-also { flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
-.impact-also input { vertical-align: -2px; }
-.impact-route-picks { flex-wrap: wrap; gap: 6px; }
+.impact-also { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 14px; font-size: 13px; color: #cbd5e1; }
+.impact-also .shipping-panel-kicker { margin: 0; }
+.impact-also label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.impact-also input { margin: 0; accent-color: #38bdf8; }
+.impact-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.impact-controls label { display: flex; flex-direction: column; gap: 6px; color: #94a3b8; font-size: 11px; }
+.impact-controls .shipping-select { min-width: 0; width: 100%; }
+@media (max-width: 640px) { .impact-controls { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.shipping-sim-pane .impact-map-head .shipping-observed-type-controls { margin: 0; padding: 0; border: 0; }
+.shipping-sim-pane .shipping-callout:not(.warning):not(.info) { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.13); color: #e2e8f0; }
+.impact-route-picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .impact-route-picks .shipping-chip { cursor: pointer; border: 1px solid transparent; }
 .impact-route-picks .shipping-chip[aria-pressed="true"] { border-color: #f8fafc; }
 .impact-route-cp { margin: 10px 0; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; }
@@ -8197,7 +8242,40 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .flow-months button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 92px; padding: 6px 2px; background: rgba(30, 41, 59, .45); border: 1px solid transparent; border-radius: 6px; color: #cbd5e1; cursor: pointer; }
 .flow-months button:hover { border-color: #475569; }
 .flow-months button[aria-pressed="true"] { border-color: #38bdf8; background: rgba(56, 189, 248, .12); }
+.flow-voyage .shipping-kpi-grid.mix-pair-kpis:has(> :nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1200px) { .flow-voyage .shipping-kpi-grid.mix-pair-kpis:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .flow-voyage .shipping-kpi-grid.mix-pair-kpis:has(> :nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flow-liner-table .shipping-table { min-width: 0; }
+@media (max-width: 700px) { .flow-liner-table .shipping-table th, .flow-liner-table .shipping-table td { padding: 8px 5px; font-size: 11.5px; } }
+.flow-liner-head { margin: 14px 0 4px; font-size: 13px; color: #e2e8f0; }
 .flow-months i { display: block; width: 14px; background: #38bdf8; border-radius: 2px 2px 0 0; }
 .flow-months strong { font-size: 12px; color: #f1f5f9; }
 .flow-months small { font-size: 10.5px; color: #94a3b8; }
 @media (max-width: 700px) { .flow-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.flow-months.has-week { grid-template-columns: 1.4fr repeat(12, minmax(0, 1fr)); }
+.flow-months .flow-week { justify-content: center; border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .08); }
+@media (max-width: 700px) { .flow-months.has-week { grid-template-columns: repeat(6, minmax(0, 1fr)); } .flow-months .flow-week { grid-column: 1 / -1; min-height: 0; flex-direction: row; gap: 10px; padding: 8px; } }
+
+/* 글로벌 화물 흐름: 월별 물동량 막대 */
+.bflow-month-chart { margin: 10px 0 14px; }
+.bflow-month-max { font-size: 10.5px; color: #94a3b8; border-bottom: 1px solid rgba(148, 163, 184, .18); margin-top: 4px; }
+.bflow-month-bars { display: grid; gap: 2px; }
+.bflow-month-bars button { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; background: none; border: 0; color: #94a3b8; cursor: pointer; }
+.bflow-month-bars button > span { display: flex; align-items: flex-end; justify-content: center; height: 110px; border-bottom: 1px solid #334155; }
+.bflow-month-bars i { width: 100%; max-width: 24px; background: #38bdf8; border-radius: 4px 4px 0 0; }
+.bflow-month-bars .is-part i, .mix-legend .bflow-part-key { background: rgba(56, 189, 248, .14); box-shadow: inset 0 0 0 1px #38bdf8; }
+.bflow-month-bars button:hover > span, .bflow-month-bars button:focus-visible > span { background: rgba(148, 163, 184, .12); }
+.bflow-month-bars button[aria-pressed="true"] > span { background: rgba(251, 191, 36, .16); box-shadow: inset 0 0 0 1px #fbbf24; }
+.bflow-month-bars small { height: 30px; font-size: 10px; line-height: 14px; white-space: nowrap; overflow: visible; text-align: center; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; }
+.bflow-month-bars small b { font-weight: 600; color: #cbd5e1; }
+.bflow-month-bars button:hover::after, .bflow-month-bars button:focus-visible::after { content: attr(data-tip); position: absolute; z-index: 5; bottom: calc(100% + 4px); left: 0; padding: 5px 8px; background: #0b1220; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.bflow-month-bars button[data-side="left"]:hover::after, .bflow-month-bars button[data-side="left"]:focus-visible::after { left: auto; right: 0; }
+@media (max-width: 700px) { .bflow-month-bars button::after { max-width: 200px; white-space: normal !important; width: max-content; } }
+
+/* 시장 미시구조 › 대장주 → 납품사 (leader-suppliers.js) */
+.ls-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.ls-tile { padding: 10px 14px; border-radius: 10px; background: rgba(148, 163, 184, 0.08); }
+.ls-tile span { display: block; color: #94a3b8; font-size: 12.5px; }
+.ls-tile b { font-size: 19px; }
+@media (max-width: 640px) { .ls-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ls-src { color: #7dd3fc; }

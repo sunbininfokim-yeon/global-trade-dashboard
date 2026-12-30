@@ -2,6 +2,11 @@
   "USA": {
     "politics": "Congress OR White House OR Senate OR federal budget OR Supreme Court",
     "fed": "Federal Reserve OR FOMC OR Fed",
+    "media_types": [
+      {"id": "broadcast", "label": "방송", "domains": ["abcnews.com", "cbsnews.com", "nbcnews.com", "npr.org", "pbs.org", "bbc.com", "bbc.co.uk", "mprnews.org", "wbur.org", "aljazeera.com"]},
+      {"id": "print", "label": "신문·잡지", "domains": ["theguardian.com", "latimes.com", "bostonglobe.com", "ajc.com", "independent.co.uk", "newsweek.com", "time.com", "businessinsider.com", "theweek.com", "texastribune.org"]},
+      {"id": "magazine", "label": "시사 잡지·온라인", "domains": ["newrepublic.com", "thenation.com", "motherjones.com", "theintercept.com", "vox.com", "slate.com", "newyorker.com", "democracynow.org", "prospect.org", "nationalreview.com", "reason.com", "theamericanconservative.com"]}
+    ],
     "outlets": {
       "cnn.com": {"label": "CNN", "perspective": "center_left", "basis": "AllSides · 온라인 보도", "url": "https://www.allsides.com/news-source/cnn-media-bias", "news_only": true},
       "nytimes.com": {"label": "The New York Times", "perspective": "center_left", "basis": "AllSides · 온라인 보도", "url": "https://www.allsides.com/news-source/new-york-times", "news_only": true},

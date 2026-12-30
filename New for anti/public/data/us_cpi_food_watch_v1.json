@@ -1,8 +1,22 @@
 {
   "schema_version": "us-cpi-food-watch-v1",
   "country": "USA",
-  "status": "observed_no_alert",
-  "alerts": [],
+  "status": "watch",
+  "alerts": [
+    {
+      "id": "usda_shell_eggs",
+      "observation_id": "usda_ams_2843:2026-12-29",
+      "observed_on": "2026-12-29",
+      "published_at": null,
+      "expires_on_us_eastern": "2027-01-04",
+      "title_ko": "USDA 계란 도매가 +36.6% · 다음 발표에서 계란 CPI 확인",
+      "watch_ko": "USDA 전국 흰색 대란 도매가가 상승. 다음 CPI에서 소매 계란 가격도 같은 방향인지 확인.",
+      "interpretation": "external_price_watch_not_forecast",
+      "target_item_id": "eggs",
+      "target_cpi_reference_period": "2026-12",
+      "source_url": "https://mymarketnews.ams.usda.gov/viewReport/2843"
+    }
+  ],
   "external_prices": [
     {
       "id": "usda_shell_eggs",
@@ -24,12 +38,12 @@
         "source_url": "https://www.bls.gov/news.release/cpi.t02.htm"
       },
       "observation": {
-        "reference_date": "2026-12-22",
-        "prior_reference_date": "2026-12-21",
-        "cents_per_dozen": 39.89,
-        "prior_cents_per_dozen": 48.3,
-        "change_cents": -8.41,
-        "change_pct": -17.412
+        "reference_date": "2026-12-29",
+        "prior_reference_date": "2026-12-28",
+        "cents_per_dozen": 26.09,
+        "prior_cents_per_dozen": 19.1,
+        "change_cents": 6.99,
+        "change_pct": 36.5969
       }
     }
   ],
@@ -62,12 +76,12 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-18",
-          "published_on": "2026-12-21",
+          "reference_date": "2026-12-25",
+          "published_on": "2026-12-28",
           "prior_reference_date": null,
-          "price": 365.68,
-          "prior_price": 367.39,
-          "change_pct": -0.4654,
+          "price": 365.62,
+          "prior_price": 365.68,
+          "change_pct": -0.0164,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
         "alert": null
@@ -90,12 +104,12 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-12",
-          "published_on": "2026-12-16",
-          "prior_reference_date": "2026-12-05",
-          "price": 1.5948,
-          "prior_price": 1.62,
-          "change_pct": -1.5556,
+          "reference_date": "2026-12-19",
+          "published_on": "2026-12-23",
+          "prior_reference_date": "2026-12-12",
+          "price": 1.5774,
+          "prior_price": 1.5948,
+          "change_pct": -1.091,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
         "alert": null
@@ -118,19 +132,19 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-18",
-          "published_on": "2026-12-21",
+          "reference_date": "2026-12-25",
+          "published_on": "2026-12-28",
           "prior_reference_date": null,
-          "price": 68.31,
-          "prior_price": 69.97,
-          "change_pct": -2.3724,
+          "price": 64.49,
+          "prior_price": 68.31,
+          "change_pct": -5.5922,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
         "alert": {
-          "id": "usda_weekly:pork:2026-12-18",
+          "id": "usda_weekly:pork:2026-12-25",
           "target_reference_period": "2026-12",
           "direction": "down",
-          "expires_on_us_eastern": "2026-12-28",
+          "expires_on_us_eastern": "2027-01-04",
           "interpretation": "wholesale_watch_not_cpi_forecast"
         }
       },
@@ -150,17 +164,8 @@
           "estimated_weight_pct": 0.279,
           "basis": "dashboard_estimate_not_official_table_6"
         },
-        "status": "observed",
-        "observation": {
-          "reference_date": "2026-12-18",
-          "published_on": "2026-12-18",
-          "prior_reference_date": null,
-          "price": 120.22,
-          "prior_price": 118.64,
-          "change_pct": 1.3318,
-          "comparison": "prior_reporting_week_not_retail_cpi"
-        },
-        "alert": null
+        "status": "unavailable",
+        "diagnostic": "ValueError"
       },
       {
         "id": "butter",
@@ -190,21 +195,15 @@
         },
         "status": "observed",
         "observation": {
-          "reference_date": "2026-12-12",
-          "published_on": "2026-12-16",
-          "prior_reference_date": "2026-12-05",
-          "price": 1.3009,
-          "prior_price": 1.3398,
-          "change_pct": -2.9034,
+          "reference_date": "2026-12-19",
+          "published_on": "2026-12-23",
+          "prior_reference_date": "2026-12-12",
+          "price": 1.2874,
+          "prior_price": 1.293,
+          "change_pct": -0.4331,
           "comparison": "prior_reporting_week_not_retail_cpi"
         },
-        "alert": {
-          "id": "usda_weekly:butter:2026-12-12",
-          "target_reference_period": "2026-12",
-          "direction": "down",
-          "expires_on_us_eastern": "2026-12-22",
-          "interpretation": "wholesale_watch_not_cpi_forecast"
-        }
+        "alert": null
       }
     ],
     "retail_produce": {
@@ -229,12 +228,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 3.57,
-            "prior_price": 3.18,
+            "prior_price": 3.57,
             "ads": 88,
-            "prior_ads": 82,
-            "change_pct": 12.2642,
+            "prior_ads": 88,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -258,12 +257,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 1.21,
-            "prior_price": 1.15,
+            "prior_price": 1.21,
             "ads": 1910,
-            "prior_ads": 2268,
-            "change_pct": 5.2174,
+            "prior_ads": 1910,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -287,21 +286,15 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 2.99,
-            "prior_price": 2.66,
+            "prior_price": 2.99,
             "ads": 5198,
-            "prior_ads": 5351,
-            "change_pct": 12.406,
+            "prior_ads": 5198,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
-          "alert": {
-            "id": "usda_3324:red_seedless_grapes:2026-12-18",
-            "direction": "up",
-            "target_reference_period": "2026-12",
-            "expires_on_us_eastern": "2026-12-27",
-            "interpretation": "retail_promotion_watch_not_cpi_forecast"
-          }
+          "alert": null
         },
         {
           "id": "baby_carrots",
@@ -322,12 +315,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 1.51,
-            "prior_price": 1.48,
+            "prior_price": 1.51,
             "ads": 1806,
-            "prior_ads": 2051,
-            "change_pct": 2.027,
+            "prior_ads": 1806,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -351,12 +344,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 1.81,
-            "prior_price": 2.12,
+            "prior_price": 1.81,
             "ads": 3268,
-            "prior_ads": 2795,
-            "change_pct": -14.6226,
+            "prior_ads": 3268,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -380,12 +373,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 2.1,
-            "prior_price": 2.67,
+            "prior_price": 2.1,
             "ads": 3031,
-            "prior_ads": 2811,
-            "change_pct": -21.3483,
+            "prior_ads": 3031,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -409,12 +402,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 3.7,
-            "prior_price": 4.03,
+            "prior_price": 3.7,
             "ads": 5083,
-            "prior_ads": 2800,
-            "change_pct": -8.1886,
+            "prior_ads": 5083,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -438,21 +431,15 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 2.51,
-            "prior_price": 3.38,
+            "prior_price": 2.51,
             "ads": 6417,
-            "prior_ads": 3432,
-            "change_pct": -25.7396,
+            "prior_ads": 6417,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
-          "alert": {
-            "id": "usda_3324:russet_potatoes:2026-12-18",
-            "direction": "down",
-            "target_reference_period": "2026-12",
-            "expires_on_us_eastern": "2026-12-27",
-            "interpretation": "retail_promotion_watch_not_cpi_forecast"
-          }
+          "alert": null
         },
         {
           "id": "granny_smith_apples",
@@ -473,12 +460,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 1.81,
-            "prior_price": 1.78,
+            "prior_price": 1.81,
             "ads": 5819,
-            "prior_ads": 2318,
-            "change_pct": 1.6854,
+            "prior_ads": 5819,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -502,12 +489,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 4.08,
-            "prior_price": 3.62,
+            "prior_price": 4.08,
             "ads": 1754,
-            "prior_ads": 2513,
-            "change_pct": 12.7072,
+            "prior_ads": 1754,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
@@ -531,12 +518,12 @@
           "latest_pdf_url": "https://www.ams.usda.gov/mnreports/fvwretail.pdf",
           "status": "observed",
           "observation": {
-            "report_date": "2026-12-18",
+            "report_date": "2026-12-23",
             "price": 0.57,
-            "prior_price": 0.54,
+            "prior_price": 0.57,
             "ads": 990,
-            "prior_ads": 572,
-            "change_pct": 5.5556,
+            "prior_ads": 990,
+            "change_pct": 0.0,
             "comparison": "prior_advertised_week"
           },
           "alert": null
