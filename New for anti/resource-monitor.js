@@ -1236,7 +1236,8 @@
                     : `<p class="ec-empty">시설 정보를 불러오지 못했습니다. <button type="button" class="ec-filter" data-rm-fac="${esc(row.id)}">다시 시도</button></p>`}</div>`;
         }
         const series = X.facilitySeriesHtml(manifest, f, ui.months);
-        const own = f.owners?.length ? null : foundOwners[f.id];
+        const own = f.owners?.length ? null : foundOwners[f.id] || U.factOwner(f);
+        const split = U.splitOf(f, resolvedShards.get(f.country_iso3));
         const geo = geoState(f);
         const src = Object.values(manifest?.sources || {}).find((s) => s.dataset === f.source?.dataset);
         const metrics = (f.metrics || []).slice().sort((a, b) => (b.year || 0) - (a.year || 0));
@@ -1252,7 +1253,7 @@
             const c = metricCommodity(m, f);
             return `<tr${est ? ' class="is-est"' : ''}><td>${m.year == null ? esc(m.reporting_period ?? '미상') : `${esc(m.year)}${periodHtml(m.reporting_period)}`}</td>
                 <td class="rm-num">${fmt(m.value)} <em>${esc(m.unit)}</em>${est ? ' <span class="rm-est">추정</span>' : ''}${c ? `<br><span class="rm-dim">${esc(COMMODITY_KO[c] || c)}</span>` : ''}</td>
-                <td>${esc(m.basis)}${m.scope ? ` <span class="rm-dim">(${{ operator: '운영사 범위', project: '프로젝트 전체', mine: '광산 단위' }[m.scope] || esc(m.scope)})</span>` : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
+                <td>${m.kind === 'production' && split.has(`${m.year}|${m.value}`) ? `<span class="rm-warn">광산 ${split.get(`${m.year}|${m.value}`)}곳에 같은 값이 적혀 있어, 합계를 똑같이 나눈 값으로 보입니다. 이 광산만의 실적이 아닐 수 있습니다.</span><br>` : ''}${esc(m.basis)}${m.scope ? ` <span class="rm-dim">(${{ operator: '운영사 범위', project: '프로젝트 전체', mine: '광산 단위' }[m.scope] || esc(m.scope)})</span>` : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
         }).join('')}</tbody></table>`;
         const section = (kind, title, none, note = '') => {
             const list = metrics.filter((m) => m.kind === kind);
@@ -1272,7 +1273,7 @@
                 <div class="rm-kv"><span>상태</span><span>${f.update ? U.statusHtml(f.update) : esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}${f.phase_statuses?.length > 1 ? `<br><span class="rm-dim">단계별 원문: ${f.phase_statuses.map(esc).join(', ')}</span>` : ''}</span></div>
                 ${st.length ? `<div class="rm-kv"><span>개발 단계</span><span>${st.map((s) => esc(X.STAGE_KO[s] || s)).join(', ')}</span></div>` : ''}
                 <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : own?.operator ? `${esc(own.operator)} <span class="rm-dim">아래 소유주 출처 기준</span>` : '<span class="rm-dim">출처에 없음</span>'}</span></div>
-                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : own ? foundOwnerHtml(own) : '<span class="rm-dim">확보하지 못함</span>'}</span></div>
+                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : own ? foundOwnerHtml(own) : `<span class="rm-dim">확보하지 못함${U.triedKo(f, 'owners')}</span>`}</span></div>
                 ${f.detail?.parents_raw ? `<div class="rm-kv"><span>모회사</span><span>${esc(f.detail.parents_raw)}<br><span class="rm-dim">${esc(f.source?.release || '')} 자료 기준</span></span></div>` : ''}
                 ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
                 <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
@@ -1284,11 +1285,12 @@
                 ${f.detail?.projects?.length ? `<div class="rm-kv"><span>소속 프로젝트</span><span>${f.detail.projects.map((p) => esc(p.name)).join('<br>')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${f.update ? U.facilityHtml(f.update) : ''}
+                ${U.factsHtml(f)}
                 ${Z.siteHtml(f.id)}
                 ${F.policyHtml(f.country_iso3, f.commodities || [], nameOf)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
-                ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
-                ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
+                ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : `이 시설의 생산량을 확보하지 못했습니다(0이 아님).${U.triedKo(f, 'production')}`)}
+                ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : `이 시설의 매장량을 확보하지 못했습니다(0이 아님).${U.triedKo(f, 'reserves')}`)}
                 ${metrics.length ? '<p class="rm-small rm-dim">값과 단위는 출처 원문 그대로입니다. 정의가 다른 값은 더하지 않습니다.</p>' : ''}
                 ${unitsHtml(f)}
                 ${series}

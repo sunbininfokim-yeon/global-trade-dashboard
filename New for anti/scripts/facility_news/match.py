@@ -157,8 +157,15 @@ def _load(aliases: Dict[str, List[str]]) -> List[Target]:
     out: List[Target] = []
     path = DATA / "facility_owners_v1.json"
     found = json.loads(path.read_text(encoding="utf-8"))["facilities"] if path.exists() else {}
+    for path in sorted((DATA / "mine_facts").glob("???.json")):
+        for i, r in json.loads(path.read_text(encoding="utf-8"))["facilities"].items():
+            if r.get("owners") and i not in found:
+                found[i] = r
     for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
+        # The US and China keep owners in facility_details; their list rows are only stubs.
+        whole = {k: v for part in (DATA / "resource_monitor/facility_details" / path.stem).glob("*.json") for k, v in json.loads(part.read_text(encoding="utf-8")).items()}
         for f in json.loads(path.read_text(encoding="utf-8")):
+            f = {**f, **whole.get(f["id"], {})}
             core = core_of(f["name"])
             if not _ok(core) and f["id"] not in aliases:
                 continue
