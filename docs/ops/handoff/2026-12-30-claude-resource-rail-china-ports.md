@@ -15,7 +15,7 @@
 
 ## OpenStreetMap 선
 
-`rail_osm.py --zip ...`이 `china_osm_tracks_v1.json`을 쓴다. ODbL이라 별도 파일이고, 모듈이 노선 키로 합친다. 지킬 조건은 `SOURCES.md`에 있다. 모듈 주소를 `?v=5`로 올렸다.
+`rail_osm.py --zip ...`이 `china_osm_tracks_v1.json`을 쓴다. ODbL이라 별도 파일이고, 모듈이 노선 키로 합친다. 지킬 조건은 `SOURCES.md`에 있다. 모듈 주소를 `?v=6`으로 올렸다(`v=5`는 색을 바꾼 #1624가 썼다).
 
 | 노선 | 선 길이 | 없는 구간(직선) |
 |---|---|---|

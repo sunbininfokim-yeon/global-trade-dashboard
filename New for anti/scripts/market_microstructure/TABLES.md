@@ -93,9 +93,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | HK product | underlying | L | AUM USD | TV USD | impact |
 |------------|------------|--:|--------:|-------:|--------|
-| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 0.0 | indirect_swap |
-| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 0.0 | indirect_swap |
-| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 0.0 | indirect_swap |
+| 7709.HK CSOP SK Hynix Daily Max (2x) | 000660 | None | None | 201643194.09974194 | indirect_swap |
+| 7747.HK CSOP Samsung Electronics Daily Max (2x) | 005930 | None | None | 26840791.530625492 | indirect_swap |
+| 7347.HK CSOP Samsung Electronics Daily Max (-2x) | 005930 | None | None | 3201922.5002746843 | indirect_swap |
 
 | Crypto product | underlying | OI USD | 24h vol USD | funding | impact |
 |---------------|------------|-------:|------------:|--------:|--------|
@@ -140,9 +140,9 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | -204700000000.0 | 26.12.30 | observed |
-| retail | 595700000000.0 | 26.12.30 | observed |
-| institution | -392100000000.0 | 26.12.30 | observed |
+| foreign | -243800000000.0 | 26.12.30 | observed |
+| retail | 1150200000000.0 | 26.12.30 | observed |
+| institution | -929700000000.0 | 26.12.30 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +150,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 1.146 | 80.45 | 30.517 |
-| overseas | 25 | 0.006 | 0.42 | 0.158 |
-| sector | 8 | 0.183 | 12.82 | 4.862 |
-| single_stock | 16 | 0.09 | 6.31 | 2.394 |
+| index | 53 | 2.35 | 82.08 | 21.987 |
+| overseas | 25 | 0.017 | 0.58 | 0.154 |
+| sector | 8 | 0.313 | 10.93 | 2.929 |
+| single_stock | 16 | 0.184 | 6.41 | 1.718 |
 
 ## 10. Short interest
 

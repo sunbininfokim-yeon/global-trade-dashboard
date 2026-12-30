@@ -111,6 +111,12 @@ async function* changedRecords(db, since) {
 }
 
 const OVERLAP_MS = 6 * 3600 * 1000;
+// A saved cursor only has to cover commits still in flight when it was saved;
+// server calls are cut at 8s, so ten minutes is ample.
+const SAVED_OVERLAP_MS = 10 * 60 * 1000;
+// LDA cards read per lane and run. A backlog is worked off over several runs
+// instead of re-reading all of it from disk every night.
+const RUN_CARDS = 30000;
 const RECORD_CHUNK = 100;
 const LDA_SELECT = 'activity_id,record_id,description,issue_code,government_entities,' +
   'lobby_records(client_name,registrant_name,source_date,source_url,country_codes,' +
@@ -119,14 +125,14 @@ const LDA_SELECT = 'activity_id,record_id,description,issue_code,government_enti
 // Cursor for incremental runs: the saved progress point (source-record time
 // of the last card batch written; see lobby_card_cursor), less an overlap for
 // records committed late. Before the first save, fall back to the newest card.
-export async function changedCursor(db, changed, now = Date.now()) {
+export async function changedCursor(db, changed, now = Date.now(), source = 'lda') {
   if (changed === 'full') return null;
   if (changed !== 'auto') return new Date(changed).toISOString();
-  const saved = await db('rpc/lobby_card_cursor_get', { p_source: 'lda' }).catch(error => {
+  const saved = await db('rpc/lobby_card_cursor_get', { p_source: source }).catch(error => {
     if (error.status === 404) return null; // function not deployed yet
     throw error;
   });
-  if (typeof saved === 'string') return new Date(Math.min(Date.parse(saved), now) - OVERLAP_MS).toISOString();
+  if (typeof saved === 'string') return new Date(Math.min(Date.parse(saved), now) - SAVED_OVERLAP_MS).toISOString();
   const rows = await db('lobby_cards?' + new URLSearchParams({ select: 'updated_at', source: 'eq.lda', order: 'updated_at.desc', limit: '1' }));
   if (!rows.length) return null;
   return new Date(Math.min(Date.parse(rows[0].updated_at), now) - OVERLAP_MS).toISOString();
@@ -138,7 +144,7 @@ export function inList(ids) {
 }
 
 export async function loadCards(db, maxCards = 0, changedSince = null) {
-  const cards = [];
+  const cards = [], fara = [];
   const full = () => maxCards && cards.length >= maxCards;
   if (changedSince) {
     outer: for await (const records of changedRecords(db, changedSince)) {
@@ -163,10 +169,10 @@ export async function loadCards(db, maxCards = 0, changedSince = null) {
   const faraSelect = 'unit_id,record_id,grain,occurred_on,principal_country,principal_kind,recipient_branches,' +
     'review_status,detail,source,source_url,registrant_name,source_date';
   for await (const rows of pages(db, 'lobby_current_units', 'unit_id', faraSelect, { source: 'eq.fara' })) {
-    for (const row of rows) cards.push(faraCard(row));
-    if (full()) break;
+    for (const row of rows) fara.push(faraCard(row));
   }
-  return maxCards ? cards.slice(0, maxCards) : cards;
+  // The cap is on LDA; the few dozen FARA cards always come along.
+  return (maxCards ? cards.slice(0, maxCards) : cards).concat(fara);
 }
 
 // Vector scope (storage): every card from the last two years, and older cards
@@ -279,17 +285,22 @@ async function splitRetry(rpc, name, rows, floor, wait, tries = 2) {
 export const upsertVectors = (rpc, rows, wait = sleep) => splitRetry(rpc, 'lobby_upsert_card_vectors', rows, 1, wait);
 export const upsertCards = (rpc, rows, wait = sleep) => splitRetry(rpc, 'lobby_upsert_cards', rows, 25, wait);
 
-async function saveCursor(rpc, batch, cursor) {
+async function saveCursor(rpc, batch, cursor, source) {
   const last = batch.findLast(c => c.record_at);
   if (!last || last.record_at === cursor) return cursor;
-  await rpc('lobby_card_cursor_set', { p_source: 'lda', p_at: last.record_at });
+  await rpc('lobby_card_cursor_set', { p_source: source, p_at: last.record_at });
   return last.record_at;
 }
 
+// Two lanes, each with its own cursor. 'cards' stores the cards (themes,
+// countries and agencies come from rules, no Gemini); 'vectors' embeds texts
+// that have no vector yet. When Gemini is unavailable (e.g. HTTP 402, credits
+// used up) only the vectors lane waits, and later resumes where it stopped.
 // record_at is the source record's updated_at (changed mode only). After each
 // batch the cursor moves to the record time of the batch's last card; a run
 // that runs out of time stops between batches and the next run resumes there.
-export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null, wait = sleep, pauseMs = 0 } = {}) {
+export async function write(db, cards, since, key, { deadline = Infinity, startedAt = null, wait = sleep, pauseMs = 0, lane = 'cards' } = {}) {
+  const source = lane === 'vectors' ? 'lda-vectors' : 'lda';
   const rpc = (name, args) => db('rpc/' + name, args).catch(error => {
     if (error.status === 404) throw Error(`Supabase function ${name} is not deployed; see docs/ops/lobbying-vectors.md`);
     throw error;
@@ -301,22 +312,27 @@ export async function write(db, cards, since, key, { deadline = Infinity, starte
     if (Date.now() > deadline) return stop('time budget');
     const batch = cards.slice(i, i + 500);
     try {
-      await upsertCards(rpc, batch.map(({ embed_text, record_at, ...card }) => card), wait);
-      cardsWritten += batch.length;
-      vectorsWritten += await writeVectors(rpc, batch, since, key, wait);
-      cursor = await saveCursor(rpc, batch, cursor);
+      if (lane === 'vectors') vectorsWritten += await writeVectors(rpc, batch, since, key, wait);
+      else {
+        await upsertCards(rpc, batch.map(({ embed_text, record_at, ...card }) => card), wait);
+        cardsWritten += batch.length;
+      }
+      cursor = await saveCursor(rpc, batch, cursor, source);
       if (pauseMs && i + 500 < cards.length) await wait(pauseMs);
     } catch (error) {
       // Still timing out after the retries: keep what is saved, the cursor
       // points at the last whole batch and the next run starts there.
       if (error.status === 500) return stop('database timeouts');
+      if (lane === 'vectors' && PROVIDER_ERROR.test(error.message)) return stop(error.message);
       throw error;
     }
   }
   // A whole read (full mode) covers every record changed before it started.
-  if (startedAt) cursor = await rpc('lobby_card_cursor_set', { p_source: 'lda', p_at: startedAt });
+  if (startedAt) cursor = await rpc('lobby_card_cursor_set', { p_source: source, p_at: startedAt });
   return { cards_written: cardsWritten, vectors_written: vectorsWritten, complete: true, cursor };
 }
+
+const PROVIDER_ERROR = /^Embedding provider/;
 
 async function writeVectors(rpc, batch, since, key, wait) {
   let vectorsWritten = 0;
@@ -345,19 +361,35 @@ function markdown(report) {
       lines.push(`| ${theme} | ${r.overlap_1536} / ${r.overlap_768} / ${r.overlap_256} | ${r.keyword_agree_1536} / ${r.keyword_agree_768} / ${r.keyword_agree_256} |`);
   }
   if (report.write) lines.push('', `- written: ${JSON.stringify(report.write)}`);
+  if (report.vectors) lines.push(`- vectors: ${JSON.stringify(report.vectors)}`);
   return lines.join('\n') + '\n';
+}
+
+export async function vectorsLane(db, args, key, deadline, options, probe = embed) {
+  if (!key) return { skipped: 'no Gemini key' };
+  // One tiny call first: do not read the backlog if Gemini will refuse it.
+  try { await probe(['lobbying'], 'RETRIEVAL_DOCUMENT', DIMENSIONS, key); }
+  catch (error) {
+    if (PROVIDER_ERROR.test(error.message)) return { skipped: error.message };
+    throw error;
+  }
+  const since = await changedCursor(db, args.changed, Date.now(), 'lda-vectors');
+  const cards = await loadCards(db, args.maxCards || (since ? RUN_CARDS : 0), since);
+  return write(db, cards, args.since, key, { ...options(since), deadline, lane: 'vectors' });
 }
 
 export async function main(argv = process.argv.slice(2)) {
   if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REF !== 'refs/heads/main') throw Error('Production data access is main-only');
   const args = parseArgs(argv);
   const key = process.env.GEMINI_API_KEY;
-  if (args.mode !== 'measure' && !key) throw Error('Missing Gemini credentials');
+  if (args.mode === 'sample' && !key) throw Error('Missing Gemini credentials');
   const db = database();
   const startedAt = new Date().toISOString();
-  const deadline = Date.now() + args.budgetMinutes * 60000;
+  const startMs = Date.now();
+  const deadline = startMs + args.budgetMinutes * 60000;
   const changedSince = await changedCursor(db, args.changed);
-  const cards = await loadCards(db, args.maxCards, changedSince);
+  const maxCards = args.maxCards || (args.mode === 'write' && changedSince ? RUN_CARDS : 0);
+  const cards = await loadCards(db, maxCards, changedSince);
   const report = { generated_at: new Date().toISOString(), mode: args.mode, changed_since: changedSince, measure: measure(cards, args.since) };
   if (args.mode === 'sample') {
     const sample = pickSample(cards.filter(c => c.occurred_on >= args.since), args.sample);
@@ -367,8 +399,20 @@ export async function main(argv = process.argv.slice(2)) {
     report.sample_size = sample.length;
     report.dimensions = compareDims(sample, docs, Object.fromEntries(themes.map((t, i) => [t, truncate(queries[i], queries[i].length)])));
   }
-  if (args.mode === 'write') report.write = await write(db, cards, args.since, key,
-    { deadline, pauseMs: args.pauseSeconds * 1000, startedAt: changedSince === null && !args.maxCards ? startedAt : null });
+  if (args.mode === 'write') {
+    const options = since => ({ pauseMs: args.pauseSeconds * 1000, startedAt: since === null && !args.maxCards ? startedAt : null });
+    // First run of the vectors lane: it starts where the cards lane is now.
+    if (args.changed === 'auto' && !await db('rpc/lobby_card_cursor_get', { p_source: 'lda-vectors' })) {
+      const at = await db('rpc/lobby_card_cursor_get', { p_source: 'lda' });
+      if (at) await db('rpc/lobby_card_cursor_set', { p_source: 'lda-vectors', p_at: at });
+    }
+    report.write = await write(db, cards, args.since, key, { ...options(changedSince), deadline: startMs + args.budgetMinutes * 36000 });
+    report.vectors = report.write.stopped === 'database timeouts' ? { skipped: 'database timeouts' }
+      : await vectorsLane(db, args, key, deadline, options);
+    // Cards are safe, so the run succeeds; the waiting vectors stay visible.
+    const waiting = report.vectors.skipped || report.vectors.stopped;
+    if (waiting) console.log(`::warning title=Lobbying vectors waiting::${waiting}`);
+  }
   // A run that saved nothing is a failure; one cut short is progress.
   if (report.write && !report.write.complete && !report.write.cards_written) process.exitCode = 1;
   mkdirSync(args.out, { recursive: true });

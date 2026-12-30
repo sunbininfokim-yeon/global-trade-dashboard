@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-SCORE-20261230 | 항만 예보·혼잡도 사후 채점과 실제 입항 비교 | claude | port_score.py·country_ports.yml·상세 화면·시험 | claude/port-forecast-score | review | #1623 후속 · 종합 엔진 제외 |
 | PORT-BOARD-20261230 | 항만 목록 비교와 기상·혼잡도 상세 시각화 | codex | resource-monitor.js·상세 화면·CSS·항만 시험 | codex/port-board-20261230 | review | #1616 후속 · 항만 126곳 |
 | PORT-QUEUE-20261229 | 추가 지역 선박자료·혼잡도·사후검증 | codex | 항만 수집·엔진·화면·시험 | codex/port-queue-20261229 | review | #1602 AIS 반복 관측·선석 처리량·예측 검증, country_ports.yml 1개 예외 |
 | PORT-COVER-20261229 | 6개국 항만 대체 자료 및 확보율 | codex | 항만 수집·화면·시험·자료 | codex/port-source-coverage-20261229 | review | #1600 후속 |

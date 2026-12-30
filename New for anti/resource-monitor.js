@@ -77,20 +77,24 @@
     const TYPES = {
         oil_gas_field: { ko: '유전·가스전', color: [251, 191, 36] },
         oil_refinery: { ko: '정유소', color: [129, 140, 248] },
-        coal_mine: { ko: '석탄광', color: [148, 163, 184] },
+        coal_mine: { ko: '석탄광', color: [241, 245, 249] },
         ore_mine: { ko: '철광석 광산', color: [234, 88, 12] },
         metal_mine: { ko: '금속 광산', color: [45, 212, 191] },
         smelter: { ko: '제련소', color: [244, 114, 182] },
         processing_plant: { ko: '가공공장', color: [167, 139, 250] },
         refinery: { ko: '금속 정제시설', color: [232, 121, 249] },
-        steel_plant: { ko: '제철소', color: [56, 189, 248] },
+        steel_plant: { ko: '제철소', color: [190, 242, 100] },
     };
     // Smelters, metal refineries and processing plants, picked together from the menu.
     const METAL_PLANT = ['smelter', 'refinery', 'processing_plant'];
     const typeHits = (want, t) => want === t || (want === 'metal_plant' && METAL_PLANT.includes(t));
     const typeKo = (t) => (t === 'metal_plant' ? '제련·가공시설' : typeName(t));
     const typeName = (t) => TYPES[t]?.ko || t;
-    const typeColor = (t) => TYPES[t]?.color || [203, 213, 225];
+    const GAS = [56, 189, 248]; // as the gas pipelines; no facility type may use it
+    const typeColor = (t) => (t === 'oil_gas_field' && ui.commodity === 'gas' ? GAS : TYPES[t]?.color || [203, 213, 225]);
+    // A field with gas and no oil takes the gas colour next to oil fields.
+    const gasOnly = (f) => f.facility_type === 'oil_gas_field' && f.commodities?.includes('gas') && !f.commodities.includes('oil');
+    const pointColor = (f) => (gasOnly(f) ? GAS : typeColor(f.facility_type));
 
     const STATUS_KO = {
         operating: '가동', development: '개발 중', discovered: '발견', shut_in: '생산 중단',
@@ -125,6 +129,7 @@
     };
     const MAPPABLE = new Set(['ok', 'near_border', 'offshore_ok']);
     const REVIEW_LINE = [251, 146, 60];
+    const POINT_EDGE = [8, 13, 26, 255];
 
     const PAGE = 60;
 
@@ -628,22 +633,23 @@
                 radiusUnits: 'pixels',
                 lineWidthUnits: 'pixels',
                 getPosition: (f) => [f.location.lon, f.location.lat],
-                getRadius: (f) => (f.id === ui.facilityId ? 8 : f.id === ui.hoverId ? 6.5 : regionsOnly() ? 3.2 : 4.5),
+                getRadius: (f) => (f.id === ui.facilityId ? 7 : f.id === ui.hoverId ? 5.5 : pts.length > 1000 ? 2.6 : 3.4),
                 getFillColor: (f) => {
-                    const [r, g, b] = typeColor(f.facility_type);
                     // Approximate positions are drawn hollow: the point is a
                     // district/cluster representative, not the pit or plant.
-                    return f.location.accuracy === 'exact' ? [r, g, b, 225] : [r, g, b, 45];
+                    return f.location.accuracy === 'exact' ? [...pointColor(f), 255] : POINT_EDGE;
                 },
                 getLineColor: (f) => {
                     if (f.id === ui.facilityId) return [255, 255, 255, 255];
                     if (isReview(f)) return [...REVIEW_LINE, 255];
-                    return [...typeColor(f.facility_type), 255];
+                    // A dark edge keeps each point apart from the region shade and its neighbours.
+                    return f.location.accuracy === 'exact' ? POINT_EDGE : [...pointColor(f), 255];
                 },
-                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 2.2 : 1.2),
+                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 1.8 : f.location.accuracy === 'exact' ? 0.8 : 1.3),
                 updateTriggers: {
-                    getRadius: [ui.facilityId, ui.hoverId, regionsOnly()],
-                    getLineColor: [ui.facilityId],
+                    getRadius: [ui.facilityId, ui.hoverId, pts.length > 1000],
+                    getFillColor: [ui.commodity],
+                    getLineColor: [ui.facilityId, ui.commodity],
                     getLineWidth: [ui.facilityId],
                 },
             }));
@@ -1026,7 +1032,7 @@
         const geo = geoState(f);
         const m = latestMetric(f, 'production');
         return `<li><button type="button" class="rm-fac${f.id === ui.facilityId ? ' is-on' : ''}" data-rm-fac="${esc(f.id)}">
-            <span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>
+            <span class="rm-dot" style="--c:rgb(${pointColor(f).join(',')})"></span>
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span>
                 <span class="rm-fac-sub">${esc(typeKo(f.facility_type))} · ${esc(STATUS_KO[f.status] || f.status)}${f.operator ? ` · ${esc(f.operator)}` : ''}${m ? ` · ${fmt(m.value)} ${esc(m.unit)} (${m.year})` : ''}</span></span>
             ${f._via ? `<span class="rm-badge rm-badge-via" title="${esc(REASON_KO[f._via.relation] || '')}">${esc(nameOf(f._via.owner))} 시설</span>` : ''}
@@ -1311,7 +1317,7 @@
                 <button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button>
             </div>
             <div class="rm-detail">
-                <p class="rm-type"><span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>${esc(typeKo(f.facility_type))} · ${(f.commodities || []).map((c) => esc(COMMODITY_KO[c] || c)).join(', ')}</p>
+                <p class="rm-type"><span class="rm-dot" style="--c:rgb(${pointColor(f).join(',')})"></span>${esc(typeKo(f.facility_type))} · ${(f.commodities || []).map((c) => esc(COMMODITY_KO[c] || c)).join(', ')}</p>
                 <h3>${esc(f.name)}</h3>
                 ${conflictLink(f.country_iso3, f.id)}
                 <div class="rm-kv"><span>상태</span><span>${f.update ? U.statusHtml(f.update) : esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}${f.phase_statuses?.length > 1 ? `<br><span class="rm-dim">단계별 원문: ${f.phase_statuses.map(esc).join(', ')}</span>` : ''}</span></div>
@@ -1374,7 +1380,7 @@
         } else if (ui.iso) {
             const present = new Set(facilitiesFor(ui.iso).map((f) => f.facility_type));
             el.innerHTML = `<div class="rm-leg">
-                ${regionsOnly() ? G.legendHtml() : ''}${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
+                ${regionsOnly() ? G.legendHtml() : ''}${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}${ui.commodity !== 'gas' && facilitiesFor(ui.iso).some(gasOnly) ? `<span><i class="rm-dot" style="--c:rgb(${GAS.join(',')})"></i>가스전(가스만)</span>` : ''}
                 <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사·정확도 미상 위치</span>
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}

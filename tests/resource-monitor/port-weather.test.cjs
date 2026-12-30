@@ -48,7 +48,8 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     assert.deepEqual([...p.coordinates], data.ports.port1374.point);
     const site = X.peek('port_weather_v1.json').ports[p.portid];
     site.hours = Array.from({length:222}, () => [4, 7, 8000, 1, 5, 0, 0, []]);
-    const summary = () => X.wxSummary([p], 'weather');
+    // The port rows only: the score box above them has its own test.
+    const summary = () => X.wxSummary([p], 'weather').replace(/<details class="rm-score">[^]*?<\/details>/, '');
     const detail = () => X.wxDetails(p, 'weather');
     site.hours[72] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
     site.hours[120] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
@@ -493,5 +494,32 @@ test('Port board filters reflect live grades and show separate weather and conge
         assert.doesNotMatch(draw(),/data-rm-wday="7"/);
     } finally {
         file.ports.port1195=saved;
+    }
+});
+
+test('Forecast scores show counts, pending dates and nothing without a score file', async () => {
+    const file = X.peek('port_score_v1.json');
+    assert.equal(file.schema, 'port_score_v1');
+    const saved = { ...file };
+    const ports = X.wxPorts();
+    try {
+        Object.assign(file, {
+            since: '2026-12-28', stations: 20, stage: [],
+            wind: [{ lead: 1, n: 40, error: 1.23, same: 39, events: 0, hits: 0, false: 0 }],
+            calls: { ports: 6, through: '2026-12-25', roughHours: 12, rough: { days: 14, calls: 21, usual: 106.1 }, partly: { days: 2, calls: 3, usual: 9 } },
+            queue: [], ports: { port816: { wind: [], stage: [{ lead: 3, n: 4, same: 2, hits: 1, events: 2, false: 0 }] } },
+        });
+        const html = X.wxSummary(ports, 'weather');
+        assert.match(html, /1일 전<\/td><td>1\.2 m\/s<\/td><td>40번 중 39번<\/td><td>없었음/);
+        assert.match(html, /7일 전<\/td><td>01\/04부터/);
+        assert.match(html, /80% 적음/);
+        assert.doesNotMatch(html, /그보다 짧았던 날|혼잡도 · 7일 뒤 척수/); // too few ships to compare, no replay
+        assert.doesNotMatch(X.wxSummary(ports, 'coal'), /rm-score/);
+        assert.match(X.wxDetails(ports.find((p) => p.portid === 'port816'), 'weather'), /이 항만의 예보 성적/);
+        assert.doesNotMatch(X.wxDetails(ports.find((p) => p.portid === 'port154'), 'weather'), /이 항만의 예보 성적/);
+        file.schema = 'other';
+        assert.doesNotMatch(X.wxSummary(ports, 'weather'), /rm-score/);
+    } finally {
+        Object.assign(file, saved);
     }
 });

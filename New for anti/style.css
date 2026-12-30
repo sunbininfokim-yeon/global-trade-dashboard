@@ -142,7 +142,20 @@ body {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
 }
 
-.menu-item:hover .dropdown {
+/* (hover: hover) excludes touch: a tap there can make :hover match with no
+   mouseleave to ever clear it, so the rule would apply but never un-apply --
+   confirmed stuck on even after the JS below removes .is-open. Touch instead
+   toggles .is-open explicitly (app.js, navIsTouch), which is the only thing
+   that controls visibility there. */
+@media (hover: hover) {
+    .menu-item:hover .dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+.menu-item.is-open .dropdown {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
