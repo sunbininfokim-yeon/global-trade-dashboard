@@ -52,6 +52,20 @@ ROUTES = [
     ("south-novorossiysk", "south", "쿠즈바스 → 노보로시스크", "우랄·볼가 경유", SOUTH, "port833", "노보로시스크"),
     ("south-tuapse", "south", "쿠즈바스 → 투압세", "우랄·볼가 경유", SOUTH, "port1326", "투압세"),
 ]
+# Coal that does not start in Kuzbass. These rows carry an origin of their own.
+# Elga's railway to the Sea of Okhotsk is not in Natural Earth: rail_osm.py has
+# its line, and PortWatch has no port there, so `port` is None.
+UNSURE = "이 탄광의 석탄이 이 항으로 가는지는 확인하지 못함"
+MORE = [
+    {"key": "elga-okhotsk", "group": "east", "name_ko": "엘가 → 엘가항(오호츠크해)", "via_ko": "태평양철도(엘가 전용선)", "via": None, "port": None, "port_ko": "엘가항(오호츠크해)",
+     "start": "gem-gcmt:M0794", "start_ko": "엘가 탄광(야쿠티아)", "rule_ko": "이 철도가 시작하는 탄광"},
+    {"key": "yakutia-vanino", "group": "east", "name_ko": "남야쿠티아 → 바니노", "via_ko": "틴다·바이칼-아무르 철도(BAM) 경유", "via": ["Tynda", "Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
+     "start": "gem-gcmt:M1265", "start_ko": "이나글린스카야 탄광(야쿠티아)", "rule_ko": f"네륜그리 일대에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳. {UNSURE}"},
+    {"key": "buryatia-vanino", "group": "east", "name_ko": "부랴티아 → 바니노", "via_ko": "치타·하바롭스크 경유", "via": ["Chita", "Skovorodino", "Svobodnyy", "Khabarovsk", "Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
+     "start": "gem-gcmt:M0783", "start_ko": "투그누이 탄광(부랴티아)", "rule_ko": f"부랴티아 일대에서 생산량이 가장 큰 탄광. {UNSURE}"},
+    {"key": "khakassia-vostochny", "group": "east", "name_ko": "하카시야 → 보스토치니", "via_ko": "아바칸·타이셰트·시베리아 횡단철도", "via": ["Abakan", *TRANSSIB[2:]], "port": "port1374", "port_ko": "보스토치니",
+     "start": "gem-gcmt:M0790", "start_ko": "체르노고르스크 탄광(하카시야)", "rule_ko": f"하카시야에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳. {UNSURE}"},
+]
 GROUPS = {"east": "동행", "west": "서행", "south": "남행"}
 
 
@@ -214,6 +228,29 @@ def build(rail, places, admin, ports, facilities):
             "port": {"id": port_id, "name": port["name"], "name_ko": port_ko, "at": port["coordinates"]},
             "km": round(length(path)), "gaps": gaps, "path": [[round(x, 3), round(y, 3)] for x, y in thin.coords],
         })
+    mines = {f["id"]: f for f in facilities}
+    for r in MORE:
+        mine = mines[r["start"]]
+        spot = (mine["location"]["lon"], mine["location"]["lat"])
+        port = port_rows.get(r["port"]) or {"name": None, "coordinates": None}
+        row = {
+            **{k: r[k] for k in ("key", "group", "name_ko", "via_ko", "via")},
+            "origin": {"name_ko": r["start_ko"], "facility_id": mine["id"], "facility": mine["name"], "at": list(spot), "source": mine["source"]["dataset"], "rule_ko": r["rule_ko"]},
+            "port": {"id": r["port"], "name": port["name"], "name_ko": r["port_ko"], "at": port["coordinates"]},
+            "line_status": "no_track", "km": None, "gaps": [], "path": [],
+        }
+        if r["port"]:
+            first, first_gap = nearest(main, spot)
+            end, end_gap = nearest(main, port["coordinates"])
+            stops, path = [first, *(snap(n)[0] for n in r["via"]), end], [first]
+            for a, b in zip(stops, stops[1:]):
+                path += shortest(graph, a, b)[1:]
+            path = trim(path)
+            gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."}
+                    for name, gap in ((r["start_ko"], first_gap), (f"{r['port_ko']}항", end_gap)) if gap > GAP_KM]
+            row |= {"line_status": "partial" if gaps else "drawn", "km": round(length(path)), "gaps": gaps,
+                    "path": [[round(x, 3), round(y, 3)] for x, y in LineString(path).simplify(TOLERANCE).coords]}
+        routes.append(row)
     value, year = output_mt(origin)
     return {
         "schema_version": "resource_rail_v1",
