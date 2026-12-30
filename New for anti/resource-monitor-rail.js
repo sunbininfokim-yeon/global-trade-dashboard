@@ -47,7 +47,8 @@
     const joinTracks = (data, tracks) => data.routes.forEach((r) => {
         const t = tracks?.routes[r.key];
         if (!t) return;
-        Object.assign(r, t.adds_to_line ? { more: [t.path], km: r.km + t.km } : { path: t.path, km: t.km },
+        // `base_from`: where a branch from the mine meets the route's own line; t.km is the change in length.
+        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from), more: [t.path], km: r.km + t.km } : { path: t.path, km: t.km },
             { gaps: t.gaps, line_status: t.line_status, tracks });
     });
     const loadBundle = (b) => {
