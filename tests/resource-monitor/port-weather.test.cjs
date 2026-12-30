@@ -40,7 +40,7 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     assert.doesNotMatch(X.portHtml(p, [], 'coal', 'coal'), /rm-wx-values/);
 });
 
-test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and expiry', async () => {
+test('weather menu shows the hour now, the worst hour of a coming day, gaps and expiry', async () => {
     hour = start;
     await X.loadPorts();
     const p = X.wxPorts().find((s) => s.portid === 'port1374');
@@ -51,22 +51,33 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     // The port rows only: the score box above them has its own test.
     const summary = () => X.wxSummary([p], 'weather').replace(/<details class="rm-score">[^]*?<\/details>/, '');
     const detail = () => X.wxDetails(p, 'weather');
-    site.hours[72] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
-    site.hours[120] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
-    site.hours[168] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
-    site.hours[169] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
+    // Coming days are calendar days in KST; at() finds an hour of one of them.
+    const at = (day, h) => (Math.floor((hour + 32400) / 86400) + day) * 24 + h - (hour + 32400) / 3600;
+    const day7 = at(7, 0);
+    site.hours[at(3, 5)] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
+    site.hours[at(5, 5)] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
+    site.hours[day7 - 1] = [30, 40, 5000, 6, 7, 3, 3, ['wind']]; // 23:00 the day before
     assert.match(summary(), /현재.*7일 후/s);
-    assert.match(summary(), /보스토치니.*영향 낮음.*어려움/s);
-    assert.doesNotMatch(summary(), /중단 위험|풍속|파주기/);
+    assert.doesNotMatch(summary(), /중단 위험/);
+    site.hours[day7] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
+    site.hours[day7 + 23] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
+    assert.match(summary(), /보스토치니.*영향 낮음.*중단 위험<small>일부 시간/s);
+    assert.doesNotMatch(summary(), /풍속|파주기/);
     const days = detail().split('<details class="rm-wx-day">').slice(1).map(d => d.split('</details>')[0]);
     assert.equal(days.length, 7);
-    assert.match(days[2], /3일 후.*주의.*8 m\/s/s);
+    assert.match(days[2], /3일 후.*주의.*가장 나쁠 때.*8 m\/s/s);
     assert.match(days[4], /5일 후.*어려움.*11 m\/s/s);
-    assert.match(days[6], /7일 후.*어려움.*영향 낮음.*이후 24시간 최고.*중단 위험/s);
+    assert.match(days[6], /7일 후.*중단 위험.*가장 나쁠 때.*18 m\/s/s);
+    assert.doesNotMatch(days.join(''), /\d시(?!간)|\d시간/); // no clock times or hour counts after today
+    for (let h = 0; h < 12; h++) site.hours[day7 + h][5] = 2;
+    assert.match(summary(), /중단 위험<small>하루 대부분/);
+    for (let h = 0; h < 12; h++) site.hours[day7 + h][5] = 0;
     hour += 3600;
     assert.match(summary(), /중단 위험/);
-    site.hours[169][5] = null;
-    assert.match(summary(), /판단 보류/);
+    site.hours[day7 + 23][5] = null;
+    assert.match(summary(), /판단 보류/); // the rest of the day is calm, but an hour is missing
+    site.hours[day7 + 9][5] = 2;
+    assert.match(summary(), /어려움<small>일부 시간/); // a bad hour counts even beside a gap
     site.hours.length = 72;
     assert.match(summary(), /판단 보류/);
     assert.match(detail(), /7일 후[^]*판단 보류/);
@@ -482,7 +493,7 @@ test('Port board filters reflect live grades and show separate weather and conge
         assert.match(summary(),/data-port-risk="true" data-port-grade="4"/);
         assert.match(summary(),/중국 CHN/);
         assert.match(summary(),/테스트 &lt;항만&gt;/);
-        assert.match(summary(),/현재 접안.*7일 후 접안.*혼잡도/s);
+        assert.match(summary(),/현재 접안.*7일 후 하루.*혼잡도/s);
         assert.match(draw(),/data-rm-wday="3"/);
         assert.match(draw(),/data-rm-forecast-day="7"/);
         assert.match(draw(),/최근 2회 관측/);
@@ -522,4 +533,21 @@ test('Forecast scores show counts, pending dates and nothing without a score fil
     } finally {
         Object.assign(file, saved);
     }
+});
+
+test('Weather source links open the grid cell and model the port uses', async () => {
+    await X.loadPorts();
+    const ports = X.peek('port_weather_v1.json').ports;
+    const links = (id) => [...X.wxDetails(X.wxPorts().find((p) => p.portid === id), 'weather').split('rm-wx-src')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)]
+        .map((m) => new URL(m[1].replace(/&amp;/g, '&')));
+    const [id, site] = Object.entries(ports).find(([, s]) => s.station && s.sea_grid && s.waveModel !== 'meteofrance_wave');
+    const [air, sea, metar] = links(id);
+    assert.equal(Number(air.searchParams.get('latitude')), site.air_grid[1]);
+    assert.equal(Number(sea.searchParams.get('longitude')), site.sea_grid[0]);
+    assert.equal(sea.searchParams.get('models'), 'ecmwf_wam');
+    assert.equal(air.hash + sea.hash, '#api_response#api_response');
+    assert.equal(metar.searchParams.get('ids'), site.station.code);
+    const [other] = Object.entries(ports).find(([, s]) => s.waveModel === 'meteofrance_wave' && !s.station);
+    assert.equal(links(other).length, 2);
+    assert.equal(links(other)[1].searchParams.get('models'), 'meteofrance_wave');
 });

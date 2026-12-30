@@ -21,7 +21,7 @@
         ${permitsOf(r).map(p=>`<div>${link(p, permitLabel(p))}</div>`).join('')}</article>`;
     const monthOf = r => r.date?.slice(0,7) || '상시 자료';
     const topics = {all:'전체 주제', ccus:'포집·운송·저장·활용', ep:'탐사·생산', policy:'정책·규제', outlook:'에너지 전망'};
-    const regions = {USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국',EU:'EU','세계':'세계'};
+    const regions = {USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국',CHN:'중국',IND:'인도',SAU:'사우디아라비아',DEU:'독일',DNK:'덴마크',NLD:'네덜란드',ISL:'아이슬란드',CHL:'칠레',EU:'EU','세계':'세계'};
     const draft = (month,topic,region,rows) => {
         if (!/^\d{4}-\d{2}$/.test(month)) return '<p class="rm-small">자료 기준 월을 선택하면 월보 초안을 내려받을 수 있습니다.</p>';
         if (!rows.length) return '<p class="rm-small">선택한 조건에 해당하는 자료가 없습니다.</p>';

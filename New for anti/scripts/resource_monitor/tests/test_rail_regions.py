@@ -128,7 +128,7 @@ class OsmTest(unittest.TestCase):
 
     def test_nothing_else_is_in_the_file_and_it_is_in_nothing_else(self):
         for key, t, r in self.rows:
-            self.assertEqual(set(t), {"line_status", "km", "gaps", "railways", "adds_to_line", "path"})
+            self.assertEqual(set(t), {"line_status", "km", "gaps", "railways", "adds_to_line", "base_from", "path"})
             self.assertEqual(bool(r["path"]), t["adds_to_line"], key)
         for _, base in self.files:
             self.assertNotIn("OpenStreetMap", (DATA / "resource_rail" / base).read_text(encoding="utf-8"))
@@ -136,6 +136,12 @@ class OsmTest(unittest.TestCase):
     def test_ends_are_near_or_reported(self):
         for key, t, r in self.rows:
             said = {g["at"]: g["km"] for g in t["gaps"]}
+            if t["base_from"] or not t["railways"]:  # a branch: mine to the route's own line
+                self.assertLess(rail.km(t["path"][-1], r["path"][t["base_from"]]), 0.1)
+                gap, name = rail.km(t["path"][0], r["origin"]["at"]), r["origin"]["name_ko"]
+                self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (key, gap))
+                self.assertTrue(gap < rail.km(r["path"][0], r["origin"]["at"]))
+                continue
             begin = ("노선 중간", r["path"][-1]) if t["adds_to_line"] else (r["origin"]["name_ko"], r["origin"]["at"])
             for (name, at), end in ((begin, t["path"][0]), ((rail.port_label(r["port"]["id"], r["port"]["name_ko"]), r["port"]["at"]), t["path"][-1])):
                 if at is None:  # no port on record: nothing to measure to
