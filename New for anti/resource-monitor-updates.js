@@ -161,7 +161,7 @@
         if (!x?.operators) return '';
         const rest = x.operators_total - x.operators.length;
         return `${x.operators.map(([name, n]) => `${esc(name)} <span class="rm-dim">유정 ${fmt(n)}개</span>`).join('<br>')}${rest > 0 ? `<br><span class="rm-dim">외 ${fmt(rest)}개 회사</span>` : ''}
-            <br><span class="rm-dim">유정 면허를 가진 회사이며, 유전 전체의 소유주는 아닙니다. 폐정과 계획 유정은 뺐습니다(모두 ${fmt(x.wells)}개). ${esc(x.operators_as_of)} 확인 · ${link(x.operators_source)}</span>`;
+            <br><span class="rm-dim">유정 면허를 가진 회사이며, 유전 전체의 소유주는 아닙니다. 폐정과 계획 유정은 뺐습니다(모두 ${fmt(x.wells)}개). ${esc(x.operators_as_of)} 확인 · ${link(x.operators_source)}<br>이 사이트가 공개 자료를 직접 센 값이며, 해당 기관의 공식 집계가 아니고 기관이 보증하지도 않습니다. ${esc(x.operators_source.licence || '')}</span>`;
     };
     const factOwner = (f) => (f.facts?.owners ? { owners: f.facts.owners, operator: f.facts.operator, as_of: f.facts.owners_as_of, source: f.facts.owners_source, note: f.facts.owners_note, basis: 'report' } : null);
 

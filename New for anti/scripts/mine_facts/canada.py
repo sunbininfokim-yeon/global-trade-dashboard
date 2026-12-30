@@ -4,7 +4,7 @@
   British Columbia  Energy Regulator well maps   BCER Open Data Licence
 
 The licence is read from the publisher on every run; when it is not the one above, that province is skipped.
-Alberta is left out: its regulator asks to be consulted about commercial use.
+Alberta (alberta.py) uses the regulator's monthly ST37 list, free to copy for non-commercial use with the source named.
 
 A field has many operators, so the page lists the companies with the most wells and says how many each has. That is
 not ownership of the field. A field is matched by its full name only.
@@ -19,13 +19,14 @@ import urllib.request
 from collections import Counter
 from datetime import date
 
+import alberta
 import search
 import store
 
 TOP = 5
 SK = "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
 BC = ("WELL/WELL_BOTTOM_HOLE_STATE_PT", "PASR/PASR_WELL_SURFACE_STATE_PT")
-GONE = re.compile(r"\baban|abnz|canc|plug|reclaim|dry|expired|not drilled|planned", re.I)
+GONE = re.compile(r"\baban|rec ?cert|rec ?exempt|abnz|canc|plug|reclaim|dry|expired|not drilled|planned", re.I)
 NOT_A_FIELD = re.compile(r"miscellaneous|other areas|confidential", re.I)
 # The two sources shorten the same names differently.
 LONG = dict(lk="lake", n="north", s="south", e="east", w="west", u="upper", l="lower", ck="creek", cr="creek", r="river", ft="fort", mt="mount", frob="frobisher", succ="success",
@@ -129,9 +130,9 @@ FULL = {"CNRL": "Canadian Natural Resources", "COP": "ConocoPhillips", "ARCRES":
 
 
 def company(name):
-    """'SATURN OIL & GAS INC. [12199]' -> 'Saturn Oil & Gas Inc.'; None for a well nobody runs."""
+    """'SATURN OIL & GAS INC. [12199]' -> 'Saturn Oil & Gas Inc.'; None where no company runs the well."""
     name = re.sub(r"\s*\[\w+\]\s*$", "", name).strip()
-    if re.search(r"\borphan\b", name, re.I):
+    if re.search(r"\borphan\b|\bwater well\b", name, re.I):
         return None
     if name in FULL:
         return FULL[name]
@@ -152,7 +153,7 @@ def main():
     today, failed = date.today(), []
     everything = list(store.facilities())
     facts = store.found()
-    for province, read in (("Saskatchewan", saskatchewan), ("British Columbia", british_columbia)):
+    for province, read in (("Saskatchewan", saskatchewan), ("British Columbia", british_columbia), ("Alberta", alberta.read)):
         try:
             wells, source = read()
         except Exception as e:  # noqa: BLE001 -- one province failing leaves its last values and the other province alone

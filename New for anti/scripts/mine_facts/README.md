@@ -19,7 +19,16 @@ AI는 주소만 알려 준다. 스크립트가 그 원문을 직접 열고, 쪽 
 |---|---|---|
 | 서스캐처원 | Petroleum 지도 서비스의 유정 두 층(`COMPLETIONPOOL`, `WELLLICENCEBUSINESSASSOCIATE`) | Standard Unrestricted Use Data Licence v2.0 |
 | 브리티시컬럼비아 | 에너지규제청 `WELL_BOTTOM_HOLE_STATE_PT`(`WELL_AREA_NAME`, `OPERATOR_ABBREVIATION`) | BCER Open Data Licence |
+| 앨버타 | 에너지규제기관(AER) ST37 엑셀 묶음(`Field_Code`, `Licensee`, `Licence_Status`)과 유전 코드표. `alberta.py` | 비상업적 이용은 무료·무허가, 출처 표시([조건](https://www.aer.ca/copyright-disclaimer)) |
 
 이용 조건을 실행할 때마다 읽고, 위와 다르면 그 주를 건너뛴다. 유전 이름이 같을 때만 맞춘다. 폐정과 계획 유정을 빼고 유정이 많은 순으로 5개 회사까지 싣는다. 유정 면허 보유 회사이지 유전의 소유주가 아니다.
 
-쓰지 않은 것: 앨버타 규제기관(AER) 자료는 상업적 이용을 따로 문의하라고 한다. 브리티시컬럼비아 정부 자료 목록의 `5355cb39…`는 "Access Only"다.
+앨버타 자료는 사용자가 이 사이트를 상업적으로 쓰지 않는다고 확인해(2026-12-30) 받는다. **상업적으로 바꾸면 이 주를 빼거나 AER(media@aer.ca)에 먼저 문의한다.**
+
+쓰지 않은 것: 브리티시컬럼비아 정부 자료 목록의 `5355cb39…`는 "Access Only"다.
+
+## AER(앨버타) 이용 조건 점검 (2026-12-30)
+
+- 비상업적 이용은 무료·무허가. 조건은 정확성 확인, AER 출처 표시, 공식판이나 AER 보증처럼 보이지 않게 하기. 화면 문구로 지킨다.
+- 상업적 재배포는 AER의 서면 허락이 있어야 한다. 사이트가 상업적으로 바뀌면 앨버타를 빼거나 허락을 받는다.
+- ST37 페이지에는 별도 이용약관(Terms of Use)이 있다. 세션에서 aer.ca가 막혀 전문은 읽지 못했고, 검색 결과로 면책 조항만 확인했다.

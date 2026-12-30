@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -q 'pypdf>=4' cryptography
+      - run: python -m pip install -q 'pypdf>=4' cryptography python-calamine
       - name: Tests
         run: python -m unittest discover -s tests
       - name: US mines (MSHA)
@@ -53,7 +53,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
           python msha.py
-      - name: Canadian field operators (Saskatchewan, British Columbia)
+      - name: Canadian field operators (Saskatchewan, British Columbia, Alberta)
         id: canada
         timeout-minutes: 8
         if: github.event_name != 'pull_request'
