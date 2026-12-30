@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 import re
+from .israel_stability import validate_stability
 from .israel_government import validate_government
 from .israel_results import validate_results
 from .israel_cooperation import validate_cooperation
@@ -16,7 +17,7 @@ from .israel_translation import collect_input_texts, validate_translations
 CORE_FILES = ('sources.json', 'election_calendar.json', 'lists.json',
          'poll_observations.jsonl', 'coalition_positions.jsonl', 'review_receipts.json')
 FILES = CORE_FILES + ('coalition_context.json', 'ko_translations.json')
-OPTIONAL_FILES = ('post_election.json', 'cooperation_review.json', 'government_formation.json')
+OPTIONAL_FILES = ('post_election.json', 'cooperation_review.json', 'government_formation.json', 'government_stability.json')
 STATUSES = {'accepted', 'partial', 'held'}
 SEATS = 120
 
@@ -214,8 +215,14 @@ def build(inputs, as_of, built_at):
         validate_government(government, set(ids))
         if date.fromisoformat(government['reviewed_on']) > clock.date():
             raise ValueError('government review date is after build date')
+    stability = inputs.get('government_stability.json')
+    if stability is not None:
+        validate_stability(stability, set(ids))
+        if date.fromisoformat(stability['reviewed_on']) > clock.date():
+            raise ValueError('stability review is after build date')
     optional_files = tuple(name for name in OPTIONAL_FILES if name in inputs)
     return {
+        **({'government_stability': stability} if stability is not None else {}),
         **({'government_formation': government} if government is not None else {}),
         **({'cooperation_review': cooperation} if cooperation is not None else {}),
         **({'post_election': post} if post is not None else {}),

@@ -66,6 +66,21 @@ class Packets(unittest.TestCase):
         self.assertEqual(ap.todo(done, TODAY), [])
         self.assertEqual(len(ap.todo(done, date(2027, 4, 20))), 1)
 
+    def test_a_month_is_enough_when_the_publisher_prints_no_day(self):
+        self.assertEqual(ap.problems({**PACKET, "published": "2027-01"}, DOC, TODAY), [])
+        for wrong in ("2027-03", "2027-13", "2027", None):
+            self.assertTrue(ap.problems({**PACKET, "published": wrong}, DOC, TODAY), wrong)
+
+    def test_circulars_with_their_own_calendars_are_due_one_by_one(self):
+        zinc = {**DOC["forecasts"][0], "basis": "official", "published": "2027-01-10", "next_release": "2027-02-10"}
+        lead = {**zinc, "commodity": "lead", "metric_ko": "납 수요", "published": "2026-01-30", "next_release": "2028-01-29"}
+        doc = {**DOC, "forecasts": [zinc, lead]}
+        self.assertEqual(ap.todo(doc, TODAY), [])
+        self.assertEqual(ap.todo(doc, date(2027, 2, 10))[0][0], "2027-02-10")
+        new = ap.lay_over(PACKET, doc)
+        self.assertEqual([f["next_release"] for f in new["forecasts"]], ["2027-04-20", "2028-01-29"])
+        self.assertEqual((new["reports"][0]["latest"], new["reports"][0]["next_release"]), (None, None))
+
     def test_an_archived_packet_is_not_compared_with_a_later_issue(self):
         later = ap.lay_over({**changed(values=[{"period": "2027", "value": 30.0, "printed": "30.0"}]), "published": "2027-01-28"}, DOC)
         self.assertEqual(ap.problems(PACKET, later, TODAY), [])

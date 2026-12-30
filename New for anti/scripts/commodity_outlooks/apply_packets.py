@@ -37,6 +37,11 @@ def day(text) -> date | None:
         return None
 
 
+def issued(text) -> date | None:
+    """A publication date; the first of the month where the publisher names only a month (2026-11)."""
+    return day(f"{text}-01" if re.fullmatch(r"\d{4}-\d{2}", str(text)) else text)
+
+
 def site(url: str) -> str:
     """publications.opec.org and www.opec.org are one publisher; two .gov.au departments are not."""
     parts = (urlparse(url).hostname or "").split(".")
@@ -58,9 +63,9 @@ def problems(packet: dict, doc: dict, today: date) -> list[str]:
     if report["id"] in AUTOMATIC:
         return [f"{report['id']}: 자동 수집 보고서라 쪽지를 받지 않음"]
     out = []
-    published, read_on = day(packet.get("published")), day(packet.get("read_on"))
+    published, read_on = issued(packet.get("published")), day(packet.get("read_on"))
     if not published or published > today:
-        out.append("published: 발행일(YYYY-MM-DD)이 없거나 미래")
+        out.append("published: 발행일(YYYY-MM-DD, 일이 안 적혀 있으면 YYYY-MM)이 없거나 미래")
     if not read_on or read_on > today or (published and read_on < published):
         out.append("read_on: 읽은 날(YYYY-MM-DD)이 없거나 발행일보다 앞섬")
     if not str(packet.get("edition") or "").strip():
@@ -118,12 +123,15 @@ def lay_over(packet: dict, doc: dict) -> dict:
     fresh = {(f["commodity"], f["metric_ko"]): f for f in packet["figures"]}
     # A secondary source stays marked as one.
     basis = "official" if site(packet["source_url"]) == site(report["url"]) else "reported"
+    # Circulars under one name, each on its own calendar (USDA FAS): the dates stay with the figures.
+    separate = any("next_release" in f for f in doc["forecasts"] if f["report"] == report["id"])
     rows, used = [], set()
 
     def row(f: dict) -> dict:
         return {"commodity": f["commodity"], "metric_ko": f["metric_ko"], "unit": f["unit"], "report": report["id"], "edition": packet["edition"],
                 "published": packet["published"], "values": [{"period": v["period"], "value": v["value"]} for v in f["values"]],
-                "basis": basis, "source_url": packet["source_url"], "note_ko": f.get("note_ko")}
+                "basis": basis, "source_url": packet["source_url"], "note_ko": f.get("note_ko"),
+                **({"next_release": packet.get("next_release")} if separate else {})}
     for old in doc["forecasts"]:
         key = (old["commodity"], old["metric_ko"])
         if old["report"] != report["id"] or key not in fresh:
@@ -134,7 +142,7 @@ def lay_over(packet: dict, doc: dict) -> dict:
     rows += [row(f) for key, f in fresh.items() if key not in used]
     latest = report["latest"] or {}
     changes = {}
-    if (latest.get("published") or "") <= packet["published"]:
+    if not separate and (latest.get("published") or "") <= packet["published"]:
         changes["latest"] = {"edition": packet["edition"], "published": packet["published"], "url": packet["source_url"]}
         if packet.get("next_release"):
             changes["next_release"] = packet["next_release"]
@@ -155,9 +163,11 @@ def todo(doc: dict, today: date) -> list[tuple[str, dict, list[dict]]]:
         rows = [f for f in doc["forecasts"] if f["report"] == report["id"]]
         if not rows or report["id"] in AUTOMATIC:
             continue
-        last = min((f["published"] or "" for f in rows))
-        last = last if len(last) != 7 else f"{last}-01"
-        due = report.get("next_release") or ((day(last) + timedelta(days=interval(report["cadence_ko"]))).isoformat() if day(last) else "")
+
+        def due_on(f: dict) -> str:
+            last = issued(f["published"])
+            return f.get("next_release") or report.get("next_release") or ((last + timedelta(days=interval(report["cadence_ko"]))).isoformat() if last else "")
+        due = min(due_on(f) for f in rows)
         if due <= today.isoformat() or any(f["basis"] != "official" for f in rows):
             out.append((due, report, rows))
     return sorted(out, key=lambda t: t[0])
