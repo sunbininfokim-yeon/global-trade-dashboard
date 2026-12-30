@@ -38,7 +38,7 @@
         const change = before ? ((value - before) / before) * 100 : null;
         const credit = credits[s.id] || {};
         return `<div class="cm-item"><div class="cm-top"><b class="cm-name">${esc(s.name_ko)}</b></div>
-            <p class="cm-text"><b>${esc(fmt(value))}</b> ${esc(s.unit_ko)}${change == null ? '' : ` <span class="cm-basis">직전 대비 ${change > 0 ? '+' : ''}${esc(fmt(change))}%</span>`}</p>
+            <p class="cm-text"><b>${esc(fmt(value))}</b> ${esc(s.unit_ko)}${change == null ? '' : ` <span class="cm-basis">${Math.abs(change) < 0.05 ? '직전과 거의 같음' : `직전 대비 ${change > 0 ? '+' : ''}${esc(fmt(change))}%`}</span>`}</p>
             <p class="cm-meta">${esc(day)}${s.status === 'ok' ? '' : ' · 수집 실패, 마지막 확인값'} · ${link(credit.page_url, credit.publisher_ko)} · ${esc(credit.basis_ko)}</p></div>`;
     }
 

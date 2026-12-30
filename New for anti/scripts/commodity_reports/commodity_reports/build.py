@@ -18,7 +18,7 @@ from . import newsfilter
 from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id, fetch_fas_gain_pages, fetch_source, parse_fas_gain_cards, parse_feed, parse_html_list
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
-from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
+from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head, unnamed_goods
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -675,6 +675,7 @@ def build_commodity_reports(
     unclassified = 0
     rejected = 0
     mined = mined_by_country()
+    outlet_goods = load_json(CONFIG / "news_outlets.json").get("outlet_commodities") or {}
     for r in raw:
         note = notes.get(report_id(r)) or {}
         tagged = tag_report(
@@ -691,6 +692,8 @@ def build_commodity_reports(
         if r.scope_hint == "global" and tagged.country_source == "source_default":
             tagged.countries, tagged.scope, tagged.country_source = [], "global", "none"
         apply_series_commodity_fallback(tagged, scorer, r.title, r.summary)
+        if not tagged.commodities and by_src.get(r.source_id, {}).get("item_publisher"):
+            tagged.commodities = unnamed_goods(r.title, r.publisher_url, outlet_goods)
         # A standing report page (WASDE, a GIEWS country brief) is filed where
         # its page config says, not where its text happens to point.
         if r.fixed_commodities:
