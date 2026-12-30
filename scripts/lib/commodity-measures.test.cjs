@@ -7,7 +7,7 @@ const path = require('node:path');
 const app = path.resolve(__dirname, '../../New for anti');
 const doc = JSON.parse(fs.readFileSync(path.join(app, 'public/data/commodity_measures_v1.json'), 'utf8'));
 const window = {};
-vm.runInNewContext(fs.readFileSync(path.join(app, 'commodity-measures.js'), 'utf8'), { window });
+for (const file of ['card-format.js', 'commodity-measures.js']) vm.runInNewContext(fs.readFileSync(path.join(app, file), 'utf8'), { window });
 const { cardHtml, newsHtml } = window.CommodityMeasures;
 
 test('country card shows ministry, stated ground and the auxiliary mark', () => {
@@ -88,8 +88,8 @@ test('the key facts read without opening anything', () => {
     const chn = visible(cardHtml(doc, 'thermal_coal', 'CHN'));
     assert.match(visible(cardHtml(doc, 'thermal_coal', 'RUS')), /원문 확인 전/);
     assert.match(soy, /원문 확인 전/);
-    assert.match(chn, /명분 안전/);
-    assert.match(chn, /최근 20\d\d-/);
+    assert.match(chn, /산시성 류선위/);
+    assert.ok(!chn.includes('명분'), 'reasons open on click');
 });
 
 test('no commodity menu is left without a card', () => {

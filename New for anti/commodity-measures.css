@@ -58,3 +58,15 @@
 /* Green, red and amber mean supply up, down and postponed only. Status of a plan or pact is blue or violet. */
 .cm-pill.cm-active { background: rgba(56,189,248,.16); color: #7dd3fc; }
 .cm-pill.cm-weakened, .cm-pill.cm-collapsed { background: rgba(192,132,252,.17); color: #d8b4fe; }
+/* The answer first: amounts stand out, everything else opens on click. */
+.cm-card .cm-num { color: #fff; font-weight: 700; }
+.cm-lead { color: #f1f5f9; font-size: 13.5px; }
+.cm-figures { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }
+.cm-figures div { min-width: 0; }
+.cm-figures dd { margin: 0; color: #fff; font-size: 19px; font-weight: 700; line-height: 1.3; }
+.cm-figures dt { color: #94a3b8; font-size: 11.5px; font-weight: 400; }
+.cm-row { border-top: 1px solid rgba(255,255,255,.07); }
+.cm-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; padding: 7px 0; cursor: pointer; list-style: none; }
+.cm-row > summary::-webkit-details-marker { display: none; }
+.cm-row > summary .cm-num { margin-left: auto; }
+.cm-card small { font-size: 11.5px; font-weight: 400; color: #94a3b8; }
