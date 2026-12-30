@@ -58,7 +58,8 @@
     function cardHtml(doc, iso) {
         const rows = doc.countries.filter((row) => !iso || row.iso3 === iso);
         if (!rows.length) return '';
-        const note = `<div class="stock-note"><span class="cm-aux">보조 자료 · 원문 확인 전</span><br>${esc(doc.as_of)} 조사 기준</div>`;
+        const dates = [...new Set(rows.map((r) => r.as_of || doc.as_of))].sort();
+        const note = `<div class="stock-note"><span class="cm-aux">보조 자료 · 원문 확인 전</span><br>${esc([dates[0], dates.at(-1)].filter((d, i, a) => a.indexOf(d) === i).join(' ~ '))} 조사 기준</div>`;
         if (!iso) {
             return `<p class="section-title">국가별 석탄 로드맵</p>${note}
                 ${regionsHtml(rows, doc.labels)}

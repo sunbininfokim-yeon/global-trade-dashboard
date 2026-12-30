@@ -1,0 +1,36 @@
+{
+  "_comment": "What this engine may take from whom. Checked in code by rights.py on every build: a row that breaks a rule is dropped, and the output file is refused if one slips through. Reviewed 2026-12-30 from the publishers' public pages; not legal advice.",
+  "headline_fields": ["id", "title", "title_ko", "url", "outlet", "date", "kind", "direction", "cites", "cites_by_search", "commodities", "countries", "wide"],
+  "max_title_chars": 220,
+  "retention_days": 14,
+  "no_automated_use": [
+    {"domain": "argusmedia.com", "why": "Terms bar automated collection and reserve text-and-data mining; the copyright policy allows a headline, a link and a short teaser.", "basis_url": "https://www.argusmedia.com/en/policies/copyright-policy"},
+    {"domain": "spglobal.com", "why": "Platts terms bar automated collection and limit use to personal, non-commercial.", "basis_url": "https://www.spglobal.com/energy/en/overview/website-app-terms-of-use"},
+    {"domain": "opisnet.com", "why": "McCloskey's owner. Terms not checked, so treated like the other price publishers.", "basis_url": null},
+    {"domain": "mccloskeycoal.com", "why": "Terms not checked, so treated like the other price publishers.", "basis_url": null},
+    {"domain": "balticexchange.com", "why": "Licensed index data. Terms not checked, so treated like the other price publishers.", "basis_url": null}
+  ],
+  "reposters": [
+    {"domain": "hellenicshippingnews.com", "why": "Republishes other outlets' articles in full; link the original instead."},
+    {"domain": "finance.mail.ru", "why": "Carries other outlets' articles."},
+    {"domain": "finance.rambler.ru", "why": "Carries other outlets' articles."}
+  ],
+  "open_data": {
+    "usda_barge": {
+      "publisher_ko": "미국 농무부(USDA)",
+      "basis_ko": "미국 정부 자료 · USDA가 비공개·저작권 자료를 쓰지 않는다고 밝힌 표",
+      "basis_url": "https://www.ams.usda.gov/services/transportation-analysis/gtr-datasets",
+      "page_url": "https://agtransport.usda.gov/Barge/Downbound-Grain-Barge-Rates/deqi-uken"
+    },
+    "bls_coal_rail": {
+      "publisher_ko": "미국 노동통계국(BLS)",
+      "basis_ko": "공공영역 자료",
+      "basis_url": "https://www.bls.gov/opub/copyright-information.htm",
+      "page_url": "https://data.bls.gov/timeseries/PCU48211148211141102"
+    }
+  },
+  "not_open_data": [
+    "USDA Grain Transportation Report ocean freight rates: the source is O'Neil Commodity Consulting, a private vendor.",
+    "Argus, McCloskey, Platts, Baltic Exchange, CCI and ICI assessments, including levels quoted inside a news article."
+  ]
+}
