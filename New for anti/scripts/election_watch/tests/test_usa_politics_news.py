@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh, spread
+from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh, spread, with_foreign_policy_archive
 from usa_politics_topics import classify
 
 
@@ -122,6 +122,15 @@ class PoliticsNewsTest(unittest.TestCase):
         self.assertEqual(len(self.refresh_fixture({"witkoff-news": rss()}, first)["items"]), 1)
         first["items"][0]["url"] = "https://news.google.com/rss/articles/one"
         self.assertEqual(self.refresh_fixture({"witkoff-news": rss()}, first)["items"], [])
+
+    def test_foreign_policy_archive_drops_google_news_links(self):
+        def row(key, url):
+            return {"id": key, "url": url, "stream": "news", "source_ids": ["state"], "published_at": "2026-11-01T00:00:00+00:00",
+                    "foreign_policy": {"countries": [], "regions": []}}
+        previous = {"foreign_policy_archive": [row("g", "https://news.google.com/rss/articles/one"), row("d", "https://apnews.com/one")]}
+        with patch("refresh_usa_politics_news.current_geography", side_effect=lambda value: value):
+            payload = with_foreign_policy_archive({"items": []}, previous, NOW)
+        self.assertEqual([item["id"] for item in payload["foreign_policy_archive"]], ["d"])
 
     def test_majority_leader_preserves_document_id_when_upgrading_http(self):
         payload = self.refresh_fixture({"house-majority": rss(
