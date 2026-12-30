@@ -43,7 +43,7 @@
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
         import('./resource-monitor-ccus.js?v=9'),
-        import('./resource-monitor-fields.js?v=1')
+        import('./resource-monitor-fields.js?v=2')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -1623,10 +1623,10 @@
     };
     const openFields = async (button) => {
         if (!fields.ready()) {
-            const rows = await loadShard('NOR');
+            const [rows, register] = await Promise.all([loadShard('NOR'), fields.load()]);
             if (!ui.host.isActive()) return;
             if (!Array.isArray(rows)) { button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
-            fields.install(rows, CC.areas());
+            fields.install(rows, CC.areas(), register);
         }
         openAtlas(fields);
     };

@@ -12,7 +12,11 @@ require('../../New for anti/resource-monitor-fields.js');
 const F = window.ResourceFields;
 const shard = read('resource_monitor/countries/NOR.json');
 const fields = (Array.isArray(shard) ? shard : shard.facilities).filter((f) => f.facility_type === 'oil_gas_field' && f.detail.production_type === 'conventional');
-test.before(() => F.install(fields, read('ccus_ep.json').areas));
+const wells = read('ccus_ep.json').areas;
+const register = read('norway_fields_sodir.json');
+const show = (id) => { F.pick(id); return F.panel(); };
+const idOf = (name) => fields.find((f) => f.name.includes(name)).id;
+test.beforeEach(() => F.install(fields, wells, register));
 
 test('every field opens, with a discovery year and Korean labels for every figure', () => {
     assert.ok(fields.length >= 139);
@@ -24,15 +28,75 @@ test('every field opens, with a discovery year and Korean labels for every figur
     }
 });
 
+test('without the register the page still opens on GEM figures and says so', () => {
+    F.install(fields, wells, null);
+    for (const f of fields) assert.doesNotMatch(show(f.id), /undefined|NaN|>null/, f.name);
+    F.unpick();
+    assert.match(F.panel(), /해양청 자료를 불러오지 못해/);
+});
+
+test('every facility is joined or listed as not joined, and no record is used twice', () => {
+    const open = register.unlinked.map((u) => u.id);
+    assert.deepEqual([...Object.keys(register.fields), ...open].sort(), fields.map((f) => f.id).sort());
+    const ids = Object.values(register.fields).map((r) => `${r.kind} ${r.id}`);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of open) assert.match(show(id), /연결하지 못했습니다/);
+});
+
+test('output is the published sum: years follow months, zeros and negatives stay', () => {
+    let below = 0;
+    for (const r of Object.values(register.fields)) {
+        if (!r.annual) continue;
+        for (const row of [...r.annual.map((y) => y.slice(2)), ...r.monthly.map((m) => m.slice(1))]) {
+            assert.ok(Math.abs(row[0] + row[1] + row[2] + row[3] - row[4]) < 0.001, r.name);
+            if (row.some((v) => v < 0)) below += 1;
+        }
+        const year = r.annual.find((y) => y[0] === 2025);
+        const months = r.monthly.filter((m) => m[0].startsWith('2025'));
+        if (year && year[1] === months.length) assert.ok(Math.abs(months.reduce((a, m) => a + m[5], 0) - year[6]) < 0.0001, r.name);
+    }
+    assert.ok(below > 0);
+});
+
+test('a disagreement between the two sources is shown with both names', () => {
+    for (const [id, r] of Object.entries(register.fields)) {
+        const html = show(id);
+        if (r.gem_stage) assert.match(html, /단계가 출처마다 다릅니다/, r.name);
+        if (r.diff.length) assert.match(html, new RegExp(`대조 · ${r.diff.length}개 다름`), r.name);
+        if (r.discovery_diff) assert.match(html, /발견 연도는 해양청/, r.name);
+    }
+});
+
+test('an approved plan is never called an investment decision, nor a fall in output a natural decline', () => {
+    const html = show(idOf('Breidablikk'));
+    assert.match(html, /<span>개발 승인<\/span><b>2021년/);
+    assert.match(html, /투자 결정\(FID\) 2020년은 Global Energy Monitor/);
+    for (const f of fields) assert.doesNotMatch(show(f.id).replaceAll('자연 감퇴율이 아닙니다', ''), /감퇴/);
+});
+
+test('a discovery inside another field does not borrow that field output', () => {
+    const html = show(idOf('16/4-13 S'));
+    assert.match(html, /이곳 실적으로 표시하지 않습니다/);
+    assert.doesNotMatch(html, /<h4>연간 생산량/);
+});
+
+test('the two discoveries named Carmen stay apart', () => {
+    F.pick(idOf('Carmen'));
+    const [lon, lat] = F.current().pos;
+    assert.ok(Math.abs(lon - 3.162) < 0.01 && Math.abs(lat - 61.019) < 0.01);
+    assert.match(F.panel(), /539.3 km/);
+});
+
 test('a field without output says so instead of showing zero', () => {
     const f = fields.find((x) => x.status === 'discovered' && !x.metrics.some((m) => m.kind === 'production'));
     F.pick(f.id);
-    assert.match(F.panel(), /생산을 시작하기 전입니다/);
+    assert.match(F.panel(), /생산 기록이 없습니다/);
 });
 
 test('contingent resources are not called reserves', () => {
     F.pick(fields.find((x) => x.metrics.some((m) => m.basis === 'oil / 5F')).id);
     assert.match(F.panel(), /조건부 자원량\(5F 등급\)/);
+    for (const [id, r] of Object.entries(register.fields)) if (r.kind === 'discovery') assert.doesNotMatch(show(id), /<h4>매장량 · /, r.name);
 });
 
 test('a well joins the field its register names, and no other', () => {

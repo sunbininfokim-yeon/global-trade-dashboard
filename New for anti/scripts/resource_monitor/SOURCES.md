@@ -563,7 +563,7 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 | [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 16개국의 과거 탄화수소 시추 지점 751곳 | CC BY 4.0 |
 | [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
 | [Eurostat nrg_cb_oilm, nrg_cb_gasm, nrg_cb_sffm](https://ec.europa.eu/eurostat/help/copyright-notice) | 월간 국내 생산(IPRD) 35개국. 원유·석탄은 천 톤, 가스는 백만 m³. | "Reuse of statistical data ... for commercial or non-commercial purposes is authorised provided the source is acknowledged." |
-| [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수 | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
+| [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수. 유·가스전별 상태, 생산량, 매장량, 개발 승인일과 발견별 자원 등급(`norway_fields_sodir.json`) | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
 | [NLOG 시추공 목록](https://www.nlog.nl/en/data-overview/gis-data-live-datalinks/) (`www.gdngeoservices.nl`) | 네덜란드 석유·가스 시추공 개수 요약. 암염·지열·석탄 등은 제외했다. | [Disclaimer](https://www.nlog.nl/en/disclaimer): "Provided that the source is acknowledged, the information and/or design may also be copied, reproduced or modified." |
 
 넣지 않은 자료(2026-12-24에 이용 조건 원문을 읽었다):
@@ -641,3 +641,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 철로·도시: 러시아와 같은 Natural Earth 10m v5.1.2. SHA256은 JSON의 `source.sha256`에 있다.
 - 다른 철도로 돌아가야만 이어지는 구간은 그리지 않는다(다친선 동쪽, 이타과이항 앞).
 - 지배구조: 회사 공시와 거래소 자료. 원문을 열지 못한 항목은 `verified: false`이고 지분율이 없다.
+
+## 중국 석탄 전용선과 러시아 엘가 철도 선형 (OpenStreetMap, ODbL)
+
+`rail_osm.py`가 `resource_rail/china_osm_tracks_v1.json`과 `russia_osm_tracks_v1.json`을 쓴다. 2026-12-30 사용자가 규정을 지키는 조건으로 허락했다.
+
+- 원본: HDX [Railways of China](https://data.humdata.org/dataset/hotosm_chn_railways)(HOT 내보내기, OSM 2026-10-09 시점), [Railways of Russian Federation](https://data.humdata.org/dataset/hotosm_rus_railways)(2026-10-17 시점). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 원본은 커밋하지 않고 SHA256을 JSON에 적는다.
+- 지킬 것: 화면에 "© OpenStreetMap contributors"를 표시한다(지도 범례, 목록, 상세). 가공한 선은 이 두 파일에만 두고 같은 ODbL로 공개한다. 다른 JSON에 옮기거나 합치지 않는다. 화면이 노선 키로 이어 붙인다.
+- 다친선은 원본 가운데가 비어 있어 동쪽만 OSM이고 서쪽은 Natural Earth다. 두 선은 다른 파일에 있다.
