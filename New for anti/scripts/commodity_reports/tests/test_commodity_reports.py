@@ -1349,6 +1349,19 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
         for title in ("Chipmaker unveils silicon wafer", "Sunflower festival opens", "Quartz watch sales climb", "Lithium iron phosphate battery plant opens"):
             self.assertFalse({"silicon", "sunflower", "phosphate"} & set(tag(title)), title)
 
+    def test_rkab_headlines_are_kept(self):
+        from commodity_reports.tag import unnamed_goods
+        tag = CommodityTagger.from_config(cfg("commodities.json")).tag
+        self.assertEqual(tag("RKAB Batubara 2027 Dipangkas, PNBP dan Pasokan PLTU Domestik Berpotensi Tertekan"), ["thermal_coal"])
+        outlets = cfg("news_outlets.json")["outlet_commodities"]
+        first = "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa"
+        self.assertEqual(unnamed_goods(first, "https://nikel.co.id", outlets), ["nickel"])
+        self.assertEqual(unnamed_goods("Sengkarut RKAB 2026, Blackout hingga Riuh Antrean Beli BBM", "https://www.bloombergtechnoz.com", outlets), ["nickel", "thermal_coal"])
+        self.assertEqual(unnamed_goods("Stocks little changed in US", "https://reuters.com", outlets), [])
+
+    def test_every_google_search_is_limited_to_recent_news(self):
+        self.assertEqual([s["id"] for s in cfg("sources.json")["sources"] if "//news.google.com/" in s["url"] and "when" not in s["url"]], [])
+
     def test_manganese_ore_still_lands_in_manganese(self):
         self.assertIn("manganese", self.tagger.tag("Gabon manganese ore exports to China"))
         self.assertIn("manganese", self.tagger.tag("加蓬锰矿出口"))
