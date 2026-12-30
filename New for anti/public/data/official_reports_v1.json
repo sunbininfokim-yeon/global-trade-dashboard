@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-30T16:13:49.679223+00:00",
+  "generated_at": "2026-12-30T22:11:33.583183+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -20,7 +20,7 @@
     "raw_items": 171,
     "scored": 171,
     "selected": 40,
-    "indicators": 12
+    "indicators": 13
   },
   "feed_status": [
     {
@@ -258,6 +258,20 @@
       "title": "Japanese Government Bonds Held by the Bank of Japan",
       "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
       "published_at": "2026-12-22T08:00:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Bank of Japan Accounts (December 20)",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
+      "published_at": "2026-12-22T01:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 2.306
     }
@@ -679,40 +693,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
-    },
-    {
-      "id": "3ccec9193b30c1e1",
-      "published_at": "2026-07-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260709a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy"
-      },
-      "summary": "Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy",
-      "scores": {
-        "significance": 2.66,
-        "final": 2.66
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
     },
     {
       "id": "8a7ce8324daa67f0",
@@ -1310,6 +1290,41 @@
       "site_slot": null
     },
     {
+      "id": "b15266ac0d14150e",
+      "published_at": "2026-12-30T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, December 8-9, 2026"
+      },
+      "summary": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "bc245fcadff0620f",
       "published_at": "2026-12-21T21:00:00+00:00",
       "source": {
@@ -1520,41 +1535,6 @@
       "site_slot": null
     },
     {
-      "id": "fa08ebc4700e917c",
-      "published_at": "2026-11-12T18:30:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-        "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services"
-      },
-      "summary": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "9d9119039037062f",
       "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
@@ -1645,6 +1625,41 @@
         "original": "Japanese Government Bonds Held by the Bank of Japan",
         "original_lang": "en",
         "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "276ecfefcb952a2a",
+      "published_at": "2026-12-22T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (December 20)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (December 20)"
       },
       "summary": "",
       "scores": {
@@ -1772,6 +1787,16 @@
     {
       "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
       "country": "USA",
       "domains": [
         "finance"
@@ -2199,40 +2224,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "3ccec9193b30c1e1",
-      "published_at": "2026-07-09T19:00:00+00:00",
-      "source": {
-        "id": "us_fed_monetary",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260709a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy",
-        "original_lang": "en",
-        "ko": "[USA·금융] Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy"
-      },
-      "summary": "Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy",
-      "scores": {
-        "significance": 2.66,
-        "final": 2.66
-      },
-      "rank_reasons": [
-        "domains:finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "8a7ce8324daa67f0",
       "published_at": "2026-12-17T13:15:00+00:00",
       "source": {
@@ -2828,6 +2819,41 @@
       "site_slot": null
     },
     {
+      "id": "b15266ac0d14150e",
+      "published_at": "2026-12-30T19:00:00+00:00",
+      "source": {
+        "id": "us_fed_all",
+        "name": "Federal Reserve",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+        "original_lang": "en",
+        "ko": "[USA·경제] Minutes of the Federal Open Market Committee, December 8-9, 2026"
+      },
+      "summary": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+      "scores": {
+        "significance": 2.322,
+        "final": 2.322
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "bc245fcadff0620f",
       "published_at": "2026-12-21T21:00:00+00:00",
       "source": {
@@ -3038,41 +3064,6 @@
       "site_slot": null
     },
     {
-      "id": "fa08ebc4700e917c",
-      "published_at": "2026-11-12T18:30:00+00:00",
-      "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "finance"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-        "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services"
-      },
-      "summary": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-      "scores": {
-        "significance": 2.322,
-        "final": 2.322
-      },
-      "rank_reasons": [
-        "domains:economy,finance",
-        "boost:1"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "9d9119039037062f",
       "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
@@ -3163,6 +3154,41 @@
         "original": "Japanese Government Bonds Held by the Bank of Japan",
         "original_lang": "en",
         "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "276ecfefcb952a2a",
+      "published_at": "2026-12-22T01:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Bank of Japan Accounts (December 20)",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Bank of Japan Accounts (December 20)"
       },
       "summary": "",
       "scores": {
