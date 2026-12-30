@@ -81,8 +81,8 @@ def pick(header, *patterns):
 
 
 def wells(raw, codes):
-    """Counter of (field, licensee, status)."""
-    out, seen = Counter(), []
+    """Counter of (field, licensee, status), each well once in a field."""
+    out, seen, counted = Counter(), [], set()
     for file, sheet, rows in sheets(raw):
         header = None
         for n, row in enumerate(rows):
@@ -93,7 +93,8 @@ def wells(raw, codes):
                     place = pick(cells, r"field.?name", r"^field(?!.*code)", r"field")
                     who = pick(cells, r"licen[sc]ee.?name", r"licen[sc]ee(?!.*(?:code|id))", r"operator.?name", r"licen[sc]ee", r"operator")
                     state = pick(cells, r"well.?stat.*(?:desc|name)|^mode|mode.*(?:desc|name)", r"licen[sc]e.?status", r"status(?!.*date)")
-                    seen.append(f"{file}/{sheet}: {cells} -> {place, who, state}")
+                    number = pick(cells, r"well.?licen[sc]e.?number", r"licen[sc]e.?(?:number|no)")
+                    seen.append(f"{file}/{sheet}: {cells} -> {place, who, state, number}")
                     if place is None or who is None:
                         break
                 elif n > 30:
@@ -103,7 +104,11 @@ def wells(raw, codes):
             if len(cells) <= max(place, who):
                 continue
             field = codes.get(int(cells[place]), "") if cells[place].isdigit() else cells[place]
-            if field and cells[who]:
+            # One well can have several production strings; it counts once in a field.
+            key = (field, cells[number]) if number is not None and cells[number] else None
+            if field and cells[who] and key not in counted:
+                if key:
+                    counted.add(key)
                 out[(field, cells[who], cells[state] if state is not None and state < len(cells) else "")] += 1
     for line in seen:
         print("  ", line[:1500])

@@ -26,7 +26,7 @@ import store
 TOP = 5
 SK = "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
 BC = ("WELL/WELL_BOTTOM_HOLE_STATE_PT", "PASR/PASR_WELL_SURFACE_STATE_PT")
-GONE = re.compile(r"\baban|abnz|canc|plug|reclaim|dry|expired|not drilled|planned", re.I)
+GONE = re.compile(r"\baban|rec ?cert|rec ?exempt|abnz|canc|plug|reclaim|dry|expired|not drilled|planned", re.I)
 NOT_A_FIELD = re.compile(r"miscellaneous|other areas|confidential", re.I)
 # The two sources shorten the same names differently.
 LONG = dict(lk="lake", n="north", s="south", e="east", w="west", u="upper", l="lower", ck="creek", cr="creek", r="river", ft="fort", mt="mount", frob="frobisher", succ="success",

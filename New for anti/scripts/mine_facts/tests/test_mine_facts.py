@@ -5,6 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import alberta  # noqa: E402
 import canada  # noqa: E402
 import msha  # noqa: E402
 import search  # noqa: E402
@@ -163,6 +164,19 @@ class Canada(unittest.TestCase):
         self.assertEqual([canada.company(n) for n in ("SATURN OIL & GAS INC. [12199]", "CNRL", "ORPHAN", "BENCH CREEK RES")], ["Saturn Oil & Gas Inc.", "Canadian Natural Resources", None, "BENCH CREEK RES"])
         self.assertNotEqual(canada.plain("Alida East"), canada.plain("Alida West"))
         self.assertTrue(canada.GONE.search("ABAN") and canada.GONE.search("Downhole Abandoned") and not canada.GONE.search("Active") and not canada.GONE.search("SUSP"))
+
+    def test_alberta_counts_a_well_once_and_reads_the_field_code(self):
+        import io
+        import zipfile
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w") as z:
+            z.writestr("a.csv", "Well_UWI,Field_Code,Well_Licence_Number,Licensee,Licence_Status\nu1,9,100,Whitecap,Issued\nu1b,9,100,Whitecap,Issued\nu2,9,101,Old Co,RecCertified\nu3,77,102,X,Issued\n")
+        codes = alberta.field_names("0003\tABEE\n0009\tACHESON\n")
+        self.assertEqual(codes, {3: "ABEE", 9: "ACHESON"})
+        got = alberta.wells(raw.getvalue(), codes)
+        self.assertEqual(got, {("ACHESON", "Whitecap", "Issued"): 1, ("ACHESON", "Old Co", "RecCertified"): 1})
+        live, gone = canada.by_field(got)["acheson"]
+        self.assertEqual((dict(live), dict(gone)), ({"Whitecap": 1}, {"Old Co": 1}))
 
     def test_operators_are_counted_from_wells_still_in_use(self):
         live, gone = canada.by_field({("DODSLAND VIKING OIL POOL", "Whitecap", "Active"): 9, ("Dodsland Viking", "Old Co", "Abandoned"): 40})[canada.plain("Dodsland Viking Oil Pool (Saskatchewan, Canada)")]
