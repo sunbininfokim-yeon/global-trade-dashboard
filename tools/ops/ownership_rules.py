@@ -92,6 +92,9 @@ ISRAEL_CI_PATHS = frozenset({'.github/workflows/israel_analysis_validation.yml'}
 
 
 def scoped_paths(branch):
+    # 2026-12-28: approved for this port weather PR only.
+    if branch == 'codex/bulk-port-weather-20261228':
+        return frozenset({'.github/workflows/country_ports.yml'})
     # User requested recovery of the existing pre-open automation on 2026-11-10.
     if branch == 'codex/us-kr-preopen-recovery-20261110':
         return frozenset({'_worker.js', '.github/workflows/us_kr_direction_preopen.yml'})

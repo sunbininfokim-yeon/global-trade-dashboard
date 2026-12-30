@@ -1,0 +1,42 @@
+name: Africa conflict source watch
+
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: africa-watch
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test extraction and refresh candidates
+        working-directory: New for anti
+        run: |
+          python3 -m pip install beautifulsoup4==4.13.5
+          python3 -B -m unittest discover -s scripts/africa_watch
+          python3 -B scripts/africa_watch/refresh.py
+          node --test js/elections/tests/africa-conflicts.test.mjs
+      - name: Publish discovery metadata only
+        run: |
+          git add -- 'New for anti/public/data/africa_watch_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh Africa conflict source candidates'
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"
