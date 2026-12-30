@@ -796,6 +796,28 @@ class ExportControlBoardTests(unittest.TestCase):
       <li><a href="https://aqygzj.mofcom.gov.cn/zsyd/art/2023/art_88bb651d465d42a4afd455d943788a1a.html">中国的出口管制（白皮书）</a></li>
     </ul>"""
 
+    def test_freight_board_keeps_untagged_headlines_without_a_control_reading(self):
+        from commodity_reports import build as build_mod
+        from commodity_reports.feeds import RawReport
+
+        def fake_fetch(s, **kw):
+            items = []
+            if s["id"] == "gn_freight_dry_bulk":
+                items = [RawReport(source_id=s["id"], agency="Splash247", agency_ko="Splash247", url="https://splash247.com/a", title="Capesize rates slump",
+                                   summary="", published_at="2026-12-29T00:00:00+00:00", lang="en", weight=0.5, default_country=None, commodity_hint=[],
+                                   scope_hint="global", board="freight", publisher_url="https://splash247.com")]
+            return {"source_id": s["id"], "ok": bool(items), "items": items, "count": len(items), "error": None if items else "skipped"}
+
+        orig = build_mod.fetch_source, build_mod.GNEWS_PAUSE
+        build_mod.fetch_source, build_mod.GNEWS_PAUSE = fake_fetch, 0
+        try:
+            doc = build_commodity_reports(fetch_live=True, now=datetime(2026, 12, 30, tzinfo=timezone.utc))
+        finally:
+            build_mod.fetch_source, build_mod.GNEWS_PAUSE = orig
+        self.assertEqual(len(doc["boards"]["freight"]), 1)
+        self.assertNotIn("control", doc["items"][0])
+        self.assertEqual(doc["index"], {})
+
     def test_board_keeps_export_control_notices_in_chinese(self):
         from commodity_reports import build as build_mod
         from commodity_reports.feeds import parse_html_list

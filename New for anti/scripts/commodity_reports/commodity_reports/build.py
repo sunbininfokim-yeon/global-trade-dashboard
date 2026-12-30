@@ -194,7 +194,7 @@ def merge_stories(reports: List[ScoredReport], news_source_ids: set) -> List[Sco
             continue
         toks = newsfilter.story_tokens(r.title) | newsfilter.story_tokens(r.title_en or "")
         twin = next((k for k, ktoks in kept
-                     if set(k.commodities) & set(r.commodities)
+                     if k.board == r.board and set(k.commodities) & set(r.commodities)
                      and _news_within(k.published_at, r.published_at)
                      and newsfilter.same_story(toks, ktoks)), None)
         if twin is not None:
@@ -492,6 +492,8 @@ def build_index(
 
 
 BOARD_LIMIT = 200
+# The board whose headlines also get a control reading; others (freight) are plain lists.
+CONTROL_BOARD = "export_controls"
 
 
 def annotate_raws(raw: List[RawReport], sources: Dict[str, Dict[str, Any]],
@@ -514,17 +516,18 @@ def annotate_raws(raw: List[RawReport], sources: Dict[str, Dict[str, Any]],
     ask: List[Dict[str, Any]] = []
     for r in raw:
         src = sources.get(r.source_id) or {}
-        if not (src.get("translate") or r.board):
+        controlled = r.board == CONTROL_BOARD
+        if not (src.get("translate") or controlled):
             continue
         rid = report_id(r)
         if rid in notes:
             continue
         hit = prev.get(r.url)
-        if hit and hit["original"] == r.title and (hit["control"] or not r.board):
+        if hit and hit["original"] == r.title and (hit["control"] or not controlled):
             notes[rid] = {"en": hit["en"], "ko": hit["ko"], "fresh": False,
                           **({"control": hit["control"]} if hit["control"] else {})}
             continue
-        ask.append({"key": rid, "title": r.title, "lang": r.lang, "control": bool(r.board)})
+        ask.append({"key": rid, "title": r.title, "lang": r.lang, "control": controlled})
     for rid, res in annotator.annotate(ask).items():
         notes[rid] = {**res, "fresh": True}
     return notes
@@ -764,7 +767,7 @@ def build_commodity_reports(
             item.id = hashlib.sha1(f"{item.source_id}|{direct}".encode()).hexdigest()[:16]
             item.src_ref = ref
         item.also = r.also
-        if r.board:
+        if r.board == CONTROL_BOARD:
             item.control = control_record(by_src.get(r.source_id) or {}, note)
         scored.append(item)
 

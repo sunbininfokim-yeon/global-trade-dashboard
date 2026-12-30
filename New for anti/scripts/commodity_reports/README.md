@@ -154,6 +154,7 @@ GET /api/commodity-reports?board=export_controls&measure=entity_list
 
 제목 + 피드가 스스로 배포한 요약 발췌 + 원문 링크까지만. **전문 재배포는 하지 않는다.**
 뉴스 티커(`commodity_news`)와 같은 자세다.
+운송비·시세 인용 기사(`board: "freight"`)는 더 좁은 규칙을 코드로 검사한다: `scripts/freight_watch/rights.json`.
 
 ## 설정 파일
 
