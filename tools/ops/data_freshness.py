@@ -74,6 +74,33 @@ CONTENT = [
 ]
 
 
+# --- commodity news -----------------------------------------------------------
+
+NEWS_FILE = "commodity_reports_v1.json"
+NEWS_LATE_HOURS = 9
+NEWS_RECENT_DAYS = 3
+NEWS_SEARCH_MIN = 15  # a search that returned this many headlines should show at least one
+
+
+def news_trouble(doc: dict, now: datetime) -> list[dict]:
+    """Rows for the report: the collection is late, nothing recent, or a search whose every headline is lost."""
+    out = []
+    made = datetime.fromisoformat(doc["generated_at"])
+    if now - made > timedelta(hours=NEWS_LATE_HOURS):
+        out.append({"name": "원자재 기사 수집", "file": "news:late", "value": f"{made.astimezone(KST):%m-%d %H:%M} KST",
+                    "hint": "commodity_reports.yml 이 늦거나 실패 — 최근 실행 기록 확인"})
+    news = [i for i in doc["items"] if i.get("publisher_type") == "news"]
+    newest = max((i.get("published_at") or "" for i in news), default="")
+    if newest[:10] < (now - timedelta(days=NEWS_RECENT_DAYS)).date().isoformat():
+        out.append({"name": "원자재 뉴스", "file": "news:none_recent", "value": newest[:10] or "없음", "hint": "최근 기사가 하나도 없음 — 구글 뉴스 차단이나 매체 목록 확인"})
+    shown = {i["source_id"] for i in news}
+    for s in doc.get("feed_status", []):
+        if s["source_id"].startswith("gn_") and s.get("ok") and s.get("count", 0) >= NEWS_SEARCH_MIN and s["source_id"] not in shown:
+            out.append({"name": f"뉴스 검색 {s['source_id']}", "file": f"news:{s['source_id']}", "value": f"{s['count']}건 받아 0건 게시",
+                        "hint": "옛 기사만 오거나 모두 걸러짐 — commodity_reports/logs/dropped_headlines.json 확인"})
+    return out
+
+
 # --- pure logic --------------------------------------------------------------
 
 def weekdays_since(last: date, today: date) -> int:
@@ -196,6 +223,11 @@ def main() -> int:
             continue
         if value and weekdays_since(date.fromisoformat(value[:10]), today) > c["max_age"]:
             stale_content.append({**c, "value": value})
+
+    try:
+        stale_content += news_trouble(gh.file_json(NEWS_FILE), now)
+    except (urllib.error.HTTPError, json.JSONDecodeError, KeyError) as exc:
+        print(f"news check skipped: {type(exc).__name__}", file=sys.stderr)
 
     body = render(stale_jobs, stale_content, now)
     keys = marker_keys(body)
