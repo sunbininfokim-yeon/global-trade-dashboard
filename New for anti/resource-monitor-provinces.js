@@ -13,9 +13,17 @@
         'RU-ALT': '알타이 지방', 'RU-MOW': '모스크바주', 'RU-MOS': '모스크바시', 'RU-KEM': '케메로보(쿠즈바스)',
         'CN-SN': '산시성(섬서)', 'CN-SX': '산시성(산서)', 'CN-X01~': '파라셀 군도',
         'CA-YT': '유콘 준주', 'CA-NT': '노스웨스트 준주', 'CA-NU': '누나부트 준주', 'CA-NL': '뉴펀들랜드 래브라도',
-        'US-WA': '워싱턴주',
+        'US-WA': '워싱턴주', 'PE-LIM': '리마',
+        'UZ-TK': '타슈켄트시', 'UZ-TO': '타슈켄트주', 'HU-VM': '베스프렘시', 'HU-VE': '베스프렘주', 'AZ-LA': '랜캐란시', 'AZ-LAN': '랜캐란구', 'AE-X01~': '중립 지대 1', 'AE-X02~': '중립 지대 2',
     };
-    const label = (p) => NAME[p.code] || p.name_ko || p.name;
+    const base = (p) => NAME[p.code] || p.name_ko || p.name;
+    const label = (p) => p.label || base(p);
+    // Two regions of a country with one Korean name (Lima city and province) show the English name too.
+    const setLabels = (features) => {
+        const by = new Map();
+        for (const { properties: p } of features) by.set(base(p), (by.get(base(p)) || new Set()).add(p.code || p.name));
+        for (const { properties: p } of features) p.label = by.get(base(p)).size > 1 ? `${base(p)} (${p.name})` : base(p);
+    };
     let index = null;
     const cache = new Map(); // iso -> data | null once settled
     const pending = new Map();
@@ -27,7 +35,7 @@
             pending.set(iso, index.then((has) => (has.has(iso) ? get(`${DIR}/${iso}.json`) : null))
                 // The country outline still shows without this layer.
                 .catch((err) => { console.warn('[자원 모니터] 도 경계를 불러오지 못했습니다', err); return null; })
-                .then((d) => { cache.set(iso, d); return d; }));
+                .then((d) => { if (d) setLabels(d.features); cache.set(iso, d); return d; }));
         }
         return pending.get(iso);
     };
