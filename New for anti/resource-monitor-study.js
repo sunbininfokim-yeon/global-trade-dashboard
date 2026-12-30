@@ -1,7 +1,7 @@
 (() => {
-    let data, active=false, theme='all', stage='all', country='USA', selected='epa-1013810', sea='all';
-    const countries={USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국'};
-    const boxes={"USA":[[-126,23],[-66,51]],"AUS":[[110,-45],[156,-9]],"NOR":[[-4,55],[29,74]],"GBR":[[-11,49],[4,62]],"BRA":[[-49,-29],[-38,-20]],"CAN":[[-125,42],[-44,61]],"IDN":[[94,-12],[142,7]],"MYS":[[98,0],[121,9]],"JPN":[[126,29],[147,47]],"KOR":[[124,33],[132,39]]};
+    let data, active=false, theme='all', stage='all', use='all', country='USA', selected='epa-1013810', sea='all';
+    const countries={ALL:'전체 국가',USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국'};
+    const boxes={"ALL":[[-130,-46],[157,75]],"USA":[[-126,23],[-66,51]],"AUS":[[110,-45],[156,-9]],"NOR":[[-4,55],[29,74]],"GBR":[[-11,49],[4,62]],"BRA":[[-49,-29],[-38,-20]],"CAN":[[-125,42],[-44,61]],"IDN":[[94,-12],[142,7]],"MYS":[[98,0],[121,9]],"JPN":[[126,29],[147,47]],"KOR":[[124,33],[132,39]]};
     const zooms={
         USA:{gulf:['멕시코만',[[-96,25],[-83,31]]],texas:['텍사스 주변',[[-106,28],[-94,36]]]},
         AUS:{west:['서호주 해상',[[112,-23],[121,-17]]]},
@@ -26,13 +26,17 @@
         completed:['other','시추공 완결'],sidetrack:['other','우회 시추'],suspended:['closed','일시 중단'],
         develop:['ongoing','개발 결정'],production:['production','생산 이력'],closed:['closed','시추공 폐쇄'],
         stopped:['closed','중단·종료'],inject:['inject','주입 이력'],review:['other','검토 단계'],
-        captured:['inject','포집 설비'],stored:['inject','저장 보고']
+        pilot:['ongoing','실증 착수'],captured:['inject','포집 설비'],stored:['inject','저장 보고']
     };
     const group=r=>states[r.status][0];
     const title=r=>r.raw==='INJECTING'?'주입 중':r.id==='asia-tomakomai'?'주입 목표 달성':states[r.status][1];
     const color=r=>colors[group(r)];
     const themeName=r=>r.theme==='ep'?'E&P':'CCUS';
-    const matches=r=>country===r.iso&&(theme==='all'||theme===r.theme)&&(stage==='all'||group(r)===stage);
+    // Where the CO₂ goes. EOR and EGR use it to produce more oil or gas; they are not product conversion.
+    const uses={product:'제품 전환',process:'공정 재투입',eor:'원유 회수 증진(EOR)',egr:'가스 회수 증진(EGR)',storage:'저장 전용',unknown:'용도 미확인'};
+    const utilised=['product','process','eor','egr'];
+    const useMatch=r=>use==='all'||(use==='ccu'?utilised.includes(r.co2?.use):r.co2?.use===use);
+    const matches=r=>(country==='ALL'||country===r.iso)&&useMatch(r)&&(theme==='all'||theme===r.theme)&&(stage==='all'||group(r)===stage);
     const stamp=r=>r.result?.date||r.updated||r.date||r.start||'';
     const rows=()=>data.areas.filter(r=>matches(r)&&r.pos&&inBox(r.pos))
         .sort((a,b)=>stamp(b).localeCompare(stamp(a)));
@@ -42,7 +46,7 @@
     };
     const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const pick=id=>{
-        if(!rows().some(r=>r.id===id))sea=stage=theme='all';
+        if(!rows().some(r=>r.id===id))sea=stage=theme=use='all';
         selected=id;
     };
     const link=(url,text)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`:'';
@@ -141,6 +145,7 @@
         const nearby=rows().filter(x=>x.id!==r.id && x.pos.join()===r.pos.join());
         return `<section class="rm-study-detail"><h4>${dot(r)} ${esc(r.name)} · ${title(r)}</h4>
           <p>${themeName(r)} · ${esc(r.area)} ${r.licence?' · '+esc(r.licence):''}${r.operator?'<br>'+esc(r.operator):''}</p>
+          ${r.co2?`<p><b>CO₂ 사용처　${uses[r.co2.use]}</b><br>${esc(r.co2.note)} ${link(r.co2.url||r.url,'근거')}</p>`:''}
           ${quantity(r)}<p>${esc(r.reason)}</p>
           ${r.discovery?`<p>등록 발견명　${esc(r.discovery)}</p>`:''}
           <p class="rm-small">${esc([r.date,r.basis,r.raw,r.content,r.updated].filter(Boolean).join(' · '))}
@@ -171,7 +176,7 @@
         ${list.map(r=>`<option value="${esc(r.id)}" ${r.id===id?'selected':''}>${esc(r.name)} · ${title(r)}</option>`).join('')}</select></label></div>`;
     };
     const note=()=>`<p class="rm-small">${country==='USA'?'멕시코만 탐사공은 2026년 이후 착수분, EPA 저장 실적은 2023년 보고 시설입니다. ':country==='NOR'?'2026년 이후 탐사와 CCUS 이력입니다. ':''}자료 시점의 기록입니다. 폐공만으로 건공을 판정하지 않으며, 발견·저장 후보는 상업성이 확인된 곳과 구분합니다. ‘기존 시설 대표점’ 좌표는 Global Energy Monitor(CC BY 4.0) 자료이며 시추공이나 주입정의 위치가 아닙니다. 노르웨이 자료는 해양청 공개 자료(NLOD)를 가공했습니다.</p>`;
-    const panel=()=>`<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>세계 탐사·저장 지도</h3>${country==='NOR'?'<p><button type="button" class="rm-link" data-field-open>노르웨이 전통 유·가스전 보기 →</button></p>':''}${controls()}${detail(current(),true)}${unlocated()}${note()}<details class="rm-refs"><summary>포집량과 순감축 전망</summary>${impact()}</details>`;
+    const panel=()=>`<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>${use==='all'?'세계 탐사·저장 지도':'CCU · CO₂ 활용'}</h3>${country==='NOR'?'<p><button type="button" class="rm-link" data-field-open>노르웨이 전통 유·가스전 보기 →</button></p>':''}${usePanel()}${controls()}${detail(current(),true)}${unlocated()}${note()}<details class="rm-refs"><summary>포집량과 순감축 전망</summary>${impact()}</details>`;
     const layer=h=>{
         const id=current()?.id;
         return new h.ScatterplotLayer({id:'rm-study-wells', data:rows(),getPosition:r=>r.pos,pickable:true,
@@ -180,9 +185,9 @@
     };
     const change=target=>{
         const key=target.dataset.areaFilter;
-        if(key==='country') {country=target.value; sea=theme=stage='all'; selected=country==='USA'?'epa-1013810':'';}
+        if(key==='country') {country=target.value; sea=stage='all'; if(use==='all')theme='all'; selected=country==='USA'?'epa-1013810':'';}
         else if(key==='sea') sea=target.value;
-        else if(key==='theme') theme=target.value;
+        else if(key==='theme') {theme=target.value; use='all';}
         else if(key==='stage') stage=target.value;
         else if(key==='selected') selected=target.value;
         else return false;
@@ -190,13 +195,23 @@
         return true;
     };
     /** Open on one country and one side of it, everything else unfiltered. */
-    const focus=(iso,side)=>{country=iso;theme=side;sea=stage='all';selected='';selected=current()?.id||'';};
+    const focus=(iso,side,id='')=>{country=iso;theme=side;sea=stage=use='all';selected=id;selected=current()?.id||'';};
+    const setUse=v=>{theme='ccus';stage=sea='all';use=v;selected=current()?.id||'';};
+    const focusUse=()=>{country='ALL';setUse('ccu');};
+    const usePanel=()=>{
+        if(theme!=='ccus')return '';
+        const pool=data.areas.filter(r=>r.theme==='ccus'&&(country==='ALL'||r.iso===country));
+        const n=k=>pool.filter(r=>k==='ccu'?utilised.includes(r.co2?.use):r.co2?.use===k).length;
+        const chip=(k,l)=>`<button type="button" data-area-use="${k}" aria-pressed="${use===k}"><span>${l}</span><b>${n(k)||'–'}</b><small>${!n(k)?'미수록':k==='ccu'?'아래 네 가지':['storage','unknown'].includes(k)?'비교용':'건'}</small></button>`;
+        return `<div class="rm-stages" role="group" aria-label="CO₂ 사용처">${chip('ccu','CCU 전체')}${Object.entries(uses).map(([k,l])=>chip(k,l)).join('')}</div>
+            <p class="rm-small">CO₂를 어디에 쓰는지로 나눴습니다. 계획, 실증, 중단된 사업도 들어 있습니다. 건수는 지도 기록 수이며, 한 사업의 포집 지점과 주입 지점을 따로 셉니다. EOR과 EGR은 원유나 가스를 더 생산하려고 넣는 방식이라 제품 전환과 구분합니다.${n('product')?'':' CO₂를 연료, 화학제품, 건설자재로 바꾸는 사업은 아직 수록하지 못했습니다. 실제로 없다는 뜻은 아닙니다.'}</p>`;
+    };
     const preview=(root,coast)=>{
         function paint(){
             const [[west,south],[east,north]]=bounds();
             const height=Math.round(396*(north-south)/(east-west)/Math.cos((north+south)*Math.PI/360));
             const r=current(), list=rows(), x=p=>(p[0]-west)*396/(east-west), y=p=>(north-p[1])*height/(north-south);
-            const land=coast[country].map(poly=>'M'+poly.map(p=>[x(p).toFixed(1),y(p).toFixed(1)].join(',')).join('L')+'Z').join('');
+            const land=(coast[country]||[]).map(poly=>'M'+poly.map(p=>[x(p).toFixed(1),y(p).toFixed(1)].join(',')).join('L')+'Z').join('');
             const pins=[...list].sort((a,b)=>Number(a===r)-Number(b===r)).map(p=>`<button data-area-pick="${esc(p.id)}" aria-label="${esc(p.name)} · ${title(p)}" aria-pressed="${r===p}" style="left:${x(p.pos)/396*100}%;top:${y(p.pos)/height*100}%;background:rgb(${color(p)})"></button>`).join('');
             root.innerHTML=`${controls()}<div class="atlas"><div><div class="chartmap">
                 <svg viewBox="0 0 396 ${height}" width="100%" aria-hidden="true"><path d="${land}" fill="#cfe1db" stroke="#98b7ad" stroke-width=".55"/>
@@ -208,6 +223,6 @@
         root.onclick=e=>{const id=e.target.closest('[data-area-pick]')?.dataset.areaPick;if(id){pick(id);paint();}};
         paint();
     };
-    window.ResourceStudy={install:d=>{data=d;},active:()=>active,toggle:v=>{active=v;},bounds,panel,preview,legend,layer,change,current,pick,focus,impact,captureHistory,
+    window.ResourceStudy={install:d=>{data=d;},active:()=>active,toggle:v=>{active=v;},bounds,panel,preview,legend,layer,change,current,pick,focus,setUse,focusUse,impact,captureHistory,
         tooltip:r=>`<div class="tooltip-title">${esc(r.name)} · ${title(r)}</div>`};
 })();

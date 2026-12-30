@@ -12,6 +12,7 @@ import tempfile
 import feeds
 import areas
 import international
+import co2_use
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -166,6 +167,7 @@ def build(folder, refresh=False, through="2026Q3", old=None):
     feeds.merge(doc, old or {}, get)
     areas.build(get, doc, by_id)
     international.build(get, doc, by_id)
+    co2_use.apply(doc['areas'])
     titles = READ(HERE / 'reviewed_titles.json')
     for row in doc['sources']:
         if row['id'] in titles:

@@ -35,6 +35,14 @@ class WellEvidence(unittest.TestCase):
             if a.get('permit'):
                 self.assertIn(a['name'],a['permit']['wells'])
 
+    def test_co2_use(self):
+        for a in self.data['areas']:
+            self.assertEqual('co2' in a, a['theme']=='ccus', a['id'])
+        # Raising oil output is not product conversion, and an unproven use stays unknown.
+        self.assertEqual(self.rows['Petra Nova West Ranch']['co2']['use'],'eor')
+        self.assertEqual(self.rows['포항제철소 CO₂ 재투입 실증']['co2']['use'],'process')
+        self.assertEqual(self.rows['30-30 Gas Plant']['co2']['use'],'unknown')
+
     def test_month(self):
         d=packet(self.data,'2026-12')
         self.assertIn('34/10-56 S',[a['name'] for a in d['candidates']])

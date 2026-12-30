@@ -41,8 +41,8 @@
     // The two study maps share one interface; at most one is open.
     const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
-        import('./resource-monitor-study.js?v=5'),
-        import('./resource-monitor-ccus.js?v=7'),
+        import('./resource-monitor-study.js?v=6'),
+        import('./resource-monitor-ccus.js?v=8'),
         import('./resource-monitor-fields.js?v=2')
     ]).then(() => {
         study = window.ResourceStudy;
@@ -1798,10 +1798,13 @@
             return;
         }
         if (t.hasAttribute('data-area-open')) {
-            if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
+            if (t.dataset.areaOpen === 'CCU') study.focusUse();
+            else if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
+            else study.focus('USA', 'all', 'epa-1013810');
             openAtlas(study);
             return;
         }
+        if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
         if (t.hasAttribute('data-field-open')) { openFields(t); return; }
         if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }

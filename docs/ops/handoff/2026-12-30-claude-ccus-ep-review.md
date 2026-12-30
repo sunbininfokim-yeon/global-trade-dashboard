@@ -36,3 +36,9 @@
 - 자원 모니터 › 노르웨이 전통 유·가스전. 기존 `countries/NOR.json`의 전통형 139곳을 단계별로 보여 준다. 새 자료 파일은 없다. 코드는 `resource-monitor-fields.js`, 검사는 `tests/resource-monitor/norway-fields.test.cjs`.
 - 해양청 원본은 받지 못했다. `factpages.sodir.no`는 `global-trade-dashboard` 환경에 허용돼 있지만, 다른 세션이 만든 이 세션은 환경을 옮길 수 없다. 그 환경에서 새 세션을 열어 유·가스전별 월별 생산량, 매장량, 개발 승인일을 받고 지금 값과 대조하면 된다.
 - 그다음은 CCU 축이다. 제품 전환과 EOR을 나눠 표시한다.
+
+## CCU 화면 (같은 날 추가)
+
+- 자원 모니터 › CCU · CO₂ 활용. CCUS 기록 42건을 사용처로 나눴다: EOR 14, EGR 1, 공정 재투입 1, 저장 전용 20, 용도 미확인 6. 제품 전환은 아직 수록한 사례가 없다. 근거 주소는 `ccus_ep/co2_use.json`.
+- 사용처 근거는 검색 결과에 나온 EPA·주정부 문서 내용으로 확인했다. 원문 대조가 필요하다(`www.epa.gov`, `www.saskatchewan.ca`).
+- 노르웨이 해양청 대조는 `claude/norway-fields-sodir` 세션이 맡는다. 그 세션은 `resource-monitor-ccus.js`, `resource-monitor-study.js`를 고치지 않는다.
