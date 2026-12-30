@@ -36,10 +36,10 @@
         const data = rowsFor(commodity, keep, `${commodity}|${type}`);
         const r = data.length > 3000 ? 1.7 : data.length > 700 ? 2.3 : 3.4;
         return new h.ScatterplotLayer({
-            id: 'resource-monitor-world', data, pickable: true, stroked: data.length <= 700, filled: true, lineWidthUnits: 'pixels', getLineWidth: 0.6, getLineColor: [15, 23, 42, 230],
+            id: 'resource-monitor-world', data, pickable: true, stroked: data.length <= 3000, filled: true, lineWidthUnits: 'pixels', getLineWidth: 0.6, getLineColor: [8, 13, 26, 255],
             // Metres, held between two pixel sizes: small on the whole world, larger as you zoom in.
-            radiusUnits: 'meters', getRadius: (d) => (d[0] === hover ? 60000 : 9000), radiusMinPixels: r, radiusMaxPixels: 6,
-            getPosition: (d) => [d[3], d[4]], getFillColor: (d) => [...color(d[5]), 235],
+            radiusUnits: 'meters', getRadius: (d) => (d[0] === hover ? 60000 : 9000), radiusMinPixels: r, radiusMaxPixels: 4.5,
+            getPosition: (d) => [d[3], d[4]], getFillColor: (d) => [...color(d[5]), 255],
             updateTriggers: { getFillColor: [commodity, type, color(data[0]?.[5]).join()], getPosition: [commodity, type], getRadius: [hover] },
         });
     };
