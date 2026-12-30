@@ -96,7 +96,7 @@ export const laws = {
       cement: '이산화탄소 배관의 계획확정 절차와 배관·저장소 접속 요건',
     }, 'https://www.gesetze-im-internet.de/kspg/__4.html'),
     law(['renewables'], '해상풍력법 · WindSeeG', '§ 14', '해상풍력 부지별 입찰 방식과 낙찰자 결정 절차', 'https://www.gesetze-im-internet.de/windseeg/__14.html'),
-    law(['renewables'], '육상풍력 부지법 · WindBG', '§ 3·6', '주별 풍력 부지 목표와 풍력 지역의 인허가 간소화 적용 범위', 'https://www.gesetze-im-internet.de/windbg/BJNR135310022.html'),
+    law(['renewables'], '육상풍력 부지법 · WindBG', '§ 3·6b', '주별 풍력 부지 목표(2027·2032년)와 가속구역의 인허가 간소화(§ 6b). 종전 § 6 특례는 적용 기한 확인', 'https://www.gesetze-im-internet.de/windbg/BJNR135310022.html'),
   ],
   fr: [
     law(['energy'], '에너지 정책 목표', '에너지법전 · L100-1 이하', '화석에너지 소비 감축과 공급 안정, 전원 구성 목표', 'https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000023983208/LEGISCTA000023985174/'),
