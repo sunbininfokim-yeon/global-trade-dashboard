@@ -59,6 +59,7 @@ jobs:
           python msha.py
       - name: Canadian field operators (Saskatchewan, British Columbia)
         id: canada
+        timeout-minutes: 8
         if: github.event_name != 'pull_request'
         continue-on-error: true
         run: |

@@ -43,23 +43,32 @@ def column(fields, *patterns):
     return None
 
 
-def counts(layer, place, operator, status):
-    """Counter of (place, operator, status) over the wells of one layer, counted by the service."""
+def counts(layer, place, operator, status, ask=None):
+    """Counter of (place, operator, status) over the wells of one layer, counted by the service.
+
+    These services ignore a page number on counted rows, so each page starts at the last place name of the one before."""
+    ask = ask or (lambda **k: get(layer + "/query", **k))
     groups = ",".join(c for c in (place, operator, status) if c)
-    out, offset = Counter(), 0
     stats = json.dumps([dict(statisticType="count", onStatisticField=place, outStatisticFieldName="WELLS")])
-    while True:
-        d = get(layer + "/query", f="json", where=f"{place} IS NOT NULL AND {operator} IS NOT NULL", groupByFieldsForStatistics=groups,
-                outStatistics=stats, orderByFields=groups, resultOffset=offset, resultRecordCount=1000, returnGeometry="false")
+    out, start = Counter(), None
+    for _ in range(400):
+        where = f"{place} IS NOT NULL AND {operator} IS NOT NULL" + (f" AND {place} >= '{start.replace(chr(39), chr(39) * 2)}'" if start is not None else "")
+        d = ask(f="json", where=where, groupByFieldsForStatistics=groups, outStatistics=stats, orderByFields=groups, returnGeometry="false")
         if "error" in d:
             raise RuntimeError(f"{layer}: {d['error']}")
-        rows = d.get("features") or []
-        for x in rows:
-            a = {k.upper(): v for k, v in x["attributes"].items()}
+        rows = [{k.upper(): v for k, v in x["attributes"].items()} for x in d.get("features") or []]
+        more = d.get("exceededTransferLimit") or len(rows) in (1000, 2000)
+        last = str(rows[-1][place.upper()]) if rows else None
+        if more and last == start:
+            raise RuntimeError(f"{layer}: one place fills a whole page: {last}")
+        for a in rows:
+            if more and str(a[place.upper()]) == last:
+                continue  # may be cut short; the next page starts with it
             out[(str(a[place.upper()]).strip(), str(a[operator.upper()]).strip(), str(a.get((status or "").upper()) or "").strip())] += a["WELLS"]
-        if len(rows) < 1000:
+        if not more:
             return out
-        offset += len(rows)
+        start = last
+    raise RuntimeError(f"{layer}: too many pages")
 
 
 def saskatchewan():
