@@ -534,3 +534,20 @@ test('Forecast scores show counts, pending dates and nothing without a score fil
         Object.assign(file, saved);
     }
 });
+
+test('Weather source links open the grid cell and model the port uses', async () => {
+    await X.loadPorts();
+    const ports = X.peek('port_weather_v1.json').ports;
+    const links = (id) => [...X.wxDetails(X.wxPorts().find((p) => p.portid === id), 'weather').split('rm-wx-src')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)]
+        .map((m) => new URL(m[1].replace(/&amp;/g, '&')));
+    const [id, site] = Object.entries(ports).find(([, s]) => s.station && s.sea_grid && s.waveModel !== 'meteofrance_wave');
+    const [air, sea, metar] = links(id);
+    assert.equal(Number(air.searchParams.get('latitude')), site.air_grid[1]);
+    assert.equal(Number(sea.searchParams.get('longitude')), site.sea_grid[0]);
+    assert.equal(sea.searchParams.get('models'), 'ecmwf_wam');
+    assert.equal(air.hash + sea.hash, '#api_response#api_response');
+    assert.equal(metar.searchParams.get('ids'), site.station.code);
+    const [other] = Object.entries(ports).find(([, s]) => s.waveModel === 'meteofrance_wave' && !s.station);
+    assert.equal(links(other).length, 2);
+    assert.equal(links(other)[1].searchParams.get('models'), 'meteofrance_wave');
+});
