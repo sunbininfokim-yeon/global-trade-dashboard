@@ -18,7 +18,8 @@ from . import newsfilter
 from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id, fetch_fas_gain_pages, fetch_source, parse_fas_gain_cards, parse_feed, parse_html_list
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
-from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head, unnamed_goods
+from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
+from .issues import issue_for, load_issues
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -161,9 +162,17 @@ def make_gnews_resolver(ua: str, timeout: float, pause: float = 0.7):
         with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context()) as resp:
             return resp.read().decode("utf-8", "replace")
 
+    failed = 0
+
     def resolve(url: str) -> Optional[str]:
-        time.sleep(pause)   # one article at a time, and politely
-        return newsfilter.resolve_google_news_url(url, get=get, post=post)
+        nonlocal failed
+        if failed >= 6:
+            return None     # refused again after the rest: the next build asks
+        # One article at a time, and politely; three misses in a row mean Google wants a rest.
+        time.sleep(GNEWS_COOL_DOWN if failed == 3 else pause)
+        direct = newsfilter.resolve_google_news_url(url, get=get, post=post)
+        failed = 0 if direct else failed + 1
+        return direct
 
     return resolve
 
@@ -333,6 +342,11 @@ def previous_raws(
 # Google answered 429 in 3 of 8 builds when 25 searches went out back to back (2026-12-26).
 GNEWS_PAUSE = 4.0          # seconds between two searches
 GNEWS_COOL_DOWN = 60.0     # after a refusal, once
+# 39 searches in one build left Google refusing every article address after them
+# (2026-12-30: 0 of 107), and a day of extra builds left it refusing every search.
+# Builds now start about seven times a day instead of three, so 13 a build keeps the
+# daily total where it was (~90) and still asks each search about every ten hours.
+GNEWS_PER_BUILD = 13
 GNEWS_PAUSED = "paused: Google News asked us to slow down"
 
 
@@ -350,18 +364,37 @@ def google_news_turns(sources: List[Dict[str, Any]], turn: int) -> List[Dict[str
     return out
 
 
+def google_news_waiting(sources: List[Dict[str, Any]], asked_at: Dict[str, str], carried: Dict[str, Any]) -> set:
+    """Searches that sit this build out: all but the longest unasked, those with nothing to show first."""
+    searches = [s["id"] for s in sources if _asks_google(s)]
+    searches.sort(key=lambda i: (asked_at.get(i) or "", bool(carried.get(i))))
+    return set(searches[GNEWS_PER_BUILD:])
+
+
 def _collect_live(
     sources: List[Dict[str, Any]], *, ua: str, timeout: float, max_per: int,
-    carried: Optional[Dict[str, List[RawReport]]] = None,
+    carried: Optional[Dict[str, List[RawReport]]] = None, asked_at: Optional[Dict[str, str]] = None,
+    asked_count: Optional[Dict[str, int]] = None,
 ):
+    """asked_at, asked_count: when each Google News search last answered and with how many
+    headlines, from the previous build. A resting search keeps both, so the watchdog still sees it."""
     raw: List[RawReport] = []
     status: List[Dict[str, Any]] = []
     carried = carried or {}
     asked_google, refused = False, 0
+    asked_at = asked_at or {}
+    waiting = google_news_waiting(sources, asked_at, carried)
     for s in google_news_turns(sources, int(time.time() // (4 * 3600))):
         def fetch(s=s):
             return fetch_source(s, user_agent=ua, timeout=timeout, max_items=max_per, known=carried.get(s["id"]))
 
+        if s["id"] in waiting:
+            kept = carried.get(s["id"]) or []
+            raw.extend(kept)
+            status.append({"source_id": s["id"], "ok": True, "count": 0, "error": None, "mode": "waiting",
+                           "carried_over": len(kept), "asked_at": asked_at.get(s["id"]),
+                           "asked_count": (asked_count or {}).get(s["id"], 0)})
+            continue
         if not _asks_google(s):
             res = fetch()
         elif refused >= 2:
@@ -381,6 +414,9 @@ def _collect_live(
         raw.extend(res["items"])
         row = {"source_id": res["source_id"], "ok": res["ok"], "count": res["count"],
                "error": res["error"], "mode": "live"}
+        if _asks_google(s):
+            # A refused search keeps its old time, so it is among the first next build.
+            row["asked_at"] = datetime.now(timezone.utc).isoformat() if res["ok"] else asked_at.get(s["id"])
         if res.get("note"):
             row["note"] = res["note"]
         previous = carried.get(s["id"]) or []
@@ -605,6 +641,8 @@ def build_commodity_reports(
         raw, feed_status = _collect_live(
             sources, ua=ua, timeout=timeout, max_per=max_per,
             carried=previous_raws(previous, sources, now),
+            asked_at={s["source_id"]: s.get("asked_at") for s in (previous or {}).get("feed_status") or []},
+            asked_count={s["source_id"]: s.get("asked_count", s.get("count") or 0) for s in (previous or {}).get("feed_status") or []},
         )
         if any(s.get("error") == GNEWS_PAUSED for s in feed_status):
             news_resolver = None   # new links wait too; the addresses already known still work
@@ -676,6 +714,7 @@ def build_commodity_reports(
     rejected = 0
     mined = mined_by_country()
     outlet_goods = load_json(CONFIG / "news_outlets.json").get("outlet_commodities") or {}
+    issues = load_issues()
     for r in raw:
         note = notes.get(report_id(r)) or {}
         tagged = tag_report(
@@ -693,7 +732,9 @@ def build_commodity_reports(
             tagged.countries, tagged.scope, tagged.country_source = [], "global", "none"
         apply_series_commodity_fallback(tagged, scorer, r.title, r.summary)
         if not tagged.commodities and by_src.get(r.source_id, {}).get("item_publisher"):
-            tagged.commodities = unnamed_goods(r.title, r.publisher_url, outlet_goods)
+            # An outlet about one market first, then the watched issue the headline is about.
+            issue = issue_for(r.title, tagged.countries or [r.default_country], [], issues)
+            tagged.commodities = list(outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or "")) or (issue or {}).get("commodities") or [])
         # A standing report page (WASDE, a GIEWS country brief) is filed where
         # its page config says, not where its text happens to point.
         if r.fixed_commodities:

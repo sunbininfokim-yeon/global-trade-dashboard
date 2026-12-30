@@ -28,10 +28,12 @@ from pathlib import Path
 import budget
 import classify
 import events
+from commodity_reports.issues import issue_for, load_issues  # noqa: E402  classify put the package on the path
 
 DATA = Path(__file__).resolve().parents[2] / "public" / "data"
 OUT = DATA / "commodity_articles_v1.json"
 SCHEMA = "commodity_articles_v1"
+TOPICS = load_issues()
 ASK_HOURS = {8, 9, 10, 11, 20, 21, 22, 23}  # UTC
 # Resource-monitor commodity -> commodities the articles are tagged with.
 GOODS = {"oil": ["oil", "light_oils"], "gas": ["gas"], "coal": ["thermal_coal", "met_coal"], "uranium_ore": ["uranium_ore", "uranium"],
@@ -152,6 +154,10 @@ def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     purse = budget.Budget(previous.get("usage"), today[:7])
     controls = controls_in([m for m in (maybe(f"export_controls/{n}.json") for n in ("agri", "energy", "minerals")) if m], reports["commodity_labels"])
     rows = merge(collect(reports, measures, maybe("facility_news_v1.json"), maybe("resource_news_v1.json"), controls))
+    for row in rows:
+        issue = issue_for(f"{row['title']} {row.get('title_ko') or ''}", row["countries"], row["commodities"], TOPICS)
+        if issue:
+            row["topic"] = issue["id"]
     # Once a week every live event is compared again, so pieces that missed each other meet.
     sweep = not patient and (previous.get("swept") or "") <= events.back(today, 7)
     before = copy.deepcopy(purse.ledger)
@@ -160,7 +166,8 @@ def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     asked = purse.ledger != before  # a stopped or missing Gemini must not use up the week's look
     names = {k: v["name_ko"] for k, v in reports.get("country_names", {}).items() if v.get("name_ko")}
     return {"schema_version": SCHEMA, "types": classify.TYPES, "causes": events.CAUSES, "stages": events.STAGES, "generated_at": reports["generated_at"],
-            "goods": GOODS, "commodity_labels": reports["commodity_labels"], "swept": today if sweep and asked else previous.get("swept"), "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
+            "goods": GOODS, "commodity_labels": reports["commodity_labels"],
+            "topics": [{k: t[k] for k in ("id", "iso3", "name_ko", "why_ko", "commodities")} for t in TOPICS], "swept": today if sweep and asked else previous.get("swept"), "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
 
 
 def main(argv=None):
