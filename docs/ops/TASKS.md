@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-BOARD-20261230 | 항만 목록 비교와 기상·혼잡도 상세 시각화 | codex | resource-monitor.js·상세 화면·CSS·항만 시험 | codex/port-board-20261230 | in_progress | #1616 후속 · 항만 126곳 |
 | PORT-QUEUE-20261229 | 추가 지역 선박자료·혼잡도·사후검증 | codex | 항만 수집·엔진·화면·시험 | codex/port-queue-20261229 | review | #1602 AIS 반복 관측·선석 처리량·예측 검증, country_ports.yml 1개 예외 |
 | PORT-COVER-20261229 | 6개국 항만 대체 자료 및 확보율 | codex | 항만 수집·화면·시험·자료 | codex/port-source-coverage-20261229 | review | #1600 후속 |
 | PORT-SOURCE-20261229 | 항만 운영자료 수집·검증 자동화 | codex | 항만 수집기·근거 화면·시험·자료 | codex/port-source-check-20261229 | review | #1599 후속 |

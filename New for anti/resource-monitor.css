@@ -335,3 +335,135 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-conflict-site b, .rm-conflict-site span { display: block; color: #f1f5f9; }
 .rm-conflict-site span { color: #99f6e4; }
 .rm-conflict-site small { font-size: 11px; color: #adc2d7; }
+
+/* Port comparison and operating conditions share a compact side panel. */
+.rm-reader { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rm-wx.rm-board, .rm-brief, .rm-port-card, .rm-port-sources, .rm-port-meteo {
+    --port-edge:#263e55;
+    --port-muted:#9db4ca;
+    --port-accent:#67e8d4;
+    border:1px solid var(--port-edge);
+    background:#0e1d30;
+    border-radius:12px;
+    color:#dbeafe;
+    font:inherit;
+    font-size:12px;
+    line-height:1.55;
+    margin:10px 0;
+    padding:13px;
+    font-variant-numeric:tabular-nums;
+    overflow-wrap:anywhere;
+    min-width:0;
+}
+.rm-board *, .rm-brief *, .rm-port-card * { box-sizing:border-box; }
+.rm-board button, .rm-board input { font:inherit; color:inherit; background:none; border:0; cursor:pointer; margin:0; }
+.rm-board button:focus-visible, .rm-board input:focus-visible, .rm-port-card summary:focus-visible { outline:2px solid #7dd3fc; outline-offset:-2px; }
+.rm-harbor-head, .rm-time-title, .rm-pressure-head, .rm-repeats div {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;
+}
+.rm-harbor-head b { font-size:14px; font-weight:700; letter-spacing:-.035em; color:#f3f8ff; }
+.rm-harbor-head time, .rm-harbor-head small, .rm-brief-time, .rm-port-card small, .rm-time-title small { color:var(--port-muted); font-size:11px; font-weight:400; }
+.rm-port-filters, .rm-conditions, .rm-port-stats, .rm-audit-strip > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:12px 0; }
+.rm-port-filters button {
+    text-align:left; padding:8px 9px; border-radius:8px; background:#16293e; border:1px solid transparent;
+    color:#bed0e1; line-height:1.25; min-height:64px;
+}
+.rm-port-filters button[aria-pressed="true"] { background:#11383f; border-color:#2bb6ac; color:#a0f4e4; }
+.rm-port-filters button:hover { border-color:#6396ba; }
+.rm-port-filters span { display:block; font-size:11px; letter-spacing:-.04em; word-break:keep-all; }
+.rm-port-filters b { font-weight:700; font-size:22px; margin-right:3px; display:inline-block; margin-top:5px; color:#f4f9ff; }
+.rm-port-filters small { font-size:11px; }
+.rm-port-filters [data-rm-port-filter="risk"] b { color:#ffb89a; }
+.rm-port-filters [data-rm-port-filter="grade"] b { color:#8dd6ff; }
+.rm-port-find { display:flex; gap:8px; align-items:center; padding:0 10px; background:#091626; border:1px solid #30475f; border-radius:7px; color:#8fabc4; }
+.rm-port-find svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; flex-shrink:0; }
+.rm-port-find input { color:#edf6ff; min-width:0; flex:1; width:0; height:38px; padding:0; cursor:text; }
+.rm-port-find input::placeholder { color:#91a9be; }
+.rm-port-find output { flex:none; font-size:11px; }
+.rm-port-rows { display:flex; flex-direction:column; }
+.rm-board-head, .rm-port-row {
+    display:grid; grid-template-columns:minmax(0,1fr) 62px 62px 45px; column-gap:4px; align-items:center; text-align:center;
+}
+.rm-board-head { font-size:11px; color:#a9c1d9; margin:14px 0 6px; }
+.rm-board-head b, .rm-port-place { text-align:left; }
+.rm-board .rm-port-row { position:relative; padding:10px 0; border-top:1px solid #23384e; min-height:56px; width:100%; }
+.rm-board .rm-port-row:hover, .rm-board .rm-port-row:focus-visible { background:#192f45; }
+.rm-board [hidden] { display:none; }
+.rm-port-place b { font-size:13px; font-weight:650; color:#eef6ff; letter-spacing:-.025em; line-height:1.35; }
+.rm-port-place small { display:block; font-size:11px; margin-top:2px; color:var(--port-muted); }
+.rm-board .rm-port-context { grid-column:1/-1; text-align:left; color:#a9c3d7; font-size:11px; margin-top:4px; line-height:1.35; }
+.rm-board .rm-port-context strong { color:#ffbe8a; }
+.rm-board .rm-wx-grade, .rm-pressure { justify-self:center; padding:4px 5px; font-size:11px; line-height:1.2; font-weight:650; border-radius:5px; white-space:nowrap; letter-spacing:-.03em; }
+.rm-pressure { display:inline-block; color:#8df2dd; background:#143c40; }
+.rm-pressure[data-grade="0"] { color:#b6c8dc; background:#25364a; }
+.rm-pressure[data-grade="3"] { color:#ffda77; background:#493a22; }
+.rm-pressure[data-grade="4"] { color:#ffb283; background:#542d22; }
+.rm-pressure[data-grade="5"] { color:#ff9db2; background:#501f33; }
+.rm-ports-empty { padding:28px 6px; text-align:center; }
+.rm-ports-empty button { color:#7dd3fc; padding:9px; text-decoration:underline; }
+.rm-board footer { font-size:11px; color:var(--port-muted); border-top:1px solid var(--port-edge); padding-top:10px; }
+.rm-wx.rm-brief { background:linear-gradient(135deg,#142e44,#0e1d30 76%); }
+.rm-brief .rm-harbor-head b { font-size:21px; }
+.rm-brief .rm-harbor-head small { font-size:12px; }
+.rm-conditions > div { display:grid; justify-items:center; align-content:center; gap:6px; padding:9px 2px; border-radius:8px; background:#0a192b; }
+.rm-conditions > div > span, .rm-port-stats span { color:#a8bfd3; font-size:11px; }
+.rm-conditions .rm-wx-grade, .rm-conditions .rm-pressure { font-size:13px; padding:3px 5px; }
+.rm-board-alert { display:block; padding:6px 8px; margin-top:8px; font-size:12px; background:#332838; color:#ffd3aa; border-radius:5px; }
+.rm-port-stats { margin:8px 0 11px; gap:0; }
+.rm-port-stats > div { padding:0 7px; min-width:0; text-align:center; border-left:1px solid #2a4058; }
+.rm-port-stats > div:first-child { border:0; }
+.rm-port-stats b { display:block; margin-top:2px; font-size:18px; font-weight:650; color:#f1f7ff; letter-spacing:-.03em; }
+.rm-port-stats small { font-size:10px; margin-left:3px; letter-spacing:0; color:#b1c6d9; font-weight:400; }
+.rm-time-title { font-weight:650; margin:12px 0 7px; font-size:12px; }
+.rm-day-map { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; }
+.rm-day-map :is(span,button) { font-size:10px; text-align:center; color:#b5c8db; }
+.rm-day-map i { display:block; height:11px; margin:5px 0; border-radius:3px; background:#3c5069; }
+.rm-day-map em { font-size:10px; font-style:normal; white-space:nowrap; color:#c4d4e6; }
+.rm-day-map [data-wx="0"] i { background:#38c8b3; }
+.rm-day-map [data-wx="1"] i { background:#eeca63; }
+.rm-day-map [data-wx="2"] i { background:#f5965a; }
+.rm-day-map [data-wx="3"] i { background:#f56786; }
+.rm-cargo-groups { display:flex; flex-wrap:wrap; gap:4px; margin-top:12px; }
+.rm-cargo-groups span { font-size:10.5px; color:#bdd3e6; background:#21384e; border-radius:4px; padding:2px 6px; }
+.rm-port-card .rm-harbor-head { margin-bottom:9px; }
+.rm-pressure-head { justify-content:start; padding-bottom:4px; color:#bdcee1; }
+.rm-pressure-head .rm-pressure { font-size:13px; margin-right:4px; }
+.rm-meter { display:grid; grid-template-columns:70px 1fr 36px; align-items:center; gap:5px; min-height:23px; font-size:11px; }
+.rm-meter i { background:#253a52; border-radius:3px; height:6px; }
+.rm-meter b { display:block; height:100%; border-radius:inherit; background:#5cbedf; }
+.rm-meter strong { text-align:right; }
+.rm-repeats { margin:9px 0; padding:8px 10px; border-radius:7px; background:#142a40; }
+.rm-repeats div { padding:2px 0; color:#aec8df; }
+.rm-repeats b { color:#e9f3fe; }
+.rm-sample-bars { display:flex; height:84px; gap:3px; padding:20px 0; margin-bottom:6px; }
+.rm-sample-bars span { display:flex; flex:1; align-items:center; flex-direction:column; justify-content:end; min-width:0; position:relative; }
+.rm-sample-bars b { color:#d3e7f5; font-size:11px; }
+.rm-sample-bars i { background:#427fa6; border-radius:3px 3px 0 0; width:74%; flex-shrink:0; }
+.rm-sample-bars span:last-child i { background:#48d6ba; }
+.rm-sample-bars span:last-child b { color:var(--port-accent); }
+.rm-sample-bars small { position:absolute; top:100%; margin-top:3px; font-size:10px; white-space:nowrap; }
+.rm-cut-row { display:flex; gap:4px; margin:13px 0 5px; }
+.rm-cut-row .rm-pressure { flex:1; padding:6px 0; text-align:center; opacity:.7; }
+.rm-cut-row .rm-current { box-shadow:0 0 0 1px currentColor; opacity:1; }
+.rm-port-card progress { display:block; width:100%; height:6px; accent-color:#5eead4; margin:7px 0; }
+.rm-audit-strip { border-top:1px solid var(--port-edge); margin-top:10px; padding-top:9px; }
+.rm-audit-strip > div > div { display:grid; background:#152b40; padding:8px; border-radius:6px; font-size:11px; text-align:center; }
+.rm-audit-strip b { color:#f4f8ff; font-size:12px; }
+.rm-wx.rm-port-sources > details { margin:0; }
+.rm-wx.rm-port-sources > details > summary { font-weight:650; font-size:12px; padding:3px 0; }
+.rm-wx.rm-port-sources .rm-port-observation { border:0; padding:6px 0; margin:0; border-top:1px solid var(--port-edge); }
+.rm-wx.rm-port-sources :is(.rm-port-observation, details) > summary { padding:6px 0; }
+:is(.rm-board,.rm-port-card,.rm-brief,.rm-port-sources) :is(button,summary,input):focus-visible { outline:2px solid #7dd3fc; outline-offset:-1px; }
+@media(max-width:360px) {
+    .rm-wx.rm-board, .rm-port-card, .rm-wx.rm-brief { padding:9px; }
+    .rm-port-filters button { padding:6px; }
+    .rm-port-filters span { font-size:10px; }
+    .rm-port-stats b { font-size:15px; }
+}
+.rm-day-map button { appearance:none; min-height:48px; padding:3px 0; border:0; background:transparent; border-radius:4px; cursor:pointer; font-family:inherit; }
+.rm-day-map button:is(:hover,:focus-visible) { outline:1px solid #80d5f9; background:#1d364d; }
+.rm-audit-strip > b { color:#d7eafa; }
+.rm-audit-strip strong { font-size:12px; color:#80d5f9; margin:4px 0; }
+.rm-port-meteo details:has(> summary:focus-visible) { background:#172e46; }
+.rm-port-meteo [open] > summary { font-weight:650; }
+.rm-board-head > span { white-space:nowrap; }
