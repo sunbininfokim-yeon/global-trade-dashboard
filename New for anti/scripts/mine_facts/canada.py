@@ -1,7 +1,7 @@
 """Who runs the wells of each Canadian oil and gas field, from two provinces' own well maps.
 
   Saskatchewan      Petroleum map service        Standard Unrestricted Use Data Licence v2.0
-  British Columbia  well surface hole events     Open Government Licence - British Columbia
+  British Columbia  Energy Regulator well maps   BCER Open Data Licence
 
 The licence is read from the publisher on every run; when it is not the one above, that province is skipped.
 Alberta is left out: its regulator asks to be consulted about commercial use.
@@ -9,7 +9,7 @@ Alberta is left out: its regulator asks to be consulted about commercial use.
 A field has many operators, so the page lists the companies with the most wells and says how many each has. That is
 not ownership of the field. A field is matched by its full name only.
 
-    python canada.py          # needs gis.saskatchewan.ca, catalogue.data.gov.bc.ca, delivery.maps.gov.bc.ca
+    python canada.py          # needs gis.saskatchewan.ca, geoweb-ags.bc-er.ca
 """
 import json
 import re
@@ -24,8 +24,7 @@ import store
 
 TOP = 5
 SK = "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
-BC = "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_mineral_tenure/MapServer/14"
-BC_RECORD = "5355cb39-2394-41ad-9734-5254bd096106"
+BC = ("WELL/WELL_BOTTOM_HOLE_STATE_PT", "PASR/PASR_WELL_SURFACE_STATE_PT")
 GONE = re.compile(r"aband|cancel|plug|reclaim|dry|expired|not drilled", re.I)
 
 
@@ -83,15 +82,21 @@ def saskatchewan():
 
 
 def british_columbia():
-    record = get("https://catalogue.data.gov.bc.ca/api/3/action/package_show", id=BC_RECORD)["result"]
-    if "Open Government Licence - British Columbia" not in str(record.get("license_title")):
-        raise RuntimeError(f"licence is now: {record.get('license_title')}")
-    fields = [f["name"] for f in get(BC, f="json")["fields"]]
-    place, operator, status = column(fields, r"field_?name", r"well_?area_?name", r"area_?name"), column(fields, r"operator_?name", r"operator", r"permit_?holder|proponent"), column(fields, r"status")
-    print("  British Columbia", place, operator, status)
-    if not place or not operator:
-        raise RuntimeError(f"columns: {fields}")
-    return counts(BC, place, operator, status), dict(title=record["title"], publisher="브리티시컬럼비아 에너지규제청(BCER)", url=f"https://catalogue.data.gov.bc.ca/dataset/{BC_RECORD}", licence="Open Government Licence - British Columbia")
+    seen = []
+    for service in BC:
+        url = f"https://geoweb-ags.bc-er.ca/arcgis/rest/services/{service}/MapServer"
+        info = get(url + "/info/iteminfo", f="pjson")
+        if not re.search(r"BCER[- _]?Open[- _]?Data[- _]?Licen[cs]e", " ".join(str(v) for v in info.values()), re.I):
+            seen.append(f"{service}: licence {json.dumps(info)[:300]}")
+            continue
+        fields = [f["name"] for f in get(url + "/0", f="json")["fields"]]
+        place = column(fields, r"^field_?name|well_?area_?name|^area_?name", r"field_?desc|area_?desc", r"^field$")
+        operator, status = column(fields, r"operator_?name|operator_?full", r"^operator$", r"operator_?abbrev", r"permit_?holder|proponent"), column(fields, r"^(?:well_)?(?:status|activity)(?:_?name|_?desc)?$", r"status")
+        print("  British Columbia", service, place, operator, status)
+        if place and operator:
+            return counts(url + "/0", place, operator, status), dict(title="Well locations", publisher="브리티시컬럼비아 에너지규제청(BCER)", url=url, licence="BCER Open Data Licence")
+        seen.append(f"{service}: columns {fields}")
+    raise RuntimeError("; ".join(seen))
 
 
 def plain(name):
