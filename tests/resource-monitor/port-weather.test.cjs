@@ -453,3 +453,45 @@ test('Repeated anchors expire, berth bands sum calls once and open verification 
         Object.assign(file.ports,sites);
     }
 });
+
+test('Port board filters reflect live grades and show separate weather and congestion horizons',()=>{
+    const file=X.peek('port_weather_v1.json');
+    const saved=file.ports.port1195;
+    const t=Date.parse(file.checked_at)/1000;
+    hour=t;
+    const today=new Date(hour*1000+32400000).toISOString().slice(0,10);
+    const site={
+        ...saved, name:'테스트 <항만>', iso:'CHN', start:Math.floor(hour/3600)*3600, fallback:false,
+        hours:Array.from({length:190},()=>[4,6,1000,1,5,0,0,[]]),
+        report:null, activity:null,
+        queue:{
+            day:today,grade:4,live:true,count:10,n:32,scope:'대기선',cuts:[3,7,9,13],
+            samples:[['2026-12-01',0],[today,10]],records:[],metrics:[],
+            auditWindows:[{h:3,nextTarget:'2027-01-02',graded:4,blockers:['sample']}],
+            outlook:[{h:3,issued:today,grade:5}]
+        }
+    };
+    site.hours[0][5]=3;
+    site.hours[168][5]=1;
+    try {
+        file.ports.port1195=site;
+        const p=X.wxPorts().find(x=>x.portid==='port1195');
+        const summary=()=>X.wxSummary([p],'weather');
+        const draw=()=>X.wxDetails(p,'weather');
+        assert.match(summary(),/data-port-risk="true" data-port-grade="4"/);
+        assert.match(summary(),/중국 CHN/);
+        assert.match(summary(),/테스트 &lt;항만&gt;/);
+        assert.match(summary(),/현재 접안.*7일 후 접안.*혼잡도/s);
+        assert.match(draw(),/data-rm-wday="3"/);
+        assert.match(draw(),/data-rm-forecast-day="7"/);
+        assert.match(draw(),/최근 2회 관측/);
+        assert.match(draw(),/3일 후<\/b><strong>심각/);
+        site.queue.live=false;
+        assert.match(summary(),/data-port-grade="0"/);
+        assert.doesNotMatch(draw(),/3일 후<\/b><strong>심각|최근 2회 관측/);
+        site.hours.length=30;
+        assert.doesNotMatch(draw(),/data-rm-wday="7"/);
+    } finally {
+        file.ports.port1195=saved;
+    }
+});

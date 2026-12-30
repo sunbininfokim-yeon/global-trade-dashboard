@@ -711,6 +711,8 @@
         const [v, c, t, s] = id.split(':');
         if (s) ui.riskSeg = s;
         if (v === 'weather' || ui.view === 'weather') {
+            portFilter.term = '';
+            portFilter.mode = 'all';
             ui.iso = null;
             ui.host.resetView();
         }
@@ -1429,6 +1431,7 @@
         const expanded = ui.panel.querySelector('.rm-conflict details[open]');
         ui.panel.innerHTML = html;
         if (expanded && expanded.dataset.country === ui.iso) ui.panel.querySelector('.rm-conflict details')?.setAttribute('open', '');
+        if (ui.view === 'weather' && !ui.portId) applyPortFilter(ui.panel);
         A.paint();
         ui.panel.scrollTop = ui.keepScroll ? scroll : 0;
         ui.keepScroll = false;
@@ -1718,6 +1721,28 @@
     const onPanelClick = (e) => {
         const t = e.target.closest('button, a');
         if (!t || t.tagName === 'A') return;
+        if (t.dataset.rmWday !== undefined) {
+            const day = Number(t.dataset.rmWday);
+            const report = t.closest('.rm-brief')?.parentElement;
+            const target = day === 0 ? report?.querySelector('[data-rm-hourly]') :
+                report?.querySelector('[data-rm-forecast-day="'+day+'"]')?.closest('details');
+            if (target) {
+                target.open = true;
+                target.querySelector('summary').focus({preventScroll:true});
+                target.scrollIntoView({block:'center'});
+            }
+            return;
+        }
+        if (t.dataset.rmPortFilter) {
+            const filter = t.dataset.rmPortFilter;
+            if (filter === 'reset') {
+                portFilter.term = '';
+                ui.panel.querySelector('[data-rm-port-search]').focus();
+            }
+            portFilter.mode = filter === 'reset' ? 'all' : filter;
+            applyPortFilter(ui.panel);
+            return;
+        }
         if (t.dataset.rmGroup) {
             const m = MENU.find((x) => x.key === t.dataset.rmGroup);
             if (m && (m !== sectionNow() || m.key === 'port')) choose(itemId(itemsOf(m)[0]));
@@ -1731,7 +1756,8 @@
             ui.portId = null;
             redraw();
             ui.host.resetView();
-            ui.panel.querySelectorAll('[data-rm-wport]')[weatherIndex]?.focus({ preventScroll: true });
+            const origin = Array.from(ui.panel.querySelectorAll('[data-rm-wport]')).find(b => b.dataset.rmWport === weatherReturnId);
+            if (origin && !origin.hidden) origin.focus({ preventScroll: true });
             ui.panel.scrollTop = weatherScroll;
         }
         else if (t.dataset.rmWport) openWorldPort(t.dataset.rmWport, t.dataset.rmWiso);
@@ -1859,15 +1885,58 @@
     const isWellLayer = (info) => info?.layer?.id?.startsWith('resource-monitor-wells-');
     const isNoCoordsLayer = (info) => info?.layer?.id === 'resource-monitor-nocoords';
 
+    const portFilter = { term: '', mode: 'all' };
+    const applyPortFilter = panel => {
+        const board = panel.querySelector('.rm-board');
+        if (!board) return;
+        const search = board.querySelector('[data-rm-port-search]');
+        if (search.value !== portFilter.term) search.value = portFilter.term;
+        const words = portFilter.term.trim().toLowerCase().split(/\s+/);
+        const counts = { all: 0, risk: 0, grade: 0 };
+        const list = board.querySelector('.rm-port-rows');
+        // Keep keyboard navigation in the same order as the displayed results.
+        if (list.dataset.sort !== portFilter.mode) {
+            const rows = Array.from(list.children);
+            rows.forEach((row, i) => { row.dataset.rank ??= String(i); });
+            rows.sort((a, b) => (portFilter.mode === 'grade' && Number(b.dataset.portGrade) - Number(a.dataset.portGrade))
+                || Number(a.dataset.rank) - Number(b.dataset.rank));
+            list.replaceChildren(...rows);
+            list.dataset.sort = portFilter.mode;
+        }
+        for (const row of list.children) {
+            const text = row.dataset.portSearch.toLowerCase();
+            const match = words.every(word => text.includes(word));
+            const risk = row.dataset.portRisk === 'true';
+            const grade = Number(row.dataset.portGrade);
+            if (match) {
+                counts.all++;
+                if (risk) counts.risk++;
+                if (grade) counts.grade++;
+            }
+            row.hidden = !match || (portFilter.mode === 'risk' && !risk) || (portFilter.mode === 'grade' && !grade);
+        }
+        for (const btn of board.querySelectorAll('.rm-port-filters button')) {
+            const mode = btn.dataset.rmPortFilter;
+            btn.setAttribute('aria-pressed', String(mode === portFilter.mode));
+            btn.querySelector('b').textContent = counts[mode];
+        }
+        board.querySelector('output').textContent = counts[portFilter.mode] + '곳';
+        board.querySelector('.rm-ports-empty').hidden = counts[portFilter.mode] > 0;
+    };
+    const onPortSearch = event => {
+        if (!event.target.hasAttribute('data-rm-port-search')) return;
+        portFilter.term = event.target.value;
+        applyPortFilter(event.currentTarget);
+    };
     let weatherScroll = 0;
-    let weatherIndex = 0;
+    let weatherReturnId = null;
     const openWorldPort = (portid, iso) => {
         if (ui.view === 'weather') {
             const p = X.wxPorts().find((site) => site.portid === portid);
             if (!p) return;
             if (!ui.portId) {
                 weatherScroll = ui.panel.scrollTop;
-                weatherIndex = Array.from(ui.panel.querySelectorAll('[data-rm-wport]')).findIndex((b) => b.dataset.rmWport === portid);
+                weatherReturnId = portid;
             }
             ui.portId = portid;
             ui.host.hideTooltip();
@@ -2025,6 +2094,7 @@
         if (ui.panel && !ui.panel.dataset.wired) {
             ui.panel.addEventListener('click', onPanelClick);
             ui.panel.addEventListener('change', onPanelChange);
+            ui.panel.addEventListener('input', onPortSearch);
             ui.panel.addEventListener('toggle', onPanelToggle, true);
             ui.panel.addEventListener('pointermove', X.onChartMove);
             ui.panel.addEventListener('pointerdown', X.onChartMove);

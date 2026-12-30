@@ -894,7 +894,10 @@
         if (s.aisSource && (!portAge(s.radar?.at,30) || !s.radar.bulk || s.radar.unclassifiedAnchor)) return false;
         return true;
     };
-    const queueGrade = s => queueObserved(s) && Number.isInteger(s.queue.grade) ? s.queue.grade : 0;
+    const queueGrade = s => {
+        const grade = s.queue?.grade;
+        return Number.isInteger(grade) && grade > 0 && pressureNames[grade] && queueObserved(s) ? grade : 0;
+    };
     const observationReason = s => {
         const q=s.queue;
         if (s.report?.comparison) return '원문 집계 불일치';
@@ -1232,10 +1235,9 @@
             ' · 당시 56일 출항 '+esc(ref.departures56)+'건<br>'+(site.portnet?.version===2?'v2 집계 기간 '+site.portnet.coverageDays+'일 / 168일':'v2 기항 자료 대기')+
             '</p>'+berthDetail(ref)+'</details>';
     };
-    const berthDetail = v => {
-        if (!v?.turnover?.length) return '';
+    const berthGroups = visit => {
         const groups=new Map();
-        for (const r of v.turnover) {
+        for (const r of visit?.turnover || []) {
             if (r.size==='전체' || r.size==='미상' || r.n<4) continue;
             if (!groups.has(r.size)) groups.set(r.size, {berths:new Set(), visits:0});
             const group=groups.get(r.size);
@@ -1244,6 +1246,11 @@
             group.berths.add(berth);
             group.visits+=r.n;
         }
+        return groups;
+    };
+    const berthDetail = v => {
+        if (!v?.turnover?.length) return '';
+        const groups=berthGroups(v);
         const bySize=Array.from(groups,([size,g])=>'<p>'+esc(size)+' DWT · 실적 선석 '+g.berths.size+'개'+
             '<br>168일 출항 '+g.visits+'회 · 일평균 '+(g.visits/168).toFixed(2)+'회</p>').join('');
         const lines=v.turnover.map(x=>'<p>'+esc(x.area)+' / '+esc(x.berth)+' · '+esc(x.size)+(x.size==='전체'?'':' DWT')+
@@ -1387,28 +1394,69 @@
     // Compare the same local hour, never the last available forecast or a weekly maximum.
     const wxPorts = () => Object.entries(peek(WX)?.ports || {}).map(([portid, site]) =>
         ({ portid, name: site.name, coordinates: site.point }));
+    const pressureBadge = s => {
+        const g=queueGrade(s);
+        if (!g) return '<b class="rm-pressure" data-grade="0">보류</b>';
+        return '<b class="rm-pressure" data-grade="'+g+'"><span class="rm-reader">혼잡도 '+
+            pressureNames[g]+(s.queue.jump?' · 급증':'')+'</span><span aria-hidden="true">'+pressureNames[g]+'</span></b>';
+    };
+    const portCountry = {CHN:'중국',AUS:'호주',RUS:'러시아',ZAF:'남아공',BRA:'브라질',IDN:'인도네시아',
+        FIN:'핀란드',KOR:'한국',JPN:'일본',IND:'인도',CAN:'캐나다',USA:'미국',NLD:'네덜란드',
+        ARG:'아르헨티나',SWE:'스웨덴',COL:'콜롬비아',MOZ:'모잠비크',PER:'페루'};
+    const portListRow = ({p,w,watch}) => {
+        const s=w.site, g=queueGrade(s), country=portCountry[s.iso]||s.iso||'';
+        const alert=currentNotices(s).title || (watch ? '<strong>'+watch.title+' · '+watch.at+'</strong>' : '');
+        const note=queueObserved(s)
+            ? shortDate(s.queue.day)+' · '+esc(s.queue.scope)+' '+esc(s.queue.count)+'척'+(s.queue.jump?' · 급증':'')
+            : portNote(s);
+        const hint=alert || note;
+        return `<button class="rm-port-row" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(s.iso)}"
+            data-port-search="${esc([s.name,country,s.iso,s.aisSource?.code].join(' '))}" data-port-risk="${w.now?.[5]>=2}" data-port-grade="${g}">
+            <span class="rm-port-place"><b>${esc(s.name)}</b><small>${esc(country)}${s.fallback?' · 이전 예보':''}</small></span>
+            ${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}${pressureBadge(s)}
+            <small class="rm-port-context">${hint}</small></button>`;
+    };
+    const portList = ranked => {
+        const count=ranked.length;
+        const signals=ranked.filter(x=>x.watch).length;
+        const risky=ranked.filter(x=>x.w.now?.[5]>=2).length;
+        const graded=ranked.filter(x=>queueGrade(x.w.site)).length;
+        const stat=(key,label,n)=>`<button type="button" data-rm-port-filter="${key}" aria-pressed="${key==='all'}"><span>${label}</span><b>${n}</b><small>곳</small></button>`;
+        return `<section class="rm-wx rm-board" aria-label="주요 항만 현황">
+            <header class="rm-harbor-head"><b>주요 항만 현황</b><time>${wxTime(wxHour()*3600)} KST</time></header>
+            <div class="rm-port-filters" role="group" aria-label="항만 필터">
+                ${stat('all','전체 항만',count)}${stat('risk','접안 위험',risky)}${stat('grade','혼잡 등급 확인',graded)}
+            </div>
+            <label class="rm-port-find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg>
+                <input type="search" aria-label="국가 또는 항만 검색" placeholder="국가 또는 항만 검색" data-rm-port-search autocomplete="off">
+                <output aria-live="polite">${count}곳</output></label>
+            <div class="rm-board-head"><b>항만</b><span>현재 접안</span><span>7일 후 접안</span><span>혼잡도</span></div>
+            <div class="rm-port-rows">${ranked.map(portListRow).join('')}</div>
+            <div class="rm-ports-empty" hidden>일치하는 항만이 없습니다.<button type="button" data-rm-port-filter="reset">필터 초기화</button></div>
+            <footer>${signals?'24시간 내 함께 볼 신호 '+signals+'곳 · ':''}혼잡도 보류 사유는 항만을 눌러 확인하세요.
+            <details><summary>자료 확보율과 수집 시각</summary>Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}${sourceAudit(peek(WX))}</details>
+            <a target="_blank" rel="noopener" href="https://open-meteo.com/">Open-Meteo</a> · NOAA GFS / ECMWF WAM / Météo-France MFWAM · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></footer></section>`;
+    };
     const wxSummary = (ports, seg) => {
         if (!wxEnabled(seg)) return '';
         if (peek(WX) === undefined) return '<p class="rm-small">항만 기상 예보를 불러오는 중…</p>';
         if (!peek(WX)) return '<p class="rm-small rm-dim">항만 기상 예보를 확인할 수 없습니다.</p>';
         const sites = ports.map((p) => ({ p, w: weather(p, seg) })).filter(({ w }) => w);
         const all = seg === 'weather';
-        for (const item of sites) item.watch = all ? portWatch(item.w) : null;
-        const flagged = sites.filter(x => x.watch).length;
+        if (all) {
+            for (const item of sites) item.watch = portWatch(item.w);
+        }
         const ranked = sites.sort((a, b) => (b.watch?.rank || 0) - (a.watch?.rank || 0)
             || (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
             || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
-        const row = ({ p, w, watch }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}${queueTag(w.site)}<small class="rm-port-note">${currentNotices(w.site).title || (watch ? `<strong>${watch.title} · ${watch.at}</strong>` : portNote(w.site))}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+        if (all) return portList(ranked);
+        const row = ({ p, w }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}${queueTag(w.site)}<small class="rm-port-note">${currentNotices(w.site).title || portNote(w.site)}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
-            ${flagged ? `<p class="rm-small">24시간 내 함께 볼 신호 ${flagged}곳 · KST<br>주황색 시각은 접안 위험 예보입니다. 현재 단계는 오른쪽에 표시합니다.</p>` : ''}
             <div class="rm-small rm-dim">Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}</div>
-            ${all ? sourceAudit(peek(WX)) : ''}
             <div class="rm-wx-link rm-dim"><span>항만 · 최근 관측</span><span>현재</span><span>7일 후</span></div>
-            ${flagged ? ranked.slice(0, flagged).map(row).join('') : ''}
-            ${flagged && ranked.length > flagged ? '<p class="rm-small rm-dim">그 외 항만 · 현재 접안 위험순</p>' : ''}
-            ${ranked.slice(flagged, all ? ranked.length : 3).map(row).join('')}
-            ${!all && ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
+            ${ranked.slice(0, 3).map(row).join('')}
+            ${ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
             <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM / Météo-France MFWAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
     };
     const sourceTime = (stamp) => {
@@ -1451,7 +1499,7 @@
             const r = rows[i];
             const part = rows.slice(i, i + 24);
             const stamp = wxTime(t + i * 3600);
-            const name = `<span>${day}일 후 <small>${stamp.slice(0, 5)}</small></span>`;
+            const name = `<span data-rm-forecast-day="${day}">${day}일 후 <small>${stamp.slice(0, 5)}</small></span>`;
             if (!r || (r[5] == null && r[6] == null)) return `<div class="rm-wx-link">${name}${wxBadge(null)}${wxBadge(null)}</div>`;
             return `<details class="rm-wx-day"><summary class="rm-wx-link">${name}${wxBadge(r[5])}${wxBadge(r[6])}</summary>
                 <div>${stamp} KST${wxReasons(r, site) ? ' · ' + wxReasons(r, site) : ''}</div>
@@ -1472,6 +1520,105 @@
         const peak = rows.slice(start, end).reduce((a, b) => b[5] > a[5] ? b : a);
         return `<div class="rm-wx-spell">접안 차질 예상 구간 · ${wxBadge(peak[5])}<br>${wxTime(t + start * 3600)}부터 ${stop}<br>${wxReasons(peak, site)}</div>`;
     };
+    const portMetric = (label,value,unit='') =>
+        `<div><span>${label}</span><b>${esc(value)}<small>${unit}</small></b></div>`;
+    const portHeading = (title,meta='') => `<header class="rm-harbor-head"><b>${title}</b><small>${meta}</small></header>`;
+    const portBoard = (w, products) => {
+        const {site:s,now,t,rows}=w;
+        const state=(title,badge)=>`<div><span>${title}</span>${badge}</div>`;
+        const cols=now?[
+            ['풍속',now[0],'m/s'],['파고',now[4]?now[3]:null,'m'],['돌풍',now[1],'m/s']
+        ].map(([title,v,unit])=>portMetric(title,Number.isFinite(v)?+v.toFixed(2):'—',Number.isFinite(v)?unit:'')).join(''):'';
+        const reason=now && wxReasons(now,s);
+        const warning=currentNotices(s).title;
+        return `<section class="rm-wx rm-brief">
+            ${portHeading(esc(s.name),esc(portCountry[s.iso]||s.iso))}
+            <div class="rm-brief-time">${wxTime(t)} KST · ${s.fallback?'이전 예보':'기상 예보'}</div>
+            ${warning?'<strong class="rm-board-alert">'+warning+'</strong>':''}
+            <div class="rm-conditions">${state('접안 기상',wxBadge(now?.[5]))}${state('하역 바람',wxBadge(now?.[6]))}${state('혼잡도',pressureBadge(s))}</div>
+            ${reason?'<div class="rm-board-alert">'+reason+'</div>':''}
+            ${now?`<div class="rm-port-stats">${cols}</div>
+            <div class="rm-time-title">접안 예보 <small>매일 ${wxTime(t).slice(6)} KST 기준</small></div>
+            <div class="rm-day-map">${[0,1,2,3,4,5,6,7].map(day=>{
+                const r=rows[day*24], value=r?.[5];
+                const label=day?'+'+day+'일':'현재';
+                const text=['낮음','주의','어려움','위험'][value]||'보류';
+                const title=label+' · '+wxLevel(value);
+                const body=label+'<i></i><em>'+text+'</em>';
+                if (!r || (r[5]==null && r[6]==null)) return `<span data-wx="na">${body}</span>`;
+                return `<button type="button" data-wx="${esc(value??'na')}" title="${title}"
+                    aria-label="${title} · 수치 보기" data-rm-wday="${day}">${body}</button>`;
+            }).join('')}</div>`:''}
+            ${products?'<div class="rm-cargo-groups">'+products.split(' · ').map(x=>'<span>'+x+'</span>').join('')+'</div>':''}
+        </section>`;
+    };
+    const smallBars = (values,labels,unit) => {
+        const max=Math.max(...values,1);
+        return '<div class="rm-sample-bars">'+values.map((v,i)=>
+            `<span title="${esc(labels[i])} · ${esc(v)}${unit}"><b>${esc(v)}</b><i style="height:${100*v/max}%"></i><small>${esc(labels[i])}</small></span>`
+        ).join('')+'</div>';
+    };
+    const aisPanel = s => {
+        const r=s.radar;
+        if (!s.aisSource || !r || !portAge(r.at,30) || !r.bulk) return '';
+        const x=r.repeat;
+        const counts=Object.entries(r.buckets||{});
+        const max=Math.max(1,...counts.map(([,n])=>n));
+        return `<section class="rm-port-card">
+            ${portHeading('벌크선 정박',sourceTime(r.at).slice(5))}
+            <div class="rm-port-stats">${portMetric('정박 확인',r.anchor,'척')}${portMetric('반복 관측',x?.matched??'—',x?'척':'')}${portMetric('선종 미확인',r.unclassifiedAnchor,'척')}</div>
+            ${counts.length?`<div class="rm-time-title">정박선 크기 <small>재화중량 · DWT</small></div>
+                ${counts.map(([k,n])=>`<div class="rm-meter"><span>${esc(k)}</span><i><b style="width:${100*n/max}%"></b></i><strong>${esc(n)}척</strong></div>`).join('')}`:''}
+            ${x?.matched?`<div class="rm-repeats"><div>첫 관측 이후<b>최장 ${x.longest===0?'1시간 미만':esc(x.longest)+'시간'}</b></div>
+                <div>24시간 이상<b>${esc(x.over24)}척</b></div><div>48시간 이상<b>${esc(x.over48)}척</b></div></div>
+                <small>반복 확인한 시각 기준입니다. 관측 사이에 이동했을 수 있습니다.</small>`:''}
+            </section>`;
+    };
+    const queuePanel = s => {
+        const q=s.queue, g=queueGrade(s), live=queueObserved(s);
+        const history=live ? (q.samples||[]).filter(x=>x[0]<=q.day && Number.isInteger(x[1])).slice(-10) : [];
+        const observed=history.length>1 && history[history.length-1][0]===q.day;
+        const count=live ? `<div class="rm-port-stats">${portMetric('기준 관측',q.count,'척')}${portMetric('90일 중앙값',q.base??'—',q.base!=null?'척':'')}${portMetric('비교 표본',q.n,'일')}</div>`:'';
+        const why=g ? '' : observationReason(s);
+        const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+        const outlook=(q?.outlook||[]).filter(x=>g && x.issued===today);
+        const windows=q?.auditWindows||[];
+        const horizons=windows.map(x=>{
+            const future=outlook.find(r=>r.h===x.h);
+            const stage=future?esc(pressureNames[future.grade]):(x.blockers?.length?'검증 중':'예측 대기');
+            const next=x.nextTarget ? shortDate(x.nextTarget)+' 대조' : x.late ? '미수신 '+esc(x.late)+'건' : '대조 완료';
+            return `<div><b>${esc(x.h)}일 후</b><strong>${stage}</strong><span>${next}</span>
+                <progress value="${Math.min(x.graded,30)}" max="30" aria-label="${esc(x.h)}일 후 검증 표본"></progress>
+                <small>${esc(x.graded)} / 30건</small></div>`;
+        }).join('');
+        const activity=s.activity?.dailyBulk;
+        const activityChart=!live && activity?.previous?.length===8 ?
+            `<div class="rm-time-title">주간 건화물 기항 <small>IMF · ${esc(s.activity.end)} 종료</small></div>
+            ${smallBars([...activity.previous].reverse().concat(activity.week),['-8주','-7주','-6주','-5주','-4주','-3주','-2주','-1주','최근'],'회')}
+            <small>주별 기항 횟수 · 대기선 수는 별도 관측이 필요합니다.</small>`:'';
+        return `<section class="rm-port-card">
+            ${portHeading('혼잡도',live?esc(q.day)+' 기준':'등급 보류 사유')}
+            <div class="rm-pressure-head">${pressureBadge(s)}<span>${g?esc(q.scope):esc(why)}</span></div>
+            ${count}
+            ${observed?`<div class="rm-time-title">최근 ${history.length}회 관측 <small>단위 · 척</small></div>
+                ${smallBars(history.map(x=>x[1]),history.map(x=>shortDate(x[0])),'척')}`:''}
+            ${g && q.cuts?`<div class="rm-cut-row">${[1,2,3,4,5].map(i=>'<span data-grade="'+i+'" class="rm-pressure'+(g===i?' rm-current':'')+'">'+pressureNames[i]+'</span>').join('')}</div>
+                 <small>혼잡 ${esc(q.cuts[2])}척부터 · 심각 ${esc(q.cuts[3])}척부터</small>`:''}
+            ${live && !g && q.n<30?`<progress value="${q.n}" max="30" aria-label="혼잡도 비교 표본"></progress><small>최소 ${30-q.n}일 추가 관측 필요</small>`:''}
+            ${activityChart}
+            ${horizons?`<div class="rm-audit-strip"><b>혼잡도 전망</b><div>${horizons}</div>
+                <small>검증 표본은 기간별 최소 30건입니다. 항만별 조건은 아래 산정 근거에서 확인하세요.</small></div>`:''}
+            </section>`;
+    };
+    const berthCard = visit => {
+        const grouped = berthGroups(visit);
+        if (!grouped.size) return '';
+        return `<section class="rm-port-card">${portHeading('선박 크기별 실적','최근 168일 · Portnet')}
+            ${Array.from(grouped,([size,{berths,visits:n}])=>{
+                return `<b>${esc(size)} DWT</b><div class="rm-port-stats">${portMetric('실적 선석',berths.size,'개')}${portMetric('출항',n,'회')}${portMetric('일평균 출항',(n/168).toFixed(2),'회')}</div>`;
+            }).join('')}
+            <small>단일 선석 실적 4건 이상 · 구간별 선석 중복 가능</small></section>`;
+    };
     const wxDetails = (p, seg) => {
         if (!wxEnabled(seg)) return '';
         const w = weather(p, seg);
@@ -1481,9 +1628,11 @@
         const groups = { 'Mineral Products':'광물류', 'Metals':'금속류', 'Vegetable Products':'식물성 제품', 'Chemical & Allied Industries':'화학제품', 'Wood & Wood Products':'목재류', 'Prepared Foodstuffs & Beverages':'식품·음료' };
         const products = (site.groups || []).map(g => groups[g] || g).map(esc).join(' · ');
         const evidence=evidenceDetail(site);
-        const facts = `<div class="rm-wx">${products ? '<p class="rm-small">취급 품목군 · ' + products + '</p>' : ''}${seg === 'weather' ? portWatchHtml(portWatch(w)) : ''}${queueDetail(site,evidence)}${evidence}${localReports(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${oldVisits(site)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</div>`;
-        if (!now) return `${facts}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>`;
-        const [, , , , period, berth, cargo] = now;
+        const board=portBoard(w,products);
+        const facts = `<div class="rm-wx rm-port-sources"><details><summary>운영 자료 및 산정 근거</summary>${queueDetail(site,evidence)}${evidence}${localReports(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${oldVisits(site)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</details></div>`;
+        const dashboard=board+(seg==='weather'?portWatchHtml(portWatch(w)):'')+aisPanel(site)+queuePanel(site)+berthCard(portSignals(site).visit);
+        if (!now) return `${dashboard}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>${facts}`;
+        const [, , , , period, berth] = now;
         const blocks = [];
         for (let i = 0; i < rows.length; i += 6) {
             const part = rows.slice(i, i + 6);
@@ -1498,18 +1647,16 @@
         const rule = t < Date.parse('2027-02-28T14:00Z') / 1000
             ? ['https://base.garant.ru/12185244/53f89421bbdaf741eb2d1ecc4ddb4c33/', '제70·107·109조']
             : ['https://base.garant.ru/414849072/', '제70·111·113조'];
-        return `${facts}<div class="rm-wx">
-            <div class="rm-wx-top"><b>${esc(site.name)} · 기상 영향</b><span>${wxTime(t)} KST 예보</span></div>
+        return `${dashboard}<div class="rm-wx rm-port-meteo">
+            <div class="rm-wx-top"><b>접안·하역 상세 예보</b><span>${wxTime(t)} KST</span></div>
             ${site.fallback ? '<p class="rm-banner">갱신 실패 · 이전 예보 사용</p>' : ''}
-            <div class="rm-wx-line">접안·진입 ${wxBadge(berth)}<span>하역(바람) ${wxBadge(cargo)}</span></div>
-            ${wxReasons(now, site) ? `<p class="rm-small">현재 접안 위험 요인 · ${wxReasons(now, site)}</p>` : ''}
             ${!period ? '<p class="rm-small">유효한 파주기 자료가 없습니다.</p>' : ''}
             ${localLimits(site, now)}
-            ${wxContext(site,t)}
-            <details><summary>현재 수치와 24시간 시간별 예보</summary>
+            <details data-rm-hourly><summary>현재 수치와 24시간 시간별 예보</summary>
             ${wxValues(now)}
             ${rows.slice(0,24).map((r,i) => `<div class="rm-wx-link"><span>${wxTime(t+i*3600)}</span>${wxBadge(r[5])}${wxBadge(r[6])}</div><small>풍속 ${wxValue(r[0],'m/s')} · 파고 ${wxValue(r[4] ? r[3] : null,'m')}${r.length > 9 ? ' · 너울 ' + wxValue(r[9],'m') : ''}</small>`).join('')}</details>
             ${wxOutlook(rows, t, site)}
+            ${wxContext(site,t)}
             ${next > 0 ? `<p class="rm-small">다음 접안 단계 변화　${wxTime(t + next * 3600)} ${wxBadge(rows[next][5])}</p>` : ''}
             ${wxSpell(rows, t, site)}
             <details><summary>향후 ${rows.length}시간 예보 · 6시간 구간별 최고 단계</summary>
@@ -1520,7 +1667,7 @@
             <p>공통 추정 단계는 주의·어려움·중단 위험 순으로 풍속 8/11/17.2 m/s, 돌풍 12/17/24 m/s, 유의파고 1.25/2.5/4 m 이상 또는 시정 5/2/1 km 미만 중 가장 높은 단계입니다. 하역은 풍속과 돌풍만 평가합니다.</p>
             <p>파주기 10초 이상이면 파고 1 m부터 주의, 1.5 m부터 어려움입니다. 바람과 파도가 모두 주의 이상이면 최소 어려움입니다. 공통 단계는 자체 추정치입니다. 조류·조석·결빙·선박 제원·예선·선석 차폐는 반영하지 않습니다.</p>
             <p>예보 시작 ${wxTime(site.start)} KST · 항만에서 바람 격자까지 ${esc(site.air_grid?.[2])} km, 파랑 격자까지 ${esc(site.sea_grid?.[2])} km. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 제공 NOAA GFS · ${site.waveModel==='meteofrance_wave' ? '<a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">Météo-France MFWAM · Copernicus Marine</a> (대체 파랑 격자)' : 'ECMWF WAM'} 예보 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
-            </div>`;
+            </div>${facts}`;
     };
 
     // The full port list is written by the weekly PortWatch job; until it
