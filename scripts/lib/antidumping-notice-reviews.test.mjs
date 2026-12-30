@@ -44,7 +44,6 @@ test('each new latest POR begins only at sourced initiation; prior POR outcomes 
   for (const [caseId, companyId, id, date] of [
     ['A-580-908', 'kumho', 'tires-2025-26', '2026-09-04'],
     ['A-580-897', 'aju', 'welded-pipe-2025-26', '2026-07-09'],
-    ['A-580-914', 'lg-chem', 'sap-2024-25', '2026-02-20'],
   ]) {
     assert.equal(reviewRecords(caseId, companyId)[0].id, id);
     const p = reviewProgress(caseId, id, companyId);
@@ -58,6 +57,7 @@ test('new Korean preliminary reviews update their own POR without replacing fina
   for (const [caseId, companyId, record, documentId, date, margins, priorRate] of [
     ['A-580-867', 'ls', 'lpt-2024-25', '2026-22343', '2026-11-02', ['0', '0', '4.32', '4.32'], '4.32'],
     ['A-580-883', 'posco-pic', 'hot-rolled-2024-25', '2026-24664', '2026-12-04', ['2.95', '1.95'], '1.22'],
+    ['A-580-914', 'lg-chem', 'sap-2024-25', '2026-25837', '2026-12-18', ['0.00'], '0'],
   ]) {
     const progress = reviewProgress(caseId, record, companyId);
     assert.equal(progress.latest_stage, 'preliminary');

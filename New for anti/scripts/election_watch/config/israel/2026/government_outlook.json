@@ -1,0 +1,375 @@
+{
+  "schema": "israel_government_outlook_v1",
+  "cycle": "knesset-26",
+  "reviewed_on": "2026-12-30",
+  "collapse_probability": null,
+  "elections_called": null,
+  "deadline": {
+    "budget_pass_by": "2027-05-09",
+    "dissolution_on": "2027-05-10",
+    "election_on": "2027-08-03",
+    "election_basis": "calculated",
+    "rule_ko": "5월 9일까지 2027년 예산이 통과되지 않으면 별도 표결 없이 5월 10일 의회가 해산된 것으로 봅니다. 총선일은 그날부터 90일이 끝나기 전 마지막 화요일로 계산했습니다. 명절이 겹치면 의회가 최대 100일까지 늦출 수 있습니다.",
+    "source_ids": [
+      "inn-deadline",
+      "inn-dissolve",
+      "law-elections"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "enforcement",
+      "date": "2027-01-10",
+      "date_basis": "calculated",
+      "approximate": true,
+      "kind": "gate",
+      "label_ko": "병역 거부자 단속 방침 마련",
+      "note_ko": "12월 20일 내각 결의의 21일 시한. 단속이 세지면 통합토라유다(UTJ)가 반발할 수 있습니다.",
+      "source_ids": [
+        "jpost-draft"
+      ]
+    },
+    {
+      "id": "raam",
+      "date": "2027-01-28",
+      "date_basis": "calculated",
+      "approximate": true,
+      "kind": "risk",
+      "label_ko": "라암의 “한 달” 시한",
+      "note_ko": "12월 28~29일 보도부터 한 달. 비공개 발언을 전한 보도이며 라암의 공식 통보는 아닙니다. 라암(8석)은 배제가 계속되면 표결에서 대응하겠다고 했습니다.",
+      "source_ids": [
+        "toi-raam",
+        "jns-raam"
+      ]
+    },
+    {
+      "id": "shkedi",
+      "date": "2027-02-20",
+      "date_basis": "calculated",
+      "approximate": true,
+      "kind": "gate",
+      "label_ko": "병역 면제 위원회(슈케디) 권고",
+      "note_ko": "12월 20일 결의의 두 달 시한. 위원회 구성일부터 세면 며칠 늦어집니다. 이후 30일 안에 법안이 정부에 올라갑니다.",
+      "source_ids": [
+        "jns-draft"
+      ]
+    },
+    {
+      "id": "budget-table",
+      "date": "2027-03-06",
+      "date_basis": "reported",
+      "approximate": false,
+      "kind": "deadline",
+      "label_ko": "2027년 예산안 의회 제출 기한",
+      "note_ko": "크네세트 법률고문이 밝힌 날짜입니다.",
+      "source_ids": [
+        "inn-deadline"
+      ]
+    },
+    {
+      "id": "service-law",
+      "date": "2027-03-20",
+      "date_basis": "calculated",
+      "approximate": true,
+      "kind": "risk",
+      "label_ko": "복무 기본법 처리 목표",
+      "note_ko": "내각 결의의 90일 시한. UTJ는 이 법이 통과돼야 예산 최종 표결에 동의합니다. 연정 협약의 “취임 후 90일”로 세면 3월 10일 무렵입니다.",
+      "source_ids": [
+        "particle-draft",
+        "particle-pesach"
+      ]
+    },
+    {
+      "id": "pesach",
+      "date": "2027-04-21",
+      "date_basis": "target",
+      "approximate": false,
+      "kind": "gate",
+      "label_ko": "예산 통과 목표일(유월절 전날)",
+      "note_ko": "12월 28일 연정 대표들이 정한 자체 목표. 넘겨도 해산되지는 않습니다.",
+      "source_ids": [
+        "particle-pesach"
+      ]
+    },
+    {
+      "id": "budget-pass",
+      "date": "2027-05-09",
+      "date_basis": "reported",
+      "approximate": false,
+      "kind": "deadline",
+      "label_ko": "예산 통과 최종 기한",
+      "note_ko": "법률고문 해석. 예루살렘 포스트는 5월 8일로 적었습니다.",
+      "source_ids": [
+        "inn-deadline",
+        "jpost-deadline"
+      ]
+    },
+    {
+      "id": "dissolution",
+      "date": "2027-05-10",
+      "date_basis": "reported",
+      "approximate": false,
+      "kind": "break",
+      "label_ko": "예산이 없으면 자동 해산",
+      "note_ko": "표결이나 불신임안 없이 해산된 것으로 봅니다.",
+      "source_ids": [
+        "inn-dissolve"
+      ]
+    },
+    {
+      "id": "election",
+      "date": "2027-08-03",
+      "date_basis": "calculated",
+      "approximate": false,
+      "kind": "break",
+      "label_ko": "자동 해산 시 조기총선",
+      "note_ko": "90일이 끝나기 전 마지막 화요일로 계산한 날짜. 공고된 선거일이 아닙니다.",
+      "source_ids": [
+        "law-elections"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "budget",
+      "name_ko": "예산 실패",
+      "result_ko": "자동 해산 → 총선",
+      "when_ko": "2027-05-10",
+      "needs_ko": "시한 안에 통과하지 못하면 자동으로 발생",
+      "now_ko": "정부 소속은 54명으로 과반 61에 못 미칩니다. 다만 예산은 재석 표 대결이라, 아랍계 두 정당이 기권하면 52 대 49로 통과할 수 있다는 분석이 있습니다.",
+      "source_ids": [
+        "inn-dissolve",
+        "jpost-two-year"
+      ]
+    },
+    {
+      "id": "draft",
+      "name_ko": "병역법 충돌로 UTJ 이탈",
+      "result_ko": "예산 표 부족 → 자동 해산 위험",
+      "when_ko": "2~3월",
+      "needs_ko": "UTJ 7석이 예산에 반대",
+      "now_ko": "UTJ의 포루시·슈타르크 의원은 출범 표결에서 이미 반대했습니다. 복무 기본법이 늦어지면 예산 최종 표결도 막힙니다.",
+      "source_ids": [
+        "israelcom-vote",
+        "particle-pesach",
+        "jns-draft"
+      ]
+    },
+    {
+      "id": "raam",
+      "name_ko": "라암 이탈",
+      "result_ko": "법안 처리 마비 → 예산 위험",
+      "when_ko": "1월 말 이후",
+      "needs_ko": "라암 8석이 기권을 넘어 반대로 전환",
+      "now_ko": "라암은 출범에 찬성했지만 입각하지 못했습니다. 2년 예산이 통과되면 라암의 협상력이 줄어, 통과 전에 요구가 커질 수 있습니다.",
+      "source_ids": [
+        "toi-raam",
+        "jpost-two-year"
+      ]
+    },
+    {
+      "id": "replace",
+      "name_ko": "건설적 불신임",
+      "result_ko": "정부 교체(총선 아님)",
+      "when_ko": "언제든",
+      "needs_ko": "61표와 대안 총리·정부안",
+      "now_ko": "12월 21일 두 건 모두 부결됐습니다. 리쿠드안 40표, 오츠마·종교시온안 41표였습니다.",
+      "source_ids": [
+        "win-noconf"
+      ]
+    },
+    {
+      "id": "split",
+      "name_ko": "탈당·당적 이동",
+      "result_ko": "표 구조 변화",
+      "when_ko": "법안 처리 후",
+      "needs_ko": "의원 2명 탈당 허용 법안 통과",
+      "now_ko": "여당이 리쿠드 이탈을 노리고 냈지만, 여당 의원이 빠져나가는 길도 됩니다. 처리 여부는 확인되지 않았습니다.",
+      "source_ids": [
+        "jns-defect"
+      ]
+    }
+  ],
+  "stabilizers": [
+    {
+      "id": "two-year",
+      "name_ko": "2027·2028년 예산 동시 통과",
+      "note_ko": "통과하면 예산으로 인한 자동 해산 위험이 2028년분까지 사라집니다.",
+      "source_ids": [
+        "jns-two-year"
+      ]
+    },
+    {
+      "id": "shas",
+      "name_ko": "샤스(6석) 합류",
+      "note_ko": "명목 의석이 60석이 됩니다. 리버만은 한두 달 안 합류를 예상했지만 데리 샤스 대표는 부인했습니다.",
+      "source_ids": [
+        "yahoo-shas",
+        "inn-deri"
+      ]
+    }
+  ],
+  "no_confidence_votes": [
+    {
+      "date": "2026-12-21",
+      "mover_ko": "리쿠드",
+      "for_votes": 40,
+      "required": 61,
+      "source_ids": [
+        "win-noconf"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "mover_ko": "오츠마 예후딧·종교시온주의",
+      "for_votes": 41,
+      "required": 61,
+      "source_ids": [
+        "win-noconf"
+      ]
+    }
+  ],
+  "sources": {
+    "inn-deadline": {
+      "url": "https://www.israelnationalnews.com/news/438815",
+      "publisher_ko": "이스라엘 내셔널 뉴스",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "크네세트 법률고문 사기트 아피크: 예산안 3월 6일까지 제출, 5월 9일까지 통과."
+    },
+    "inn-dissolve": {
+      "url": "https://www.israelnationalnews.com/flashes/700601",
+      "publisher_ko": "이스라엘 내셔널 뉴스 속보",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "시한을 넘기면 5월 10일 의회가 스스로 해산을 결정한 것으로 본다."
+    },
+    "jpost-deadline": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918413",
+      "publisher_ko": "예루살렘 포스트",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "같은 시한을 5월 8일로 적은 보도. 다수 보도는 5월 9일."
+    },
+    "law-elections": {
+      "url": "https://www.gov.il/apps/elections/elections-knesset-19/eng/law/BasicLawKnesset_eng.html",
+      "publisher_ko": "기본법 크네세트 영문",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "제36a조: 결정일부터 90일이 끝나기 전 마지막 화요일에 선거. 명절이 겹치면 과반 의결로 최대 100일까지 조정. 과거 개정 시점의 영문본."
+    },
+    "jns-two-year": {
+      "url": "https://www.jns.org/news/israel-news/eisenkot-government-to-prepare-two-year-state-budget-with-major-reforms",
+      "publisher_ko": "JNS",
+      "published_on": "2026-12-29",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "2027·2028년 예산을 별도 법안 두 개로 함께 처리하는 계획."
+    },
+    "particle-pesach": {
+      "url": "https://particle.news/story/eisenkot-pushes-simultaneous-two-year-budget-sets-erev-pesach-approval-target",
+      "publisher_ko": "파티클 종합",
+      "published_on": "2026-12-28",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "12월 28일 연정 대표들이 유월절 전날까지 통과를 목표로 정함. UTJ는 토라 학생 기본법을 먼저 요구."
+    },
+    "jpost-two-year": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-919678",
+      "publisher_ko": "예루살렘 포스트 분석",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "페레츠·샤라비가 찬성하고 아랍계 두 정당이 기권하면 52 대 49로 통과할 수 있다는 가정."
+    },
+    "toi-raam": {
+      "url": "https://www.timesofisrael.com/mansour-abbas-said-to-set-one-month-deadline-for-eisenkot-to-include-raam-in-coalition/",
+      "publisher_ko": "타임스 오브 이스라엘",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "채널12 인용: 만수르 압바스가 한 달 안에 라암 배제를 풀라고 요구."
+    },
+    "jns-raam": {
+      "url": "https://www.jns.org/news/israel-news/raam-said-to-give-eisenkot-30-day-ultimatum",
+      "publisher_ko": "JNS",
+      "published_on": "2026-12-29",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "라암의 30일 시한 보도."
+    },
+    "jns-draft": {
+      "url": "https://www.jns.org/news/israel-news/eisenkot-government-advances-haredi-draft-exemption-despite-warnings",
+      "publisher_ko": "JNS",
+      "published_on": "2026-12-20",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "엘리에제르 슈케디 위원회: 두 달 안에 권고, 이후 30일 안에 정부에 법안."
+    },
+    "jpost-draft": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918743",
+      "publisher_ko": "예루살렘 포스트",
+      "published_on": "2026-12-20",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "12월 20일 내각 결의. 21일 안에 새 단속 방침 마련."
+    },
+    "particle-draft": {
+      "url": "https://particle.news/story/eisenkot-cabinet-approves-plan-to-rewrite-haredi-draft-rules",
+      "publisher_ko": "파티클 종합",
+      "published_on": "2026-12-20",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "내각 결의가 90일 안 기본법, 120일 안 초기 독회를 요구한다는 보도."
+    },
+    "win-noconf": {
+      "url": "https://worldisraelnews.com/eisenkot-survives-first-no-confidence-votes/",
+      "publisher_ko": "월드 이스라엘 뉴스",
+      "published_on": "2026-12-21",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "12월 21일 불신임안 두 건 부결: 리쿠드안 40표, 오츠마·종교시온안 41표. 필요 61표와 대안 정부."
+    },
+    "jns-defect": {
+      "url": "https://www.jns.org/news/israel-news/knesset-to-review-bill-to-facilitate-political-defections",
+      "publisher_ko": "JNS",
+      "published_on": "2026-12-16",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "이스라엘 베이테누 의원 5명이 2명만으로도 탈당 교섭단체를 만들 수 있는 법안을 제출."
+    },
+    "israelcom-vote": {
+      "url": "https://www.israel.com/news/knesset-backs-eisenkot-government-58-to-50-with-bennett-voting-against",
+      "publisher_ko": "Israel.com",
+      "published_on": "2026-12-10",
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "출범 표결에서 여권 의원 일부와 베네트가 반대."
+    },
+    "yahoo-shas": {
+      "url": "https://www.yahoo.com/news/politics/articles/liberman-reveals-plans-expand-eisenkots-123123132.html",
+      "publisher_ko": "예루살렘 포스트(야후)",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "리버만: 샤스가 한두 달 안에 합류할 것으로 예상."
+    },
+    "inn-deri": {
+      "url": "https://www.israelnationalnews.com/news/438600",
+      "publisher_ko": "이스라엘 내셔널 뉴스",
+      "published_on": null,
+      "checked_on": "2026-12-30",
+      "evidence_basis": "search_excerpt",
+      "note_ko": "데리 샤스 대표는 합류설을 부인."
+    }
+  },
+  "limitations_ko": [
+    "기사 본문은 직접 열지 못했고 검색으로 확인한 내용입니다. 여러 매체가 같은 날짜를 적은 경우만 시한으로 올렸습니다.",
+    "“계산” 표시는 보도된 기간을 날짜로 바꾼 값입니다. 공고된 날짜가 아닙니다.",
+    "붕괴 확률은 계산하지 않습니다."
+  ]
+}

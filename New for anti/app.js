@@ -6206,8 +6206,9 @@ const resourceMonitorHost = () => ({
         if (currentCommodity === 'resource_monitor') deckgl.setProps({ layers });
     },
     setPanels() {
-        togglePanels({ left: true, right: false, map: true });
+        togglePanels({ left: true, right: true, map: true });
         panelShow(resourceMonitorPanelEl);
+        panelShow(document.getElementById('resource-news-panel'));
     },
     setHeader(title, description) {
         currentViewTitle.textContent = title;
@@ -6601,6 +6602,7 @@ const setView = (target) => {
     if (target !== 'resource_monitor') {
         window.ResourceMonitor?.unmount();
         panelHide(resourceMonitorPanelEl);
+        panelHide(document.getElementById('resource-news-panel'));
         document.getElementById('commodity-info-panel')?.classList.remove('rm-mode');
     }
     if (!(window.TradeData && window.TradeData[target])) {
@@ -7165,15 +7167,54 @@ navLinks.forEach(link => {
     });
 });
 
+// Nav dropdowns are position:fixed (see style.css) so they survive .top-nav's
+// overflow-x:auto clipping under 820px -- fixed is viewport-relative, so each
+// open computes the trigger's actual on-screen spot (post horizontal-scroll)
+// and clamps the right edge so wide panels (원자재's 4-column dropdown) don't
+// run off narrow viewports instead. Shared by desktop's mouseenter below and
+// the touch tap-to-open path, since some touch browsers never fire mouseenter.
+const positionDropdown = (item, dropdown) => {
+    const rect = item.getBoundingClientRect();
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - dropdown.offsetWidth - 8));
+    dropdown.style.left = `${Math.round(left)}px`;
+    dropdown.style.top = `${Math.round(rect.bottom)}px`;
+};
+
+// Touch devices have no real hover: a tap can make ":hover" match, but
+// nothing ever un-matches it, so a dropdown shown by CSS hover alone never
+// visually closes again -- and the existing parent-label behavior below
+// (tap navigates straight to the item's own default view) leaves that stuck
+// dropdown floating over whatever page the navigation just landed on
+// ("배너에서 선택할때도 선택 이후에도 배너가 안꺼진다", 2026-12-30). Every
+// parent with a dropdown already repeats its own default target as a link
+// inside that same dropdown (원자재→작황 모니터=climate, 금융→매크로
+// 모니터=macro_monitor, 해운→글로벌 화물 흐름=shipping_global, 정치→세계
+// 선거 지도=politics, 정책→미국=us-policy-hub), so on touch, tapping the
+// parent label only opens/closes the dropdown instead of also navigating --
+// nothing becomes unreachable, picking the default view just takes one more
+// tap, same as any other mobile dropdown menu.
+const navIsTouch = window.matchMedia('(hover: none)').matches;
+const closeAllMenus = () => document.querySelectorAll('.menu-item.is-open').forEach((m) => m.classList.remove('is-open'));
+
 // Parent menu labels with data-nav-default (e.g. 해운 → first shipping view).
 // Capture phase on the whole .menu-item so padding clicks aren't swallowed by
 // hover/dropdown quirks. Ignore .dropdown so submenu <a> still owns those.
 document.querySelectorAll('.menu-item[data-nav-default]').forEach((item) => {
+    const dropdown = item.querySelector(':scope > .dropdown');
     const go = (e) => {
         const t = e.target instanceof Element ? e.target : item;
         if (t.closest('.dropdown')) return;
         e.preventDefault();
         e.stopPropagation();
+        if (navIsTouch && dropdown) {
+            const willOpen = !item.classList.contains('is-open');
+            closeAllMenus();
+            if (willOpen) {
+                positionDropdown(item, dropdown);
+                item.classList.add('is-open');
+            }
+            return;
+        }
         navigateTo(item.getAttribute('data-nav-default'));
     };
     item.addEventListener('click', go, true);
@@ -7188,21 +7229,27 @@ document.querySelectorAll('.menu-item[data-nav-default]').forEach((item) => {
     }
 });
 
-// Nav dropdowns are position:fixed (see style.css) so they survive .top-nav's
-// overflow-x:auto clipping under 820px -- fixed is viewport-relative, so each
-// hover computes the trigger's actual on-screen spot (post horizontal-scroll)
-// and clamps the right edge so wide panels (원자재's 4-column dropdown) don't
-// run off narrow viewports instead.
 document.querySelectorAll('.menu-item').forEach((item) => {
     const dropdown = item.querySelector(':scope > .dropdown');
     if (!dropdown) return;
-    item.addEventListener('mouseenter', () => {
-        const rect = item.getBoundingClientRect();
-        const left = Math.max(8, Math.min(rect.left, window.innerWidth - dropdown.offsetWidth - 8));
-        dropdown.style.left = `${Math.round(left)}px`;
-        dropdown.style.top = `${Math.round(rect.bottom)}px`;
-    });
+    item.addEventListener('mouseenter', () => positionDropdown(item, dropdown));
 });
+
+// A tap on a real link inside an open dropdown still navigates (navLinks
+// above), but on touch it must also close the dropdown it came from -- CSS
+// :hover alone never will. Desktop is unaffected: navIsTouch is false there.
+if (navIsTouch) {
+    navLinks.forEach((link) => {
+        link.addEventListener('click', () => { link.closest('.menu-item')?.classList.remove('is-open'); });
+    });
+    // Tapping anywhere outside every open menu closes them -- a tap that
+    // opened or re-targeted one has already run (capture phase, above) by
+    // the time this bubbles up, so it never fights its own open.
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.menu-item')) return;
+        closeAllMenus();
+    });
+}
 
 // Home Logo click event
 document.getElementById('home-logo').addEventListener('click', () => {

@@ -15,9 +15,9 @@
 
     const URL_DATA = '/public/data/commodity_measures_v1.json';
     const HEADLINES = 3;
-    const WORLD_ROWS = 5;
+    const WORLD_ROWS = 3;
     const NEWS_ROWS = 4;
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const { esc, strong } = window.CardFormat;
     const safeUrl = (v) => (/^https?:\/\//i.test(String(v || '')) ? String(v) : '');
     const link = (url, text) => (safeUrl(url) ? `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>` : esc(text));
 
@@ -45,17 +45,20 @@
     const effectPill = (row, labels) => pill(row.supply_effect, `${ARROW[row.supply_effect] || ''} ${labels.effect[row.supply_effect] || row.supply_effect}`);
     const sourcesHtml = (rows) => (rows || []).map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join(' · ');
 
-    /** What happened, by whom and why is readable at once; history and sources fold away. */
+    /** Direction, name and one sentence show; the reasons, history and sources open on click. */
     function measureHtml(m, labels, withCountry) {
         const events = m.events || [];
         const last = events[0];
+        const [first] = m.summary_ko.match(/^.*?다\.(?=\s|$)/) || [m.summary_ko];
+        const rest = m.summary_ko.slice(first.length).trim();
         return `<article class="cm-item cm-edge cm-edge-${esc(m.supply_effect)}">
             <div class="cm-top">${effectPill(m, labels)}${withCountry ? `<span class="cm-country">${esc(m.country_ko)}</span>` : ''}<b class="cm-name">${esc(m.name_ko)}</b></div>
-            <p class="cm-text">${esc(m.summary_ko)}</p>
-            ${last ? `<p class="cm-last"><span class="cm-when">최근 ${esc(last.date)}</span> ${link(last.url, last.title_ko)}</p>` : '<p class="cm-last">발동 기록 미조사</p>'}
+            <p class="cm-text">${strong(first)}</p>
+            <details class="cm-more"><summary>${last ? `최근 ${esc(last.date)} · ` : ''}자세히 보기</summary>
+            ${rest ? `<p class="cm-text">${strong(rest)}</p>` : ''}
+            ${last ? `<p class="cm-last"><span class="cm-when">${esc(last.date)}</span> ${link(last.url, last.title_ko)}</p>` : '<p class="cm-last">발동 기록 미조사</p>'}
             ${m.schedule?.length ? `<ul class="cm-next">${m.schedule.map((s) => `<li><span class="cm-when">예정</span> ${esc(s.date)} · ${esc(s.title_ko)}</li>`).join('')}</ul>` : ''}
             <p class="cm-meta">${esc([(m.issuers || []).join(' · '), `명분 ${names(labels.grounds, m.grounds)}`, labels.lever[m.lever], labels.scope[m.scope]].filter(Boolean).join(' · '))}</p>
-            <details class="cm-more"><summary>${events.length > 1 ? `이력 ${events.length}건 · 출처` : '출처'}</summary>
                 ${events.length > 1 ? `<ul class="cm-events">${events.map((e) => `<li>${effectPill({ supply_effect: e.supply_effect || m.supply_effect }, labels)} ${esc(e.date)} · ${link(e.url, e.title_ko)} <span class="cm-basis">${esc(BASIS[e.basis] || '')}</span></li>`).join('')}</ul>` : ''}
                 <div class="cm-src">${m.confirmed ? `공식 확인 ${esc(m.last_verified)}` : `<span class="cm-aux">${wasRead(m) ? `공식 문서 확인 ${esc(m.last_verified)}` : '보조 · 원문 확인 전'}</span> · 현재 효력 미확인`}${m.effect_basis === 'editorial' ? ' · 공급 영향은 해석' : ''}${m.legal_basis ? ` · 근거 ${esc(m.legal_basis)}` : ''}<br>
                     현지 명칭 ${esc(m.name_local)}<br>출처 ${sourcesHtml(m.sources)}</div>
@@ -70,10 +73,8 @@
         if (!rows.length) return '';
         const one = (s) => `<li>${effectPill(s, labels)} ${esc(s.date)} ${withCountry ? `<b>${esc(s.country_ko)}</b> · ` : ''}${link(s.url, s.title_ko || s.title)}
             <span class="cm-basis">${esc([s.mine_wide ? '광산 전반 (이 품목 특정 아님)' : '', s.agency, names(labels.grounds, s.grounds), labels.lever[s.lever]].filter(Boolean).join(' · '))}</span></li>`;
-        const rest = rows.slice(HEADLINES);
-        return `<p class="cm-head">자동 탐지 기사 <span class="cm-aux">보조 · 제목만 보고 분류</span></p>
-            <ul class="cm-events">${rows.slice(0, HEADLINES).map(one).join('')}</ul>
-            ${rest.length ? `<details class="cm-more"><summary>${rest.length}건 더 보기</summary><ul class="cm-events">${rest.map(one).join('')}</ul></details>` : ''}`;
+        return `<details class="cm-more cm-rest"><summary>자동 탐지 기사 ${rows.length}건</summary><p class="cm-meta"><span class="cm-aux">보조 · 제목만 보고 분류</span></p>
+            <ul class="cm-events">${rows.map(one).join('')}</ul></details>`;
     }
 
     /** Company pacts: what was promised, who left. Never listed with government steps. */
@@ -90,12 +91,13 @@
         };
         return `<article class="cm-item">
             <div class="cm-top">${pill(a.status, labels.pact_status[a.status])}<b class="cm-name">${esc(a.name_ko)}</b></div>
-            <p class="cm-text"><span class="cm-key">약속</span> ${esc(a.promise_ko)}</p>
-            ${['exit', 'site_exit', 'deviation', 'join'].map(chips).join('')}
+            ${chips('exit')}
             ${exits ? '' : '<p class="cm-meta">확인된 탈퇴 기업 없음</p>'}
-            <p class="cm-text">${esc(a.summary_ko)}</p>
             ${news.length ? `<p class="cm-text"><b>탈퇴 관련 기사</b> <span class="cm-aux">보조 · 자동 탐지</span></p><ul class="cm-events">${news.slice(0, HEADLINES).map((n) => `<li>${esc(n.date)} ${link(n.url, n.title_ko || n.title)} <span class="cm-basis">${esc(n.agency)}</span></li>`).join('')}</ul>` : ''}
-            <details class="cm-more"><summary>참여 기업 · 출처</summary>
+            <details class="cm-more"><summary>약속 내용 · 참여 기업 · 출처</summary>
+                <p class="cm-text"><span class="cm-key">약속</span> ${strong(a.promise_ko)}</p>
+                <p class="cm-text">${strong(a.summary_ko)}</p>
+                ${['site_exit', 'deviation', 'join'].map(chips).join('')}
                 <p class="cm-text">${esc([labels.pact_kind[a.kind], a.since ? `${a.since}부터` : '', a.name_local].filter(Boolean).join(' · '))}</p>
                 ${a.members?.length || a.member_note_ko ? `<p class="cm-text"><b>참여</b> ${esc([a.members?.join(', '), a.member_note_ko].filter(Boolean).join(' · '))}</p>` : ''}
                 ${changes.length ? `<ul class="cm-events">${changes.map((c) => `<li><b>${esc(c.company)}</b> ${esc(labels.pact_change[c.type])} · ${link(c.url, c.note_ko)} <span class="cm-basis">${esc(BASIS[c.basis] || '')}</span></li>`).join('')}</ul>` : ''}
@@ -120,8 +122,7 @@
      * by which way it pushes supply. The news window beside it forgets after 14
      * days; a decision still in force should not vanish with it.
      */
-    function newsHtml(doc, commodity, iso) {
-        const { labels } = doc;
+    function newsRows(doc, commodity, iso) {
         const own = ownKey(commodity);
         const mine = (row) => (row.commodities.includes(own) || row.commodities.includes(commodity)) && (!iso || row.iso3 === iso);
         const rows = [
@@ -135,7 +136,11 @@
             })),
         ].sort((a, b) => b.date.localeCompare(a.date));
         const seen = new Set();
-        const unique = rows.filter((r) => !seen.has(r.url) && seen.add(r.url));
+        return rows.filter((r) => !seen.has(r.url) && seen.add(r.url));
+    }
+    function newsHtml(doc, commodity, iso) {
+        const { labels } = doc;
+        const unique = newsRows(doc, commodity, iso);
         if (!unique.length) return '';
         const one = (r) => `<li class="cm-news cm-edge cm-edge-${esc(r.supply_effect)}">
             <div class="cm-top">${effectPill(r, labels)}<span class="cm-when">${esc(r.date)}</span>${iso ? '' : `<span class="cm-country">${esc(r.country)}</span>`}</div>
@@ -150,6 +155,9 @@
     /** '' when there is nothing or the file will not load: the reports panel stands without it. */
     const relatedNews = (commodity, iso) => load().then((doc) => newsHtml(doc, commodity, iso)).catch(() => '');
 
+    /** Addresses already shown in that box, so the lists below do not repeat them. */
+    const relatedUrls = (commodity, iso) => load().then((doc) => new Set(newsRows(doc, commodity, iso).map((r) => r.url))).catch(() => new Set());
+
     /** Card for one commodity; iso narrows it to one country. Empty string when there is nothing. */
     function cardHtml(doc, commodity, iso) {
         const { labels } = doc;
@@ -160,8 +168,8 @@
         const signals = doc.signals.filter(mine);
         const pacts = (doc.agreements || []).filter((a) => a.commodities.includes(own) && (!iso || a.iso3s.includes(iso)));
         const pactsHtml = pacts.length ? `<p class="section-title cm-section">기업 간 협약 · 탈퇴 기업</p>
-            <div class="stock-note">${UNREAD}정부 조치가 아니라 기업이 참여하는 자율 약속입니다.</div>
-            ${pacts.map((a) => pactHtml(a, labels, (doc.agreement_news || []).filter((n) => n.agreement_ids.includes(a.id)))).join('')}` : '';
+            ${pacts.map((a) => pactHtml(a, labels, (doc.agreement_news || []).filter((n) => n.agreement_ids.includes(a.id)))).join('')}
+            <p class="cm-meta">${UNREAD}정부 조치가 아니라 기업이 참여하는 자율 약속입니다.</p>` : '';
         if (!measures.length && !signals.length) return pactsHtml;
         const steps = measures.filter((m) => m.kind === 'government_measure');
         const factors = measures.filter((m) => m.kind === 'supply_factor');
@@ -169,8 +177,8 @@
             + (iso && factors.length ? `<p class="cm-head">공급 변수 · 정부 조치 아님</p>${factors.map((m) => measureHtml(m, labels, false)).join('')}` : '');
         return `<p class="section-title">생산 조절 조치 · 부처별</p>
             ${glanceHtml(steps, pacts, labels)}
-            <div class="stock-note">${steps.some((m) => !wasRead(m)) ? UNREAD : ''}정부가 내세운 명분과 수단입니다. 공급 방향은 해석입니다. 수출 규제는 수출통제 모니터에 있습니다.</div>
-            ${body}${headlinesHtml(signals, labels, !iso)}${pactsHtml}`;
+            ${body}${headlinesHtml(signals, labels, !iso)}
+            <p class="cm-meta">${steps.some((m) => !wasRead(m)) ? UNREAD : ''}공급 방향은 해석입니다. 수출 규제는 수출통제 모니터에 있습니다.</p>${pactsHtml}`;
     }
 
     async function render(countryName = null) {
@@ -195,5 +203,5 @@
         host.appendChild(slot);
     }
 
-    window.CommodityMeasures = { render, cardHtml, newsHtml, relatedNews };
+    window.CommodityMeasures = { render, cardHtml, newsHtml, relatedNews, relatedUrls };
 }());

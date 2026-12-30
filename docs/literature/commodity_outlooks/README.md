@@ -50,6 +50,8 @@ python3 "New for anti/scripts/commodity_outlooks/apply_packets.py" --todo
 
 위 숫자는 형식을 보이는 예시다.
 
+- `published`는 발행일이다. 발행처가 월까지만 적었으면 `"2026-11"`처럼 월까지만 쓴다(ISO 설탕 전망 등). 날짜를 추측하지 않는다.
+- USDA FAS는 품목별 보고서마다 발행 일정이 다르다. 쪽지를 보고서별로 나누고 `next_release`에 그 보고서의 다음 발행일을 쓴다.
 - `commodity`, `metric_ko`, `unit`은 할 일 목록에 나온 그대로 쓴다. 다르면 새 지표로 취급돼 검사에서 걸린다.
 - `values`는 1개나 2개. 두 개면 앞 기간, 뒤 기간 순서다. 과부족은 공급 과잉이 양수, 부족이 음수다.
 - `printed`는 원문에 찍힌 숫자 그대로이고 `quote` 안에 있어야 한다. 표에서 읽었으면 그 행을 그대로 옮긴다.

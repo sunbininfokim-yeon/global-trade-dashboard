@@ -86,7 +86,7 @@ def resolve_google_news_url(
 
 # ---- 2. outlets --------------------------------------------------------------
 
-_TWO_PART_SUFFIXES = {"co.uk", "co.za", "co.id", "co.jp", "co.kr", "co.zw", "co.tz", "co.ke", "com.au", "com.my",
+_TWO_PART_SUFFIXES = {"com.tr", "com.ua", "gov.in", "co.uk", "co.za", "co.id", "co.jp", "co.kr", "co.zw", "co.tz", "co.ke", "com.au", "com.my",
                       "com.ng", "com.sg", "com.cn", "com.br", "com.na", "com.gh", "or.id", "go.id", "co.in", "org.uk"}
 
 

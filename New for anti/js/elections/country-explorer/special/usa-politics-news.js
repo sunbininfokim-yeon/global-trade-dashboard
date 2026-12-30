@@ -358,12 +358,15 @@ export const usaPoliticsItemHtml = (row, { person_labels, topic_labels, report_c
     </article>`;
 };
 
-const sourcesHtml = (data, stream, institution) => {
+const creditHtml = (data, stream) => data.search_through && stream === 'news'
+    ? `<p class="elections-panel-note">기사 검색: <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project ↗</a>. 제목과 링크만 싣고, 기사 권리는 각 언론사에 있습니다.</p>` : '';
+
+export const sourcesHtml = (data, stream, institution) => {
     const specific = data.executive_institutions?.[institution];
     const sources = data.sources.filter((source) => streamOf(source) === stream
         && (institution === 'no10' ? source.id === 'no10' : !specific || source.institutions?.includes(institution)));
-    if (!sources.length) return '';
-    return `<details class="elections-disclosure">
+    if (!sources.length) return creditHtml(data, stream);
+    return `${creditHtml(data, stream)}<details class="elections-disclosure">
         <summary>수집 출처 ${sources.length}개</summary>
         <ul class="usa-politics-news-sources">${sources.map((source) => {
             const url = safeUrl(source.feed_url);
@@ -830,7 +833,7 @@ function fullNamePattern(names) {
     return new RegExp('(?:^| )(?:' + variants.join('|') + ')(?: |$)');
 }
 
-export function influenceHeadlines(items, row) {
+export function influenceHeadlines(items, row, limit = 3) {
     const seen = new Set();
     const target = row.name && fullNamePattern([row.name, row.target.split(' (')[0]]);
     const voices = fullNamePattern(row.voices.flatMap(([ko, en]) => [ko, en]));
@@ -842,21 +845,51 @@ export function influenceHeadlines(items, row) {
         });
         if (matches) seen.add(item.url);
         return matches;
-    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, 3);
+    }).sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).slice(0, limit);
+}
+
+// 논객 기사는 재배포가 허용된 GDELT 목록에서 온다 (scripts/election_watch/config/usa_influencer_news.json).
+let influencerFeed = null;
+const loadInfluencerNews = () => {
+    influencerFeed ||= (async () => {
+        const response = await fetch('/public/data/usa_influencer_news_v1.json', { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.schema !== 'usa_influencer_news_v1' || !Array.isArray(data.items)) throw new Error('unexpected influencer news');
+        return data;
+    })().catch((error) => { influencerFeed = null; throw error; });
+    return influencerFeed;
+};
+
+// 한 사람 기사나 같은 매체가 목록을 채우지 않게 인물마다 perVoice 건까지만 보인다.
+export const campArticles = (items, camp, limit = 10, perVoice = 3) => {
+    const count = new Map();
+    return items.filter((item) => item.camps?.includes(camp) && safeUrl(item.url)).filter((item) => {
+        if (item.voices.every((name) => (count.get(name) || 0) >= perVoice)) return false;
+        item.voices.forEach((name) => count.set(name, (count.get(name) || 0) + 1));
+        return true;
+    }).slice(0, limit);
+};
+
+export async function influenceFeedHtml(camp, limit = 10) {
+    return campArticles((await loadInfluencerNews()).items, camp, limit).map(item => `<li><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>
+        <small>${escapeHtml(item.publisher || '')} · ${escapeHtml(dateLabel(item.published_at))}</small></li>`).join('');
 }
 
 export async function mountInfluenceNews(root, cases) {
     const slots = root?.querySelectorAll('[data-influence-news], [data-influence-voice]');
     if (!slots?.length) return;
     try {
-        const data = await load('USA');
+        const feeds = await Promise.allSettled([loadInfluencerNews(), load('USA')]);
+        if (feeds.every((feed) => feed.status === 'rejected')) throw feeds[0].reason;
+        const items = feeds.flatMap((feed, i) => feed.status === 'fulfilled' ? feed.value.items.map((item) => i ? item : { ...item, stream: 'news' }) : []);
         const byVoice = new Map(cases.flatMap(row => row.voices.map(voice => [voice[1], { voices: [voice] }])));
         for (const slot of slots) {
             if (!slot.isConnected) continue;
             const speaker = slot.dataset.influenceVoice;
             const row = speaker ? byVoice.get(speaker) : cases[Number(slot.dataset.influenceNews)];
             if (!row) continue;
-            const articles = influenceHeadlines(data.items, row);
+            const articles = influenceHeadlines(items, row);
             slot.innerHTML = articles.length
                 ? (speaker ? '논객 관련 기사' : '두 이름이 함께 나온 기사') + articles.map(item =>
                     `<p><a href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title_ko || item.title)} ↗</a>

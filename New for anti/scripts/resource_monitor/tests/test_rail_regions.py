@@ -108,5 +108,47 @@ class RegionsTest(unittest.TestCase):
                     self.assertEqual(set(f), {"label", "value", "unit", "as_of", "agency"})
 
 
+class OsmTest(unittest.TestCase):
+    """OpenStreetMap's lines: credited, licensed, and kept out of the other files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.files = [(read(f"resource_rail/{b['tracks']}"), b["file"]) for b in read("resource_rail/index.json")["bundles"] if "tracks" in b]
+        cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
+
+    def test_licence_and_credit(self):
+        self.assertEqual(len(self.files), 2)
+        for osm, _ in self.files:
+            s = osm["source"]
+            self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
+            self.assertIn("Open Database License", osm["notice"])
+            self.assertTrue(osm["changes_ko"] and re.fullmatch(r"[0-9a-f]{64}", s["sha256"]))
+        self.assertIn("t.source.attribution", MODULE)
+        self.assertIn("tracksOf(routes) ? `<span>${osm(tracksOf(routes))}", MODULE)  # on the map's legend
+
+    def test_nothing_else_is_in_the_file_and_it_is_in_nothing_else(self):
+        for key, t, r in self.rows:
+            self.assertEqual(set(t), {"line_status", "km", "gaps", "railways", "adds_to_line", "base_from", "path"})
+            self.assertEqual(bool(r["path"]), t["adds_to_line"], key)
+        for _, base in self.files:
+            self.assertNotIn("OpenStreetMap", (DATA / "resource_rail" / base).read_text(encoding="utf-8"))
+
+    def test_ends_are_near_or_reported(self):
+        for key, t, r in self.rows:
+            said = {g["at"]: g["km"] for g in t["gaps"]}
+            if t["base_from"] or not t["railways"]:  # a branch: mine to the route's own line
+                self.assertLess(rail.km(t["path"][-1], r["path"][t["base_from"]]), 0.1)
+                gap, name = rail.km(t["path"][0], r["origin"]["at"]), r["origin"]["name_ko"]
+                self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (key, gap))
+                self.assertTrue(gap < rail.km(r["path"][0], r["origin"]["at"]))
+                continue
+            begin = ("노선 중간", r["path"][-1]) if t["adds_to_line"] else (r["origin"]["name_ko"], r["origin"]["at"])
+            for (name, at), end in ((begin, t["path"][0]), ((rail.port_label(r["port"]["id"], r["port"]["name_ko"]), r["port"]["at"]), t["path"][-1])):
+                if at is None:  # no port on record: nothing to measure to
+                    continue
+                gap = rail.km(end, at)
+                self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (key, name, gap))
+
+
 if __name__ == "__main__":
     unittest.main()

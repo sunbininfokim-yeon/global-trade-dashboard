@@ -70,8 +70,11 @@ export const AD_REVIEW_RECORDS = [
   { id: 'welded-pipe-2025-26', case_id: 'A-580-897', por_start: '2025-05-01', por_end: '2026-04-30', checked_on: '2026-10-12',
     companies: ['hyundai-pipe', 'seah', 'aju', 'chang-won', 'daiduck', 'dong-yang', 'dongbu', 'eew-khpc', 'eew-korea', 'geumok', 'hansol', 'histeel', 'husteel', 'hyundai-rb', 'il-jin-nts', 'kiduck', 'kum-kang', 'kumsoo', 'nexteel', 'seonghwa', 'sin-e', 'steel-flower', 'weltech'],
     events: [{ stage: 'initiation', date: '2026-07-09', source: '2026-13892', note: '공고의 28개 명칭 중 수록한 23개 법인을 연결했습니다. 새 POR의 선정·예비·최종결과는 미확인입니다. 이전 POR의 철회나 마진을 새 POR에 복사하지 않습니다.' }] },
-  { id: 'sap-2024-25', case_id: 'A-580-914', por_start: '2024-12-01', por_end: '2025-11-30', checked_on: '2026-10-12', companies: ['lg-chem'],
-    events: [{ stage: 'initiation', date: '2026-02-20', source: '2026-03417', note: 'LG Chem의 새 POR 행정재심 개시입니다. 선정·예비·최종결과·새 예치율은 미확인입니다.' }] },
+  { id: 'sap-2024-25', case_id: 'A-580-914', por_start: '2024-12-01', por_end: '2025-11-30', checked_on: '2026-12-27', companies: ['lg-chem'],
+    events: [
+      { stage: 'initiation', date: '2026-02-20', source: '2026-03417', note: '한국산 특정 SAP에 대한 LG화학의 행정재심 개시입니다.' },
+      { stage: 'preliminary', date: '2026-12-18', source: '2026-25837', note: 'LG Chem, Ltd.의 예비 덤핑마진 0.00%. 이 재심의 새 예치율은 최종결과 공표 후 확인합니다.' },
+    ] },
   { id: 'sap-2023-24', case_id: 'A-580-914', por_start: '2023-12-01', por_end: '2024-11-30', companies: ['lg-chem'],
     checked_on: '2026-10-12',
     events: [{ stage: 'initiation', date: '2025-01-27', source: '2026-10344', note: '예비 공고 Background의 개시일입니다.' },

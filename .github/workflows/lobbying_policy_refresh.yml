@@ -48,8 +48,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.source != 'structure'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # One source at a time: the official sites and the small database both get
+    # a single slow stream instead of three at once.
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         source: [fara, lda, text]
     env:
@@ -57,6 +60,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
       LOBBYING_DB_BUDGET_BYTES: '6442450944'
+      LOBBYING_COMMIT_PAUSE: '2'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,7 +77,7 @@ jobs:
           python3 scripts/lobbying/sync.py
           --source "${{ matrix.source }}"
           --cache-dir "$LOBBYING_CACHE"
-          --batches 12 --batch-size 250 --pages 200 --pdfs 100
+          --batches 12 --batch-size 100 --pages 200 --pdfs 100
       - name: Retain raw source receipts and failures
         if: always()
         uses: actions/upload-artifact@v4
@@ -84,7 +88,10 @@ jobs:
           retention-days: 30
   structure:
     needs: validate
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == 'structure')
+    # Collect first, classify later (user, 2026-12-30): not scheduled while the
+    # Gemini credits are used up. To resume, restore
+    # `github.event_name == 'schedule' ||` in this condition.
+    if: github.ref == 'refs/heads/main' && inputs.source == 'structure'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:

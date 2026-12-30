@@ -1,10 +1,10 @@
-# 수출통제 주간 점검 2026-W50 (2026-12-07)
+# 수출통제 주간 점검 2026-W53 (2026-12-28)
 
 | 항목 | 건수 |
 |---|---|
-| 기한 지남·임박 | 1 |
-| 대표 링크 깨짐 / 자동 확인 불가 | 0 / 10 (확인 94) |
-| 이번 주 공고 → 기존 행 갱신 후보 | 0 |
+| 기한 지남·임박 | 11 |
+| 대표 링크 깨짐 / 자동 확인 불가 | 0 / 13 (확인 94) |
+| 이번 주 공고 → 기존 행 갱신 후보 | 1 |
 | 이번 주 공고 → 신규 행 후보 | 0 |
 | 카탈로그 행 / 재확인 필요 | 38 / 25 |
 | 감시 쌍: 현행 / 해제 / 미확인 | 47 / 1 / 254 |
@@ -13,7 +13,17 @@
 
 | 행 | 국가 | 구분 | 날짜 | 상태 |
 |---|---|---|---|---|
-| `cod-cobalt` | 콩고민주공화국 | 재검토 기한 | 2026-12-13 | **임박** (6일 남음) |
+| `cod-cobalt` | 콩고민주공화국 | 재검토 기한 | 2026-12-13 | **지남** (15일 지남) |
+| `idn-palm-oil` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `mys-palm-oil` | 말레이시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `chn-grain-export-permits` | 중국 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `mex-sugar-us-quota` | 멕시코 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-coal-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-ferroalloys-single-gate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-copper-ore-concentrate` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `idn-tin-ore-ingot` | 인도네시아 | 재검토 기한 | 2026-12-31 | **임박** (3일 남음) |
+| `zwe-lithium-ore-concentrates` | 짐바브웨 | 재검토 기한 | 2027-01-01 | **임박** (4일 남음) |
+| `chn-rare-earths` | 중국 | 재검토 기한 | 2027-01-10 | **임박** (13일 남음) |
 
 ## 2. 원문 링크
 
@@ -21,22 +31,29 @@
 |---|---|---|---|
 | `rus-wheat` | 자동 확인 불가 | 403 | https://www.bloomberg.com/news/articles/2026-09-02/russia-pauses-grain-export-duty-through-the-end-of-2026 |
 | `ukr-soybeans` | 자동 확인 불가 | 403 | https://www.fas.usda.gov/data/gain-report/2026/04/Oilseeds%20and%20Products%20Annual_Kyiv_Ukraine_UP2026-0011.pdf |
+| `rus-jet-fuel` | 자동 확인 불가 | 403 | https://base.garant.ru/415353743/ |
 | `chl-lithium` | 자동 확인 불가 | 403 | https://investmentpolicy.unctad.org/investment-policy-monitor/measures/4305/chile-launches-a-new-national-strategy-for-lithium |
 | `idn-tin-ore-ingot` | 자동 확인 불가 | 403 | https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf |
 | `i05` | 자동 확인 불가 | 403 | https://www.aphis.usda.gov/plant-imports/commodity-approval |
 | `i06` | 자동 확인 불가 | 응답 없음 | https://www.agriculture.gov.au/import/online-services/bicon |
 | `i27` | 자동 확인 불가 | 응답 없음 | https://www.canada.ca/en/global-affairs/news/2026/03/canada-secures-renewed-market-access-with-china-to-boost-exports-and-strengthen-economic-collaboration.html |
+| `i19` | 자동 확인 불가 | 403 | https://www.nrc.gov/regulations-legislation/fact-sheets-brochures/backgrounder-on-uranium-import-ban |
 | `m13` | 자동 확인 불가 | 403 | https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf |
-| `m04` | 자동 확인 불가 | 503 | https://journal-officiel.ga/738-decret/ |
+| `m04` | 자동 확인 불가 | 응답 없음 | https://journal-officiel.ga/738-decret/ |
 | `m06` | 자동 확인 불가 | 403 | https://www.iea.org/policies/28970 |
+| `p09` | 자동 확인 불가 | 403 | https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html |
 
 「자동 확인 불가」는 사이트가 봇을 막거나 시간 초과된 것이다. 깨졌다는 뜻이 아니다.
 
 ## 3. 최근 8일 공고 → 카탈로그 후보
 
-원자재를 명시한 수출 금지·제한·해제 공고 없음 (보드 전체 86건 중).
+| 날짜 | 발표국 | 조치 | 공고 | 품목 | 판단 |
+|---|---|---|---|---|---|
+| 2026-12-24 | RUS | 수출통제 | [정부는 곡물 수출세에 대한 모라토륨을 연장하고 해바라기유 및 박(meal)에 대한 관세도 고정했습니다](http://government.ru/docs/60864/) | oil, sunflower, sunflower_oil | 갱신 후보: `rus-sunflower-oil` |
 
-원자재를 명시하지 않은 수출통제 공고 3건(반도체·무기·항공 등 기술 통제)은 후보에서 뺐다. 수출통제 모니터 「최근 공고」 탭에서 볼 수 있다.
+조치 종류·품목은 공고 제목 한 줄을 Gemini 가 읽은 값이다. 금지인지 제한인지는 원문으로 정한다.
+
+원자재를 명시하지 않은 수출통제 공고 1건(반도체·무기·항공 등 기술 통제)은 후보에서 뺐다. 수출통제 모니터 「최근 공고」 탭에서 볼 수 있다.
 
 ## 4. 열린 질문
 
@@ -46,6 +63,7 @@
 - 언론 출처 행(인도 밀, 러시아 밀, 인도네시아 팜유·석탄·합금철·니켈·보크사이트, 콩고 코발트, 칠레 리튬, 우크라이나 대두)은 정부 원문으로 바꿔야 한다. 결과표에서 「자동 확인 불가」로 뜨는 행이다.
 - 감시 쌍 대부분은 카탈로그에 행이 없다. 행이 없음은 통제 없음이 아니다.
 - 인도네시아 광물: 11월 24일자 30/2026·31/2026 자료는 관보 공포일 확인이 필요하다. 무역부 등록본의 31/2026 PDF는 초안으로 표시돼 있다. 두 문서 제II조의 공포 후 30일 시행 요건, 최종 별표 및 합금철 절차와의 관계를 확인한다.
+- 인도네시아 팜유·석탄·합금철: 무역부 규칙 36·37·38/2026은 보도자료(2026-12-21)로만 확인했다. 2026-12-24 JDIH 목록에는 전문이 없다. 게시되면 시행일, 허가 요건, 별표를 대조한다.
 
 ## 5. 수입통제·광물 가공조건·생산 규제
 
@@ -53,11 +71,23 @@
 
 | 구분 | 행 | 관할 | 품목 | 날짜 | 상태 |
 |---|---|---|---|---|---|
-| 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-11-30 · 시행일 | 최근 시행 |
-| 수입통제 | [`i12`](https://www.federalregister.gov/documents/2026/08/11/2026-16400/adjusting-imports-of-polysilicon-and-its-derivatives-into-the-united-states) | 미국 | 폴리실리콘·잉곳·웨이퍼·태양전지·모듈 | 2026-12-04 · 시행일 | 최근 시행 |
-| 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-12-13 · 재검토 기한 | 임박 |
-| 생산·채굴 규제 | [`p06`](https://www.coal.gov.in/sites/default/files/2026-11/23-11-2026d-wn.pdf) | 인도 | 석탄·갈탄 | 2026-12-20 · 시행일 | 임박 |
-| 생산·채굴 규제 | [`p09`](https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html) | 캐나다 | 달걀 | 2026-12-27 · 재검토 기한 | 임박 |
+| 광물 가공조건 | [`m09`](https://acp.cd/economie/la-rdc-suspend-la-commercialisation-du-cobalt-des-le-30-novembre-2026/) | 콩고민주공화국 | 코발트 | 2026-12-13 · 재검토 기한 | 기한 경과 · 재확인 |
+| 생산·채굴 규제 | [`p06`](https://www.coal.gov.in/sites/default/files/2026-11/23-11-2026d-wn.pdf) | 인도 | 석탄·갈탄 | 2026-12-20 · 시행일 | 시행 확인 필요 |
+| 생산·채굴 규제 | [`p09`](https://laws-lois.justice.gc.ca/eng/regulations/sor-86-8/FullText.html) | 캐나다 | 달걀 | 2026-12-27 · 재검토 기한 | 기한 경과 · 재확인 |
+| 수입통제 | [`i10`](https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en) | 유럽연합 | 소·코코아·커피·팜유·고무·대두 | 2026-12-30 · 시행일 | 임박 |
+| 수입통제 | [`i11`](https://green-forum.ec.europa.eu/nature-and-biodiversity/deforestation-regulation-implementation/roles-and-responsibilities_en) | 유럽연합 | 대상 목재·펄프 등 | 2026-12-30 · 시행일 | 임박 |
+| 수입통제 | [`i03`](https://www.ndrc.gov.cn/xxgk/zcfb/gg/202510/P020251009506531316782.pdf) | 중국 | 밀·옥수수·쌀 | 2026-12-31 · 조치 종료일 | 임박 |
+| 광물 가공조건 | [`m12`](https://jdih.kemendag.go.id/uploads/peraturan/2026/1785664446_c0ef034ff0adf3fd.pdf) | 인도네시아 | 구리 | 2026-12-31 · 재검토 기한 | 임박 |
+| 광물 가공조건 | [`m13`](https://peraturan.bpk.go.id/Download/415082/permendag-no-12-tahun-2026.pdf) | 인도네시아 | 주석 | 2026-12-31 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p01`](https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12) | 인도네시아 | 니켈 원광 | 2026-12-31 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p02`](https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12) | 인도네시아 | 보크사이트 | 2026-12-31 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p03`](https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12) | 인도네시아 | 석탄 | 2026-12-31 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p11`](https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12) | 인도네시아 | 구리 원광 | 2026-12-31 · 재검토 기한 | 임박 |
+| 생산·채굴 규제 | [`p12`](https://jdih.esdm.go.id/dokumen/download?id=2025pmesdm17.pdf#page=12) | 인도네시아 | 주석 원광 | 2026-12-31 · 재검토 기한 | 임박 |
+| 수입통제 | [`i22`](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32026R0261) | 유럽연합 | LNG·파이프라인 가스 | 2027-01-01 · 재검토 기한 (적격 기존 장기 LNG 계약 유예 종료) | 임박 |
+| 수입통제 | [`i24`](https://www.gov.uk/government/publications/general-trade-licence-for-sanctioned-processed-oil-products/general-trade-licence-for-sanctioned-processed-oil-products) | 영국 | 지정 정유제품 | 2027-01-01 · 재검토 기한 (경유·제트연료 일반허가 만료) | 임박 |
+| 광물 가공조건 | [`m03`](https://e-portal.parlzim.gov.zw/files/HAN-1794420776063.pdf#page=72) | 짐바브웨 | 리튬·미가공 광물 | 2027-01-01 · 재검토 기한 | 임박 |
+| 광물 가공조건 | [`m10`](https://www.mofcom.gov.cn/zcfb/zc/art/2025/art_a6ea0f03b9be475a9d06ee9d088d605d.html) | 중국 | 중희토류 | 2027-01-10 · 재검토 기한 | 임박 |
 
 시행 공고 확인이 필요한 광물 가공조건
 
@@ -109,7 +139,7 @@
 
 | 대상 | 일정 | 확인 사항 | 근거 확인일 |
 |---|---|---|---|
-| 인도네시아 NADI | 2026-12-15 · 수출업체 계정 등록·시범운영 예정 | 팜유·석탄·합금철 수출업체의 등록 개시와 시범운영 공지를 확인한다. [근거](https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar) | 2026-12-07 |
+| 인도네시아 NADI | 2026-12-15 · 수출업체 계정 등록·시범운영 예정 · 기한 경과 · 원문 재확인 | 팜유·석탄·합금철 수출업체의 등록 개시와 시범운영 공지를 확인한다. [근거](https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar) | 2026-12-07 |
 | 인도네시아 팜유·석탄·합금철 | 2027-01-01 · DSI 단일 수출 중개 전면 시행 예정 | 통상 수출신고(PEB BC 3.0·3.3)의 NADI 전환이 예정돼 있다. 제출·통관 세부 규정과 품목별 허가 요건을 확인한다. [근거](https://www.ekon.go.id/publikasi/detail/7204/perluas-fleksibilitas-dhe-sda-dan-siapkan-go-live-portal-dsi-pemerintah-pastikan-ekspor-tetap-lancar) | 2026-12-07 |
 | 짐바브웨 리튬 정광 | 2027-01-01 · 1월 정광 전면 금지 계획 재검토 | 의회 답변은 2027년 1월 정광 전면 금지와 현지 가공계획 연계 허가를 설명한다. 적용일과 제품별 허가를 정하는 시행 문서를 확인한다. [근거](https://e-portal.parlzim.gov.zw/files/HAN-1794420776063.pdf#page=72) | 2026-12-07 |
 | 중국 희토류 확대 통제 | 2027-01-10 · 2025년 10월 확대 조치 유예 기한 | 2026년 58호의 유예 기한을 다시 확인했다. 후속 연장·재시행 공고는 미확인 상태다. 2025년 18호 희토류 허가제는 적용된다. [근거](https://www.mofcom.gov.cn/zfxxgk/fdzdgknr/ztfl/dwmygl/art/2026/art_312a647b76cb4eb1b98128c6d0e81ae5.html) | 2026-12-07 |

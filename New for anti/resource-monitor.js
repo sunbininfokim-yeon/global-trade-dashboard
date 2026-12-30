@@ -37,6 +37,23 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
+    let CC, study, fields, loadingStudy;
+    // The two study maps share one interface; at most one is open.
+    const atlas = () => [study, fields].find((m) => m?.active());
+    const loadStudy = () => loadingStudy ||= Promise.all([
+        import('./resource-monitor-study.js?v=7'),
+        import('./resource-monitor-ccus.js?v=9'),
+        import('./resource-monitor-fields.js?v=2')
+    ]).then(() => {
+        study = window.ResourceStudy;
+        CC = window.ResourceMonitorCCUS;
+        fields = window.ResourceFields;
+        return CC.load();
+    }).catch(error => {
+        loadingStudy = null;
+        console.error('[Resource monitor] CCUS', error);
+    });
+    const A = window.CommodityArticles; // every article and report, in the right pane
     const Z = window.ResourceMonitorSanctions;
     const D = window.ResourceMonitorWorld; // points and lanes of the world views
     const T = window.ResourceMonitorRail; // railways that carry the commodity
@@ -60,7 +77,7 @@
         { key: 'plant', label: '정유·제련·제철', rows: [['정유', [{ c: 'oil', t: 'oil_refinery', l: '정유소' }]],
             ['제련', [['copper', '구리'], ['aluminum', '알루미늄'], ['zinc', '아연'], ['lead', '납'], ['nickel', '니켈'], ['cobalt', '코발트'], ['rare_earths', '희토류'], ['tin', '주석'], ['gold', '금'], ['silver', '은']].map(([c, l]) => ({ c, t: 'metal_plant', l }))],
             ['제철', [{ c: 'steel', l: '제철소' }]]] },
-{ key: 'port', label: '항만', items: [['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'ports', s, l: S.SEG[s] })),
+        { key: 'port', label: '항만', items: [{ c: 'coal', v: 'weather', l: '주요 항만 현황' }, ...[['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'ports', s, l: S.SEG[s] }))],
             note: '구리·니켈·알루미늄은 어느 항만에서 싣는지 공개된 자료가 없어 뺐습니다. 수출 상대국은 광산 메뉴에서 나라를 고른 뒤 수출 탭에 있습니다.' },
         { key: 'potential', label: '유망 지역', rows: [['에너지', [['oil', '석유'], ['gas', '가스'], ['coal', '석탄']]],
             ['금속', [['copper', '구리'], ['nickel', '니켈'], ['cobalt', '코발트'], ['lithium', '리튬'], ['rare_earths', '희토류'], ['graphite', '흑연'], ['zinc', '아연'], ['lead', '납'], ['tin', '주석'], ['gold', '금'], ['platinum', '백금']]],
@@ -76,20 +93,24 @@
     const TYPES = {
         oil_gas_field: { ko: '유전·가스전', color: [251, 191, 36] },
         oil_refinery: { ko: '정유소', color: [129, 140, 248] },
-        coal_mine: { ko: '석탄광', color: [148, 163, 184] },
+        coal_mine: { ko: '석탄광', color: [241, 245, 249] },
         ore_mine: { ko: '철광석 광산', color: [234, 88, 12] },
         metal_mine: { ko: '금속 광산', color: [45, 212, 191] },
         smelter: { ko: '제련소', color: [244, 114, 182] },
         processing_plant: { ko: '가공공장', color: [167, 139, 250] },
         refinery: { ko: '금속 정제시설', color: [232, 121, 249] },
-        steel_plant: { ko: '제철소', color: [56, 189, 248] },
+        steel_plant: { ko: '제철소', color: [190, 242, 100] },
     };
     // Smelters, metal refineries and processing plants, picked together from the menu.
     const METAL_PLANT = ['smelter', 'refinery', 'processing_plant'];
     const typeHits = (want, t) => want === t || (want === 'metal_plant' && METAL_PLANT.includes(t));
     const typeKo = (t) => (t === 'metal_plant' ? '제련·가공시설' : typeName(t));
     const typeName = (t) => TYPES[t]?.ko || t;
-    const typeColor = (t) => TYPES[t]?.color || [203, 213, 225];
+    const GAS = [56, 189, 248]; // as the gas pipelines; no facility type may use it
+    const typeColor = (t) => (t === 'oil_gas_field' && ui.commodity === 'gas' ? GAS : TYPES[t]?.color || [203, 213, 225]);
+    // A field with gas and no oil takes the gas colour next to oil fields.
+    const gasOnly = (f) => f.facility_type === 'oil_gas_field' && f.commodities?.includes('gas') && !f.commodities.includes('oil');
+    const pointColor = (f) => (gasOnly(f) ? GAS : typeColor(f.facility_type));
 
     const STATUS_KO = {
         operating: '가동', development: '개발 중', discovered: '발견', shut_in: '생산 중단',
@@ -124,6 +145,7 @@
     };
     const MAPPABLE = new Set(['ok', 'near_border', 'offshore_ok']);
     const REVIEW_LINE = [251, 146, 60];
+    const POINT_EDGE = [8, 13, 26, 255];
 
     const PAGE = 60;
 
@@ -486,7 +508,9 @@
     const railApplies = () => !!ui.iso && T.applies(ui.iso, ui.commodity) && ui.view === 'facilities' && ui.tab === 'facilities';
     const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
+    const wxSegment = () => ui.view === 'weather' ? 'weather' : ui.view === 'ports' ? ui.riskSeg : ui.commodity;
     const portLayer = (ports) => {
+        const seg = wxSegment();
         const max = Math.max(1, ...ports.map((p) => p._t || 0));
         const size = ports.length > 60 ? 0.6 : 1;
         return new ui.host.ScatterplotLayer({
@@ -494,8 +518,9 @@
             radiusUnits: 'pixels', lineWidthUnits: 'pixels',
             getPosition: (p) => p.coordinates,
             getRadius: (p) => size * (5 + 6 * Math.sqrt((p._t || 0) / max)) + (p.portid === ui.portId ? 3 : 0),
-            getFillColor: [15, 23, 42, 200], getLineColor: (p) => (p.portid === ui.portId ? [255, 255, 255, 255] : [125, 211, 252, 255]), getLineWidth: size * 2.5,
-            updateTriggers: { getRadius: [ui.portId], getLineColor: [ui.portId] },
+            getFillColor: (p) => X.wxEnabled(seg) ? X.wxColor(X.weather(p, seg)?.now?.[5]) : [15, 23, 42, 200],
+            getLineColor: (p) => (p.portid === ui.portId ? [255, 255, 255, 255] : [125, 211, 252, 255]), getLineWidth: size * 2.5,
+            updateTriggers: { getRadius: [ui.portId], getLineColor: [ui.portId], getFillColor: [seg, X.wxHour(), X.peek('port_weather_v1.json')] },
         });
     };
     // The power view shows plants in place of mines and fields.
@@ -509,7 +534,7 @@
     const viewFill = () => {
         if (ui.view === 'power') { const mw = W.worldMw(); return dim((iso) => (mw[iso] ? SEQ[[1e3, 5e3, 2e4, 1e5].filter((x) => mw[iso] >= x).length] || SEQ[0] : [0, 0, 0, 0])); }
         if (ui.view === 'risk') { const x = S.exposure(ui.riskSeg); return (iso) => S.colour(x.get(iso)?.pct); }
-        if (['pipes', 'ports', 'potential'].includes(ui.view) || sancOn()) return () => [30, 41, 59, 90];
+        if (['pipes', 'ports', 'weather', 'potential'].includes(ui.view) || sancOn()) return () => [30, 41, 59, 90];
         return dim(worldFill);
     };
     const keepType = (t) => !ui.worldType || typeHits(ui.worldType, t);
@@ -521,6 +546,7 @@
         const marked = (base, power) => (Z.on() ? [base.clone({ opacity: 0.35 }), Z.layer(h, worldRows(power).map((r) => ({ id: r[0], at: [r[3], r[4]] })))] : [base]);
         if (ui.view === 'facilities' && D.ready(ui.commodity)) return marked(D.facilityLayer(h, { commodity: ui.commodity, type: ui.worldType, keep: keepType, color: sancOn() ? () => [148, 163, 184] : typeColor, hover: ui.hoverId }), false);
         if (ui.view === 'power' && D.ready('power')) return marked(D.powerLayer(h), true);
+        if (ui.view === 'weather') return [portLayer(X.wxPorts())];
         if (!X.portsReady()) return [];
         if (ui.view === 'ports') { const ports = X.cargoPorts([ui.riskSeg]); return [D.laneLayer(h, X.lanesOut(ui.riskSeg, { limit: 70 })), ...(ports.length ? [portLayer(ports)] : [])]; }
         if (ui.view === 'risk' && S.ready()) {
@@ -562,11 +588,12 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
+        if (atlas()) return [...out, atlas().layer(h)];
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
         if (railOn()) out.push(...T.layers(h, { iso: ui.iso, commodity: ui.commodity, route: ui.railKey, onReady: pipesReady }));
-        if (!ui.iso && ['facilities', 'power', 'ports', 'risk'].includes(ui.view)) return [...out, ...worldLayers(h)];
+        if (!ui.iso && ['facilities', 'power', 'ports', 'weather', 'risk'].includes(ui.view)) return [...out, ...worldLayers(h)];
         if (powerOn()) {
             const base = W.layers(h, { iso: ui.iso, commodity: 'all', id: ui.powerId, hover: ui.hoverId });
             return [...out, ...(Z.on() ? [...base.map((l) => l.clone({ opacity: 0.22 })), Z.layer(h, W.drawnPlants(ui.iso, 'all').map((p) => ({ id: p.id, at: [p.lon, p.lat] })))] : base)];
@@ -623,22 +650,23 @@
                 radiusUnits: 'pixels',
                 lineWidthUnits: 'pixels',
                 getPosition: (f) => [f.location.lon, f.location.lat],
-                getRadius: (f) => (f.id === ui.facilityId ? 8 : f.id === ui.hoverId ? 6.5 : regionsOnly() ? 3.2 : 4.5),
+                getRadius: (f) => (f.id === ui.facilityId ? 7 : f.id === ui.hoverId ? 5.5 : pts.length > 1000 ? 2.6 : 3.4),
                 getFillColor: (f) => {
-                    const [r, g, b] = typeColor(f.facility_type);
                     // Approximate positions are drawn hollow: the point is a
                     // district/cluster representative, not the pit or plant.
-                    return f.location.accuracy === 'exact' ? [r, g, b, 225] : [r, g, b, 45];
+                    return f.location.accuracy === 'exact' ? [...pointColor(f), 255] : POINT_EDGE;
                 },
                 getLineColor: (f) => {
                     if (f.id === ui.facilityId) return [255, 255, 255, 255];
                     if (isReview(f)) return [...REVIEW_LINE, 255];
-                    return [...typeColor(f.facility_type), 255];
+                    // A dark edge keeps each point apart from the region shade and its neighbours.
+                    return f.location.accuracy === 'exact' ? POINT_EDGE : [...pointColor(f), 255];
                 },
-                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 2.2 : 1.2),
+                getLineWidth: (f) => (f.id === ui.facilityId ? 2.5 : isReview(f) ? 1.8 : f.location.accuracy === 'exact' ? 0.8 : 1.3),
                 updateTriggers: {
-                    getRadius: [ui.facilityId, ui.hoverId, regionsOnly()],
-                    getLineColor: [ui.facilityId],
+                    getRadius: [ui.facilityId, ui.hoverId, pts.length > 1000],
+                    getFillColor: [ui.commodity],
+                    getLineColor: [ui.facilityId, ui.commodity],
                     getLineWidth: [ui.facilityId],
                 },
             }));
@@ -699,12 +727,19 @@
             </div>
             ${m.rows ? m.rows.map(([label, list]) => `<div class="ec-filters rm-chips rm-menu-row"><span class="rm-chip-l">${label}</span>${list.map(chip).join('')}</div>`).join('')
         : `<div class="ec-filters rm-chips">${m.items.map(chip).join('')}</div>`}
-            ${m.note ? `<p class="rm-small rm-dim">${m.note}</p>` : ''}
+            ${m.note && ui.view !== 'weather' ? `<p class="rm-small rm-dim">${m.note}</p>` : ''}
+            ${CC?.menuHtml() || ''}
             ${ui.view === 'pipes' ? `<div class="ec-filters rm-types"><span class="rm-chip-l">연료</span>${[['oil_gas', '전체'], ['oil', '원유'], ['gas', '가스']].map(([c, l]) => `<button type="button" class="ec-filter${c === ui.commodity ? ' is-on' : ''}" data-rm-menu="pipes:${c}::">${l}</button>`).join('')}</div>` : ''}`;
     };
     const choose = (id) => {
         const [v, c, t, s] = id.split(':');
         if (s) ui.riskSeg = s;
+        if (v === 'weather' || ui.view === 'weather') {
+            portFilter.term = '';
+            portFilter.mode = 'all';
+            ui.iso = null;
+            ui.host.resetView();
+        }
         if (ui.zoneId && !ui.iso) ui.host.resetView();
         setCommodity(c, { view: v || 'facilities', type: t || null });
     };
@@ -763,6 +798,7 @@
         const label = S.SEG[seg];
         const max = rows[0]?.t || 1;
         return `<p class="rm-summary"><b>${label}</b>${eul(label)} 배로 수출하는 국가 <b>${rows.length}</b>곳 · 선적 항만 <b>${ports.length}</b>곳</p>
+            ${X.wxSummary(ports, seg)}
             <p class="rm-small rm-dim">연간 해상 수출량입니다. 육로와 파이프라인 물량은 뺐습니다. 지도의 원은 선적 항만, 선은 큰 항로 70개이며, 국가나 항만을 누르면 그곳에서 나가는 항로만 남습니다.</p>
             <h4>수출국</h4><ol class="rm-rank">${rows.slice(0, ui.listLimit).map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}"><span class="rm-rank-n">${i + 1}</span>
                 <span class="ec-name">${esc(nameOf(r.iso))}<span class="ec-iso">${r.iso}</span><br><span class="rm-dim">${[...r.years].sort().join('·')}년 · 항만 ${r.ports}곳 · 최대 상대국 ${esc(nameOf(r.top.destination))} ${(r.top.sea_t / r.t * 100).toFixed(0)}%</span></span><span class="rm-count">${X.tons(r.t)}</span></button><span class="rm-dest-bar"><i style="width:${Math.max(1, r.t / max * 100).toFixed(1)}%"></i></span></li>`).join('')}</ol>
@@ -779,12 +815,6 @@
         const iso = new Map(rows.map((r) => [r[0], r[2]]));
         return Z.controlHtml(rows.map((r) => r[0]), (id) => iso.get(id), nameOf);
     };
-    const siteNewsHtml = () => {
-        const kind = ui.view === 'power' ? 'power' : ui.view === 'ports' ? 'port' : null;
-        const goods = ui.commodity === 'oil_gas' ? ['oil', 'gas'] : [ui.commodity];
-        return F.latestHtml(`${ui.iso ? `${nameOf(ui.iso)} ` : ''}${kind === 'power' ? '발전소' : kind === 'port' ? '항만' : COMMODITY_KO[ui.commodity]} 시설 뉴스`, ([, iso, k, c]) =>
-            (!ui.iso || iso === ui.iso) && (kind ? k === kind : !['power', 'port'].includes(k) && c.some((x) => goods.includes(x)) && (!ui.plantType || typeHits(ui.plantType, k))));
-    };
     /** Open the site a headline is about. */
     const openSite = (id) => {
         const s = F.site(id);
@@ -793,18 +823,18 @@
         if (kind === 'port') { selectCountry(iso).then(() => { if (ui.iso === iso) selectPort(id); }); return; }
         openWorldPoint([id, '', iso]);
     };
-    const newsHtml = () => {
-        const segment = ['risk', 'ports'].includes(ui.view) ? ui.riskSeg : null;
-        const label = segment ? S.SEG[segment] : COMMODITY_KO[ui.commodity];
-        return N.listHtml(ui.commodity, { segment, iso: ui.iso }, ui.iso ? `${nameOf(ui.iso)} ${label}` : label);
-    };
-
     const worldHtml = () => {
         if (ui.view === 'pipes') return `${menuHtml()}${P.worldHtml(ui.commodity, true, true)}`;
-        if (ui.view === 'power') return `${menuHtml()}${sancHtml()}${W.worldHtml(nameOf)}${siteNewsHtml()}`;
-        if (ui.view === 'ports') return `${menuHtml()}${portsWorldHtml()}${siteNewsHtml()}${newsHtml()}`;
+        if (ui.view === 'power') return `${menuHtml()}${sancHtml()}${W.worldHtml(nameOf)}`;
+        if (ui.view === 'weather') {
+            const ports = X.wxPorts();
+            const site = ports.find((p) => p.portid === ui.portId);
+            if (site) return `<div class="rm-head"><button type="button" class="ec-back" data-rm-wx-back>← 주요 항만 현황</button></div>${X.wxDetails(site, 'weather')}`;
+            return menuHtml() + X.wxSummary(ports, 'weather');
+        }
+        if (ui.view === 'ports') return `${menuHtml()}${portsWorldHtml()}`;
         if (ui.view === 'potential') return `${menuHtml()}${V.listHtml(ui.commodity, null, nameOf, ui.listLimit)}`;
-        if (ui.view === 'risk') return `${menuHtml()}${S.worldHtml(ui.riskSeg, nameOf)}${newsHtml()}`;
+        if (ui.view === 'risk') return `${menuHtml()}${S.worldHtml(ui.riskSeg, nameOf)}`;
         const rows = Object.keys(index || {})
             .map((iso) => ({ iso, ...coverage(iso) }))
             .filter((r) => r.status === 'ok' && r.count > 0)
@@ -830,8 +860,7 @@
             <p class="rm-summary"><b>${esc(label)}</b> 시설이 있는 국가 <b>${rows.length}</b>곳 · ${countWord} <b>${total.toLocaleString('ko-KR')}</b>곳${ui.commodity === 'oil_gas' ? '' : '<span class="rm-dim"> (복수 품목 시설은 품목마다 한 번씩 셉니다)</span>'}</p>
             <p class="rm-dim rm-small">지도의 점을 누르면 그 시설이, 국가를 누르거나 아래 목록에서 고르면 그 나라가 열립니다.
                 출처에 기록된 시설 없음: ${(statusCounts.none_in_source || 0) + (statusCounts.other_type || 0)}개국 · 자료 미확보: ${statusCounts.not_covered || 0}개국${ui.commodity === 'oil_gas' ? '<br>정유소는 정유·제련·제철 › 정유소에 있습니다.' : ''}</p>
-            ${siteNewsHtml()}
-            ${newsHtml()}
+            
             ${P.worldHtml(ui.commodity, ui.showPipes)}
             <ol class="rm-rank">
                 ${rows.map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}">
@@ -1021,7 +1050,7 @@
         const geo = geoState(f);
         const m = latestMetric(f, 'production');
         return `<li><button type="button" class="rm-fac${f.id === ui.facilityId ? ' is-on' : ''}" data-rm-fac="${esc(f.id)}">
-            <span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>
+            <span class="rm-dot" style="--c:rgb(${pointColor(f).join(',')})"></span>
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(f.name)}</span>
                 <span class="rm-fac-sub">${esc(typeKo(f.facility_type))} · ${esc(STATUS_KO[f.status] || f.status)}${f.operator ? ` · ${esc(f.operator)}` : ''}${m ? ` · ${fmt(m.value)} ${esc(m.unit)} (${m.year})` : ''}</span></span>
             ${f._via ? `<span class="rm-badge rm-badge-via" title="${esc(REASON_KO[f._via.relation] || '')}">${esc(nameOf(f._via.owner))} 시설</span>` : ''}
@@ -1073,6 +1102,31 @@
         return [...(energy ? [['overview', '개요']] : []), ['facilities', '시설'], ['production', '생산'], ['exports', '수출'],
             ...(energy || S.SEG[ui.commodity] ? [['imports', '수입']] : []), ['prospects', '개발 단계']];
     };
+    // Politics owns the assessments. An unmapped district may be shown only in
+    // the national summary, never as an incident at another mine in the country.
+    let conflictCountries;
+    const conflictLink = (iso, id) => {
+        const country = conflictCountries?.find((c) => c.iso === iso);
+        if (!country) return '';
+        const path = '/politics/africa/' + encodeURIComponent(iso);
+        const link = (s) => `<a class="rm-link" href="${esc(path)}?site=${encodeURIComponent(s.key)}&amp;view=mines">근거와 분쟁 기록 →</a>`;
+        const item = (s) => {
+            const a = s.assessment;
+            return `<div class="rm-conflict-site"><b>${esc(s.name)} · ${esc(s.mineral)}</b>
+                <span>${esc(a.actor)}</span>${s.facility ? '' : '<small>지역 기록 · 지도에 개별 광산 미등록</small>'}<p>${esc(a.text)}</p>
+                <small>${esc(a.date)} 기준 · ${esc(a.kind)}</small> ${link(s)}</div>`;
+        };
+        const site = id ? country.sites.find((s) => s.facility === id)
+            : country.sites.find((s) => s.key === new URLSearchParams(window.location.search).get('conflict'));
+        if (id && !site) return '';
+        const sites = country.sites.filter((s) => s !== site && s.assessment);
+        return `<section class="rm-conflict">
+            <a class="rm-link" href="${esc(path)}">정치 › 아프리카 · ${esc(country.name)} 분쟁 구도 →</a>
+            ${site?.assessment ? item(site) : `<p>${esc(country.brief?.text || country.summary)}</p>`}
+            ${!id && sites.length ? `<details data-country="${esc(iso)}"><summary>광산별 세력과 영향 · ${sites.length}곳</summary>
+                ${sites.map(item).join('')}</details>` : ''}
+        </section>`;
+    };
     const homeTab = () => TAB_OF[ui.view] || (groupOf(ui.commodity) === 'energy' && !ui.plantType ? 'overview' : 'facilities');
     const countryHtml = (iso) => {
         const cov = coverage(iso);
@@ -1082,6 +1136,7 @@
                 <button type="button" class="ec-back" data-rm-back>← 세계</button>
                 <h3>${esc(nameOf(iso))} <span class="ec-iso">${iso}</span></h3>
             </div>
+            ${conflictLink(iso)}
             ${menuHtml()}`;
         // Power plants have their own files, so that tab does not wait for the facilities.
         if (shard === undefined && ['facilities', 'production', 'prospects'].includes(ui.tab) && (cov.status === 'ok' || related.has(iso))) {
@@ -1132,7 +1187,7 @@
             ${nationalHtml(iso)}
             ${rigHtml(iso)}
             ${X.isEnergy(ui.commodity) ? X.compareHtml(manifest, iso, ui.commodity, rigCount, X.rigLabel(manifest, iso, ui.host?.isoLabel(iso)), ui.months) : ''}`
-            : powerOn() ? `${sancHtml()}${W.countryHtml(iso, 'all', { limit: ui.listLimit })}${siteNewsHtml()}`
+            : powerOn() ? `${sancHtml()}${W.countryHtml(iso, 'all', { limit: ui.listLimit })}`
             : ui.tab === 'potential' ? V.listHtml(ui.commodity, iso, nameOf, ui.listLimit)
             : ui.tab === 'overview' ? S.overviewHtml(iso, nameOf)
             : ui.tab === 'imports' ? S.importsHtml(iso, importSegNow(), nameOf)
@@ -1173,7 +1228,6 @@
                     <ul>${refs.map((r) => `<li><b>${esc(r.name)}</b>${r.operator ? ` · ${esc(r.operator)}` : ''}${r.location_text ? ` · ${esc(r.location_text)}` : ''} <span class="rm-dim">${esc(r.status_raw || '')}</span></li>`).join('')}</ul></details>` : ''}
             </section>
             ${prospects ? `${refHtml(iso)}${X.projectsHtml(manifest, iso, ui.commodity)}${X.areasHtml(manifest, iso, ui.commodity)}` : ''}`}
-            ${powerOn() || ['pipes', 'potential'].includes(ui.tab) ? '' : `${siteNewsHtml()}${newsHtml()}`}
             ${powerOn() ? '' : `<details class="rm-sources"><summary>출처·라이선스</summary>${citationHtml(ui.allInCountry ? Object.keys(manifest?.sources || {}).filter((k) => k !== 'world') : sourceKeysForCommodity(ui.commodity))}</details>`}`;
     };
 
@@ -1249,7 +1303,8 @@
                     : `<p class="ec-empty">시설 정보를 불러오지 못했습니다. <button type="button" class="ec-filter" data-rm-fac="${esc(row.id)}">다시 시도</button></p>`}</div>`;
         }
         const series = X.facilitySeriesHtml(manifest, f, ui.months);
-        const own = f.owners?.length ? null : foundOwners[f.id];
+        const own = f.owners?.length ? null : foundOwners[f.id] || U.factOwner(f);
+        const split = U.splitOf(f, resolvedShards.get(f.country_iso3));
         const geo = geoState(f);
         const src = Object.values(manifest?.sources || {}).find((s) => s.dataset === f.source?.dataset);
         const metrics = (f.metrics || []).slice().sort((a, b) => (b.year || 0) - (a.year || 0));
@@ -1265,7 +1320,7 @@
             const c = metricCommodity(m, f);
             return `<tr${est ? ' class="is-est"' : ''}><td>${m.year == null ? esc(m.reporting_period ?? '미상') : `${esc(m.year)}${periodHtml(m.reporting_period)}`}</td>
                 <td class="rm-num">${fmt(m.value)} <em>${esc(m.unit)}</em>${est ? ' <span class="rm-est">추정</span>' : ''}${c ? `<br><span class="rm-dim">${esc(COMMODITY_KO[c] || c)}</span>` : ''}</td>
-                <td>${esc(m.basis)}${m.scope ? ` <span class="rm-dim">(${{ operator: '운영사 범위', project: '프로젝트 전체', mine: '광산 단위' }[m.scope] || esc(m.scope)})</span>` : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
+                <td>${m.kind === 'production' && split.has(`${m.year}|${m.value}`) ? `<span class="rm-warn">광산 ${split.get(`${m.year}|${m.value}`)}곳에 같은 값이 적혀 있어, 합계를 똑같이 나눈 값으로 보입니다. 이 광산만의 실적이 아닐 수 있습니다.</span><br>` : ''}${esc(m.basis)}${m.scope ? ` <span class="rm-dim">(${{ operator: '운영사 범위', project: '프로젝트 전체', mine: '광산 단위' }[m.scope] || esc(m.scope)})</span>` : ''}${rep ? ` · <a href="${esc(rep.urls?.[0] || '#')}" target="_blank" rel="noopener">${esc(rep.title)}</a>` : ''}${m.source_key ? ` <span class="rm-dim">[${esc(srcShort(m.source_key))}]</span>` : ''}</td></tr>`;
         }).join('')}</tbody></table>`;
         const section = (kind, title, none, note = '') => {
             const list = metrics.filter((m) => m.kind === kind);
@@ -1280,12 +1335,13 @@
                 <button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button>
             </div>
             <div class="rm-detail">
-                <p class="rm-type"><span class="rm-dot" style="--c:rgb(${typeColor(f.facility_type).join(',')})"></span>${esc(typeKo(f.facility_type))} · ${(f.commodities || []).map((c) => esc(COMMODITY_KO[c] || c)).join(', ')}</p>
+                <p class="rm-type"><span class="rm-dot" style="--c:rgb(${pointColor(f).join(',')})"></span>${esc(typeKo(f.facility_type))} · ${(f.commodities || []).map((c) => esc(COMMODITY_KO[c] || c)).join(', ')}</p>
                 <h3>${esc(f.name)}</h3>
+                ${conflictLink(f.country_iso3, f.id)}
                 <div class="rm-kv"><span>상태</span><span>${f.update ? U.statusHtml(f.update) : esc(STATUS_KO[f.status] || f.status)}${f.status_raw && f.status_raw !== f.status ? ` <span class="rm-dim">(${esc(f.status_raw)})</span>` : ''}${f.phase_statuses?.length > 1 ? `<br><span class="rm-dim">단계별 원문: ${f.phase_statuses.map(esc).join(', ')}</span>` : ''}</span></div>
                 ${st.length ? `<div class="rm-kv"><span>개발 단계</span><span>${st.map((s) => esc(X.STAGE_KO[s] || s)).join(', ')}</span></div>` : ''}
-                <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : own?.operator ? `${esc(own.operator)} <span class="rm-dim">아래 소유주 출처 기준</span>` : '<span class="rm-dim">출처에 없음</span>'}</span></div>
-                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : own ? foundOwnerHtml(own) : '<span class="rm-dim">확보하지 못함</span>'}</span></div>
+                <div class="rm-kv"><span>운영사</span><span>${f.operator ? `${esc(opYear ? f.operator.replace(` (USGS ${opYear})`, '') : f.operator)}${opYear ? ` <span class="rm-dim">${opYear}년 기준</span>` : ''}` : f.detail?.operator_review ? '<span class="rm-warn">출처 안에서 운영사가 엇갈려 확인 대기</span>' : own?.operator ? `${esc(own.operator)} <span class="rm-dim">아래 소유주 출처 기준</span>` : U.wellOperatorsHtml(f) || '<span class="rm-dim">출처에 없음</span>'}</span></div>
+                <div class="rm-kv"><span>소유주</span><span>${f.owners?.length ? `${ownerRows(f.owners).map((o) => `${esc(o.name)} ${o.share_pct != null ? `<b>${fmt(o.share_pct)}%</b>` : '<span class="rm-dim">지분율 미공개</span>'}`).join('<br>')}<br><span class="rm-dim">${esc(ownNote)} 자료 기준${refinery ? ' · 소유 기준일 미표기' : ''}</span>` : own ? foundOwnerHtml(own) : `<span class="rm-dim">확보하지 못함${U.triedKo(f, 'owners')}</span>`}</span></div>
                 ${f.detail?.parents_raw ? `<div class="rm-kv"><span>모회사</span><span>${esc(f.detail.parents_raw)}<br><span class="rm-dim">${esc(f.source?.release || '')} 자료 기준</span></span></div>` : ''}
                 ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
                 <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
@@ -1297,12 +1353,13 @@
                 ${f.detail?.projects?.length ? `<div class="rm-kv"><span>소속 프로젝트</span><span>${f.detail.projects.map((p) => esc(p.name)).join('<br>')}</span></div>` : ''}
                 ${details.map(([k, v]) => `<div class="rm-kv"><span>${DETAIL_KO[k]}</span><span>${esc(v)}</span></div>`).join('')}
                 ${f.update ? U.facilityHtml(f.update) : ''}
+                ${U.factsHtml(f)}
+                ${CC?.siteHtml(f.id) || ''}
                 ${Z.siteHtml(f.id)}
-                ${F.siteHtml(f.id)}
                 ${F.policyHtml(f.country_iso3, f.commodities || [], nameOf)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
-                ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : '이 시설의 생산량을 확보하지 못했습니다(0이 아님).')}
-                ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : '이 시설의 매장량을 확보하지 못했습니다(0이 아님).')}
+                ${refinery ? '' : section('production', '생산량', series ? '연간 값은 없고, 아래에 기간별 생산량이 있습니다.' : U.hasOutput(f) ? '이 목록의 출처에는 없습니다. 위의 최근 실적을 보세요.' : `이 시설의 생산량을 확보하지 못했습니다(0이 아님).${U.triedKo(f, 'production')}`)}
+                ${refinery ? '' : section('reserves', '매장량·자원량', U.hasStock(f) ? '이 목록의 출처에는 없습니다. 위의 회사 보고 값을 보세요.' : `이 시설의 매장량을 확보하지 못했습니다(0이 아님).${U.triedKo(f, 'reserves')}`)}
                 ${metrics.length ? '<p class="rm-small rm-dim">값과 단위는 출처 원문 그대로입니다. 정의가 다른 값은 더하지 않습니다.</p>' : ''}
                 ${unitsHtml(f)}
                 ${series}
@@ -1318,6 +1375,11 @@
     const renderLegend = () => {
         const el = ui.legend;
         if (!el) return;
+        if (atlas()) {
+            el.innerHTML = `<div class="rm-leg">${atlas().legend()}</div>`;
+            el.classList.remove('hidden');
+            return;
+        }
         if (sancOn()) {
             el.innerHTML = `<div class="rm-leg">${Z.legendHtml()}<span><i class="rm-dot" style="--c:rgb(100,116,139)"></i>그 밖의 시설</span>${pipesOn() ? P.legendHtml(ui.commodity) : ''}</div>`;
             el.classList.remove('hidden');
@@ -1333,14 +1395,16 @@
             el.innerHTML = V.legendHtml(ui.commodity);
         } else if (ui.view === 'pipes') {
             el.innerHTML = `<div class="rm-leg">${P.legendHtml(ui.commodity)}</div>`;
+        } else if (ui.view === 'weather') {
+            el.innerHTML = `<div class="rm-leg"><span class="rm-wx-key">현재 접안 ${X.wxLegend()}</span></div>`;
         } else if (ui.view === 'ports') {
-            el.innerHTML = `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>${S.SEG[ui.riskSeg]} 선적 항만(크기 = 추정 선적량)</span><span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span></div>`;
+            el.innerHTML = `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>${S.SEG[ui.riskSeg]} 선적 항만(크기 = 추정 선적량)</span><span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span>${X.wxEnabled(ui.riskSeg) ? `<span class="rm-wx-key">접안 기상 ${X.wxLegend()}</span>` : ''}</div>`;
         } else if (ui.view === 'power') {
             el.innerHTML = `<div class="rm-leg"><b>화력발전 가동 설비 용량</b>${['~1', '1~5', '5~20', '20~100', '100+'].map((l, i) => `<span><i class="rm-sw" style="background:rgba(${(SEQ[i] || SEQ[SEQ.length - 1]).slice(0, 3).join(',')},.9)"></i>${l} GW</span>`).join('')}${D.ready('power') ? `<b class="rm-leg-b">발전소(크기 = 설비 용량)</b>${D.fuelLegend()}` : ''}</div>`;
         } else if (ui.iso) {
             const present = new Set(facilitiesFor(ui.iso).map((f) => f.facility_type));
             el.innerHTML = `<div class="rm-leg">
-                ${regionsOnly() ? G.legendHtml() : ''}${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}
+                ${regionsOnly() ? G.legendHtml() : ''}${[...present].map((t) => `<span><i class="rm-dot" style="--c:rgb(${typeColor(t).join(',')})"></i>${esc(typeKo(t))}</span>`).join('')}${ui.commodity !== 'gas' && facilitiesFor(ui.iso).some(gasOnly) ? `<span><i class="rm-dot" style="--c:rgb(${GAS.join(',')})"></i>가스전(가스만)</span>` : ''}
                 <span><i class="rm-dot rm-dot-hollow"></i>속 빈 점 = 근사·정확도 미상 위치</span>
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
@@ -1374,16 +1438,18 @@
         const pipe = ui.pipeKey ? P.find(ui.pipeKey) : null;
         const rail = railOn() && ui.railKey ? T.find(ui.railKey) : null;
         const zone = ui.view === 'potential' && ui.zoneId ? V.find(ui.commodity, ui.zoneId) : null;
-        if (zone) {
+        if (atlas()) {
+            html = atlas().panel();
+        } else if (zone) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${V.detailHtml(zone, ui.commodity, nameOf)}`;
         } else if (rail) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${T.detailHtml(rail)}`;
         } else if (pipe) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${P.detailHtml(pipe, nameOf)}`;
         } else if (powerOn() && ui.powerId && W.find(ui.iso, ui.powerId)) {
-            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${W.detailHtml(W.find(ui.iso, ui.powerId), nameOf, (p, fuels) => `${Z.siteHtml(p.id)}${F.siteHtml(p.id)}${F.policyHtml(ui.iso, fuels, nameOf)}`)}`;
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${W.detailHtml(W.find(ui.iso, ui.powerId), nameOf, (p, fuels) => `${CC?.siteHtml(p.id) || ''}${Z.siteHtml(p.id)}${F.policyHtml(ui.iso, fuels, nameOf)}`)}`;
         } else if (port) {
-            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.portHtml(port, (resolvedShards.get(ui.iso) || []).filter((f) => ui.allInCountry || matchesCommodity(f)), ui.commodity, segmentNow(), nameOf)}<div class="rm-detail">${F.siteHtml(port.portid)}</div>${X.portCargoHtml(manifest, port)}`;
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.portHtml(port, (resolvedShards.get(ui.iso) || []).filter((f) => ui.allInCountry || matchesCommodity(f)), ui.commodity, segmentNow(), nameOf)}${X.portCargoHtml(manifest, port)}`;
         } else if (well) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${X.wellHtml(well[0], well[1], ui.months)}`;
         } else if (ui.iso && ui.facilityId) {
@@ -1394,11 +1460,21 @@
         } else {
             html = worldHtml();
         }
+        const expanded = ui.panel.querySelector('.rm-conflict details[open]');
         ui.panel.innerHTML = html;
+        if (expanded && expanded.dataset.country === ui.iso) ui.panel.querySelector('.rm-conflict details')?.setAttribute('open', '');
+        if (ui.view === 'weather' && !ui.portId) applyPortFilter(ui.panel);
+        A.paint();
         ui.panel.scrollTop = ui.keepScroll ? scroll : 0;
         ui.keepScroll = false;
     };
 
+    /** What the right pane should be about: the place, commodity and site on the left. */
+    const articlesView = () => {
+        const kind = ui.view === 'power' || powerOn() ? 'power' : ui.view === 'ports' ? 'port' : null;
+        const id = ui.iso ? ui.facilityId || ui.powerId || ui.portId : null;
+        return { iso: ui.iso, key: ui.commodity, kind, who: ui.iso ? nameOf(ui.iso) : '세계', what: kind === 'power' ? '발전소' : COMMODITY_KO[ui.commodity], site: id, nameOf };
+    };
     const redraw = () => {
         renderPanel();
         ui.host?.updateLayers(layers()); // before the legend, which names what the map drew
@@ -1462,6 +1538,7 @@
     const selectPipe = (key) => {
         const r = P.find(key);
         if (!r) return;
+        leaveStudy();
         ui.facilityId = null;
         ui.wellId = null;
         ui.portId = null;
@@ -1497,6 +1574,7 @@
         });
     };
     const selectPower = (id) => {
+        leaveStudy();
         const p = W.find(ui.iso, id);
         if (!p) return;
         ui.facilityId = null;
@@ -1535,7 +1613,25 @@
     };
     const loadingSets = new Set();
 
+    // Opening anything else (a menu, a country, a site from the news pane) leaves the study map.
+    const leaveStudy = () => { study?.toggle(false); fields?.toggle(false); };
+    const openAtlas = (which) => {
+        leaveStudy();
+        which.toggle(true);
+        redraw();
+        ui.host.fitBounds(which.bounds());
+    };
+    const openFields = async (button) => {
+        if (!fields.ready()) {
+            const [rows, register] = await Promise.all([loadShard('NOR'), fields.load()]);
+            if (!ui.host.isActive()) return;
+            if (!Array.isArray(rows)) { button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
+            fields.install(rows, CC.areas(), register);
+        }
+        openAtlas(fields);
+    };
     const selectCountry = async (iso) => {
+        leaveStudy();
         ui.iso = iso || null;
         ui.facilityId = null;
         ui.wellId = null;
@@ -1608,6 +1704,7 @@
     };
 
     const selectFacility = (id) => {
+        leaveStudy();
         ui.facilityId = id || null;
         ui.portId = null;
         ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
@@ -1623,6 +1720,7 @@
     };
 
     const setCommodity = (key, { view = 'facilities', type = null } = {}) => {
+        leaveStudy();
         const zoomedIn = regionsOn() && ui.region;
         const moved = ui.view !== view || ui.plantType !== type;
         ui.commodity = key;
@@ -1641,7 +1739,7 @@
         ui.showRefs = true;
         resetFilters();
         if (type && ui.iso) ui.typeFilter = type;
-        try { if (key !== 'potash') localStorage.setItem('rm.commodity', key); } catch (_) { /* private mode */ }
+        try { if (key !== 'potash' && view !== 'weather') localStorage.setItem('rm.commodity', key); } catch (_) { /* private mode */ }
         redraw();
         if (zoomedIn) flyToCountry(ui.iso);
         if (ui.iso) loadCountryDetail(ui.iso);
@@ -1660,6 +1758,7 @@
         const again = () => { if (ui.host.isActive()) { ui.viewReady = (ui.viewReady || 0) + 1; ui.keepScroll = true; redraw(); } };
         if (ui.view === 'potential' && !V.ready(ui.commodity)) V.load(ui.commodity).then(again);
         if (!ui.iso) {
+            if (ui.view === 'weather' && !X.peek('port_weather_v1.json')) X.load('port_weather_v1.json').then(again);
             if (['ports', 'risk'].includes(ui.view) && !X.portsReady()) X.loadPorts().then(again);
             if (ui.view === 'power' && !(W.worldReady() && D.ready('power'))) Promise.all([W.loadIndex(), D.load('power')]).then(again);
             if (ui.view === 'risk' && !S.ready()) S.load().then(again);
@@ -1676,15 +1775,90 @@
     const onPanelClick = (e) => {
         const t = e.target.closest('button, a');
         if (!t || t.tagName === 'A') return;
-        if (t.dataset.rmGroup) {
+        if (t.dataset.rmWday !== undefined) {
+            const day = Number(t.dataset.rmWday);
+            const report = t.closest('.rm-brief')?.parentElement;
+            const target = day === 0 ? report?.querySelector('[data-rm-hourly]') :
+                report?.querySelector('[data-rm-forecast-day="'+day+'"]')?.closest('details');
+            if (target) {
+                target.open = true;
+                target.querySelector('summary').focus({preventScroll:true});
+                target.scrollIntoView({block:'center'});
+            }
+            return;
+        }
+        if (t.dataset.rmPortFilter) {
+            const filter = t.dataset.rmPortFilter;
+            if (filter === 'reset') {
+                portFilter.term = '';
+                ui.panel.querySelector('[data-rm-port-search]').focus();
+            }
+            portFilter.mode = filter === 'reset' ? 'all' : filter;
+            applyPortFilter(ui.panel);
+            return;
+        }
+        if (t.hasAttribute('data-area-open')) {
+            if (t.dataset.areaOpen === 'CCU') study.focusUse();
+            else if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
+            else study.focus('USA', 'all', 'epa-1013810');
+            openAtlas(study);
+            return;
+        }
+        if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
+        if (t.hasAttribute('data-field-open')) { openFields(t); return; }
+        if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }
+        if (t.hasAttribute('data-field-list')) { fields.unpick(); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldPick) {
+            fields.pick(t.dataset.fieldPick);
+            redraw();
+            ui.host.panTo(...fields.current().pos, 7);
+            return;
+        }
+        if (t.dataset.fieldSite) {
+            setCommodity('oil_gas');
+            openWorldPoint([t.dataset.fieldSite, '', 'NOR']);
+            return;
+        }
+        if (t.hasAttribute('data-area-back')) {
+            leaveStudy();
+            redraw();
+            if (ui.iso) flyToCountry(ui.iso);
+            else ui.host.resetView();
+            return;
+        }
+        if (t.dataset.areaPick) {
+            if (!study.active()) { leaveStudy(); study.focus('NOR', 'ep'); study.toggle(true); }
+            study.pick(t.dataset.areaPick);
+            redraw();
+            const point = study.current();
+            if (point) ui.host.panTo(...point.pos, 7);
+            return;
+        }
+        if (t.dataset.rmStudy) {
+            const id = t.dataset.rmStudy;
+            const site = CC?.site(id);
+            if (!site || !index?.[site.iso]) return;
+            const power = site.view === 'power';
+            setCommodity(power ? 'oil_gas' : site.view, { view: power ? 'power' : 'facilities' });
+            openWorldPoint([id, site.name, site.iso]);
+        } else if (t.dataset.rmGroup) {
             const m = MENU.find((x) => x.key === t.dataset.rmGroup);
-            if (m && m !== sectionNow()) choose(itemId(itemsOf(m)[0]));
+            if (m && (m !== sectionNow() || m.key === 'port')) choose(itemId(itemsOf(m)[0]));
         } else if (t.dataset.rmMenu) choose(t.dataset.rmMenu);
         else if (t.dataset.rmZone) selectZone(t.dataset.rmZone);
         else if (t.dataset.rmPotkind) { V.choose(ui.commodity, t.dataset.rmPotkind); ui.listLimit = PAGE; ui.keepScroll = true; redraw(); openTab(); }
         else if (t.dataset.rmImport) { const was = ui.tab; ui.importSeg = t.dataset.rmImport; ui.tab = 'imports'; ui.keepScroll = was === 'imports'; redraw(); if (was !== 'imports') ui.host.resetView(); }
         else if (t.dataset.rmRiskStrait) { S.pick('strait', t.dataset.rmRiskStrait); ui.keepScroll = true; redraw(); }
         else if (t.dataset.rmRiskOrigin) { S.pick('origin', t.dataset.rmRiskOrigin); ui.keepScroll = true; redraw(); }
+        else if (t.hasAttribute('data-rm-wx-back')) {
+            ui.portId = null;
+            redraw();
+            ui.host.resetView();
+            const origin = Array.from(ui.panel.querySelectorAll('[data-rm-wport]')).find(b => b.dataset.rmWport === weatherReturnId);
+            if (origin && !origin.hidden) origin.focus({ preventScroll: true });
+            ui.panel.scrollTop = weatherScroll;
+        }
         else if (t.dataset.rmWport) openWorldPort(t.dataset.rmWport, t.dataset.rmWiso);
         else if (t.dataset.rmIso) {
             const review = t.hasAttribute('data-rm-review');
@@ -1766,6 +1940,15 @@
         });
     };
     const onPanelChange = (e) => {
+        if (fields?.active() && fields.change(e.target)) { ui.keepScroll = true; redraw(); return; }
+        if (study?.active() && study.change(e.target)) {
+            redraw();
+            const r = study.current();
+            if (r && e.target.dataset.areaFilter === 'selected') ui.host.panTo(...r.pos, 7);
+            else ui.host.fitBounds(study.bounds());
+            return;
+        }
+        if (CC?.filter(e)) return;
         if (e.target.matches('[data-rm-all]')) {
             ui.allInCountry = e.target.checked;
             resetFilters();
@@ -1810,7 +1993,67 @@
     const isWellLayer = (info) => info?.layer?.id?.startsWith('resource-monitor-wells-');
     const isNoCoordsLayer = (info) => info?.layer?.id === 'resource-monitor-nocoords';
 
-    const openWorldPort = (portid, iso) => { if (index?.[iso]) selectCountry(iso).then(() => { if (ui.iso === iso) selectPort(portid); }); };
+    const portFilter = { term: '', mode: 'all' };
+    const applyPortFilter = panel => {
+        const board = panel.querySelector('.rm-board');
+        if (!board) return;
+        const search = board.querySelector('[data-rm-port-search]');
+        if (search.value !== portFilter.term) search.value = portFilter.term;
+        const words = portFilter.term.trim().toLowerCase().split(/\s+/);
+        const counts = { all: 0, risk: 0, grade: 0 };
+        const list = board.querySelector('.rm-port-rows');
+        // Keep keyboard navigation in the same order as the displayed results.
+        if (list.dataset.sort !== portFilter.mode) {
+            const rows = Array.from(list.children);
+            rows.forEach((row, i) => { row.dataset.rank ??= String(i); });
+            rows.sort((a, b) => (portFilter.mode === 'grade' && Number(b.dataset.portGrade) - Number(a.dataset.portGrade))
+                || Number(a.dataset.rank) - Number(b.dataset.rank));
+            list.replaceChildren(...rows);
+            list.dataset.sort = portFilter.mode;
+        }
+        for (const row of list.children) {
+            const text = row.dataset.portSearch.toLowerCase();
+            const match = words.every(word => text.includes(word));
+            const risk = row.dataset.portRisk === 'true';
+            const grade = Number(row.dataset.portGrade);
+            if (match) {
+                counts.all++;
+                if (risk) counts.risk++;
+                if (grade) counts.grade++;
+            }
+            row.hidden = !match || (portFilter.mode === 'risk' && !risk) || (portFilter.mode === 'grade' && !grade);
+        }
+        for (const btn of board.querySelectorAll('.rm-port-filters button')) {
+            const mode = btn.dataset.rmPortFilter;
+            btn.setAttribute('aria-pressed', String(mode === portFilter.mode));
+            btn.querySelector('b').textContent = counts[mode];
+        }
+        board.querySelector('output').textContent = counts[portFilter.mode] + '곳';
+        board.querySelector('.rm-ports-empty').hidden = counts[portFilter.mode] > 0;
+    };
+    const onPortSearch = event => {
+        if (!event.target.hasAttribute('data-rm-port-search')) return;
+        portFilter.term = event.target.value;
+        applyPortFilter(event.currentTarget);
+    };
+    let weatherScroll = 0;
+    let weatherReturnId = null;
+    const openWorldPort = (portid, iso) => {
+        if (ui.view === 'weather') {
+            const p = X.wxPorts().find((site) => site.portid === portid);
+            if (!p) return;
+            if (!ui.portId) {
+                weatherScroll = ui.panel.scrollTop;
+                weatherReturnId = portid;
+            }
+            ui.portId = portid;
+            ui.host.hideTooltip();
+            redraw();
+            ui.host.panTo(...p.coordinates, Math.max(zoomNow(), 4.5));
+            return;
+        }
+        if (index?.[iso]) selectCountry(iso).then(() => { if (ui.iso === iso) selectPort(portid); });
+    };
     /** A point of the world map: open its country, then the facility itself. */
     const openWorldPoint = (d) => {
         const [id, , iso] = d;
@@ -1820,6 +2063,10 @@
     };
     const onMapClick = (info) => {
         if (!info?.object) return;
+        if (atlas()) {
+            if (info.layer?.id.startsWith('rm-study-')) { atlas().pick(info.object.id); redraw(); }
+            return;
+        }
         if (D.pointOf(info)) { openWorldPoint(D.pointOf(info)); return; }
         if (D.straitOf(info)) { S.pick('strait', D.straitOf(info).id); ui.keepScroll = true; redraw(); return; }
         if (isFacilityLayer(info)) { selectFacility(info.object.id); return; }
@@ -1829,7 +2076,7 @@
             else openWorldPort(portid, iso3);
             return;
         }
-        if (info.layer?.id === 'resource-monitor-lanes') return;
+        if (ui.view === 'weather' || info.layer?.id === 'resource-monitor-lanes') return;
         if (P.routeOf(info)) { selectPipe(P.routeOf(info).key); return; }
         if (T.routeOf(info)) { selectRail(T.routeOf(info).key); return; }
         if (W.plantOf(info)) { selectPower(W.plantOf(info).id); return; }
@@ -1862,6 +2109,11 @@
 
     const onMapHover = (info) => {
         const h = ui.host;
+        if (atlas()) {
+            if (info.object && info.layer?.id.startsWith('rm-study-')) h.showTooltip(info, atlas().tooltip(info.object));
+            else h.hideTooltip();
+            return;
+        }
         if (!info?.object) {
             h.hideTooltip();
             if (ui.hoverId) { ui.hoverId = null; h.updateLayers(layers()); }
@@ -1885,7 +2137,11 @@
         }
         if (info.layer?.id === 'resource-monitor-ports') {
             const p = info.object;
-            h.showTooltip(info, `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.rep ? `${p.cargo.map((x) => X.SEG_KO[x]).join('·')} 선적(연, 추정)` : '항만 전체 수출(연, 추정)'}</span><span>${X.tons(p._t)}</span></div>`);
+            if (ui.view === 'weather') {
+                h.showTooltip(info, X.wxTip(p, 'weather'));
+                return;
+            }
+            h.showTooltip(info, `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.rep ? `${p.cargo.map((x) => X.SEG_KO[x]).join('·')} 선적(연, 추정)` : '항만 전체 수출(연, 추정)'}</span><span>${X.tons(p._t)}</span></div>${X.wxTip(p, wxSegment())}`);
             return;
         }
         if (info.layer?.id === 'resource-monitor-lanes') {
@@ -1937,13 +2193,25 @@
     };
 
     // ---- lifecycle ------------------------------------------------------
+    let weatherTimer;
+    let lastWeatherHour = X.wxHour();
+    const refreshWeather = async () => {
+        if (lastWeatherHour === X.wxHour() || !ui.host?.isActive()) return;
+        lastWeatherHour = X.wxHour();
+        if (X.peek('port_weather_v1.json') === undefined) return;
+        await X.reloadWeather();
+        if (ui.host?.isActive() && X.wxEnabled(wxSegment())) { ui.keepScroll = true; redraw(); }
+    };
     const mount = async (host, opts = {}) => {
         ui.host = host;
+        clearInterval(weatherTimer);
+        weatherTimer = setInterval(refreshWeather, 60000);
         ui.panel = document.getElementById('resource-monitor-content');
         ui.legend = document.getElementById('resource-monitor-legend');
         if (ui.panel && !ui.panel.dataset.wired) {
             ui.panel.addEventListener('click', onPanelClick);
             ui.panel.addEventListener('change', onPanelChange);
+            ui.panel.addEventListener('input', onPortSearch);
             ui.panel.addEventListener('toggle', onPanelToggle, true);
             ui.panel.addEventListener('pointermove', X.onChartMove);
             ui.panel.addEventListener('pointerdown', X.onChartMove);
@@ -1958,6 +2226,7 @@
         document.body.classList.add('rm-mode');
         host.setHeader('자원 모니터', '에너지·광산·정제시설·항만 현황과 국가별 에너지 수급');
         host.setPanels();
+        A.mount(document.getElementById('resource-news-content'), articlesView, openSite);
         if (ui.panel) ui.panel.innerHTML = '<p class="ec-empty">불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
         host.setMap([], onMapClick, onMapHover);
         try {
@@ -1967,16 +2236,45 @@
             return;
         }
         if (!host.isActive()) return;
+        if (!CC?.ready()) loadStudy().then(() => {
+            if (host.isActive() && CC?.ready()) { ui.keepScroll = true; renderPanel(); }
+            if (!CC?.ready()) loadingStudy = null;
+        });
         for (const m of [N, F, Z]) if (!m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
-        const iso = opts.iso && index?.[opts.iso] ? opts.iso : null;
-        if (iso) selectCountry(iso);
-        else { ui.iso = null; redraw(); openTab(); }
+        refreshWeather();
+        if (!conflictCountries) {
+            fetch('/public/data/africa_conflicts_v1.json', { cache: 'no-cache' })
+                .then((r) => r.ok ? r.json() : null)
+                .then((data) => {
+                    if (data?.schema !== 'africa_conflicts_v1') return;
+                    conflictCountries = data.countries;
+                    if (host.isActive() && conflictCountries.some((c) => c.iso === ui.iso)) {
+                        ui.keepScroll = true;
+                        renderPanel();
+                    }
+                }).catch(() => {}); // optional cross-link
+        }
+        const query = new URLSearchParams(window.location.search);
+        const requested = opts.iso || query.get('iso');
+        const iso = Object.hasOwn(index || {}, requested) ? requested : null;
+        if (iso) {
+            const key = query.get('commodity');
+            const id = query.get('facility');
+            if (Object.hasOwn(COMMODITY_KO, key)) ui.commodity = key;
+            await selectCountry(iso);
+            if (!host.isActive() || ui.iso !== iso || ui.facilityId || !id) return;
+            const facility = findFacility(id);
+            if (facility?.country_iso3 === iso && matchesCommodity(facility)) selectFacility(id);
+        } else { ui.iso = null; redraw(); openTab(); }
     };
 
     const unmount = () => {
+        clearInterval(weatherTimer);
         document.body.classList.remove('rm-mode');
         ui.legend?.classList.add('hidden');
         ui.host?.hideTooltip();
+        A.unmount();
+        leaveStudy();
         ui.iso = null;
         ui.facilityId = null;
         ui.wellId = null;

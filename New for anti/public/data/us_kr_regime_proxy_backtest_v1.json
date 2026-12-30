@@ -1,7 +1,7 @@
 {
   "schema_version": "us-kr-regime-proxy-backtest-v1",
-  "as_of": "2026-12-26",
-  "fetched_at": "2026-12-26T07:15:01.726166+00:00",
+  "as_of": "2026-12-30",
+  "fetched_at": "2026-12-30T07:53:33.294168+00:00",
   "kr": "000660",
   "period": "1y",
   "proxy_note_ko": "옵션 체인 히스토리 없음 → US 수익률±2% + VIX±5%로 레짐 프록시. 공개 옵션 EOD 히스토리 확보 시 교체.",
@@ -9,45 +9,45 @@
     "downside": {
       "overnight": {
         "label": "downside",
-        "n": 302,
-        "mean": -0.028984,
-        "median": -0.028989,
-        "p10": -0.070705,
+        "n": 305,
+        "mean": -0.028975,
+        "median": -0.029386,
+        "p10": -0.070603,
         "p90": 0.010968,
-        "frac_neg": 0.8079,
-        "frac_pos": 0.1921
+        "frac_neg": 0.8098,
+        "frac_pos": 0.1902
       },
       "open30m": {
         "label": "downside",
-        "n": 103,
-        "mean": -0.015478,
-        "median": -0.009031,
+        "n": 104,
+        "mean": -0.016368,
+        "median": -0.015164,
         "p10": -0.062303,
-        "p90": 0.024896,
-        "frac_neg": 0.6408,
-        "frac_pos": 0.3592
+        "p90": 0.024653,
+        "frac_neg": 0.6635,
+        "frac_pos": 0.3365
       }
     },
     "upside": {
       "overnight": {
         "label": "upside",
         "n": 351,
-        "mean": 0.033466,
+        "mean": 0.033521,
         "median": 0.031019,
         "p10": -0.017425,
-        "p90": 0.087189,
-        "frac_neg": 0.2393,
-        "frac_pos": 0.7607
+        "p90": 0.087188,
+        "frac_neg": 0.2365,
+        "frac_pos": 0.7635
       },
       "open30m": {
         "label": "upside",
-        "n": 81,
-        "mean": 0.039488,
+        "n": 79,
+        "mean": 0.040434,
         "median": 0.039116,
         "p10": 0.0,
         "p90": 0.10371,
-        "frac_neg": 0.0864,
-        "frac_pos": 0.8765
+        "frac_neg": 0.0886,
+        "frac_pos": 0.8734
       }
     },
     "vol_up": {
@@ -63,57 +63,57 @@
       },
       "open30m": {
         "label": "vol_up",
-        "n": 16,
-        "mean": 0.036747,
+        "n": 14,
+        "mean": 0.040133,
         "median": 0.048625,
-        "p10": -0.019437,
+        "p10": -0.019891,
         "p90": 0.075992,
-        "frac_neg": 0.1875,
-        "frac_pos": 0.8125
+        "frac_neg": 0.2143,
+        "frac_pos": 0.7857
       }
     },
     "vol_down": {
       "overnight": {
         "label": "vol_down",
-        "n": 59,
-        "mean": 0.013593,
-        "median": 0.015038,
+        "n": 62,
+        "mean": 0.011703,
+        "median": 0.014785,
         "p10": -0.030734,
-        "p90": 0.057287,
-        "frac_neg": 0.2881,
-        "frac_pos": 0.7119
+        "p90": 0.056098,
+        "frac_neg": 0.3226,
+        "frac_pos": 0.6774
       },
       "open30m": {
         "label": "vol_down",
-        "n": 15,
-        "mean": 0.041581,
-        "median": 0.039116,
-        "p10": -0.011665,
+        "n": 18,
+        "mean": 0.031255,
+        "median": 0.025168,
+        "p10": -0.020374,
         "p90": 0.089374,
-        "frac_neg": 0.2667,
-        "frac_pos": 0.7333
+        "frac_neg": 0.3889,
+        "frac_pos": 0.6111
       }
     },
     "quiet": {
       "overnight": {
         "label": "quiet",
-        "n": 446,
-        "mean": 0.006624,
-        "median": 0.002717,
+        "n": 445,
+        "mean": 0.006556,
+        "median": 0.004401,
         "p10": -0.032203,
         "p90": 0.05,
-        "frac_neg": 0.4372,
-        "frac_pos": 0.5628
+        "frac_neg": 0.4382,
+        "frac_pos": 0.5618
       },
       "open30m": {
         "label": "quiet",
-        "n": 95,
-        "mean": 0.011803,
-        "median": 0.013048,
-        "p10": -0.029485,
-        "p90": 0.050527,
-        "frac_neg": 0.2632,
-        "frac_pos": 0.7158
+        "n": 90,
+        "mean": 0.010662,
+        "median": 0.016486,
+        "p10": -0.032375,
+        "p90": 0.05059,
+        "frac_neg": 0.3222,
+        "frac_pos": 0.6556
       }
     }
   },
@@ -121,33 +121,33 @@
     {
       "us": "MU",
       "kr": "000660",
-      "n": 248,
+      "n": 249,
       "channels_overnight": {
         "downside": {
           "label": "downside",
-          "n": 76,
-          "mean": -0.027729,
-          "median": -0.027591,
-          "p10": -0.069141,
-          "p90": 0.010681,
-          "frac_neg": 0.7632,
-          "frac_pos": 0.2368
+          "n": 77,
+          "mean": -0.02775,
+          "median": -0.028551,
+          "p10": -0.06889,
+          "p90": 0.010624,
+          "frac_neg": 0.7662,
+          "frac_pos": 0.2338
         },
         "upside": {
           "label": "upside",
-          "n": 94,
-          "mean": 0.034894,
-          "median": 0.031389,
-          "p10": -0.006824,
-          "p90": 0.086734,
-          "frac_neg": 0.2234,
-          "frac_pos": 0.7766
+          "n": 93,
+          "mean": 0.035286,
+          "median": 0.03176,
+          "p10": -0.006947,
+          "p90": 0.086885,
+          "frac_neg": 0.2151,
+          "frac_pos": 0.7849
         },
         "vol_up": {
           "label": "vol_up",
           "n": 13,
           "mean": -0.014922,
-          "median": -0.035215,
+          "median": -0.035214,
           "p10": -0.051219,
           "p90": 0.045947,
           "frac_neg": 0.6923,
@@ -168,7 +168,7 @@
     {
       "us": "NVDA",
       "kr": "000660",
-      "n": 248,
+      "n": 249,
       "channels_overnight": {
         "downside": {
           "label": "downside",
@@ -202,40 +202,40 @@
         },
         "vol_down": {
           "label": "vol_down",
-          "n": 13,
-          "mean": 0.00956,
-          "median": 0.014785,
-          "p10": -0.051397,
-          "p90": 0.059553,
-          "frac_neg": 0.3846,
-          "frac_pos": 0.6154
+          "n": 14,
+          "mean": 0.007058,
+          "median": 0.010875,
+          "p10": -0.048203,
+          "p90": 0.058398,
+          "frac_neg": 0.4286,
+          "frac_pos": 0.5714
         }
       }
     },
     {
       "us": "SOXL",
       "kr": "000660",
-      "n": 248,
+      "n": 249,
       "channels_overnight": {
         "downside": {
           "label": "downside",
-          "n": 82,
-          "mean": -0.029467,
-          "median": -0.029988,
-          "p10": -0.070146,
-          "p90": 0.005026,
-          "frac_neg": 0.8415,
-          "frac_pos": 0.1585
+          "n": 84,
+          "mean": -0.029418,
+          "median": -0.029407,
+          "p10": -0.069644,
+          "p90": 0.004925,
+          "frac_neg": 0.8452,
+          "frac_pos": 0.1548
         },
         "upside": {
           "label": "upside",
-          "n": 112,
-          "mean": 0.031179,
-          "median": 0.029418,
-          "p10": -0.014274,
-          "p90": 0.076473,
-          "frac_neg": 0.2232,
-          "frac_pos": 0.7768
+          "n": 113,
+          "mean": 0.031059,
+          "median": 0.028409,
+          "p10": -0.013732,
+          "p90": 0.076149,
+          "frac_neg": 0.2212,
+          "frac_pos": 0.7788
         },
         "vol_up": {
           "label": "vol_up",
@@ -262,7 +262,7 @@
     {
       "us": "SMH",
       "kr": "000660",
-      "n": 248,
+      "n": 249,
       "channels_overnight": {
         "downside": {
           "label": "downside",
@@ -296,20 +296,20 @@
         },
         "vol_down": {
           "label": "vol_down",
-          "n": 9,
-          "mean": -0.00029,
-          "median": 0.00898,
-          "p10": -0.033435,
-          "p90": 0.02686,
-          "frac_neg": 0.4444,
-          "frac_pos": 0.5556
+          "n": 10,
+          "mean": -0.002808,
+          "median": 0.003828,
+          "p10": -0.032084,
+          "p90": 0.026436,
+          "frac_neg": 0.5,
+          "frac_pos": 0.5
         }
       }
     },
     {
       "us": "AMZN",
       "kr": "000660",
-      "n": 248,
+      "n": 249,
       "channels_overnight": {
         "downside": {
           "label": "downside",
@@ -343,13 +343,13 @@
         },
         "vol_down": {
           "label": "vol_down",
-          "n": 20,
-          "mean": 0.028414,
-          "median": 0.023201,
-          "p10": -0.003577,
-          "p90": 0.073143,
-          "frac_neg": 0.15,
-          "frac_pos": 0.85
+          "n": 21,
+          "mean": 0.025848,
+          "median": 0.020391,
+          "p10": -0.019871,
+          "p90": 0.072737,
+          "frac_neg": 0.1905,
+          "frac_pos": 0.8095
         }
       }
     }

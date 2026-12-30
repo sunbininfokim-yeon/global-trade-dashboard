@@ -14,7 +14,7 @@ import { orgBox, orgGrid, expandableGrid } from './org-chart.js?v=4';
 // 자료에 없는 말은 지어내지 않는다. 키 이름을 한국어로 옮기는 것뿐이고, 표에 없는 키는
 // 원래 이름을 그대로 보인다 -- 새 항목이 조용히 사라지지 않게.
 
-const META_KEYS = new Set(['schema', 'country', 'as_of', 'cutoff_ko']);
+const META_KEYS = new Set(['schema', 'country', 'as_of', 'cutoff_ko', 'basis_ko']);
 const NOTE_KEYS = new Set(['not_in_this_file', 'not_in_this_file_ko', 'rules_ko', 'unknown_slots_ko']);
 // 화면에 의미가 없는 내부 식별자.
 const HIDDEN_KEYS = new Set(['source_grade', 'fetched', 'fetched_on', 'rechecked', 'rows_returned', 'mona_cd', 'cmt_id', 'hr_cmt_id', 'group_code', 'kana', 'name_hj', 'code', 'cmt_code']);
@@ -424,7 +424,7 @@ export const personnelPartHtml = (data, categories, excludeKeys = new Set()) => 
     const detail = entries.map(([k, v]) => `<section class="pr-section"><p class="pr-note"><b>${escapeHtml(label(k, true))}</b></p>${renderNode(k, v, 0)}</section>`).join('');
     return `<div class="pr-roster">
         ${shown.map((t, i) => `<p class="section-title">${i + 1} · ${escapeHtml(t.title)}${t.people?.length > 1 ? ` ${t.people.length}인` : ''}${t.seats ? ` · 의석` : ''}</p>${tierBody(t)}`).join('')}
-        <p class="elections-panel-note">인사 기준일 ${escapeHtml(data.as_of || '')} · 공식 사이트·관보·의회 페이지에서 확인한 이름입니다. 이름을 누르면 출처가 열립니다.</p>
+        <p class="elections-panel-note">인사 기준일 ${escapeHtml(data.as_of || '')} · ${escapeHtml(data.basis_ko || '공식 사이트·관보·의회 페이지에서 확인한 이름입니다')}. 이름을 누르면 출처가 열립니다.</p>
         <details class="elections-disclosure"><summary>세부 자료·근거</summary>${detail}</details>
         ${notesBlock(data)}
     </div>`;

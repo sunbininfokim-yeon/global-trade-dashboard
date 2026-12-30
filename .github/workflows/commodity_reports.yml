@@ -6,9 +6,16 @@ on:
     # feed-scraping jobs do not hit the same publishers in the same minute.
     - cron: '40 */4 * * *'
   workflow_dispatch:
+    inputs:
+      articles_only:
+        description: 'Only rebuild the shared article pool and score its sorting; no collecting'
+        type: boolean
+        default: false
 
+# One queue per branch: only one run can wait in a queue, so a run dispatched on
+# a work branch used to cancel the waiting main refresh (2026-12-30).
 concurrency:
-  group: commodity-reports
+  group: commodity-reports-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -31,6 +38,7 @@ jobs:
         working-directory: New for anti/scripts/commodity_reports
         run: python -m unittest discover -s tests -v
       - name: Build
+        if: ${{ !inputs.articles_only }}
         working-directory: New for anti/scripts/commodity_reports
         # --print-stats lists every feed that failed, which is the only place a
         # publisher that moved or started returning 403 becomes visible.
@@ -43,15 +51,50 @@ jobs:
       # Reads the snapshot just built. A failure here must not hold back the
       # reports; the dashboard keeps showing the previous measures file.
       - name: Commodity measures
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_measures
         run: |
           python -m unittest discover -s tests
           python measures.py build
+      # Freight, port and rail cost news from the board above, plus two open
+      # US series (USDA, BLS). rights.py refuses anything beyond a headline.
+      - name: Freight watch
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/freight_watch
+        run: |
+          python -m unittest discover -s tests
+          python freight.py build
+          # Staged here; the commit step below takes it along.
+          git add ../../public/data/freight_watch_v1.json
+      # Joins the files above, facility news and picked market articles into the
+      # pool the resource monitor reads. Gemini sorts the headlines the rules
+      # cannot and groups supply issues into events, each headline once, within
+      # the monthly limit in budget.py; without the key the rules' guess stands.
+      - name: Shared article pool
+        continue-on-error: true
+        working-directory: New for anti/scripts/commodity_articles
+        # Paused 2026-12-27 (user: stop Gemini here until its answers are checked).
+        # Answers already given stay; new headlines get the rules' guess. To
+        # resume: GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+        env:
+          GEMINI_API_KEY: ''
+          SCORE: ${{ inputs.articles_only }}
+        run: |
+          if [ "$SCORE" = true ]; then
+            python classify.py evaluate --llm; python events.py evaluate; python build.py --now
+          else
+            python build.py
+          fi
+          python -m unittest discover -s tests
+          # Staged here; the commit step below takes it along.
+          git add ../../public/data/commodity_articles_v1.json
       # EIA's monthly outlook figures for 정책 › 원자재 보고서 (keyless). Does
       # nothing until the release date EIA announced; a failure keeps the
       # previous figures, which the page then marks as an older issue.
       - name: EIA outlook figures
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_outlooks
         run: |
@@ -59,18 +102,21 @@ jobs:
           python steo_outlook.py
       # USDA crop balances and World Bank prices for the same page (keyless).
       - name: WASDE and World Bank outlook figures
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_outlooks
         run: python wasde_cmo_outlook.py
       # Figures an Antigravity session read by hand (docs/literature/
       # commodity_outlooks); checked on their pull request, applied here.
       - name: Hand-read outlook packets
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_outlooks
         run: python apply_packets.py
       # EU and IMO announcements for the same page. Gemini gives the Korean
       # titles; without the key the English ones are shown.
       - name: EU and IMO policy announcements
+        if: ${{ !inputs.articles_only }}
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_outlooks
         env:
@@ -86,7 +132,7 @@ jobs:
       # on 2026-10-21 a branch run put 381 unmerged rows into mailing_reports.
       - name: Archive report metadata for mailing
         id: archive
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !inputs.articles_only
         continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -101,6 +147,7 @@ jobs:
           retention-days: 14
       - name: Commit
         run: |
+          REBUILT=':(glob)**/commodity_reports_v1.json :(glob)**/commodity_measures_v1.json :(glob)**/commodity_articles_v1.json :(glob)**/dropped_headlines.json'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_outlooks_wasde_cmo_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
@@ -110,6 +157,12 @@ jobs:
           for i in 1 2 3; do
             git push && exit 0
             echo "push rejected, rebasing onto latest main and retrying ($i/3)"
-            git pull --rebase --autostash
+            git pull --rebase --autostash && continue
+            # A pull request that carried its own collected data landed meanwhile.
+            # These files are rebuilt whole every run, so this run's copy stands.
+            # Anything else in conflict (hand-kept figures) still stops the job.
+            git checkout --theirs -- $REBUILT
+            git add $REBUILT
+            GIT_EDITOR=true git rebase --continue
           done
           git push

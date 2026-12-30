@@ -251,3 +251,59 @@ a.ec-n-title:hover { color: #7dd3fc; }
 .ust-subtoggle .ec-by.is-on span, .ust-toggle .ec-by.is-on span { color: #bae6fd; }
 .ec-points { margin: 4px 0; padding-left: 16px; }
 .ec-points li { margin: 3px 0; }
+
+/* Review dates, China notice watch, 미국 vs 중국 (2026-12-26) */
+.ec-review { display: inline-block; margin-top: 4px; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.ec-review-soon { color: #fde68a; background: rgba(251, 191, 36, .14); border: 1px solid rgba(251, 191, 36, .4); }
+.ec-review-stale { color: #fecaca; background: rgba(248, 113, 113, .16); border: 1px solid rgba(248, 113, 113, .5); }
+.ec-item-soon { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .3); }
+.ec-item-stale { box-shadow: inset 0 0 0 1px rgba(248, 113, 113, .45); }
+.ec-chip-soon { outline: 1px solid rgba(251, 191, 36, .6); }
+.ec-chip-stale { outline: 1px solid rgba(248, 113, 113, .7); }
+.ec-reviewbox, .ec-watchbox, .uscn-truces { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(15, 23, 42, .45); border: 1px solid rgba(251, 191, 36, .3); }
+.ec-watchbox { border-color: rgba(148, 163, 184, .25); }
+.ec-watchbox.is-bad { border-color: rgba(248, 113, 113, .5); }
+.ec-reviewbox h4, .ec-watchbox h4, .uscn-truces h4, .uscn-timeline h4 { margin: 0 0 6px; font-size: 12px; color: #e2e8f0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ec-reviewbox h4 span, .uscn-truces h4 span, .uscn-timeline h4 span { font-size: 10.5px; font-weight: 400; color: #94a3b8; }
+.ec-reviewbox ul, .ec-watch, .ec-watch-src ul, .uscn-truces ul, .uscn-list { list-style: none; margin: 0; padding: 0; }
+.ec-reviewbox li button { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 2px; font: inherit; font-size: 11.5px; color: #e2e8f0; background: none; border: 0; border-top: 1px solid rgba(148, 163, 184, .12); cursor: pointer; text-align: left; }
+.ec-reviewbox li button .ec-review { margin: 0; }
+.ec-reviewbox li button:hover { background: rgba(148, 163, 184, .08); }
+.ec-rb-day { margin-left: auto; color: #94a3b8; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.ec-reviewbox p { margin: 6px 0 0; font-size: 10px; color: #64748b; line-height: 1.5; }
+.ec-ws-state { font-size: 10.5px; font-weight: 400; padding: 1px 6px; border-radius: 4px; background: rgba(45, 212, 191, .12); color: #99f6e4; }
+.ec-watchbox.is-bad .ec-ws-state { background: rgba(248, 113, 113, .16); color: #fecaca; }
+.ec-watch-item { padding: 7px 0; border-top: 1px solid rgba(148, 163, 184, .12); }
+.ec-watch-src { margin-top: 6px; font-size: 10.5px; color: #94a3b8; }
+.ec-watch-src li { display: flex; gap: 8px; justify-content: space-between; padding: 2px 0; }
+.ec-watch-src a { color: #7dd3fc; text-decoration: none; }
+.ec-watch-seen li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: baseline; }
+.ec-watch-seen a { color: #cbd5e1; line-height: 1.4; }
+.ec-ws-ok { color: #99f6e4; } .ec-ws-unreachable, .ec-ws-no_items { color: #fca5a5; } .ec-ws-disabled { color: #64748b; }
+.uscn-entry { color: #fee2e2; background: linear-gradient(90deg, rgba(96, 165, 250, .10), rgba(248, 113, 113, .10)); border-color: rgba(248, 113, 113, .35); }
+.uscn-entry span { color: #fca5a5; }
+.uscn-truce { padding: 7px 0 7px 8px; border-top: 1px solid rgba(148, 163, 184, .12); border-left: 3px solid #94a3b8; }
+.uscn-truce.is-soon .uscn-until { color: #fde68a; }
+.uscn-truce.is-past .uscn-until { color: #fecaca; }
+.uscn-truce-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12px; color: #e2e8f0; }
+.uscn-until { margin-left: auto; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: #cbd5e1; }
+.uscn-side { font-size: 9.5px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; background: rgba(148, 163, 184, .16); color: #e2e8f0; }
+.uscn-side-USA { border-left-color: #60a5fa; } .uscn-side-USA .uscn-side { background: rgba(96, 165, 250, .18); color: #bfdbfe; }
+.uscn-side-CHN { border-left-color: #f87171; } .uscn-side-CHN .uscn-side { background: rgba(248, 113, 113, .18); color: #fecaca; }
+.uscn-side-both { border-left-color: #c4b5fd; } .uscn-side-both .uscn-side { background: rgba(196, 181, 253, .18); color: #ddd6fe; }
+.uscn-timeline { margin-top: 12px; }
+.uscn-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10.5px; color: #94a3b8; margin-bottom: 4px; }
+.uscn-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.uscn-legend .uscn-side-USA i { background: #60a5fa; } .uscn-legend .uscn-side-CHN i { background: #f87171; } .uscn-legend .uscn-side-both i { background: #c4b5fd; }
+.uscn-year { margin: 12px 0 2px; font-size: 11px; color: #64748b; letter-spacing: .04em; }
+.uscn-ev { position: relative; margin: 6px 0; padding: 7px 10px; border-radius: 6px; background: rgba(15, 23, 42, .45); border-left: 3px solid #94a3b8; }
+.uscn-side-USA.uscn-ev { margin-right: 18px; } .uscn-side-CHN.uscn-ev { margin-left: 18px; }
+.uscn-ev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 10.5px; color: #94a3b8; }
+.uscn-date { font-variant-numeric: tabular-nums; color: #cbd5e1; }
+.uscn-kind { color: #cbd5e1; }
+.uscn-ok { color: #99f6e4; }
+.uscn-title { display: block; margin-top: 3px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
+.uscn-answers { margin-top: 4px; font-size: 10.5px; color: #c4b5fd; line-height: 1.45; }
+.uscn-answers button { display: inline; width: auto; font: inherit; color: #ddd6fe; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-align: left; }
+.uscn-ev.is-flash { box-shadow: 0 0 0 2px rgba(196, 181, 253, .8); transition: box-shadow .3s; }
+.ec-reviewbox details summary { margin-top: 4px; font-size: 10.5px; color: #94a3b8; cursor: pointer; }

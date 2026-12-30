@@ -24,6 +24,7 @@ on:
   # in the same PR that adds it, spelled exactly as its `name:`.
   workflow_run:
     workflows:
+      - 'Africa conflict source watch'
       - 'Climate registry'
       - 'Coal reference prices'
       - 'Commodity News Ticker'
@@ -43,6 +44,7 @@ on:
       - 'KR to US semiconductor daily'
       - 'Refresh official election results'
       - 'Resource sanctions daily'
+      - 'Mine facts daily'
       - 'Refresh US executive board'
       - 'Refresh US officials statements'
       - 'Refresh US officials X reports'
@@ -75,6 +77,7 @@ on:
       - 'Refresh T-bill auction sizes (QRA maturity tab)'
       - 'Refresh US Congress agenda'
       - 'Refresh US politics news'
+      - 'US influencer news refresh'
       - 'Refresh US opinion polls'
       - 'Weekly USA 120th Congress members-elect check'
       - 'Refresh US budget monthly actuals'
@@ -164,6 +167,34 @@ jobs:
           else
             echo "ship=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # GitHub starts schedules hours late, but this workflow wakes about a hundred
+  # times a day. Each time, start the commodity news collection if it has not
+  # run for three hours. Separate from deploying: it never holds a deploy back.
+  news-clock:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: news-clock
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: tools/ops
+      - name: Start the news collection if it is due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/ops/news_clock.py
 
   deploy:
     needs: gate

@@ -14,6 +14,10 @@ class PressPolicyTest(unittest.TestCase):
             if country != "USA":
                 self.assertEqual(sources["fed-speeches"]["kind"], "remarks")
                 self.assertEqual(sources["fed-speeches"]["institution"], "federal_reserve")
+        usa = press_config({"sources": [], "publishers": {}}, "USA", "publishers")["sources"]
+        broadcast = next(row for row in usa if row["id"] == "press-fed-broadcast")
+        self.assertIn("cbsnews.com", broadcast["allowed_publishers"])
+        self.assertTrue(broadcast["requires_fed"])
         self.assertTrue(references_fed("La Réserve fédérale et la BCE"))
         self.assertTrue(references_fed("Fed to cut rates"))
         self.assertFalse(references_fed("Fed up with parliamentary delays"))

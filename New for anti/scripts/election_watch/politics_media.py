@@ -31,9 +31,11 @@ def press_config(config, country, publishers_key):
     publishers = {**publishers, **names} if isinstance(publishers, dict) else list(dict.fromkeys([*publishers, *names]))
     sources = list(config["sources"])
     sides = ({"left", "center_left"}, {"right", "center_right"}, {"center", "public", "business", "wire"})
-    for suffix, label, perspectives in zip(("left", "right", "reference"), ("진보권", "보수권", "종합·전문"),
-                                           sides):
-        domains = [domain for domain, entry in outlets.items() if entry["perspective"] in perspectives]
+    groups = [(suffix, label, [domain for domain, entry in outlets.items() if entry["perspective"] in perspectives])
+              for suffix, label, perspectives in zip(("left", "right", "reference"), ("진보권", "보수권", "종합·전문"), sides)]
+    # 성향 근거가 없는 매체는 성향을 추측하지 않고 매체 종류로 묶어 찾는다. 화면에는 근거 미등록으로 남는다.
+    groups += [(row["id"], row["label"], row["domains"]) for row in profile.get("media_types", ())]
+    for suffix, label, domains in groups:
         if not domains:
             continue
         sites = " OR ".join(f"site:{domain}" for domain in domains)

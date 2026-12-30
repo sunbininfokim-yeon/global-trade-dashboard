@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh
+from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh, spread, with_foreign_policy_archive
 from usa_politics_topics import classify
 
 
@@ -96,13 +96,13 @@ class PoliticsNewsTest(unittest.TestCase):
         title = "Analysis: Steve Witkoff and the Ukraine peace talks - AP News"
         source_tag = '<source url="https://apnews.com">AP News</source>'
         payload = self.refresh_fixture({
-            "witkoff-news": rss(item(title, "https://news.google.com/rss/articles/one?oc=5", extra=source_tag)),
+            "witkoff-news": rss(item(title, "https://apnews.com/article/one?oc=5", extra=source_tag)),
             "witkoff-analysis": rss(
-                item(title, "https://news.google.com/rss/articles/two", extra=source_tag),
-                item(title, "https://news.google.com/rss/articles/three",
+                item(title, "https://apnews.com/article/two", extra=source_tag),
+                item(title, "https://apnews.com/article/three",
                      extra='<source url="https://apnews.com.example.com">AP News</source>'),
                 item("Opinion | Prospects for the Ukraine war - AP News",
-                     "https://news.google.com/rss/articles/four", extra=source_tag),
+                     "https://apnews.com/article/four", extra=source_tag),
             ),
         })
         rows = {row["kind"]: row for row in payload["items"]}
@@ -110,6 +110,27 @@ class PoliticsNewsTest(unittest.TestCase):
         self.assertEqual(rows["analysis"]["source_ids"], ["witkoff-news", "witkoff-analysis"])
         self.assertEqual(rows["analysis"]["publisher"], "AP")
         self.assertEqual(rows["opinion"]["people"], [{"id": "witkoff", "match": "search"}])
+
+    def test_one_publisher_cannot_fill_a_search(self):
+        rows = [{"publisher": "A", "n": n} for n in range(9)] + [{"publisher": "B", "n": 9}]
+        self.assertEqual([row["n"] for row in spread(rows, 30)], [0, 1, 2, 3, 4, 9])
+        self.assertEqual(len(spread(rows, 3)), 3)
+
+    def test_google_news_rows_are_not_carried_over(self):
+        source_tag = '<source url="https://apnews.com">AP</source>'
+        first = self.refresh_fixture({"witkoff-news": rss(item("Steve Witkoff visits Kyiv for peace talks", "https://apnews.com/article/one", extra=source_tag))})
+        self.assertEqual(len(self.refresh_fixture({"witkoff-news": rss()}, first)["items"]), 1)
+        first["items"][0]["url"] = "https://news.google.com/rss/articles/one"
+        self.assertEqual(self.refresh_fixture({"witkoff-news": rss()}, first)["items"], [])
+
+    def test_foreign_policy_archive_drops_google_news_links(self):
+        def row(key, url):
+            return {"id": key, "url": url, "stream": "news", "source_ids": ["state"], "published_at": "2026-11-01T00:00:00+00:00",
+                    "foreign_policy": {"countries": [], "regions": []}}
+        previous = {"foreign_policy_archive": [row("g", "https://news.google.com/rss/articles/one"), row("d", "https://apnews.com/one")]}
+        with patch("refresh_usa_politics_news.current_geography", side_effect=lambda value: value):
+            payload = with_foreign_policy_archive({"items": []}, previous, NOW)
+        self.assertEqual([item["id"] for item in payload["foreign_policy_archive"]], ["d"])
 
     def test_majority_leader_preserves_document_id_when_upgrading_http(self):
         payload = self.refresh_fixture({"house-majority": rss(
@@ -136,9 +157,9 @@ class PoliticsNewsTest(unittest.TestCase):
     def test_chamber_search_uses_title_evidence_without_a_person_requirement(self):
         ap = '<source url="https://apnews.com">AP</source>'
         payload = self.refresh_fixture({"senate-news": rss(
-            item("U.S. Senate panel votes on funding - AP", "https://news.google.com/rss/articles/one", extra=ap),
-            item("State Senate approves budget - AP", "https://news.google.com/rss/articles/two", extra=ap),
-            item("House Republicans pass bill - AP", "https://news.google.com/rss/articles/three", extra=ap),
+            item("U.S. Senate panel votes on funding - AP", "https://apnews.com/article/one", extra=ap),
+            item("State Senate approves budget - AP", "https://apnews.com/article/two", extra=ap),
+            item("House Republicans pass bill - AP", "https://apnews.com/article/three", extra=ap),
         )})
         self.assertEqual(len(payload["items"]), 1)
         self.assertEqual(payload["items"][0]["institutions"], ["senate", "congress"])

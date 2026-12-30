@@ -7,14 +7,17 @@
 // fetched the first time it is needed. Lines follow Natural Earth tracks and
 // are representative, never a train's actual path; where the source has no
 // track the line stops, or (line_status "no_track") there is only text.
+// *_osm_tracks_v1.json (rail_osm.py) are OpenStreetMap under the ODbL: files
+// of their own, joined to its routes here and only here, credited wherever it shows.
 // Anything from a page nobody opened is marked 원문 미확인 and has no figures.
 (() => {
     const DIR = '/public/data/resource_rail';
+    // Kept off the colours of the gas, port and mine points the lines run past.
     const COLOR = {
-        east: [96, 165, 250], west: [52, 211, 153], south: [251, 146, 60],
-        'af-south': [251, 146, 60], 'af-central': [96, 165, 250], 'af-west': [52, 211, 153],
-        cn: [96, 165, 250], mn: [251, 146, 60], 'au-pilbara': [251, 146, 60], 'au-qld': [96, 165, 250], 'au-nsw': [52, 211, 153],
-        'br-north': [52, 211, 153], 'br-southeast': [251, 146, 60],
+        east: [192, 132, 252], west: [52, 211, 153], south: [244, 114, 182],
+        'af-south': [244, 114, 182], 'af-central': [192, 132, 252], 'af-west': [52, 211, 153],
+        cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
+        'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
     const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트' };
     const LAYER = 'resource-monitor-rail';
@@ -39,10 +42,21 @@
     const bundles = (iso = 'RUS', commodity = 'coal') => (index?.bundles || []).filter((b) => b.scope[iso]?.includes(commodity));
     const applies = (iso, commodity) => bundles(iso, commodity).length > 0;
     const ready = (iso, commodity) => applies(iso, commodity) && bundles(iso, commodity).every((b) => loaded.has(b.key));
+    const failed = (e) => { console.error('[Rail]', e); return null; };
+    /** Lines kept in a separate file for their licence. Without it the routes stay as they are. */
+    const joinTracks = (data, tracks) => data.routes.forEach((r) => {
+        const t = tracks?.routes[r.key];
+        if (!t) return;
+        // `base_from`: where a branch from the mine meets the route's own line; t.km is the change in length.
+        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from), more: [t.path], km: r.km + t.km } : { path: t.path, km: t.km },
+            { gaps: t.gaps, line_status: t.line_status, tracks });
+    });
     const loadBundle = (b) => {
         if (!pending.has(b.key)) {
-            pending.set(b.key, Promise.all([get(b.file), get(b.news).catch((e) => { console.error('[Rail]', e); return null; })])
-                .then(([data, news]) => {
+            pending.set(b.key, Promise.all([get(b.file), get(b.news).catch(failed), b.tracks ? get(b.tracks).catch(failed) : null])
+                .then(([data, news, tracks]) => {
+                    if (tracks) tracks.file = b.tracks;
+                    joinTracks(data, tracks);
                     const bundle = { data, news };
                     loaded.set(b.key, bundle);
                     data.routes.forEach((r) => home.set(r.key, bundle));
@@ -61,7 +75,7 @@
         .map((bundle) => ({ bundle, routes: routesOf(bundle, iso, commodity) }));
     const find = (id) => home.get(id)?.data.routes.find((r) => r.key === id) || null;
     const bounds = (r) => {
-        const pts = r.path.length ? r.path : [r.origin?.at, r.port.at].filter(Boolean);
+        const pts = r.path.length ? [r.path, ...(r.more || [])].flat() : [r.origin?.at, r.port.at].filter(Boolean);
         const xs = pts.map((p) => p[0]);
         const ys = pts.map((p) => p[1]);
         return [[Math.min(...xs) - 1, Math.min(...ys) - 1], [Math.max(...xs) + 1, Math.max(...ys) + 1]];
@@ -82,21 +96,23 @@
         }
         const on = (r) => r.key === route;
         const rows = sets(iso, commodity).flatMap((s) => s.routes).filter((r) => r.path.length).sort((a, b) => on(a) - on(b));
+        // A line in two pieces is two rows of the same route.
+        const lines = rows.flatMap((r) => [r, ...(r.more || []).map((path) => ({ ...r, path }))]);
         const trig = [route, iso, commodity];
         return [
             // A wide, all but invisible line under the drawn one: 3 px is hard to hit with a finger.
             new h.PathLayer({
-                id: `${LAYER}-hit`, data: rows, pickable: true, widthUnits: 'pixels', getPath: (r) => r.path, getWidth: 16,
+                id: `${LAYER}-hit`, data: lines, pickable: true, widthUnits: 'pixels', getPath: (r) => r.path, getWidth: 16,
                 getColor: [148, 163, 184, 1], updateTriggers: { getPath: trig },
             }),
             new h.PathLayer({
-                id: LAYER, data: rows, pickable: true, widthUnits: 'pixels', capRounded: true, jointRounded: true,
+                id: LAYER, data: lines, pickable: true, widthUnits: 'pixels', capRounded: true, jointRounded: true,
                 getPath: (r) => r.path, getWidth: (r) => (on(r) ? 5 : 3),
                 getColor: (r) => [...COLOR[r.group], !route || on(r) ? 235 : 50],
                 updateTriggers: { getColor: trig, getWidth: trig, getPath: trig },
             }),
             new h.ScatterplotLayer({
-                id: `${LAYER}-ports`, data: rows, pickable: true, stroked: true, filled: true, radiusUnits: 'pixels', lineWidthUnits: 'pixels',
+                id: `${LAYER}-ports`, data: rows.filter((r) => r.port.at), pickable: true, stroked: true, filled: true, radiusUnits: 'pixels', lineWidthUnits: 'pixels',
                 getPosition: (r) => r.port.at, getRadius: 5, getFillColor: [15, 23, 42, 230], getLineWidth: 2.5,
                 getLineColor: (r) => [...COLOR[r.group], !route || on(r) ? 255 : 70],
                 updateTriggers: { getLineColor: trig, getPosition: trig },
@@ -151,11 +167,14 @@
             ${r.owners ? `<div class="tooltip-stat"><span>${operatorLine(data, r)}</span></div>` : ''}
             <div class="tooltip-stat"><span>${esc(data.note_ko)}</span></div>`;
     };
+    // Its credit has to be readable: the legend has no link colour of its own.
+    const osm = (t) => `<a style="color:inherit" href="${esc(safeUrl(t.source.attribution_url))}" target="_blank" rel="noopener">${esc(t.source.attribution)}</a>`;
+    const tracksOf = (routes) => routes.find((r) => r.tracks)?.tracks;
     const groupsOf = ({ bundle, routes }) => Object.entries(bundle.data.groups).filter(([k]) => routes.some((r) => r.group === k));
     const legendHtml = (iso, commodity) => sets(iso, commodity).map(({ bundle, routes }) => {
         const drawn = groupsOf({ bundle, routes: routes.filter((r) => r.path.length) });
         return `${drawn.map(([k, ko]) => `<span>${swatch(k)}${esc(ko)}</span>`).join('')}
-        <span>${drawn.length ? esc(bundle.data.note_ko) : '철로 자료가 없어 선을 그리지 않았습니다.'}</span>`;
+        <span>${drawn.length ? esc(bundle.data.note_ko) : '철로 자료가 없어 선을 그리지 않았습니다.'}</span>${tracksOf(routes) ? `<span>${osm(tracksOf(routes))}</span>` : ''}`;
     }).join('');
 
     const newsFor = (news, r) => (news?.items || []).filter((n) => [r.group, r.key, 'all'].some((k) => n.routes.includes(k)))
@@ -175,12 +194,17 @@
             ${rows.some((n) => !n.verified) ? '<p class="rm-small rm-dim"><b>원문 미확인</b>은 검색 결과로만 본 기사입니다. 수치는 싣지 않았습니다. 링크에 마우스를 올리면 원제가 나옵니다.</p>' : ''}
             <p class="rm-small rm-dim">${esc(news.as_of)} 기준 목록</p>`;
     };
-    const sourceHtml = (data) => {
+    const sourceHtml = (data, routes) => {
         const s = data.source;
+        const t = tracksOf(routes);
+        const credit = t ? `<p class="rm-small rm-src">${routes.length > 1 ? `${esc(routes.filter((r) => r.tracks).map((r) => r.name_ko).join(', '))}의 ` : ''}철로: ${osm(t)} · <a href="${esc(safeUrl(t.source.license_url))}" target="_blank" rel="noopener">${esc(t.source.license)}</a> · ${esc(t.source.release)} 판<br>
+            <span class="rm-dim">${esc(t.changes_ko)} <a href="${DIR}/${esc(t.file)}" target="_blank" rel="noopener">가공한 선 자료</a>도 같은 조건(ODbL)으로 공개합니다.</span></p>` : '';
+        const places = `<span class="rm-dim">항만 위치: ${esc(data.port_source)}${data.origin ? ` · 탄광 위치: ${esc(data.origin.source)}` : ' · 출발점 위치: 노선별 출발 항목의 자료'}</span>`;
+        if (routes.every((r) => r.tracks && !r.more)) return `${credit}<p class="rm-small rm-src">${places}</p>`;
         return `<p class="rm-small rm-src">철로: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> · ${esc(s.release)} · <a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a><br>
-            <span class="rm-dim">항만 위치: ${esc(data.port_source)}${data.origin ? ` · 탄광 위치: ${esc(data.origin.source)}` : ' · 출발점 위치: 노선별 출발 항목의 자료'}</span></p>`;
+            ${places}</p>${credit}`;
     };
-    const noteHtml = (data) => `<p class="rm-small"><b>${esc(data.note_ko)}</b></p><p class="rm-small rm-dim">${esc(data.method_ko)}</p>`;
+    const noteHtml = (data, r) => `<p class="rm-small"><b>${esc(data.note_ko)}</b></p><p class="rm-small rm-dim">${r?.tracks && !r.more ? '' : esc(data.method_ko)}${r?.tracks ? ` ${esc(r.tracks.method_ko)}` : ''}</p>`;
 
     const lineState = (r) => (r.line_status === 'no_track' ? ' · 철로 자료 없음' : r.gaps.length ? (r.line_status ? ' · 일부 구간 자료 없음' : ' · 항만 앞 끊김') : '');
     const listHtml = (iso, commodity) => {
@@ -190,7 +214,7 @@
             return `${noteHtml(data)}${s.routes.length > 1 ? '<p class="rm-small rm-dim">여러 노선이 함께 쓰는 구간은 지도에서 한 색으로 보입니다. 아래에서 고르면 그 노선만 진하게 나옵니다.</p>' : ''}${groupsOf(s).map(([k, ko]) => `<section class="rm-sec"><h4>${esc(ko)}</h4><ul class="rm-facs">${s.routes.filter((r) => r.group === k).map((r) => `<li>
             <button type="button" class="rm-fac" data-rm-rail="${esc(r.key)}">${swatch(k)}
             <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${esc(r.via_ko)}${lineState(r)}</span>${r.owners ? `<span class="rm-fac-sub">${operatorLine(data, r)}</span>` : ''}</span></button></li>`).join('')}</ul></section>`).join('')}
-            ${s.routes.flatMap((r) => r.gaps).map((g) => `<p class="rm-small rm-dim">${esc(g.at)}: ${esc(g.ko)}</p>`).join('')}${sourceHtml(data)}`;
+            ${s.routes.flatMap((r) => r.gaps).map((g) => `<p class="rm-small rm-dim">${esc(g.at)}: ${esc(g.ko)}</p>`).join('')}${sourceHtml(data, s.routes)}`;
         }).join('');
     };
 
@@ -201,7 +225,7 @@
         return `<div class="rm-detail">
         <p class="rm-type">${swatch(r.group)} ${esc(goods(r))} 철도 노선 · ${esc(data.groups[r.group])}</p>
         <h3>${esc(r.name_ko)}</h3>
-        ${noteHtml(data)}
+        ${noteHtml(data, r)}
         ${r.countries ? `<div class="rm-kv"><span>지나는 나라</span><span>${r.countries.map((c) => esc(nation(data, c))).join(', ')}</span></div>` : ''}
         <div class="rm-kv"><span>경유</span><span>${esc(r.via_ko)}</span></div>
         <div class="rm-kv"><span>출발</span><span>${esc(o.name_ko)} <span class="rm-dim">${place ? `${esc(place)}<br>` : ''}${esc(o.rule_ko)}</span></span></div>
@@ -210,7 +234,7 @@
         : '<div class="rm-kv"><span>노선 그림</span><span class="rm-review-t">자료 없음: 원본 철로 자료에 이 철도가 없어 지도에 그리지 않았습니다.</span></div>'}
         ${r.gaps.map((g) => `<div class="rm-kv"><span>끊긴 구간</span><span class="rm-review-t">${r.line_status ? `${esc(g.at)}: ` : ''}${esc(g.ko)}</span></div>`).join('')}
         ${ownersHtml(data, r)}
-        <h4>관련 기사</h4>${newsHtml(news, r)}${sourceHtml(data)}</div>`;
+        <h4>관련 기사</h4>${newsHtml(news, r)}${sourceHtml(data, [r])}</div>`;
     };
 
     loadIndex(); // small; lets applies() answer at once when the page draws

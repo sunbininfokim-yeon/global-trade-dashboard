@@ -142,7 +142,20 @@ body {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
 }
 
-.menu-item:hover .dropdown {
+/* (hover: hover) excludes touch: a tap there can make :hover match with no
+   mouseleave to ever clear it, so the rule would apply but never un-apply --
+   confirmed stuck on even after the JS below removes .is-open. Touch instead
+   toggles .is-open explicitly (app.js, navIsTouch), which is the only thing
+   that controls visibility there. */
+@media (hover: hover) {
+    .menu-item:hover .dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+.menu-item.is-open .dropdown {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -2291,7 +2304,9 @@ body.trade-map-mode .right-pane {
 .shipping-sim-caption:first-child { margin-top: 0; }
 .shipping-shell .shipping-sim-row { margin-top: 6px; }
 .shipping-sim-row button:disabled { opacity: 0.4; cursor: not-allowed; }
-.shipping-sim-pane { margin-top: 16px; }
+.shipping-sim-picker .shipping-sim-caption { margin: 0; }
+.shipping-sim-pane .shipping-callout + .shipping-simulator-controls,
+.shipping-sim-pane .scenario-kpis { margin-top: 14px; }
 .shipping-open-simulator { margin-top: 12px; }
 
 /* 규제 비용 한눈에: inputs in one responsive row, labels above fields. */
@@ -4574,7 +4589,16 @@ a.ctlb-title:hover, a.ctlb-title:focus-visible { color: #38bdf8; text-decoration
 .pf-nav-field { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .pf-nav-field label { font-size: 13px; color: #94a3b8; }
 .pf-nav-field .pf-field { width: auto; flex: 0 1 220px; }
-.pf-upload { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.pf-upload { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; margin: 14px 0 10px; flex-wrap: wrap; }
+.pf-upload-main { display: flex; align-items: center; gap: 10px; flex: 1 1 380px; flex-wrap: wrap; }
+.pf-brokers { flex: 0 1 auto; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; color: #94a3b8; }
+.pf-brokers table { border-collapse: collapse; }
+.pf-brokers caption { text-align: left; padding-bottom: 4px; color: #cbd5e1; }
+.pf-brokers th, .pf-brokers td { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+.pf-brokers thead th { color: #7c8ba1; }
+.pf-brokers tbody th { color: #e2e8f0; }
+.pf-brokers p { margin: 5px 0 0; }
+.pf-brokers a { color: #7dd3fc; }
 .pf-upload .fin-note { margin: 0; }
 
 @media (max-width: 900px) {
@@ -8147,7 +8171,7 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .expo-bar span { position: relative; padding-left: 6px; font-size: 12px; line-height: 18px; font-weight: 600; }
 .impact-list { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
 
-.impact-map-head { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.impact-map-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
 .impact-via { color: #fbbf24; font-size: 13px; }
 .impact-bars { display: grid; gap: 6px; margin: 6px 0 4px; }
 .impact-bar-row { display: grid; grid-template-columns: 96px 1fr 84px 150px; align-items: center; gap: 8px; font-size: 13px; }
@@ -8170,9 +8194,17 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .impact-kind.is-restriction { background: rgba(245,158,11,.2); color: #fcd34d; }
 .impact-kind.is-war { background: rgba(168,85,247,.22); color: #d8b4fe; }
 .impact-evidence { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; color: #cbd5e1; }
-.impact-also { flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
-.impact-also input { vertical-align: -2px; }
-.impact-route-picks { flex-wrap: wrap; gap: 6px; }
+.impact-also { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 14px; font-size: 13px; color: #cbd5e1; }
+.impact-also .shipping-panel-kicker { margin: 0; }
+.impact-also label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.impact-also input { margin: 0; accent-color: #38bdf8; }
+.impact-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.impact-controls label { display: flex; flex-direction: column; gap: 6px; color: #94a3b8; font-size: 11px; }
+.impact-controls .shipping-select { min-width: 0; width: 100%; }
+@media (max-width: 640px) { .impact-controls { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.shipping-sim-pane .impact-map-head .shipping-observed-type-controls { margin: 0; padding: 0; border: 0; }
+.shipping-sim-pane .shipping-callout:not(.warning):not(.info) { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.13); color: #e2e8f0; }
+.impact-route-picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .impact-route-picks .shipping-chip { cursor: pointer; border: 1px solid transparent; }
 .impact-route-picks .shipping-chip[aria-pressed="true"] { border-color: #f8fafc; }
 .impact-route-cp { margin: 10px 0; padding: 10px 12px; border: 1px solid #1e293b; border-radius: 10px; font-size: 13px; }

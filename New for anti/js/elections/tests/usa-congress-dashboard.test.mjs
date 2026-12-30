@@ -137,11 +137,12 @@ test('influence cases distinguish campaigning from praise and keep party rosters
         const [before, dem, gop, extra] = html.split('data-usa-influence=');
         assert.ok(before);
         assert.equal(extra, undefined);
-        assert.match(dem, /^"DEM".*인플루언서 7명 · 정치인 6명/s);
+        assert.match(dem, /^"DEM".*인플루언서 9명 · 정치인 7명/s);
         assert.match(dem, /AOC.*조건부 유세 의사.*엘사예드.*공동 유세/s);
         assert.doesNotMatch(dem, /푸엔테스/);
-        assert.match(gop, /^"GOP".*인플루언서 10명 · 정치인 6명/s);
-        assert.match(gop, /존 매켄티.*닉 푸엔테스.*후계자 호평.*발췌 영상.*밴스.*공개 지지 선언/s);
+        assert.match(gop, /^"GOP".*인플루언서 11명 · 정치인 6명/s);
+        assert.match(gop, /존 매켄티.*닉 푸엔테스.*후계자 호평.*발췌 영상/s);
+        assert.match(gop, /밴스.*에리카 커크.*공개 지지 선언/s);
         assert.match(gop, /data-usa-news-person-name="John McEntee"/);
         assert.match(gop, /href="https:\/\/x.com\/1stclassclips\/status\/2130900215309959448"/);
         assert.doesNotMatch(gop, /파이커/);
@@ -170,7 +171,7 @@ test('non-advocacy stays out of influencer totals and AOC presidential comments 
         assert.ok(outlet && row.limit && row.evidence && row.voices.length);
         assert.equal(new URL(url).protocol, 'https:');
         assert.equal(new Date(date).toISOString().slice(0, 10), date);
-        assert.ok(date <= '2026-12-15');
+        assert.ok(date <= '2026-12-26');
         const card = influenceHtml(row.party, () => '');
         assert.ok(card.includes('href="' + url + '"'));
         assert.doesNotMatch(card, /undefined/);
