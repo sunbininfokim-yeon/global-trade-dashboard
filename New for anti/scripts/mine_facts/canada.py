@@ -4,7 +4,7 @@
   British Columbia  Energy Regulator well maps   BCER Open Data Licence
 
 The licence is read from the publisher on every run; when it is not the one above, that province is skipped.
-Alberta is left out: its regulator asks to be consulted about commercial use.
+Alberta (alberta.py) uses the regulator's monthly ST37 list, free to copy for non-commercial use with the source named.
 
 A field has many operators, so the page lists the companies with the most wells and says how many each has. That is
 not ownership of the field. A field is matched by its full name only.
