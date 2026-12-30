@@ -24,7 +24,7 @@ def confirm(f, seed, today, fetch=search.pages):
     try:
         url, sheets = fetch(seed["url"])
     except Exception as e:  # noqa: BLE001 -- the site refused or the file broke
-        return {}, {k: f"원문을 열지 못함({type(e).__name__})" for k in kinds}
+        return {}, {k: "원문을 열지 못함" for k in kinds}
     words = seed.get("words") or search.tokens(f["name"], [o["name"] for o in f.get("owners") or []])
     named = [p for p in sheets if search.names_mine(p, words)]
     source = dict(title=seed["title"], publisher=seed["publisher"], url=url if search.usable_url(url) else seed["url"], date=seed["date"])
@@ -61,6 +61,7 @@ def documents(urls, fetch=search.pages):
         try:
             return fetch(url)
         except Exception as e:  # noqa: BLE001 -- told apart again in confirm()
+            print("  not opened", url, type(e).__name__, str(e)[:80])
             return e
     urls = list(dict.fromkeys(urls))
     with ThreadPoolExecutor(4) as pool:
@@ -88,7 +89,7 @@ def main():
         f = sites[seed["id"]]
         old = facts.get(f["id"], {})
         good, why = confirm(f, seed, today, opened)
-        checked = {k: dict(state="found", date=today.isoformat()) if k in good else dict(state="unverified", date=today.isoformat(), reason=why.get(k, "원문에서 확인되지 않음")) for k in kinds}
+        checked = {k: dict(state="found", date=today.isoformat()) if k in good or old.get(k) else dict(state="unverified", date=today.isoformat(), reason=why.get(k, "원문에서 확인되지 않음")) for k in kinds}
         facts[f["id"]] = {**old, **good, "seed": mark, "checked": {**(old.get("checked") or {}), **checked}}
         print(" ", f["id"], f["name"], {k: (c["state"], c.get("reason", "")) for k, c in checked.items()})
     print(store.save(facts, {i: f["country_iso3"] for i, f in sites.items()})["totals"])

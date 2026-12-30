@@ -144,9 +144,14 @@ def pages(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent or UA}), timeout=60) as r:
         raw, kind, final = r.read(60_000_000), r.headers.get("content-type", ""), r.geturl()
     if raw[:5] == b"%PDF-" or "pdf" in kind:
-        from pypdf import PdfReader, filters
-        filters.ZLIB_MAX_OUTPUT_LENGTH = 400_000_000  # large annual reports hit the default limit
-        return final, [p.extract_text() or "" for p in PdfReader(io.BytesIO(raw)).pages[:600]]
+        from pypdf import PdfReader
+
+        def words(page):
+            try:
+                return page.extract_text() or ""
+            except Exception:  # noqa: BLE001 -- one oversized or broken page must not lose the rest
+                return ""
+        return final, [words(p) for p in PdfReader(io.BytesIO(raw)).pages[:600]]
     text = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))
     text = re.sub(r"[ \t]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
     return final, [text[i:i + 9000] for i in range(0, min(len(text), 3_000_000), 8000)]
@@ -272,7 +277,7 @@ def try_source(f, src, kinds, words, models, today, fetch=pages):
     try:
         url, sheets = fetch(url)
     except Exception as e:  # noqa: BLE001 -- any refusal or broken file: leave the site alone
-        return {}, {k: f"원문을 열지 못함({type(e).__name__})" for k in kinds}, url
+        return {}, {k: "원문을 열지 못함" for k in kinds}, url
     if not usable_url(url):
         return {}, {k: "원문이 아닌 사이트" for k in kinds}, url
     picked = passages(sheets, words, kinds)
