@@ -147,7 +147,7 @@
         const out = outputHtml(u);
         const stock = stockHtml(u);
         return out || stock ? `<section class="rm-update">${out ? `<h4>최근 실적 <span class="rm-tag rm-tag-fac">회사·정부 보고</span></h4>${out}` : ''}${stock}
-            <p class="rm-small rm-dim">${x.basis === 'msha' && !stock ? '정부 신고 자료를 광산 이름과 좌표로 맞춘 값입니다.' : '자동으로 찾아 원문에서 숫자와 광산 이름을 확인한 값입니다.'} 값과 단위는 출처 그대로입니다.</p></section>` : '';
+            <p class="rm-small rm-dim">${x.basis === 'msha' && !stock ? '정부 신고 자료를 광산 이름과 좌표로 맞춘 값입니다.' : '원문을 열어 숫자와 광산 이름을 확인한 값입니다.'} 값과 단위는 출처 그대로입니다.</p></section>` : '';
     };
     /** What to say where a figure is missing: whether anyone has looked, and when. */
     const triedKo = (f, kind) => {

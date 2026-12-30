@@ -20,12 +20,6 @@ on:
         description: 'Refresh the US mine data too'
         type: boolean
         default: false
-  push:
-    branches: ['claude/mine-facts-auto']
-    paths:
-      - 'New for anti/scripts/mine_facts/*.py'
-      - 'New for anti/scripts/mine_facts/seeds.json'
-      - '.github/workflows/mine_facts.yml'
   pull_request:
     paths:
       - 'New for anti/scripts/mine_facts/**'
@@ -54,7 +48,7 @@ jobs:
         run: python -m unittest discover -s tests
       - name: US mines (MSHA)
         id: msha
-        if: github.event_name == 'push' || inputs.msha || github.event_name == 'schedule'
+        if: inputs.msha || github.event_name == 'schedule'
         continue-on-error: true
         run: |
           if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
@@ -73,8 +67,8 @@ jobs:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           GROK_MODEL: ${{ vars.GROK_MODEL }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          MINES: ${{ inputs.mines || (github.event_name == 'push' && '9') || '20' }}
-          GROK: ${{ inputs.grok || (github.event_name == 'push' && '6') || '12' }}
+          MINES: ${{ inputs.mines || '20' }}
+          GROK: ${{ inputs.grok || '12' }}
         run: python search.py --mines "$MINES" --grok "$GROK"
       - name: Commit
         if: github.event_name != 'pull_request'

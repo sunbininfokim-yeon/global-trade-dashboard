@@ -376,7 +376,7 @@ def main():
     owned.update({k: v["owners"] for k, v in facts.items() if v.get("owners") and k not in owned})
     todo = [q for q in queue(sites, store.updates(), facts, owned, today) if not a.only or q[0]["id"] in a.only]
     print("mines waiting", len(todo))
-    down = 0
+    down, last = 0, ""
     for f, kinds in todo[:a.mines]:
         if time.time() - start > a.minutes * 60:
             break
@@ -385,7 +385,7 @@ def main():
             down = 0
         except Down as e:  # leave the mine unmarked so that it comes up again
             print("  service", f["name"], e)
-            down += 1
+            down, last = down + 1, str(e)
             if down == 3:
                 break
             continue
@@ -396,7 +396,10 @@ def main():
     DOCS.write_text(json.dumps(docs, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("calls", models.calls, index["totals"])
     if down == 3:
-        sys.exit("the model services did not answer three times in a row")
+        if "HTTP 40" in last:  # no credit or no key: known, and nothing here can mend it
+            print("::warning::찾기 단계가 쉬었습니다. AI 크레딧이나 키를 확인하세요: " + " ".join(last.split())[:160])
+        else:
+            sys.exit("the model services did not answer three times in a row")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ mine's name, the number and the date must stand on it. What fails is recorded as
 import json
 from datetime import date
 from pathlib import Path
+import zlib
 
 import search
 import store
@@ -27,7 +28,8 @@ def confirm(f, seed, today, fetch=search.pages):
     source = dict(title=seed["title"], publisher=seed["publisher"], url=url if search.usable_url(url) else seed["url"], date=seed["date"])
     if not named:
         return {}, {k: "원문에 이 광산 이름이 없음" for k in kinds}
-    if seed.get("date_text") and not any(search.fold(seed["date_text"]) in search.fold(p) for p in sheets):
+    dates = [search.fold(d) for d in ([seed["date_text"]] if isinstance(seed.get("date_text"), str) else seed.get("date_text") or [])]
+    if dates and not any(d in search.fold(p) for p in sheets for d in dates):
         return {}, {k: "원문에서 기준일을 찾지 못함" for k in kinds}
     good, why = {}, {}
     for k in kinds:
@@ -49,11 +51,12 @@ def main():
         f = sites[seed["id"]]
         old = facts.get(f["id"], {})
         kinds = [k for k in ("reserves", "production") if seed.get(k)]
-        if not store.due(old, kinds, today):
+        mark = f"{zlib.crc32(json.dumps(seed, sort_keys=True).encode()):08x}"  # an entry that was corrected is tried again
+        if old.get("seed") == mark and not store.due(old, kinds, today):
             continue
         good, why = confirm(f, seed, today)
         checked = {k: dict(state="found", date=today.isoformat()) if k in good else dict(state="unverified", date=today.isoformat(), reason=why.get(k, "원문에서 확인되지 않음")) for k in kinds}
-        facts[f["id"]] = {**old, **good, "checked": {**(old.get("checked") or {}), **checked}}
+        facts[f["id"]] = {**old, **good, "seed": mark, "checked": {**(old.get("checked") or {}), **checked}}
         print(" ", f["id"], f["name"], {k: (c["state"], c.get("reason", "")) for k, c in checked.items()})
     print(store.save(facts, {i: f["country_iso3"] for i, f in sites.items()})["totals"])
 
