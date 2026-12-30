@@ -1372,17 +1372,30 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertFalse({"silicon", "sunflower", "phosphate"} & set(tag(title)), title)
 
     def test_rkab_headlines_are_kept(self):
-        from commodity_reports.tag import unnamed_goods
         tag = CommodityTagger.from_config(cfg("commodities.json")).tag
         self.assertEqual(tag("RKAB Batubara 2027 Dipangkas, PNBP dan Pasokan PLTU Domestik Berpotensi Tertekan"), ["thermal_coal"])
-        outlets = cfg("news_outlets.json")["outlet_commodities"]
-        first = "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa"
-        self.assertEqual(unnamed_goods(first, "https://nikel.co.id", outlets), ["nickel"])
-        self.assertEqual(unnamed_goods("Sengkarut RKAB 2026, Blackout hingga Riuh Antrean Beli BBM", "https://www.bloombergtechnoz.com", outlets), ["nickel", "thermal_coal"])
-        for title in ("Indonesia to charge new levy on some miners", "Indonesian mining shares drop after new 60% government levy ruling"):
-            self.assertEqual(unnamed_goods(title, "https://reuters.com", outlets), ["nickel", "thermal_coal", "copper", "tin"], title)
-        self.assertEqual(unnamed_goods("Indonesia raises tourist levy in Bali", "https://reuters.com", outlets), [])
-        self.assertEqual(unnamed_goods("Stocks little changed in US", "https://reuters.com", outlets), [])
+        self.assertEqual(cfg("news_outlets.json")["outlet_commodities"]["nikel.co.id"], ["nickel"])
+
+    def test_every_watched_issue_catches_its_own_headline(self):
+        from commodity_reports.issues import issue_for, load_issues
+        topics, known = load_issues(), set(cfg("commodities.json")["commodities"])
+        self.assertEqual(len({t["id"] for t in topics}), len(topics))
+        for t in topics:
+            self.assertEqual((issue_for(t["example"], t["iso3"], t["commodities"][:1], [t]) or {}).get("id"), t["id"], t["example"])
+            self.assertLessEqual(set(t["commodities"]), known, t["id"])
+
+    def test_a_watched_issue_needs_its_country_and_its_goods(self):
+        from commodity_reports.issues import issue_for, load_issues
+        topics = load_issues()
+        find = lambda title, countries, goods=(): (issue_for(title, countries, goods, topics) or {}).get("id")
+        self.assertEqual(find("Sengkarut RKAB 2026, Blackout hingga Riuh Antrean Beli BBM", ["IDN"]), "idn-rkab")
+        self.assertEqual(find("Indonesia to charge new levy on some miners", ["IDN"]), "idn-levy")
+        self.assertIsNone(find("Indonesia raises tourist levy in Bali", ["IDN"]))
+        self.assertIsNone(find("Kenya to charge new levy on some miners", ["KEN"]))
+        self.assertIsNone(find("Kazatomprom opens gold unit", ["KAZ"], ["gold"]))
+        for title, where in (("Brazil's top corn ethanol producers burned wood from the Amazon rainforest", "BRA"), ("An artificial reef off Port Hedland, six years on", "AUS"),
+                             ("Aurubis' Hamburg copper smelter to shut for 50-day maintenance", "DEU"), ("Stocks little changed in US", "USA")):
+            self.assertIsNone(find(title, [where]), title)
 
     def test_every_google_search_is_limited_to_recent_news(self):
         self.assertEqual([s["id"] for s in cfg("sources.json")["sources"] if "//news.google.com/" in s["url"] and "when" not in s["url"]], [])
