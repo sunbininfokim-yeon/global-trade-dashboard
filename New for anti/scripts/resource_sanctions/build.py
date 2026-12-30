@@ -76,8 +76,15 @@ def facilities():
     """(id, iso, [(company, role, share)])"""
     path = DATA / "facility_owners_v1.json"
     found = json.loads(path.read_text(encoding="utf-8"))["facilities"] if path.exists() else {}
+    for path in sorted((DATA / "mine_facts").glob("???.json")):
+        for i, r in json.loads(path.read_text(encoding="utf-8"))["facilities"].items():
+            if r.get("owners") and i not in found:
+                found[i] = r
     for path in sorted((DATA / "resource_monitor/countries").glob("*.json")):
+        # The US and China keep owners in facility_details; their list rows are only stubs.
+        whole = {k: v for part in (DATA / "resource_monitor/facility_details" / path.stem).glob("*.json") for k, v in json.loads(part.read_text(encoding="utf-8")).items()}
         for f in json.loads(path.read_text(encoding="utf-8")):
+            f = {**f, **whole.get(f["id"], {})}
             got = [(n, "operator", None) for n, _ in parties(f.get("operator") or "")]
             for o in f.get("owners") or []:
                 got += [(n, "owner", o.get("share_pct") if o.get("share_pct") is not None else s) for n, s in parties(o["name"])]

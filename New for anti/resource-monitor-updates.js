@@ -16,6 +16,18 @@
     const facilities = new Map();
     const plants = new Map();
     const fuel = new Map(); // iso -> rows
+    // public/data/mine_facts: found by the daily collector (scripts/mine_facts), confirmed on the original page.
+    const FACTS = '/public/data/mine_facts';
+    const facts = new Map();
+    const factFiles = new Map();
+    let factIndex = null;
+    const loadFacts = async (iso) => {
+        const read = (name) => fetch(`${FACTS}/${name}.json`, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`mine_facts ${name} ${r.status}`); return r.json(); });
+        factIndex = factIndex || read('index').catch((e) => { console.error('[MineFacts]', e); factIndex = null; return null; });
+        if (!(await factIndex)?.countries.includes(iso)) return;
+        if (!factFiles.has(iso)) factFiles.set(iso, read(iso).then((d) => { for (const [id, x] of Object.entries(d.facilities)) facts.set(id, x); }).catch((e) => { console.error('[MineFacts]', e); factFiles.delete(iso); }));
+        await factFiles.get(iso);
+    };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (v) => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('ko-KR') : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 }));
@@ -27,7 +39,7 @@
     };
     const regionOf = (iso) => Object.keys(index?.regions || {}).find((r) => index.regions[r].includes(iso));
     /** Never rejects: without this file the page still shows the published facility data. */
-    const load = async (iso) => {
+    const loadRegion = async (iso) => {
         await loadIndex();
         const region = regionOf(iso);
         if (!region) return;
@@ -40,11 +52,28 @@
         }
         await files.get(region);
     };
+    const load = (iso) => Promise.all([loadRegion(iso), loadFacts(iso)]);
     /** Lay the checked status over the published records of one country. */
     const apply = (rows) => (rows || []).map((f) => {
         const u = facilities.get(f.id);
-        return u ? { ...f, status: u.status, published_status: f.status, update: u } : f;
+        const x = facts.get(f.id);
+        const g = x ? { ...f, facts: x } : f;
+        return u ? { ...g, status: u.status, published_status: f.status, update: u } : g;
     });
+    /** Mines of one owner with the very same figure for a year: the source spread a total over them.
+        `${year}|${value}` -> how many mines carry it. */
+    const splitOf = (f, rows) => {
+        const out = new Map();
+        if (f.facility_type !== 'ore_mine') return out;
+        const own = (x) => x.owners?.[0]?.name;
+        const mates = (rows || []).filter((x) => x.id !== f.id && x.facility_type === 'ore_mine' && (own(f) && own(x) === own(f) || x.name.split(' ')[0] === f.name.split(' ')[0]));
+        for (const m of f.metrics || []) {
+            if (m.kind !== 'production' || !m.value) continue;
+            const n = mates.filter((x) => (x.metrics || []).some((y) => y.kind === 'production' && y.year === m.year && y.value === m.value && y.unit === m.unit)).length;
+            if (n) out.set(`${m.year}|${m.value}`, n + 1);
+        }
+        return out;
+    };
 
     const STATUS = { operating: '가동', development: '개발 중', shut_in: '중단', closed: '폐쇄' };
     const GOODS = {
@@ -110,6 +139,24 @@
             <p class="rm-small rm-src">출처: ${link(u.source)} · ${esc(u.source?.title)}${u.source?.date ? ` · ${esc(u.source.date)}` : ''}</p></section>`;
     };
 
+    /** Output and reserves the daily collector confirmed on the original page, where the checked file has none. */
+    const factsHtml = (f) => {
+        const x = f.facts;
+        if (!x) return '';
+        const u = { production: f.update?.production?.length ? [] : x.production || [], reserves: f.update?.reserves?.length ? [] : x.reserves || [] };
+        const out = outputHtml(u);
+        const stock = stockHtml(u);
+        return out || stock ? `<section class="rm-update">${out ? `<h4>최근 실적 <span class="rm-tag rm-tag-fac">회사·정부 보고</span></h4>${out}` : ''}${stock}
+            <p class="rm-small rm-dim">${x.basis === 'msha' && !stock ? '정부 신고 자료를 광산 이름과 좌표로 맞춘 값입니다.' : '자동으로 찾아 원문에서 숫자와 광산 이름을 확인한 값입니다.'} 값과 단위는 출처 그대로입니다.</p></section>` : '';
+    };
+    /** What to say where a figure is missing: whether anyone has looked, and when. */
+    const triedKo = (f, kind) => {
+        const c = f.facts?.checked?.[kind];
+        if (!c || c.state === 'found') return '';
+        return c.state === 'unverified' ? ` ${esc(c.date)}에 찾아봤지만 원문에서 확인되지 않아 싣지 않았습니다(${esc(c.reason)}).` : ` ${esc(c.date)}에 찾아봤지만 공개된 값을 찾지 못했습니다.`;
+    };
+    const factOwner = (f) => (f.facts?.owners ? { owners: f.facts.owners, operator: f.facts.operator, as_of: f.facts.owners_as_of, source: f.facts.owners_source, note: f.facts.owners_note, basis: 'report' } : null);
+
     // ---- fuel burned for power, by country ------------------------------
     const FUEL = { coal: '석탄', gas: '가스', oil: '석유' };
     const plain = (s) => String(s || '').replace(/ · (잠정치\(p\)|출처 추정치\(e\)).*$/, '').replace(/\(발전소 주사업.*$/, '');
@@ -136,6 +183,7 @@
 
     window.ResourceMonitorUpdates = {
         load, apply, statusHtml, facilityHtml, fuelHtml, nationalHtml, STATUS, plant: (id) => plants.get(id) || null,
-        hasOutput: (f) => !!f.update?.production?.length, hasStock: (f) => !!f.update?.reserves?.length,
+        factsHtml, triedKo, factOwner, splitOf,
+        hasOutput: (f) => !!(f.update?.production?.length || f.facts?.production?.length), hasStock: (f) => !!(f.update?.reserves?.length || f.facts?.reserves?.length),
     };
 })();
