@@ -1,5 +1,5 @@
-import { renderCountryShell } from './country-shell.js?v=usgeo19';
-import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=2';
+import { renderCountryShell } from './country-shell.js?v=isrgov1';
+import { loadIsraelElectionAnalysis } from '../data/israel-service.js?v=3';
 import { renderWorldElectionMap } from './world-map.js';
 import { renderCountryMap } from './country-map.js?v=14';
 import { renderUsaStateDashboard } from './usa-state-dashboard.js?v=23';
