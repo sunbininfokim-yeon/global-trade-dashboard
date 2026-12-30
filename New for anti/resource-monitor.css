@@ -486,6 +486,13 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-life li { border-top:3px solid #334155; padding-top:6px; font-size:12px; word-break:keep-all; }
 .rm-life li.is-on { border-color:#38bdf8; }
 .rm-life span { display:block; color:#94a3b8; }
+.rm-field-note { margin:6px 0; padding:7px 9px; border-left:3px solid #d28e05; background:rgba(210,142,5,.1); font-size:12px; line-height:1.55; }
+.rm-field-key { display:flex; flex-wrap:wrap; gap:4px 12px; margin:2px 0 6px; font-size:11.5px; color:#cbd5e1; }
+.rm-field-key i { display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:2px; }
+.rm-field-flow :is(th,td) { padding:4px 3px; }
+.rm-field-flow :is(th:not(:first-child),td:not(:first-child)) { text-align:right; }
+.rm-field-flow td:last-child { min-width:0; }
+.rm-field-plans td:last-child { white-space:normal; }
 
 .rm-neighbors { margin:14px 0; font-size:13px; }
 .rm-neighbors > div { margin:10px 0; }
