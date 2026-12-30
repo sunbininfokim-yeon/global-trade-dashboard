@@ -247,6 +247,7 @@ def stats(rows):
     pct = [round((a / b - 1) * 100, 1) if b else None for a, b in zip(weeks[0], base)]
     return dict(
         dailyBulk=port_local_sources.dry_bulk(rows, end),
+        daily=[rows[end - timedelta(days=i)][0] for i in range(34, -1, -1)],
         end=str(end),
         start=str(end - timedelta(days=6)),
         history=history[::-1],
@@ -372,6 +373,7 @@ def weekly(ports, previous, now):
             if revision and all(
                 ports[k].get("activity", {}).get("revision") == revision
                 and "flow" in ports[k].get("activity", {})
+                and "daily" in ports[k]["activity"]
                 and (iso not in ("RUS", "ZAF") or "dailyBulk" in ports[k]["activity"])
                 for k in ids
             ):
@@ -393,6 +395,7 @@ def weekly(ports, previous, now):
                         else {}
                     ),
                     end=series["end"],
+                    daily=series["daily"],
                     label=label,
                     last=series["weeks"][-1],
                     benchmark=comparison,

@@ -721,6 +721,7 @@
 
     // Weather targets a specific dry bulk terminal, even on a grouped route marker.
     const WX = 'port_weather_v1.json';
+    const SCORE = 'port_score_v1.json';
     const WX_LEVELS = ['영향 낮음', '주의', '어려움', '중단 위험'];
     const WX_COLORS = [[45, 212, 191], [250, 204, 21], [251, 146, 60], [251, 85, 100]];
     const WX_FACTORS = { high_wind: '최근 상위 5% 풍속', high_wave: '최근 상위 5% 파고', swell:'너울 한도 초과', wind: '강풍', gust: '돌풍', fog: '시정 저하', wave: '높은 파도', period: '긴 파주기',
@@ -736,6 +737,9 @@
         const old = peek(WX);
         done.delete(WX);
         if (!await load(WX) && old) done.set(WX, old); // the age guard still applies
+        const score = peek(SCORE);
+        done.delete(SCORE);
+        if (!await load(SCORE) && score) done.set(SCORE, score);
     };
     const weather = (p, seg) => {
         if (!wxEnabled(seg)) return null;
@@ -1416,6 +1420,52 @@
             ${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}${pressureBadge(s)}
             <small class="rm-port-context">${hint}</small></button>`;
     };
+    // How often the forecasts came true (port_score.py). Counts, never a percentage of a handful.
+    const scoreDay = (since, lead) => shortDate(new Date(Date.parse(since) + lead * 86400000).toISOString()) + '부터';
+    const scoreOf = (hit, n) => n ? esc(n)+'번 중 '+esc(hit)+'번' : '없었음';
+    const scoreTable = (head, rows) => '<table class="rm-metrics"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+
+        '</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    const windScore = (rows, since) => scoreTable(['발표','평균 오차','같은 색','주의 이상 맞힘'], [1,3,5,7].map(d=>{
+        const r=rows.find(x=>x.lead===d);
+        return r ? [d+'일 전', r.error.toFixed(1)+' m/s', scoreOf(r.same,r.n), scoreOf(r.hits,r.events)] : [d+'일 전', scoreDay(since,d), '—', '—'];
+    }));
+    const stageScore = (rows, since) => scoreTable(['발표','같은 색','어려움 이상 맞힘','헛경보'], [3,5,7].map(d=>{
+        const r=rows.find(x=>x.lead===d);
+        return r ? [d+'일 전', scoreOf(r.same,r.n), scoreOf(r.hits,r.events), esc(r.false)+'번'] : [d+'일 전', scoreDay(since,d), '—', '—'];
+    }));
+    const callScore = c => {
+        const part=(g,label)=>{
+            if (!g?.days || g.usual<30) return '';
+            const pct=Math.round((g.calls/g.usual-1)*100);
+            return '<p>'+label+' '+esc(g.days)+'일 · 벌크선 입항 '+esc(g.calls)+'척<br>평온한 날 기준이면 '+esc(Math.round(g.usual))+'척 → <b>'+
+                (pct ? Math.abs(pct)+'% '+(pct<0?'적음':'많음') : '차이 없음')+'</b></p>';
+        };
+        const body=part(c?.rough,'어려움 이상이 '+esc(c?.roughHours)+'시간 넘은 날')+part(c?.partly,'그보다 짧았던 날');
+        return body && '<b>날씨가 나쁜 날 실제 입항</b>'+body+'<small>항만 '+esc(c.ports)+'곳 · '+esc(c.through)+
+            '까지. IMF 하루 단위 입항이라 접안 지연 시간은 알 수 없고, 줄어든 이유가 모두 날씨는 아닐 수 있습니다. 날씨는 지난 예보 모형 값입니다.</small>';
+    };
+    const queueScore = rows => rows?.length ? '<b>혼잡도 · 7일 뒤 척수</b>'+scoreTable(['항만','평균 오차','지금 척수 유지','범위 안'], rows.map(r=>{
+        const x=r.replay.find(v=>v.day===7);
+        return [esc(r.name), x?x.mae.toFixed(1)+'척':'—', x?x.baseline.toFixed(1)+'척':'—', x?scoreOf(x.hits,x.n):'—'];
+    }))+'<small>과거 일보로 다시 돌려 본 결과입니다. 실제 발표한 예측은 '+
+        (rows.some(r=>r.live.length)?'항만을 눌러 확인하세요.':shortDate(rows.map(r=>r.next).filter(Boolean).sort()[0])+'부터 채점합니다.')+'</small>' : '';
+    const scoreCard = () => {
+        const f=peek(SCORE);
+        if (f?.schema !== 'port_score_v1' || !f.since) return '';
+        return `<details class="rm-score"><summary>예측이 얼마나 맞았나</summary>
+            <b>풍속 · 관측소 실측과 비교</b>${windScore(f.wind,f.since)}
+            <small>항만 근처 관측소 ${esc(f.stations)}곳을 하루 한 번 비교합니다. 돌풍·파고는 실측이 없어 빠집니다.</small>
+            <b>접안 색 · 당일 예보와 비교</b>${stageScore(f.stage,f.since)}
+            <small>24시간 중 가장 나쁜 색끼리 비교합니다. 파고 실측이 없어 당일 예보를 정답으로 봅니다.</small>
+            ${callScore(f.calls)}${queueScore(f.queue)}</details>`;
+    };
+    const portScore = portid => {
+        const f=peek(SCORE), own=f?.schema==='port_score_v1' && f.ports?.[portid];
+        if (!own) return '';
+        return `<section class="rm-port-card">${portHeading('이 항만의 예보 성적',esc(shortDate(f.since))+' 이후')}
+            ${own.wind.length?'<b>풍속 · 관측소 실측과 비교</b>'+windScore(own.wind,f.since):''}
+            ${own.stage.length?'<b>접안 색 · 당일 예보와 비교</b>'+stageScore(own.stage,f.since):''}</section>`;
+    };
     const portList = ranked => {
         const count=ranked.length;
         const signals=ranked.filter(x=>x.watch).length;
@@ -1427,6 +1477,7 @@
             <div class="rm-port-filters" role="group" aria-label="항만 필터">
                 ${stat('all','전체 항만',count)}${stat('risk','접안 위험',risky)}${stat('grade','혼잡 등급 확인',graded)}
             </div>
+            ${scoreCard()}
             <label class="rm-port-find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg>
                 <input type="search" aria-label="국가 또는 항만 검색" placeholder="국가 또는 항만 검색" data-rm-port-search autocomplete="off">
                 <output aria-live="polite">${count}곳</output></label>
@@ -1630,7 +1681,7 @@
         const evidence=evidenceDetail(site);
         const board=portBoard(w,products);
         const facts = `<div class="rm-wx rm-port-sources"><details><summary>운영 자료 및 산정 근거</summary>${queueDetail(site,evidence)}${evidence}${localReports(site)}${durbanAis(site.durbanSample)}${bulletinDetail(site.bulletin)}${lineupDetail(site.lineup)}${movementDetail(site,w)}${regionalDetail(site.regional)}${berthDetail(portSignals(site).visit)}${oldVisits(site)}${operations(site)}${portHistory(site)}${coalOutlook(site.report)}${coverageDetail(site)}${sourceDates(site)}</details></div>`;
-        const dashboard=board+(seg==='weather'?portWatchHtml(portWatch(w)):'')+aisPanel(site)+queuePanel(site)+berthCard(portSignals(site).visit);
+        const dashboard=board+(seg==='weather'?portWatchHtml(portWatch(w)):'')+aisPanel(site)+queuePanel(site)+(seg==='weather'?portScore(p.portid):'')+berthCard(portSignals(site).visit);
         if (!now) return `${dashboard}<p class="rm-banner">${esc(site.name)} · 최신 기상 자료 부족으로 접안·하역 판단 보류</p>${facts}`;
         const [, , , , period, berth] = now;
         const blocks = [];
@@ -1676,7 +1727,7 @@
         const top = await load(PORTS);
         if (top?.resource_ports) await load(top.resource_ports);
         // Depths are optional: asked for once, not on every country.
-        await Promise.all([peek(WX) === undefined ? load(WX) : null, loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
+        await Promise.all([peek(WX) === undefined ? load(WX) : null, loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(SCORE) === undefined ? load(SCORE) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
     };
     const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
     const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
