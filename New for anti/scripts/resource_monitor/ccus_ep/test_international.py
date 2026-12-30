@@ -52,7 +52,8 @@ class International(unittest.TestCase):
         self.assertNotIn('정기 정비',render(self.doc,packet(self.doc,'2026-06')))
 
     def test_map_scope(self):
-        rows = self.areas.values()
+        # Product plants (ccu.json) are chosen worldwide; test_areas.py covers them.
+        rows = [a for a in self.areas.values() if 'output' not in a]
         self.assertEqual({a['iso'] for a in rows},set('USA NOR AUS BRA CAN GBR IDN MYS JPN KOR'.split()))
         self.assertEqual({a['id'] for a in rows if not a.get('pos')},{'au-ctsco','asia-donghae'})
         for a in rows:

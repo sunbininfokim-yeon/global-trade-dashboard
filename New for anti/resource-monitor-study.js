@@ -1,7 +1,7 @@
 (() => {
     let data, active=false, theme='all', stage='all', use='all', country='USA', selected='epa-1013810', sea='all';
-    const countries={ALL:'전체 국가',USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국'};
-    const boxes={"ALL":[[-130,-46],[157,75]],"USA":[[-126,23],[-66,51]],"AUS":[[110,-45],[156,-9]],"NOR":[[-4,55],[29,74]],"GBR":[[-11,49],[4,62]],"BRA":[[-49,-29],[-38,-20]],"CAN":[[-125,42],[-44,61]],"IDN":[[94,-12],[142,7]],"MYS":[[98,0],[121,9]],"JPN":[[126,29],[147,47]],"KOR":[[124,33],[132,39]]};
+    const countries={ALL:'전체 국가',USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국',CHN:'중국',IND:'인도',SAU:'사우디아라비아',DEU:'독일',DNK:'덴마크',NLD:'네덜란드',ISL:'아이슬란드',CHL:'칠레'};
+    const boxes={"ALL":[[-130,-56],[157,75]],"CHN":[[100,20],[125,45]],"IND":[[68,6],[90,34]],"SAU":[[34,16],[56,33]],"DEU":[[5,47],[16,56]],"DNK":[[7,54],[13,58]],"NLD":[[3,50],[8,54]],"ISL":[[-25,63],[-13,67]],"CHL":[[-77,-56],[-65,-17]],"USA":[[-126,23],[-66,51]],"AUS":[[110,-45],[156,-9]],"NOR":[[-4,55],[29,74]],"GBR":[[-11,49],[4,62]],"BRA":[[-49,-29],[-38,-20]],"CAN":[[-125,42],[-44,61]],"IDN":[[94,-12],[142,7]],"MYS":[[98,0],[121,9]],"JPN":[[126,29],[147,47]],"KOR":[[124,33],[132,39]]};
     const zooms={
         USA:{gulf:['멕시코만',[[-96,25],[-83,31]]],texas:['텍사스 주변',[[-106,28],[-94,36]]]},
         AUS:{west:['서호주 해상',[[112,-23],[121,-17]]]},
@@ -18,7 +18,7 @@
     const colors={candidate:[148,91,220],ongoing:[29,142,210],production:[18,85,140],dry:[213,74,60],
         inject:[0,140,104],closed:[98,107,119],other:[179,118,27]};
     const labels={candidate:'발견·저장 후보',ongoing:'허가·시추·개발',production:'생산 이력',dry:'건공·부적합',
-        inject:'포집·주입·저장',closed:'중단·폐쇄·종료',other:'평가·검토'};
+        inject:'포집·활용·저장',closed:'중단·폐쇄·종료',other:'평가·검토'};
     const states={
         discovery:['candidate','석유·가스 발견'],suitable:['candidate','저장 적합성 확인'],
         proposed:['other','저장 구상'],dry:['dry','건공'],rejected:['dry','사업 부적합'],
@@ -26,15 +26,15 @@
         completed:['other','시추공 완결'],sidetrack:['other','우회 시추'],suspended:['closed','일시 중단'],
         develop:['ongoing','개발 결정'],production:['production','생산 이력'],closed:['closed','시추공 폐쇄'],
         stopped:['closed','중단·종료'],inject:['inject','주입 이력'],review:['other','검토 단계'],
-        pilot:['ongoing','실증 착수'],captured:['inject','포집 설비'],stored:['inject','저장 보고']
+        pilot:['ongoing','실증 착수'],using:['inject','가동 보고'],commissioned:['ongoing','설비 인도 · 공급 미확인'],captured:['inject','포집 설비'],stored:['inject','저장 보고']
     };
     const group=r=>states[r.status][0];
     const title=r=>r.raw==='INJECTING'?'주입 중':r.id==='asia-tomakomai'?'주입 목표 달성':states[r.status][1];
     const color=r=>colors[group(r)];
     const themeName=r=>r.theme==='ep'?'E&P':'CCUS';
     // Where the CO₂ goes. EOR and EGR use it to produce more oil or gas; they are not product conversion.
-    const uses={product:'제품 전환',process:'공정 재투입',eor:'원유 회수 증진(EOR)',egr:'가스 회수 증진(EGR)',storage:'저장 전용',unknown:'용도 미확인'};
-    const utilised=['product','process','eor','egr'];
+    const uses={product:'제품 전환',direct:'온실 등 직접 공급',process:'공정 재투입',eor:'원유 회수 증진(EOR)',egr:'가스 회수 증진(EGR)',storage:'저장 전용',unknown:'용도 미확인'};
+    const utilised=['product','direct','process','eor','egr'];
     const useMatch=r=>use==='all'||(use==='ccu'?utilised.includes(r.co2?.use):r.co2?.use===use);
     const matches=r=>(country==='ALL'||country===r.iso)&&useMatch(r)&&(theme==='all'||theme===r.theme)&&(stage==='all'||group(r)===stage);
     const stamp=r=>r.result?.date||r.updated||r.date||r.start||'';
@@ -60,7 +60,8 @@
         return 12742*Math.asin(Math.sqrt(Math.min(1,chord)));
     };
     const compareNearby=origin=>{
-        const nearby=data.areas.filter(r=>r.iso===origin.iso&&r.pos&&r.id!==origin.id)
+        if(origin.approx)return ''; // a city point says nothing about distance
+        const nearby=data.areas.filter(r=>r.iso===origin.iso&&r.pos&&!r.approx&&r.id!==origin.id)
             .map(r=>({r,km:distanceKm(origin.pos,r.pos)}))
             .filter(item=>item.km<=100).sort((a,b)=>a.km-b.km);
         if(!nearby.length)return '';
@@ -118,7 +119,16 @@
             ${link(a.url,'사업자 보고서 44쪽')}
             ${plant?`<h4>Boundary Dam 3호기</h4>${captureHistory(plant.facility)}`:''}`;
     };
+    const outputHtml=r=>{
+        const o=r.output, rows=[];
+        const est=o.kind+(o.period?' · '+o.period:'');
+        rows.push(['CO₂ 이용량',o.co2_t==null?'미확인':tonnes(o.co2_t)+(o.kind==='실적'?'':'/년')]);
+        rows.push([o.product||'제품',o.value==null?'물량 미확인':o.value.toLocaleString('ko-KR')+' '+o.unit]);
+        return `<table class="rm-metrics"><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+            <p class="rm-small"><b>${esc(est)}</b>${o.kind==='실적'?'입니다.':'입니다. 실제 이용량이나 생산량이 아닙니다.'} 제품 물량과 CO₂ 이용량은 서로 다른 값입니다.</p>`;
+    };
     const quantity=r=>{
+        if(r.output) return outputHtml(r);
         if(!r.metric) return '';
         const m=r.metric, kind={stored:'저장 보고량',injected:'주입량',captured:'포집량'}[m.kind];
         if(m.kind==='captured'&&r.facility)return captureHistory(r.facility);
@@ -163,7 +173,7 @@
     };
     const unlocated=()=>data.areas.filter(r=>matches(r)&&!r.pos&&sea==='all').map(r=>
         `<section class="rm-small"><h4>${dot(r)} ${esc(r.name)} · ${title(r)}</h4>
-         <p>좌표 미확인 · ${esc(r.area)} · ${esc(r.date)}</p><p>${esc(r.reason)}</p>${link(r.url,r.agency)}</section>`).join('');
+         <p>좌표 미확인 · ${esc([r.area,r.date].filter(Boolean).join(' · '))}</p>${r.output?`<p>${esc(r.co2.note)}</p>${outputHtml(r)}`:''}<p>${esc(r.reason)}</p>${link(r.url,r.agency)}</section>`).join('');
     const controls=()=>{
         const list=rows(), id=current()?.id;
         const seas=Object.fromEntries(Object.entries(zooms[country]||{}).map(([k,[label]])=>[k,label]));
@@ -175,13 +185,13 @@
         <label>지도 기록 ${list.length}건 <select data-area-filter="selected" ${list.length?'':'disabled'}>
         ${list.map(r=>`<option value="${esc(r.id)}" ${r.id===id?'selected':''}>${esc(r.name)} · ${title(r)}</option>`).join('')}</select></label></div>`;
     };
-    const note=()=>`<p class="rm-small">${country==='USA'?'멕시코만 탐사공은 2026년 이후 착수분, EPA 저장 실적은 2023년 보고 시설입니다. ':country==='NOR'?'2026년 이후 탐사와 CCUS 이력입니다. ':''}자료 시점의 기록입니다. 폐공만으로 건공을 판정하지 않으며, 발견·저장 후보는 상업성이 확인된 곳과 구분합니다. ‘기존 시설 대표점’ 좌표는 Global Energy Monitor(CC BY 4.0) 자료이며 시추공이나 주입정의 위치가 아닙니다. 노르웨이 자료는 해양청 공개 자료(NLOD)를 가공했습니다.</p>`;
+    const note=()=>`<p class="rm-small">${country==='USA'?'멕시코만 탐사공은 2026년 이후 착수분, EPA 저장 실적은 2023년 보고 시설입니다. ':country==='NOR'?'2026년 이후 탐사와 CCUS 이력입니다. ':''}자료 시점의 기록입니다. 폐공만으로 건공을 판정하지 않으며, 발견·저장 후보는 상업성이 확인된 곳과 구분합니다. ‘기존 시설 대표점’ 좌표는 Global Energy Monitor(CC BY 4.0) 자료이며 시추공이나 주입정의 위치가 아닙니다. 속 빈 점은 GeoNames(CC BY 4.0)의 도시 대표점이며 시설 위치가 아닙니다. 노르웨이 자료는 해양청 공개 자료(NLOD)를 가공했습니다.</p>`;
     const panel=()=>`<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>${use==='all'?'세계 탐사·저장 지도':'CCU · CO₂ 활용'}</h3>${country==='NOR'?'<p><button type="button" class="rm-link" data-field-open>노르웨이 전통 유·가스전 보기 →</button></p>':''}${usePanel()}${controls()}${detail(current(),true)}${unlocated()}${note()}<details class="rm-refs"><summary>포집량과 순감축 전망</summary>${impact()}</details>`;
     const layer=h=>{
         const id=current()?.id;
         return new h.ScatterplotLayer({id:'rm-study-wells', data:rows(),getPosition:r=>r.pos,pickable:true,
-        radiusUnits:'pixels',getRadius:r=>r.id===id?10:6,getFillColor:color,stroked:true,
-        getLineColor:[245,250,252],lineWidthUnits:'pixels',getLineWidth:1.5,updateTriggers:{getRadius:id}});
+        radiusUnits:'pixels',getRadius:r=>r.id===id?10:6,getFillColor:r=>r.approx?[12,24,38,255]:color(r),stroked:true,
+        getLineColor:[245,250,252],lineWidthUnits:'pixels',getLineWidth:r=>r.approx?2.5:1.5,updateTriggers:{getRadius:id}});
     };
     const change=target=>{
         const key=target.dataset.areaFilter;
@@ -202,9 +212,9 @@
         if(theme!=='ccus')return '';
         const pool=data.areas.filter(r=>r.theme==='ccus'&&(country==='ALL'||r.iso===country));
         const n=k=>pool.filter(r=>k==='ccu'?utilised.includes(r.co2?.use):r.co2?.use===k).length;
-        const chip=(k,l)=>`<button type="button" data-area-use="${k}" aria-pressed="${use===k}"><span>${l}</span><b>${n(k)||'–'}</b><small>${!n(k)?'미수록':k==='ccu'?'아래 네 가지':['storage','unknown'].includes(k)?'비교용':'건'}</small></button>`;
+        const chip=(k,l)=>`<button type="button" data-area-use="${k}" aria-pressed="${use===k}"><span>${l}</span><b>${n(k)||'–'}</b><small>${!n(k)?'미수록':k==='ccu'?'아래 다섯 가지':['storage','unknown'].includes(k)?'비교용':'건'}</small></button>`;
         return `<div class="rm-stages" role="group" aria-label="CO₂ 사용처">${chip('ccu','CCU 전체')}${Object.entries(uses).map(([k,l])=>chip(k,l)).join('')}</div>
-            <p class="rm-small">CO₂를 어디에 쓰는지로 나눴습니다. 계획, 실증, 중단된 사업도 들어 있습니다. 건수는 지도 기록 수이며, 한 사업의 포집 지점과 주입 지점을 따로 셉니다. EOR과 EGR은 원유나 가스를 더 생산하려고 넣는 방식이라 제품 전환과 구분합니다.${n('product')?'':' CO₂를 연료, 화학제품, 건설자재로 바꾸는 사업은 아직 수록하지 못했습니다. 실제로 없다는 뜻은 아닙니다.'}</p>`;
+            <p class="rm-small">CO₂를 어디에 쓰는지로 나눴습니다. 계획, 실증, 중단된 사업도 들어 있습니다. 건수는 지도 기록 수이며, 한 사업의 포집 지점과 주입 지점을 따로 셉니다. EOR과 EGR은 원유나 가스를 더 생산하려고 넣는 방식이라 제품 전환과 구분합니다. 제품 전환과 직접 공급은 대표 사례만 골라 실었습니다. 연료, 요소, 온실에 쓴 CO₂는 다시 대기로 나올 수 있어 영구 저장량이 아닙니다.</p>`;
     };
     const preview=(root,coast)=>{
         function paint(){

@@ -65,7 +65,7 @@ python3 -B scripts/resource_monitor/ccus_ep/check_panel.py
 
 ## 해외 시설과 탐사 기록
 
-10개국 지도에는 114건의 근거가 있다. 112건은 위치를 표시하고 한국 동해가스전과 호주 CTSCo는 좌표 검증 전까지 해당 국가의 전체 지역에서 문서로 보여 준다. 동일 좌표의 여러 시추공과 과거 발표가 포함돼 있다. 지도 기록 수와 별도로 기존 시설 32곳에 문서를 연결했다.
+10개국 지도에는 114건의 근거가 있다(ccu.json 11건 별도). 112건은 위치를 표시하고 한국 동해가스전과 호주 CTSCo는 좌표 검증 전까지 해당 국가의 전체 지역에서 문서로 보여 준다. 동일 좌표의 여러 시추공과 과거 발표가 포함돼 있다. 지도 기록 수와 별도로 기존 시설 32곳에 문서를 연결했다.
 
 - [BSEE 탐사공](https://www.data.bsee.gov/Well/Borehole/Default.aspx) 원본은 BoreholeRawData.zip이다. 멕시코만 G 구역에서 2026년 이후 착수한 유형 E를 읽는다. 지표 좌표를 NAD27에서 WGS84로 변환한다(EPSG 15856). API 번호로 구분하고 폐공을 건공으로 간주하지 않는다. 월별 자료에는 착수일을 사용한다.
 - [EPA GHGRP](https://www.epa.gov/ghgreporting/ghg-reporting-program-data-sets) 2023년 배포본의 Geologic Sequestration of CO2 시트에서 2023년 저장 보고량이 있는 19곳을 읽는다. 2016~2023년 보고된 값의 부호를 유지한다. 미보고는 생략한다. CO2 Injection 시트의 인수량과 합산하지 않는다. 연도 교체 시 시트와 헤더, 시설 ID를 재검토한다.
@@ -85,7 +85,9 @@ Boundary Dam 3호기는 발표 월에 해당 분기 자료를 한 번 수록한�
 
 ## CO₂ 사용처
 
-co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 원문은 이 환경에서 열리지 않아 검색 결과에 나온 문서 내용으로 확인했으므로 원문 대조가 남아 있다. 30-30, Barnett RDC, Bowie는 Class II 주입정이라는 것만 확인돼 용도 미확인이다. 제품 전환 사례는 아직 없다.
+co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 원문은 이 환경에서 열리지 않아 검색 결과에 나온 문서 내용으로 확인했으므로 원문 대조가 남아 있다. 30-30, Barnett RDC, Bowie는 Class II 주입정이라는 것만 확인돼 용도 미확인이다. 
+
+제품 전환 9건과 온실 직접 공급 2건은 ccu.json에 있다. 세계 대표 사례만 골랐으며 전체 목록이 아니다. 시설 좌표를 찾지 못해 GeoNames(CC BY 4.0) 도시 대표점을 쓰고 approx로 표시한다. output의 값은 대부분 설비 용량이며 kind로 실적과 구분한다. 근거는 검색 결과에 나온 내용으로 확인했고 원문 대조가 남아 있다. 미국 Searles Valley(소다회)는 공식 수치를 확인하지 못해 넣지 않았다.
 
 ## 두 축: 전통 유·가스전 E&P와 CCU
 
