@@ -7,6 +7,18 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-QUEUE-20261229 | 추가 지역 선박자료·혼잡도·사후검증 | codex | 항만 수집·엔진·화면·시험 | codex/port-queue-20261229 | review | #1602 AIS 반복 관측·선석 처리량·예측 검증, country_ports.yml 1개 예외 |
+| PORT-COVER-20261229 | 6개국 항만 대체 자료 및 확보율 | codex | 항만 수집·화면·시험·자료 | codex/port-source-coverage-20261229 | review | #1600 후속 |
+| PORT-SOURCE-20261229 | 항만 운영자료 수집·검증 자동화 | codex | 항만 수집기·근거 화면·시험·자료 | codex/port-source-check-20261229 | review | #1599 후속 |
+| PORT-REGION-20261229 | 6개국 벌크항 자료 보강 | codex | 항만 자료·수집기·화면·시험 | codex/port-regional-20261229 | review | #1598 후속 |
+| PORT-GLOBAL-FLOW-20261229 | 전체 국가 건화물 기항 비교 | codex | port_evidence.py·자료·시험·문서 | codex/port-global-flow-20261229 | review | #1597 후속 |
+| PORT-TURN-20261229 | 공식 선박 일정과 회전율·러시아 남아공 자동 갱신 | codex | port_weather 수집기·데이터·상세·시험 | codex/port-turnaround-20261229 | review | #1596 후속 |
+| PORT-AIS-20261229 | 무료 AIS 수신 범위와 정박 전망 검증 | codex | resource-monitor-detail.js, port_weather 데이터·수집기·시험 | codex/port-ais-validation-20261229 | review | #1595 후속. 배포 제외. |
+| PORT-OPS-20261228 | 항만 정박 전망·공식 제한·현지 변수 | codex | resource-monitor-detail.js, port_weather 데이터·수집기·시험 | codex/port-operations-20261228 | review | #1594 기반. 배포 제외. |
+| PORT-CROSSCHECK-20261228 | 항만별 시간대 대조 | codex | resource-monitor-detail.js, resource-monitor.css, 설명·시험 | codex/port-crosscheck-20261228 | review | #1593 기반. 지연시간 역산 및 배포 제외. |
+| PORT-EVIDENCE-20261228 | 항만별 기상·정박·물동량 독립 지표 | codex | resource-monitor*.js, port_weather 데이터·수집기·시험 | codex/port-evidence-20261228 | review | #1591 기반. 배포 제외. |
+| BULK-PORT-WX-20261228 | 자원 모니터 석탄·철광석 항만의 접안·하역 기상 영향 | codex | resource-monitor.js, resource-monitor-detail.js, resource-monitor.css, port_weather 수집·데이터·시험, country_ports.yml 한 파일 예외 및 검사 | codex/bulk-port-weather-20261228 | in_progress | 사용자 승인 범위는 PR까지. 혼잡도와 기타 화물은 후속. |
+| AFRICA-CONFLICTS-20261227 | 정치 › 아프리카 광산 지역 분쟁 기록 | codex | js/elections 아프리카 화면·검사, africa_conflicts_v1.json, africa_watch_v1.json, scripts/africa_watch, .github/workflows/africa_watch.yml, resource-monitor.js·css | codex/africa-conflicts-20261227 | review | 12월 28일 광산·관련 국가 필터. 31개 경로·105건, 등록 광산 10건·관련 국가 51건·지원 단서 28건. Python 18건·Node 35건·Chrome 1360/390px 검증. 원격 미실행 |
 | COMMODITY-OUTLOOK-20261226 | 정책 › 원자재 보고서 (`/policy/commodities`): 기관별 전망 비교, 주요 보고서 목록, 생산·환경 정책, 기관 최근 발표 | claude | `New for anti/commodity-outlook/**`, `public/data/commodity_outlooks_v1.json`, 워커 라우트, `tests/commodity-outlook/**` | `claude/affectionate-maxwell-atfqzd` | review | EIA 수치는 `scripts/commodity_outlooks/steo_outlook.py`가 발표일에 자동 갱신(`commodity_outlooks_auto_v1.json`, 키 없음). WASDE와 세계은행 CMO는 `wasde_cmo_outlook.py`(`commodity_outlooks_wasde_cmo_v1.json`, 키 없음). EU·IMO 발표는 `policy_news.py`가 4시간마다 수집(`commodity_policy_news_v1.json`). 나머지 전망·제재·탈탄소 항목은 손으로 정리하고 원문 대조 전이면 `reported`. |
 | RU-UA-20261227 | 정치 › 러-우 전쟁 · 재건 피해, 자원과 권리, 점령지 변화 | codex | `New for anti/js/elections/{index.js,ru-ua/**,tests/ru-ua*}`, 전용 데이터 및 수집기 | `codex/ru-ua-rebuild-20261227` | review | 33개 지역·광산 85곳·월별 30시점, 회색지대와 휴전 조건, Node 264건 |
 | STEEL-DESK-20261210 | 원자재 › 철강 (제품 9종 지도·통관 단가·조달/도착가·세계 통상규제 표·조강 생산·협회 보고서) | claude | `New for anti/{steel.js,data.js,index.html,trade.js,style.css}`, 워커 시세 표, `scripts/steel_remedies/**`, `scripts/steel_output/**`, `.github/workflows/steel_data.yml`, commodity_reports config(철강 키·소스) | `claude/steel-desk-4` | review | #1332·#1333 배포. 3차: EU 통상총국 RSS·EUROFER 보도자료/전망. 인수: handoff/2026-12-10-claude-steel-desk.md |

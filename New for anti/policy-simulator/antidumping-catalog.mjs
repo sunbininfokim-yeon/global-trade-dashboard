@@ -5,6 +5,16 @@ export const AD_CATALOG = {
   "coverage": "selected_official_notices_only",
   "coverage_note": "선별한 공식 공고의 기업별 마진·예치 조건을 확인한 자료입니다. 사건 전체 정정·법원 명령·CBP 지침을 전수 확인한 현재 적용 세율 서비스는 아닙니다. 기업·제품 범위·수출자/생산자 조합을 확인해야 하며 누락 구간은 미확인입니다.",
   "documents": {
+    "2026-25837": {
+      "document_id": "2026-25837",
+      "published": "2026-12-18",
+      "kind": "review_preliminary",
+      "title": "한국산 특정 고흡수성 수지(SAP) 2024–2025 행정재심 예비결과",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-18/html/2026-25837.htm",
+      "notes": "LG Chem, Ltd. 예비 덤핑마진 0.00%. 상무부는 이 재심의 최종결과 공표 후 적용할 현금예치 조건을 안내했습니다.",
+      "verified_on": "2026-12-27",
+      "content_hash": "5a9c69a9687a015db3810f6b4dddadb79b0c91a04800084ead797ef4c71a57dd"
+    },
     "2026-22343": {
       "document_id": "2026-22343",
       "published": "2026-11-02",
@@ -216,7 +226,7 @@ export const AD_CATALOG = {
       "kind": "initiation",
       "title": "Initiation of Antidumping and Countervailing Duty Administrative Reviews",
       "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-20/html/2026-03417.htm",
-      "notes": "LG Chem의 새 POR 행정재심 개시를 확인했습니다. 선정·예비·최종결과·새 예치율은 이 공고로 확인되지 않습니다.",
+      "notes": "LG Chem의 2024~2025년 행정재심 개시 공고입니다. 후속 예비결과는 2026-25837에 수록했습니다.",
       "verified_on": "2026-10-12",
       "content_hash": "9e9e4dd9bfcfc4726e98a5715f0f9ddad96717a9f930f7bcdb0e08bd1c8c859a"
     }
@@ -1117,6 +1127,24 @@ export const AD_CATALOG = {
           ],
           "reason": "최종 공고가 LG Chem, Ltd. 0.00%와 발행일부터 0% 현금예치 조건을 명시합니다. 원산지·제품·수출자/생산자 적용 조건을 확인해야 하며 다른 기업에 0%를 확대하지 않습니다.",
           "rule_basis": "2026-19625 Final Results / Cash Deposit Requirements · §751(a)(2)(C)"
+        },
+        {
+          "document_id": "2026-25837",
+          "por_start": "2024-12-01",
+          "por_end": "2025-11-30",
+          "stage": "preliminary",
+          "cash_deposit_effective": null,
+          "rates": [
+            {
+              "company_id": "lg-chem",
+              "margin_pct": "0.00",
+              "examined": true,
+              "entirely_facts_available": false,
+              "deposit_rate_pct": null
+            }
+          ],
+          "reason": "2024~2025년 LG화학 예비 마진 0.00%. 이 기간의 현금예치율은 최종결과 공표 후 확인합니다.",
+          "rule_basis": "preliminary_review_not_deposit_activation"
         }
       ],
       "reviews": [],

@@ -2,8 +2,9 @@ import {supplierObservationMarkup,parseMarketInputs} from './observed-inputs.mjs
 import { basisMarkup, marketCalibration } from './default-basis.mjs';
 import { simulate, MODEL_VERSION, SOURCES } from './country-model.mjs';
 import { COUNTRIES, PRODUCTS, POLICY_AS_OF, SUPPLIER_SNAPSHOT, initialDraft, newRow, policyOptions, missingPolicyReason, tariffPair, modelInput, elasticityCalibration } from './policy-catalog.mjs';
-import { companyMarkup, mountCompany, selectCompanyProfile } from './company-view.mjs';
-import { antidumpingMarkup, mountAntidumping, selectAntidumping } from './antidumping-view.mjs?v=2';
+import { companyMarkup, mountCompany, selectCompanyProfile } from './company-view.mjs?v=materials';
+import { materialsMarkup, mountMaterials } from './materials-view.mjs';
+import { antidumpingMarkup, mountAntidumping, selectAntidumping } from './antidumping-view.mjs?v=3';
 import { firstFormIssue, clearFormErrors, showFormError } from './form-validation.mjs';
 import { verificationMarkup } from './product-verification.mjs';
 
@@ -14,13 +15,14 @@ const name = code => COUNTRIES[code] || code;
 const options = (values, selected) => Object.entries(values).map(([key, label]) => `<option value="${key}"${key === selected ? ' selected' : ''}>${esc(label)}</option>`).join('');
 let draft = initialDraft(), result = null, dirty = true, error = '';
 let activeTab = 'country';
+let activeMaterial = 'plasticizers';
 const productLabels = Object.fromEntries(Object.entries(PRODUCTS).map(([id, p]) => [id, p.label]));
 let stylePromise;
 
 export function prepare() {
   if (!stylePromise) stylePromise = new Promise((resolve, reject) => {
     const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = new URL('./style.css?v=7', import.meta.url).href;
+    link.rel = 'stylesheet'; link.href = new URL('./style.css?v=8', import.meta.url).href;
     link.onload = resolve;
     link.onerror = () => { link.remove(); stylePromise = null; reject(new Error('시뮬레이터 스타일을 불러오지 못했습니다.')); };
     document.head.appendChild(link);
@@ -301,15 +303,32 @@ function mountCountry(root) {
 }
 
 export function markup() {
-  return `<div class="ts-app"><nav class="ts-tabs" aria-label="시뮬레이터 유형"><button type="button" data-simulator-tab="country" aria-pressed="${activeTab === 'country'}">국가</button><button type="button" data-simulator-tab="antidumping" aria-pressed="${activeTab === 'antidumping'}">반덤핑</button><button type="button" data-simulator-tab="company" aria-pressed="${activeTab === 'company'}">기업</button></nav><div data-simulator-view>${activeMarkup()}</div></div>`;
+  return `<div class="ts-app"><nav class="ts-tabs" aria-label="시뮬레이터 유형"><button type="button" data-simulator-tab="country" aria-pressed="${activeTab === 'country'}">국가</button><button type="button" data-simulator-tab="antidumping" aria-pressed="${activeTab === 'antidumping'}">반덤핑</button><button type="button" data-simulator-tab="company" aria-pressed="${activeTab === 'company'}">기업</button><button type="button" data-simulator-tab="materials" aria-pressed="${activeTab === 'materials'}">품목별 통상</button></nav><div data-simulator-view>${activeMarkup()}</div></div>`;
 }
-const activeMarkup = () => activeTab === 'country' ? countryMarkup() : activeTab === 'antidumping' ? antidumpingMarkup() : companyMarkup();
+function activeMarkup() {
+  if (activeTab === 'materials') return materialsMarkup(activeMaterial);
+  if (activeTab === 'antidumping') return antidumpingMarkup();
+  return activeTab === 'company' ? companyMarkup() : countryMarkup();
+}
 export function mount(root) {
   const controller = new AbortController();
   let cleanup;
   const attach = () => {
     const body = root.querySelector('[data-simulator-view]');
-    cleanup = activeTab === 'country' ? mountCountry(body) : activeTab === 'antidumping' ? mountAntidumping(body, { openCompany: (profileId, product, tradeContext) => { selectCompanyProfile(profileId, product, tradeContext); switchTab('company'); } }) : mountCompany(body, { getCountryResult: () => dirty ? null : result, openAntidumping: selection => { selectAntidumping(selection); switchTab('antidumping'); } });
+    const openAntidumping = selection => {
+      selectAntidumping(selection);
+      switchTab('antidumping');
+      root.querySelector('[data-ad-process]')?.scrollIntoView({block:'nearest'});
+    };
+    if (activeTab === 'materials') cleanup = mountMaterials(body, openAntidumping);
+    else if (activeTab === 'country') cleanup = mountCountry(body);
+    else if (activeTab === 'antidumping') cleanup = mountAntidumping(body, {
+      openCompany: (profileId, product, tradeContext) => {
+        selectCompanyProfile(profileId, product, tradeContext);
+        switchTab('company');
+      },
+    });
+    else cleanup = mountCompany(body, { getCountryResult: () => dirty ? null : result, openAntidumping });
   };
   const switchTab = tab => {
     cleanup?.(); activeTab = tab;
@@ -317,9 +336,20 @@ export function mount(root) {
     root.querySelector('[data-simulator-view]').innerHTML = activeMarkup(); attach();
   };
   root.addEventListener('click', event => {
+    const material = event.target.closest('[data-material-open]');
+    if (material && root.contains(material)) {
+      const product = material.dataset.materialOpen;
+      if (activeTab === 'materials' && product === activeMaterial) return;
+      activeMaterial = product;
+      switchTab('materials');
+      const heading = root.querySelector('.ts-material-menu');
+      if (heading.getBoundingClientRect().top < 0) heading.scrollIntoView({block:'start'});
+      heading.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      return;
+    }
     const button = event.target.closest('[data-simulator-tab]');
     if (!button || !root.contains(button) || button.dataset.simulatorTab === activeTab) return;
-    if (['country', 'company', 'antidumping'].includes(button.dataset.simulatorTab)) switchTab(button.dataset.simulatorTab);
+    if (['country', 'company', 'antidumping', 'materials'].includes(button.dataset.simulatorTab)) switchTab(button.dataset.simulatorTab);
   }, { signal: controller.signal });
   attach();
   return () => { cleanup?.(); controller.abort(); };

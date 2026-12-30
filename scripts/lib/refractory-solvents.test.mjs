@@ -22,7 +22,8 @@ test('importing market, origin, and product are all needed to match a proceeding
 });
 test('sunset/rescission facts never become company cash rates or blanket revocation',()=>{
  const rows=industrialCases('magnesia-carbon-bricks','CHN','USA');for(const r of rows){assert.equal(r.rate_pct,null);assert.equal(r.calculation_ready,false);assert.equal(r.steps[0][1],'confirmed');assert.equal(r.steps[1][1],'unknown');assert.equal(r.steps[2][1],'unknown');assert.equal(r.company_application,'unconfirmed');}
- assert.match(rows[0].note,/명령 철회가 아니며/);assert.equal(AD_CATALOG.cases.length,5);assert.equal(REMEDY_QUOTES.length,6);assert.equal(REMEDY_MONITOR_CATALOG.cases.length,13);
+ assert.match(rows[0].note,/명령 철회가 아니며/);assert.equal(AD_CATALOG.cases.length,5);assert.equal(REMEDY_QUOTES.length,6);assert.deepEqual(rows.map(r=>r.case_id),['A-570-954','C-570-955']);
+ for(const row of rows) assert.equal(REMEDY_MONITOR_CATALOG.cases.some(c=>c.case_id===row.case_id),false);
  rows[0].steps[0][1]='unknown';assert.equal(industrialCases('magnesia-carbon-bricks','CHN','USA')[0].steps[0][1],'confirmed');
 });
 test('Korean EA initiation is separate from American coverage and cannot create a final rate or full process',()=>{
