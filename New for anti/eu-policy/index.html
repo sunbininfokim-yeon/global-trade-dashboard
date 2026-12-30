@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>유럽 산업 규제 · ChokeMonitor</title>
   <link rel="stylesheet" href="/site-nav.css?v=1">
-  <link rel="stylesheet" href="/eu-policy/eu.css?v=4">
+  <link rel="stylesheet" href="/eu-policy/eu.css?v=6">
   <script src="/auth-config.js?v=1"></script>
   <script defer src="/site-nav.js?v=2"></script>
   <script defer src="/eu-policy/products.js?v=4"></script>
   <script defer src="/eu-policy/regulations.js?v=4"></script>
-  <script type="module" src="/eu-policy/eu.js?v=5"></script>
+  <script type="module" src="/eu-policy/eu.js?v=6"></script>
 </head>
 <body>
   <header data-site-nav class="site-nav-fallback"><a href="/">ChokeMonitor</a></header>
@@ -20,6 +20,35 @@
       <h1>유럽 산업 규제</h1>
       <nav id="regions" aria-label="EU 및 국가 선택"></nav>
     </header>
+    <section id="law-search" aria-labelledby="search-title">
+      <h2 id="search-title">EU 법령·법안 검색</h2>
+      <form id="search-form" role="search">
+        <label class="sr-only" for="search-q">검색어</label>
+        <input id="search-q" type="search" maxlength="100" autocomplete="off" placeholder="예: 한국산 철강 반덤핑, 메탄, CBAM, 2023/956" aria-describedby="search-help">
+        <button type="submit">검색</button>
+        <label>종류 <select id="search-kind">
+          <option value="all">전체</option>
+          <option value="PC">법안 (집행위 제안)</option>
+          <option value="R">규정</option>
+          <option value="L">지침</option>
+          <option value="D">결정</option>
+        </select></label>
+        <label>기간 <select id="search-years">
+          <option value="">전체</option>
+          <option value="1">최근 1년</option>
+          <option value="5">최근 5년</option>
+          <option value="10">최근 10년</option>
+        </select></label>
+        <label><input id="search-force" type="checkbox"> 시행 중만</label>
+      </form>
+      <p id="search-help">EU 공통 법령의 영문 제목과 번호를 검색합니다. 본문과 독일·프랑스 등 국가별 법령은 포함하지 않습니다.</p>
+      <div id="search-panel" hidden>
+        <p id="search-status" role="status"></p>
+        <ol id="search-results"></ol>
+        <button type="button" id="search-more" hidden>더 보기</button>
+        <button type="button" id="search-close">결과 닫기</button>
+      </div>
+    </section>
     <noscript>국가·섹터 선택과 품목 검토에는 JavaScript가 필요합니다.</noscript>
     <nav id="sectors" aria-label="산업 섹터"></nav>
     <section id="directory" aria-labelledby="directory-title">

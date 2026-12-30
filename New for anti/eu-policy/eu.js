@@ -1,4 +1,5 @@
 import { showRecent, loadPrices, tariffLookup } from './updates.mjs?v=4';
+import { startSearch } from './search.mjs?v=6';
 import { renderDirectory, route } from './directory.mjs?v=5';
 
 (() => {
@@ -499,5 +500,6 @@ import { renderDirectory, route } from './directory.mjs?v=5';
   });
   loadPrices(quarter, quarterPrices, showCbamEstimate);
   window.addEventListener('hashchange', renderGroup);
+  startSearch();
   renderGroup();
 })();

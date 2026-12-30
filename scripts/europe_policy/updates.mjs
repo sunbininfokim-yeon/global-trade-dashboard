@@ -1,3 +1,4 @@
+import { search } from './search.mjs';
 const cbam = 'https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en';
 const taric = 'https://ec.europa.eu/taxation_customs/dds2/taric/';
 const keywords = {
@@ -102,6 +103,10 @@ export async function updates(params, get, now = new Date()) {
     if (feed === 'recent') data = await recent(read, now);
     else if (feed === 'cbam') data = prices(await read(cbam));
     else if (feed === 'taric' && /^(?:25|27|38|39|72|73|74|76|79)\d{8}$/.test(code)) data = await duties(read, code, now);
+    else if (feed === 'search') {
+      data = await search(params, get, now);
+      if (!data) return new Response(null, {status:400});
+    }
     else return new Response(null, {status:400});
     return Response.json(data, { headers: { 'Cache-Control': 'public, max-age=900' } });
   } catch {
