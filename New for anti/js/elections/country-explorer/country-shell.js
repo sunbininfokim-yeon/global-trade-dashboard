@@ -3,13 +3,13 @@ import { escapeHtml, formatDate, personLinkHtml, stateLabel } from '../ui.js';
 import { usaSections } from './special/usa.js?v=6';
 import { mountUsaOpinionPolls, usaOpinionPollsPlaceholder } from './special/usa-opinion-polls.js?v=2';
 import { mountUsaElectionResults, usaElectionResults } from './special/usa-election-results.js?v=6';
-import { influencerMapHtml, mountInfluencerMap } from './special/usa-influencer-map.js?v=2';
+import { influencerMapHtml, mountInfluencerMap } from './special/usa-influencer-map.js?v=3';
 import { influenceCases } from './special/usa-influencers.js?v=4';
 import { usaLegislature } from './special/usa-legislature.js?v=27';
 import {
     mountInfluenceNews, mountUsaPoliticsNews, mountUsaPoliticsRelated, relatedUsaPoliticsHtml, politicsInstitution, hasPoliticsFeed, franceOfficeCards,
     usaPoliticsNewsPlaceholder, usaPoliticsPersonSlot, usaPoliticsInstitutionSlot, mountUsaPoliticsFocus,
-} from './special/usa-politics-news.js?v=usgeo13';
+} from './special/usa-politics-news.js?v=usgeo14';
 import { UK_DEVOLVED_CHAMBERS, ukDevolvedButton, ukDevolvedChamber, ukWestminsterChamber } from './special/uk-parliament.js?v=1';
 import { usaExecutive } from './special/usa-executive.js?v=usgeo10';
 import { mountUsaPresidentVoice } from './special/usa-president-voice.js?v=1';
@@ -20,7 +20,7 @@ import { politicsOfficeView } from './special/politics-office-view.js?v=5';
 import { usaExecutivePanels } from './special/usa-governors.js?v=2';
 import { chinaSections } from './special/china.js';
 import { cnMapLegendHtml } from './special/chn-leaders.js';
-import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=2';
+import { personnelCategories, personnelPartHtml, OFFICE_LABELS } from './special/personnel-roster.js?v=3';
 import { regionCardHtml } from './special/region-leaders.js?v=2';
 import { regionalExecutivesHtml, regionalExecutiveLegend, regionalExecutiveAreaHtml } from './special/regional-executives.js';
 import { isDivided, dividedAuthorityHtml, dividedAuthorityKeys, dividedOverviewCards, campTabs, campHtml, controlMapSummaryHtml } from './special/divided-authority.js?v=2';
@@ -33,7 +33,7 @@ import { jpnSubnational } from './special/jpn-subnational.js';
 import { iranSections } from './special/iran.js';
 import { raceProgressContent } from './special/race-progress.js?v=2';
 import { electionRecordsHtml } from './special/election-records.js?v=3';
-import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=4';
+import { israelAnalysisPlaceholder, mountIsraelAnalysis } from './special/israel-analysis.js?v=5';
 import { mountTaiwanPolitics, taiwanPoliticsHtml, taiwanPoliticsOverview } from './special/taiwan-politics.js';
 
 const isUsaChamber = (country, section) => country.iso3 === 'USA' && ['house', 'senate'].includes(section);

@@ -33,3 +33,12 @@ test('the world view lists all; an unresearched country draws nothing', () => {
     assert.ok(world.indexOf('그리스') < world.indexOf('폴란드'), 'earliest exit first');
     assert.equal(cardHtml(doc, 'BRA'), '');
 });
+
+test('the large producers and burners are covered, and only confirmed originals read as official', () => {
+    const byIso = Object.fromEntries(doc.countries.map((c) => [c.iso3, c]));
+    for (const iso of ['USA', 'CAN', 'ZAF', 'VNM', 'PHL', 'RUS']) {
+        assert.ok(byIso[iso], iso);
+        assert.ok(byIso[iso].sources.every((s) => s.basis !== 'official'), iso);
+    }
+    assert.match(cardHtml(doc, 'PHL'), /신규 금지/);
+});

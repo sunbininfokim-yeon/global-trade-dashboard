@@ -796,6 +796,28 @@ class ExportControlBoardTests(unittest.TestCase):
       <li><a href="https://aqygzj.mofcom.gov.cn/zsyd/art/2023/art_88bb651d465d42a4afd455d943788a1a.html">中国的出口管制（白皮书）</a></li>
     </ul>"""
 
+    def test_freight_board_keeps_untagged_headlines_without_a_control_reading(self):
+        from commodity_reports import build as build_mod
+        from commodity_reports.feeds import RawReport
+
+        def fake_fetch(s, **kw):
+            items = []
+            if s["id"] == "gn_freight_dry_bulk":
+                items = [RawReport(source_id=s["id"], agency="Splash247", agency_ko="Splash247", url="https://splash247.com/a", title="Capesize rates slump",
+                                   summary="", published_at="2026-12-29T00:00:00+00:00", lang="en", weight=0.5, default_country=None, commodity_hint=[],
+                                   scope_hint="global", board="freight", publisher_url="https://splash247.com")]
+            return {"source_id": s["id"], "ok": bool(items), "items": items, "count": len(items), "error": None if items else "skipped"}
+
+        orig = build_mod.fetch_source, build_mod.GNEWS_PAUSE
+        build_mod.fetch_source, build_mod.GNEWS_PAUSE = fake_fetch, 0
+        try:
+            doc = build_commodity_reports(fetch_live=True, now=datetime(2026, 12, 30, tzinfo=timezone.utc))
+        finally:
+            build_mod.fetch_source, build_mod.GNEWS_PAUSE = orig
+        self.assertEqual(len(doc["boards"]["freight"]), 1)
+        self.assertNotIn("control", doc["items"][0])
+        self.assertEqual(doc["index"], {})
+
     def test_board_keeps_export_control_notices_in_chinese(self):
         from commodity_reports import build as build_mod
         from commodity_reports.feeds import parse_html_list
@@ -1348,6 +1370,22 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertIn(key, tag(title), title)
         for title in ("Chipmaker unveils silicon wafer", "Sunflower festival opens", "Quartz watch sales climb", "Lithium iron phosphate battery plant opens"):
             self.assertFalse({"silicon", "sunflower", "phosphate"} & set(tag(title)), title)
+
+    def test_rkab_headlines_are_kept(self):
+        from commodity_reports.tag import unnamed_goods
+        tag = CommodityTagger.from_config(cfg("commodities.json")).tag
+        self.assertEqual(tag("RKAB Batubara 2027 Dipangkas, PNBP dan Pasokan PLTU Domestik Berpotensi Tertekan"), ["thermal_coal"])
+        outlets = cfg("news_outlets.json")["outlet_commodities"]
+        first = "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa"
+        self.assertEqual(unnamed_goods(first, "https://nikel.co.id", outlets), ["nickel"])
+        self.assertEqual(unnamed_goods("Sengkarut RKAB 2026, Blackout hingga Riuh Antrean Beli BBM", "https://www.bloombergtechnoz.com", outlets), ["nickel", "thermal_coal"])
+        for title in ("Indonesia to charge new levy on some miners", "Indonesian mining shares drop after new 60% government levy ruling"):
+            self.assertEqual(unnamed_goods(title, "https://reuters.com", outlets), ["nickel", "thermal_coal", "copper", "tin"], title)
+        self.assertEqual(unnamed_goods("Indonesia raises tourist levy in Bali", "https://reuters.com", outlets), [])
+        self.assertEqual(unnamed_goods("Stocks little changed in US", "https://reuters.com", outlets), [])
+
+    def test_every_google_search_is_limited_to_recent_news(self):
+        self.assertEqual([s["id"] for s in cfg("sources.json")["sources"] if "//news.google.com/" in s["url"] and "when" not in s["url"]], [])
 
     def test_manganese_ore_still_lands_in_manganese(self):
         self.assertIn("manganese", self.tagger.tag("Gabon manganese ore exports to China"))

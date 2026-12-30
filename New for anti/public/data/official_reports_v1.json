@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-26T23:43:09.975932+00:00",
+  "generated_at": "2026-12-29T22:15:29.115821+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -15,12 +15,12 @@
     }
   },
   "stats": {
-    "sources_ok": 9,
-    "sources_failed": 1,
-    "raw_items": 139,
-    "scored": 139,
+    "sources_ok": 10,
+    "sources_failed": 0,
+    "raw_items": 170,
+    "scored": 170,
     "selected": 40,
-    "indicators": 8
+    "indicators": 11
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 21,
+      "count": 22,
       "error": null,
       "mode": "live"
     },
@@ -60,9 +60,9 @@
     },
     {
       "source_id": "jp_boj_whatsnew",
-      "ok": false,
-      "count": 0,
-      "error": "not_rss_payload",
+      "ok": true,
+      "count": 30,
+      "error": null,
       "mode": "live"
     },
     {
@@ -97,6 +97,20 @@
   "dashboard_fields": {},
   "indicators": [
     {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "title": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 4.271
+    },
+    {
       "series_id": "US_FED_FOMC",
       "label_ko": "FOMC 성명·의사록",
       "country": "USA",
@@ -123,6 +137,20 @@
       "published_at": "2026-12-09T19:00:00+00:00",
       "site_slot": "finance.policy",
       "significance": 3.445
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "title": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "site_slot": "finance.policy",
+      "significance": 3.326
     },
     {
       "series_id": "US_FED_FOMC",
@@ -204,9 +232,59 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
+    },
+    {
+      "series_id": "US_EXPORT_CONTROL",
+      "label_ko": "수출통제·Entity List",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "security.trade",
+      "significance": 2.306
     }
   ],
   "ticker_items": [
+    {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
     {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
@@ -233,6 +311,40 @@
       "scores": {
         "significance": 4.094,
         "final": 4.094
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e26f4bb4c3f411e3",
+      "published_at": "2026-12-22T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Indicators for Core CPI",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Indicators for Core CPI"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.591,
+        "final": 3.591
       },
       "rank_reasons": [
         "domains:economy,finance"
@@ -342,6 +454,41 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "6ac5f894e708b159",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.326,
+        "final": 3.326
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -800,6 +947,76 @@
       "site_slot": "ticker"
     },
     {
+      "id": "d50623a10115d03b",
+      "published_at": "2026-12-29T16:33:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-orders-precision-strikes-neutralizing-direct-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland"
+      },
+      "summary": "On December 28, at President Donald J. Trump’s direction, the U.S. military and U.S. Southern Command carried out precision strikes that destroyed the communist Cuban regime’s offensive drone and missile program — a direct threat just 90 miles from America’s shores. President Tru",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "a422bf7a00e8aa9c",
+      "published_at": "2026-12-28T18:54:33+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland"
+      },
+      "summary": "ELIMINATING A DIRECT THREAT TO THE AMERICAN HOMELAND: President Trump will never allow a hostile communist regime to develop and deploy lethal weapons capable of threatening Americans from within our own hemisphere. At his direction, the United States Military and U.S. Southern C",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "8a2b8d0fd4be6649",
       "published_at": "2026-12-24T17:18:47+00:00",
       "source": {
@@ -1010,146 +1227,6 @@
       "site_slot": null
     },
     {
-      "id": "e09511ba9f10a498",
-      "published_at": "2026-12-16T22:53:48+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-framework-for-united-states-colombia-agreement-on-reciprocal-trade/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE",
-        "original_lang": "en",
-        "ko": "[USA·외교] JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE"
-      },
-      "summary": "The United States of America (the United States) and the Republic of Colombia (Colombia) have substantially concluded negotiation of an Agreement on Reciprocal Trade (Agreement) that further strengthens our bilateral economic and security relationship. The Agreement will build up",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1214,6 +1291,40 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -1465,15 +1576,15 @@
       "site_slot": null
     },
     {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
@@ -1482,11 +1593,11 @@
       ],
       "series_id": null,
       "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
         "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
       },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "summary": "",
       "scores": {
         "significance": 2.322,
         "final": 2.322
@@ -1500,109 +1611,75 @@
       "site_slot": null
     },
     {
-      "id": "c672d06d06741b5e",
-      "published_at": "2026-12-21T00:00:00+00:00",
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy"
+        "economy",
+        "finance"
       ],
-      "series_id": null,
+      "series_id": "US_EXPORT_CONTROL",
       "title": {
-        "original": "Philip R. Lane: The December 2026 monetary policy decision",
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The December 2026 monetary policy decision"
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
       },
       "summary": "",
       "scores": {
-        "significance": 2.112,
-        "final": 2.112
+        "significance": 2.306,
+        "final": 2.306
       },
       "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "f80f43d5fe349c4d",
-      "published_at": "2026-12-17T14:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c40c0ef8da9b695c",
-      "published_at": "2026-12-16T14:30:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Index-linked Treasury Stock",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Index-linked Treasury Stock"
-      },
-      "summary": "Index-linked treasury stocks are gilts issued by the UK Government. They pay out twice a year, with the amount indexed to the Retail Prices Index.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
+      "site_slot": "security.trade"
     }
   ],
   "pending_review": [
+    {
+      "title": "Philip R. Lane: The December 2026 monetary policy decision",
+      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
+      "country": "EUR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.112,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
+      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
+      "country": "EUR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.112,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Index-linked Treasury Stock",
+      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
+      "country": "GBR",
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
     {
       "title": "Regulators implement growth-friendly securitisation reforms",
       "url": "https://www.bankofengland.co.uk/news/2026/november/regulators-implement-growth-friendly-securitisation-reforms",
@@ -1623,6 +1700,17 @@
         "finance"
       ],
       "significance": 2.024,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Standards Advisory Panel - November 2026",
+      "url": "https://www.bankofengland.co.uk/minutes/2026/november/standards-advisory-panel-november-2026",
+      "country": "GBR",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "significance": 1.978,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
@@ -1648,14 +1736,13 @@
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
-      "title": "Minutes of the Meeting of the Court of Directors held on 17 September 2026",
-      "url": "https://www.bankofengland.co.uk/minutes/2026/september/court-minutes-17-september-2026",
-      "country": "GBR",
+      "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "country": "USA",
       "domains": [
-        "economy",
         "finance"
       ],
-      "significance": 1.978,
+      "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
     },
     {
@@ -1667,49 +1754,45 @@
       ],
       "significance": 1.904,
       "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
-    },
-    {
-      "title": "Minutes of the Board's discount rate meetings on June 8 and June 17, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260714a.htm",
-      "country": "USA",
-      "domains": [
-        "finance"
-      ],
-      "significance": 1.904,
-      "suggest": "label promote|keep|drop + series_id later"
     }
   ],
   "items": [
+    {
+      "id": "e280cf2601a24eaf",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Minutes of the Monetary Policy Meeting on October 29 and 30, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 4.271,
+        "final": 4.271
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY",
+        "boost:1"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
     {
       "id": "891837acc9d5c4d5",
       "published_at": "2026-12-17T12:00:00+00:00",
@@ -1736,6 +1819,40 @@
       "scores": {
         "significance": 4.094,
         "final": 4.094
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e26f4bb4c3f411e3",
+      "published_at": "2026-12-22T05:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Indicators for Core CPI",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Indicators for Core CPI"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.591,
+        "final": 3.591
       },
       "rank_reasons": [
         "domains:economy,finance"
@@ -1845,6 +1962,41 @@
       "rank_reasons": [
         "domains:economy,finance",
         "series:US_FED_FOMC"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
+    },
+    {
+      "id": "6ac5f894e708b159",
+      "published_at": "2026-12-27T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 3.326,
+        "final": 3.326
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2303,6 +2455,76 @@
       "site_slot": "ticker"
     },
     {
+      "id": "d50623a10115d03b",
+      "published_at": "2026-12-29T16:33:44+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/releases/2026/12/what-they-are-saying-president-trump-orders-precision-strikes-neutralizing-direct-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] What They Are Saying: President Trump Orders Precision Strikes Neutralizing Direct Threat to the American Homeland"
+      },
+      "summary": "On December 28, at President Donald J. Trump’s direction, the U.S. military and U.S. Southern Command carried out precision strikes that destroyed the communist Cuban regime’s offensive drone and missile program — a direct threat just 90 miles from America’s shores. President Tru",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "a422bf7a00e8aa9c",
+      "published_at": "2026-12-28T18:54:33+00:00",
+      "source": {
+        "id": "us_whitehouse",
+        "name": "White House",
+        "region": "usa",
+        "slant": null
+      },
+      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "security",
+        "economy",
+        "diplomacy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland",
+        "original_lang": "en",
+        "ko": "[USA·안보] Fact Sheet: President Trump Takes Decisive Action to Eliminate Cuba’s Drone and Missile Threat to the American Homeland"
+      },
+      "summary": "ELIMINATING A DIRECT THREAT TO THE AMERICAN HOMELAND: President Trump will never allow a hostile communist regime to develop and deploy lethal weapons capable of threatening Americans from within our own hemisphere. At his direction, the United States Military and U.S. Southern C",
+      "scores": {
+        "significance": 2.438,
+        "final": 2.438
+      },
+      "rank_reasons": [
+        "domains:economy,diplomacy,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
       "id": "8a2b8d0fd4be6649",
       "published_at": "2026-12-24T17:18:47+00:00",
       "source": {
@@ -2513,146 +2735,6 @@
       "site_slot": null
     },
     {
-      "id": "e09511ba9f10a498",
-      "published_at": "2026-12-16T22:53:48+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-framework-for-united-states-colombia-agreement-on-reciprocal-trade/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE",
-        "original_lang": "en",
-        "ko": "[USA·외교] JOINT STATEMENT ON FRAMEWORK FOR UNITED STATES-COLOMBIA AGREEMENT ON RECIPROCAL TRADE"
-      },
-      "summary": "The United States of America (the United States) and the Republic of Colombia (Colombia) have substantially concluded negotiation of an Agreement on Reciprocal Trade (Agreement) that further strengthens our bilateral economic and security relationship. The Agreement will build up",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "fc12411af72d4442",
-      "published_at": "2026-12-16T20:30:00+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami"
-      },
-      "summary": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and remove barriers to market access; secured nearly $700 billion in new commercial ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "6be1ed5b94c45cd4",
-      "published_at": "2026-12-16T17:41:25+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/time-has-now-run-out-dni-jay-clayton-issues-grave-warning-to-congress-urging-immediate-reauthorization-of-critical-national-security-tool/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "security",
-        "economy",
-        "diplomacy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "“Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool",
-        "original_lang": "en",
-        "ko": "[USA·안보] “Time Has Now Run Out” – DNI Jay Clayton Issues Grave Warning to Congress, Urging Immediate Reauthorization of Critical National Security Tool"
-      },
-      "summary": "Director of National Intelligence Jay Clayton urged Congress to immediately reauthorize Section 702 of the Foreign Intelligence Surveillance Act – issuing a dire warning that failure to act immediately could cause one of America’s most valuable sources of foreign intelligence to ",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "e81d54b69efede60",
-      "published_at": "2026-12-16T03:20:42+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/blockbuster-g20-summit-delivers-historic-trade-and-security-wins-for-america/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "diplomacy",
-        "economy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America",
-        "original_lang": "en",
-        "ko": "[USA·외교] President Trump’s Blockbuster G20 Summit Delivers Historic Trade and Security Wins for America"
-      },
-      "summary": "P20261215DT-0494 President Donald J. Trump participates in a multilateral signing event with President Recep Tayyip Erdogan of Turkey, Prime Minister Nikol Pashinyan of Armenia, President Ilham Aliyev of Azerbaijan, President Shavkat Mirziyoyev of Uzbekistan, and President Kassym",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -2717,6 +2799,40 @@
       },
       "rank_reasons": [
         "domains:economy,finance,security"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": null
+    },
+    {
+      "id": "e7bf54b525218efd",
+      "published_at": "2026-12-25T07:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "finance",
+        "economy"
+      ],
+      "series_id": null,
+      "title": {
+        "original": "Liquidity Indicators in the JGB Markets (November)",
+        "original_lang": "en",
+        "ko": "[JPN·금융] Liquidity Indicators in the JGB Markets (November)"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.376,
+        "final": 2.376
+      },
+      "rank_reasons": [
+        "domains:economy,finance"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
@@ -2968,15 +3084,15 @@
       "site_slot": null
     },
     {
-      "id": "13c1c7e9c3bc418f",
-      "published_at": "2026-11-12T17:45:00+00:00",
+      "id": "9d9119039037062f",
+      "published_at": "2026-12-24T07:00:00+00:00",
       "source": {
-        "id": "us_fed_all",
-        "name": "Federal Reserve",
-        "region": "usa",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "url": "http://www.boj.or.jp/en/paym/bond/mbond_list/mbond261224.pdf",
       "category": "official_report",
       "commodities": [],
       "domains": [
@@ -2985,11 +3101,11 @@
       ],
       "series_id": null,
       "title": {
-        "original": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+        "original": "Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)",
         "original_lang": "en",
-        "ko": "[USA·경제] Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027"
+        "ko": "[JPN·경제] Minutes of the Twenty-fifth Round of the \"Bond Market Group\" Meetings (December 7-8, 2026)"
       },
-      "summary": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+      "summary": "",
       "scores": {
         "significance": 2.322,
         "final": 2.322
@@ -3003,106 +3119,39 @@
       "site_slot": null
     },
     {
-      "id": "c672d06d06741b5e",
-      "published_at": "2026-12-21T00:00:00+00:00",
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
       "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
         "slant": null
       },
-      "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
       "category": "official_report",
       "commodities": [],
       "domains": [
-        "finance",
-        "economy"
+        "economy",
+        "finance"
       ],
-      "series_id": null,
+      "series_id": "US_EXPORT_CONTROL",
       "title": {
-        "original": "Philip R. Lane: The December 2026 monetary policy decision",
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
         "original_lang": "en",
-        "ko": "[EUR·금융] Philip R. Lane: The December 2026 monetary policy decision"
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
       },
       "summary": "",
       "scores": {
-        "significance": 2.112,
-        "final": 2.112
+        "significance": 2.306,
+        "final": 2.306
       },
       "rank_reasons": [
-        "domains:economy,finance"
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
       ],
       "translation_status": "skipped",
       "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "f80f43d5fe349c4d",
-      "published_at": "2026-12-17T14:00:00+00:00",
-      "source": {
-        "id": "eu_ecb_press",
-        "name": "ECB",
-        "region": "eur",
-        "slant": null
-      },
-      "url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
-        "original_lang": "en",
-        "ko": "[EUR·금융] Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)"
-      },
-      "summary": "",
-      "scores": {
-        "significance": 2.112,
-        "final": 2.112
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
-      "id": "c40c0ef8da9b695c",
-      "published_at": "2026-12-16T14:30:00+00:00",
-      "source": {
-        "id": "uk_boe_news",
-        "name": "Bank of England",
-        "region": "gbr",
-        "slant": null
-      },
-      "url": "https://www.bankofengland.co.uk/news/2026/december/index-linked-treasury-stock-dec-2026",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "finance",
-        "economy"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Index-linked Treasury Stock",
-        "original_lang": "en",
-        "ko": "[GBR·금융] Index-linked Treasury Stock"
-      },
-      "summary": "Index-linked treasury stocks are gilts issued by the UK Government. They pay out twice a year, with the amount indexed to the Retail Prices Index.",
-      "scores": {
-        "significance": 2.024,
-        "final": 2.024
-      },
-      "rank_reasons": [
-        "domains:economy,finance"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
+      "site_slot": "security.trade"
     }
   ]
 }

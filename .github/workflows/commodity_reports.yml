@@ -55,6 +55,17 @@ jobs:
         run: |
           python -m unittest discover -s tests
           python measures.py build
+      # Freight, port and rail cost news from the board above, plus two open
+      # US series (USDA, BLS). rights.py refuses anything beyond a headline.
+      - name: Freight watch
+        if: ${{ !inputs.articles_only }}
+        continue-on-error: true
+        working-directory: New for anti/scripts/freight_watch
+        run: |
+          python -m unittest discover -s tests
+          python freight.py build
+          # Staged here; the commit step below takes it along.
+          git add ../../public/data/freight_watch_v1.json
       # Joins the files above, facility news and picked market articles into the
       # pool the resource monitor reads. Gemini sorts the headlines the rules
       # cannot and groups supply issues into events, each headline once, within
@@ -62,8 +73,11 @@ jobs:
       - name: Shared article pool
         continue-on-error: true
         working-directory: New for anti/scripts/commodity_articles
+        # Paused 2026-12-27 (user: stop Gemini here until its answers are checked).
+        # Answers already given stay; new headlines get the rules' guess. To
+        # resume: GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
         env:
-          GEMINI_API_KEY: ${{ secrets.AI_STUDIO_API_KEY }}
+          GEMINI_API_KEY: ''
           SCORE: ${{ inputs.articles_only }}
         run: |
           if [ "$SCORE" = true ]; then
