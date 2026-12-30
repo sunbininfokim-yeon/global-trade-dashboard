@@ -17,6 +17,11 @@ if (politicsMenu) {
     politicsMenu.append(link);
 }
 let africaRoot = null;
+const closeAfrica = () => {
+    africaRoot?.remove();
+    africaRoot = null;
+    politicsMenu?.querySelector('a[href="/politics/africa"]')?.classList.remove('active');
+};
 const state = createElectionState();
 let host = null;
 // Restoring a deep link walks through showCountry/showUsaState, each of
@@ -27,6 +32,39 @@ let restoring = false;
 let bundle = null;
 let explorer = null;
 let opening = null;
+
+const warPath = '/politics/ru-ua';
+const warMenu = document.querySelector('[data-nav-default="politics"] .dropdown');
+const warLink = document.createElement('a');
+warLink.href = warPath;
+warLink.textContent = '러-우 전쟁';
+warMenu?.append(warLink);
+let warRoot;
+
+function closeWar() {
+    warRoot?.remove();
+    warRoot = null;
+    warLink.classList.remove('active');
+}
+
+async function openWar(adapter) {
+    adapter.setPanels({ left: false, right: false });
+    adapter.setHeader('러-우 전쟁', '주택 피해와 재건 자원');
+    warMenu?.querySelector('[data-target="politics"]')?.classList.remove('active');
+    warLink.classList.add('active');
+    const root = document.createElement('section');
+    root.className = 'ru-study';
+    root.setAttribute('aria-label', '러-우 전쟁 피해와 재건 자원');
+    root.textContent = '지역 자료를 불러오는 중입니다.';
+    adapter.roots.modal.parentElement.append(root);
+    warRoot = root;
+    try {
+        const { mountStudy } = await import('./ru-ua/index.js');
+        if (root.isConnected) await mountStudy(root);
+    } catch {
+        root.innerHTML = '<p role="alert">재건 자료를 불러오지 못했습니다. <a href="/politics/ru-ua">다시 시도</a></p>';
+    }
+}
 
 const render = async () => {
     if (!host || !bundle || !explorer) return;
@@ -62,9 +100,11 @@ const SHORTCUTS = [
     { key: 'africa', ko: '아프리카', title: '분쟁과 자원 보기', world: true },
     { key: 'USA', ko: '미국', title: '미국 선거·슈퍼팩 화면으로 이동' },
     { key: 'ISR', ko: '이스라엘', title: '이스라엘 선거 분석 탭으로 이동' },
+    { key: 'ru-ua', ko: '러-우 전쟁', title: '주택 피해·광산·농경지와 소유권', world: true },
     { key: 'european-parliament', ko: '유럽의회', title: '유럽의회 의석과 의장단 보기', world: true },
 ];
 const openShortcut = async (iso3) => {
+    if (iso3 === 'ru-ua') return window.location.assign(warPath);
     if (!explorer) return;
     if (iso3 === 'africa') {
         window.location.assign(africaPath);
@@ -87,8 +127,13 @@ const openShortcut = async (iso3) => {
 state.subscribe(() => { render(); });
 
 const openWorld = async (nextHost) => {
+    closeWar();
+    closeAfrica();
+    if (nextHost.readRoute?.()?.country === 'RU-UA') {
+        host = nextHost;
+        return openWar(nextHost);
+    }
     host = nextHost;
-    africaRoot?.remove();
     const route = host.readRoute?.() || {};
     if (route.country === 'AFRICA') {
         host.setPanels({ left: false, right: false });
@@ -155,10 +200,9 @@ const openWorld = async (nextHost) => {
 };
 
 const unmount = () => {
-    africaRoot?.remove();
-    africaRoot = null;
-    politicsMenu?.querySelector('a[href="/politics/africa"]')?.classList.remove('active');
+    closeAfrica();
     explorer?.modal?.close();
+    closeWar();
     host?.roots?.timeline?.classList.add('hidden');
     host?.roots?.country?.classList.add('hidden');
 };
