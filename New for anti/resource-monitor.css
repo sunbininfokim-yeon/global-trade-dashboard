@@ -175,10 +175,12 @@
    style.css). Without this the 380px side pane takes the whole width and the
    map is ~10px wide. */
 @media (max-width: 720px) {
-    body.rm-mode .split-layout { flex-direction: column; }
+    /* A full-height news pane would otherwise squeeze mine details to zero. */
+    body.rm-mode .split-layout { flex-direction: column; overflow-y: auto; }
+    body.rm-mode .right-pane { width: 100%; height: auto; flex: 0 0 auto; border-left: 0; }
     body.rm-mode .map-pane { order: -1; width: 100%; height: auto; flex: 0 0 44%; min-height: 240px; }
     body.rm-mode .left-pane {
-        width: 100%; max-width: none; height: auto; min-height: 0; flex: 1 1 auto;
+        width: 100%; max-width: none; height: auto; min-height: 320px; flex: 0 0 56%;
         border-right: 0; border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
     body.rm-mode #commodity-info-panel .view-desc, body.rm-mode #current-view-desc { display: none; }
@@ -324,3 +326,12 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-wx .rm-queue-grade { display: block; color: #88dfcc; font-size: 11px; font-weight: 600; }
 .rm-wx .rm-queue-grade[data-pressure="3"] { color: #fcd34d; }
 .rm-wx .rm-queue-grade:is([data-pressure="4"],[data-pressure="5"]) { color: #fda4af; }
+
+.rm-conflict { margin: 8px 0 12px; padding: 10px 12px; background: #132838; border-left: 2px solid #5eead4; line-height: 1.55; }
+.rm-conflict .rm-link { font-size: 12px; padding: 0; }
+.rm-conflict p { margin: 5px 0; }
+.rm-conflict summary { cursor: pointer; color: #99f6e4; font-weight: 600; }
+.rm-conflict-site { padding: 8px 0; border-top: 1px solid #314656; margin-top: 7px; }
+.rm-conflict-site b, .rm-conflict-site span { display: block; color: #f1f5f9; }
+.rm-conflict-site span { color: #99f6e4; }
+.rm-conflict-site small { font-size: 11px; color: #adc2d7; }
