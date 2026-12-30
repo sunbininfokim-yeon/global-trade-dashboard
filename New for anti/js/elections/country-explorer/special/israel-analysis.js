@@ -1,8 +1,9 @@
 import { escapeHtml } from '../../ui.js';
-import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js?v=2';
+import { canCalculate, dayAge, koreaToday, seatPolls, selectedSeatSum, sourceHref } from '../../data/israel-analysis.js?v=3';
 import { koreanText, partyProfile, personProfile, groupingGroups, groupSeatSummary, presetSeatSum, selectionRelationships } from '../../data/israel-context.js?v=3';
 
-import { israelStabilityHtml } from './israel-analysis.stability.js';
+import { israelStabilityHtml } from './israel-analysis.stability.js?v=2';
+import { israelOutlookHtml } from './israel-analysis.outlook.js';
 import { israelGovernmentHtml } from './israel-analysis.government.js?v=2';
 import { israelResultsHtml } from './israel-analysis.results.js';
 import { weeklySeatRows } from '../../data/israel-trend.js?v=2';
@@ -100,7 +101,7 @@ export const israelAnalysisHtml = (board, { pollId = null, days = null, selected
             <small>${value.pct == null ? '비율 미확인' : value.pct < 3.25 ? `보도상 봉쇄선 3.25%보다 ${(3.25 - value.pct).toFixed(2)}%p 낮음` : '보도상 봉쇄선 이상'} · 의석 역산 없음</small><footer>${sourceLinks(board,p.sourceIds)}</footer></article>`;
     };
     return `<section class="israel-analysis">
-        ${israelStabilityHtml(board.government_stability)}
+        ${israelStabilityHtml(board.government_stability, israelOutlookHtml(board.government_outlook, today))}
         ${board.government_stability ? '<details id="israel-formation-archive" class="israel-history" data-israel-details="formation-archive"><summary><span>12월 6일 구성 통보·신임 대기 기록</span><small>당시 상태 보존 · 현재 출범 상태와 구분</small></summary>' : ''}
         ${israelGovernmentHtml(board.government_formation)}
         ${board.government_stability ? '</details>' : ''}
@@ -164,7 +165,7 @@ export const mountIsraelAnalysis = (root, result, { today = koreaToday() } = {})
     root.closest('.elections-modal-host')?.classList.add('israel-analysis-host');
     const state = { days: null, pollId: null, selected: [], presetId: null, grouping: 'cooperation', relationFilter: 'all', cooperationAnchor: 'k26:עם', today };
     const css = document.createElement('link');
-    css.rel='stylesheet'; css.href=new URL('./israel-analysis.css',import.meta.url).href;
+    css.rel='stylesheet'; css.href=new URL('./israel-analysis.css?v=2',import.meta.url).href;
     if (!document.querySelector('link[data-israel-style]')) {css.dataset.israelStyle='1';document.head.append(css);}
     const render = (focusSelector = null) => {
         const detailKey = (el) => el.dataset.israelDetails || el.querySelector('summary')?.textContent;
