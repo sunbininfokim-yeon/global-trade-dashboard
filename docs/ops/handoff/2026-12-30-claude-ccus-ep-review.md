@@ -42,3 +42,10 @@
 - 자원 모니터 › CCU · CO₂ 활용. CCUS 기록 42건을 사용처로 나눴다: EOR 14, EGR 1, 공정 재투입 1, 저장 전용 20, 용도 미확인 6. 제품 전환은 아직 수록한 사례가 없다. 근거 주소는 `ccus_ep/co2_use.json`.
 - 사용처 근거는 검색 결과에 나온 EPA·주정부 문서 내용으로 확인했다. 원문 대조가 필요하다(`www.epa.gov`, `www.saskatchewan.ca`).
 - 노르웨이 해양청 대조는 `claude/norway-fields-sodir` 세션이 맡는다. 그 세션은 `resource-monitor-ccus.js`, `resource-monitor-study.js`를 고치지 않는다.
+
+## CCU 제품 전환 대표 사례 (같은 날 추가)
+
+- `ccus_ep/ccu.json`에 제품 전환 9건, 온실 직접 공급 2건을 넣었다. 대표 사례이며 전체 목록이 아니다.
+- 시설 좌표를 찾지 못해 도시 대표점(GeoNames)을 속 빈 점으로 그린다. O.C.O는 공장이 3곳이라 지도에 찍지 않았다.
+- 값은 대부분 설비 용량이다. 검색 결과 내용으로 확인했고 원문 대조와 시설 좌표가 남아 있다.
+- 다음 후보는 한국과 일본이다. 미국 Searles Valley는 공식 수치를 확인하지 못해 뺐다.

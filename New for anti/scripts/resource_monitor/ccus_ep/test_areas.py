@@ -43,6 +43,16 @@ class WellEvidence(unittest.TestCase):
         self.assertEqual(self.rows['포항제철소 CO₂ 재투입 실증']['co2']['use'],'process')
         self.assertEqual(self.rows['30-30 Gas Plant']['co2']['use'],'unknown')
 
+    def test_ccu_projects(self):
+        rows=[a for a in self.data['areas'] if 'output' in a]
+        self.assertEqual(sum(a['co2']['use']=='product' for a in rows),9)
+        for a in rows:
+            # Capacity must never read as a result, nor a city point as a plant.
+            self.assertNotIn('metric',a)
+            self.assertIn(a['output']['kind'],('설비 용량','실적','사업자가 밝힌 연간 공급 규모'))
+            if a.get('pos'):
+                self.assertTrue(a['approx'] and '시설 위치 아님' in a['basis'],a['id'])
+
     def test_month(self):
         d=packet(self.data,'2026-12')
         self.assertIn('34/10-56 S',[a['name'] for a in d['candidates']])
