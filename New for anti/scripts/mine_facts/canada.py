@@ -23,7 +23,7 @@ import search
 import store
 
 TOP = 5
-SK = "https://gis.saskatchewan.ca/egis/rest/services/economy/Petroleum/MapServer"
+SK = "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
 BC = "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_mineral_tenure/MapServer/14"
 BC_RECORD = "5355cb39-2394-41ad-9734-5254bd096106"
 GONE = re.compile(r"aband|cancel|plug|reclaim|dry|expired|not drilled", re.I)
@@ -64,9 +64,10 @@ def counts(layer, place, operator, status):
 
 
 def saskatchewan():
-    licence = str(get(SK + "/info/iteminfo", f="pjson").get("licenseInfo") or "")
-    if "Unrestricted_Use" not in licence and "Unrestricted Use" not in licence:
-        raise RuntimeError(f"licence is now: {licence[:200]}")
+    info = get(SK + "/info/iteminfo", f="pjson")
+    licence = " ".join(str(info.get(k) or "") for k in ("licenseInfo", "accessInformation", "description"))
+    if not re.search(r"Standard[ _]Unrestricted[ _]Use", licence, re.I):
+        raise RuntimeError(f"licence is now: {json.dumps(info)[:700]}")
     out = Counter()
     for layer in get(SK, f="json")["layers"]:
         if not re.fullmatch(r"(?i)(?:non )?vertical wells", layer["name"].strip()):
