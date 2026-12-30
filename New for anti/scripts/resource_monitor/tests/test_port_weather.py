@@ -599,7 +599,12 @@ class GlobalActivityTests(unittest.TestCase):
         previous = {
             "p": dict(iso="BRA", activity=dict(revision="same", end="2026-12-01"))
         }
-        series = dict(history=[[7, 0, 0]] * 3, weeks=[[7, 0, 0]] * 9, end="2026-12-18")
+        series = dict(
+            history=[[7, 0, 0]] * 3,
+            weeks=[[7, 0, 0]] * 9,
+            daily=[1] * 35,
+            end="2026-12-18",
+        )
         now = datetime(2026, 12, 29, tzinfo=timezone.utc)
         with (
             patch.object(ev, "download", download),
@@ -1031,7 +1036,8 @@ class CoverageTest(unittest.TestCase):
 
         old = {
             "port154": dict(
-                iso="CHN", activity=dict(revision="r", flow={}, end="2026-12-18")
+                iso="CHN",
+                activity=dict(revision="r", flow={}, daily=[], end="2026-12-18"),
             )
         }
         ports = {"port154": dict(iso="CHN")}

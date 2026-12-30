@@ -28,7 +28,9 @@ on:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/country_ports.py'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/resource_ports.py'
       - 'New for anti/scripts/resource_monitor/port_weather.py'
+      - 'New for anti/scripts/resource_monitor/port_score.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_score.py'
       - 'tests/resource-monitor/port-weather.test.cjs'
       - '.github/workflows/country_ports.yml'
 
@@ -53,6 +55,7 @@ jobs:
       - name: Verify weather rules, units, time windows and port links
         run: |
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_score.py)
           node --test tests/resource-monitor/port-weather.test.cjs
       - name: Recover last bulk anchorage sample
         if: github.event_name != 'pull_request'
@@ -68,15 +71,29 @@ jobs:
           PORT_ANCHOR_SAMPLE: ${{ runner.temp }}/port-samples/anchors.json
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: python -B 'New for anti/scripts/resource_monitor/port_weather.py'
+      # How often earlier forecasts came true. Never holds back the forecast itself.
+      - name: Score earlier forecasts
+        id: score
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python -B 'New for anti/scripts/resource_monitor/port_score.py'
       - name: Publish forecast only
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add 'New for anti/public/data/port_weather_v1.json'
+          if [ "${{ steps.score.outcome }}" = success ]; then
+            git add 'New for anti/public/data/port_score_v1.json' 'New for anti/scripts/resource_monitor/port_score_state.json'
+          fi
           git diff --cached --quiet && exit 0
           git commit -m "chore: refresh bulk port weather"
           bash tools/ops/git_push_retry.sh
+      - name: Report a failed score
+        if: github.event_name != 'pull_request' && steps.score.outcome == 'failure'
+        run: |
+          echo "::error::port_score.py failed; the forecast was published without new scores"
+          exit 1
 
   collect:
     if: github.event_name == 'pull_request' || github.event.schedule == '37 20 * * 0' || (github.event_name == 'workflow_dispatch' && !inputs.weather_only)
