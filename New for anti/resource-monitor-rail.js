@@ -10,11 +10,12 @@
 // Anything from a page nobody opened is marked 원문 미확인 and has no figures.
 (() => {
     const DIR = '/public/data/resource_rail';
+    // Kept off the colours of the gas, port and mine points the lines run past.
     const COLOR = {
-        east: [96, 165, 250], west: [52, 211, 153], south: [251, 146, 60],
-        'af-south': [251, 146, 60], 'af-central': [96, 165, 250], 'af-west': [52, 211, 153],
-        cn: [96, 165, 250], mn: [251, 146, 60], 'au-pilbara': [251, 146, 60], 'au-qld': [96, 165, 250], 'au-nsw': [52, 211, 153],
-        'br-north': [52, 211, 153], 'br-southeast': [251, 146, 60],
+        east: [192, 132, 252], west: [52, 211, 153], south: [244, 114, 182],
+        'af-south': [244, 114, 182], 'af-central': [192, 132, 252], 'af-west': [52, 211, 153],
+        cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
+        'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
     const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트' };
     const LAYER = 'resource-monitor-rail';

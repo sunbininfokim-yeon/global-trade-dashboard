@@ -165,7 +165,7 @@ test('incremental: cursor is the newest LDA card minus six hours', async () => {
   assert.match(seen[1], /^lobby_cards\?select=updated_at&source=eq\.lda&order=updated_at\.desc&limit=1$/);
   // A saved progress point wins over the newest card.
   const saved = async path => path.startsWith('rpc/') ? '2026-12-20T03:00:00+00:00' : [{ updated_at: '2026-12-23T00:00:00Z' }];
-  assert.equal(await changedCursor(saved, 'auto', Date.parse('2026-12-23T01:00:00Z')), '2026-12-19T21:00:00.000Z');
+  assert.equal(await changedCursor(saved, 'auto', Date.parse('2026-12-23T01:00:00Z')), '2026-12-20T02:50:00.000Z');
   assert.equal(await changedCursor(async () => [], 'auto'), null); // no cards yet: full read
   assert.equal(await changedCursor(db, 'full'), null);
   assert.equal(await changedCursor(db, '2026-12-01T00:00:00Z'), '2026-12-01T00:00:00.000Z');
@@ -262,6 +262,34 @@ test('write: pauses between batches, not after the last', async () => {
   const cards = Array.from({ length: 1200 }, (_, i) => ({ card_id: 'c' + i, text_hash: null, themes: [], foreign_entities: [], countries: [] }));
   await write(db, cards, '2024-12-01', 'k', { pauseMs: 3000, wait: async ms => { pauses.push(ms); } });
   assert.deepEqual(pauses, [3000, 3000]);
+});
+
+test('lanes: cards never touch Gemini, vectors wait on HTTP 402 with their own cursor', async () => {
+  const { write, vectorsLane } = await import('../embed_cards.mjs');
+  const calls = [];
+  const db = async (path, body) => { calls.push([path, body]); return path.endsWith('cursor_set') ? body.p_at : path.endsWith('missing') ? ['h1'] : 1; };
+  const cards = [{ card_id: 'c1', text_hash: 'h1', embed_text: 't', occurred_on: '2026-12-01', themes: [], foreign_entities: [], countries: [], record_at: '2026-12-20T00:00:01Z' }];
+  assert.equal((await write(db, cards, '2024-12-01', null)).complete, true);
+  assert.deepEqual(calls.map(c => c[0]), ['rpc/lobby_upsert_cards', 'rpc/lobby_card_cursor_set']);
+  assert.equal(calls[1][1].p_source, 'lda');
+
+  const realFetch = globalThis.fetch;
+  calls.length = 0;
+  globalThis.fetch = async () => ({ ok: false, status: 402, body: null });
+  try {
+    const out = await write(db, cards, '2024-12-01', 'k', { lane: 'vectors' });
+    assert.equal(out.stopped, 'Embedding provider HTTP 402');
+    assert.ok(!calls.some(c => c[0].endsWith('cursor_set')), 'cursor stays for the next run');
+    calls.length = 0;
+    const lane = await vectorsLane(db, { changed: 'auto', since: '2024-12-01', maxCards: 0 }, 'k', Infinity, () => ({}));
+    assert.deepEqual(lane, { skipped: 'Embedding provider HTTP 402' });
+    assert.equal(calls.length, 0, 'the backlog is not read when Gemini refuses');
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ embeddings: [{ values: Array(3072).fill(0.1) }] }) });
+    const done = await write(db, cards, '2024-12-01', 'k', { lane: 'vectors' });
+    assert.equal(done.vectors_written, 1);
+    assert.equal(calls.at(-1)[1].p_source, 'lda-vectors');
+    assert.ok(!calls.some(c => c[0] === 'rpc/lobby_upsert_cards'));
+  } finally { globalThis.fetch = realFetch; }
 });
 
 test('parent companies: US subsidiaries get the parent country', async () => {

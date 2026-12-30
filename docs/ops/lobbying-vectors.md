@@ -169,3 +169,13 @@ LOBBYING DB 정리를 맡아 줘. 먼저 docs/ops/lobbying-vectors.md, docs/ops/
 - 2안을 권할 조건: 1안이 모두 적용되고 일주일 뒤에도 (a) Disk IO 경고 메일이 다시 오거나,
   (b) 정기 작업이 DB 시간 초과(HTTP 500)로 계속 실패하거나, (c) 검색 첫 조회가 자주 8초를 넘길 때.
   Gemini `HTTP 402`(선불 크레딧 소진)는 DB 등급과 무관하다.
+
+## 수집 먼저, 분류·벡터는 나중 (2026-12-30, 사용자)
+
+- **수집** (`lobbying_policy_refresh.yml`): 출처를 하나씩 순서대로(`max-parallel: 1`), 요청 간 4.5초(분당 약 13회,
+  LDA 익명 한도 15회 이내), 저장마다 2초 쉼(`LOBBYING_COMMIT_PAUSE`), DB 5xx 는 5·10·20초 뒤 재시도.
+- **구조화(Gemini)** 는 정기 실행에서 뺐다. 크레딧 충전 뒤 `structure` 의 `if` 에 schedule 조건을 되돌린다.
+- **카드와 벡터는 따로 간다**: 카드(주제·국가·기관은 규칙)는 Gemini 없이 저장하고, 벡터는 별도 진행 지점
+  `lobby_card_cursor.source = 'lda-vectors'` 를 쓴다. `HTTP 402` 면 벡터만 기다리고 실행에는 경고가 남는다.
+  한 번에 LDA 카드 3만 장까지 읽는다.
+- **저장 한도**: 수집기는 DB 6GB 에서 스스로 멈춘다 (2026-12-30 현재 5.2GB, 2025년 신고 백필 중).

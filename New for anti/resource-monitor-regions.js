@@ -6,18 +6,17 @@
 // Counts only. Output years and bases differ by facility, so nothing is summed.
 (() => {
     const R = window.ResourceMonitorProvinces;
-    // Countries with the grouped view. Any country with outlines works; add its ISO3.
-    const ON = new Set(['RUS', 'USA', 'CHN', 'CAN', 'IND', 'ZAF']);
     const OUT = '__out'; // has a point, inside no province (mostly offshore)
     const NONE = '__none'; // no coordinates
     const BINS = [1, 5, 20, 50, 100];
-    // Dark enough for the facility points on top: coal is grey and steel is light blue.
-    const FILL = [[30, 46, 74, 230], [30, 58, 104, 230], [31, 70, 134, 230], [34, 84, 164, 230], [42, 102, 196, 230]];
+    // Greys: every colour on this map belongs to a kind of point or line.
+    const FILL = [[40, 50, 68, 240], [52, 64, 86, 240], [65, 79, 105, 240], [79, 95, 124, 240], [94, 112, 144, 240]];
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = (n) => n.toLocaleString('ko-KR');
 
-    const enabled = (iso) => ON.has(iso) && !!R && (R.ready(iso) || !R.settled(iso));
-    const ready = (iso) => ON.has(iso) && !!R && R.ready(iso);
+    // Every country with outlines (resource_provinces/index.json).
+    const enabled = (iso) => !!R && (R.ready(iso) || !R.settled(iso));
+    const ready = (iso) => !!R && R.ready(iso);
 
     const boxes = new Map(); // iso -> [{ code, geometry, box }]
     const provinces = (iso) => {

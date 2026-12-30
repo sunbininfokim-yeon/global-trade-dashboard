@@ -484,3 +484,10 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-capture th,.rm-capture td { padding:5px 2px; text-align:right; border-bottom:1px solid #93a7ad55; }
 .rm-capture td:first-child,.rm-capture th:first-child { text-align:left; }
 .rm-capture a { color:inherit; text-decoration:underline; }
+.rm-score { margin:0 0 12px; padding:9px 10px; border:1px solid var(--port-edge); border-radius:7px; font-size:12px; line-height:1.5; }
+.rm-score summary { cursor:pointer; color:#7dd3fc; font-weight:600; }
+.rm-score > b { display:block; margin:12px 0 4px; color:#f4f8ff; }
+.rm-score p { margin:5px 0; }
+.rm-score small { display:block; margin-top:4px; color:var(--port-muted); font-size:11px; }
+:is(.rm-score,.rm-port-card) .rm-metrics { table-layout:fixed; }
+:is(.rm-score,.rm-port-card) .rm-metrics :is(th,td) { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }

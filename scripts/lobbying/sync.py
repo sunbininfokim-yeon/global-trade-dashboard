@@ -28,6 +28,8 @@ LDA = 'https://lda.gov/api/v1/filings/'
 # per year of raw records. Collection starts at filing year 2021 (user, 2026-12-10).
 LDA_FIRST_FILING_YEAR = 2021
 LDA_CURSOR_VERSION = 2
+# Seconds of rest after each commit: the database's disk IO budget is small.
+COMMIT_PAUSE = float(os.environ.get('LOBBYING_COMMIT_PAUSE', 0))
 
 
 class OfficialRedirects(HTTPRedirectHandler):
@@ -74,13 +76,19 @@ class Database:
     def request(self, path, body=None):
         req = Request(self.base+path, data=json.dumps(body).encode() if body is not None else None,
                       headers=self.headers, method='POST' if body is not None else 'GET')
-        try:
-            with urlopen(req, timeout=90) as response:
-                data = response.read(8_000_000)
-                return json.loads(data) if data else None
-        except HTTPError as error:
-            # Never print response bodies that might contain database values or credentials.
-            raise RuntimeError(f'Database HTTP {error.code}') from None
+        for attempt in range(4):
+            try:
+                with urlopen(req, timeout=90) as response:
+                    data = response.read(8_000_000)
+                    return json.loads(data) if data else None
+            except HTTPError as error:
+                # A statement timeout (500) is rolled back whole and every call
+                # here is an upsert or a lease renewal, so it is safe to repeat.
+                if error.code in (500, 502, 503, 504) and attempt < 3:
+                    time.sleep(5 * 2**attempt)
+                    continue
+                # Never print response bodies that might contain database values or credentials.
+                raise RuntimeError(f'Database HTTP {error.code}') from None
 
     def rpc(self, name, **kwargs):
         return self.request('rpc/'+name, kwargs)
@@ -101,8 +109,10 @@ def next_lda_url(value, filters=None):
 
 
 def commit(db, stream, owner, records, cursor, expected=None, complete=False):
-    return db.rpc('lobby_commit_batch', p_stream=stream, p_owner=owner, p_records=records,
-                  p_cursor=cursor, p_expected=expected, p_complete=complete)
+    result = db.rpc('lobby_commit_batch', p_stream=stream, p_owner=owner, p_records=records,
+                    p_cursor=cursor, p_expected=expected, p_complete=complete)
+    time.sleep(COMMIT_PAUSE)
+    return result
 
 
 def run_stream(db, name, work):
