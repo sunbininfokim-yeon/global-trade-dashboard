@@ -3,7 +3,7 @@
   "Candidate feeds for scripts/commodity_reports, checked by tools/ops/feed_probe.py on an Actions runner. Guesses until a run says otherwise; a URL listed here is not an endorsement.",
   "2026-12-26: WASDE and World Bank CMO files for scripts/commodity_outlooks/wasde_cmo_outlook.py. The January WASDE answers 200 with a not-yet-available page until its release.",
   "2026-12-26: cn_export_controls = MOFCOM/tariff-commission/customs list pages for scripts/export_controls/watch.py (one site at a time, 6 s apart); us_china_src = government originals for the US-China card, read with `text`.",
-  "2026-12-30: mofcom_gg_2026 / aqygzj_home / mof_gss_tariff re-run to look for follow-ups to 2026年第58号 (ends 2027-01-10) while the watch PR is unmerged."
+  "2026-12-30: mofcom_gg_2026 / aqygzj_home / mof_gss_tariff re-run to look for follow-ups to 2026年第58号 (ends 2027-01-10) while the watch PR is unmerged. Result: no new export-control notice after 2026-12-14 (68号); tariff commission posted the 2027 tariff schedule (12-28), nothing US-specific."
  ],
  "targets": [
   {
@@ -40,7 +40,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 12
+   "samples": 12,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -75,7 +76,8 @@
    "discover": false,
    "link_re": "/art/20\\d\\d/art_[0-9a-f]+\\.html",
    "link_text": true,
-   "samples": 12
+   "samples": 12,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
@@ -110,7 +112,8 @@
    "discover": false,
    "link_re": "\\.htm",
    "link_text": true,
-   "samples": 12
+   "samples": 12,
+   "skip": true
   },
   {
    "group": "cn_export_controls",
