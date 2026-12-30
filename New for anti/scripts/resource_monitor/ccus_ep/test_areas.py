@@ -7,7 +7,7 @@ import json
 class WellEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data=json.loads((APP/'public/data/resource_monitor/ccus_ep.json').read_text())
+        cls.data=json.loads((APP/'public/data/ccus_ep.json').read_text())
         cls.rows={a['name']:a for a in cls.data['areas']}
 
     def test_closed_bore_can_have_positive_result(self):

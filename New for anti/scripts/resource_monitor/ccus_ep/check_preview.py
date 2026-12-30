@@ -87,6 +87,10 @@ with sync_playwright() as pw:
                 assert page.locator("#feed article").count() == page.evaluate("data.sources.length")
                 page.select_option("[data-month]", "2026-12")
                 assert "2026-05-08 시추 허가" in page.inner_text("#feed")
+                with page.expect_download() as download:
+                    page.locator('[data-month-draft]').click()
+                report=download.value.path().read_text(encoding="utf8")
+                assert "2026-11" in report and "2026-05-08" in report and "Rav" in report
                 page.select_option("[data-topic]", "ccus")
                 assert 'Northern Lights' in page.inner_text('#feed')
                 assert 'Rav' not in page.inner_text('#feed')

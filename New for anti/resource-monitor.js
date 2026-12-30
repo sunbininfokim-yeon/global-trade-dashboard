@@ -37,8 +37,18 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
-    const CC = window.ResourceMonitorCCUS;
-    const study = window.ResourceStudy;
+    let CC, study, loadingStudy;
+    const loadStudy = () => loadingStudy ||= Promise.all([
+        import('./resource-monitor-study.js?v=3'),
+        import('./resource-monitor-ccus.js?v=5')
+    ]).then(() => {
+        study = window.ResourceStudy;
+        CC = window.ResourceMonitorCCUS;
+        return CC.load();
+    }).catch(error => {
+        loadingStudy = null;
+        console.error('[Resource monitor] CCUS', error);
+    });
     const A = window.CommodityArticles; // every article and report, in the right pane
     const Z = window.ResourceMonitorSanctions;
     const D = window.ResourceMonitorWorld; // points and lanes of the world views
@@ -2176,7 +2186,11 @@
             return;
         }
         if (!host.isActive()) return;
-        for (const m of [N, F, Z, CC]) if (m && !m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
+        if (!CC?.ready()) loadStudy().then(() => {
+            if (host.isActive() && CC?.ready()) { ui.keepScroll = true; renderPanel(); }
+            if (!CC?.ready()) loadingStudy = null;
+        });
+        for (const m of [N, F, Z]) if (!m.ready()) m.load().then(() => { if (host.isActive()) { ui.keepScroll = true; renderPanel(); } });
         refreshWeather();
         if (!conflictCountries) {
             fetch('/public/data/africa_conflicts_v1.json', { cache: 'no-cache' })

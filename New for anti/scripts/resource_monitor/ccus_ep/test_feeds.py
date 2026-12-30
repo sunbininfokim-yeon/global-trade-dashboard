@@ -11,7 +11,7 @@ from monthly import packet, APP
 class Checks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((APP/'public/data/resource_monitor/ccus_ep.json').read_text())
+        cls.doc = json.loads((APP/'public/data/ccus_ep.json').read_text())
         cls.lookup = {s['id']:s for s in cls.doc['sources']}
 
     def test_archive(self):

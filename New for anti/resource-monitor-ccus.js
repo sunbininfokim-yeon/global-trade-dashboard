@@ -7,20 +7,50 @@
         window.ResourceStudy?.install(d);
         failed = false;
     };
-    const load = () => pending ||= fetch('/public/data/resource_monitor/ccus_ep.json', {cache:'no-cache'})
+    const load = () => pending ||= fetch('/public/data/ccus_ep.json', {cache:'no-cache'})
         .then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(install)
         .catch(e => { failed = true; pending = null; console.error('[CCUS]', e); });
     const link = (r, title) => `<a href="${/^https:\/\//.test(r.url) ? esc(r.url) : '#'}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+    const permitsOf = r => (r.permits || []).map(id=>data.sources.find(x=>x.id===id)).filter(Boolean);
+    const permitLabel = p => p.date+' 시추 허가 · '+p.wells.join(', ');
     const source = r => `<article class="rm-small">
         <div class="rm-dim">${esc(regions[r.region] || r.region)} · ${esc(r.agency)} · ${esc(r.kind)} · ${esc(r.date || '상시 자료')}</div>
         ${link(r, r.title_ko || r.title)}
         ${r.period ? `<div>실적 기간 · ${esc(r.period)}</div>` : ''}
         ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
-        ${(r.permits || []).map(id=>data.sources.find(x=>x.id===id)).filter(Boolean)
-            .map(p=>`<div>${link(p, p.date+' 시추 허가 · '+p.wells.join(', '))}</div>`).join('')}</article>`;
+        ${permitsOf(r).map(p=>`<div>${link(p, permitLabel(p))}</div>`).join('')}</article>`;
     const monthOf = r => r.date?.slice(0,7) || '상시 자료';
     const topics = {all:'전체 주제', ccus:'포집·운송·저장·활용', ep:'탐사·생산', policy:'정책·규제', outlook:'에너지 전망'};
     const regions = {USA:'미국',AUS:'호주',NOR:'노르웨이',GBR:'영국',BRA:'브라질',CAN:'캐나다',IDN:'인도네시아',MYS:'말레이시아',JPN:'일본',KOR:'한국',EU:'EU','세계':'세계'};
+    const draft = (month,topic,region,rows) => {
+        if (!/^\d{4}-\d{2}$/.test(month)) return '<p class="rm-small">자료 기준 월을 선택하면 월보 초안을 내려받을 수 있습니다.</p>';
+        if (!rows.length) return '<p class="rm-small">선택한 조건에 해당하는 자료가 없습니다.</p>';
+        const name = region==='all'?'전체 지역':regions[region];
+        const lines = [`# ${month} CCUS · 석유가스 월보 초안`, '',
+            `${name} · ${topics[topic]} · 기준 월 자료 ${rows.length}건`, '',
+            '발표·행사 등 자료 기준 월로 선정했습니다. 관련 시추 허가는 참고 자료로 첨부합니다.', ''];
+        // Agency titles and summaries may contain literal Markdown or HTML.
+        const plain = v => esc(String(v).replace(/\s+/g,' ').trim()).replace(/([\\*`_{}[\]~|])/g,'\\$1');
+        const cite = (r,label) => /^https:\/\//.test(r.url)
+            ? `[${plain(label)}](<${r.url.replace(/[<>\s]/g,encodeURIComponent)}>)` : plain(label);
+        for (const [key,label] of Object.entries(topics)) {
+            const records = rows.filter(r=>r.topic===key);
+            if (!records.length) continue;
+            lines.push(`## ${label} · ${records.length}건`, '');
+            for (const r of records) {
+                lines.push(`### ${cite(r,r.title_ko || r.title)}`, '',
+                    [r.date,regions[r.region]||r.region,r.agency,r.kind].map(plain).join(' · '), '');
+                if (r.period) lines.push('실적 기간　'+plain(r.period),'');
+                if (r.summary) lines.push(plain(r.summary),'');
+                if (r.availability_pct!=null) lines.push('포집 설비 가용률 '+r.availability_pct+'%','');
+                if (r.emissions_tCO2_GWh!=null) lines.push('배출 강도 '+r.emissions_tCO2_GWh+' tCO₂/GWh','');
+                if (r.operating_note) lines.push(plain(r.operating_note),'');
+                for (const permit of permitsOf(r)) lines.push(cite(permit,permitLabel(permit)),'');
+            }
+        }
+        const filename=`ccus-ep-${month}-${region}-${topic}.md`;
+        return `<a class="rm-link" data-month-draft download="${esc(filename)}" href="data:text/markdown;charset=utf-8,${encodeURIComponent(lines.join('\n'))}">월보 초안 내려받기 · ${rows.length}건 (.md)</a>`;
+    };
     const results = (month,topic,region='all') => {
         const rows = data.sources.filter(r => (region==='all'||r.region===region) && (month==='all'||monthOf(r)===month) && (topic==='all'||topic===r.topic));
         const groups = new Map();
@@ -30,6 +60,7 @@
             groups.get(key).push(r);
         }
         return `<p class="rm-small rm-dim">자료 ${rows.length}건 · 발표와 실적 기간은 다를 수 있습니다.</p>` +
+            draft(month,topic,region,rows) +
             [...groups].map(([key,group],i)=>`<details class="rm-refs" ${i===0?'open':''}><summary>${esc(key)} · ${group.length}건</summary>${group.map(source).join('')}</details>`).join('');
     };
     const library = () => {
@@ -69,6 +100,7 @@
         const links = Object.entries(data.sites).map(([id,s]) =>
             `<p><button type="button" class="rm-link" data-rm-study="${esc(id)}">${esc(s.iso)} · ${label(s)}</button> <small>${esc(s.theme)}</small></p>`).join('');
         return `${data.areas?.length && window.ResourceStudy?'<button class="ec-filter" type="button" data-area-open>세계 탐사·저장 지도</button>':''}
+            <p class="rm-small"><a class="rm-link" href="/policy-ccus.html">정책 자료와 월보</a> · <a class="rm-link" href="/energy-carbon.html">탄소 · 배출권</a></p>
             <details class="rm-refs rm-ccus"><summary>CCUS · E&amp;P 연구 자료</summary>
             <h4>시설별 실적과 근거</h4>${links}
             <h4>기관 보고서 · 정책 · 속보</h4>${library()}

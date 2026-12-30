@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 app = Path(__file__).resolve().parents[3]
 files = re.findall(r'<script src="(resource-monitor[^"?]*\.js)', (app/'index.html').read_text())
-sites = json.loads((app/'public/data/resource_monitor/ccus_ep.json').read_text())['sites']
+sites = json.loads((app/'public/data/ccus_ep.json').read_text())['sites']
 
 
 def route(req):
@@ -42,6 +42,9 @@ with sync_playwright() as pw:
           {get:(obj,key)=>obj[key]||function(){}});
         await ResourceMonitor.mount(stub);
     }""")
+    p.wait_for_selector('[data-area-open]')
+    assert p.locator('a[href="/policy-ccus.html"]').count()==1
+    assert p.locator('a[href="/energy-carbon.html"]').count()==1
     p.click('[data-area-open]')
     assert '359,839.7' in p.inner_text('.rm-study-detail')
     p.select_option('[data-area-filter="country"]','KOR')
@@ -75,6 +78,19 @@ with sync_playwright() as pw:
     assert p.locator('article').count()==3
     p.select_option('[data-month]','2024-05')
     assert p.locator('article').count()==1 and '지하수' in p.inner_text('[data-results]')
+    with p.expect_download() as download:
+        p.click('[data-month-draft]')
+    doc=download.value
+    assert doc.suggested_filename=='ccus-ep-2024-05-AUS-ccus.md'
+    raw=doc.path().read_text(encoding='utf8')
+    assert '지하수' in raw and 'https://' in raw and '스카버러' not in raw
+    p.select_option('[data-region]','CAN')
+    assert not p.locator('[data-month-draft]').count()
+    p.select_option('[data-month]','2026-07')
+    with p.expect_download() as download:
+        p.click('[data-month-draft]')
+    july=download.value.path().read_text(encoding='utf8')
+    assert '2026-Q2' in july and '정기 정비' in july and '2026-Q3' not in july
     p.goto('https://local.test/energy-carbon.html')
     p.wait_for_selector('[data-market="eua"]')
     p.click('[data-market="kau"]')

@@ -8,7 +8,7 @@ class International(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = APP / 'public/data/resource_monitor'
-        cls.doc = json.loads((root/'ccus_ep.json').read_text())
+        cls.doc = json.loads((root.parent/'ccus_ep.json').read_text())
         cls.areas = {a['id']:a for a in cls.doc['areas']}
         cls.points = {p[0]:p for k in ('oil_gas','power') for p in json.loads((root/'points'/(k+'.json')).read_text())}
 

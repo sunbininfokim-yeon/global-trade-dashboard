@@ -42,7 +42,7 @@
     }
     window.EnergyCarbon={mount};
     const host=document.querySelector('[data-energy-carbon]');
-    if(host)fetch('/public/data/resource_monitor/ccus_ep.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
+    if(host)fetch('/public/data/ccus_ep.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
         .then(d=>{mount(host,d);window.ResourceStudy.install(d);document.querySelector('#carbon-impact').innerHTML=window.ResourceStudy.impact();})
         .catch(()=>{host.textContent='탄소시장 자료를 불러오지 못했습니다.';});
 })();

@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[2]
 DATA = APP / 'public/data/resource_monitor'
-OUT = DATA / 'ccus_ep.json'
+OUT = DATA.parent / 'ccus_ep.json'
 SODIR = ('https://factpages.sodir.no/public?/Factpages/external/tableview/field_production_monthly'
          '&rs:Command=Render&rc:Toolbar=false&rc:Parameters=f&IpAddress=not_used&CultureCode=en&rs:Format=CSV&Top100=false')
 BD = 'gcpt:L100000100176'

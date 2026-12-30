@@ -109,7 +109,7 @@ if __name__=='__main__':
     parser.add_argument('month')
     parser.add_argument('destination', type=Path)
     args = parser.parse_args()
-    doc = json.loads((APP/'public/data/resource_monitor/ccus_ep.json').read_text())
+    doc = json.loads((APP/'public/data/ccus_ep.json').read_text())
     part = packet(doc, args.month)
     args.destination.mkdir(exist_ok=True,parents=True)
     path = args.destination / ('ccus-ep-'+args.month)
