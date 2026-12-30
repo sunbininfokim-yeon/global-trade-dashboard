@@ -1,14 +1,14 @@
 {
   "schema_version": "macro-monitor-v1",
   "engine_version": "0.31.0",
-  "generated_at": "2026-12-29T02:36:28Z",
+  "generated_at": "2026-12-30T00:58:02Z",
   "source": {
     "kind": "hybrid_live",
     "quality": "partial_live",
-    "live_ok": 87,
-    "live_fail": 3,
-    "note": "실데이터 오버레이 87건: Yahoo + Worker FRED latest + BOK + Wikipedia 신용등급 + QRA 엔진. ISM PMI·CDS 스킵. FedWatch는 CME 사이트 스크래핑 금지(ToS/IP 차단) — FF 선물 정산가 기반 자체 스코어링 예정. KOSIS 미사용. BOJ는 Time-Series Search CSV 매핑 예정.",
-    "fetched_at": "2026-12-29T02:36:28Z",
+    "live_ok": 22,
+    "live_fail": 68,
+    "note": "실데이터 오버레이 22건: Yahoo + Worker FRED latest + BOK + Wikipedia 신용등급 + QRA 엔진. ISM PMI·CDS 스킵. FedWatch는 CME 사이트 스크래핑 금지(ToS/IP 차단) — FF 선물 정산가 기반 자체 스코어링 예정. KOSIS 미사용. BOJ는 Time-Series Search CSV 매핑 예정.",
+    "fetched_at": "2026-12-30T00:58:02Z",
     "backends": [
       "yahoo_chart",
       "fred_worker_latest",
@@ -2413,7 +2413,7 @@
             "id": "net_liquidity",
             "label_ko": "순유동성",
             "display": "5.9T",
-            "value": 5.856839,
+            "value": 5.856964,
             "unit": "tn_usd",
             "change_1m_pct": 1.0,
             "change_1y_pct": 1.66,
@@ -2476,13 +2476,13 @@
             "id": "on_rrp",
             "label_ko": "역레포(ON RRP)",
             "display": "0.45B",
-            "value": 0.85,
+            "value": 0.725,
             "unit": "bn_usd",
             "change_1m_pct": -79.08,
             "change_1y_pct": 48.79,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": "잔고 감소 → 시중 유동성 증가 해석",
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "fred_worker:RRPONTTLD",
             "data_status": "live_latest",
@@ -2985,9 +2985,9 @@
             "unit": "%",
             "change_1m_pct": -0.67,
             "change_1y_pct": 1.15,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": null,
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:EFFR",
             "data_status": "live_latest",
@@ -3017,9 +3017,9 @@
             "unit": "%",
             "change_1m_pct": -1.7,
             "change_1y_pct": 1.97,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": null,
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:SOFR",
             "data_status": "live_latest",
@@ -3028,15 +3028,15 @@
           {
             "id": "bond_3m",
             "label_ko": "3개월 국채",
-            "display": "4.46%",
-            "value": 4.46,
+            "display": "4.50%",
+            "value": 4.5,
             "unit": "%",
             "change_1m_pct": 0.42,
             "change_1y_pct": -0.21,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": "시장 수익률 (TB3MS/DGS3MO) — SOMA 보유와 별개",
             "chart_type": "line",
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:DGS3MO",
             "data_status": "live_latest"
@@ -3049,10 +3049,10 @@
             "unit": "%",
             "change_1m_pct": 1.39,
             "change_1y_pct": -0.08,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:DGS2",
             "data_status": "live_latest"
@@ -3065,10 +3065,10 @@
             "unit": "%",
             "change_1m_pct": 0.81,
             "change_1y_pct": 5.39,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:DGS10",
             "data_status": "live"
@@ -3081,9 +3081,9 @@
             "unit": "%",
             "change_1m_pct": -1.02,
             "change_1y_pct": -6.26,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": "10Y TIPS — 밸류에이션 핵심 변수",
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:DFII10",
             "data_status": "live_latest",
@@ -3093,13 +3093,13 @@
             "id": "spread_10y3m",
             "label_ko": "10Y−3M 스프레드",
             "display": "+1bp",
-            "value": 0.54,
+            "value": 0.6,
             "unit": "bp",
             "change_1m_pct": 0.18,
             "change_1y_pct": -23.34,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": null,
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "fred_worker:T10Y3M",
             "data_status": "live_latest",
@@ -3113,9 +3113,9 @@
             "unit": "bp",
             "change_1m_pct": -3.02,
             "change_1y_pct": 68.24,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": null,
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "derived:live",
             "data_status": "live_latest",
@@ -3148,14 +3148,14 @@
             "id": "hy_oas",
             "label_ko": "High Yield OAS",
             "display": "+4bp",
-            "value": 3.53,
+            "value": 3.52,
             "unit": "bp",
             "change_1m_pct": -4.39,
             "change_1y_pct": 13.71,
-            "asof": "2026-12-24",
+            "asof": "2026-12-28",
             "note_ko": "투기등급(High Yield) 회사채 옵션조정 스프레드",
             "chart_type": "line",
-            "observed_at": "2026-12-24",
+            "observed_at": "2026-12-28",
             "retrieved_at": null,
             "source": "fred_worker:BAMLH0A0HYM2",
             "data_status": "live_latest"
@@ -3752,15 +3752,15 @@
           {
             "id": "bei_10y",
             "label_ko": "10년 BEI",
-            "display": "2.17%",
-            "value": 2.17,
+            "display": "2.18%",
+            "value": 2.18,
             "unit": "%",
             "change_1m_pct": -1.14,
             "change_1y_pct": -11.66,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "fred_worker:T10YIE",
             "data_status": "live_latest"
@@ -9850,11 +9850,11 @@
           "label_ko": "역레포(ON RRP)",
           "unit": "bn_usd",
           "format": "bn0",
-          "value": 0.85,
+          "value": 0.725,
           "display": "+1B",
           "change_1m_pct": -79.08,
           "change_1y_pct": 48.79,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -9979,7 +9979,7 @@
                 158.250967,
                 166.740794,
                 169.654905,
-                0.85
+                0.725
               ],
               "real_points_from_end": 1
             },
@@ -10226,7 +10226,7 @@
                 158.250967,
                 166.740794,
                 169.654905,
-                0.85
+                0.725
               ],
               "real_points_from_end": 1
             }
@@ -10236,7 +10236,7 @@
           "note_ko": "잔고 감소 → 시중 유동성 증가 해석",
           "fred_hint": "RRPONTTLD",
           "data_status": "live_latest",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "display_chip": "0.45B",
           "news_official": [
@@ -14683,7 +14683,7 @@
           "display": "4.14%",
           "change_1m_pct": -0.67,
           "change_1y_pct": 1.15,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -15064,7 +15064,7 @@
           "quality": "live_latest",
           "fred_hint": "EFFR",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -17117,11 +17117,11 @@
           "label_ko": "3개월 국채",
           "unit": "%",
           "format": "pct2",
-          "value": 4.46,
-          "display": "4.46%",
+          "value": 4.5,
+          "display": "4.50%",
           "change_1m_pct": 0.42,
           "change_1y_pct": -0.21,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -17246,7 +17246,7 @@
                 4.29503,
                 4.333269,
                 4.33175,
-                4.46
+                4.5
               ],
               "real_points_from_end": 1
             },
@@ -17493,7 +17493,7 @@
                 4.29503,
                 4.333269,
                 4.33175,
-                4.46
+                4.5
               ],
               "real_points_from_end": 1
             }
@@ -17505,7 +17505,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -17585,7 +17585,7 @@
           "display": "4.85%",
           "change_1m_pct": 1.39,
           "change_1y_pct": -0.08,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -17968,7 +17968,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -18048,7 +18048,7 @@
           "display": "5.04%",
           "change_1m_pct": 0.81,
           "change_1y_pct": 5.39,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -18431,7 +18431,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "panels": [
             {
@@ -18726,7 +18726,7 @@
           "display": "2.87%",
           "change_1m_pct": -1.02,
           "change_1y_pct": -6.26,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -19107,7 +19107,7 @@
           "quality": "live_latest",
           "note_ko": "10Y TIPS — 밸류에이션 핵심 변수",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -19169,11 +19169,11 @@
           "label_ko": "10Y−3M 스프레드",
           "unit": "bp",
           "format": "bp0",
-          "value": 0.54,
+          "value": 0.6,
           "display": "+1bp",
           "change_1m_pct": 0.18,
           "change_1y_pct": -23.34,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -19298,7 +19298,7 @@
                 -50.012241,
                 -51.466167,
                 -44.919126,
-                0.54
+                0.6
               ],
               "real_points_from_end": 1
             },
@@ -19545,7 +19545,7 @@
                 -50.012241,
                 -51.466167,
                 -44.919126,
-                0.54
+                0.6
               ],
               "real_points_from_end": 1
             }
@@ -19553,7 +19553,7 @@
           "source": "fred_worker:T10Y3M",
           "quality": "live_latest",
           "data_status": "live_latest",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "news_official": [
             {
@@ -19615,11 +19615,11 @@
           "label_ko": "High Yield OAS",
           "unit": "bp",
           "format": "bp0",
-          "value": 3.53,
+          "value": 3.52,
           "display": "+4bp",
           "change_1m_pct": -4.39,
           "change_1y_pct": 13.71,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -19744,7 +19744,7 @@
                 299.314012,
                 314.089936,
                 324.227344,
-                3.53
+                3.52
               ],
               "real_points_from_end": 1
             },
@@ -19991,7 +19991,7 @@
                 299.314012,
                 314.089936,
                 324.227344,
-                3.53
+                3.52
               ],
               "real_points_from_end": 1
             }
@@ -20003,7 +20003,7 @@
           "refresh_tier": "market_daily",
           "chart_type": "line",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -20083,7 +20083,7 @@
           "display": "4.22%",
           "change_1m_pct": -1.7,
           "change_1y_pct": 1.97,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -20463,7 +20463,7 @@
           "source": "fred_worker:SOFR",
           "quality": "live_latest",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -33934,11 +33934,11 @@
           "label_ko": "10년 BEI",
           "unit": "%",
           "format": "pct2",
-          "value": 2.17,
-          "display": "2.17%",
+          "value": 2.18,
+          "display": "2.18%",
           "change_1m_pct": -1.14,
           "change_1y_pct": -11.66,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -34063,7 +34063,7 @@
                 2.409851,
                 2.377952,
                 2.306246,
-                2.17
+                2.18
               ],
               "real_points_from_end": 1
             },
@@ -34310,7 +34310,7 @@
                 2.409851,
                 2.377952,
                 2.306246,
-                2.17
+                2.18
               ],
               "real_points_from_end": 1
             }
@@ -34328,7 +34328,7 @@
           ],
           "news": null,
           "data_status": "live_latest",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "news_official": [
             {
@@ -36268,7 +36268,7 @@
           "label_ko": "순유동성",
           "unit": "tn_usd",
           "format": "tn1",
-          "value": 5.856839,
+          "value": 5.856964,
           "display": "5.9T",
           "change_1m_pct": 1.0,
           "change_1y_pct": 1.66,
@@ -36397,7 +36397,7 @@
                 5.714825,
                 5.620697,
                 5.633681,
-                5.856839
+                5.856964
               ],
               "real_points_from_end": 1
             },
@@ -36644,7 +36644,7 @@
                 5.714825,
                 5.620697,
                 5.633681,
-                5.856839
+                5.856964
               ],
               "real_points_from_end": 1
             }
@@ -36710,7 +36710,7 @@
           "display": "+19bp",
           "change_1m_pct": -3.02,
           "change_1y_pct": 68.24,
-          "asof": "2026-12-24",
+          "asof": "2026-12-28",
           "history": {
             "5y": {
               "dates": [
@@ -37091,7 +37091,7 @@
           "quality": "live_latest",
           "derived": "(bond_10y - bond_2y) * 100",
           "data_status": "live_latest",
-          "observed_at": "2026-12-24",
+          "observed_at": "2026-12-28",
           "retrieved_at": null,
           "news_official": [
             {
@@ -83939,14 +83939,14 @@
           "id": "usdkrw",
           "category": "fx",
           "label_ko": "USD/KRW",
-          "display": "1,335.8",
+          "display": "1,330.3",
           "data_status": "live"
         },
         {
           "id": "kospi",
           "category": "equity",
           "label_ko": "KOSPI",
-          "display": "5,139",
+          "display": "5,238",
           "data_status": "live"
         },
         {
@@ -84223,9 +84223,9 @@
             "unit": "%",
             "change_1m_pct": 0.33,
             "change_1y_pct": -2.32,
-            "asof": "2026-12-26",
+            "asof": "2026-12-27",
             "note_ko": "물가·환율·가계부채 종합",
-            "observed_at": "2026-12-26",
+            "observed_at": "2026-12-27",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live_latest",
@@ -84377,14 +84377,14 @@
           {
             "id": "usdkrw",
             "label_ko": "USD/KRW",
-            "display": "1,335.8",
-            "value": 1335.8,
+            "display": "1,330.3",
+            "value": 1330.3,
             "unit": "FX",
             "change_1m_pct": 2.29,
             "change_1y_pct": -9.08,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": "1400원 등 임계점 · 개입·자본이탈",
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live",
@@ -84460,15 +84460,15 @@
           {
             "id": "kospi",
             "label_ko": "KOSPI",
-            "display": "5,139",
-            "value": 5139.09,
+            "display": "5,238",
+            "value": 5238.44,
             "unit": "index",
             "change_1m_pct": 1.33,
             "change_1y_pct": -2.03,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": null,
             "chart_type": "line",
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live"
@@ -84476,14 +84476,14 @@
           {
             "id": "kosdaq",
             "label_ko": "KOSDAQ",
-            "display": "738",
-            "value": 737.7,
+            "display": "762",
+            "value": 761.8,
             "unit": "index",
             "change_1m_pct": -0.72,
             "change_1y_pct": -13.48,
-            "asof": "2026-12-28",
+            "asof": "2026-12-29",
             "note_ko": null,
-            "observed_at": "2026-12-28",
+            "observed_at": "2026-12-29",
             "retrieved_at": null,
             "source": "bok:ecos_keystat",
             "data_status": "live_latest",
@@ -97696,7 +97696,7 @@
           "display": "3.25%",
           "change_1m_pct": 0.33,
           "change_1y_pct": -2.32,
-          "asof": "2026-12-26",
+          "asof": "2026-12-27",
           "history": {
             "5y": {
               "dates": [
@@ -98077,7 +98077,7 @@
           "quality": "live_latest",
           "note_ko": "물가·환율·가계부채 종합",
           "data_status": "live_latest",
-          "observed_at": "2026-12-26",
+          "observed_at": "2026-12-27",
           "retrieved_at": null,
           "news_official": [
             {
@@ -100141,11 +100141,11 @@
           "label_ko": "USD/KRW",
           "unit": "FX",
           "format": "fx",
-          "value": 1335.8,
-          "display": "1,335.8",
+          "value": 1330.3,
+          "display": "1,330.3",
           "change_1m_pct": 2.29,
           "change_1y_pct": -9.08,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -100270,7 +100270,7 @@
                 1324.52002,
                 1324.52002,
                 1331.469971,
-                1335.8
+                1330.3
               ],
               "real_points_from_end": 1
             },
@@ -100517,7 +100517,7 @@
                 1324.52002,
                 1324.52002,
                 1331.469971,
-                1335.8
+                1330.3
               ],
               "real_points_from_end": 1
             }
@@ -100526,7 +100526,7 @@
           "quality": "live_latest",
           "note_ko": "1400원 등 임계점 · 개입·자본이탈",
           "data_status": "live",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "news_official": [
             {
@@ -101179,11 +101179,11 @@
           "label_ko": "KOSPI",
           "unit": "index",
           "format": "number0",
-          "value": 5139.09,
-          "display": "5,139",
+          "value": 5238.44,
+          "display": "5,238",
           "change_1m_pct": 1.33,
           "change_1y_pct": -2.03,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -101308,7 +101308,7 @@
                 5730.740234,
                 5221.169922,
                 5246.430176,
-                5139.09
+                5238.44
               ],
               "ma5": [
                 2699.179932,
@@ -101617,7 +101617,7 @@
                 5730.740234,
                 5221.169922,
                 5246.430176,
-                5139.09
+                5238.44
               ],
               "ma5": [
                 2091.639893,
@@ -101754,7 +101754,7 @@
             ]
           },
           "data_status": "live",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "news_official": [
             {
@@ -101830,11 +101830,11 @@
           "label_ko": "KOSDAQ",
           "unit": "index",
           "format": "number0",
-          "value": 737.7,
-          "display": "738",
+          "value": 761.8,
+          "display": "762",
           "change_1m_pct": -0.72,
           "change_1y_pct": -13.48,
-          "asof": "2026-12-28",
+          "asof": "2026-12-29",
           "history": {
             "5y": {
               "dates": [
@@ -101959,7 +101959,7 @@
                 872.278169,
                 840.970694,
                 785.674247,
-                737.7
+                761.8
               ],
               "ma5": [
                 817.71661,
@@ -102268,7 +102268,7 @@
                 872.278169,
                 840.970694,
                 785.674247,
-                737.7
+                761.8
               ],
               "ma5": [
                 null,
@@ -102403,7 +102403,7 @@
             ]
           },
           "data_status": "live_latest",
-          "observed_at": "2026-12-28",
+          "observed_at": "2026-12-29",
           "retrieved_at": null,
           "news_official": [
             {
@@ -426751,87 +426751,22 @@
   ],
   "live_stats": {
     "ok": [
-      "USA:bond_10y",
-      "USA:spx",
-      "USA:ndx",
-      "USA:rut",
-      "USA:vix",
-      "USA:dxy",
-      "USA:eurusd",
-      "USA:usdjpy",
-      "JPN:usdjpy",
-      "JPN:nikkei",
-      "KOR:kospi",
-      "KOR:usdkrw",
-      "GBR:gbpusd",
-      "GBR:ftse100",
-      "EMU:eurusd",
-      "EMU:euro_stoxx50",
-      "EMU:dax40",
-      "CAN:usdcad",
-      "AUS:audusd",
-      "CHE:usdchf",
-      "CHE:eurchf",
-      "BRA:usdbrl",
-      "IND:usdinr",
-      "TWN:usdtwd",
-      "SGP:usdsgd",
-      "HKG:usdhkd",
-      "ZAF:usdzar",
-      "ZAF:jse_top40",
-      "HKG:hsi",
-      "HKG:hscei",
-      "SGP:sti",
-      "TWN:taiex",
-      "CHE:smi",
-      "DEU:dax40",
-      "FRA:cac40",
-      "ITA:ftse_mib",
-      "ESP:ibex35",
-      "SWE:omxs30",
-      "POL:msci_poland",
-      "DEU:eurusd",
-      "FRA:eurusd",
-      "ITA:eurusd",
-      "ESP:eurusd",
-      "SWE:usdsek",
-      "POL:usdpln",
-      "AUS:asx200",
-      "AUS:asx_vix",
-      "IDN:usdidr",
-      "IDN:jci",
-      "CAN:tsx",
-      "GBR:eurgbp",
-      "GBR:ftse250",
-      "EMU:eurjpy",
-      "EMU:eurgbp",
-      "EMU:cac40",
-      "BRA:ibovespa",
-      "IND:nifty50",
-      "IND:sensex",
-      "ISR:usdils",
-      "ISR:ta125",
-      "CHN:usdcny",
-      "CHN:sse_composite",
-      "CHN:hscei",
-      "KAZ:usdkzt",
-      "VNM:usdvnd",
-      "USA:fed_mbs:latest",
-      "USA:sahm:latest",
-      "USA:fed_total_assets:latest",
-      "USA:bond_3m:latest",
-      "USA:hy_oas:latest",
-      "USA:bond_2y:latest",
+      "USA:spread_10y3m:latest",
       "USA:unemployment:latest",
-      "USA:bond_10y:latest",
+      "USA:tips_10y:latest",
+      "USA:tga:latest",
+      "USA:hy_oas:latest",
+      "USA:fed_mbs:latest",
       "USA:initial_claims:latest",
+      "USA:on_rrp:latest",
+      "USA:fed_total_assets:latest",
+      "USA:effr:latest",
       "USA:bei_10y:latest",
       "USA:sofr:latest",
-      "USA:tips_10y:latest",
-      "USA:effr:latest",
-      "USA:tga:latest",
-      "USA:on_rrp:latest",
-      "USA:spread_10y3m:latest",
+      "USA:bond_3m:latest",
+      "USA:bond_10y:latest",
+      "USA:sahm:latest",
+      "USA:bond_2y:latest",
       "USA:net_liquidity:latest",
       "USA:spread_10y2y",
       "KOR:bok_base_rate",
@@ -426840,7 +426775,72 @@
       "KOR:kosdaq"
     ],
     "fail": [
-      "CHN:usdcnh:sparse",
+      "USA:bond_10y:Expecting value: line 1 column 1 (char 0)",
+      "USA:spx:Expecting value: line 1 column 1 (char 0)",
+      "USA:ndx:Expecting value: line 1 column 1 (char 0)",
+      "USA:rut:Expecting value: line 1 column 1 (char 0)",
+      "USA:vix:Expecting value: line 1 column 1 (char 0)",
+      "USA:dxy:Expecting value: line 1 column 1 (char 0)",
+      "USA:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "USA:usdjpy:Expecting value: line 1 column 1 (char 0)",
+      "JPN:usdjpy:Expecting value: line 1 column 1 (char 0)",
+      "JPN:nikkei:Expecting value: line 1 column 1 (char 0)",
+      "KOR:kospi:Expecting value: line 1 column 1 (char 0)",
+      "KOR:usdkrw:Expecting value: line 1 column 1 (char 0)",
+      "GBR:gbpusd:Expecting value: line 1 column 1 (char 0)",
+      "GBR:ftse100:Expecting value: line 1 column 1 (char 0)",
+      "EMU:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "EMU:euro_stoxx50:Expecting value: line 1 column 1 (char 0)",
+      "EMU:dax40:Expecting value: line 1 column 1 (char 0)",
+      "CHN:usdcnh:Expecting value: line 1 column 1 (char 0)",
+      "CAN:usdcad:Expecting value: line 1 column 1 (char 0)",
+      "AUS:audusd:Expecting value: line 1 column 1 (char 0)",
+      "CHE:usdchf:Expecting value: line 1 column 1 (char 0)",
+      "CHE:eurchf:Expecting value: line 1 column 1 (char 0)",
+      "BRA:usdbrl:Expecting value: line 1 column 1 (char 0)",
+      "IND:usdinr:Expecting value: line 1 column 1 (char 0)",
+      "TWN:usdtwd:Expecting value: line 1 column 1 (char 0)",
+      "SGP:usdsgd:Expecting value: line 1 column 1 (char 0)",
+      "HKG:usdhkd:Expecting value: line 1 column 1 (char 0)",
+      "ZAF:usdzar:Expecting value: line 1 column 1 (char 0)",
+      "ZAF:jse_top40:Expecting value: line 1 column 1 (char 0)",
+      "HKG:hsi:Expecting value: line 1 column 1 (char 0)",
+      "HKG:hscei:Expecting value: line 1 column 1 (char 0)",
+      "SGP:sti:Expecting value: line 1 column 1 (char 0)",
+      "TWN:taiex:Expecting value: line 1 column 1 (char 0)",
+      "CHE:smi:Expecting value: line 1 column 1 (char 0)",
+      "DEU:dax40:Expecting value: line 1 column 1 (char 0)",
+      "FRA:cac40:Expecting value: line 1 column 1 (char 0)",
+      "ITA:ftse_mib:Expecting value: line 1 column 1 (char 0)",
+      "ESP:ibex35:Expecting value: line 1 column 1 (char 0)",
+      "SWE:omxs30:Expecting value: line 1 column 1 (char 0)",
+      "POL:msci_poland:Expecting value: line 1 column 1 (char 0)",
+      "DEU:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "FRA:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "ITA:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "ESP:eurusd:Expecting value: line 1 column 1 (char 0)",
+      "SWE:usdsek:Expecting value: line 1 column 1 (char 0)",
+      "POL:usdpln:Expecting value: line 1 column 1 (char 0)",
+      "AUS:asx200:Expecting value: line 1 column 1 (char 0)",
+      "AUS:asx_vix:Expecting value: line 1 column 1 (char 0)",
+      "IDN:usdidr:Expecting value: line 1 column 1 (char 0)",
+      "IDN:jci:Expecting value: line 1 column 1 (char 0)",
+      "CAN:tsx:Expecting value: line 1 column 1 (char 0)",
+      "GBR:eurgbp:Expecting value: line 1 column 1 (char 0)",
+      "GBR:ftse250:Expecting value: line 1 column 1 (char 0)",
+      "EMU:eurjpy:Expecting value: line 1 column 1 (char 0)",
+      "EMU:eurgbp:Expecting value: line 1 column 1 (char 0)",
+      "EMU:cac40:Expecting value: line 1 column 1 (char 0)",
+      "BRA:ibovespa:Expecting value: line 1 column 1 (char 0)",
+      "IND:nifty50:Expecting value: line 1 column 1 (char 0)",
+      "IND:sensex:Expecting value: line 1 column 1 (char 0)",
+      "ISR:usdils:Expecting value: line 1 column 1 (char 0)",
+      "ISR:ta125:Expecting value: line 1 column 1 (char 0)",
+      "CHN:usdcny:Expecting value: line 1 column 1 (char 0)",
+      "CHN:sse_composite:Expecting value: line 1 column 1 (char 0)",
+      "CHN:hscei:Expecting value: line 1 column 1 (char 0)",
+      "KAZ:usdkzt:Expecting value: line 1 column 1 (char 0)",
+      "VNM:usdvnd:Expecting value: line 1 column 1 (char 0)",
       "RATINGS:No module named 'pandas'",
       "QRA:No module named 'bs4'"
     ],
