@@ -160,6 +160,7 @@ class Canada(unittest.TestCase):
         for ours, theirs in (("Abbey East Milk River Gas Pool (Saskatchewan, Canada)", "ABBEY EAST MILK RIVER GAS POOL 219514"), ("Alida West Frob-Alida Oil Pool (Saskatchewan, Canada)", "Alida West Frobisher-Alida Beds Pool 435044"),
                              ("Aberfeldy GP Oil Pool (Saskatchewan, Canada)", "Aberfeldy G.P. Sand 232501"), ("Aberfeldy South Sparky Oil Pool (Saskatchewan, Canada)", "Aberfeldy South Sparky Sand 232162")):
             self.assertEqual(canada.plain(ours), canada.plain(theirs))
+        self.assertEqual([canada.company(n) for n in ("SATURN OIL & GAS INC. [12199]", "CNRL", "ORPHAN", "BENCH CREEK RES")], ["Saturn Oil & Gas Inc.", "Canadian Natural Resources", None, "BENCH CREEK RES"])
         self.assertNotEqual(canada.plain("Alida East"), canada.plain("Alida West"))
         self.assertTrue(canada.GONE.search("ABAN") and canada.GONE.search("Downhole Abandoned") and not canada.GONE.search("Active") and not canada.GONE.search("SUSP"))
 
@@ -175,6 +176,8 @@ class Published(unittest.TestCase):
             self.assertIn(i, known)
             for m in [*(r.get("production") or []), *(r.get("reserves") or [])]:
                 self.assertTrue(m["source"]["url"].startswith("https://") and m["value"] > 0 and m["unit"] and m["basis"], (i, m))
+            if r.get("operators"):
+                self.assertTrue(r["operators_source"]["licence"] and r["operators_total"] >= len(r["operators"]) and sum(n for _, n in r["operators"]) <= r["wells"], i)
             if r.get("owners"):
                 self.assertTrue(r["owners_source"]["url"] and r["owners_as_of"], i)
             for c in (r.get("checked") or {}).values():

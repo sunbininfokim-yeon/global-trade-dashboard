@@ -29,7 +29,8 @@ GONE = re.compile(r"\baban|abnz|canc|plug|reclaim|dry|expired|not drilled|planne
 NOT_A_FIELD = re.compile(r"miscellaneous|other areas|confidential", re.I)
 # The two sources shorten the same names differently.
 LONG = dict(lk="lake", n="north", s="south", e="east", w="west", u="upper", l="lower", ck="creek", cr="creek", r="river", ft="fort", mt="mount", frob="frobisher", succ="success",
-            rosery="roseray", ros="roseray", shaun="shaunavon", shaunav="shaunavon", waseka="waseca", lloyd="lloydminster", lloydminister="lloydminster", bkn="bakken", bak="bakken", vik="viking", mann="mannville", cumm="cummings", gravel="gravelbourg")
+            rosery="roseray", ros="roseray", shaun="shaunavon", shaunav="shaunavon", waseka="waseca", lloyd="lloydminster", lloydminister="lloydminster", bkn="bakken", bak="bakken", vik="viking", mann="mannville", cumm="cummings", gravel="gravelbourg", ct="central", c="central", h="hill", med="medicine", til="tilston", tiliston="tilston", vy="valley", man="mannville", basman="basal mannville", basl="basal", rose="roseray")
+LONG |= {"2nd": "second", "2ws": "second white specks", "1st": "first"}
 
 
 def get(url, **params):
@@ -117,8 +118,24 @@ def plain(name):
     s = re.sub(r"\([^)]*\)", " ", search.fold(name))
     s = re.sub(r"[^a-z0-9]+", " ", s)
     s = re.sub(r"\s\d{6}\s*$", " ", s)  # Saskatchewan ends a pool's name with its number
-    words = [LONG.get(w, w) for w in re.sub(r"\bg p\b", "gp", s).split()]
+    words = [LONG.get(w, w) for w in re.sub(r"\bcrane l\b", "crane lake", re.sub(r"\bg p\b", "gp", s)).split()]
+    words = re.sub(r"\btilston souris\b(?! valley)", "tilston souris valley", " ".join(words)).split()
     return " ".join(w for w in words if w not in ("oil", "gas", "and", "field", "pool", "area", "sand", "sands", "beds", "bed", "formation", "member"))
+
+
+# The BC regulator prints short forms. Only those that can mean one company are written out.
+FULL = {"CNRL": "Canadian Natural Resources", "COP": "ConocoPhillips", "ARCRES": "ARC Resources", "CVE ENERGY": "Cenovus Energy", "OVV": "Ovintiv", "TOURMALINE": "Tourmaline Oil", "PEYTOEXPLORATION": "Peyto Exploration",
+        "PETRONAS": "Petronas", "SHELL": "Shell", "STRATHCONA": "Strathcona Resources", "MURPHY": "Murphy Oil", "PACIFIC CANBRIAM": "Pacific Canbriam Energy", "WHITECAP": "Whitecap Resources", "ADVANTAGE": "Advantage Energy"}
+
+
+def company(name):
+    """'SATURN OIL & GAS INC. [12199]' -> 'Saturn Oil & Gas Inc.'; None for a well nobody runs."""
+    name = re.sub(r"\s*\[\w+\]\s*$", "", name).strip()
+    if re.search(r"\borphan\b", name, re.I):
+        return None
+    if name in FULL:
+        return FULL[name]
+    return " ".join(w if len(re.sub(r"\W", "", w)) <= 3 and w.rstrip(".,") not in ("INC", "LTD", "OIL", "GAS") else w.title() for w in name.replace("_", " ").split()) if re.search(r"\b(?:LTD|INC|CORP|LIMITED|CORPORATION|LP|ULC)\b", name) else name.replace("_", " ")
 
 
 def by_field(wells):
@@ -126,7 +143,8 @@ def by_field(wells):
     out = {}
     for (place, operator, status), n in wells.items():
         live, gone = out.setdefault(plain(place), (Counter(), Counter()))
-        (gone if GONE.search(status) else live)[operator] += n
+        who = company(operator)
+        (gone if GONE.search(status) or not who else live)[who or operator] += n
     return out
 
 
@@ -144,6 +162,9 @@ def main():
         fields = by_field(wells)
         sites = [f for f in everything if f["country_iso3"] == "CAN" and f["facility_type"] == "oil_gas_field" and (f.get("detail") or {}).get("subnational") == province]
         names = Counter(plain(f["name"]) for f in sites)
+        for f in sites:  # last week's count goes, so that a field with no working well left is not shown with old names
+            for k in ("operators", "operators_total", "wells", "operators_as_of", "operators_source"):
+                facts.get(f["id"], {}).pop(k, None)
         n = empty = 0
         for f in sites:
             key = plain(f["name"])
@@ -154,13 +175,12 @@ def main():
                 empty += 1
                 continue
             facts[f["id"]] = {**facts.get(f["id"], {}), "operators": live.most_common(TOP), "operators_total": len(live), "wells": sum(live.values()),
-                              "operators_as_of": today.isoformat()[:7], "operators_source": {k: v for k, v in source.items()}}
+                              "operators_as_of": today.isoformat()[:7], "operators_source": source}
             n += 1
         missing = [f["name"] for f in sites if not (f.get("owners") or f.get("operator")) and plain(f["name"]) not in fields]
         print(province, "wells", sum(wells.values()), "names", len(fields), "fields without operator", sum(not (f.get("owners") or f.get("operator")) for f in sites), "filled", n, "all wells given up", empty)
         print("  statuses", Counter(s for _, _, s in wells).most_common(12))
-        print("  no such name", len(missing), missing[:200])
-        print("  close", {m: [k for k in fields if k.split()[:2] == plain(m).split()[:2]][:4] for m in missing[:90]})
+        print("  no such name", len(missing), missing)
     print(store.save(facts, {f["id"]: f["country_iso3"] for f in everything})["totals"])
     if failed:
         sys.exit("not read: " + ", ".join(failed))

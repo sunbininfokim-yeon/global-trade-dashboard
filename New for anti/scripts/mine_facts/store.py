@@ -70,6 +70,8 @@ def save(records, iso_of, now=None):
     OUT.mkdir(parents=True, exist_ok=True)
     by = {}
     for i, r in records.items():
+        if not r:
+            continue
         by.setdefault(iso_of[i], {})[i] = r
     for p in OUT.glob("*.json"):
         if p.name != "index.json" and p.stem not in by:
