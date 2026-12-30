@@ -1,0 +1,297 @@
+{
+ "schema_version": "freight_watch_v1",
+ "generated_at": "2026-12-30T02:00:21+00:00",
+ "labels": {
+  "kind": {
+   "sea": "해상운임",
+   "port": "항만·하역",
+   "rail": "철도·화차",
+   "barge": "바지선",
+   "truck": "육상 운송",
+   "price": "시세 인용"
+  },
+  "direction": {
+   "up": "비용 상승",
+   "down": "비용 하락",
+   "disrupted": "운송 차질",
+   "unclear": "방향 불명"
+  }
+ },
+ "credits": {
+  "usda_barge": {
+   "publisher_ko": "미국 농무부(USDA)",
+   "basis_ko": "미국 정부 자료 · USDA가 비공개·저작권 자료를 쓰지 않는다고 밝힌 표",
+   "basis_url": "https://www.ams.usda.gov/services/transportation-analysis/gtr-datasets",
+   "page_url": "https://agtransport.usda.gov/Barge/Downbound-Grain-Barge-Rates/deqi-uken"
+  },
+  "bls_coal_rail": {
+   "publisher_ko": "미국 노동통계국(BLS)",
+   "basis_ko": "공공영역 자료",
+   "basis_url": "https://www.bls.gov/opub/copyright-information.htm",
+   "page_url": "https://data.bls.gov/timeseries/PCU48211148211141102"
+  }
+ },
+ "open_rates": [
+  {
+   "id": "bls_coal_rail",
+   "name_ko": "미국 석탄 철도 운임 (생산자물가지수)",
+   "unit_ko": "지수",
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "countries": [
+    "USA"
+   ],
+   "points": [
+    [
+     "2025-01",
+     100.0
+    ],
+    [
+     "2025-02",
+     99.661
+    ],
+    [
+     "2025-03",
+     100.149
+    ],
+    [
+     "2025-04",
+     99.88
+    ],
+    [
+     "2025-05",
+     99.655
+    ],
+    [
+     "2025-06",
+     99.85
+    ],
+    [
+     "2025-07",
+     99.744
+    ],
+    [
+     "2025-08",
+     99.912
+    ],
+    [
+     "2025-09",
+     99.968
+    ],
+    [
+     "2025-10",
+     100.018
+    ],
+    [
+     "2025-11",
+     99.82
+    ],
+    [
+     "2025-12",
+     99.838
+    ],
+    [
+     "2026-01",
+     99.752
+    ],
+    [
+     "2026-02",
+     99.961
+    ],
+    [
+     "2026-03",
+     99.725
+    ],
+    [
+     "2026-04",
+     100.02
+    ],
+    [
+     "2026-05",
+     100.635
+    ],
+    [
+     "2026-06",
+     100.948
+    ],
+    [
+     "2026-07",
+     101.202
+    ],
+    [
+     "2026-08",
+     101.001
+    ],
+    [
+     "2026-09",
+     100.716
+    ],
+    [
+     "2026-10",
+     100.823
+    ],
+    [
+     "2026-11",
+     100.845
+    ]
+   ],
+   "status": "ok",
+   "fetched_at": "2026-12-30"
+  }
+ ],
+ "articles": [
+  {
+   "id": "fa348f1115f2e058",
+   "title": "What could lower grain freight costs and unlock new opportunities for Ukraine?",
+   "title_ko": null,
+   "url": "https://ukragroconsult.com/en/news/what-could-lower-grain-freight-costs-and-unlock-new-opportunities-for-ukraine/",
+   "outlet": "УкрАгроКонсалт",
+   "date": "2026-12-29",
+   "kind": "sea",
+   "direction": "down",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "iron_ore",
+    "thermal_coal",
+    "met_coal",
+    "bauxite",
+    "wheat",
+    "corn",
+    "soybeans"
+   ],
+   "countries": [
+    "UKR"
+   ],
+   "wide": true
+  },
+  {
+   "id": "88435b11394e564f",
+   "title": "Argus Media expects oil prices to remain elevated into 2027",
+   "title_ko": null,
+   "url": "https://www.cnbc.com/video/2026/12/23/argus-media-expects-oil-prices-to-remain-elevated-into-2027.html",
+   "outlet": "CNBC",
+   "date": "2026-12-23",
+   "kind": "price",
+   "direction": "unclear",
+   "cites": [
+    "Argus"
+   ],
+   "cites_by_search": [
+    "McCloskey",
+    "Platts"
+   ],
+   "commodities": [
+    "oil"
+   ],
+   "countries": [],
+   "wide": false
+  },
+  {
+   "id": "3ef98e779af96e35",
+   "title": "Рынок ж/д операторов 2026–2027: ставки, дефицит исправного парка и тарифы РЖД",
+   "title_ko": "2026~2027년 철도 운영사 시장: 운임, 가동 차량 부족 및 러시아 철도공사 요율",
+   "url": "https://vgudok.com/lenta/rzhd-proschityvayut-tarify-operatory-ubytki-zheleznodorozhnyy-rynok-2027-konsolidaciya-na-fone",
+   "outlet": "Vgudok",
+   "date": "2026-12-23",
+   "kind": "rail",
+   "direction": "disrupted",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "countries": [
+    "RUS"
+   ],
+   "wide": false
+  },
+  {
+   "id": "3b6d6b9bc68c55fe",
+   "title": "В РФ введут скидки на ж/д перевозку грузов в Китай через Амур",
+   "title_ko": "러시아, 아무르를 경유해 중국으로 향하는 화물 철도 운송에 할인 도입 예정",
+   "url": "https://www.alta.ru/logistics_news/133835/",
+   "outlet": "Альта-Софт",
+   "date": "2026-12-23",
+   "kind": "rail",
+   "direction": "down",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "countries": [
+    "RUS",
+    "CHN"
+   ],
+   "wide": false
+  },
+  {
+   "id": "16457c7aee5d06da",
+   "title": "Скидки на ж/д перевозку грузов через переход Нижнеленинское — Тунцзян (КНР) введут с 1 января 2027 года",
+   "title_ko": "니즈넬레닌스코예-퉁장(중국) 국경을 통과하는 화물 철도 운송 할인, 2027년 1월 1부터 도입",
+   "url": "https://portnews.ru/news/401269/",
+   "outlet": "Портньюс",
+   "date": "2026-12-23",
+   "kind": "rail",
+   "direction": "down",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "countries": [
+    "CHN"
+   ],
+   "wide": false
+  },
+  {
+   "id": "df3719f226109967",
+   "title": "Тарифы РЖД-2027: сколько вешать в граммах.",
+   "title_ko": "2027년 러시아 철도 요율: 그램 단위로 얼마나 측정해야 하는가.",
+   "url": "https://vgudok.com/tarifnye-voyny/tarify-rzhd-2027-skolko-veshat-v-grammah-chto-zakladyvat-v-transportnyy-byudzhet",
+   "outlet": "Vgudok",
+   "date": "2026-12-21",
+   "kind": "rail",
+   "direction": "unclear",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "thermal_coal",
+    "met_coal"
+   ],
+   "countries": [
+    "RUS"
+   ],
+   "wide": false
+  },
+  {
+   "id": "12cfafdb1a69bb93",
+   "title": "Минэнерго предложило не повышать тарифы на железнодорожные грузоперевозки в 2027 году",
+   "title_ko": "에너지부는 2027년 철도 화물 운송 요금을 인상하지 않을 것을 제안했습니다.",
+   "url": "https://portnews.ru/news/401130/",
+   "outlet": "Портньюс",
+   "date": "2026-12-18",
+   "kind": "rail",
+   "direction": "unclear",
+   "cites": [],
+   "cites_by_search": [],
+   "commodities": [
+    "iron_ore"
+   ],
+   "countries": [
+    "RUS"
+   ],
+   "wide": false
+  }
+ ],
+ "dropped": {
+  "not_about_cost": 15,
+  "no_commodity": 8
+ }
+}
