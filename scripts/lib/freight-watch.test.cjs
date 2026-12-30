@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const window = {};
-vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../New for anti/freight-watch.js'), 'utf8'), { window });
+for (const file of ['card-format.js', 'freight-watch.js']) vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../New for anti', file), 'utf8'), { window });
 const { cardHtml } = window.FreightWatch;
 const row = { id: '1', title: 'Coal <b>freight</b>', title_ko: null, url: 'https://x.test/a', outlet: 'Outlet', date: '2026-12-29', kind: 'sea', direction: 'up', cites: [], cites_by_search: ['Argus'], commodities: ['thermal_coal'], countries: ['IDN'], wide: true };
 const doc = {

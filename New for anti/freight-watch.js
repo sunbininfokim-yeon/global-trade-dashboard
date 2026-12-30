@@ -12,9 +12,9 @@
     'use strict';
 
     const URL_DATA = '/public/data/freight_watch_v1.json';
-    const SHOWN = 4;
+    const SHOWN = 2;
     const ARROW = { up: '↑', down: '↓', disrupted: '!', unclear: '·' };
-    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const { esc } = window.CardFormat;
     const link = (url, text) => (/^https?:\/\//i.test(String(url || '')) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>` : esc(text));
 
     let pending = null;
@@ -38,8 +38,8 @@
         const change = before ? ((value - before) / before) * 100 : null;
         const credit = credits[s.id] || {};
         return `<div class="cm-item"><div class="cm-top"><b class="cm-name">${esc(s.name_ko)}</b></div>
-            <p class="cm-text"><b>${esc(fmt(value))}</b> ${esc(s.unit_ko)}${change == null ? '' : ` <span class="cm-basis">${Math.abs(change) < 0.05 ? '직전과 거의 같음' : `직전 대비 ${change > 0 ? '+' : ''}${esc(fmt(change))}%`}</span>`}</p>
-            <p class="cm-meta">${esc(day)}${s.status === 'ok' ? '' : ' · 수집 실패, 마지막 확인값'} · ${link(credit.page_url, credit.publisher_ko)} · ${esc(credit.basis_ko)}</p></div>`;
+            <p class="cm-text"><b class="cm-num">${esc(fmt(value))}</b> ${esc(s.unit_ko)}${change == null ? '' : ` <span class="cm-basis">${Math.abs(change) < 0.05 ? '직전과 거의 같음' : `직전 대비 ${change > 0 ? '+' : ''}${esc(fmt(change))}%`}</span>`}</p>
+            <details class="cm-more"><summary>${esc(day)} 기준 · 출처</summary><p class="cm-meta">${s.status === 'ok' ? '' : '수집 실패, 마지막 확인값 · '}${link(credit.page_url, credit.publisher_ko)} · ${esc(credit.basis_ko)}</p></details></div>`;
     }
 
     function articleHtml(a, labels) {
@@ -55,12 +55,14 @@
         const rates = doc.open_rates.filter(mine);
         const articles = doc.articles.filter(mine);
         if (!rates.length && !articles.length) return '';
-        const groups = Object.entries(doc.labels.kind).map(([kind, name]) => [name, articles.filter((a) => a.kind === kind)]).filter(([, rows]) => rows.length);
+        const list = (some) => `<ul class="cm-newslist">${some.map((a) => articleHtml(a, doc.labels)).join('')}</ul>`;
+        const rest = articles.slice(SHOWN);
+        const groups = Object.entries(doc.labels.kind).map(([kind, name]) => [name, rest.filter((a) => a.kind === kind)]).filter(([, some]) => some.length);
         return `<p class="section-title">운송비 · 시세 인용 기사</p>
-            <div class="stock-note"><span class="cm-aux">보조 자료 · 제목만 보고 분류</span><br>기사는 제목과 링크만 싣습니다. 기사에 인용된 유료 시세는 옮기지 않습니다.</div>
             ${rates.map((s) => rateHtml(s, doc.credits)).join('')}
-            ${groups.map(([name, rows]) => `<p class="cm-head">${esc(name)} ${rows.length}건</p><ul class="cm-newslist">${rows.slice(0, SHOWN).map((a) => articleHtml(a, doc.labels)).join('')}</ul>
-                ${rows.length > SHOWN ? `<details class="cm-more"><summary>${rows.length - SHOWN}건 더 보기</summary><ul class="cm-newslist">${rows.slice(SHOWN).map((a) => articleHtml(a, doc.labels)).join('')}</ul></details>` : ''}`).join('')}`;
+            ${articles.length ? list(articles.slice(0, SHOWN)) : ''}
+            ${rest.length ? `<details class="cm-more cm-rest"><summary>기사 ${rest.length}건 더 보기</summary>${groups.map(([name, some]) => `<p class="cm-head">${esc(name)} ${some.length}건</p>${list(some)}`).join('')}</details>` : ''}
+            ${articles.length ? '<p class="cm-meta"><span class="cm-aux">보조 자료 · 제목만 보고 분류</span> · 기사에 인용된 유료 시세는 옮기지 않습니다.</p>' : ''}`;
     }
 
     async function render(countryName = null) {

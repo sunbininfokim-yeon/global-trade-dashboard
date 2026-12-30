@@ -82,7 +82,7 @@
         const gaps = series.some((pt, i) => i && !nextHalf(series[i - 1], pt));
         const up = (g.change_pct ?? 0) >= 0;
         const chg = g.change_pct == null ? '' : ` · 직전 고시 대비 <span class="${up ? 'up' : 'down'}">${up ? '+' : ''}${fmt(g.change_pct)}%</span>`;
-        return `<details class="stock-item" open><summary style="cursor:pointer;padding:6px 0"><span class="stock-row" style="display:inline-grid;width:calc(100% - 14px);grid-template-columns:minmax(0,1fr) auto"><span class="nm">인도네시아 HBA II · 4,100 GAR</span><span class="vl">$${fmt(g.usd_per_t)}<em>/톤</em></span></span>
+        return `<details class="stock-item"><summary style="cursor:pointer;padding:6px 0"><span class="stock-row" style="display:inline-grid;width:calc(100% - 14px);grid-template-columns:minmax(0,1fr) auto"><span class="nm">인도네시아 HBA II · 4,100 GAR</span><span class="vl">$${fmt(g.usd_per_t)}<em>/톤</em></span></span>
             <span class="stock-note" style="display:block">${esc(halfMonth(last.start, last.end))} 고시${chg}${staleNote(stale)}${ended && !stale ? ' · 다음 고시는 아직 공개 문서에 없음' : ''}</span></summary>
             <div class="stock-note">※ ICI4(인도네시아 석탄지수 4, 약 4,200 GAR)와 가장 유사한 인도네시아 정부 기준가격입니다 ·
             <a style="color:#7dd3fc" href="${esc(last.url)}" target="_blank" rel="noopener noreferrer">${last.source_kind === 'official_release' ? '인도네시아 에너지부 공식 보도자료' : last.source_kind === 'press'
@@ -104,7 +104,7 @@
         const pct = prev ? Math.round(((value - prev) / prev) * 1000) / 10 : null;
         const up = (pct ?? 0) >= 0;
         const history = trailingRun(pts.slice(-60).map(([label, v]) => ({ label, value: v })), nextMonth);
-        return `<details class="stock-item" open><summary style="cursor:pointer;padding:6px 0"><span class="stock-row" style="display:inline-grid;width:calc(100% - 14px);grid-template-columns:minmax(0,1fr) auto"><span class="nm">${esc(WB_LABEL[series.id] || series.label_ko)}</span><span class="vl">$${fmt(value)}<em>/톤</em></span></span>
+        return `<details class="stock-item"><summary style="cursor:pointer;padding:6px 0"><span class="stock-row" style="display:inline-grid;width:calc(100% - 14px);grid-template-columns:minmax(0,1fr) auto"><span class="nm">${esc(WB_LABEL[series.id] || series.label_ko)}</span><span class="vl">$${fmt(value)}<em>/톤</em></span></span>
             <span class="stock-note" style="display:block">${esc(monthLabel(period))} 평균${pct == null ? '' : ` · 전월 대비 <span class="${up ? 'up' : 'down'}">${up ? '+' : ''}${fmt(pct, 1)}%</span>`}${staleNote(stale || status === 'error')}</span></summary>
             <div class="stock-note">${WB_PORT[series.id] ? `${esc(WB_PORT[series.id])} 수출 기준(본선인도) · ` : ''}원자료 ‘${esc(series.source_name)}’${series.definition ? ` — ${esc(series.definition)}` : ''}</div>
             ${chartFor(history, ' $/톤', `${series.label_ko} 월평균 최근 ${history.length}개월`)}
@@ -148,10 +148,10 @@
         const link = last.source_url || series.source_url;
         const chart = typeof sparkChartHtml === 'function' && ordered.length > 1
             ? sparkChartHtml({points: ordered, unit, formatValue: stock, ariaLabel: `${series.name} 석탄 재고 추이`}) : '';
-        return `<details class="stock-item" open>
+        return `<details class="stock-item">
             <summary style="cursor:pointer;padding:6px 0">
-                <span class="stock-row">
-                    <span class="nm">${esc(series.name)}</span><span class="vl">${last.approximate ? '약 ' : ''}${stock(last.tonnes)}<em>${unit}</em></span>
+                <span class="stock-row" style="display:inline-flex;justify-content:space-between;width:calc(100% - 18px)">
+                    <span class="nm">${esc(series.name)}</span><span class="vl">${last.approximate ? '약 ' : ''}${stock(last.tonnes)}<em style="font-size:12px;font-weight:700;color:#e2e8f0">${unit}</em></span>
                 </span>
                 <span class="stock-note" style="display:block">${esc(series.scope)} · ${esc(stockDayLabel(series, last))}${availability}${status}</span>
             </summary>
@@ -179,14 +179,18 @@
             selectedKey = key;
             slot.hidden = !thermal;
             if (!thermal) return;
+            // One country's stocks sit above its trade; the world list is background, so it goes last.
+            if (country) news.before(slot); else news.after(slot);
             slot.textContent = '석탄 재고를 불러오는 중…';
             try {
                 const data = await getCoalData();
                 if (key !== selectedKey) return;
                 const series = (data.inventory?.series || []).filter((row) => !key || row.country === key);
+                // Nothing to say for this country: no card.
+                slot.hidden = !series.length;
                 slot.innerHTML = `<p class="section-title">발전소 석탄 재고</p>
-                    <div class="stock-note">기준일과 조사 범위는 국가마다 다릅니다. 항만·광산 재고는 포함하지 않습니다.</div>
-                    ${series.map(inventoryRow).join('') || '<p class="stock-note">이 화면에 연결된 공개 재고 자료가 없습니다.</p>'}`;
+                    ${series.map(inventoryRow).join('')}
+                    <div class="stock-note">기준일과 조사 범위는 국가마다 다릅니다. 항만·광산 재고는 포함하지 않습니다.</div>`;
                 if (typeof wireSparkCharts === 'function') wireSparkCharts(slot);
             } catch (_) {
                 if (key === selectedKey) slot.textContent = '석탄 재고를 불러오지 못했습니다.';
