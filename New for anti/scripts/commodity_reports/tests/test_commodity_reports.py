@@ -89,6 +89,30 @@ class CommodityTagTests(unittest.TestCase):
             self.assertEqual(sum(s["error"] == b.GNEWS_PAUSED for s in status), 4 if refuse else 0)
             self.assertEqual(naps, [b.GNEWS_COOL_DOWN] if refuse else [b.GNEWS_PAUSE] * 4)
 
+    def test_a_build_asks_only_the_searches_that_waited_longest(self):
+        from unittest import mock
+        from commodity_reports import build as b
+        sources = [{"id": f"g{i}", "url": "https://news.google.com/rss/search?q=x"} for i in range(5)] + [{"id": "own", "url": "https://example.org/feed"}]
+        ask = lambda s, **_: {"source_id": s["id"], "ok": s["id"] != "g3", "count": 0, "items": [], "error": None if s["id"] != "g3" else "timeout"}
+        before = {"g0": "2026-12-30T06", "g1": "2026-12-30T03", "g2": "2026-12-30T06", "g3": "2026-12-30T03"}  # g4 is new
+        with mock.patch.object(b, "fetch_source", ask), mock.patch.object(b.time, "sleep", lambda _: None), mock.patch.object(b, "GNEWS_PER_BUILD", 3):
+            raw, status = b._collect_live(sources, ua="t", timeout=1, max_per=5, carried={"g0": ["kept"]}, asked_at=before)
+        rows = {s["source_id"]: s for s in status}
+        self.assertEqual(sorted(k for k, s in rows.items() if s["mode"] == "live"), ["g1", "g3", "g4", "own"])
+        self.assertEqual((raw, rows["g0"]["asked_at"]), (["kept"], "2026-12-30T06"))
+        self.assertEqual(rows["g3"]["asked_at"], "2026-12-30T03")  # it failed, so it stays first in line
+        self.assertGreater(rows["g1"]["asked_at"], "2026-12-30T03")
+
+    def test_address_lookups_rest_once_then_leave_google_alone(self):
+        from unittest import mock
+        from commodity_reports import build as b
+        naps, asked = [], []
+        with mock.patch.object(b.time, "sleep", naps.append), mock.patch.object(b.newsfilter, "resolve_google_news_url", lambda url, **_: asked.append(url)):
+            resolve = b.make_gnews_resolver("t", 1)
+            for n in range(9):
+                resolve(str(n))
+        self.assertEqual((len(asked), naps.count(b.GNEWS_COOL_DOWN)), (6, 1))
+
     def test_anglo_american_is_a_miner_not_the_united_states(self):
         tagged = tag_report(title="Anglo American extends Los Bronces copper mine suspension for 15 days", summary="",
                             commodity_tagger=self.tagger, country_tagger=CountryTagger.from_config(cfg("countries.json")))
