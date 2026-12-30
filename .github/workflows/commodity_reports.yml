@@ -12,8 +12,10 @@ on:
         type: boolean
         default: false
 
+# One queue per branch: only one run can wait in a queue, so a run dispatched on
+# a work branch used to cancel the waiting main refresh (2026-12-30).
 concurrency:
-  group: commodity-reports
+  group: commodity-reports-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -134,6 +136,7 @@ jobs:
           retention-days: 14
       - name: Commit
         run: |
+          REBUILT=':(glob)**/commodity_reports_v1.json :(glob)**/commodity_measures_v1.json :(glob)**/commodity_articles_v1.json :(glob)**/dropped_headlines.json'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "New for anti/public/data/commodity_reports_v1.json" "New for anti/public/data/commodity_measures_v1.json" "New for anti/public/data/commodity_outlooks_v1.json" "New for anti/public/data/commodity_outlooks_auto_v1.json" "New for anti/public/data/commodity_outlooks_wasde_cmo_v1.json" "New for anti/public/data/commodity_policy_news_v1.json" "New for anti/scripts/commodity_reports/logs/dropped_headlines.json"
@@ -143,6 +146,12 @@ jobs:
           for i in 1 2 3; do
             git push && exit 0
             echo "push rejected, rebasing onto latest main and retrying ($i/3)"
-            git pull --rebase --autostash
+            git pull --rebase --autostash && continue
+            # A pull request that carried its own collected data landed meanwhile.
+            # These files are rebuilt whole every run, so this run's copy stands.
+            # Anything else in conflict (hand-kept figures) still stops the job.
+            git checkout --theirs -- $REBUILT
+            git add $REBUILT
+            GIT_EDITOR=true git rebase --continue
           done
           git push
