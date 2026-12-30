@@ -642,10 +642,10 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 다른 철도로 돌아가야만 이어지는 구간은 그리지 않는다(다친선 동쪽, 이타과이항 앞).
 - 지배구조: 회사 공시와 거래소 자료. 원문을 열지 못한 항목은 `verified: false`이고 지분율이 없다.
 
-## 중국 석탄 전용선 선형 (OpenStreetMap, ODbL)
+## 중국 석탄 전용선과 러시아 엘가 철도 선형 (OpenStreetMap, ODbL)
 
-`rail_osm.py`가 `resource_rail/china_osm_tracks_v1.json`을 쓴다. 2026-12-30 사용자가 규정을 지키는 조건으로 허락했다.
+`rail_osm.py`가 `resource_rail/china_osm_tracks_v1.json`과 `russia_osm_tracks_v1.json`을 쓴다. 2026-12-30 사용자가 규정을 지키는 조건으로 허락했다.
 
-- 원본: HDX [Railways of China](https://data.humdata.org/dataset/hotosm_chn_railways)(HOT 내보내기, OSM 2026-10-09 시점). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 원본은 커밋하지 않고 SHA256을 JSON에 적는다.
-- 지킬 것: 화면에 "© OpenStreetMap contributors"를 표시한다(지도 범례, 목록, 상세). 가공한 선은 이 파일에만 두고 같은 ODbL로 공개한다. 다른 JSON에 옮기거나 합치지 않는다. 화면이 노선 키로 이어 붙인다.
+- 원본: HDX [Railways of China](https://data.humdata.org/dataset/hotosm_chn_railways)(HOT 내보내기, OSM 2026-10-09 시점), [Railways of Russian Federation](https://data.humdata.org/dataset/hotosm_rus_railways)(2026-10-17 시점). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 원본은 커밋하지 않고 SHA256을 JSON에 적는다.
+- 지킬 것: 화면에 "© OpenStreetMap contributors"를 표시한다(지도 범례, 목록, 상세). 가공한 선은 이 두 파일에만 두고 같은 ODbL로 공개한다. 다른 JSON에 옮기거나 합치지 않는다. 화면이 노선 키로 이어 붙인다.
 - 다친선은 원본 가운데가 비어 있어 동쪽만 OSM이고 서쪽은 Natural Earth다. 두 선은 다른 파일에 있다.

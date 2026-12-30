@@ -43,14 +43,14 @@ class RouteTest(unittest.TestCase):
         cls.data = read("resource_rail/russia_coal_v1.json")
 
     def test_routes_and_wording(self):
-        self.assertEqual([r["key"] for r in self.data["routes"]], [r[0] for r in rail.ROUTES])
+        self.assertEqual([r["key"] for r in self.data["routes"]], [r[0] for r in rail.ROUTES] + [r["key"] for r in rail.MORE])
         self.assertEqual(self.data["note_ko"], "대표 노선이며 실제 열차 경로가 아님")
 
     def test_ports_are_the_published_ones(self):
         rus = next(c for c in read("resource_ports_v1.json")["countries"] if c["iso3"] == "RUS")
         ports = {p["portid"]: p["coordinates"] for p in rus["ports"]}
         for r in self.data["routes"]:
-            self.assertEqual(r["port"]["at"], ports[r["port"]["id"]])
+            self.assertEqual(r["port"]["at"], ports[r["port"]["id"]] if r["port"]["id"] else None)
 
     def test_origin_is_a_published_mine(self):
         origin = self.data["origin"]
@@ -59,13 +59,26 @@ class RouteTest(unittest.TestCase):
         self.assertIn("coal", mine["commodities"])
 
     def test_every_end_is_near_or_reported(self):
-        for r in self.data["routes"]:
+        for r in self.data["routes"][:len(rail.ROUTES)]:
             self.assertLess(rail.km(r["path"][0], self.data["origin"]["at"]), rail.GAP_KM)
             end = rail.km(r["path"][-1], r["port"]["at"])
             if r["gaps"]:
                 self.assertAlmostEqual(end, r["gaps"][0]["km"], delta=1)
             else:
                 self.assertLess(end, rail.GAP_KM + 0.5)
+
+    def test_other_basins_start_at_their_own_mine(self):
+        mines = {f["id"]: f for f in read("resource_monitor/countries/RUS.json")}
+        for r, asked in zip(self.data["routes"][len(rail.ROUTES):], rail.MORE):
+            place = mines[asked["start"]]["location"]
+            self.assertEqual(r["origin"]["at"], [place["lon"], place["lat"]])
+            if r["line_status"] == "no_track":
+                self.assertEqual((asked["port"], r["path"]), (None, []))
+                continue
+            said = {g["at"]: g["km"] for g in r["gaps"]}
+            for name, end, at in ((r["origin"]["name_ko"], r["path"][0], r["origin"]["at"]), (f"{r['port']['name_ko']}항", r["path"][-1], r["port"]["at"])):
+                gap = rail.km(end, at)
+                self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (r["key"], name, gap))
 
     def test_south_does_not_cross_to_crimea(self):
         for r in self.data["routes"]:
@@ -87,7 +100,7 @@ class NewsTest(unittest.TestCase):
             self.assertEqual(set(n), keys, n["id"])
             self.assertIn(n["title_from"], {"page", "url"})
             self.assertIn(n["topic"], TOPICS)
-            self.assertTrue(n["routes"] and set(n["routes"]) <= {"east", "west", "south", "all"})
+            self.assertTrue(n["routes"] and set(n["routes"]) <= {"east", "west", "south", "all", *(r["key"] for r in rail.MORE)})
             self.assertTrue(n["url"].startswith("https://"))
             self.assertTrue(n["date"] is None or re.fullmatch(r"\d{4}-\d\d-\d\d", n["date"]))
 

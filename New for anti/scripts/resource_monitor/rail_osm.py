@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Track lines from OpenStreetMap for the Chinese coal railways Natural Earth lacks.
+"""Track lines from OpenStreetMap for the coal railways Natural Earth lacks.
 
 OpenStreetMap is under the ODbL. What is taken from it is a derived database,
-so it stays in a file of its own, china_osm_tracks_v1.json, offered under the
+so it stays in files of its own, <region>_osm_tracks_v1.json, offered under the
 same licence and carrying the attribution. Owners and articles are not in it
-and it is not merged into asia_oceania_v1.json: the page joins the two by route
+and it is not merged into their files: the page joins the two by route
 key. Do not copy its lines into another file.
 
-Source: HOT's export "Railways of China" on the Humanitarian Data Exchange.
+Source: HOT's railway exports on the Humanitarian Data Exchange, one per country.
 
-    python rail_osm.py --zip hotosm_chn_railways_osm_geojson.zip
+    python rail_osm.py china --zip hotosm_chn_railways_osm_geojson.zip
+    python rail_osm.py russia --zip hotosm_rus_railways_osm_geojson.zip
 """
 import argparse
 import hashlib
@@ -23,12 +24,9 @@ from pathlib import Path
 from shapely.geometry import LineString
 
 from rail_africa import port_label, write
-from rail_regions import ASIA_OCEANIA
 from rail_russia import DATA, GAP_KM, component, km, length, shortest, trim
 
-BUNDLE, OUT = "asia_oceania_v1.json", "china_osm_tracks_v1.json"
 SOURCE = {
-    "dataset": "OpenStreetMap (HOT export: Railways of China)", "release": "2026-10-10", "url": "https://data.humdata.org/dataset/hotosm_chn_railways",
     "attribution": "© OpenStreetMap contributors", "attribution_url": "https://www.openstreetmap.org/copyright",
     "license": "ODbL 1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
 }
@@ -37,12 +35,17 @@ OFF_LINE = 6  # a kilometre off the named railway counts as this many
 PULL = 10  # a kilometre short of the mine or port counts as this many on the track
 MIN_SHARE = 0.85  # of the drawn line that must be the named railway itself
 # Which named railways a route is made of. The rest only links mine and port to them.
-LINES = {
+CHINA = {
     "chn-daqin": ("大秦",),
     "chn-shuohuang": ("神朔", "朔黄"),
     "chn-wari": ("瓦日",),
     "chn-tangbao": ("大准", "唐包", "迁曹", "曹妃甸港"),
     "chn-haoji": ("浩吉",),
+}
+RUSSIA = {"elga-okhotsk": ("Тихоокеанская железная дорога",)}
+REGIONS = {  # the bundle whose routes these are, the lines, and what is said about the source
+    "china": ("asia_oceania_v1.json", CHINA, {"dataset": "OpenStreetMap (HOT export: Railways of China)", "release": "2026-10-10", "url": "https://data.humdata.org/dataset/hotosm_chn_railways"}),
+    "russia": ("russia_coal_v1.json", RUSSIA, {"dataset": "OpenStreetMap (HOT export: Railways of Russian Federation)", "release": "2026-10-18", "url": "https://data.humdata.org/dataset/hotosm_rus_railways"}),
 }
 # The export has a hole in the middle of the Daqin line. Natural Earth has the
 # line west of it, so only the part from here to the port is taken: the page
@@ -88,8 +91,9 @@ def leave(graph, line, at):
 def draw(features, route, names, east_of=None):
     """Path, gaps and the share on the named railway. With `east_of`, only the part beyond that longitude."""
     start_at, end_at = route["origin"]["at"], route["port"]["at"]
-    xs, ys = zip(start_at, end_at)
-    graph, own = network(features, names, (min(xs) - 1.5, min(ys) - 1.5, max(xs) + 1.5, max(ys) + 1.5))
+    xs, ys = zip(start_at, end_at or start_at)
+    pad = 1.5 if end_at else 8  # no port on record: the whole railway from the mine
+    graph, own = network(features, names, (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad))
     # The largest connected part that holds the railway: a mine's own siding may stand alone.
     left, main = {a for a, _ in own}, set()
     while left:
@@ -97,7 +101,10 @@ def draw(features, route, names, east_of=None):
         left -= part
         main = max(main, part, key=len)
     line = {a for a, _ in own if a in main}
-    end, end_gap = leave(graph, line, end_at)
+    if end_at:
+        end, end_gap = leave(graph, line, end_at)
+    else:  # the railway's own far end
+        end, end_gap = max(line, key=lambda p: km(p, start_at)), 0
     if east_of:
         start = min((p for p in line if p[0] > east_of), key=lambda p: p[0])
         start_gap = km(start, route["path"][-1])
@@ -113,9 +120,9 @@ def draw(features, route, names, east_of=None):
     return path, gaps, share
 
 
-def build(features, routes):
+def build(features, routes, lines):
     out = {}
-    for key, names in LINES.items():
+    for key, names in lines.items():
         path, gaps, share = draw(features, routes[key], names, EAST_OF.get(key))
         print(key, round(length(path)), "km", f"{share:.0%} on the named railway", [(g["at"], g["km"]) for g in gaps])
         if share < MIN_SHARE:
@@ -127,19 +134,20 @@ def build(features, routes):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("region", choices=REGIONS)
     parser.add_argument("--zip", type=Path, required=True)
-    raw = parser.parse_args().zip
+    args = parser.parse_args()
+    raw, (bundle, lines, about) = args.zip, REGIONS[args.region]
     with zipfile.ZipFile(raw) as z:
         features = json.loads(z.read("railways.geojson"))["features"]
-    routes = {r["key"]: r for r in json.loads((DATA / "resource_rail" / BUNDLE).read_text(encoding="utf-8"))["routes"]}
-    assert set(LINES) <= {r["key"] for r in ASIA_OCEANIA}
-    write(OUT, {
+    routes = {r["key"]: r for r in json.loads((DATA / "resource_rail" / bundle).read_text(encoding="utf-8"))["routes"]}
+    write(f"{args.region}_osm_tracks_v1.json", {
         "schema_version": "resource_rail_tracks_v1",
         "notice": "Contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL) 1.0. © OpenStreetMap contributors.",
         "changes_ko": "이름이 있는 화물 철도의 선로를 이어 노선마다 한 줄로 만들고 점을 줄였습니다.",
-        "source": SOURCE | {"sha256": hashlib.sha256(raw.read_bytes()).hexdigest()},
-        "method_ko": "OpenStreetMap에서 해당 철도의 선로를 따라 탄광 근처와 항만 근처를 이은 길입니다. 여객 전용선은 쓰지 않았습니다.",
-        "routes": build(features, routes),
+        "source": about | SOURCE | {"sha256": hashlib.sha256(raw.read_bytes()).hexdigest()},
+        "method_ko": "OpenStreetMap에서 해당 철도의 선로를 따라 탄광 근처에서 항만 근처까지 이은 길입니다. 여객 전용선은 쓰지 않았습니다.",
+        "routes": build(features, routes, lines),
     }, separators=(",", ":"))
 
 

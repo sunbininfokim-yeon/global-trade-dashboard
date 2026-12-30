@@ -220,7 +220,7 @@ REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아
 
 def index(published):
     """Which bundle answers for a country and commodity. `published`: region key -> its data."""
-    bundles = [{"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json"}]
+    bundles = [{"key": "russia_coal", "name_ko": "러시아 석탄 철도", "countries": ["RUS"], "commodities": ["coal"], "scope": {"RUS": ["coal"]}, "file": "russia_coal_v1.json", "news": "news_v1.json", "tracks": "russia_osm_tracks_v1.json"}]
     for key, name in REGIONS.items():
         if key not in published:
             continue

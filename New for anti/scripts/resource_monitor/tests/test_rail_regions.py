@@ -113,28 +113,33 @@ class OsmTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.osm = read("resource_rail/china_osm_tracks_v1.json")
-        cls.base = {r["key"]: r for r in read("resource_rail/asia_oceania_v1.json")["routes"]}
+        cls.files = [(read(f"resource_rail/{b['tracks']}"), b["file"]) for b in read("resource_rail/index.json")["bundles"] if "tracks" in b]
+        cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
 
     def test_licence_and_credit(self):
-        s = self.osm["source"]
-        self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
-        self.assertIn("Open Database License", self.osm["notice"])
-        self.assertTrue(self.osm["changes_ko"] and re.fullmatch(r"[0-9a-f]{64}", s["sha256"]))
+        self.assertEqual(len(self.files), 2)
+        for osm, _ in self.files:
+            s = osm["source"]
+            self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
+            self.assertIn("Open Database License", osm["notice"])
+            self.assertTrue(osm["changes_ko"] and re.fullmatch(r"[0-9a-f]{64}", s["sha256"]))
         self.assertIn("t.source.attribution", MODULE)
         self.assertIn("tracksOf(routes) ? `<span>${osm(tracksOf(routes))}", MODULE)  # on the map's legend
 
     def test_nothing_else_is_in_the_file_and_it_is_in_nothing_else(self):
-        for key, t in self.osm["routes"].items():
+        for key, t, r in self.rows:
             self.assertEqual(set(t), {"line_status", "km", "gaps", "railways", "adds_to_line", "path"})
-            self.assertEqual(bool(self.base[key]["path"]), t["adds_to_line"], key)
-        self.assertNotIn("OpenStreetMap", (DATA / "resource_rail/asia_oceania_v1.json").read_text(encoding="utf-8"))
+            self.assertEqual(bool(r["path"]), t["adds_to_line"], key)
+        for _, base in self.files:
+            self.assertNotIn("OpenStreetMap", (DATA / "resource_rail" / base).read_text(encoding="utf-8"))
 
     def test_ends_are_near_or_reported(self):
-        for key, t in self.osm["routes"].items():
-            r, said = self.base[key], {g["at"]: g["km"] for g in t["gaps"]}
+        for key, t, r in self.rows:
+            said = {g["at"]: g["km"] for g in t["gaps"]}
             begin = ("노선 중간", r["path"][-1]) if t["adds_to_line"] else (r["origin"]["name_ko"], r["origin"]["at"])
             for (name, at), end in ((begin, t["path"][0]), ((rail.port_label(r["port"]["id"], r["port"]["name_ko"]), r["port"]["at"]), t["path"][-1])):
+                if at is None:  # no port on record: nothing to measure to
+                    continue
                 gap = rail.km(end, at)
                 self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (key, name, gap))
 

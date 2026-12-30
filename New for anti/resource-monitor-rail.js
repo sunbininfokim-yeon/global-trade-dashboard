@@ -7,8 +7,8 @@
 // fetched the first time it is needed. Lines follow Natural Earth tracks and
 // are representative, never a train's actual path; where the source has no
 // track the line stops, or (line_status "no_track") there is only text.
-// china_osm_tracks_v1.json (rail_osm.py) is OpenStreetMap under the ODbL: a file
-// of its own, joined to its routes here and only here, credited wherever it shows.
+// *_osm_tracks_v1.json (rail_osm.py) are OpenStreetMap under the ODbL: files
+// of their own, joined to its routes here and only here, credited wherever it shows.
 // Anything from a page nobody opened is marked 원문 미확인 and has no figures.
 (() => {
     const DIR = '/public/data/resource_rail';
@@ -53,6 +53,7 @@
         if (!pending.has(b.key)) {
             pending.set(b.key, Promise.all([get(b.file), get(b.news).catch(failed), b.tracks ? get(b.tracks).catch(failed) : null])
                 .then(([data, news, tracks]) => {
+                    if (tracks) tracks.file = b.tracks;
                     joinTracks(data, tracks);
                     const bundle = { data, news };
                     loaded.set(b.key, bundle);
@@ -109,7 +110,7 @@
                 updateTriggers: { getColor: trig, getWidth: trig, getPath: trig },
             }),
             new h.ScatterplotLayer({
-                id: `${LAYER}-ports`, data: rows, pickable: true, stroked: true, filled: true, radiusUnits: 'pixels', lineWidthUnits: 'pixels',
+                id: `${LAYER}-ports`, data: rows.filter((r) => r.port.at), pickable: true, stroked: true, filled: true, radiusUnits: 'pixels', lineWidthUnits: 'pixels',
                 getPosition: (r) => r.port.at, getRadius: 5, getFillColor: [15, 23, 42, 230], getLineWidth: 2.5,
                 getLineColor: (r) => [...COLOR[r.group], !route || on(r) ? 255 : 70],
                 updateTriggers: { getLineColor: trig, getPosition: trig },
@@ -195,7 +196,7 @@
         const s = data.source;
         const t = tracksOf(routes);
         const credit = t ? `<p class="rm-small rm-src">${routes.length > 1 ? `${esc(routes.filter((r) => r.tracks).map((r) => r.name_ko).join(', '))}의 ` : ''}철로: ${osm(t)} · <a href="${esc(safeUrl(t.source.license_url))}" target="_blank" rel="noopener">${esc(t.source.license)}</a> · ${esc(t.source.release)} 판<br>
-            <span class="rm-dim">${esc(t.changes_ko)} <a href="${DIR}/china_osm_tracks_v1.json" target="_blank" rel="noopener">가공한 선 자료</a>도 같은 조건(ODbL)으로 공개합니다.</span></p>` : '';
+            <span class="rm-dim">${esc(t.changes_ko)} <a href="${DIR}/${esc(t.file)}" target="_blank" rel="noopener">가공한 선 자료</a>도 같은 조건(ODbL)으로 공개합니다.</span></p>` : '';
         const places = `<span class="rm-dim">항만 위치: ${esc(data.port_source)}${data.origin ? ` · 탄광 위치: ${esc(data.origin.source)}` : ' · 출발점 위치: 노선별 출발 항목의 자료'}</span>`;
         if (routes.every((r) => r.tracks && !r.more)) return `${credit}<p class="rm-small rm-src">${places}</p>`;
         return `<p class="rm-small rm-src">철로: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.dataset)}</a> · ${esc(s.release)} · <a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a><br>
