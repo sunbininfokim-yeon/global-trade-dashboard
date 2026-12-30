@@ -252,6 +252,9 @@ def summarise(rows, events, today, oldest):
             if told and told != e["stage"]:
                 e["told"] = told
         e.setdefault("cause", None)
+        topic = next((r["topic"] for r in own if r.get("topic")), None)
+        if topic:
+            e["topic"] = topic
         votes = [d["cause"] for d in details if d.get("cause")]
         if votes and not e.get("curated"):
             e["cause"] = max(set(votes), key=lambda c: (votes.count(c), c))
@@ -272,6 +275,7 @@ def score(e, today):
     points = {"in_force": 3, "announced": 3, "delayed": 2, "considered": 1, "ended": 1, "unclear": 0}[e["stage"]]
     points += e["cause"] in ("policy", "trade")
     points += any(x["where"] == "WLD" for x in e.get("effects", []))
+    points += bool(e.get("topic"))  # an issue the trade watches in that country
     points += bool(e.get("size")) + (e["count"] >= 3) + (e["count"] >= 6) + (e["count"] >= 12)
     points += 2 if e["last"] >= back(today, 3) else 1 if e["last"] >= back(today, 14) else 0
     return points

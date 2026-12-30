@@ -152,6 +152,12 @@ class Events(unittest.TestCase):
         swept = E.group(again(), [], merge=lambda prompt: [{"same": [0, 1], "name_ko": "금지"}], sweep=True, **carried)
         self.assertEqual([e["count"] for e in swept], [2])
 
+    def test_an_issue_the_trade_watches_ranks_its_event_higher(self):
+        rows = [self.row("a", "x"), self.row("b", "y", topic="zwe-lithium")]
+        found = E.group(rows, [], today=self.TODAY, merge=lambda prompt: [], ask=lambda prompt: [
+            dict(n=n, flows=True, country="ZWE", cause="trade", move="export_curb", stage="in_force", size="", name_ko=f"금지 {n}") for n in (0, 1)])
+        self.assertEqual([(e.get("topic"), e["score"] - found[1]["score"]) for e in found], [("zwe-lithium", 1), (None, 0)])
+
     def test_every_curated_control_has_a_home(self):
         config = Path(B.__file__).parents[1] / "commodity_reports" / "config" / "commodities.json"
         labels = {k: v["label_ko"] for k, v in json.loads(config.read_text(encoding="utf-8"))["commodities"].items()}
