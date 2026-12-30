@@ -35,13 +35,16 @@ class Reading(unittest.TestCase):
             ("Стоимость перевалки угля снизилась", "port", "down"),
             ("발틱운임지수 급등", "sea", "up"),
             ("Harga batu bara naik versi Argus", "price", "up"),
+            ("Tanker and bulk carrier rates ease as year-end approaches", "sea", "down"),
+            ("Стоимость перевозки угля из портов Дальнего Востока обновила рекорд", "sea", "up"),
+            ("What could lower grain freight costs for Ukraine?", "sea", "unclear"),
         ]:
             note = freight.read(title)
             self.assertIsNotNone(note, title)
             self.assertEqual((note["kind"], note["direction"]), (kind, direction), title)
 
     def test_boxes_shares_and_parcels_are_not_ours(self):
-        for title in ("Container freight rates surge", "벌크선 운임 관련주 급등", "Air cargo rates climb", "Coal output rises"):
+        for title in ("Container freight rates surge", "벌크선 운임 관련주 급등", "Air cargo rates climb", "Coal output rises", "Intake TSM Tertabrak Tongkang Batu Bara"):
             self.assertIsNone(freight.read(title), title)
 
     def test_quoted_publisher_in_headline_or_only_in_the_search(self):
@@ -102,6 +105,17 @@ class OpenRates(unittest.TestCase):
     def test_an_unstated_unit_is_refused(self):
         with self.assertRaises(ValueError):
             open_rates._barge_unit("rate")
+        with self.assertRaises(ValueError):
+            open_rates._barge_unit("percent of tariff, or dollars per ton")
+        self.assertEqual(open_rates._barge_unit("Rate, percent of tariff"), "기준요율 대비 %")
+
+    def test_barge_series_is_read_by_the_published_wording(self):
+        def fetch(url):
+            if "/api/views/" in url:
+                return {"name": "Downbound Grain Barge Rates", "description": "Rates in dollars per ton", "columns": [{"fieldName": "date"}, {"fieldName": "location"}, {"fieldName": "rate"}]}
+            return [{"date": "2026-12-22T00:00:00.000", "location": "St. Louis", "rate": "21.5"}, {"date": "2026-12-22T00:00:00.000", "location": "Twin Cities", "rate": "40"}, {"date": "2026-12-15T00:00:00.000", "location": "St. Louis", "rate": "20"}]
+        got = open_rates.barge(fetch)
+        self.assertEqual((got["unit_ko"], got["points"]), ("달러/톤", [("2026-12-15", 20.0), ("2026-12-22", 21.5)]))
 
 
 class Sources(unittest.TestCase):

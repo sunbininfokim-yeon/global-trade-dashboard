@@ -8,7 +8,7 @@ import urllib.request
 
 UA = "GlobalTradeDashboard-FreightWatch/1.0"
 BARGE = "https://agtransport.usda.gov/resource/deqi-uken.json?$limit=4000&$order={date}%20DESC"
-BARGE_COLUMNS = "https://agtransport.usda.gov/api/views/deqi-uken/columns.json"
+BARGE_ABOUT = "https://agtransport.usda.gov/api/views/deqi-uken.json"
 BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data/PCU48211148211141102"
 KEEP = 60
 
@@ -26,8 +26,9 @@ def _number(value) -> float | None:
 
 
 def barge(fetch=get) -> dict:
-    """Weekly St. Louis grain barge rate, dollars a ton."""
-    columns = {c["fieldName"]: (c.get("name") or "").lower() for c in fetch(BARGE_COLUMNS)}
+    """Weekly St. Louis grain barge rate."""
+    about = fetch(BARGE_ABOUT)
+    columns = {c["fieldName"]: f"{c.get('name') or ''} {c.get('description') or ''}".strip() for c in about["columns"]}
     date = next((f for f in columns if re.search(r"date|week", f)), None)
     place = next((f for f in columns if re.search(r"location|segment|origin", f)), None)
     rate = next((f for f in columns if "rate" in f), None)
@@ -38,17 +39,17 @@ def barge(fetch=get) -> dict:
         value = _number(row.get(rate))
         if value and re.search(r"st\.?\s*louis", str(row.get(place)), re.I):
             points.setdefault(str(row[date])[:10], value)
-    return {"id": "usda_barge", "name_ko": "미국 곡물 바지선 운임 (세인트루이스 하행)", "unit_ko": _barge_unit(columns[rate]),
+    return {"id": "usda_barge", "name_ko": "미국 곡물 바지선 운임 (세인트루이스 하행)", "unit_ko": _barge_unit(f"{columns[rate]} {about.get('name')} {about.get('description')}"),
             "commodities": ["corn", "soybeans", "wheat"], "countries": ["USA"], "points": sorted(points.items())[-KEEP:]}
 
 
-def _barge_unit(name: str) -> str:
-    """The table has been published both ways; say which one this is or refuse."""
-    if "ton" in name or "$" in name or "dollar" in name:
-        return "달러/톤"
-    if "tariff" in name or "percent" in name:
-        return "기준요율 대비 %"
-    raise ValueError(f"unit of the barge rate is not stated: {name!r}")
+def _barge_unit(text: str) -> str:
+    """Read off the publisher's own wording, or refuse: a bare number helps nobody."""
+    percent = re.search(r"percent(?:age)?[ -]of[ -](?:the )?(?:\w+ )?tariff|% of tariff", text, re.I)
+    dollars = re.search(r"(?:dollars?|\$|USD)\s*(?:per|/|a)\s*(?:short )?ton", text, re.I)
+    if bool(percent) == bool(dollars):
+        raise ValueError(f"unit of the barge rate is not clear: {text[:600]!r}")
+    return "기준요율 대비 %" if percent else "달러/톤"
 
 
 def coal_rail(fetch=get) -> dict:
