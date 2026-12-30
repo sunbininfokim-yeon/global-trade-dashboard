@@ -730,6 +730,18 @@
     const wxTime = (t) => new Date((t + 32400) * 1000).toISOString().slice(5, 13).replace('-', '/').replace('T', ' ') + '시';
     const wxLevel = (n) => (Number.isInteger(n) && WX_LEVELS[n]) || '판단 보류';
     const wxBadge = (n) => `<b class="rm-wx-grade" data-level="${WX_LEVELS[n] ? n : 'na'}">${wxLevel(n)}</b>`;
+    // A coming day is its worst hour, not the hour that matches the clock. A gap can hide
+    // a bad hour, so a day with gaps is never called calm; a bad hour that is there counts.
+    const wxDay = (rows, day, k = 5) => {
+        const part = rows.slice(day * 24, day * 24 + 24);
+        const seen = part.map((r) => r?.[k]).filter(Number.isInteger);
+        const level = seen.length ? Math.max(...seen) : null;
+        if (level === null || (level < 2 && seen.length < 24)) return { level: null, hours: 0 };
+        const i = part.findIndex((r) => r?.[k] === level);
+        return { level, hours: seen.filter((v) => v === level).length, at: day * 24 + i, row: part[i] };
+    };
+    const wxDayBadge = (d) => d.level >= 2
+        ? `<b class="rm-wx-grade" data-level="${d.level}">${wxLevel(d.level)}<small>${d.hours}시간</small></b>` : wxBadge(d.level);
     const wxColor = (n) => WX_COLORS[n] ? [...WX_COLORS[n], 245] : [100, 116, 139, 220];
     const wxLegend = () => WX_LEVELS.map((v, i) => wxBadge(i)).join('') + wxBadge(null);
     const wxHour = () => Math.floor(Date.now() / 3600000);
@@ -1417,7 +1429,7 @@
         return `<button class="rm-port-row" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(s.iso)}"
             data-port-search="${esc([s.name,country,s.iso,s.aisSource?.code].join(' '))}" data-port-risk="${w.now?.[5]>=2}" data-port-grade="${g}">
             <span class="rm-port-place"><b>${esc(s.name)}</b><small>${esc(country)}${s.fallback?' · 이전 예보':''}</small></span>
-            ${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}${pressureBadge(s)}
+            ${wxBadge(w.now?.[5])}${wxDayBadge(wxDay(w.rows, 7))}${pressureBadge(s)}
             <small class="rm-port-context">${hint}</small></button>`;
     };
     // How often the forecasts came true (port_score.py). Counts, never a percentage of a handful.
@@ -1481,7 +1493,8 @@
             <label class="rm-port-find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg>
                 <input type="search" aria-label="국가 또는 항만 검색" placeholder="국가 또는 항만 검색" data-rm-port-search autocomplete="off">
                 <output aria-live="polite">${count}곳</output></label>
-            <div class="rm-board-head"><b>항만</b><span>현재 접안</span><span>7일 후 접안</span><span>혼잡도</span></div>
+            <p class="rm-small rm-dim">7일 후는 그날 24시간 중 가장 나쁜 단계와 그 시간 수입니다.</p>
+            <div class="rm-board-head"><b>항만</b><span>현재 접안</span><span>7일 후 하루</span><span>혼잡도</span></div>
             <div class="rm-port-rows">${ranked.map(portListRow).join('')}</div>
             <div class="rm-ports-empty" hidden>일치하는 항만이 없습니다.<button type="button" data-rm-port-filter="reset">필터 초기화</button></div>
             <footer>${signals?'24시간 내 함께 볼 신호 '+signals+'곳 · ':''}혼잡도 보류 사유는 항만을 눌러 확인하세요.
@@ -1499,16 +1512,16 @@
         }
         const ranked = sites.sort((a, b) => (b.watch?.rank || 0) - (a.watch?.rank || 0)
             || (b.w.now?.[5] ?? -1) - (a.w.now?.[5] ?? -1)
-            || (b.w.rows[168]?.[5] ?? -1) - (a.w.rows[168]?.[5] ?? -1));
+            || (wxDay(b.w.rows, 7).level ?? -1) - (wxDay(a.w.rows, 7).level ?? -1));
         if (all) return portList(ranked);
         const row = ({ p, w }) => `<button class="rm-wx-link" type="button" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${esc(p.iso3)}">
-            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}${queueTag(w.site)}<small class="rm-port-note">${currentNotices(w.site).title || portNote(w.site)}</small></span>${wxBadge(w.now?.[5])}${wxBadge(w.rows[168]?.[5])}</button>`;
+            <span>${esc(w.site.name)}${w.site.fallback ? ' · 이전 예보' : ''}${queueTag(w.site)}<small class="rm-port-note">${currentNotices(w.site).title || portNote(w.site)}</small></span>${wxBadge(w.now?.[5])}${wxDayBadge(wxDay(w.rows, 7))}</button>`;
         return `<div class="rm-wx rm-wx-list"><div class="rm-wx-top"><b>주요 항만 접안 전망 · ${sites.length}곳</b><span>${wxTime(wxHour() * 3600)} KST</span></div>
             <div class="rm-small rm-dim">Open-Meteo 수집 · ${sourceTime(peek(WX)?.collected_at)}</div>
-            <div class="rm-wx-link rm-dim"><span>항만 · 최근 관측</span><span>현재</span><span>7일 후</span></div>
+            <div class="rm-wx-link rm-dim"><span>항만 · 최근 관측</span><span>현재</span><span>7일 후 하루</span></div>
             ${ranked.slice(0, 3).map(row).join('')}
             ${ranked.length > 3 ? `<details><summary>대상 항만 ${ranked.length}곳 모두 보기</summary>${ranked.slice(3).map(row).join('')}</details>` : ''}
-            <p class="rm-small rm-dim">같은 시각의 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM / Météo-France MFWAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
+            <p class="rm-small rm-dim">7일 후는 그날 24시간 중 가장 나쁜 단계입니다. 기상 영향 추정 · 실제 허가는 항만 공지 확인<br><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> NOAA GFS · ECMWF WAM / Météo-France MFWAM 가공 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div>`;
     };
     const sourceTime = (stamp) => {
         const ms = Date.parse(stamp);
@@ -1546,20 +1559,19 @@
         ? Math.max(...rows.map((r) => r[k])) : null;
     const wxOutlook = (rows, t, site) => {
         const days = [1, 2, 3, 4, 5, 6, 7].map((day) => {
-            const i = day * 24;
-            const r = rows[i];
-            const part = rows.slice(i, i + 24);
-            const stamp = wxTime(t + i * 3600);
-            const name = `<span data-rm-forecast-day="${day}">${day}일 후 <small>${stamp.slice(0, 5)}</small></span>`;
-            if (!r || (r[5] == null && r[6] == null)) return `<div class="rm-wx-link">${name}${wxBadge(null)}${wxBadge(null)}</div>`;
-            return `<details class="rm-wx-day"><summary class="rm-wx-link">${name}${wxBadge(r[5])}${wxBadge(r[6])}</summary>
-                <div>${stamp} KST${wxReasons(r, site) ? ' · ' + wxReasons(r, site) : ''}</div>
-                ${wxValues(r)}
-                ${part.length === 24 ? `<div class="rm-wx-link"><span>이후 24시간 최고</span>${wxBadge(wxPeak(part, 5))}${wxBadge(wxPeak(part, 6))}</div>` : ''}
+            const berth = wxDay(rows, day), cargo = wxDay(rows, day, 6);
+            const from = wxTime(t + day * 86400);
+            const name = `<span data-rm-forecast-day="${day}">${day}일 후 <small>${from}부터</small></span>`;
+            if (berth.level === null && cargo.level === null) return `<div class="rm-wx-link">${name}${wxBadge(null)}${wxBadge(null)}</div>`;
+            const worst = berth.level === null ? cargo : berth;
+            const what = berth.level === null ? '하역' : '접안';
+            return `<details class="rm-wx-day"><summary class="rm-wx-link">${name}${wxDayBadge(berth)}${wxDayBadge(cargo)}</summary>
+                <div>${worst.level ? what + '이 가장 나쁜 시각 ' + wxTime(t + worst.at * 3600) + ' KST · 같은 단계 ' + worst.hours + '시간' : '24시간 내내 영향 낮음'}${wxReasons(worst.row, site) ? '<br>' + wxReasons(worst.row, site) : ''}</div>
+                ${wxValues(worst.row)}
             </details>`;
         });
-        return `<div class="rm-wx-outlook"><div class="rm-wx-link rm-dim"><span>같은 시각 · KST</span><span>접안</span><span>하역(바람)</span></div>
-            ${days.join('')}<p class="rm-small rm-dim">날짜를 누르면 해당 시각의 예보와 이후 24시간 최고 단계가 표시됩니다.</p></div>`;
+        return `<div class="rm-wx-outlook"><div class="rm-wx-link rm-dim"><span>24시간 중 최고 단계</span><span>접안</span><span>하역(바람)</span></div>
+            ${days.join('')}<p class="rm-small rm-dim">날짜를 누르면 가장 나쁜 시각의 예보가 표시됩니다. 먼 날일수록 정확한 시각은 어긋날 수 있습니다.</p></div>`;
     };
     // Report an uninterrupted difficult spell. A gap is not evidence of recovery.
     const wxSpell = (rows, t, site) => {
@@ -1589,9 +1601,9 @@
             <div class="rm-conditions">${state('접안 기상',wxBadge(now?.[5]))}${state('하역 바람',wxBadge(now?.[6]))}${state('혼잡도',pressureBadge(s))}</div>
             ${reason?'<div class="rm-board-alert">'+reason+'</div>':''}
             ${now?`<div class="rm-port-stats">${cols}</div>
-            <div class="rm-time-title">접안 예보 <small>매일 ${wxTime(t).slice(6)} KST 기준</small></div>
+            <div class="rm-time-title">접안 예보 <small>+1일부터 24시간 중 최고 단계</small></div>
             <div class="rm-day-map">${[0,1,2,3,4,5,6,7].map(day=>{
-                const r=rows[day*24], value=r?.[5];
+                const r=day ? wxDay(rows,day).row || wxDay(rows,day,6).row : rows[0], value=day ? wxDay(rows,day).level : r?.[5];
                 const label=day?'+'+day+'일':'현재';
                 const text=['낮음','주의','어려움','위험'][value]||'보류';
                 const title=label+' · '+wxLevel(value);

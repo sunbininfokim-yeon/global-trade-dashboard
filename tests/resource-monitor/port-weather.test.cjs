@@ -40,7 +40,7 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     assert.doesNotMatch(X.portHtml(p, [], 'coal', 'coal'), /rm-wx-values/);
 });
 
-test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and expiry', async () => {
+test('weather menu shows the hour now, the worst hour of a coming day, gaps and expiry', async () => {
     hour = start;
     await X.loadPorts();
     const p = X.wxPorts().find((s) => s.portid === 'port1374');
@@ -56,17 +56,21 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     site.hours[168] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
     site.hours[169] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
     assert.match(summary(), /현재.*7일 후/s);
-    assert.match(summary(), /보스토치니.*영향 낮음.*어려움/s);
-    assert.doesNotMatch(summary(), /중단 위험|풍속|파주기/);
+    // The clock hour seven days on is 어려움; the hour after it is worse and must show.
+    assert.match(summary(), /보스토치니.*영향 낮음.*중단 위험<small>1시간/s);
+    assert.doesNotMatch(summary(), /풍속|파주기/);
     const days = detail().split('<details class="rm-wx-day">').slice(1).map(d => d.split('</details>')[0]);
     assert.equal(days.length, 7);
-    assert.match(days[2], /3일 후.*주의.*8 m\/s/s);
+    assert.match(days[2], /3일 후.*주의.*가장 나쁜 시각.*같은 단계 1시간.*8 m\/s/s);
     assert.match(days[4], /5일 후.*어려움.*11 m\/s/s);
-    assert.match(days[6], /7일 후.*어려움.*영향 낮음.*이후 24시간 최고.*중단 위험/s);
+    assert.match(days[6], /7일 후.*중단 위험.*가장 나쁜 시각.*18 m\/s/s);
     hour += 3600;
     assert.match(summary(), /중단 위험/);
     site.hours[169][5] = null;
-    assert.match(summary(), /판단 보류/);
+    assert.match(summary(), /판단 보류/); // the rest of the day is calm, but an hour is missing
+    site.hours[180][5] = 2;
+    assert.match(summary(), /어려움<small>1시간/); // a bad hour counts even beside a gap
+    site.hours[180][5] = 0;
     site.hours.length = 72;
     assert.match(summary(), /판단 보류/);
     assert.match(detail(), /7일 후[^]*판단 보류/);
@@ -482,7 +486,7 @@ test('Port board filters reflect live grades and show separate weather and conge
         assert.match(summary(),/data-port-risk="true" data-port-grade="4"/);
         assert.match(summary(),/중국 CHN/);
         assert.match(summary(),/테스트 &lt;항만&gt;/);
-        assert.match(summary(),/현재 접안.*7일 후 접안.*혼잡도/s);
+        assert.match(summary(),/현재 접안.*7일 후 하루.*혼잡도/s);
         assert.match(draw(),/data-rm-wday="3"/);
         assert.match(draw(),/data-rm-forecast-day="7"/);
         assert.match(draw(),/최근 2회 관측/);
