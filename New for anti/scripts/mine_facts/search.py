@@ -144,7 +144,8 @@ def pages(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent or UA}), timeout=60) as r:
         raw, kind, final = r.read(60_000_000), r.headers.get("content-type", ""), r.geturl()
     if raw[:5] == b"%PDF-" or "pdf" in kind:
-        from pypdf import PdfReader
+        from pypdf import PdfReader, filters
+        filters.ZLIB_MAX_OUTPUT_LENGTH = 400_000_000  # large annual reports hit the default limit
         return final, [p.extract_text() or "" for p in PdfReader(io.BytesIO(raw)).pages[:600]]
     text = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))
     text = re.sub(r"[ \t]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))

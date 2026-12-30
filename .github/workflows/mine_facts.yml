@@ -50,14 +50,13 @@ jobs:
       - run: python -m pip install -q 'pypdf>=4' cryptography
       - name: Tests
         run: python -m unittest discover -s tests
-      - name: Government mine lists (US MSHA, Geoscience Australia)
+      - name: US mines (MSHA)
         id: msha
         if: inputs.msha || github.event_name == 'schedule' || github.event_name == 'push'
         continue-on-error: true
         run: |
           if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
           python msha.py
-          python ga.py
       - name: Hand entries, checked on the original page
         if: github.event_name != 'pull_request'
         env:

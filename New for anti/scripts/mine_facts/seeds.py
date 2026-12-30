@@ -7,6 +7,7 @@ mine's name, the number and the date must stand on it. What fails is recorded as
 """
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 import zlib
@@ -54,18 +55,39 @@ def confirm(f, seed, today, fetch=search.pages):
     return good, {k: v for k, v in why.items() if k not in good}
 
 
+def documents(urls, fetch=search.pages):
+    """url -> its pages, or what went wrong. Each document is opened once, a few at a time."""
+    def one(url):
+        try:
+            return fetch(url)
+        except Exception as e:  # noqa: BLE001 -- told apart again in confirm()
+            return e
+    urls = list(dict.fromkeys(urls))
+    with ThreadPoolExecutor(4) as pool:
+        return dict(zip(urls, pool.map(one, urls)))
+
+
 def main():
     today = date.today()
     sites = {f["id"]: f for f in store.facilities()}
     facts = store.found()
+    todo = []
     for seed in store.read(SEEDS, []):
-        f = sites[seed["id"]]
-        old = facts.get(f["id"], {})
+        old = facts.get(seed["id"], {})
         kinds = [k for k in store.KINDS if seed.get(k)]
         mark = f"{zlib.crc32(json.dumps(seed, sort_keys=True).encode()):08x}"  # an entry that was corrected is tried again
-        if old.get("seed") == mark and not store.due(old, kinds, today):
-            continue
-        good, why = confirm(f, seed, today)
+        if old.get("seed") != mark or store.due(old, kinds, today):
+            todo.append((seed, kinds, mark))
+    pages = documents(s["url"] for s, _, _ in todo)
+
+    def opened(url):
+        if isinstance(pages[url], Exception):
+            raise pages[url]
+        return pages[url]
+    for seed, kinds, mark in todo:
+        f = sites[seed["id"]]
+        old = facts.get(f["id"], {})
+        good, why = confirm(f, seed, today, opened)
         checked = {k: dict(state="found", date=today.isoformat()) if k in good else dict(state="unverified", date=today.isoformat(), reason=why.get(k, "원문에서 확인되지 않음")) for k in kinds}
         facts[f["id"]] = {**old, **good, "seed": mark, "checked": {**(old.get("checked") or {}), **checked}}
         print(" ", f["id"], f["name"], {k: (c["state"], c.get("reason", "")) for k, c in checked.items()})
