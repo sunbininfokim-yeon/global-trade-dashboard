@@ -20,10 +20,6 @@ on:
         description: 'Refresh the US mine data too'
         type: boolean
         default: false
-  push:
-    branches: ['claude/metal-owners-reserves']
-    paths:
-      - 'New for anti/scripts/mine_facts/**'
   pull_request:
     paths:
       - 'New for anti/scripts/mine_facts/**'
@@ -52,7 +48,7 @@ jobs:
         run: python -m unittest discover -s tests
       - name: US mines (MSHA)
         id: msha
-        if: inputs.msha || github.event_name == 'schedule' || github.event_name == 'push'
+        if: inputs.msha || github.event_name == 'schedule'
         continue-on-error: true
         run: |
           if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 1 ]; then echo "Mondays only"; exit 0; fi
