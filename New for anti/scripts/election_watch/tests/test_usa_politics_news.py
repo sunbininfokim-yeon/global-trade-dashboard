@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh
+from refresh_usa_politics_news import CONFIG, feed_url, fetch, refresh, spread
 from usa_politics_topics import classify
 
 
@@ -110,6 +110,18 @@ class PoliticsNewsTest(unittest.TestCase):
         self.assertEqual(rows["analysis"]["source_ids"], ["witkoff-news", "witkoff-analysis"])
         self.assertEqual(rows["analysis"]["publisher"], "AP")
         self.assertEqual(rows["opinion"]["people"], [{"id": "witkoff", "match": "search"}])
+
+    def test_one_publisher_cannot_fill_a_search(self):
+        rows = [{"publisher": "A", "n": n} for n in range(9)] + [{"publisher": "B", "n": 9}]
+        self.assertEqual([row["n"] for row in spread(rows, 30)], [0, 1, 2, 3, 4, 9])
+        self.assertEqual(len(spread(rows, 3)), 3)
+
+    def test_google_news_rows_are_not_carried_over(self):
+        source_tag = '<source url="https://apnews.com">AP</source>'
+        first = self.refresh_fixture({"witkoff-news": rss(item("Steve Witkoff visits Kyiv for peace talks", "https://apnews.com/article/one", extra=source_tag))})
+        self.assertEqual(len(self.refresh_fixture({"witkoff-news": rss()}, first)["items"]), 1)
+        first["items"][0]["url"] = "https://news.google.com/rss/articles/one"
+        self.assertEqual(self.refresh_fixture({"witkoff-news": rss()}, first)["items"], [])
 
     def test_majority_leader_preserves_document_id_when_upgrading_http(self):
         payload = self.refresh_fixture({"house-majority": rss(

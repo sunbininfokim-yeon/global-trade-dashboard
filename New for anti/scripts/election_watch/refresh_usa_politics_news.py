@@ -43,6 +43,7 @@ OUTPUT = ROOT.parents[1] / f"public/data/{SCHEMA}.json"
 WINDOW_DAYS = 30
 FOREIGN_POLICY_WINDOW_DAYS = 60
 PER_SOURCE_LIMIT = 30
+PER_PUBLISHER_LIMIT = 5
 MAX_BYTES = 8_000_000
 OFFICIAL_ACTIONS = {
     "executive orders": "executive_order",
@@ -381,6 +382,17 @@ def latest(items):
                                          row["published_at"], row["id"]), reverse=True)
 
 
+def spread(rows, limit, per_publisher=PER_PUBLISHER_LIMIT):
+    """최신순을 지키되 한 매체가 검색 결과 하나를 채우지 못하게 매체마다 상한을 둔다."""
+    count, picked = {}, []
+    for row in rows:
+        publisher = row["publisher"]
+        count[publisher] = count.get(publisher, 0) + 1
+        if count[publisher] <= per_publisher:
+            picked.append(row)
+    return picked[:limit]
+
+
 def restore_row(row, source):
     if "stream" in row and "institutions" in row:
         return {**row, "source_ids": [source["id"]]}
@@ -633,7 +645,9 @@ def refresh(config, previous, now, reader=fetch, *, directory=None, catalog=None
                         and row["title"] == old["title"] and row["published_at"] == old["published_at"]):
                     continue
                 retained[row["id"]] = row
-            selected = latest(retained.values())[:source.get("limit", PER_SOURCE_LIMIT)]
+            limit = source.get("limit", PER_SOURCE_LIMIT)
+            selected = latest(retained.values())
+            selected = spread(selected, limit) if "query" in source else selected[:limit]
             status = {
                 "id": source_id,
                 "label": source["label"],
@@ -747,6 +761,21 @@ def search_domains(config):
     return {*config["media_publishers"], *meetings["additional_publishers"], *meetings["official_publishers"]}
 
 
+def search_reader(config, previous, now):
+    """GDELT 가 멈추면 기사 검색만 실패로 두고 공식 발표 수집은 계속한다. 다음 실행이 같은 지점부터 다시 읽는다."""
+    try:
+        headlines = Headlines.load(search_domains(config), now, previous.get("search_through"))
+        return headlines.reader(fetch), headlines.through
+    except RuntimeError as error:
+        message = str(error)
+
+    def without_search(url):
+        if url.startswith(SEARCH):
+            raise OSError(message)
+        return fetch(url)
+    return without_search, previous.get("search_through")
+
+
 def collect_foreign_meetings(previous, config, now, reader):
     return refresh_meetings(previous, now, config["media_publishers"],
                             official_reader=lambda url: public_response(url)[0], search_reader=reader)
@@ -801,11 +830,10 @@ def main():
         elif args.reindex_reports:
             payload = previous
         else:
-            headlines = Headlines.load(search_domains(config), now, previous.get("search_through"))
-            reader = headlines.reader(fetch)
+            reader, through = search_reader(config, previous, now)
             payload = refresh(config, previous, now, reader, directory=directory, catalog=catalog, releases=releases,
                               office_rosters=rosters, office_terms=terms)
-            payload["search_through"] = headlines.through
+            payload["search_through"] = through
             payload.update(collect_foreign_meetings(previous, config, now, reader))
         payload = publish_geography(with_major_reports(payload, now))
     except (RuntimeError, ValueError) as error:

@@ -2,9 +2,11 @@ import json
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 
+import refresh_usa_politics_news as news
 from gdelt_headlines import SEARCH, Headlines, canonical, compile_query, parse
 from politics_media import press_config
 
@@ -55,6 +57,14 @@ class GdeltHeadlinesTest(unittest.TestCase):
         self.assertNotIn(b"secret", data)
         self.assertEqual(ET.fromstring(data).find("channel/item/source").get("url"), "https://cnn.com")
         self.assertEqual(reader("https://a.example/feed"), b"direct https://a.example/feed")
+
+    def test_gdelt_outage_keeps_official_feeds_running(self):
+        with patch.object(news.Headlines, "load", side_effect=RuntimeError("down")), patch.object(news, "fetch", return_value=b"official"):
+            reader, through = news.search_reader({"media_publishers": {}}, {"search_through": "2026-12-29T00:00:00+00:00"}, NOW)
+            self.assertEqual(reader("https://www.whitehouse.gov/feed"), b"official")
+            with self.assertRaises(OSError):
+                reader(SEARCH + "q=Senate")
+        self.assertEqual(through, "2026-12-29T00:00:00+00:00")
 
     def test_only_registered_publishers_are_parsed(self):
         self.assertEqual(canonical("edition.cnn.com", {"cnn.com"}), "cnn.com")
