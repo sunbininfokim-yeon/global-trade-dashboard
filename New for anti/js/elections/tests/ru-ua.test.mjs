@@ -179,7 +179,12 @@ test('news scope respects week, province, missing location, map radius and repai
     assert.equal(reports({limit:49}).length,0);
     assert.ok(reports({weapon:'포격'}).some(r=>r.kind==='교육'));
     assert.equal(reports({through:'2024-12-31',from:'2024-01-01'})[0].work,'전면 재건축');
-    assert.equal(reports({through:'2026-12-27',from:'2026-12-21',region:'UA-14'}).length,2);
+    const week=reports({through:'2026-12-27',from:'2026-12-21',region:'UA-14'});
+    assert.deepEqual(week.map(r=>r.caseId).sort(),[
+        'UA-14-2026-12-22-12','UA-14-2026-12-23-08','UA-14-2026-12-26-27',
+        'UA-14-2026-12-26-28','UA-14-2026-12-26-29','UA-14-2026-12-27-36',
+        'UA-14-2026-12-27-37','UA-14-2026-12-27-38','UA-14-2026-12-27-39'
+    ]);
 });
 
 test('area range ranks individual maps and distinguishes them from spatial consensus', () => {
