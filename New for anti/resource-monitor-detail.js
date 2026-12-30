@@ -1584,6 +1584,20 @@
     const portMetric = (label,value,unit='') =>
         `<div><span>${label}</span><b>${esc(value)}<small>${unit}</small></b></div>`;
     const portHeading = (title,meta='') => `<header class="rm-harbor-head"><b>${title}</b><small>${meta}</small></header>`;
+    // Straight to the source's own page for this port: the same grid cells and models we read.
+    const wxSources = (s) => {
+        const open = (path, cell, hourly, model) => Array.isArray(cell) && cell.slice(0, 2).every(Number.isFinite)
+            ? 'https://open-meteo.com/en/docs' + path + '?latitude=' + cell[1] + '&longitude=' + cell[0] + '&hourly=' + hourly +
+                '&models=' + model + '&timezone=Asia%2FTokyo&forecast_days=8' : null;
+        const air = open('', s.air_grid, 'wind_speed_10m,wind_gusts_10m,visibility', 'gfs_global');
+        const code = /^[A-Z0-9]{4}$/.test(s.station?.code) ? s.station.code : null;
+        const links = [
+            [air && air + '&wind_speed_unit=ms#api_response', '바람·시정 예보'],
+            [open('/marine-weather-api', s.sea_grid, 'wave_height,wave_period', s.waveModel === 'meteofrance_wave' ? 'meteofrance_wave' : 'ecmwf_wam'), '파도 예보', '#api_response'],
+            [code && 'https://aviationweather.gov/data/metar/?ids=' + code + '&decoded=1', '근처 관측소 실측'],
+        ].filter(([url]) => url).map(([url, label, hash = '']) => '<a href="' + esc(url + hash) + '" target="_blank" rel="noopener">' + label + ' ↗</a>');
+        return links.length ? '<div class="rm-wx-src"><span>이 항만 날씨 원본</span>' + links.join('') + '<small>Open-Meteo' + (code ? ' · 미국 항공기상센터' : '') + '</small></div>' : '';
+    };
     const portBoard = (w, products) => {
         const {site:s,now,t,rows}=w;
         const state=(title,badge)=>`<div><span>${title}</span>${badge}</div>`;
@@ -1611,6 +1625,7 @@
                     aria-label="${title} · 수치 보기" data-rm-wday="${day}">${body}</button>`;
             }).join('')}</div>`:''}
             ${products?'<div class="rm-cargo-groups">'+products.split(' · ').map(x=>'<span>'+x+'</span>').join('')+'</div>':''}
+            ${wxSources(s)}
         </section>`;
     };
     const smallBars = (values,labels,unit) => {
