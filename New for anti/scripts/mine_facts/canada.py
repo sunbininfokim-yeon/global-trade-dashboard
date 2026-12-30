@@ -130,9 +130,9 @@ FULL = {"CNRL": "Canadian Natural Resources", "COP": "ConocoPhillips", "ARCRES":
 
 
 def company(name):
-    """'SATURN OIL & GAS INC. [12199]' -> 'Saturn Oil & Gas Inc.'; None for a well nobody runs."""
+    """'SATURN OIL & GAS INC. [12199]' -> 'Saturn Oil & Gas Inc.'; None where no company runs the well."""
     name = re.sub(r"\s*\[\w+\]\s*$", "", name).strip()
-    if re.search(r"\borphan\b", name, re.I):
+    if re.search(r"\borphan\b|\bwater well\b", name, re.I):
         return None
     if name in FULL:
         return FULL[name]
