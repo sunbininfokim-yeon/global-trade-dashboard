@@ -1,4 +1,4 @@
-# 중국 수출통제 공고 감시 · 2026-12-26
+# 중국 수출통제 공고 감시 · 2026-12-30
 
 상태: **정상 수집**
 
@@ -20,14 +20,17 @@
 ## 재확인 기한 (30일 이내·경과)
 
 - `cod-cobalt` 콩고민주공화국 · review_valid_until 2026-12-13 · 오래됨 · 기한 지나도록 재확인 없음
-- `idn-palm-oil` 인도네시아 · review_valid_until 2026-12-31 · D-5
-- `mys-palm-oil` 말레이시아 · review_valid_until 2026-12-31 · D-5
-- `chn-grain-export-permits` 중국 · review_valid_until 2026-12-31 · D-5
-- `mex-sugar-us-quota` 멕시코 · review_valid_until 2026-12-31 · D-5
-- `idn-coal-single-gate` 인도네시아 · review_valid_until 2026-12-31 · D-5
-- `idn-ferroalloys-single-gate` 인도네시아 · review_valid_until 2026-12-31 · D-5
-- `idn-copper-ore-concentrate` 인도네시아 · review_valid_until 2026-12-31 · D-5
-- `idn-tin-ore-ingot` 인도네시아 · review_valid_until 2026-12-31 · D-5
-- `zwe-lithium-ore-concentrates` 짐바브웨 · review_valid_until 2027-01-01 · D-6
-- `chn-rare-earths` 중국 · review_valid_until 2027-01-10 · D-15
-- `rus-fuel-products` 러시아 · review_valid_until 2027-01-25 · D-30
+- `idn-palm-oil` 인도네시아 · review_valid_until 2026-12-31 · D-1
+- `mys-palm-oil` 말레이시아 · review_valid_until 2026-12-31 · D-1
+- `chn-grain-export-permits` 중국 · review_valid_until 2026-12-31 · D-1
+- `mex-sugar-us-quota` 멕시코 · review_valid_until 2026-12-31 · D-1
+- `idn-coal-single-gate` 인도네시아 · review_valid_until 2026-12-31 · D-1
+- `idn-ferroalloys-single-gate` 인도네시아 · review_valid_until 2026-12-31 · D-1
+- `idn-copper-ore-concentrate` 인도네시아 · review_valid_until 2026-12-31 · D-1
+- `idn-tin-ore-ingot` 인도네시아 · review_valid_until 2026-12-31 · D-1
+- `zwe-lithium-ore-concentrates` 짐바브웨 · review_valid_until 2027-01-01 · D-2
+- `chn-rare-earths` 중국 · review_valid_until 2027-01-10 · D-11
+- `rus-fuel-products` 러시아 · review_valid_until 2027-01-25 · D-26
+- `chn-gallium` 중국 · review_valid_until 2027-01-27 · D-28
+- `chn-graphite` 중국 · review_valid_until 2027-01-27 · D-28
+- `chn-antimony-superhard` 중국 · review_valid_until 2027-01-27 · D-28
