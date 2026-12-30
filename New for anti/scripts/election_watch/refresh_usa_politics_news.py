@@ -699,7 +699,7 @@ def with_foreign_policy_archive(payload, previous, now, *, keep_previous_release
             current_items.append(row)
             current_ids.add(row["id"])
     retained = [row for row in [*previous.get("foreign_policy_archive", []), *previous.get("items", [])]
-                if host(row["url"]) != "news.google.com"
+                if host(row.get("url", "")) != "news.google.com"
                 and (keep_previous_releases or set(row["source_ids"]) - VERIFIED_FEEDS.keys())]
     for row in [*retained, *payload["items"]]:
         if (row["id"] not in current_ids and row.get("foreign_policy")
