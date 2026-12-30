@@ -69,16 +69,16 @@
             <article class="cm-item"><div class="cm-top">${pill(row, doc.labels)}</div>
                 <p class="cm-text"><b>${esc(row.headline_ko)}</b></p>
                 ${phasesHtml(row.phases)}
+                <details class="cm-more"><summary>세부 계획 · 출처 ${row.sources.length}건</summary>
                 ${row.points.map((p) => `<p class="cm-text"><span class="cm-key">${esc(p.label_ko)}</span> ${esc(p.text_ko)}</p>`).join('')}
-                <p class="cm-meta">석탄 제재와 수출입 규제는 <a href="/export_controls">수출통제 모니터</a>에 있습니다.</p>
-                <details class="cm-more"><summary>출처 ${row.sources.length}건</summary><div class="cm-src">${row.sources.map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join('<br>')}</div></details>
+                <p class="cm-meta">석탄 제재와 수출입 규제는 <a href="/export_controls">수출통제 모니터</a>에 있습니다.</p><div class="cm-src">${row.sources.map((s) => `${link(s.url, s.label)} (${esc(BASIS[s.basis] || '')})`).join('<br>')}</div></details>
             </article>`;
     }
 
     async function render(countryName = null) {
         const token = ++generation;
         const host = document.getElementById('news-content');
-        host?.querySelector('[data-coal-policy]')?.remove();
+        document.querySelector('[data-coal-policy]')?.remove();
         if (!host || typeof currentCommodity === 'undefined' || currentCommodity !== 'thermal_coal') return;
         let html;
         try {
@@ -92,7 +92,17 @@
         slot.dataset.coalPolicy = '1';
         slot.className = 'stock-card cm-card';
         slot.innerHTML = html;
-        host.insertBefore(slot, host.querySelector('[data-commodity-measures]'));
+        // The world list is long, so it stays below the rankings.
+        if (!countryName) return void host.insertBefore(slot, host.querySelector('[data-commodity-measures]'));
+        // On a country screen the roadmap opens the panel, above stocks and trade
+        // figures. That is outside #news-content, so it has to leave with the view.
+        (host.parentNode.querySelector('[data-coal-inventory]') || host).before(slot);
+        const leave = new MutationObserver(() => {
+            if (slot.isConnected && currentCommodity === 'thermal_coal' && tradeFocusCountry === countryName) return;
+            slot.remove();
+            leave.disconnect();
+        });
+        leave.observe(host, { childList: true });
     }
 
     window.CoalPolicy = { render, cardHtml };
