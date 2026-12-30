@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2026-12-30T06:40:21.555804+00:00",
+  "generated_at": "2026-12-30T16:13:49.679223+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -17,10 +17,10 @@
   "stats": {
     "sources_ok": 10,
     "sources_failed": 0,
-    "raw_items": 170,
-    "scored": 170,
+    "raw_items": 171,
+    "scored": 171,
     "selected": 40,
-    "indicators": 11
+    "indicators": 12
   },
   "feed_status": [
     {
@@ -47,7 +47,7 @@
     {
       "source_id": "us_eia",
       "ok": true,
-      "count": 22,
+      "count": 23,
       "error": null,
       "mode": "live"
     },
@@ -245,6 +245,20 @@
       "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
       "published_at": "2026-12-22T23:50:00+00:00",
       "site_slot": "security.trade",
+      "significance": 2.306
+    },
+    {
+      "series_id": "JP_BOJ_POLICY",
+      "label_ko": "일본은행 정책·공표",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Japanese Government Bonds Held by the Bank of Japan",
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+      "published_at": "2026-12-22T08:00:00+00:00",
+      "site_slot": "finance.policy",
       "significance": 2.306
     }
   ],
@@ -1192,41 +1206,6 @@
       "site_slot": null
     },
     {
-      "id": "27c1c42d2ea263a2",
-      "published_at": "2026-12-17T21:17:16+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/at-historic-pace-the-trump-administration-is-racking-up-big-wins-on-security-trade-energy-and-more/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "At Historic Pace, the Trump Administration Is Racking Up Big Wins on Security, Trade, Energy, and More",
-        "original_lang": "en",
-        "ko": "[USA·경제] At Historic Pace, the Trump Administration Is Racking Up Big Wins on Security, Trade, Energy, and More"
-      },
-      "summary": "Under President Donald J. Trump, the Administration is delivering results at a scale and speed unmatched by any previous White House. From securing hundreds of billions of dollars in new purchases of American goods and uniting nearly every G20 nation behind the pro-growth Doral D",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -1644,6 +1623,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "security.trade"
+    },
+    {
+      "id": "d73a1544d5606aaf",
+      "published_at": "2026-12-22T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     }
   ],
   "pending_review": [
@@ -1748,6 +1762,16 @@
     {
       "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
       "country": "USA",
       "domains": [
         "finance"
@@ -2700,41 +2724,6 @@
       "site_slot": null
     },
     {
-      "id": "27c1c42d2ea263a2",
-      "published_at": "2026-12-17T21:17:16+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/releases/2026/12/at-historic-pace-the-trump-administration-is-racking-up-big-wins-on-security-trade-energy-and-more/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "At Historic Pace, the Trump Administration Is Racking Up Big Wins on Security, Trade, Energy, and More",
-        "original_lang": "en",
-        "ko": "[USA·경제] At Historic Pace, the Trump Administration Is Racking Up Big Wins on Security, Trade, Energy, and More"
-      },
-      "summary": "Under President Donald J. Trump, the Administration is delivering results at a scale and speed unmatched by any previous White House. From securing hundreds of billions of dollars in new purchases of American goods and uniting nearly every G20 nation behind the pro-growth Doral D",
-      "scores": {
-        "significance": 2.438,
-        "final": 2.438
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "39f95b651284a267",
       "published_at": "2026-12-09T15:00:00+00:00",
       "source": {
@@ -3152,6 +3141,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "security.trade"
+    },
+    {
+      "id": "d73a1544d5606aaf",
+      "published_at": "2026-12-22T08:00:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "JP_BOJ_POLICY",
+      "title": {
+        "original": "Japanese Government Bonds Held by the Bank of Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Japanese Government Bonds Held by the Bank of Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:JP_BOJ_POLICY"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "finance.policy"
     }
   ]
 }
