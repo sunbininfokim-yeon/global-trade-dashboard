@@ -1,172 +1,149 @@
 # 러시아 자원기업 제재와 해외 연결 회사 조사
 
-조사일 2026-12-24. 화면 자료에 쓰지 않는 조사 문서다. 매장량 자료와 섞지 않는다.
+조사 2026-12-24, 원문 대조 2026-12-30. 화면 자료에 쓰지 않는 조사 문서다. 매장량 자료와 섞지 않는다.
 
 ## 먼저 볼 것
 
-- **SUEK**는 미국(2024-02-23, 2025-01-15)과 영국(2026-11-12) 명단에 있다. EU 등재는 출처끼리 말이 달라 확정하지 못했다.
-- **SUEK의 해외 회사로 이름이 나온 곳은 UAE의 Black Sand Commodities FZ-LLC 하나다.** 보도는 SUEK 계열사가 2022년에 세웠다고 적었고, 이 회사 웹사이트는 자신을 SUEK의 독점 수출회사라고 적었다. 이 회사가 제재 명단에 있다는 것은 확인하지 못했다.
-- **Lukoil 쪽 Litasco Middle East DMCC(UAE)**는 영국(2025-07-21)과 EU(2025-10-23) 명단에 있다. 이번에 EU 집행위 원문으로 연결을 확인한 유일한 UAE 회사다.
-- **2026-12-17 EU 22차 제재**에서 Severstal이 자산동결 명단에 올랐고, MMK는 수출 제한 명단에 올랐다는 보도가 있다.
+- **SUEK**는 미국과 영국 명단에 있다. EU(2026-12-16 기준)와 스위스(2026-12-22 기준) 명단에서는 이름이 일치하는 항목이 없었다. 2026년 11월 EU가 올렸다는 법률사무소 요약과 어긋난다.
+- **SUEK의 UAE 회사로 보도된 곳은 Black Sand Commodities FZ-LLC다.** 이 회사가 제재 명단에 있는지는 **미확인**이다.
+- 정부 공고가 러시아 기업과의 연결을 직접 적은 UAE 회사는 두 곳이다. **Litasco Middle East DMCC**(Lukoil, EU 집행위)와 **Hamriyah Steel FZC**(Metalloinvest, 미국 OFAC)다.
 - 영국이 SUEK와 같은 날 올린 UAE 회사 세 곳은 공고에 SUEK와의 관계가 적혀 있지 않다.
+- Severstal의 EU 등재(2026-12-17)는 업계 매체 보도뿐이라 **미확인**이다.
 
 ## 읽는 법
 
 | 표시 | 뜻 |
 |---|---|
-| A | 정부 명단·공고·보도자료 |
-| B | 회사 공시, 등기, 법원 자료 |
-| C | 언론, 연구기관, 법률사무소 |
-| 확인 | 이번에 원문을 직접 열어 읽음 |
-| 원문 미확인 | 접속이 막혀 검색 결과에 나온 내용만 옮김. 인용 전에 원문 대조 필요 |
+| A / B / C | 정부 명단·공고 / 회사 공시 / 언론·연구기관·법률사무소 |
+| 표시 없음 | 2026-12-30까지 원문을 직접 읽고 확인 |
+| **대조** | 레포가 매일 받는 정부 명단과 회사 이름을 자동으로 맞춘 결과 [23]. 명단 원문을 사람이 읽은 것은 아님 |
+| **미확인** | 원문을 열지 못함. 인용하지 않음 |
 
-- 원문을 직접 연 것은 [1], [2], [3] 세 건뿐이다. 나머지는 모두 **원문 미확인**이다.
-- "찾지 못함"은 검색에서 나오지 않았다는 뜻이다. 명단에 없다는 뜻이 아니다.
-- **스위스**는 20곳 모두 회사별 등재 여부를 확인하지 못했다. 2026-05-22에 EU 20차 제재를 일부만 받아들였고, 제3국 회사 7곳은 올리지 않았다고 한다(이름은 검색에 없음) [40].
-- 자산동결, 거래 금지, 수출 제한은 서로 다른 조치라 나눠 적었다.
+- "일치 없음"은 이름이 똑같은 항목이 없었다는 뜻이다. 다른 표기, 자회사, 50% 규칙까지 따진 것이 아니므로 **제재 대상이 아니라는 뜻이 아니다.**
+- 자동 대조 기준일은 미국 2026-12-18, EU 2026-12-16, 영국 2026-12-23, 스위스 2026-12-22다. EU 22차 제재(12-17)는 들어 있지 않다.
+- 자동 대조는 우리 시설 자료에 이름이 있는 회사만 본다. 이름이 없는 회사는 "미확인"으로 적었다.
+- 자산동결, 거래 금지, 수출 제한은 서로 다른 조치다.
 
 ## 1. 회사별 제재 현황
 
-| 회사 | 미국(OFAC) | EU | 영국 | 근거 |
-|---|---|---|---|---|
-| **SUEK** | 등재. 2024-02-23 (EO 14024, 러시아 국방부에 운송 서비스 제공), 2025-01-15 (EO 13662 추가) | **불확실.** 한 법률사무소 요약은 2026-11-16 규정 2026/2574에 들어 있다고 하고, 다른 자료는 2026년 4월 규정 2026/509라고 하며, 다른 곳들은 영국 등재만 언급 | 등재. 2026-11-12, RUS3802. 채굴 부문. 자산동결 등 | A·C [4][5][6][7][8][9] |
-| **Mechel** | 등재. 2024-02-23. Mechel Mining, Yakutugol, Southern Kuzbass 등은 2024-08-23 | 찾지 못함 | 찾지 못함 | A·C [4][10][11] |
-| **Kuzbassrazrezugol** | 등재. 2025-01-10 (EO 14024, 국무부 지정). 관보 검색 결과에는 01-15도 나옴 | **불확실.** SUEK와 같은 사정 | 등재. 2026-11-12 | A·C [6][7][8][12][13] |
-| **Raspadskaya / Evraz** | Raspadskaya와 계열사 등재. 2024-08-23 | 찾지 못함 | Evraz plc 등재 2022-05-05. Raspadskaya도 명단에 있다는 자료가 있으나 날짜 미확인 | A·C [11][14] |
-| **SDS-Ugol** | 등재. 2024년 8월 | 찾지 못함 | 우크라이나 정부 자료는 있다고 하나 날짜 미확인 | A·C [11][12][15] |
-| **Kolmar** | 자회사 GOK Denisovsky, GOK Inaglinsky 등재. 2025-01-10 | 찾지 못함 | JSC Kolmar Group 등재 2022-06-29. 에너지·채굴 부문 | C [16][17] |
-| **Elgaugol** | 등재. 2024년 6월. Elga 항만 회사도 함께 | 찾지 못함 | 찾지 못함 | C [11][18] |
-| **Nornickel** | 회사는 등재 안 됨. 주주 Potanin과 Interros는 2022-12-15 등재. OFAC가 Nornickel은 차단 대상이 아니라고 했다는 설명이 있음. 레포의 2026-10-10 대조에서도 일치 없음 | 찾지 못함 | 회사는 찾지 못함. Potanin 2022-06-29 등재 | A·C [19][20] |
-| **RUSAL** | **해제.** 2019-01-27. 레포의 2026-10-10 대조에서도 일치 없음 | 찾지 못함 | 찾지 못함 | A [21] |
-| **Polyus** | 등재. 2023-05-19 | 찾지 못함 | 등재. 2023-05-19. 호주도 같은 날 | B **확인** [3] |
-| **Severstal** | 등재. 2022-06-02. Mordashov와 함께 | 등재. 2026-12-17 자산동결(규정 2026/2829). 군수 기업에 철강을 공급한다는 이유 | 찾지 못함 | C [22][23] |
-| **NLMK** | 찾지 못함 | 찾지 못함 | 찾지 못함 | [24] |
-| **MMK** | 등재. 2022-08-02 (EO 14024). MMK-Finans, MMK Metalurji 포함 | 자산동결은 찾지 못함. 2026-12-18 수출 제한 명단(규정 833/2014 부속서 IV). 주주 Rashnikov는 2022-03-15 등재 | 회사는 찾지 못함. Rashnikov 2022-03-15 등재 | A·C [23][25] |
-| **Metalloinvest** | 등재. 2023-04-12 | 찾지 못함 | 2023-04 보도 제목에 영국도 나오나 대상 법인 미확인 | C [26] |
-| **Rosneft** | 등재. 2025-10-22 (EO 14024). 자회사 포함 | 전면 거래 금지, 2025-10-23 강화. 자산동결은 찾지 못함 | 등재. 2025-10-15 | A, EU는 **확인** [1][27][28] |
-| **Lukoil** | 등재. 2025-10-22 (EO 14024). 자회사 포함 | 본사는 찾지 못함. UAE 자회사 등재(표 2) | 등재. 2025-10-15 | A [27][28] |
-| **Gazprom Neft** | 등재. 2025-01-10 | 전면 거래 금지, 2025-10-23 강화. 자산동결은 찾지 못함 | 등재. 2025-01-10 | A, EU는 **확인** [1][13][29] |
-| **Surgutneftegas** | 등재. 2025-01-10 | 본사는 찾지 못함 | 등재. 2025-01-10 | A·C [13][29] |
-| **Tatneft** | 찾지 못함 | 본사는 찾지 못함 | 등재. 2025-12-18 | A [30] |
-| **Novatek** | 자산동결은 찾지 못함. 부문별 제재(SSI)는 레포의 2026-10-10 대조에 있음 | 찾지 못함 | 찾지 못함 | A (레포 자료) |
+| 회사 | 미국(OFAC SDN) | 영국 | EU 자산동결 | 스위스 | 근거 |
+|---|---|---|---|---|---|
+| **SUEK** | 2024-02-23 EO 14024, 2025-01-15 EO 13662 추가. 2026-12-18 명단에 있음 | 2026-11-12, RUS3802, 채굴 부문 | 일치 없음(대조) | 일치 없음(대조) | [4][8][12][20][23] |
+| **Mechel** | 2024-02-23, 2025-01-15 추가. Mechel Mining, Yakutugol은 2024-08-23 | 본사는 일치 없음(대조). Mechel-Steel Management는 2023-05-19, RUS1842 | 일치 없음(대조) | 일치 없음(대조) | [5][8][9][12][23] |
+| **Kuzbassrazrezugol** | 2025-01-10, 2025-01-15 추가 | 2026-11-12, RUS3801, 채굴 부문 | 일치 없음(대조) | 일치 없음(대조) | [4][11][12][23] |
+| **Raspadskaya / Evraz** | Raspadskaya와 Evraz 러시아 계열사 2024-08-23. Raspadskaya는 2025-01-15 추가 | Evraz plc 2022-05-05, RUS1027. 사유서에 Raspadskaya가 자회사로 적힘 | Evraz plc 있음, 명단의 날짜 2025-10-23(대조). Raspadskaya는 일치 없음 | Evraz plc 있음, 2025-12-12(대조) | [5][9][12][23] |
+| **SDS-Ugol** | 2024-08-23. 현재 상태 미확인 | 2026-01-27 명단에 없음. 이후 미확인 | 미확인 | 미확인 | [5][9] |
+| **Kolmar** | GOK Denisovsky, GOK Inaglinsky 2025-01-10. 현재 상태 미확인 | JSC Kolmar Group 2022-06-29, RUS1488, 채굴·에너지 부문 | 미확인 | 미확인 | [5][11] |
+| **Elgaugol** | 2024-06-12. Port Elga도 같은 날 | 일치 없음(대조) | 일치 없음(대조) | 일치 없음(대조) | [10][23] |
+| **Nornickel** | 본사는 찾지 못함. 2024-08-23에 Nornikel Technical Services 등 이름이 비슷한 회사 여럿 등재. 주주 Potanin과 Interros는 2022-12-15. OFAC가 본사를 차단 대상이 아니라고 했다는 설명은 미확인 [31] | 본사는 2026-01-27 명단에 없음. Potanin은 있음, RUS1466 | 미확인 | 미확인 | [5][9][15] |
+| **RUSAL** | **2019-01-27 삭제.** 이후 재등재 여부는 2026-10-10 레포 대조에서 일치 없음 | 2026-01-27 명단에 없음 | 미확인 | 미확인 | [5][19] |
+| **Polyus** | 2023-05-19 | 2023-05-19, RUS1844, 채굴 부문 | 있음, 명단의 날짜 2025-10-23(대조) | 일치 없음(대조) | [3][5][17][23] |
+| **Severstal** | 2022-06-02, 2025-01-15 추가 | 2023-05-19, RUS1838, 채굴 부문 | 2026-12-17 등재 보도 **미확인** [25]. 12-16 명단에는 일치 없음 | 일치 없음(대조) | [5][12][13][23] |
+| **NLMK** | 미확인 | 2026-01-27 명단에 없음 | 미확인 | 미확인 | [5] |
+| **MMK** | 2022-08-02. MMK-Finans도 같은 날 | 2023-05-19. 주주 Rashnikov도 있음, RUS1028 | 일치 없음(대조). 2026-12-18 수출 제한 보도는 **미확인** [25] | 일치 없음(대조) | [5][14][23] |
+| **Metalloinvest** | 2023-04-12. Lebedinsky GOK, Mikhailovsky GOK도 같은 날 | 회사는 2026-01-27 명단에 없음 | 미확인 | 미확인 | [5][16] |
+| **Rosneft** | 2025-10-22 | 2025-10-15, RUS3064 | 자산동결은 일치 없음(대조). **전면 거래 금지**는 확인 [1] | 일치 없음(대조) | [1][5][18][23] |
+| **Lukoil** | 2025-10-22 | 2025-10-15, RUS3094 | 본사는 일치 없음(대조). Lukoil-Western Siberia와 Nizhnevolzhskneft는 있음(대조) | 두 자회사 있음(대조) | [5][18][23] |
+| **Gazprom Neft** | 2025-01-10 | 2025-01-10, RUS2383 | 자산동결은 일치 없음(대조). **전면 거래 금지**는 확인 [1] | 있음, 2014-11-12(대조). 자산동결인지는 미확인 | [1][5][11][23] |
+| **Surgutneftegas** | 2025-01-10 | 2025-01-10, RUS2382 | 있음, 명단의 날짜 2025-05-20(대조) | 있음, 2025-06-03(대조) | [5][11][23] |
+| **Tatneft** | 일치 없음(대조) | 2025-12-18, RUS3162, 에너지 부문 | 본사는 일치 없음. Tatneft-Samara는 있음, 2026-07-23(대조) | Tatneft-Samara 있음(대조) | [6][23] |
+| **Novatek** | SDN은 일치 없음. 일부 거래 제한 명단에 있음(대조) | 본사는 일치 없음(대조). Novatek Murmansk는 2024-06-13, RUS2133 | 일치 없음(대조) | 일치 없음(대조) | [5][23] |
 
-SUEK의 전 실소유주 Melnichenko는 2022년 3월 EU와 스위스 명단에 올랐다. 회사는 Melnichenko가 2022-03-09 뒤로 지분이 없다고 밝혔다 [31]. 따라서 Melnichenko를 현재 소유주로 적지 않는다.
+"2025-01-15 추가"는 이미 명단에 있던 회사에 EO 13662를 더한 것이다. EU 명단의 날짜가 첫 등재일인지는 확인하지 못했다.
 
-레포의 대조 자료는 `New for anti/public/data/trade_policy/us_sanctions_v1.json`이고 일부 회사만 담은 시범 목록이다.
+SUEK는 2022-03-10 발표에서 Melnichenko의 지분이 2021년 말 92.2%에서 2022-03-09 뒤 0%가 됐다고 밝혔다 [22]. 그 뒤의 소유 구조는 적혀 있지 않다. Melnichenko를 현재 소유주로 적지 않는다.
 
 ## 2. 해외 연결 회사
 
-### 연결이 공고나 회사 자료, 보도에 적힌 곳
+### 연결이 공고나 보도에 적힌 곳
 
 | 러시아 회사 | 해외 회사 | 나라 | 등록 | 원문이 적은 관계 | 그 회사의 제재 | 등급 |
 |---|---|---|---|---|---|---|
-| **SUEK** | Black Sand Commodities FZ-LLC | UAE | 2022년 6월, 자본금 10만 디르함. 스리랑카 매체는 2014년 등록이라고 함(엇갈림) | Interfax: SUEK 계열사(MK SUEK LTD)가 UAE에 세운 회사. 회사 웹사이트: JSC SUEK의 "exclusive exporting company", 다른 회사 석탄도 거래 | 찾지 못함. OFAC 등재라는 주장은 확인하지 못함 | B·C [32][33][34] |
-| **SUEK** | SUEK AG | 스위스 | 확인 못함 | Montel: 거래 사업을 두바이로 옮기기로 했고 거래 인력이 스위스 Telf로 이동. 현재 관계는 미확인 | 찾지 못함 | C [35] |
-| **Lukoil** | Litasco Middle East DMCC | UAE(두바이 DMCC) | 등록번호 DMCC0117, 날짜 미확인 | EU 집행위: Lukoil의 "prominent shadow fleet enabler based in the UAE" | 영국 2025-07-21, EU 2025-10-23(규정 2025/2035) | A **확인** [1], 나머지 [36][37] |
-| **Lukoil** | Eiger Shipping DMCC | UAE | 확인 못함 | EU 규정: Litasco Middle East DMCC가 지배하는 회사 | 확인 못함 | A [37] |
-| **Lukoil** | Alghaf Marine DMCC | UAE | 확인 못함 | Litasco의 후신이라는 보도 있음 | 확인 못함 | C |
-| **Rosneft** | 2Rivers DMCC(옛 Coral Energy DMCC) | UAE | 확인 못함 | EU 규정: Rosneft 원유 수출과 관련. 2024년부터 관리자 3명이 보유. 자회사로 적지 않음 | EU 규정 2025/1476. 날짜 미확인 | A |
-| **MMK** | MMK Metalurji | 튀르키예 | 확인 못함 | MMK의 튀르키예 회사 | 미국 2022-08-02, EU 수출 제한 2026-12-18. 미국 쪽 이후 변경은 미확인 | A·C [23][25] |
-| **Metalloinvest** | Metalloinvest Trading AG | 스위스 | 확인 못함 | 그룹의 판매 회사 | 미국 2023-04-12 | C [26] |
-| **Nornickel** | Metal Trade Overseas AG | 스위스 | 확인 못함 | 스위스 판매 회사 | 찾지 못함 | C |
-| **Mechel** | Mechel Carbon AG | 스위스 | 확인 못함 | 이름만 나오고 현재 관계는 미확인 | 찾지 못함 | C |
+| **SUEK** | Black Sand Commodities FZ-LLC | UAE | 2022년 6월, 자본금 10만 디르함 | SUEK의 부문인 MK SUEK LTD가 등록. SUEK 제품과 다른 회사 석탄을 거래 | 미확인 | C [21] |
+| **Lukoil** | Litasco Middle East DMCC | UAE(두바이 DMCC) | 날짜 미확인 | EU 집행위: Lukoil의 "prominent shadow fleet enabler based in the UAE" | 영국 2025-07-21, RUS2876. EU 19차 제재 2025-10-23 | A [1][7] |
+| **Metalloinvest** | Hamriyah Steel FZC | UAE(샤르자 함리야 자유구역) | 2008-08-28 | OFAC: "Linked To: Holdingovaya Kompaniya Metalloinvest AO" | 미국 2023-04-12. 현재 상태 미확인 | A [16] |
+| **Metalloinvest** | Metalloinvest Trading AG | 스위스(추크) | 2008-07-18 | OFAC: "Linked To: Holdingovaya Kompaniya Metalloinvest AO" | 미국 2023-04-12. 현재 상태 미확인 | A [16] |
+| **MMK** | MMK Metalurji | 튀르키예 | 날짜 미확인 | OFAC: "Linked To" MMK | 미국 2022-08-02. 현재 상태 미확인 | A [14] |
+| **Gazprom Neft** | Gazprom Neft International SA, Gazprom Neft Kazakhstan, Gazprom Neft Tajikistan | 룩셈부르크, 카자흐스탄, 타지키스탄 | 날짜 미확인 | OFAC: "Linked To" Gazprom Neft | 미국 2025-01-10. 현재 상태 미확인 | A [11] |
 
-Kuzbassrazrezugol, Raspadskaya, SDS-Ugol, Kolmar, Elgaugol, RUSAL, Polyus, Severstal, NLMK, Gazprom Neft, Surgutneftegas, Tatneft, Novatek은 이번 검색에서 연결된 UAE 회사를 찾지 못했다. 없다는 뜻은 아니다.
+Interfax 기사는 Black Sand 웹사이트를 인용해, 대서양 지역에서 SUEK AG(스위스)가 해상 판매의 95% 이상을 맡는다고도 적었다(2023년 4월). 지금도 그런지는 미확인이다.
 
-### 함께 거론되지만 연결 근거가 없는 곳
+Black Sand 웹사이트는 2026-12-30에 연결이 끊겨 읽지 못했다 [27]. "SUEK의 독점 수출회사"라는 문구, 2014년에 등록됐다는 스리랑카 매체 보도 [29], 거래 인력이 스위스 Telf로 옮겼다는 Montel 보도 [28]는 **미확인**이다.
 
-| 회사 | 공고 내용 | 판단 |
+다른 회사는 이번에 읽은 문서에서 연결된 UAE 회사를 찾지 못했다. 없다는 뜻은 아니다.
+
+### 명단에는 있으나 러시아 회사와의 연결을 확인하지 못한 곳
+
+| 회사 | 영국 공고 내용 | 판단 |
 |---|---|---|
-| Forteza Trading DMCC | 영국 2026-11-12. 러시아 에너지 부문 | SUEK와 같은 공고일 뿐 관계가 적혀 있지 않음 |
-| Patera FZCO(옛 Patera DMCC) | 영국 2026-11-12. 러시아 에너지 부문 | 위와 같음 |
-| Novus Energy DMCC | 영국 2026-11-12, RUS3804. 에너지 부문, 제재 선박 거래. 같은 이름이 Altrum Group FZCO(2025-12-18 등재)의 별칭으로도 나옴 | 위와 같음 |
-| Paloma Precious DMCC | 영국 2023년 11월. 러시아 금 거래 | Polyus와의 관계가 적힌 자료를 찾지 못함 |
-| Telf AG, T-Commodities FZE | 러시아 석탄 거래에 관한 탐사 보도 한 건 | SUEK가 소유하거나 지배한다는 근거 없음 |
-
-앞의 세 회사 근거는 영국 공고 [6]이다(원문 미확인).
+| Forteza Trading DMCC | 2026-11-12. 러시아 에너지 부문 | SUEK와 같은 공고일 뿐 관계가 적혀 있지 않음 [4] |
+| Patera FZCO(별칭 Patera DMCC, Patera Middle East DMCC) | 2026-11-12. 러시아 에너지 부문 | 위와 같음 [4] |
+| Novus Energy DMCC | 2026-11-12, RUS3804. 에너지 부문, 영국 지정 선박 거래. 같은 이름이 Altrum Group FZCO(2025-12-18, RUS3185)의 별칭으로도 나옴 | 위와 같음 [4][6] |
+| 2Rivers DMCC(별칭 Coral Energy DMCC) | 2024-12-17, RUS2381. 러시아 에너지 부문 | 읽은 문서에 Rosneft와의 관계 없음 [5] |
+| Alghaf Marine DMCC | 2025-10-15, RUS3086. 러시아 에너지 부문 | Litasco의 후신이라는 보도는 미확인. 공고에는 없음 [5] |
+| Paloma Precious DMCC | 2023-11-08, RUS1982 | 읽은 부분에 Polyus와의 관계 없음 [5] |
 
 ## 3. 해제와 변경
 
 | 날짜 | 내용 | 근거 |
 |---|---|---|
-| 2019-01-27 | RUSAL, En+, EuroSibEnergo 미국 명단에서 삭제 | A [21] |
-| 2025-10-23 | EU가 Rosneft와 Gazprom Neft의 석유·가스 수입 예외를 없앰 | A **확인** [1] |
-| 2026-04-23 | EU 20차 제재에서 Bashneft와 Slavneft 자산동결 등재 | C [38] |
-| 2026-06-19 | 영국이 Lukoil International GmbH 일반 허가(INT/2025/8031092)를 고침. 모회사 Lukoil 제재는 그대로 | A |
-| 2026-09-18 | 미국 일반 허가 131J: Lukoil International GmbH 매각 협상 허용. 등재 해제가 아님. 만료일 미확인 | C [39] |
-| 2026-12-17 | EU 22차 제재 채택. 개인 82명, 단체 81곳 추가, 경제 제재 기간을 12개월에서 36개월로 늘림. 이 보도자료에 Severstal 등 회사 이름은 없음 | A **확인** [2] |
+| 2019-01-27 | RUSAL, En+, EuroSibEnergo를 미국 명단에서 삭제 | A [19] |
+| 2025-10-23 | EU가 Rosneft와 Gazprom Neft의 석유·가스 수입 예외를 없앰 | A [1] |
+| 2026-12-17 | EU 22차 제재 채택. 개인 82명, 단체 81곳. 보도자료에 Severstal 등 회사 이름은 없음 | A [2] |
+| 2026-09-18 | 미국 일반 허가 131J(Lukoil International GmbH 매각 협상). **미확인** | C [30] |
 
-보도자료 [2]는 82명·81곳, 법률사무소와 업계 매체는 81명·80곳이라고 적었다.
+## 4. 처음 판에서 바로잡은 것
 
-## 4. 원문 대조가 먼저 필요한 것
+| 항목 | 처음 | 고친 내용 |
+|---|---|---|
+| Severstal, MMK 영국 등재 | 찾지 못함 | 둘 다 2023-05-19 등재 |
+| Polyus, Evraz, Surgutneftegas의 EU 등재 | 찾지 못함 | 2026-12-16 EU 명단에 있음(대조) |
+| SUEK, Kuzbassrazrezugol의 EU 등재 | 불확실 | 2026-12-16 EU 명단에 일치 없음(대조) |
+| SDS-Ugol 미국 등재일 | 2024년 8월 | 2024-08-23 |
+| Hamriyah Steel FZC | 빠짐 | Metalloinvest의 연결 회사로 추가 |
+| 2Rivers, Alghaf Marine | 연결 회사로 적음 | 관계를 확인하지 못해 따로 옮김 |
+| 스위스 | 모두 확인 못함 | 자동 대조 결과를 넣음 |
+| Nornickel·Mechel의 스위스 회사, Telf, Eiger Shipping DMCC, 영국 Lukoil 허가 | 적음 | 출처를 확인하지 못해 뺌 |
 
-1. EU 규정 2026/2574와 2026/509 부속서: SUEK와 Kuzbassrazrezugol이 있는지
-2. EU 규정 2026/2829와 2026/2846 부속서: Severstal, MMK와 추가된 UAE 회사 이름
-3. 영국 2026-11-12 공고: SUEK 등재 사유와 UAE 회사 세 곳의 사유
-4. OFAC 명단: Black Sand Commodities FZ-LLC가 있는지
-5. UAE 등기: Black Sand의 등록일과 현재 소유주
+## 5. 아직 남은 것
 
-## 5. 필요한 호스트
-
-허용 요청은 하지 않았고 우회도 하지 않았다.
-
-| 호스트 | 확인할 것 |
-|---|---|
-| `eur-lex.europa.eu`, `data.europa.eu` | EU 등재 명단과 사유 |
-| `www.consilium.europa.eu` | EU 이사회 발표 |
-| `assets.publishing.service.gov.uk`, `www.gov.uk`, `search-uk-sanctions-list.service.gov.uk` | 영국 공고와 현재 명단 |
-| `ofac.treasury.gov`, `sanctionssearch.ofac.treas.gov`, `home.treasury.gov` | 미국 명단, 등재일, 일반 허가 |
-| `2021-2025.state.gov`, `www.federalregister.gov`, `www.govinfo.gov` | 국무부 지정 사유와 관보 |
-| `www.seco.admin.ch`, `www.admin.ch` | 스위스 명단 |
-| `interfax.com`, `montelnews.com` | SUEK의 UAE 회사와 스위스 거래 회사 |
-| `black-sand-commodities.ae` | 회사가 밝힌 SUEK와의 관계 |
+1. EU 관보(`eur-lex.europa.eu`)는 접속은 허용됐지만 사이트가 자동 접속을 막아 읽지 못했다. SUEK와 Kuzbassrazrezugol(규정 2026/2574), Severstal과 MMK(2026/2829, 2026/2846)는 사람이 열어 확인해야 한다. 엇갈린 자료는 [26]이다. Litasco의 EU 등재 사유가 적힌 규정 [24]도 읽지 못했다.
+2. Black Sand Commodities를 OFAC·EU·영국 명단 검색에서 이름으로 찾아봐야 한다. 이번에 읽은 OFAC 지정 공고와 영국 2026-01-27 명단에는 나오지 않았다.
+3. 영국 2026-01-27 명단으로만 본 회사는 그 뒤 변경을 확인해야 한다.
 
 ## 6. 출처
-
-[1]~[3]만 원문을 직접 읽었다.
 
 1. [EU 집행위, 19차 제재 보도자료, 2025-10-23](https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_25_2491/IP_25_2491_EN.pdf)
 2. [EU 집행위, 22차 제재 보도자료, 2026-12-17](https://ec.europa.eu/commission/presscorner/api/files/document/print/en/IP_26_2867/IP_26_2867_EN.pdf)
 3. [Polyus Finance plc 공시, 2023-05-26](https://www.investegate.co.uk/announcement/7547601)
-4. [OFAC, 2024-02-23 지정](https://ofac.treasury.gov/recent-actions/20240223)
-5. [OFAC, 2025-01-15 지정](https://ofac.treasury.gov/recent-actions/20250115)
-6. [영국 정부, 2026-11-12 제재 공고](https://assets.publishing.service.gov.uk/media/6af5ad18cc0dbfec767a509f/Sanctions_Notice__Russia__12_November_2026.pdf)
-7. [Lexology, EU·영국 새 제재(EU 명단에 두 석탄회사가 있다고 적은 자료)](https://www.lexology.com/library/detail.aspx?g=20b649a4-2d45-4485-b669-8453995823f5)
-8. [Interfax, 영국의 Kuzbassrazrezugol·SUEK 제재](https://www.interfax.ru/world/1128645)
-9. [EUR-Lex, 규정 (EU) 2026/2574](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ%3AL_202602574)
-10. [OFAC 명단, Mechel](https://sanctionssearch.ofac.treas.gov/Details.aspx?id=47683)
-11. [Kommersant, 광업회사 제재 정리](https://www.kommersant.ru/doc/7213737)
-12. [미국 관보, 국무부 공고 12657](https://www.govinfo.gov/content/pkg/FR-2025-02-21/pdf/2025-02898.pdf)
-13. [OFAC, 2025-01-10 지정](https://ofac.treasury.gov/recent-actions/20250110)
-14. [S&P Global, 영국의 Evraz 제재, 2022-05-05](https://www.spglobal.com/commodity-insights/en/news-research/latest-news/metals/050522-uk-sanctions-russian-steelmaker-evraz)
-15. [우크라이나 정보총국, SDS-Ugol](https://war-sanctions.gur.gov.ua/en/sanctions/companies/1957)
-16. [Lursoft, 영국 명단의 JSC Kolmar Group](https://sanctions.lursoft.lv/person/jsc-kolmar-group/uk-15425)
-17. [DProm, 미국의 러시아 석탄회사 제재](https://dprom.online/rubrics/mining/ugolnie-kompanii-popali-pod-sanktsii-ssha/)
-18. [Kallanish, 미국의 Elga 제재, 2024년 6월](https://www.kallanish.com/en/news/steel/market-reports/article-details/us-imposed-sanctions-against-russias-elga-coal-company-0624/)
-19. [Kelley Drye, Potanin 제재와 Nornickel 제외](https://www.kelleydrye.com/viewpoints/blogs/trade-and-manufacturing-monitor/ofac-sanctions-potanin-interros-and-rosbank-but-norilsk-nickel-is-excluded/)
-20. [Interfax, 영국의 Potanin 제재](https://interfax.com/newsroom/top-stories/80953/)
-21. [OFAC, 2019-01-27 삭제](https://ofac.treasury.gov/recent-actions/20190127)
-22. [Interfax, 미국의 Severstal·Mordashov 제재](https://interfax.com/newsroom/top-stories/79820/)
-23. [SteelOrbis, EU 22차 제재의 Severstal·TMK·MMK](https://www.steelorbis.com/steel-news/latest-news/eu-targets-severstal-tmk-mmk-and-turkeys-mmk-metalurji-under-22nd-sanctions-package-1498899.htm)
-24. [StateWatch, NLMK 최대주주 Lisin의 EU 미등재](https://statewatch.org.ua/en/publications/novynu/sanktsii/lisin-eu-sanctions-nlmk-steel-belgium/)
-25. [S&P Global, 미국의 MMK 제재, 2022-08](https://www.spglobal.com/commodityinsights/en/market-insights/latest-news/metals/080322-us-targets-steelmaker-mmk-in-latest-russia-sanctions)
-26. [SteelOrbis, Metalloinvest 제재, 2023-04](https://www.steelorbis.com/steel-news/latest-news/us-and-uk-impose-sanctions-on-russian-giant-metalloinvest-1286384.htm)
-27. [McDermott, 미국·영국의 Rosneft·Lukoil 제재, 2025-10](https://www.mcdermottlaw.com/insights/us-uk-and-eu-launch-coordinated-sanctions-on-russias-oil-giants/)
-28. [영국 정부, 2025-10-15 제재 대상](https://www.gov.uk/government/publications/list-of-russia-sanctions-targets-15-october-2025/list-of-russia-sanctions-targets-15-october-2025)
-29. [Covington, 2025-01-10 미국·영국 에너지 제재](https://www.cov.com/en/news-and-insights/insights/2025/01/new-us-and-uk-sanctions-including-related-to-russias-energy-sector)
-30. [영국 정부, 2025-12-18 제재 공고](https://assets.publishing.service.gov.uk/media/6943ce9336f089d38be1f2ac/Notice_Russia_181225.pdf)
-31. [Interfax, Melnichenko의 SUEK 이탈](https://interfax.com/newsroom/top-stories/76163/)
-32. [Interfax, SUEK 계열사의 UAE 회사 설립](https://interfax.com/newsroom/top-stories/89904/)
-33. [Black Sand Commodities 웹사이트](https://black-sand-commodities.ae/about.html)
-34. [LNW, 스리랑카 석탄 계약](https://lankanewsweb.net/archives/53724/sri-lanka-coal-deal-with-us-sanctioned-company-creates-serious-consequences/)
-35. [Montel, SUEK 거래 인력의 Telf 이동](https://montelnews.com/news/1353146/russias-suek-coal-traders-join-telf-over-dubai-move)
-36. [영국 정부, 2025-07-21 제재 공고](https://assets.publishing.service.gov.uk/media/687e446592957f2ec567c5f1/Notice_Russia_210725.pdf)
-37. [EUR-Lex, 규정 (EU) 2025/2035](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202502035)
-38. [Ashurst Perkins Coie, EU 20차 제재](https://www.ashurstperkinscoie.com/en/insights/overview-of-the-eus-20th-sanctions-package/)
-39. [Canadian World Report, 일반 허가 131J](https://canadianworldreport.com/sanctions/lukoil-sale-deadline-extended-october-22/)
-40. [Thomson Reuters, 스위스 제재 명단 확대, 2026-05-28](https://www.thomsonreuters.com/en-us/help/onesource-global-trade/regulatory-insights/2026/may-28th/switzerland-expands-sanctions-lists.html)
-
-등급만 있고 번호가 없는 줄(2Rivers, Alghaf Marine, Nornickel·Mechel의 스위스 회사, Paloma, 영국 일반 허가)은 검색 결과 요약만 있고 확정할 원문 링크를 남기지 못했다. 인용하지 않는다.
+4. [영국 정부, 2026-11-12 제재 공고](https://assets.publishing.service.gov.uk/media/6af5ad18cc0dbfec767a509f/Sanctions_Notice__Russia__12_November_2026.pdf)
+5. [영국 정부, 러시아 제재 통합 명단, 2026-01-27](https://assets.publishing.service.gov.uk/media/6978ce4f5da1fd4ddea98c2f/Russia.pdf)
+6. [영국 정부, 2025-12-18 제재 공고](https://assets.publishing.service.gov.uk/media/6943ce9336f089d38be1f2ac/Notice_Russia_181225.pdf)
+7. [영국 정부, 2025-07-21 제재 공고](https://assets.publishing.service.gov.uk/media/687e446592957f2ec567c5f1/Notice_Russia_210725.pdf)
+8. [OFAC, 2024-02-23 지정](https://ofac.treasury.gov/recent-actions/20240223)
+9. [OFAC, 2024-08-23 지정](https://ofac.treasury.gov/recent-actions/20240823)
+10. [OFAC, 2024-06-12 지정](https://ofac.treasury.gov/recent-actions/20240612)
+11. [OFAC, 2025-01-10 지정](https://ofac.treasury.gov/recent-actions/20250110)
+12. [OFAC, 2025-01-15 지정](https://ofac.treasury.gov/recent-actions/20250115)
+13. [OFAC, 2022-06-02 지정](https://ofac.treasury.gov/recent-actions/20220602)
+14. [OFAC, 2022-08-02 지정](https://ofac.treasury.gov/recent-actions/20220802)
+15. [OFAC, 2022-12-15 지정](https://ofac.treasury.gov/recent-actions/20221215)
+16. [OFAC, 2023-04-12 지정](https://ofac.treasury.gov/recent-actions/20230412)
+17. [OFAC, 2023-05-19 지정](https://ofac.treasury.gov/recent-actions/20230519)
+18. [OFAC, 2025-10-22 지정](https://ofac.treasury.gov/recent-actions/20251022)
+19. [OFAC, 2019-01-27 삭제](https://ofac.treasury.gov/recent-actions/20190127)
+20. [OFAC 현재 명단, SUEK](https://sanctionssearch.ofac.treas.gov/Details.aspx?id=47681)
+21. [Interfax, SUEK 계열사의 UAE 회사 등록, 2023-04-24](https://interfax.com/newsroom/top-stories/89904/)
+22. [Interfax, Melnichenko의 SUEK 이탈, 2022-03-10](https://interfax.com/newsroom/top-stories/76163/)
+23. [레포의 정부 명단 자동 대조(2026-12-30 생성)](https://github.com/sunbininfokim-yeon/global-trade-dashboard/blob/main/New%20for%20anti/public/data/resource_sanctions_v1.json) — 자동 대조 자료
+24. [EUR-Lex, 규정 (EU) 2025/2035](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202502035) — **미확인**
+25. [SteelOrbis, EU 22차 제재의 Severstal·TMK·MMK](https://www.steelorbis.com/steel-news/latest-news/eu-targets-severstal-tmk-mmk-and-turkeys-mmk-metalurji-under-22nd-sanctions-package-1498899.htm) — **미확인**
+26. [Lexology, EU·영국 새 제재, 2026-11](https://www.lexology.com/library/detail.aspx?g=20b649a4-2d45-4485-b669-8453995823f5) — **미확인**
+27. [Black Sand Commodities 웹사이트](https://black-sand-commodities.ae/about.html) — **미확인**
+28. [Montel, SUEK 거래 인력의 Telf 이동](https://montelnews.com/news/1353146/russias-suek-coal-traders-join-telf-over-dubai-move) — **미확인**
+29. [LNW, 스리랑카 석탄 계약](https://lankanewsweb.net/archives/53724/sri-lanka-coal-deal-with-us-sanctioned-company-creates-serious-consequences/) — **미확인**
+30. [Canadian World Report, 미국 일반 허가 131J](https://canadianworldreport.com/sanctions/lukoil-sale-deadline-extended-october-22/) — **미확인**
+31. [Kelley Drye, Potanin 제재와 Nornickel 제외](https://www.kelleydrye.com/viewpoints/blogs/trade-and-manufacturing-monitor/ofac-sanctions-potanin-interros-and-rosbank-but-norilsk-nickel-is-excluded/) — **미확인**
 
 ## 부록. 우리 시설 ID
 
