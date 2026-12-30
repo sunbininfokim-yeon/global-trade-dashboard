@@ -19,6 +19,7 @@ import urllib.request
 from collections import Counter
 from datetime import date
 
+import alberta
 import search
 import store
 
@@ -152,7 +153,7 @@ def main():
     today, failed = date.today(), []
     everything = list(store.facilities())
     facts = store.found()
-    for province, read in (("Saskatchewan", saskatchewan), ("British Columbia", british_columbia)):
+    for province, read in (("Saskatchewan", saskatchewan), ("British Columbia", british_columbia), ("Alberta", alberta.read)):
         try:
             wells, source = read()
         except Exception as e:  # noqa: BLE001 -- one province failing leaves its last values and the other province alone
