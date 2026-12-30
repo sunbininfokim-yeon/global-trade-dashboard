@@ -145,7 +145,13 @@ def pages(url):
         raw, kind, final = r.read(60_000_000), r.headers.get("content-type", ""), r.geturl()
     if raw[:5] == b"%PDF-" or "pdf" in kind:
         from pypdf import PdfReader
-        return final, [p.extract_text() or "" for p in PdfReader(io.BytesIO(raw)).pages[:600]]
+
+        def words(page):
+            try:
+                return page.extract_text() or ""
+            except Exception:  # noqa: BLE001 -- one oversized or broken page must not lose the rest
+                return ""
+        return final, [words(p) for p in PdfReader(io.BytesIO(raw)).pages[:600]]
     text = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))
     text = re.sub(r"[ \t]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
     return final, [text[i:i + 9000] for i in range(0, min(len(text), 3_000_000), 8000)]
@@ -271,7 +277,7 @@ def try_source(f, src, kinds, words, models, today, fetch=pages):
     try:
         url, sheets = fetch(url)
     except Exception as e:  # noqa: BLE001 -- any refusal or broken file: leave the site alone
-        return {}, {k: f"원문을 열지 못함({type(e).__name__})" for k in kinds}, url
+        return {}, {k: "원문을 열지 못함" for k in kinds}, url
     if not usable_url(url):
         return {}, {k: "원문이 아닌 사이트" for k in kinds}, url
     picked = passages(sheets, words, kinds)
@@ -342,13 +348,17 @@ def queue(sites, ups, facts, owned, today):
     """Mines to look at, big and working ones first, the three mine types in turn."""
     lanes = {t: [] for t in store.MINES}
     for f in sites:
-        if f["facility_type"] not in lanes or f["status"] not in ("operating", "development") or not tokens(f["name"]):
+        if f["facility_type"] not in lanes or not tokens(f["name"]):
+            continue
+        # The metal mine source gives no status at all; its own confidence grade says which entries are only old workings.
+        status = (ups.get(f["id"]) or {}).get("status") or f["status"]
+        if status not in ("operating", "development") and not (status == "unknown" and (f.get("detail") or {}).get("confidence") == "High"):
             continue
         fact = facts.get(f["id"], {})
         kinds = store.due(fact, store.missing(f, ups.get(f["id"]), fact, owned), today)
         if kinds:
             known = bool(f.get("owners") or f["id"] in owned)
-            lanes[f["facility_type"]].append(((f["status"] == "operating") * 2 + known, known_tonnes(f) or 0, f["id"], f, kinds))
+            lanes[f["facility_type"]].append(((status == "operating") * 2 + known, known_tonnes(f) or 0, f["id"], f, kinds))
     for rows in lanes.values():
         rows.sort(key=lambda r: (-r[0], -r[1], r[2]))
     out = []
