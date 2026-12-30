@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mortar, validFrame, deepFrame, strips, overlapShare, contactSamples, km, selectReports, caseAt, rankedShares } from '../ru-ua/index.js';
+import { mortar, validPolygons, strips, overlapShare, contactSamples, km, selectReports, caseAt, rankedShares } from '../ru-ua/index.js';
 
 const read = kind => JSON.parse(readFileSync(new URL('../../../public/data/ru_ua_' + kind + '_v1.json',import.meta.url)));
 const study = read('study');
-const { regions, mines, ports, frames, grey } = read('map');
+const { regions, mines, ports, frames, grey, frontSource } = read('map');
 
 test('housing, damage and cropland use distinct units and missingness', () => {
     assert.equal(Object.keys(regions).length,33);
@@ -52,14 +52,10 @@ test('dated occupation estimates are monthly and reject unrelated or malformed g
         const current = d.getUTCFullYear()*12+d.getUTCMonth();
         assert.ok(current===month || current===month-1);
         month = current+1;
-        const stamp = date.replaceAll('-','');
-        const doc = {name:'deepstatemap_data_'+stamp, features:[{geometry:{type:'MultiPolygon',coordinates}}]};
-        assert.ok(validFrame(doc,stamp));
-        assert.ok(!validFrame(doc,'20000101'));
+        assert.ok(validPolygons(coordinates));
     }
     assert.ok(month>=2027*12);
-    assert.ok(!validFrame({name:'deepstatemap_data_test',features:[{}]},'test'));
-    assert.ok(!validFrame({name:'deepstatemap_data_test',features:[{geometry:{type:'MultiPolygon',coordinates:[[[[0,0]]]]}}]},'test'));
+    for (const bad of [undefined,[],[[]],[[[[0,0]]]],[[[[0,0],[1,0],[1,1],[0,0]]]]]) assert.ok(!validPolygons(bad));
 });
 
 test('Hanil coverage rounds up whole bags and rejects missing area and invalid allowance', () => {
@@ -69,20 +65,15 @@ test('Hanil coverage rounds up whole bags and rejects missing area and invalid a
     for (const args of [[0,0],[-1,0],[NaN,0],[100,-1],[10,101],[10,NaN]]) assert.equal(mortar(...args),null);
 });
 
-test('only observed unknown-control polygons receive grey, never a synthetic buffer', () => {
-    assert.ok(Object.keys(grey).length);
-    for (const [date, polygons] of Object.entries(grey)) {
-        assert.ok(frames[date]);
-        assert.ok(polygons.length>0);
-    }
-    assert.equal(grey['2026-12-26'].length,32);
-    assert.equal(grey['2026-11-30'],undefined);
-    const coordinates = [[[33,47],[33,48],[34,48],[33,47]]];
-    const feature = kind => ({properties:{name:'status /// geoJSON.status.'+kind+'\n'}, geometry:{type:'Polygon',coordinates}});
-    const doc = {id:1798318066,map:{features:[feature('occupied'),feature('dismissed')]}};
-    assert.equal(deepFrame(doc),null);
-    doc.map.features.push(feature('unknown'));
-    assert.deepEqual(deepFrame(doc),['2026-12-26',[coordinates],[coordinates]]);
+test('control estimates come from the open VIINA database, with contested areas as recorded', () => {
+    assert.equal(frontSource,'VIINA');
+    assert.deepEqual(Object.keys(grey),Object.keys(frames));
+    for (const polygons of Object.values(grey)) assert.ok(!polygons.length || validPolygons(polygons));
+    // The DeepState API may not be republished; the page must only link to it.
+    const page = readFileSync(new URL('../ru-ua/index.js',import.meta.url),'utf8');
+    assert.doesNotMatch(page,/deepstatemap\.live\/api|cyterat/);
+    assert.match(page,/ODbL/);
+    assert.equal(study.sources.front[1],'https://github.com/zhukovyuri/VIINA');
 });
 
 test('ceasefire positions have dated sources for both sides, independent of map time', () => {
@@ -146,8 +137,10 @@ test('dated contact distances change the nearby set while retaining surveyed sta
         const near=f=>line.some(pt=>km(pt,f.xy)<=50);
         return [mines.filter(near).length,mines.filter(m=>m.status==='shut_in'&&near(m)).length,ports.filter(near).length];
     }
-    assert.deepEqual(counts('2026-12-26'),[35,14,3]);
-    assert.deepEqual(counts('2024-12-31'),[43,18,3]);
+    assert.deepEqual(counts('2024-12-31'),[34,17,6]);
+    const latest=counts(Object.keys(frames).at(-1));
+    assert.ok(latest[0]>latest[1] && latest[1]>0 && latest[2]>0);
+    assert.notDeepEqual(latest,counts('2024-12-31'));
 });
 
 test('damage reports have explicit attribution, scope and engineering evidence', () => {

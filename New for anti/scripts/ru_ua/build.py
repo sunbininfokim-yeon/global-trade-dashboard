@@ -1,49 +1,13 @@
-"""Rebuild the regional map from resource monitor and monthly DeepState snapshots.
+"""Rebuild regions, mines and ports from the resource monitor.
 
-python3 scripts/ru_ua/build.py [--archive /path/to/downloaded/geojsons]
+python3 scripts/ru_ua/build.py
+Control estimates are refreshed separately by fronts.py (VIINA, ODbL).
 """
-import argparse
-import datetime as dt
 import json
-import re
 from pathlib import Path
-from urllib.request import urlopen
 
 DATA = Path(__file__).resolve().parents[2] / 'public/data'
-REPO = 'cyterat/deepstate-map-data'
 BORDER = {'RU-BRY', 'RU-KRS', 'RU-BEL', 'RU-VOR', 'RU-ROS', 'RU-KDA'}
-
-
-def fetch(url):
-    with urlopen(url, timeout=40) as stream:
-        return json.load(stream)
-
-
-def history(archive):
-    if archive:
-        files = {x.stem[-8:]: x for x in archive.glob('*.geojson')}
-    else:
-        tree = fetch(f'https://api.github.com/repos/{REPO}/git/trees/main?recursive=1')
-        if tree.get('truncated'):
-            raise ValueError('incomplete archive')
-        files = {m[1]: f'https://raw.githubusercontent.com/{REPO}/{tree["sha"]}/{x["path"]}'
-                 for x in tree['tree']
-                 if (m := re.fullmatch(r'data/deepstatemap_data_(\d{8})\.geojson', x['path']))}
-    dates = {d[:6]: d for d in sorted(files)}
-    frames = {}
-    for date in dates.values():
-        src = files[date]
-        obj = json.loads(src.read_text()) if archive else fetch(src)
-        assert date in obj['name'] and len(obj['features']) == 1
-        geometry = obj['features'][0]['geometry']
-        assert geometry['type'] == 'MultiPolygon'
-        coords = geometry['coordinates']
-        assert all(20 < x < 45 and 42 < y < 55 for poly in coords for ring in poly for x, y in ring)
-        frames[dt.datetime.strptime(date, '%Y%m%d').date().isoformat()] = [
-            [[[round(x, 3), round(y, 3)] for x, y in ring] for ring in poly] for poly in coords]
-    if len(frames) < 30 or min(frames) != '2024-07-31':
-        raise ValueError('missing archive history')
-    return frames
 
 
 def inside(x, y, ring):
@@ -106,26 +70,7 @@ def ports():
     yield from study['otherPorts']
 
 
-def grey_layer(snapshot):
-    data = (json.loads(snapshot.read_text()) if snapshot else
-            fetch('https://deepstatemap.live/api/history/last'))
-    date = dt.datetime.fromtimestamp(data['id'], dt.timezone.utc).date().isoformat()
-    areas = []
-    for f in data['map']['features']:
-        geo = f.get('geometry') or {}
-        if f['properties'].get('name', '').split('///')[-1].strip() != 'geoJSON.status.unknown':
-            continue
-        if geo.get('type') not in ('Polygon', 'MultiPolygon'):
-            continue
-        for poly in ([geo['coordinates']] if geo['type'] == 'Polygon' else geo['coordinates']):
-            if all(20 < x < 45 and 42 < y < 55 for ring in poly for x, y, *_ in ring):
-                areas.append([[[round(x, 4), round(y, 4)] for x, y, *_ in ring] for ring in poly])
-    if not areas:
-        raise ValueError('no identified unknown-control polygons')
-    return date, areas
-
-
-def build(archive, snapshot):
+def build():
     regions, sites = {}, []
     for country in ('UKR', 'RUS'):
         features = json.loads((DATA / f'resource_provinces/{country}.json').read_text())['features']
@@ -141,27 +86,11 @@ def build(archive, snapshot):
         regions.update(local)
         sites.extend(mines(country, local))
     out = DATA / 'ru_ua_map_v1.json'
-    frames = history(archive)
-    previous = json.loads(out.read_text()) if out.exists() else {}
-    if previous and max(previous['frames']) > max(frames):
-        raise ValueError('refusing stale archive')
-    grey = previous.get('grey', {})
-    for d in grey:
-        frames.setdefault(d, previous['frames'][d])
-    day, areas = grey_layer(snapshot)
-    # The two feeds may publish at different times. Never borrow a layer for another date.
-    if day in frames:
-        grey[day] = areas
-    elif day > max(frames):
-        print('waiting for matching occupation archive', day)
-    out.write_text(json.dumps(dict(regions=regions, mines=sites, ports=list(ports()), frames=dict(sorted(frames.items())), grey=grey),
-                              ensure_ascii=False, separators=(',', ':')) + '\n')
-    print(len(regions), len(sites), len(frames), max(frames))
+    data = json.loads(out.read_text())
+    data.update(regions=regions, mines=sites, ports=list(ports()))
+    out.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    print(len(regions), len(sites), len(data['frames']), max(data['frames']))
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--archive', type=Path)
-    parser.add_argument('--snapshot', type=Path, help='Saved DeepState /api/history/last JSON')
-    options = parser.parse_args()
-    build(options.archive, options.snapshot)
+    build()

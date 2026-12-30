@@ -61,22 +61,16 @@ def compare_latest(folder):
 
 
 def front(folder):
-    raw = folder/'deep.json'
-    download('https://deepstatemap.live/api/history/last',raw)
-    js = """import {deepFrame} from './js/elections/ru-ua/index.js';
-    import {readFileSync} from 'node:fs';
-    const result=deepFrame(JSON.parse(readFileSync(process.argv[1])));
-    if(!result) throw Error('invalid DeepState map');
-    console.log(JSON.stringify(result));"""
-    day,area,grey = json.loads(subprocess.check_output(['node','--input-type=module','-e',js,str(raw)],cwd=ROOT))
-    m = read(file('map'))
-    if day<max(m['frames']):
-        raise ValueError('Older DeepState release')
-    if day not in m['grey']:
-        m['frames'].setdefault(day,area)
-        m['grey'][day]=grey
-        m['frames']=dict(sorted(m['frames'].items()))
-        atomic(file('map'),json.dumps(m,ensure_ascii=False,separators=(',',':'))+'\n')
+    import fronts
+    # Past years no longer change, but the file is small enough to refetch.
+    last = int(max(read(file('map'))['frames'])[:4])
+    for y in sorted({date.today().year, last}, reverse=True):
+        try:
+            return fronts.update(folder/'fronts', y)
+        except Exception as err:
+            if y == last:
+                raise
+            print('New year source unavailable', err)
 
 
 def publish():
@@ -86,7 +80,7 @@ def publish():
 mountStudy(document.querySelector('main'), ['''+data+''']);
 </script></body></html>'''
     atomic(HOME/'ru-ua-reconstruction-20261227.html',page)
-    print('News',read(file('news'))['asOf'],'DeepState',max(read(file('map'))['frames']),'VIINA',read(file('compare'))['day'])
+    print('News',read(file('news'))['asOf'],'전선',max(read(file('map'))['frames']),'VIINA',read(file('compare'))['day'])
 
 
 if __name__=='__main__':

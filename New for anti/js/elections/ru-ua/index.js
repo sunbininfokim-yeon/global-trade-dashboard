@@ -119,61 +119,11 @@ const anchors = {
     'RU-BRY':[33.6,52.95], 'RU-VOR':[40.3,51.05], 'RU-KDA':[39.5,45.48]
 };
 
-export function validFrame(doc, stamp) {
-    const g = doc?.features?.[0]?.geometry;
-    const polys = g?.coordinates;
-    return doc?.name === 'deepstatemap_data_' + stamp && doc.features.length === 1 &&
-        g?.type === 'MultiPolygon' && validPolygons(polys);
-}
-
-function validPolygons(polys) {
+export function validPolygons(polys) {
     return Array.isArray(polys) && polys.length > 0 &&
         polys.every(p => Array.isArray(p) && p.length && p.every(r => Array.isArray(r) && r.length >= 4 &&
             r.every(pt => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) &&
                 pt[0]>20 && pt[0]<45 && pt[1]>42 && pt[1]<55)));
-}
-
-// Use only explicitly classified areas. Ignore point, line and other territory layers.
-export function deepFrame(doc) {
-    if (!Number.isSafeInteger(doc?.id) || !Array.isArray(doc.map?.features)) return null;
-    const time = doc.id * 1000;
-    if (time < Date.UTC(2024,6) || time > Date.now()+60000) return null;
-    const date = new Date(time).toISOString().slice(0,10);
-    const occupied = [], grey = [];
-    const included = ['geoJSON.status.occupied','geoJSON.territories.crimea','geoJSON.territories.ordlo','geoJSON.territories.tuzla'];
-    for (const f of doc.map.features) {
-        const key = f.properties?.name?.split('///').at(-1).trim();
-        const target = key==='geoJSON.status.unknown' ? grey : included.includes(key) ? occupied : null;
-        if (!target || !['Polygon','MultiPolygon'].includes(f.geometry?.type)) continue;
-        const g = f.geometry;
-        target.push(...(g.type==='Polygon' ? [g.coordinates] : g.coordinates));
-    }
-    if (![occupied,grey].every(validPolygons)) return null;
-    return [date,occupied,grey];
-}
-
-async function newerFrame(last) {
-    try {
-        const latest = await fetch('https://deepstatemap.live/api/history/last', {
-            signal:AbortSignal.timeout(6500), referrerPolicy:'no-referrer', cache:'no-store'
-        });
-        const snapshot = latest.ok && deepFrame(await latest.json());
-        if (snapshot && snapshot[0]>=last) return snapshot;
-    } catch {
-        // The mirror archive contains only the occupied layer.
-    }
-    for (let i=0; i<4; i++) {
-        const date = new Date(Date.now()-86400000*i).toISOString().slice(0,10);
-        if (date <= last) break;
-        const stamp = date.replaceAll('-', '');
-        const res = await fetch('https://raw.githubusercontent.com/cyterat/deepstate-map-data/main/data/deepstatemap_data_' + stamp + '.geojson',
-            { signal: AbortSignal.timeout(6500), referrerPolicy:'no-referrer' });
-        if (res.status === 404) continue;
-        if (!res.ok) throw Error('source unavailable');
-        const doc = await res.json();
-        if (!validFrame(doc, stamp)) throw Error('unexpected geometry');
-        return [date, doc.features[0].geometry.coordinates];
-    }
 }
 
 // The source date belongs to the report or incident, not the map snapshot.
@@ -228,7 +178,7 @@ export async function mountStudy(root, embedded) {
     const links = (...keys) => keys.map(k => '<a target="_blank" rel="noopener noreferrer" href="' + esc(sources[k][1]) + '">' + esc(sources[k][0]) + ' ↗</a>').join(' ');
     const jump = (id, text, mode='') => `<button data-region="${id}" data-mode="${mode}">${text}</button>`;
     const paths = Object.fromEntries(ids.map(id => [id,path(regions[id].geometry)]));
-    let id = 'UA-14', mode = 'housing', frame = dates.length - 1, checked = false;
+    let id = 'UA-14', mode = 'housing', frame = dates.length - 1;
     const $ = s => root.querySelector(s);
     const note = ([date,title,body,...refs]) => `<article><small>${date}</small><h3>${title}</h3><p>${body}</p>${links(...refs)}</article>`;
     const colors={operating:'#52e5ac',shut_in:'#ffbd47',closed:'#a0a9bc',development:'#cc9fff',unknown:'#ffffff'};
@@ -257,7 +207,7 @@ export async function mountStudy(root, embedded) {
           <div class="ru-caption"><b></b><div class="ru-links"><button data-show-news></button><button data-show-compare>전선 비교 ↓</button><button data-zoom aria-pressed="false">동부 확대</button><button data-focus aria-pressed="false">선택 지역 확대</button></div></div>
           <div class="ru-date">
             <label><input type="checkbox" data-front checked> 전선 변화</label>
-            <label><input type="checkbox" data-grey checked> 회색지대</label>
+            <label><input type="checkbox" data-grey checked> 경합 구역</label>
             <button data-prev aria-label="이전 관측">‹</button><input type="range" min="0" aria-label="점령 추정 범위 관측일"><button data-next aria-label="다음 관측">›</button>
             <output></output>
           </div>
@@ -284,12 +234,13 @@ export async function mountStudy(root, embedded) {
           </svg>
           <small data-pin-help hidden>주황 숫자는 도시별 보도 건수입니다. 누르면 해당 도시 기록이 열립니다. 도시 대표점으로 표시하며 위치 미확인 보도는 제외합니다. 전선 인근 탭에서는 거리 조건도 적용됩니다.</small>
           <div class="ru-legend"></div><p class="ru-hint">광산 ● 또는 항만 ◆을 눌러 상세 보기　·　지역을 누르면 아래 두 표도 바뀝니다.</p>
-          <div class="ru-note"><span data-grey-info></span> 흐린 점은 거리 밖 광산입니다. 항만은 거리와 관계없이 표시합니다. 그래프를 누르면 전선·회색지대와 거리가 바뀝니다. 뉴스 날짜 연동은 아래에서 선택하세요. 거리는 양쪽이 우크라이나 육지인 통제 추정 경계 기준이며 해안·국경 부근은 누락될 수 있습니다. <span data-check></span> ${links('deep','front')}</div>
+          <div class="ru-note"><span data-grey-info></span> 흐린 점은 거리 밖 광산입니다. 항만은 거리와 관계없이 표시합니다. 그래프를 누르면 전선·경합 구역과 거리가 바뀝니다. 뉴스 날짜 연동은 아래에서 선택하세요. 거리는 양쪽이 우크라이나 육지인 통제 추정 경계 기준이며 해안·국경 부근은 누락될 수 있습니다. 전선은 정착지별 판정을 주변 구역에 적용한 추정이라 실제 교전선과 몇 ㎞ 차이가 날 수 있습니다. ${links('front')} · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0 ↗</a></div>
           <details class="ru-sources"><summary>전선과 건물 피해를 교차 확인할 자료</summary>
             <p>${links('bbg')} 핀란드 연구진이 공개정보와 상업 위성영상 등으로 분석한 전선·점령 범위</p>
             <p>${links('acled')} 러시아 접경을 포함한 지역별 교전·폭발 사건과 날짜. 사건 수와 파괴 동수는 다릅니다.</p>
             <p>${links('unosat')} 하르키우 건물 위성 판독과 파괴 등급. 영상 촬영일과 관측 한계를 확인하세요.</p>
-            <p>위 세 자료는 대조용입니다. 지도 경계는 DeepState를 사용하며 cyterat은 같은 자료의 월별 보관본입니다.</p>
+            <p>${links('deep')} 전선을 더 자세히 볼 수 있는 원 지도. 자료 재배포 조건 때문에 링크만 제공합니다.</p>
+            <p>위 네 자료는 대조용입니다. 지도 경계는 VIINA의 종합 판정(위키백과·DeepState·ISW 등 여러 출처의 다수결)을 월말 기준으로 사용합니다.</p>
           </details>
         </div>
         <div class="ru-detail ru-card" aria-live="polite"></div>
@@ -383,8 +334,8 @@ export async function mountStudy(root, embedded) {
         const shown = $('[data-grey]').checked;
         $('.ru-grey').innerHTML = shown && areas ? areas.map(poly=>
             `<path d="${path([poly])}" fill-rule="evenodd" fill="#b9b9b9" stroke="#cecece" stroke-width="0.8"/>`).join('') : '';
-        $('[data-grey-info]').textContent = !areas ? '회색지대 미수록 · 통제 상태 판단 불가.' :
-            shown ? '회색은 통제 주체가 불명확한 지역입니다.' : '회색지대 숨김.';
+        $('[data-grey-info]').textContent = !areas?.length ? '이 관측일에는 경합으로 분류된 정착지가 없습니다.' :
+            shown ? '회색은 출처 다수결에서 경합으로 분류된 정착지 주변입니다.' : '경합 구역 숨김.';
         slider.max = dates.length-1;
         slider.value = frame;
         $('.ru-date output').textContent = dates[frame];
@@ -405,29 +356,6 @@ export async function mountStudy(root, embedded) {
             <rect width="840" height="580" fill="${color}" mask="url(#${key})"/>`;
         front.innerHTML=`<path d="${selectedPath}" fill-rule="evenodd" stroke="#cce8ff" stroke-width=".8" fill="url(#ru-hatch)"/>` +
             (start===frame?'':difference('ru-more',recent,old,'#ffcc27')+difference('ru-less',old,recent,'#24e2ff'));
-    }
-    async function checkFrame() {
-        if (checked) return;
-        checked = true;
-        const msg = $('[data-check]');
-        msg.textContent = '최근 자료 확인 중…';
-        const last = dates.at(-1);
-        try {
-            const extra = await newerFrame(last);
-            if (extra) {
-                const [date,polys,unknown] = extra;
-                if (unknown) grey[date] = unknown;
-                if (date > last) {
-                    frames[date] = polys;
-                    if (dates[frame] === last) frame++;
-                    dates.push(date);
-                }
-                drawFrame();
-            }
-            msg.textContent = '최종 관측 ' + dates.at(-1);
-        } catch {
-            msg.textContent = '갱신 실패 · 저장본 ' + last;
-        }
     }
     function value(i) {
         if (mode === 'housing') return housing[i];
@@ -651,7 +579,7 @@ export async function mountStudy(root, embedded) {
            <div class="ru-observed">관찰된 피해　<b>${esc(r.damage)}</b></div>${historyCard(r)||'<p>'+esc(r.body)+'</p>'}
            <div>${(r.updates.at(-1)||r).urls.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${i?'추가 근거':esc((r.updates.at(-1)||r).credit)} ↗</a>`).join('　')}</div>
         </article>`).join('') || '<p>조건에 맞는 피해 보도가 없습니다. 미수록은 무피해를 뜻하지 않습니다.</p>';
-        newsField('foot').textContent=`기록 기준 ${through}까지 · 거리 기준 ${day} DeepState 추정선과 도시 대표점(GeoNames) 사이의 직선거리입니다. 전선 인근에서는 위치 미확인 ${all.filter(r=>!r.xy).length}건을 제외합니다. 과거 시점의 거리는 당시 피해 여부를 나타내지 않습니다.`;
+        newsField('foot').textContent=`기록 기준 ${through}까지 · 거리 기준 ${day} VIINA 추정선과 도시 대표점(GeoNames) 사이의 직선거리입니다. 전선 인근에서는 위치 미확인 ${all.filter(r=>!r.xy).length}건을 제외합니다. 과거 시점의 거리는 당시 피해 여부를 나타내지 않습니다.`;
         box.scrollTop=0;
         const shortcut=$('[data-show-news]');
         shortcut.textContent=name(id)+' 피해 보도 '+events.filter(r=>r.region===id).length+'건 ↓';
@@ -675,7 +603,7 @@ export async function mountStudy(root, embedded) {
               <g clip-path="url(#ru-comparison-clip)" pointer-events="none">${compare.levels.map((level,i)=>`<path d="${path(level)}" fill="${tones[i]}" fill-rule="evenodd"/>`).join('')}</g>
               ${code==='UA'?'':`<path class="ru-outline" d="${paths[code]}" stroke="#d1f4ee" fill="none" pointer-events="none"/>`}
             </svg>
-            <small>파랑은 3곳, 노랑은 2곳, 분홍은 1곳이 러시아 통제로 판정한 구역입니다. 회색지대는 상단 지도에서 따로 표시합니다.</small></div>
+            <small>파랑은 3곳, 노랑은 2곳, 분홍은 1곳이 러시아 통제로 판정한 구역입니다. 경합 구역은 상단 지도에서 따로 표시합니다.</small></div>
             <div><h3>출처별 면적 비율</h3>
               <div class="ru-range">${rows.map(([ratio,source],i)=>`<div><small>${['최소','중앙값','최대'][i]}</small><strong>${pc(ratio)}</strong>${source}</div>`).join('')}</div>
               <h3>같은 지점에 대한 판정 일치도</h3>
@@ -860,7 +788,6 @@ export async function mountStudy(root, embedded) {
         frame = Math.max(0,Math.min(n,dates.length-1));
         $('[data-front]').checked = true;
         drawFrame();
-        checkFrame();
     }
     function pick(key,fromMap=false) {
         stop();
@@ -990,8 +917,8 @@ export async function mountStudy(root, embedded) {
         };
     }
     $('select').onchange = e=>{ scope='local'; city=null; selected=null; id=e.target.value; if ($('[data-zoom]').getAttribute('aria-pressed')==='true') zoom(false); render(); };
-    $('[data-front]').onchange = ()=>{ drawFrame(); checkFrame(); };
-    $('[data-grey]').onchange = ()=>{ drawFrame(); checkFrame(); };
+    $('[data-front]').onchange = drawFrame;
+    $('[data-grey]').onchange = drawFrame;
     base.onchange = ()=>{ stop(); drawFrame(); };
     slider.oninput = ()=>{ stop(); seek(+slider.value); };
     $('.ru-list').oninput = () => { if (mode==='mines') filter(); };
@@ -1000,5 +927,4 @@ export async function mountStudy(root, embedded) {
     zoom(true);
     drawFrame();
     calc();
-    checkFrame();
 }
