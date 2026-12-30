@@ -24,7 +24,7 @@ from pathlib import Path
 from shapely.geometry import LineString
 
 from rail_africa import port_label, write
-from rail_russia import DATA, GAP_KM, component, km, length, shortest, trim
+from rail_russia import DATA, GAP_KM, component, km, length, nearest, shortest, trim
 
 SOURCE = {
     "attribution": "© OpenStreetMap contributors", "attribution_url": "https://www.openstreetmap.org/copyright",
@@ -42,7 +42,11 @@ CHINA = {
     "chn-tangbao": ("大准", "唐包", "迁曹", "曹妃甸港"),
     "chn-haoji": ("浩吉",),
 }
-RUSSIA = {"elga-okhotsk": ("Тихоокеанская железная дорога",)}
+RUSSIA = {
+    "elga-okhotsk": ("Тихоокеанская железная дорога",),
+    # Only the branch from the mine to the line already drawn from Natural Earth.
+    "elga-vanino": None, "yakutia-vanino": None, "buryatia-vanino": None,
+}
 REGIONS = {  # the bundle whose routes these are, the lines, and what is said about the source
     "china": ("asia_oceania_v1.json", CHINA, {"dataset": "OpenStreetMap (HOT export: Railways of China)", "release": "2026-10-10", "url": "https://data.humdata.org/dataset/hotosm_chn_railways"}),
     "russia": ("russia_coal_v1.json", RUSSIA, {"dataset": "OpenStreetMap (HOT export: Railways of Russian Federation)", "release": "2026-10-18", "url": "https://data.humdata.org/dataset/hotosm_rus_railways"}),
@@ -120,15 +124,52 @@ def draw(features, route, names, east_of=None):
     return path, gaps, share
 
 
+def branch(features, route):
+    """From the mine along any goods track to the route's own line. Returns the
+    path, the vertex of that line it joins, what is missing, and the change in length."""
+    at, line = route["origin"]["at"], [tuple(p) for p in route["path"]]
+    near = [i for i, p in enumerate(line) if km(p, at) < 400]
+    box = (at[0] - 5, at[1] - 3, at[0] + 5, at[1] + 3)
+    graph, _ = network(features, ("",), box)  # "" is in every name: all tracks count alike
+    main = component(graph, nearest(graph, line[near[0]])[0])
+    start, gap = nearest(main, at)
+    cost, heap = {start: 0}, [(0, start)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d <= cost[u]:
+            for v, w in graph[u].items():
+                if d + w < cost.get(v, math.inf):
+                    cost[v] = d + w
+                    heapq.heappush(heap, (d + w, v))
+    best = None
+    for i in near:
+        p, off = nearest(main, line[i])
+        total = cost[p] + length(line[i:]) + PULL * off
+        if off < GAP_KM and (best is None or total < best[0]):
+            best = (total, i, p)
+    _, i, end = best
+    path = trim(shortest(graph, start, end)) + [line[i]]
+    left = [g for g in route["gaps"] if g["at"] != route["origin"]["name_ko"]]
+    if gap > GAP_KM:
+        left.insert(0, {"at": route["origin"]["name_ko"], "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."})
+    return path, i, left, length(path) - length(line[:i + 1])
+
+
 def build(features, routes, lines):
     out = {}
     for key, names in lines.items():
+        if names is None:
+            path, i, gaps, more = branch(features, routes[key])
+            print(key, round(length(path)), "km of branch, joins at vertex", i, [(g["at"], g["km"]) for g in gaps])
+            thin = LineString(path).simplify(TOLERANCE).coords
+            out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(more), "gaps": gaps, "railways": [], "adds_to_line": True, "base_from": i, "path": [[round(x, 4), round(y, 4)] for x, y in thin]}
+            continue
         path, gaps, share = draw(features, routes[key], names, EAST_OF.get(key))
         print(key, round(length(path)), "km", f"{share:.0%} on the named railway", [(g["at"], g["km"]) for g in gaps])
         if share < MIN_SHARE:
             raise SystemExit(f"{key}: too much of the line is some other railway")
         thin = LineString(path).simplify(TOLERANCE).coords
-        out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(length(path)), "gaps": gaps, "railways": list(names), "adds_to_line": key in EAST_OF, "path": [[round(x, 4), round(y, 4)] for x, y in thin]}
+        out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(length(path)), "gaps": gaps, "railways": list(names), "adds_to_line": key in EAST_OF, "base_from": 0, "path": [[round(x, 4), round(y, 4)] for x, y in thin]}
     return out
 
 
@@ -146,7 +187,8 @@ def main():
         "notice": "Contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL) 1.0. © OpenStreetMap contributors.",
         "changes_ko": "이름이 있는 화물 철도의 선로를 이어 노선마다 한 줄로 만들고 점을 줄였습니다.",
         "source": about | SOURCE | {"sha256": hashlib.sha256(raw.read_bytes()).hexdigest()},
-        "method_ko": "OpenStreetMap에서 해당 철도의 선로를 따라 탄광 근처에서 항만 근처까지 이은 길입니다. 여객 전용선은 쓰지 않았습니다.",
+        "method_ko": "OpenStreetMap에서 해당 철도의 선로를 따라 탄광 근처에서 항만 근처까지 이은 길입니다. 여객 전용선은 쓰지 않았습니다."
+            + (" 바니노로 가는 노선은 탄광에서 간선까지의 지선만 여기서 가져왔습니다." if None in lines.values() else ""),
         "routes": build(features, routes, lines),
     }, separators=(",", ":"))
 

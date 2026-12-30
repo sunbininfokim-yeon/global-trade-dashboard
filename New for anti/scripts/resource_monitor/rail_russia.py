@@ -59,6 +59,8 @@ UNSURE = "이 탄광의 석탄이 이 항으로 가는지는 확인하지 못함
 MORE = [
     {"key": "elga-okhotsk", "group": "east", "name_ko": "엘가 → 엘가항(오호츠크해)", "via_ko": "태평양철도(엘가 전용선)", "via": None, "port": None, "port_ko": "엘가항(오호츠크해)",
      "start": "gem-gcmt:M0794", "start_ko": "엘가 탄광(야쿠티아)", "rule_ko": "이 철도가 시작하는 탄광"},
+    {"key": "elga-vanino", "group": "east", "name_ko": "엘가 → 바니노", "via_ko": "울라크~엘가 선·바이칼-아무르 철도(BAM)", "via": ["Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
+     "start": "gem-gcmt:M0794", "start_ko": "엘가 탄광(야쿠티아)", "rule_ko": f"울라크에서 BAM과 만나는 철도가 시작하는 탄광. {UNSURE}"},
     {"key": "yakutia-vanino", "group": "east", "name_ko": "남야쿠티아 → 바니노", "via_ko": "틴다·바이칼-아무르 철도(BAM) 경유", "via": ["Tynda", "Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
      "start": "gem-gcmt:M1265", "start_ko": "이나글린스카야 탄광(야쿠티아)", "rule_ko": f"네륜그리 일대에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳. {UNSURE}"},
     {"key": "buryatia-vanino", "group": "east", "name_ko": "부랴티아 → 바니노", "via_ko": "치타·하바롭스크 경유", "via": ["Chita", "Skovorodino", "Svobodnyy", "Khabarovsk", "Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
