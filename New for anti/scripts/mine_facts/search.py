@@ -342,13 +342,17 @@ def queue(sites, ups, facts, owned, today):
     """Mines to look at, big and working ones first, the three mine types in turn."""
     lanes = {t: [] for t in store.MINES}
     for f in sites:
-        if f["facility_type"] not in lanes or f["status"] not in ("operating", "development") or not tokens(f["name"]):
+        if f["facility_type"] not in lanes or not tokens(f["name"]):
+            continue
+        # The metal mine source gives no status at all; its own confidence grade says which entries are only old workings.
+        status = (ups.get(f["id"]) or {}).get("status") or f["status"]
+        if status not in ("operating", "development") and not (status == "unknown" and (f.get("detail") or {}).get("confidence") == "High"):
             continue
         fact = facts.get(f["id"], {})
         kinds = store.due(fact, store.missing(f, ups.get(f["id"]), fact, owned), today)
         if kinds:
             known = bool(f.get("owners") or f["id"] in owned)
-            lanes[f["facility_type"]].append(((f["status"] == "operating") * 2 + known, known_tonnes(f) or 0, f["id"], f, kinds))
+            lanes[f["facility_type"]].append(((status == "operating") * 2 + known, known_tonnes(f) or 0, f["id"], f, kinds))
     for rows in lanes.values():
         rows.sort(key=lambda r: (-r[0], -r[1], r[2]))
     out = []

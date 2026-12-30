@@ -6,6 +6,7 @@ mine's name, the number and the date must stand on it. What fails is recorded as
     python seeds.py
 """
 import json
+import re
 from datetime import date
 from pathlib import Path
 import zlib
@@ -18,7 +19,7 @@ SEEDS = Path(__file__).resolve().parent / "seeds.json"
 
 def confirm(f, seed, today, fetch=search.pages):
     """(accepted rows, reasons)"""
-    kinds = [k for k in ("reserves", "production") if seed.get(k)]
+    kinds = [k for k in store.KINDS if seed.get(k)]
     try:
         url, sheets = fetch(seed["url"])
     except Exception as e:  # noqa: BLE001 -- the site refused or the file broke
@@ -32,7 +33,17 @@ def confirm(f, seed, today, fetch=search.pages):
     if dates and not any(d in search.fold(p) for p in sheets for d in dates):
         return {}, {k: "원문에서 기준일을 찾지 못함" for k in kinds}
     good, why = {}, {}
-    for k in kinds:
+    if "owners" in kinds:
+        # The owner's name has to be in the document that names the mine, and a share on a page that does.
+        whole = search.fold(" ".join(sheets))
+        if not all(search.fold(n) in whole for n, _ in seed["owners"]):
+            why["owners"] = "원문에 회사 이름이 없음"
+        elif not all(s is None or any(re.search(rf"(?<![\d.]){re.escape(f'{s:g}')}(?:\.0+)?\s*(?:%|per ?cent)", search.fold(p)) for p in named) for _, s in seed["owners"]):
+            why["owners"] = "원문에서 지분을 찾지 못함"
+        else:
+            good.update(owners=seed["owners"], owners_as_of=seed.get("owners_as_of") or seed["date"], owners_source=source)
+            good.update({"owners_note": seed["owners_note"]} if seed.get("owners_note") else {})
+    for k in [k for k in kinds if k != "owners"]:
         for m in seed[k]:
             page = next((p for p in named if search.prints(p, m["value"])), named[0])
             row, bad = search.accept(dict(same_mine=True, **{k: [m]}), f, [k], page, source, today, groups=True)
@@ -50,7 +61,7 @@ def main():
     for seed in store.read(SEEDS, []):
         f = sites[seed["id"]]
         old = facts.get(f["id"], {})
-        kinds = [k for k in ("reserves", "production") if seed.get(k)]
+        kinds = [k for k in store.KINDS if seed.get(k)]
         mark = f"{zlib.crc32(json.dumps(seed, sort_keys=True).encode()):08x}"  # an entry that was corrected is tried again
         if old.get("seed") == mark and not store.due(old, kinds, today):
             continue
