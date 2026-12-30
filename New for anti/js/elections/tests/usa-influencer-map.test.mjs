@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { campMap, camps, influencerMapHtml } from '../country-explorer/special/usa-influencer-map.js';
-import { campArticles } from '../country-explorer/special/usa-politics-news.js';
+import { campArticles, sourcesHtml } from '../country-explorer/special/usa-politics-news.js';
 import { usaSections } from '../country-explorer/special/usa.js';
 
 const find = (party, name, voice) => campMap(party).flat().find((row) => row.name === name && row.en === voice);
@@ -47,6 +47,13 @@ test('the news collector follows both camps through GDELT, not Google News', () 
     for (const name of ['Hasan Piker', 'Cenk Uygur', 'Jennifer Welch']) assert.ok(name in config.camps.left);
     assert.match(config.source.terms_url, /gdeltproject\.org/);
     assert.doesNotMatch(read('usa_politics_news_sources.json'), /influencer-news/);
+});
+
+test('GDELT is credited on the news tab only when it supplied the search', () => {
+    const data = { sources: [], search_through: '2026-12-30T00:00:00+00:00' };
+    assert.match(sourcesHtml(data, 'news'), /gdeltproject\.org/);
+    assert.equal(sourcesHtml(data, 'policy'), '');
+    assert.equal(sourcesHtml({ sources: [] }, 'news'), '');
 });
 
 test('one voice cannot fill the list and unsafe links are dropped', () => {
