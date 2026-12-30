@@ -156,6 +156,13 @@ class Canada(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             canada.counts("u", "POOL", "OP", "ST", lambda **k: dict(features=[dict(attributes=dict(POOL="A", OP=str(i), ST="", WELLS=1)) for i in range(5)], exceededTransferLimit=True))
 
+    def test_names_written_two_ways_meet(self):
+        for ours, theirs in (("Abbey East Milk River Gas Pool (Saskatchewan, Canada)", "ABBEY EAST MILK RIVER GAS POOL 219514"), ("Alida West Frob-Alida Oil Pool (Saskatchewan, Canada)", "Alida West Frobisher-Alida Beds Pool 435044"),
+                             ("Aberfeldy GP Oil Pool (Saskatchewan, Canada)", "Aberfeldy G.P. Sand 232501"), ("Aberfeldy South Sparky Oil Pool (Saskatchewan, Canada)", "Aberfeldy South Sparky Sand 232162")):
+            self.assertEqual(canada.plain(ours), canada.plain(theirs))
+        self.assertNotEqual(canada.plain("Alida East"), canada.plain("Alida West"))
+        self.assertTrue(canada.GONE.search("ABAN") and canada.GONE.search("Downhole Abandoned") and not canada.GONE.search("Active") and not canada.GONE.search("SUSP"))
+
     def test_operators_are_counted_from_wells_still_in_use(self):
         live, gone = canada.by_field({("DODSLAND VIKING OIL POOL", "Whitecap", "Active"): 9, ("Dodsland Viking", "Old Co", "Abandoned"): 40})[canada.plain("Dodsland Viking Oil Pool (Saskatchewan, Canada)")]
         self.assertEqual((live.most_common(), gone["Old Co"]), ([("Whitecap", 9)], 40))

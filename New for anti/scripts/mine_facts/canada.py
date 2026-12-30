@@ -25,7 +25,11 @@ import store
 TOP = 5
 SK = "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
 BC = ("WELL/WELL_BOTTOM_HOLE_STATE_PT", "PASR/PASR_WELL_SURFACE_STATE_PT")
-GONE = re.compile(r"aband|cancel|plug|reclaim|dry|expired|not drilled", re.I)
+GONE = re.compile(r"\baban|abnz|canc|plug|reclaim|dry|expired|not drilled|planned", re.I)
+NOT_A_FIELD = re.compile(r"miscellaneous|other areas|confidential", re.I)
+# The two sources shorten the same names differently.
+LONG = dict(lk="lake", n="north", s="south", e="east", w="west", u="upper", l="lower", ck="creek", cr="creek", r="river", ft="fort", mt="mount", frob="frobisher", succ="success",
+            rosery="roseray", ros="roseray", shaun="shaunavon", shaunav="shaunavon", waseka="waseca", lloyd="lloydminster", lloydminister="lloydminster", bkn="bakken", bak="bakken", vik="viking", mann="mannville", cumm="cummings", gravel="gravelbourg")
 
 
 def get(url, **params):
@@ -111,8 +115,10 @@ def british_columbia():
 def plain(name):
     """'Dodsland Viking Oil Pool (Saskatchewan, Canada)' -> 'dodsland viking'"""
     s = re.sub(r"\([^)]*\)", " ", search.fold(name))
-    s = re.sub(r"\b(?:oil|gas|and|field|pool|area)\b", " ", re.sub(r"[^a-z0-9]+", " ", s))
-    return " ".join(s.split())
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    s = re.sub(r"\s\d{6}\s*$", " ", s)  # Saskatchewan ends a pool's name with its number
+    words = [LONG.get(w, w) for w in re.sub(r"\bg p\b", "gp", s).split()]
+    return " ".join(w for w in words if w not in ("oil", "gas", "and", "field", "pool", "area", "sand", "sands", "beds", "bed", "formation", "member"))
 
 
 def by_field(wells):
@@ -141,7 +147,7 @@ def main():
         n = empty = 0
         for f in sites:
             key = plain(f["name"])
-            if f.get("owners") or f.get("operator") or names[key] > 1 or key not in fields:
+            if f.get("owners") or f.get("operator") or names[key] > 1 or key not in fields or NOT_A_FIELD.search(f["name"]):
                 continue
             live, gone = fields[key]
             if not live:
@@ -153,7 +159,8 @@ def main():
         missing = [f["name"] for f in sites if not (f.get("owners") or f.get("operator")) and plain(f["name"]) not in fields]
         print(province, "wells", sum(wells.values()), "names", len(fields), "fields without operator", sum(not (f.get("owners") or f.get("operator")) for f in sites), "filled", n, "all wells given up", empty)
         print("  statuses", Counter(s for _, _, s in wells).most_common(12))
-        print("  no such name", len(missing), missing[:25], "| service names", sorted(fields)[:25])
+        print("  no such name", len(missing), missing[:200])
+        print("  close", {m: [k for k in fields if k.split()[:2] == plain(m).split()[:2]][:4] for m in missing[:90]})
     print(store.save(facts, {f["id"]: f["country_iso3"] for f in everything})["totals"])
     if failed:
         sys.exit("not read: " + ", ".join(failed))
