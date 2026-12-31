@@ -2223,7 +2223,7 @@
     window.ResourceMonitorDetail = {
         portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
         weather, portWatch, wxSummary, wxDetails, wxPorts, wxTip, wxEnabled, wxLegend, wxColor, wxHour, reloadWeather,
-        loadPorts, loadTrade, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
+        loadPorts, loadTrade, portFile, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
         load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
         wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,
