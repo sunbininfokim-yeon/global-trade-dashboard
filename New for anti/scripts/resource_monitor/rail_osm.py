@@ -156,7 +156,7 @@ def draw(features, route, names, east_of=None):
     path = trim(shortest(graph, start, end))
     share = sum(km(a, b) for a, b in zip(path, path[1:]) if (a, b) in own) / length(path)
     begin = "노선 중간" if east_of else route["origin"]["name_ko"]
-    gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."}
+    gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."}
             for name, gap in ((begin, start_gap), (port_label(route["port"]["id"], route["port"]["name_ko"]), end_gap)) if gap > GAP_KM]
     if east_of:
         gaps = [g for g in route["gaps"] if g["at"] == route["origin"]["name_ko"]] + gaps
@@ -177,7 +177,7 @@ def split(features, route):
     (first, start, start_gap), (last, end, end_gap) = (min(((part, *nearest(part, at)) for part in parts), key=lambda t: t[2]) for at in (a, b))
     tips = [[p for p in part if len(graph[p]) == 1 and west < p[0] < east and south < p[1] < north] for part in (first, last)]
     here, there = min(((p, q) for p in tips[0] for q in tips[1]), key=lambda t: km(*t))
-    gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."}
+    gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."}
             for name, gap in ((route["origin"]["name_ko"], start_gap), ("국경 부근", km(here, there)), (port_label(route["port"]["id"], route["port"]["name_ko"]), end_gap)) if gap > GAP_KM]
     return trim(shortest(graph, start, here)), trim(shortest(graph, there, end)), gaps
 
@@ -213,7 +213,7 @@ def branch(features, route):
     path = trim(shortest(graph, start, end)) + [line[i]]
     left = [g for g in route["gaps"] if g["at"] != route["origin"]["name_ko"]]
     if gap > GAP_KM:
-        left.insert(0, {"at": route["origin"]["name_ko"], "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."})
+        left.insert(0, {"at": route["origin"]["name_ko"], "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."})
     return path, i, left, length(path) - length(line[:i + 1])
 
 

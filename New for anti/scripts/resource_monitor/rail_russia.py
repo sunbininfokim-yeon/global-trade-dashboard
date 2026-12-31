@@ -257,7 +257,7 @@ def build(rail, places, admin, ports, facilities):
             for a, b in zip(stops, stops[1:]):
                 path += shortest(graph, a, b)[1:]
             path = trim(path)
-            gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."}
+            gaps = [{"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."}
                     for name, gap in ((r["start_ko"], first_gap), (f"{r['port_ko']}항", end_gap)) if gap > GAP_KM]
             row |= {"line_status": "partial" if gaps else "drawn", "km": round(length(path)), "gaps": gaps,
                     "path": [[round(x, 3), round(y, 3)] for x, y in LineString(path).simplify(TOLERANCE).coords]}
