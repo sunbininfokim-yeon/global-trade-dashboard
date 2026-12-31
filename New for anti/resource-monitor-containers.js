@@ -1,7 +1,8 @@
 // 자원 모니터 › 항만 › 컨테이너 (window.ResourceMonitorContainers)
 //
 // Which ports: container_ports_v1.json. World ports are the ones the liner lane data
-// (global_lanes_v1.json) knows; India and Türkiye also show local ports without lanes.
+// (global_lanes_v1.json) knows, plus ports without lanes: every port with regular calls in
+// Korea, Türkiye, India and China (local), and the busy ones elsewhere (more).
 // Calls and tonnes: IMF PortWatch (resource_ports_v1.json), read by portid.
 // Lanes: shortest sea path between representative ports, weighted by reported trade
 // (global_trade_mix_v1.json), as in the 해운 menu. They are not carrier services.
@@ -12,6 +13,9 @@
 //  - depth only: no container ship class is judged, there is no sourced class table;
 //  - weather is values only (container_weather_v1.json). port_weather_v1.json judges bulk
 //    terminals and is not used; no official limit is confirmed for these container terminals.
+//  - congestion only where an official count of waiting container ships exists
+//    (container_queue_v1.json). Arrivals against usual are shown apart: they did not follow
+//    the real queue where both are known, so they are never called congestion.
 (() => {
     const X = window.ResourceMonitorDetail;
     const LIST = 'container_ports_v1.json';
@@ -33,8 +37,9 @@
         ['asia_oc', '아시아 ↔ 오세아니아', 'east_asia', 'oceania', 2], ['na_la', '북미 ↔ 중남미', 'north_america', 'latin_america', 3],
         ['eu_la', '유럽 ↔ 중남미', 'europe', 'latin_america', 3], ['eu_af', '유럽 ↔ 아프리카', 'europe', 'africa', 3],
     ].map(([id, label, a, b, n]) => ({ id, label, a, b, n }));
-    const LOCAL = ['IND', 'TUR'];
-    let pick = 'all'; // all | trade id | iso:XXX
+    const LOCAL = ['KOR', 'TUR', 'IND', 'CHN'];
+    const SEAS = [['pacific', '태평양'], ['indian', '인도양·중동'], ['atlantic', '대서양·지중해']];
+    let pick = 'all'; // all | trade id | iso:XXX | sea:xxx
 
     // Fetched apart from the other files: it is read again every hour, and the list works without it.
     let wx = null;
@@ -42,8 +47,13 @@
         .then((r) => { if (!r.ok) throw new Error(`container weather ${r.status}`); return r.json(); })
         .then((d) => { if (d.schema !== 'container_weather_v1') throw new Error('container weather schema'); wx = d; })
         .catch((e) => { console.error('[ResourceMonitor]', e); }); // an older copy stays; weather() checks its age
+    let q = null;
+    const loadQueue = () => fetch('/public/data/container_queue_v1.json', { cache: 'no-cache' })
+        .then((r) => { if (!r.ok) throw new Error(`container queue ${r.status}`); return r.json(); })
+        .then((d) => { if (d.schema !== 'container_queue_v1') throw new Error('container queue schema'); q = d; })
+        .catch((e) => { console.error('[ResourceMonitor]', e); });
     const FILES = [LIST, LANES, MIX, DETOUR];
-    const load = () => Promise.all([X.loadPorts(), X.loadAll(FILES), wx ? null : loadWeather()]);
+    const load = () => Promise.all([X.loadPorts(), X.loadAll(FILES), wx ? null : loadWeather(), q ? null : loadQueue()]);
     const settled = () => X.portsReady() && FILES.every((f) => X.peek(f) !== undefined);
     const ready = () => settled() && !!(X.peek(LIST) && X.allPorts().length);
 
@@ -77,23 +87,28 @@
     const find = (id) => model().ports.find((p) => p.portid === id) || null;
     const tradeOf = (id) => TRADES.find((t) => t.id === id) || null;
     const isoOf = () => (pick.startsWith('iso:') ? pick.slice(4) : null);
+    const seaOf = () => SEAS.find(([id]) => pick === `sea:${id}`) || null;
     const inTrade = (p, t) => p.tier === 'liner' && [t.a, t.b].includes(model().region.get(p.iso3));
     const ports = () => {
         const { ports: all } = model();
         const iso = isoOf();
         const t = tradeOf(pick);
-        return iso ? all.filter((p) => p.iso3 === iso) : t ? all.filter((p) => inTrade(p, t)) : all;
+        const sea = seaOf();
+        return iso ? all.filter((p) => p.iso3 === iso) : sea ? all.filter((p) => p.sea === sea[0]) : t ? all.filter((p) => inTrade(p, t)) : all;
     };
     const hasCountry = (iso) => model().ports.some((p) => p.iso3 === iso);
-    const setPick = (v) => { pick = tradeOf(v) || (v.startsWith('iso:') && hasCountry(v.slice(4))) ? v : 'all'; };
+    const setPick = (v) => { pick = tradeOf(v) || SEAS.some(([id]) => v === `sea:${id}`) || (v.startsWith('iso:') && hasCountry(v.slice(4))) ? v : 'all'; };
 
     /** Lanes to draw: of the open port, else of the picked trade or country. */
     const lanes = (portid) => {
         const { lanes: all, nodes } = model();
         const p = portid ? find(portid) : null;
         const iso = isoOf();
+        const sea = seaOf()?.[0];
+        const inSea = new Set(sea ? model().ports.filter((x) => x.node && x.sea === sea).map((x) => x.node) : []);
         const rows = p ? all.filter((l) => p.node && (l.a === p.node || l.b === p.node))
             : iso ? all.filter((l) => nodes.get(l.a)?.iso3 === iso || nodes.get(l.b)?.iso3 === iso).slice(0, 30)
+                : sea ? all.filter((l) => inSea.has(l.a) || inSea.has(l.b)).slice(0, 40)
                 : tradeOf(pick) ? all.filter((l) => l.trade === pick).slice(0, 40)
                     : TRADES.flatMap((t) => all.filter((l) => l.trade === t.id).slice(0, t.n));
         const max = Math.max(1, ...rows.map((l) => l.t));
@@ -120,13 +135,14 @@
     const SOURCE = '<a href="https://portwatch.imf.org/" target="_blank" rel="noopener">IMF PortWatch</a>';
     const TONS_NOTE = '톤은 컨테이너선의 흘수로 추정한 항만 전체 값이며 컨테이너 개수(TEU)가 아닙니다.';
     const LANE_NOTE = '항로선은 구역별 대표 항만 사이의 최단 바닷길입니다. 선사의 실제 노선이나 기항 순서가 아닙니다.';
-    const LOCAL_NOTE = '로컬항은 정기선 항로 자료에 없는 항만입니다. 큰 배가 들르지 않는다는 뜻은 아닙니다.';
-    const tier = (p) => (p.tier === 'local' ? '<span class="rm-tag rm-tag-fac">로컬항</span>' : '');
+    const LOCAL_NOTE = '로컬항과 추가 항만은 정기선 항로 자료에 없어 항로선이 없습니다. 큰 배가 들르지 않는다는 뜻은 아닙니다.';
+    const TIER = { liner: '정기선 주요 기항지', local: '로컬항', more: '추가 항만' };
+    const tier = (p) => (p.tier === 'liner' ? '' : `<span class="rm-tag rm-tag-fac">${TIER[p.tier]}</span>`);
 
     // ---- list -----------------------------------------------------------
     const chip = (id, label, n) => `<button type="button" class="ec-filter${pick === id ? ' is-on' : ''}" data-rm-cpick="${id}" aria-pressed="${pick === id}">${esc(label)}${n == null ? '' : `<span>${n}</span>`}</button>`;
     const rowHtml = (nameOf) => (p, i) => `<li><button type="button" class="ec-country" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${p.iso3}"><span class="rm-rank-n">${i + 1}</span>
-        <span class="ec-name">${esc(p.name)} ${tier(p)}<br><span class="rm-dim">${esc(nameOf(p.iso3))}${p.box ? ` · 수입 ${X.tons(p.box.import_t)} · 수출 ${X.tons(p.box.export_t)}` : ''}<br>${nowLine(p)}</span></span><span class="rm-count">${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></button></li>`;
+        <span class="ec-name">${esc(p.name)} ${tier(p)}<br><span class="rm-dim">${esc(nameOf(p.iso3))}${p.box ? ` · 수입 ${X.tons(p.box.import_t)} · 수출 ${X.tons(p.box.export_t)}` : ''}<br>${nowLine(p)}${flowLine(p)}</span>${queueBadge(p)}</span><span class="rm-count">${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></button></li>`;
     const group = (title, list, nameOf) => (list.length ? `<h4>${esc(title)} <span class="rm-tag">${list.length}곳</span></h4><ol class="rm-rank">${list.map(rowHtml(nameOf)).join('')}</ol>` : '');
     const laneList = (rows, limit = 10) => (rows.length ? `<ul class="rm-dest">${rows.slice(0, limit).map((l) => `<li><span class="rm-dest-h"><b>${esc(nodeKo(l.a))} ↔ ${esc(nodeKo(l.b))}</b><span>${X.tons(l.t)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, l.t / rows[0].t * 100).toFixed(1)}%"></i></span>
         <span class="rm-dim">약 ${num(l.distance_nm)}해리${l.corridors?.length ? ` · ${l.corridors.map((c) => esc(corridorKo(c))).join(', ')}` : ''}</span></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">항로 자료 없음</p>');
@@ -135,6 +151,10 @@
         if (!ready()) return '<p class="ec-warn">컨테이너 항만 자료를 불러오지 못했습니다.</p>';
         const m = model();
         const local = (iso) => m.ports.filter((p) => p.tier === 'local' && p.iso3 === iso);
+        const more = m.ports.filter((p) => p.tier === 'more');
+        const sea = seaOf();
+        const fold = (title, list) => (list.length ? `<details class="rm-refs"><summary>${esc(title)} ${list.length}곳</summary><ol class="rm-rank">${list.map(rowHtml(nameOf)).join('')}</ol></details>` : '');
+        const rule = `<p class="rm-small rm-dim">로컬항은 연 ${X.peek(LIST).local_min_calls}회 이상, 추가 항만은 연 ${X.peek(LIST).more_min_calls}회 이상 컨테이너선이 들른 곳입니다. ${LOCAL_NOTE}</p>`;
         const iso = isoOf();
         const t = tradeOf(pick);
         const shown = ports();
@@ -142,13 +162,15 @@
         const liner = m.ports.filter((p) => p.tier === 'liner');
         const regionKo = (id) => m.regions.find((g) => g.id === id)?.name_ko || id;
         const inRegion = (list, id) => list.filter((p) => m.region.get(p.iso3) === id);
-        const body = iso ? `${group('정기선 주요 기항지', shown.filter((p) => p.tier === 'liner'), nameOf)}${group('로컬항', shown.filter((p) => p.tier === 'local'), nameOf)}${shown.some((p) => p.tier === 'local') ? `<p class="rm-small rm-dim">연 ${X.peek(LIST).local_min_calls}회 이상 들른 항만입니다. ${LOCAL_NOTE}</p>` : ''}`
+        const body = iso || sea ? `${Object.entries(TIER).map(([k, title]) => group(title, shown.filter((p) => p.tier === k), nameOf)).join('')}${shown.some((p) => p.tier !== 'liner') ? rule : ''}`
             : t ? [...new Set([t.a, t.b])].map((r) => group(regionKo(r), inRegion(shown, r), nameOf)).join('')
-                : `${group('정기선 주요 기항지', liner, nameOf)}${LOCAL.map((c) => `<details class="rm-refs"><summary>${esc(nameOf(c))} 로컬항 ${local(c).length}곳</summary><ol class="rm-rank">${local(c).map(rowHtml(nameOf)).join('')}</ol></details>`).join('')}<p class="rm-small rm-dim">${LOCAL_NOTE}</p>`;
+                : `${group('정기선 주요 기항지', liner, nameOf)}${LOCAL.map((c) => fold(`${nameOf(c)} 로컬항`, local(c))).join('')}${SEAS.map(([id, title]) => fold(`${title} 추가 항만`, more.filter((p) => p.sea === id))).join('')}${rule}`;
         return `<div class="ec-filters rm-types" role="group" aria-label="정기선 항로"><span class="rm-chip-l">항로</span>${chip('all', '전체')}${TRADES.map((x) => chip(x.id, x.label)).join('')}</div>
             <div class="ec-filters rm-types" role="group" aria-label="나라별 항만"><span class="rm-chip-l">나라</span>${LOCAL.map((c) => chip(`iso:${c}`, nameOf(c), m.ports.filter((p) => p.iso3 === c).length)).join('')}${iso && !LOCAL.includes(iso) ? chip(pick, nameOf(iso), shown.length) : ''}</div>
-            <p class="rm-summary">${iso ? `<b>${esc(nameOf(iso))}</b> 컨테이너 항만 <b>${shown.length}</b>곳` : t ? `<b>${esc(t.label)}</b> 주요 기항지 <b>${shown.length}</b>곳` : `정기선 주요 기항지 <b>${liner.length}</b>곳 · 로컬항 ${LOCAL.map((c) => `${esc(nameOf(c))} <b>${local(c).length}</b>곳`).join(', ')}`}</p>
+            <div class="ec-filters rm-types" role="group" aria-label="바다별 항만"><span class="rm-chip-l">바다</span>${SEAS.map(([id, title]) => chip(`sea:${id}`, title, m.ports.filter((p) => p.sea === id).length)).join('')}</div>
+            <p class="rm-summary">${iso ? `<b>${esc(nameOf(iso))}</b> 컨테이너 항만 <b>${shown.length}</b>곳` : sea ? `<b>${sea[1]}</b> 컨테이너 항만 <b>${shown.length}</b>곳` : t ? `<b>${esc(t.label)}</b> 주요 기항지 <b>${shown.length}</b>곳` : `컨테이너 항만 <b>${m.ports.length}</b>곳 · 주요 기항지 <b>${liner.length}</b> · 로컬항 <b>${m.ports.length - liner.length - more.length}</b> · 추가 항만 <b>${more.length}</b>`}</p>
             <p class="rm-small rm-dim">숫자는 1년간 컨테이너선 기항 수입니다. 바람과 파고는 현재 예보값입니다.</p>
+            ${iso || sea || t ? '' : queueList(nameOf)}
             ${body}
             <h4>${iso ? '이 나라를 오가는 항로' : '큰 항로'} <span class="rm-tag">컨테이너 화물 추정, 양방향</span></h4>${laneList([...rows].sort((a, b) => b.t - a.t))}
             ${avoidedHtml(rows)}${detours().length ? '<p class="rm-small">주황 선은 희망봉으로 돌아가는 상하이–로테르담, 상하이–제노바 항로입니다.</p>' : ''}
@@ -156,6 +178,42 @@
     };
 
     // ---- one port -------------------------------------------------------
+    // ---- congestion and arrivals ----------------------------------------
+    const GRADES = ['', '원활', '정상', '주의', '혼잡', '심각'];
+    const GRADE_FILL = [null, [45, 212, 191, 240], [45, 212, 191, 240], [250, 204, 21, 240], [251, 146, 60, 240], [251, 85, 100, 240]];
+    const ageDays = (day) => (Date.now() - Date.parse(`${day}T00:00:00Z`)) / 864e5;
+    /** The official count of waiting ships, while it is recent enough for how often it comes out. */
+    const queueOf = (p) => {
+        const x = q?.queue?.[p.portid];
+        return x && GRADES[x.grade] && ageDays(x.day) >= -1 && ageDays(x.day) < (x.cadence === 'weekly' ? 30 : 4) ? x : null;
+    };
+    const flowOf = (p) => {
+        const x = q?.arrivals?.[p.portid];
+        return x && ageDays(x.end) >= 0 && ageDays(x.end) < 21 ? x : null;
+    };
+    const badge = (x) => `<b class="rm-pressure" data-grade="${x.grade}">혼잡도 ${GRADES[x.grade]}</b>`;
+    const queueBadge = (p) => { const x = queueOf(p); return x ? ` ${badge(x)}` : ''; };
+    const FLOW = { more: '평소보다 많음', less: '평소보다 적음', usual: '평소 범위' };
+    const flowLine = (p) => { const x = flowOf(p); return x?.label && x.label !== 'usual' ? ` · 입항 ${FLOW[x.label]}` : ''; };
+    const queueList = (nameOf) => {
+        const list = model().ports.filter(queueOf);
+        return list.length ? group('혼잡도를 볼 수 있는 항만', list, nameOf) : '';
+    };
+    const queueHtml = (p) => {
+        const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>`;
+        const x = queueOf(p);
+        const f = flowOf(p);
+        const weekly = x?.cadence === 'weekly';
+        const top = x ? Math.max(1, ...x.series.map((r) => r[1])) : 1;
+        const last = x ? x.series.slice(weekly ? -26 : -30) : [];
+        return `<h4>혼잡도</h4>${x ? `<p><b class="rm-pressure" data-grade="${x.grade}">${GRADES[x.grade]}</b> <b>선석을 기다리는 컨테이너선 ${num(x.count)}척</b></p>
+            <div class="rm-qbars" role="img" aria-label="최근 대기 척수. 최대 ${num(Math.max(...last.map((r) => r[1])))}척">${last.map(([d, n]) => `<i style="height:${Math.max(3, n / top * 100).toFixed(0)}%" title="${esc(d)} ${n}척"></i>`).join('')}</div>
+            ${kv('자료 날짜', `${esc(x.day)} <span class="rm-dim">${weekly ? '주 1회 자료' : '매일 자료'}</span>`)}${kv('평소', `${num(x.base)}척 <span class="rm-dim">${weekly ? `지난 ${x.n}주` : `지난 ${x.n}일`} 중간값</span>`)}${kv('단계 기준', `주의 ${x.cuts[1]}척, 혼잡 ${x.cuts[2]}척, 심각 ${x.cuts[3]}척부터`)}
+            <p class="rm-small rm-dim">이 항만의 과거와 비교한 상대 단계입니다. 척수가 적어도 평소보다 많으면 단계가 올라가며, 다른 항만과 비교할 수 없습니다. 기다린 시간은 자료에 없습니다. 출처 <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)}</a></p>`
+        : '<p class="rm-small rm-dim">혼잡도 자료 없음. 이 항만에서 기다리는 컨테이너선 수를 매일이나 매주 공개하는 자료를 아직 연결하지 못했습니다.</p>'}
+            <h4>입항 흐름</h4>${f ? `${kv('최근 7일', `<b>${num(f.last)}회</b>${f.label ? ` · ${FLOW[f.label]}` : ''}`)}${kv('평소 7일', `${num(f.base)}회${f.pct == null ? '' : ` <span class="rm-dim">(${f.pct > 0 ? '+' : ''}${f.pct}%)</span>`}`)}${kv('자료 끝', esc(f.end))}
+            <p class="rm-small rm-dim">${f.label ? '평소는 직전 8주의 중간값입니다. 평소와 15% 넘게 차이 나고 지난 1년에서도 드문 수준일 때만 많음, 적음으로 표시합니다. 연말연시 같은 휴일에도 줄어듭니다.' : '기항이 적어 평소와 비교하지 않습니다.'} 혼잡도가 아닙니다. 대기 선박 수가 공개된 미국 두 항만에서 견줘 보니 입항 횟수는 대기와 함께 움직이지 않았습니다. 출처 ${SOURCE}</p>` : '<p class="rm-small rm-dim">최근 입항 자료 없음</p>'}`;
+    };
     const weatherHtml = (p) => {
         const w = weather(p);
         const wrap = (b) => `<div class="rm-wx" data-rm-cweather><div class="rm-wx-top"><b>항만 날씨</b>${w ? `<span>${stamp(w.t)} KST</span>` : ''}</div>${b}</div>`;
@@ -236,9 +294,9 @@
     const detailHtml = (p, nameOf) => {
         const kv = (k, v) => `<div class="rm-kv"><span>${k}</span><span>${v}</span></div>`;
         const latest = X.portFile()?.countries?.find((c) => c.iso3 === p.iso3)?.latest_date;
-        return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot ${p.tier === 'local' ? 'rm-dot-cport' : 'rm-dot-port'}"></i>컨테이너 항만 · ${p.tier === 'local' ? '로컬항' : '정기선 주요 기항지'}</p><h3>${esc(p.name)}</h3>
+        return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot ${p.tier === 'liner' ? 'rm-dot-port' : 'rm-dot-cport'}"></i>컨테이너 항만 · ${TIER[p.tier]}</p><h3>${esc(p.name)}</h3>
             <p class="rm-small rm-dim">${p.original === p.name ? '' : `${esc(p.original)} · `}${esc(nameOf(p.iso3))}</p>
-            ${weatherHtml(p)}
+            ${queueHtml(p)}${weatherHtml(p)}
             <h4>컨테이너선 실적 <span class="rm-tag">1년</span></h4>
             ${kv('기항 수', p.calls == null ? NONE : `<b>${num(p.calls)}회</b>`)}${kv('수입 추정', p.box ? X.tons(p.box.import_t) : NONE)}${kv('수출 추정', p.box ? X.tons(p.box.export_t) : NONE)}
             ${kv('기준 기간', `${esc(period())}${latest ? `<br><span class="rm-dim">이 나라의 최근 관측 ${esc(latest)}</span>` : ''}`)}
@@ -250,14 +308,14 @@
     const layers = (h, D, portLayer, portid) => {
         if (!ready()) return [];
         const cape = detours(portid);
-        return [D.laneLayer(h, lanes(portid)), ...(cape.length ? [D.laneLayer(h, cape, [251, 146, 60], 200).clone({ id: 'resource-monitor-lanes-detour', pickable: false })] : []), portLayer(ports())];
+        return [D.laneLayer(h, lanes(portid)), ...(cape.length ? [D.laneLayer(h, cape, [251, 146, 60], 200).clone({ id: 'resource-monitor-lanes-detour', pickable: false })] : []), portLayer(ports().map((p) => { const x = queueOf(p); return x ? { ...p, fill: GRADE_FILL[x.grade] } : p; }))];
     };
-    const tip = (p, nameOf) => `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.tier === 'local' ? '로컬항' : '정기선 주요 기항지'}</span><span>${esc(nameOf(p.iso3))}</span></div>
+    const tip = (p, nameOf) => `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${TIER[p.tier]}</span><span>${esc(nameOf(p.iso3))}</span></div>
         <div class="tooltip-stat"><span>컨테이너선 기항(1년)</span><span>${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></div>
-        <div class="tooltip-stat"><span>현재 예보</span><span>${nowLine(p)}</span></div>`;
+        <div class="tooltip-stat"><span>현재 예보</span><span>${nowLine(p)}</span></div>${queueOf(p) ? `<div class="tooltip-stat"><span>혼잡도</span><span>${GRADES[queueOf(p).grade]} · 대기 ${num(queueOf(p).count)}척</span></div>` : ''}`;
     const laneTip = (l) => `<div class="tooltip-title">${esc(nodeKo(l.a))} ↔ ${esc(nodeKo(l.b))}</div><div class="tooltip-stat"><span>컨테이너 화물(연, 추정)</span><span>${X.tons(l.t)}</span></div>
         <div class="tooltip-stat"><span>최단 바닷길</span><span>약 ${num(l.distance_nm)}해리</span></div>`;
-    const legendHtml = () => `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>정기선 주요 기항지(크기 = 기항 수)</span>${ports().some((p) => p.tier === 'local') ? '<span><i class="rm-dot rm-dot-cport"></i>로컬항</span>' : ''}<span><i class="rm-sw rm-sw-lane"></i>항로(최단 바닷길, 굵기 = 화물 추정)</span>${detours().length ? '<span><i class="rm-sw rm-sw-lane" style="background:rgb(251,146,60)"></i>희망봉 우회</span>' : ''}</div>`;
+    const legendHtml = () => `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>정기선 주요 기항지(크기 = 기항 수)</span>${ports().some((p) => p.tier !== 'liner') ? '<span><i class="rm-dot rm-dot-cport"></i>로컬·추가 항만</span>' : ''}${ports().some(queueOf) ? `<span>원 안 색 = 혼잡도</span>${[2, 3, 4, 5].map((g) => `<span><i class="rm-dot" style="--c:rgb(${GRADE_FILL[g].slice(0, 3).join(',')})"></i>${GRADES[g]}</span>`).join('')}` : ''}<span><i class="rm-sw rm-sw-lane"></i>항로(최단 바닷길, 굵기 = 화물 추정)</span>${detours().length ? '<span><i class="rm-sw rm-sw-lane" style="background:rgb(251,146,60)"></i>희망봉 우회</span>' : ''}</div>`;
     /** Bounds of the picked country's ports; null for the world and the trades. */
     const bounds = () => {
         const at = isoOf() ? ports().map((p) => p.coordinates) : [];
@@ -267,5 +325,5 @@
         return [[Math.min(...xs) - 1.5, Math.min(...ys) - 1.5], [Math.max(...xs) + 1.5, Math.max(...ys) + 1.5]];
     };
 
-    window.ResourceMonitorContainers = { load, loadWeather, weather, settled, ready, ports, find, lanes, detours, hasCountry, setPick, pick: () => pick, reset: () => { pick = 'all'; }, listHtml, detailHtml, layers, tip, laneTip, legendHtml, bounds, TRADES };
+    window.ResourceMonitorContainers = { load, loadWeather, loadQueue, weather, queueOf, flowOf, settled, ready, ports, find, lanes, detours, hasCountry, setPick, pick: () => pick, reset: () => { pick = 'all'; }, listHtml, detailHtml, layers, tip, laneTip, legendHtml, bounds, TRADES };
 })();

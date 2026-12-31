@@ -31,6 +31,8 @@ on:
       - 'New for anti/scripts/resource_monitor/port_score.py'
       - 'New for anti/scripts/resource_monitor/port_queensland.py'
       - 'New for anti/scripts/resource_monitor/port_container_weather.py'
+      - 'New for anti/scripts/resource_monitor/port_container_queue.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_container_queue.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_score.py'
@@ -117,6 +119,36 @@ jobs:
         run: |
           echo "::error::port_score.py failed; the forecast was published without new scores"
           exit 1
+
+  # 컨테이너 항만의 혼잡도(공식 대기 척수)와 입항 흐름. Its own job: when PortWatch renews its
+  # national files (about weekly) it reads some 550 MB, which must not hold up the forecasts.
+  container_queue:
+    if: github.event_name == 'pull_request' || github.event.schedule == '17 22 * * *' || inputs.weather_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the counting rules
+        run: cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_container_queue.py
+      - name: Collect waiting ships and arrivals
+        if: github.event_name != 'pull_request'
+        run: python -B 'New for anti/scripts/resource_monitor/port_container_queue.py'
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'New for anti/public/data/container_queue_v1.json'
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: refresh container port congestion"
+          bash tools/ops/git_push_retry.sh
 
   collect:
     if: github.event_name == 'pull_request' || github.event.schedule == '37 20 * * 0' || (github.event_name == 'workflow_dispatch' && !inputs.weather_only)
