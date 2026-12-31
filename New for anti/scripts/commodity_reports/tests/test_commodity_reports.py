@@ -1408,6 +1408,35 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertEqual((issue_for(t["example"], t["iso3"], t["commodities"][:1], [t]) or {}).get("id"), t["id"], t["example"])
             self.assertLessEqual(set(t["commodities"]), known, t["id"])
 
+    def test_russian_stems_do_not_match_inside_other_words(self):
+        tag = CommodityTagger.from_config(cfg("commodities.json")).tag
+        for title in ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "С Новым годом и Рождеством Христовым!", "Отложенные риски 2026-го"):
+            self.assertEqual(tag(title), [], title)
+        self.assertEqual(tag("Россия увеличила экспорт железной руды"), ["iron_ore"])
+        self.assertEqual(tag("Урожай риса вырос"), ["rice"])
+
+    def test_tariffs_and_state_buyers_reach_the_right_issue(self):
+        from commodity_reports.issues import issue_for, load_issues
+        find = lambda title, where, goods=(): (issue_for(title, where, goods, load_issues()) or {}).get("id")
+        self.assertEqual(find("Trump imposes 15% tariff on refined copper imports from January 1", [], ["copper"]), "usa-232")
+        self.assertIsNone(find("India weighs copper producers' requests for import tariffs", ["IND"], ["copper"]))
+        self.assertIsNone(find("Telkom TLKM Lepas Kepemilikan Mediacast ke Danantara", ["IDN"]))
+        self.assertEqual(find("Уравнение для угля: что мешает согласованию интересов на российской железной дороге", ["RUS"], ["thermal_coal"]), "rus-coal-rail")
+        self.assertIsNone(find("В Таджикистане построят новые железнодорожные грузовые терминалы", ["RUS"]))
+
+    def test_every_commodity_has_an_issue_to_watch(self):
+        from commodity_reports.issues import load_issues
+        watched = {c for t in load_issues() for c in t["commodities"]}
+        self.assertEqual(set(cfg("commodities.json")["commodities"]) - watched, set())
+
+    def test_a_charge_on_all_russian_rail_freight_is_coal_news(self):
+        # 2026-12-30: the order names no commodity and was never seen.
+        from commodity_reports.issues import issue_for, load_issues
+        for title in ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "ФАС предложила надбавку к тарифу ОАО РЖД на безопасность в 4%"):
+            self.assertEqual(issue_for(title, ["RUS"], [], load_issues())["id"], "rus-coal-rail")
+        for title in ("РЖД ввели скидки на билеты в купе", "РЖД отменили поезда из-за снегопада", "Более 30 тыс. человек остались без воды"):
+            self.assertIsNone(issue_for(title, ["RUS"], [], load_issues()), title)
+
     def test_a_watched_issue_needs_its_country_and_its_goods(self):
         from commodity_reports.issues import issue_for, load_issues
         topics = load_issues()

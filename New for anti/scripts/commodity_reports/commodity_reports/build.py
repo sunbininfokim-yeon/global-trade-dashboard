@@ -123,6 +123,8 @@ def source_home(src: Dict[str, Any]) -> Optional[str]:
 
 # A build asks Google about at most this many new links; the rest wait for the next one.
 RESOLVE_BUDGET = 150
+# A one-market outlet also runs general business news; only its mining headlines are about its market.
+OUTLET_TRADE = re.compile(r"\b(?:RKAB|tambang|pertambangan|penambang|smelter|hilirisasi|mineral|bijih|ESDM|APNI|HPM|mining|mines?|ore)\b", re.I)
 
 
 def load_trusted_outlets() -> List[str]:
@@ -731,10 +733,15 @@ def build_commodity_reports(
         if r.scope_hint == "global" and tagged.country_source == "source_default":
             tagged.countries, tagged.scope, tagged.country_source = [], "global", "none"
         apply_series_commodity_fallback(tagged, scorer, r.title, r.summary)
-        if not tagged.commodities and by_src.get(r.source_id, {}).get("item_publisher"):
-            # An outlet about one market first, then the watched issue the headline is about.
-            issue = issue_for(r.title, tagged.countries or [r.default_country], [], issues)
-            tagged.commodities = list(outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or "")) or (issue or {}).get("commodities") or [])
+        if by_src.get(r.source_id, {}).get("publisher_type") == "news":
+            issue = issue_for(r.title, tagged.countries or [r.default_country], tagged.commodities, issues)
+            if not tagged.commodities:
+                # An outlet about one market first, then the watched issue the headline is about.
+                own = outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or r.url)) if OUTLET_TRADE.search(r.title) else None
+                tagged.commodities = list(own or (issue or {}).get("commodities") or [])
+            if issue and not tagged.countries and r.default_country in issue["iso3"]:
+                # A national paper does not name its own country: "the regulator raised rail tariffs".
+                tagged.countries, tagged.scope, tagged.country_source = [r.default_country], "country", "watched_issue"
         # A standing report page (WASDE, a GIEWS country brief) is filed where
         # its page config says, not where its text happens to point.
         if r.fixed_commodities:
