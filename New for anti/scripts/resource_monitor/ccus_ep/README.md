@@ -122,3 +122,4 @@ python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --r
 - 육상 등록부에는 상태가 없다. 최근 12개월 안에 생산했으면 생산 중으로 적고 `stage_from`으로 표시한다.
 - NSTA의 `Offshore fields in production` 엑셀은 등록부가 생산 종료로 적은 곳(Hewett, Tern 등)도 담고 있어 쓰지 않는다.
 - 위치 8곳과 육상·해상 구분 10곳은 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
+- 화면은 `resource-monitor-fields.js`가 노르웨이, 영국 등 여러 나라를 함께 그린다. 나라를 더할 때는 `COUNTRIES`에 넣고 그 나라 원본의 뜻에 맞는 상세 화면을 만든다. 나라마다 단계 기준일, 생산량의 뜻과 단위가 달라 합치거나 순위를 매기지 않는다.
