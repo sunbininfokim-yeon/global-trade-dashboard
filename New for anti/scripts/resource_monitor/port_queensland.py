@@ -270,7 +270,7 @@ def count(found, pid, at):
 
 def rebuild(now, days=95):
     """Past counts at the hour of the daily refresh (07:17 KST, 08:17 in Queensland)."""
-    from port_queue import SEED
+    from port_queue import SEED, write_seed
 
     site = Qships()
     _, vessels = site.in_port()
@@ -290,13 +290,7 @@ def rebuild(now, days=95):
             series.append([str(day), count(found, pid, at), "QSHIPS"])
         seed[pid] = series
         print(pid, "rebuilt now", count(found, pid, now), "listed", live.get(pid))
-    blocks = (
-        f"  {json.dumps(pid)}: [\n"
-        + ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in series)
-        + "\n  ]"
-        for pid, series in seed.items()
-    )
-    SEED.write_text("{\n" + ",\n".join(blocks) + "\n}\n")
+    write_seed(seed)
 
 
 if __name__ == "__main__":

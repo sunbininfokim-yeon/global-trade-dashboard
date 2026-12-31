@@ -30,11 +30,13 @@ on:
       - 'New for anti/scripts/resource_monitor/port_weather.py'
       - 'New for anti/scripts/resource_monitor/port_score.py'
       - 'New for anti/scripts/resource_monitor/port_queensland.py'
+      - 'New for anti/scripts/resource_monitor/port_korea.py'
       - 'New for anti/scripts/resource_monitor/port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_score.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_queensland.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_korea.py'
       - 'tests/resource-monitor/port-weather.test.cjs'
       - '.github/workflows/country_ports.yml'
 
@@ -43,8 +45,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # PORT-MIS drops every connection from some runners. Kept apart so that it can neither
+  # delay the forecast by more than its own limit nor fail it; the second runner reads only
+  # the ports the first one missed.
+  korea:
+    if: github.event.schedule == '17 22 * * *' || inputs.weather_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    continue-on-error: true
+    permissions:
+      contents: read
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        attempt: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: matrix.attempt == 2
+        continue-on-error: true
+        with:
+          name: korea-1
+          path: ${{ runner.temp }}/korea
+      - name: Read Korean ships in port
+        run: python -B 'New for anti/scripts/resource_monitor/port_korea.py' --out "$RUNNER_TEMP/korea"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: korea-${{ matrix.attempt }}
+          path: ${{ runner.temp }}/korea
+          retention-days: 1
+
   weather:
-    if: github.event_name == 'pull_request' || github.event.schedule == '17 22 * * *' || inputs.weather_only
+    needs: korea
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event.schedule == '17 22 * * *' || inputs.weather_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -61,6 +100,7 @@ jobs:
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_score.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_queensland.py)
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_korea.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_container_weather.py)
           node --test tests/resource-monitor/port-weather.test.cjs
       - name: Recover last bulk anchorage sample
@@ -71,9 +111,16 @@ jobs:
           path: ${{ runner.temp }}/port-samples/anchors.json
           key: bulk-anchors-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bulk-anchors-v1-${{ github.ref }}-
+      - uses: actions/download-artifact@v4
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        with:
+          pattern: korea-*
+          path: ${{ runner.temp }}/korea
       - name: Collect hourly forecasts
         if: github.event_name != 'pull_request'
         env:
+          PORT_KOREA_DIR: ${{ runner.temp }}/korea
           PORT_ANCHOR_SAMPLE: ${{ runner.temp }}/port-samples/anchors.json
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: python -B 'New for anti/scripts/resource_monitor/port_weather.py'

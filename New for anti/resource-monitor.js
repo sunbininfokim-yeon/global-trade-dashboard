@@ -42,8 +42,8 @@
     const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=11'),
-        import('./resource-monitor-fields.js?v=6')
+        import('./resource-monitor-ccus.js?v=13'),
+        import('./resource-monitor-fields.js?v=8')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -141,6 +141,8 @@
         sodir_wellbore: '노르웨이 해양청(NLOD)의 발견 시추공',
         nsta_wons: '영국 NSTA 시추공 등록부의',
         qld_bores: '퀸즐랜드 정부 시추공 자료의',
+        anp_outline: '브라질 석유청 등록 경계의',
+        bsee_bore: '미국 BSEE 시추공 자료의',
     };
     // Why a point sits in the human-review queue (audit/geo_check_report.json).
     const REASON_KO = {
@@ -1217,8 +1219,8 @@
                 <label class="rm-toggle"><input type="checkbox" data-rm-all ${ui.allInCountry ? 'checked' : ''}> 이 나라 전체 품목 시설 보기</label>
                 ${!(ui.byRegion && G?.enabled(iso)) && R && (R.ready(iso) || !R.settled(iso)) ? `<label class="rm-toggle"><input type="checkbox" data-rm-provinces ${ui.showProvinces ? 'checked' : ''}> 도·주 경계 표시 <span class="rm-dim">가리키거나 누르면 이름과 시설 수</span></label>` : ''}
                 ${!prospects && P.applies(ui.commodity) ? `<label class="rm-toggle"><input type="checkbox" data-rm-pipes ${ui.showPipes ? 'checked' : ''}> 파이프라인 함께 보기</label>` : ''}
-                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, railGoods()) ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml(iso, railGoods())}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
-                ${!prospects && !railApplies() && T.applies(iso, null) ? '<p class="rm-small rm-dim">이 품목의 철도 노선은 없습니다. 위의 ‘이 나라 전체 품목 시설 보기’를 켜면 다른 품목의 철도 노선이 나옵니다.</p>' : ''}
+                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도·트럭·강 운송 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, railGoods()) ? `<details class="rm-refs" open><summary>운송 노선 목록</summary>${T.listHtml(iso, railGoods())}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
+                ${!prospects && !railApplies() && T.applies(iso, null) ? '<p class="rm-small rm-dim">이 품목의 운송 노선은 없습니다. 위의 ‘이 나라 전체 품목 시설 보기’를 켜면 다른 품목의 노선이 나옵니다.</p>' : ''}
                 ${prospects ? '' : `<label class="rm-toggle"><input type="checkbox" data-rm-ports ${X.portsFor(iso, ui.commodity).length ? (ui.showPorts ? 'checked' : '') : 'disabled'}> 수출 항만 표시 <span class="rm-dim">${X.portsFor(iso, ui.commodity).length ? `${X.portsFor(iso, ui.commodity).length}곳 · 누르면 가까운 시설` : X.portsReady() ? '이 나라 자료 미확보' : '불러오는 중'}</span></label>`}
                 ${list.length ? `
                 ${prospects ? '' : `<p class="rm-small rm-typeline">${typeLine}</p>

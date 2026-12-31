@@ -7,7 +7,7 @@ hand from general references (the CIA World Factbook's railways entry, and the
 named railway's own article); China's and Mongolia's border line is from
 Mongolian Mining Corporation's 2025 interim results.
 """
-CAPE, METRE, STANDARD, RUSSIAN, IRISH, INDIAN = 1067, 1000, 1435, 1520, 1600, 1676
+CAPE, METRE, YARD, STANDARD, RUSSIAN, IRISH, INDIAN = 1067, 1000, 914, 1435, 1520, 1600, 1676
 SOURCE = {"title": "CIA World Factbook: Railways", "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/railways"}
 BREAK = "중국 국경에서 표준궤로 바뀌어 옮겨 싣거나 대차를 바꿉니다."
 GAUGE = {
@@ -34,6 +34,16 @@ GAUGE = {
         "blr-rus-ust-luga", "ukr-chop", "ukr-izov", "ukr-pivdennyi",
     ), [RUSSIAN]),
     "kaz-chn-rudny": [RUSSIAN, STANDARD], "kaz-chn-bozshakol": [RUSSIAN, STANDARD], "chn-kgz-uzb": [STANDARD, RUSSIAN],
+    # More of Africa, and Latin America
+    **dict.fromkeys(("sle-tonkolili-pepel", "gha-nsuta-takoradi", "zwe-shurugwi-beira", "zwe-gwanda-maputo", "zaf-chrome-maputo", "zaf-palabora-richards-bay", "nam-tsumeb-walvis-bay", "nam-rossing-walvis-bay", "nam-ariamsvlei-luderitz"), [CAPE]),
+    **dict.fromkeys(("dza-gara-djebilet", "dza-ouenza-annaba", "mar-khouribga-casablanca", "lbr-yekepa-buchanan", "per-cerro-callao", "per-pillones-matarani", "per-cuajone-ilo", "col-cerrejon", "mex-nacozari-guaymas"), [STANDARD]),
+    **dict.fromkeys(("tun-metlaoui-sfax", "chl-chuquicamata-mejillones", "chl-colorados-huasco", "bol-san-cristobal"), [METRE]),
+    # South and Southeast Asia, and the Middle East
+    **dict.fromkeys(("ind-kirandul-vizag", "ind-joda-paradip", "ind-talcher-paradip", "ind-damanjodi-vizag"), [INDIAN]),
+    **dict.fromkeys(("idn-tanjung-enim-tarahan", "idn-tanjung-enim-kertapati"), [CAPE]),
+    "vnm-lao-cai-hai-phong": [METRE],
+    **dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun"), [STANDARD]),
+    "chl-teniente-ventanas": [INDIAN], "chl-andina-ventanas": [INDIAN], "col-la-loma-cienaga": [YARD],
 }
 NOTES = {
     **{k: BREAK for k in ("rus-chn-manzhouli-coal", "rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "mng-chn-khangi", "mng-chn-erenhot-iron", "mng-erdenet-erenhot", "kaz-chn-rudny", "kaz-chn-bozshakol")},

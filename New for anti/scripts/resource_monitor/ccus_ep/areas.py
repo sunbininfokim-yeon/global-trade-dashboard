@@ -1,5 +1,6 @@
 """Norway wellbore evidence. A plugged exploration well does not condemn its reservoir."""
 import csv
+import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
@@ -52,8 +53,11 @@ def classify(row, storage, result, permit):
 
 
 def build(get, doc, points):
-    ops = {t.description.split(' + ')[1]:t for t in TransformerGroup(4230,4326,always_xy=True).transformers
-           if ' + ' in t.description}
+    # PROJ words the description differently by version, so only the operation's name is read.
+    ops = {}
+    for t in TransformerGroup(4230,4326,always_xy=True).transformers:
+        if m := re.search(r'ED50 to WGS 84 \((?:23|24)\)', t.description):
+            ops[m[0]] = t
     evidence = {}
     for r in doc['sources']:
         for name in r.get('wells',[]):

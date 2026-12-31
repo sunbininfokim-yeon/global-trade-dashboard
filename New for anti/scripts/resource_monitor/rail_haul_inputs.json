@@ -1,0 +1,939 @@
+{
+ "as_of": "2026-12-31",
+ "country_names": {
+  "IND": "인도",
+  "JOR": "요르단",
+  "IDN": "인도네시아",
+  "MNG": "몽골",
+  "CHN": "중국",
+  "BRA": "브라질",
+  "PRY": "파라과이",
+  "ARG": "아르헨티나",
+  "URY": "우루과이",
+  "GBR": "영국"
+ },
+ "owner_basis_ko": "최대 주주는 회사에 직접 투자한 주주 가운데 가장 큰 곳이고, 국적은 그 최종 모회사의 본국입니다. 합작사는 한 나라 주주들의 몫이 절반을 넘으면 그 나라, 아니면 등록지로 적고 비고에 밝혔습니다. 자금을 빌려주거나 공사를 맡은 곳은 주주가 아니라 따로 적습니다.",
+ "list": [
+  {
+   "key": "idn-adaro-barito",
+   "group": "haul-id",
+   "name_ko": "투투판 → 바리토강 → 반자르마신",
+   "via_ko": "운반 도로로 클라니스 제티, 거기서 강 바지선",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M0704",
+   "start_ko": "투투판 탄광",
+   "rule_ko": "운반 도로와 바리토강 바지선을 쓴다고 회사가 소개한 탄광. 강어귀 밖 타보네오에서 큰 배로 옮겨 실음",
+   "port": "port112",
+   "port_ko": "반자르마신",
+   "mode": "truck",
+   "river": [
+    114.88,
+    -2.29
+   ]
+  },
+  {
+   "key": "idn-tabang-mahakam",
+   "group": "haul-id",
+   "name_ko": "타방 → 마하캄강 → 사마린다",
+   "via_ko": "운반 도로로 스니우르 일대 제티, 거기서 강 바지선",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M7209",
+   "start_ko": "바라 타방 탄광",
+   "rule_ko": "전용 도로로 제티까지 간 뒤 바지선으로 마하캄강을 내려간다고 보도된 탄광. 제티는 지류에 있지만 자료에 지류가 없어 본류와 만나는 무아라카만 부근까지 곧게 이음",
+   "port": "port1137",
+   "port_ko": "사마린다",
+   "mode": "truck",
+   "river": [
+    117.1,
+    -0.4
+   ],
+   "enter": [
+    116.72,
+    -0.15
+   ]
+  },
+  {
+   "key": "idn-tuhup-barito",
+   "group": "haul-id",
+   "name_ko": "투훕 → 바리토강 상류 → 반자르마신",
+   "via_ko": "상류 제티에서 강 바지선",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M6762",
+   "start_ko": "투훕 탄광",
+   "rule_ko": "바리토강 상류에서 원료탄을 바지선으로 내보내는 지역의 탄광. 2026년에는 강물이 줄어 싣는 양을 낮춘 것으로 보도됨",
+   "port": "port112",
+   "port_ko": "반자르마신",
+   "mode": "truck",
+   "river": [
+    114.88,
+    -2.29
+   ]
+  },
+  {
+   "key": "idn-binungan-redeb",
+   "group": "haul-id",
+   "name_ko": "비눙안 → 탄중르덥",
+   "via_ko": "운반 도로로 강가 제티, 거기서 바지선으로 앞바다",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M0662",
+   "start_ko": "비눙안 탄광",
+   "rule_ko": "운반 도로로 강가 항만에 옮긴 뒤 바지선에 싣는다고 소개된 탄광. 제티 위치가 자료에 없어 가까운 항만까지 이음",
+   "port": "port1272",
+   "port_ko": "탄중르덥",
+   "mode": "truck"
+  },
+  {
+   "key": "idn-kideco-tanah-merah",
+   "group": "haul-id",
+   "name_ko": "파시르 → 타나메라",
+   "via_ko": "운반 도로로 석탄 터미널, 거기서 바지선으로 앞바다",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M0688",
+   "start_ko": "파시르 탄광(키데코)",
+   "rule_ko": "이 터미널에서 바지선에 실어 아당만에서 큰 배로 옮긴다고 소개된 탄광",
+   "port": "port1262",
+   "port_ko": "타나메라",
+   "mode": "truck"
+  },
+  {
+   "key": "idn-kpc-tanjung-bara",
+   "group": "haul-id",
+   "name_ko": "상가타 → 탄중바라",
+   "via_ko": "컨베이어로 바로 항만",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M0678",
+   "start_ko": "KPC 탄광",
+   "rule_ko": "덮개를 씌운 긴 컨베이어로 석탄을 터미널에 보낸다고 소개된 탄광",
+   "port": "port1270",
+   "port_ko": "상가타(탄중바라 부근)",
+   "mode": "conveyor"
+  },
+  {
+   "key": "idn-bib-bunati",
+   "group": "haul-id",
+   "name_ko": "보르네오 인도바라 → 부나티",
+   "via_ko": "운반 트럭",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M0661",
+   "start_ko": "보르네오 인도바라 탄광",
+   "rule_ko": "운반 트럭으로 자기 항만인 부나티에 보내는 탄광",
+   "port": "port2294",
+   "port_ko": "부나티",
+   "mode": "truck"
+  },
+  {
+   "key": "mng-oyu-tolgoi",
+   "group": "haul-mn",
+   "name_ko": "오유톨고이 → 가순수하이트 → 간치마오두",
+   "via_ko": "국경까지 트럭",
+   "countries": [
+    "MNG",
+    "CHN"
+   ],
+   "commodities": [
+    "copper"
+   ],
+   "start": "icmm:ICMM13722",
+   "start_ko": "오유톨고이 광산",
+   "rule_ko": "구리 정광을 트럭 행렬로 중국 국경까지 옮긴다고 보도된 광산",
+   "port": null,
+   "port_ko": "간치마오두(중국 국경)",
+   "mode": "truck",
+   "to_end_of": "mng-tavantolgoi-gantsmod"
+  },
+  {
+   "key": "bra-corumba-paraguay",
+   "group": "haul-br",
+   "name_ko": "코룸바 → 파라과이강 → 누에바팔미라",
+   "via_ko": "강가 항만까지 트럭, 거기서 강 바지선",
+   "countries": [
+    "BRA",
+    "PRY",
+    "ARG",
+    "URY"
+   ],
+   "commodities": [
+    "iron_ore"
+   ],
+   "start": "gem-giomt:P100000129397",
+   "start_ko": "산타크루스 광산",
+   "rule_ko": "철광석을 트럭으로 강가 항만에 옮긴 뒤 파라과이강 바지선으로 내보내는 광산. 강물이 줄면 멈추는 때가 있음",
+   "port": "port2258",
+   "port_ko": "누에바팔미라(우루과이)",
+   "mode": "truck",
+   "river": [
+    -57.6,
+    -19.0
+   ]
+  },
+  {
+   "key": "ind-agucha-chanderiya",
+   "group": "haul-in",
+   "name_ko": "람푸라 아구차 → 찬데리야 제련소",
+   "via_ko": "운반 트럭",
+   "countries": [
+    "IND"
+   ],
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "start": "icmm:ICMM08714",
+   "start_ko": "람푸라 아구차 광산",
+   "rule_ko": "정광을 전기 트럭으로 라자스탄의 제련소에 나르는 계약을 맺은 광산. 가는 제련소가 이곳 하나인지는 확인하지 못함",
+   "port": null,
+   "port_ko": "찬데리야 제련소",
+   "mode": "truck",
+   "end": "icmm:ICMM08088"
+  },
+  {
+   "key": "jor-shidiya-aqaba",
+   "group": "haul-jo",
+   "name_ko": "마안(시디야 광산) → 아카바",
+   "via_ko": "트럭. 새 철도는 착공 단계",
+   "countries": [
+    "JOR"
+   ],
+   "commodities": [
+    "phosphate"
+   ],
+   "start": "Ma'an",
+   "start_ko": "마안(시디야 광산 부근)",
+   "rule_ko": "옛 철도가 2018년에 문을 닫아 인광석을 트럭으로 나른다고 보도된 곳. 광산 좌표가 자료에 없어 가까운 도시를 썼음",
+   "port": "port19",
+   "port_ko": "아카바",
+   "mode": "truck"
+  }
+ ],
+ "connect": {
+  "yakutia-vanino": {
+   "end": "origin",
+   "mode": "rail",
+   "note_ko": "출바스역에서 탄광까지 지선 철도가 있다고 보도됐지만 원본 자료에 선이 없습니다.",
+   "source_title": "Построена железнодорожная ветка к Инаглинскому угольному комплексу",
+   "source_url": "https://www.eastrussia.ru/news/postroena-zheleznodorozhnaya-vetka-tsenoy-2-322-mlrd-rubley-k-inaglinskomu-ugolnomu-kompleksu/"
+  },
+  "yakutia-vostochny": {
+   "end": "origin",
+   "mode": "rail",
+   "note_ko": "출바스역에서 탄광까지 지선 철도가 있다고 보도됐지만 원본 자료에 선이 없습니다.",
+   "source_title": "Построена железнодорожная ветка к Инаглинскому угольному комплексу",
+   "source_url": "https://www.eastrussia.ru/news/postroena-zheleznodorozhnaya-vetka-tsenoy-2-322-mlrd-rubley-k-inaglinskomu-ugolnomu-kompleksu/"
+  },
+  "rus-chn-suifenhe-coal": {
+   "end": "origin",
+   "mode": "rail",
+   "note_ko": "출바스역에서 탄광까지 지선 철도가 있다고 보도됐지만 원본 자료에 선이 없습니다.",
+   "source_title": "Построена железнодорожная ветка к Инаглинскому угольному комплексу",
+   "source_url": "https://www.eastrussia.ru/news/postroena-zheleznodorozhnaya-vetka-tsenoy-2-322-mlrd-rubley-k-inaglinskomu-ugolnomu-kompleksu/"
+  },
+  "lobito": {
+   "end": "origin",
+   "mode": "truck",
+   "note_ko": "광산에서 콜웨지의 화물 기지까지 트럭으로 옮깁니다.",
+   "source_title": "Kamoa-Kakula, Trafigura become first Lobito railway corridor customers",
+   "source_url": "https://www.miningweekly.com/article/kamoa-kakula-trafigura-become-first-lobito-railway-corridor-customers-2024-02-07"
+  },
+  "moz-nacala": {
+   "end": "origin",
+   "mode": "rail",
+   "note_ko": "탄광에서 말라위를 지나는 철도가 있지만 원본 자료에 선이 없습니다.",
+   "source_title": "Nacala Logistics Corridor",
+   "source_url": "https://en.wikipedia.org/wiki/Nacala_Logistics_Corridor"
+  },
+  "per-pillones-matarani": {
+   "end": "origin",
+   "mode": "truck",
+   "note_ko": "라스밤바스 광산에서 피요네스역까지 트럭으로 옮깁니다.",
+   "source_title": "MMG signs rail agreement for Peru copper mine",
+   "source_url": "https://www.engineeringnews.co.za/article/mmg-signs-rail-agreement-for-peru-copper-mine-2015-06-10",
+   "from": "icmm:ICMM13619",
+   "from_ko": "라스밤바스 광산",
+   "country": "PER"
+  },
+  "nam-ariamsvlei-luderitz": {
+   "end": "origin",
+   "mode": "truck",
+   "note_ko": "남아공 호타젤 일대 광산에서 국경역까지 트럭으로 옮긴다고 보도됐습니다.",
+   "source_title": "Manganese shipment revives Ariamsvlei-Lüderitz railway",
+   "source_url": "https://www.namport.com.na/news/479/Manganese-shipment-revives-Ariamsvlei-L-deritz-railway/",
+   "from": "icmm:ICMM17783",
+   "from_ko": "호타젤 광산(남아공)",
+   "country": "ZAF"
+  },
+  "kgz-kara-keche": {
+   "end": "origin",
+   "mode": "truck",
+   "note_ko": "철도가 아직 없어 코치코르역까지 트럭으로 옮깁니다.",
+   "source_title": "kochkor ugol zheleznaya doroga",
+   "source_url": "https://economist.kg/transport/2026/10/11/kochkor-ugol-zheleznaya-doroga.md"
+  },
+  "pak-thar-karachi": {
+   "end": "origin",
+   "mode": "planned",
+   "note_ko": "탄전 연결 철도가 공사 중입니다.",
+   "source_title": "Thar coal rail link nears completion",
+   "source_url": "https://tribune.com.pk/story/2619940/thar-coal-rail-link-nears-completion"
+  },
+  "pak-reko-diq-karachi": {
+   "end": "origin",
+   "mode": "planned",
+   "note_ko": "광산이 아직 생산 전이고 연결 방법도 계획 단계입니다.",
+   "source_title": "$390m Reko Diq bridge loan for ML-3",
+   "source_url": "https://www.dawn.com/news/2011499"
+  },
+  "pak-chn-khunjerab": {
+   "end": "all",
+   "mode": "planned",
+   "note_ko": "철도가 없는 계획 구간입니다.",
+   "source_title": "Pakistan, China agree on $7bn ML-1 financing consortium",
+   "source_url": "https://www.dawn.com/news/1940653"
+  },
+  "chn-kgz-uzb": {
+   "end": "all",
+   "mode": "planned",
+   "note_ko": "공사 중인 구간입니다. 실제 노선은 이 점선과 다릅니다.",
+   "source_title": "China-Kyrgyzstan-Uzbekistan railway 20% complete with launch set for 2031",
+   "source_url": "https://kun.uz/en/news/2026/12/18/china-kyrgyzstan-uzbekistan-railway-20-complete-with-launch-set-for-2031-65441"
+  }
+ },
+ "routes": {
+  "idn-adaro-barito": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "아다로 인도네시아",
+     "largest_holder": "아다로 안달란 인도네시아(AADI)",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Adaro Logistics",
+     "source_url": "https://adaro.com/pages/read/7/54/Adaro%20Logistics",
+     "verified": false,
+     "note_ko": "아다로 그룹의 석탄 회사로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-tabang-mahakam": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "바얀 리소시스",
+     "largest_holder": "로 툭 쾅(Low Tuck Kwong)",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Bayan Resources",
+     "source_url": "https://en.wikipedia.org/wiki/Bayan_Resources",
+     "verified": false,
+     "note_ko": "창업자가 가장 큰 주주로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-tuhup-barito": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "투훕 탄광",
+     "largest_holder": null,
+     "holder_country": null,
+     "share_pct": null,
+     "state_owned": null,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Tuhup Coal Mine",
+     "source_url": "https://www.gem.wiki/Tuhup_Coal_Mine",
+     "verified": false,
+     "note_ko": "최대 주주를 확인하지 못했습니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-binungan-redeb": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "브라우 석탄(Berau Coal)",
+     "largest_holder": "시나르마스 그룹",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Binungan Coal Mine",
+     "source_url": "https://www.gem.wiki/Binungan_Coal_Mine",
+     "verified": false,
+     "note_ko": "시나르마스 그룹 계열로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-kideco-tanah-merah": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "키데코 자야 아궁",
+     "largest_holder": "인디카 에너지",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Pasir Coal Mine",
+     "source_url": "https://www.gem.wiki/Pasir_Coal_Mine",
+     "verified": false,
+     "note_ko": "인디카 에너지의 자회사로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-kpc-tanjung-bara": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "칼팀 프리마 콜(KPC)",
+     "largest_holder": "부미 리소시스",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Kaltim Prima Coal",
+     "source_url": "https://gem.wiki/Kaltim_Prima_Coal",
+     "verified": false,
+     "note_ko": "부미 리소시스가 가장 큰 주주이고 인도 타타파워도 일부를 가진 것으로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-bib-bunati": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "보르네오 인도바라",
+     "largest_holder": "골든 에너지 마인스",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Bunati Port Coal Terminal",
+     "source_url": "https://gem.wiki/Bunati_Port_Coal_Terminal",
+     "verified": false,
+     "note_ko": "골든 에너지 마인스가 거의 전부를 가진 것으로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "mng-oyu-tolgoi": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "오유톨고이",
+     "largest_holder": "리오틴토",
+     "holder_country": "GBR",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Oyu Tolgoi",
+     "source_url": "https://www.riotinto.com/en/operations/mongolia/oyu-tolgoi",
+     "verified": false,
+     "note_ko": "리오틴토가 과반을 갖고 몽골 정부가 나머지를 가진 것으로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "bra-corumba-paraguay": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "LHG 마이닝",
+     "largest_holder": "J&F 그룹",
+     "holder_country": "BRA",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "LHG Mining",
+     "source_url": "https://acritica.net/economia/dnit-acordo-abani-dragagem-rio-paraguai-590-km-ms/",
+     "verified": false,
+     "note_ko": "바치스타 형제의 지주회사 계열로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "ind-agucha-chanderiya": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "힌두스탄 징크",
+     "largest_holder": "베단타",
+     "holder_country": "IND",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Hindustan Zinc",
+     "source_url": "https://en.wikipedia.org/wiki/Hindustan_Zinc",
+     "verified": false,
+     "note_ko": "베단타가 과반을 갖고 인도 정부가 일부를 가진 것으로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "jor-shidiya-aqaba": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "요르단 인광석 광업(JPMC)",
+     "largest_holder": null,
+     "holder_country": null,
+     "share_pct": null,
+     "state_owned": null,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Jordan Phosphate Mines",
+     "source_url": "https://en.wikipedia.org/wiki/Jordan_Phosphate_Mines",
+     "verified": false,
+     "note_ko": "최대 주주를 확인하지 못했습니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  }
+ },
+ "news": {
+  "schema_version": "resource_news_v1",
+  "as_of": "2026-12-31",
+  "note_ko": "원문을 열어 확인하지 못한 기사는 원문 미확인으로 표시하고 수치를 싣지 않습니다.",
+  "topics": [
+   "수송 능력·물량",
+   "소유·양허",
+   "투자·자금",
+   "사고·중단"
+  ],
+  "items": [
+   {
+    "id": "adaro-logistics",
+    "title": "Adaro Logistics",
+    "title_from": "page",
+    "title_ko": "아다로, 클라니스 제티와 바리토강 바지선 소개",
+    "outlet": "Adaro",
+    "date": null,
+    "url": "https://adaro.com/pages/read/7/54/Adaro%20Logistics",
+    "summary_ko": "운반 도로, 강 바지선, 타보네오 앞바다 환적을 소개한 회사 페이지입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-adaro-barito"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "argus-barito",
+    "title": "barito river bottleneck hits indonesian coal flows",
+    "title_from": "url",
+    "title_ko": "바리토강 물이 줄어 석탄 바지선 차질",
+    "outlet": "Argus",
+    "date": null,
+    "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2869712-barito-river-bottleneck-hits-indonesian-coal-flows",
+    "summary_ko": "강 상류 물이 얕아져 바지선에 싣는 양을 줄이고 일부는 인도를 미뤘다는 기사입니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-tuhup-barito",
+     "idn-adaro-barito"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "kontan-admr",
+    "title": "sungai barito surut pengiriman batubara alamtri minerals admr diproyeksi turun 40",
+    "title_from": "url",
+    "title_ko": "바리토강 수위 낮아져 원료탄 출하 감소 전망",
+    "outlet": "Kontan",
+    "date": null,
+    "url": "https://investasi.kontan.co.id/news/sungai-barito-surut-pengiriman-batubara-alamtri-minerals-admr-diproyeksi-turun-40",
+    "summary_ko": "투훕 제티를 쓰는 원료탄 회사의 출하가 늦어질 수 있다는 기사입니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-tuhup-barito"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "sxcoal-mahakam",
+    "title": "Low water levels on Indonesia's Mahakam river disrupt coal shipments, raising stockpile risks",
+    "title_from": "page",
+    "title_ko": "마하캄강 수위 낮아져 석탄 수송 차질",
+    "outlet": "sxcoal",
+    "date": null,
+    "url": "https://en.sxcoal.com/news/detail/2097489163615506433",
+    "summary_ko": "강물이 줄어 바지선 적재량을 낮췄다는 기사입니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-tabang-mahakam"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "jakpost-20260907",
+    "title": "el nio driven river levels drop hampers coal barging from kalimantan",
+    "title_from": "url",
+    "title_ko": "엘니뇨로 칼리만탄 강 수위 낮아져",
+    "outlet": "The Jakarta Post",
+    "date": "2026-09-07",
+    "url": "https://www.thejakartapost.com/business/2026/09/07/el-nio-driven-river-levels-drop-hampers-coal-barging-from-kalimantan",
+    "summary_ko": "스니우르 마을 제티의 석탄 바지선과 낮은 강 수위를 다룬 기사입니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-tabang-mahakam"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "gem-muara-pantai",
+    "title": "Muara Pantai Coal Anchorage",
+    "title_from": "page",
+    "title_ko": "무아라판타이 석탄 환적지 소개",
+    "outlet": "Global Energy Monitor",
+    "date": null,
+    "url": "https://www.gem.wiki/Muara_Pantai_Coal_Anchorage",
+    "summary_ko": "브라우 석탄의 여러 탄광이 강가 항만에서 바지선으로 앞바다까지 옮긴다고 정리한 자료입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-binungan-redeb"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "gem-tanah-merah",
+    "title": "Tanah Merah Coal terminal",
+    "title_from": "page",
+    "title_ko": "타나메라 석탄 터미널 소개",
+    "outlet": "Global Energy Monitor",
+    "date": null,
+    "url": "https://www.gem.wiki/Tanah_Merah_Coal_terminal",
+    "summary_ko": "파시르 탄광의 석탄을 쌓아 두고 바지선에 싣는 터미널을 정리한 자료입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-kideco-tanah-merah"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "gem-tanjung-bara",
+    "title": "Tanjung Bara Coal Terminal",
+    "title_from": "page",
+    "title_ko": "탄중바라 석탄 터미널 소개",
+    "outlet": "Global Energy Monitor",
+    "date": null,
+    "url": "https://gem.wiki/Tanjung_Bara_Coal_Terminal",
+    "summary_ko": "상가타에서 컨베이어로 석탄을 받는 터미널을 정리한 자료입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-kpc-tanjung-bara"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "petromindo-bib",
+    "title": "gems targets 100 electric hauling trucks at bib mine by end 2025",
+    "title_from": "url",
+    "title_ko": "보르네오 인도바라, 전기 운반 트럭 확대",
+    "outlet": "Petromindo",
+    "date": null,
+    "url": "https://www.petromindo.com/news/article/gems-targets-100-electric-hauling-trucks-at-bib-mine-by-end-2025",
+    "summary_ko": "운반 트럭을 전기 트럭으로 늘린다는 계획을 전한 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-bib-bunati"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "northernminer-ot",
+    "title": "China border checks cut Oyu Tolgoi exports by 70%",
+    "title_from": "page",
+    "title_ko": "중국 국경 검사로 오유톨고이 수출 급감",
+    "outlet": "The Northern Miner",
+    "date": null,
+    "url": "https://www.northernminer.com/news/china-border-checks-cut-oyu-tolgoi-exports-by-70/1003896235/",
+    "summary_ko": "국경 검사가 늦어져 구리 정광 트럭 행렬이 크게 줄었다는 기사입니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "copper"
+    ],
+    "countries": [
+     "MNG",
+     "CHN"
+    ],
+    "routes": [
+     "mng-oyu-tolgoi"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "campogrande-hidrovia",
+    "title": "hidrovia do rio paraguai movimenta 34 mais carga mas receita cai 60",
+    "title_from": "url",
+    "title_ko": "파라과이강 수로, 화물은 늘고 수입은 줄어",
+    "outlet": "Campo Grande News",
+    "date": null,
+    "url": "https://www.campograndenews.com.br/economia/hidrovia-do-rio-paraguai-movimenta-34-mais-carga-mas-receita-cai-60",
+    "summary_ko": "코룸바에서 나가는 강 화물이 늘었다는 기사입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "iron_ore"
+    ],
+    "countries": [
+     "BRA"
+    ],
+    "routes": [
+     "bra-corumba-paraguay"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "correio-agua",
+    "title": "por falta de agua no rio paraguai transporte de minerios cai 38",
+    "title_from": "url",
+    "title_ko": "파라과이강 물 부족으로 광석 수송 감소",
+    "outlet": "Correio do Estado",
+    "date": null,
+    "url": "https://correiodoestado.com.br/noticia/detalhe/por-falta-de-agua-no-rio-paraguai-transporte-de-minerios-cai-38/431958/",
+    "summary_ko": "강물이 줄어 광석 바지선 수송이 줄었다는 기사입니다. 날짜를 확인하지 못했습니다.",
+    "topic": "사고·중단",
+    "commodities": [
+     "iron_ore"
+    ],
+    "countries": [
+     "BRA"
+    ],
+    "routes": [
+     "bra-corumba-paraguay"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "energetica-hzl",
+    "title": "hindustan zinc signs six year contract to deploy 30 electric trucks for concentrate transport",
+    "title_from": "url",
+    "title_ko": "힌두스탄 징크, 정광 운반에 전기 트럭 투입",
+    "outlet": "Energetica India",
+    "date": null,
+    "url": "https://www.energetica-india.net/news/hindustan-zinc-signs-six-year-contract-to-deploy-30-electric-trucks-for-concentrate-transport",
+    "summary_ko": "람푸라 아구차 광산의 정광을 전기 트럭으로 제련소에 나르는 계약을 맺었다는 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "zinc",
+     "lead"
+    ],
+    "countries": [
+     "IND"
+    ],
+    "routes": [
+     "ind-agucha-chanderiya"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "rg-jordan-20261020",
+    "title": "Jordan launches US$2.5bn UAE-backed mining railway project",
+    "title_from": "page",
+    "title_ko": "요르단, 인광석·칼륨 철도 착공",
+    "outlet": "Railway Gazette",
+    "date": "2026-10-20",
+    "url": "https://www.railwaygazette.com/jordan/2026/10/20/jordan-breaks-ground-on-uae-backed-2-5bn-freight-railway/",
+    "summary_ko": "시디야 광산과 아카바항을 잇는 새 철도 사업이 시작됐다는 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "phosphate"
+    ],
+    "countries": [
+     "JOR"
+    ],
+    "routes": [
+     "jor-shidiya-aqaba"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   }
+  ]
+ }
+}

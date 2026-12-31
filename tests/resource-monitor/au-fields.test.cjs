@@ -20,7 +20,7 @@ test.beforeEach(() => F.install(sites, [], register, 'AUS'));
 test('every field opens with Korean labels', () => {
     for (const f of placed) {
         for (const m of f.metrics) assert.ok(F.basisLabel(m.basis.split(' / ')[1]), `${f.name}: ${m.basis}`);
-        assert.doesNotMatch(show(f.id), /undefined|NaN|>null|NSTA|해양청 원본/, f.name);
+        assert.doesNotMatch(show(f.id), /undefined|NaN|>null|MILLION|NSTA|해양청 원본/, f.name);
     }
     for (const id of Object.keys(register.extra)) assert.doesNotMatch(show(id), /undefined|NaN|>null|data-field-site/, id);
 });
