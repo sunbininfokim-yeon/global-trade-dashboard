@@ -412,7 +412,7 @@ def collect(ports, old, now):
                 jobs[pid] = pool.submit(lambda key: state.result()[key], pid)
         # One request at a time: the Korean server drops connections made together.
         if port_korea.PORTS.keys() & ports.keys():
-            korea = pool.submit(port_korea.korea, now, port_korea.PORTS.keys() & ports.keys())
+            korea = pool.submit(port_korea.collected, now, port_korea.PORTS.keys() & ports.keys())
             for pid in port_korea.PORTS.keys() & ports.keys():
                 jobs[pid] = pool.submit(lambda key: korea.result()[key], pid)
         if "port391" in ports:

@@ -91,6 +91,25 @@ class KoreaTest(unittest.TestCase):
         with answer([call("A", "202612251200", None, vsslKindNm="모래운반선")]), self.assertRaises(ValueError):
             k.call_list("031", date(2026, 12, 1), date(2026, 12, 31))
 
+    def test_second_job_reads_only_missing_ports(self):
+        import tempfile
+
+        asked = []
+
+        def korea(now, wanted):
+            asked.append(set(wanted))
+            ports = sorted(wanted)[:3] if len(asked) == 1 else sorted(wanted)
+            return {pid: dict(observed=now.isoformat(), stock=1) for pid in ports}
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(k, "korea", korea):
+            k.save(folder, NOW)
+            k.save(folder, NOW + timedelta(minutes=5))
+            self.assertEqual((asked[0], len(asked[1])), (set(k.PORTS), 5))
+            with patch.dict(k.os.environ, PORT_KOREA_DIR=folder):
+                self.assertEqual(k.collected(NOW + timedelta(minutes=9), None).keys(), k.PORTS.keys())
+                self.assertEqual(k.collected(NOW + timedelta(days=1), None), {})
+        self.assertEqual(len(asked), 2)
+
     def test_rebuilt_history_grades_the_first_day(self):
         import port_queue as q
 

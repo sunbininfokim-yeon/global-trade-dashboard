@@ -5,15 +5,20 @@ ships-in-port list says who is in port now and where. The call list has cargo, e
 exit times, so ships in port can be counted for past days. Its place is the one first
 reported, so it cannot tell who was at anchor. Vessel names and numbers are not returned.
 
+`python port_korea.py --out DIR` saves today's ports for the daily refresh. The server
+refuses some GitHub runners altogether, so this runs as a job of its own, and once more on
+another runner for the ports still missing from DIR.
 `python port_korea.py --seed` rebuilds the past daily counts in port_queue_seed.json.
 """
 
 import json
+import os
 import subprocess
 import sys
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from statistics import median
 
 HOME = "https://new.portmis.go.kr/portmis/"
@@ -153,6 +158,7 @@ def summarise(found, listed, now):
     return dict(
         kind="portmis",
         url=HOME,
+        observed=now.isoformat(),
         stock=len(ships),
         cargo=dict(cargo),
         stay=round(median(stays), 1) if len(stays) >= 5 else None,
@@ -199,6 +205,30 @@ def korea(now, wanted=None, budget=200):
     return out
 
 
+def saved(folder, now):
+    """Ports read by earlier jobs of this run. Never yesterday's."""
+    out = {}
+    for path in sorted(Path(folder).glob("**/korea-*.json")):
+        for pid, data in json.loads(path.read_text()).items():
+            if timedelta(0) <= now - datetime.fromisoformat(data["observed"]) < timedelta(hours=2):
+                out[pid] = data
+    return out
+
+
+def collected(now, wanted):
+    """What the daily refresh uses: the saved files where they exist, else a direct read."""
+    folder = os.environ.get("PORT_KOREA_DIR")
+    return saved(folder, now) if folder else korea(now, wanted)
+
+
+def save(folder, now):
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    missing = PORTS.keys() - saved(folder, now).keys()
+    found = korea(now, missing) if missing else {}
+    (Path(folder) / f"korea-{now:%H%M%S}.json").write_text(json.dumps(found, ensure_ascii=False))
+    print("PORT-MIS", len(found), "of", len(missing), "missing ports read")
+
+
 def rebuild(now, days=95):
     """Past counts at the hour of the daily refresh, 07:17 KST."""
     from port_queue import SCOPES, SEED, write_seed
@@ -224,6 +254,9 @@ def rebuild(now, days=95):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--seed"]:
+    if sys.argv[1:] == ["--seed"]:
+        rebuild(datetime.now(timezone.utc))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--out":
+        save(sys.argv[2], datetime.now(timezone.utc))
+    else:
         sys.exit(__doc__)
-    rebuild(datetime.now(timezone.utc))
