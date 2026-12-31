@@ -109,6 +109,7 @@ node --test tests/resource-monitor/port-weather.test.cjs
 | 지역과 공개 출처 | 확인하는 값 | 해석 범위 |
 | --- | --- | --- |
 | [호주 Southern Ports](https://www.southernports.com.au/in-port/shipping-schedule) | 번버리·에스페란스의 Bulk Carrier 재항·정박·입항 예정 및 정박선 접안 예정 시각 | 퍼스 현지 시각을 변환한다. 정박선 수 비교는 최근 35일 중 비슷한 시각의 표본이 14일 이상이고 중앙값이 3척 이상일 때만 제공한다. 일정을 대기열로 해석하지 않는다. |
+| [호주 퀸즐랜드 QSHIPS](https://qships.tmr.qld.gov.au/webx/) | 헤이포인트·글래드스톤·애벗포인트의 벌크선 정박·접안 척수, 정박선의 도착 후 경과 중앙값 | 아래 「퀸즐랜드 정박선」을 따른다. |
 | [브라질 산투스 항만청](https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/atracacoes-programadas/) | 현지 접안 구간별 DUV 중복 제거, 재접안 제외 | 명시된 건화물 품목은 부분집계다. 진행 중인 구간 전체를 표시하며 종료 구간은 숨긴다. 이타키는 상세 페이지 점검과 기준일 미확인으로 제외한다. |
 | [인도네시아 교통부 Inaportnet](https://monitoring-inaportnet.dephub.go.id/) | 발릭파판·반자르마신·사마린다·탄중상가타의 국제항로 신고 중 AIS 출항일이 지난 7개 완료일에 속한 건과 DWT 구간 | 등록 월이 바뀌면 두 달의 표를 함께 조회하고 신고번호 중복을 제거한다. 전 선종 표본이다. 누락된 출항 시각을 예정 시각으로 대체하지 않는다. |
 | [남아공 Africa Ports](https://africaports.co.za/ship-movements/) | 리처즈베이 RBCT 301~306번 당일·24시간 접안 예정, 항만 정박 명단, 살다냐베이 접안·내항 정박, 더반 Maydon Wharf, 포트엘리자베스 망간 부두·항만 정박 | 민간 일보 본문 집계일 기준이다. 정박 명단의 같은 이름은 한 번만 센다. 예정표끼리 중복될 수 있으며 항만 정박선을 특정 부두에 배분하지 않는다. |
@@ -116,6 +117,16 @@ node --test tests/resource-monitor/port-weather.test.cjs
 | [중국 차오페이뎬 일보](https://coal.mysteel.com/a/26122817/D6F86BE7609BAB1C.html) | 12월 28일 석탄 재고 565만 톤 보완 | 중국 일보는 별도 검증을 거쳐 반영한다. GitHub에서 자동 수집하는 범위에 포함하지 않는다. |
 
 선명과 선박 식별자, 신고 원문은 업로드하지 않는다. 새 항만을 추가할 때에는 항만 코드 및 터미널 범위, 현지 시각, 원문 갱신 기준, 기항 중복 제거 키, 표본 누락 처리와 만료 표시를 확인한다.
+
+### 퀸즐랜드 정박선
+
+`port_queensland.py`가 퀸즐랜드 해사안전청의 공개 화면이 여는 손님 세션으로 재항 명단(Vessel At Berth)과 이동 목록(Ship Movements)을 읽는다.
+
+- 정박지 이름이 Anchorage 또는 Fairway Buoy인 배를 정박으로 센다. 재항 명단에 선종이 없어 이동 목록의 `BULK CARRIER`와 선박 번호로 맞춘다. 향후 7일 예정에서 먼저 찾고, 없으면 그 배가 도착한 주의 목록만 읽는다. 선종을 모르는 정박선이 5%를 넘는 항만은 그날 갱신 실패로 둔다.
+- 명단 기준 시각이 요청 시각과 30분 넘게 다르거나 항목 이름이 바뀌거나 목록이 잘리면 중단한다. 선명과 선박 번호는 저장하지 않는다.
+- 과거 비교값은 `python port_queensland.py --seed`가 126일치 이동 목록으로 되살려 `port_queue_seed.json`에 95일을 넣는다. 매일 수집 시각(07:17 KST)에 정박 중이던 벌크선이다. 이동 상태가 RELS·COMP·ACTV·INVC·CLOS인 기록만 쓰고, 모르는 상태값이 나오면 중단한다. 정박 기록이 없는 배는 항만 해역 진입 시각부터 세고, 그것도 없으면 세지 않는다.
+- 2026-12-31에 되살린 값과 실제 명단의 차이는 항만별 1척 이내였다. 과거 날짜는 당시 명단이 남아 있지 않아 직접 대조하지 못했다.
+- 정박 사유는 알 수 없다. 화물 준비, 선박 일정, 연료 보급을 위한 정박도 포함된다. 대기시간으로 바꾸지 않는다.
 
 ## 외항 명단에서 도착 후 경과시간을 계산하는 방법
 

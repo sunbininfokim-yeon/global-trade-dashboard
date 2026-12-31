@@ -52,7 +52,7 @@ test('a port has the lanes of the data and no others', () => {
     assert.equal(C.pick(), 'all');
 });
 
-test('detail: calls, tonnes, period and depth; missing is 없음; no TEU figure, no ship class, no bulk weather', () => {
+test('detail: calls, tonnes, period and depth; missing is 없음; no TEU figure, no ship class, no berth verdict', () => {
     C.reset();
     const busan = X.allPorts().find((p) => p.portid === 'port1065').year.container;
     const html = text(C.detailHtml(C.find('port1065'), nameOf));
@@ -64,12 +64,45 @@ test('detail: calls, tonnes, period and depth; missing is 없음; no TEU figure,
     assert.match(text(C.detailHtml({ ...C.find('port1065'), calls: null, box: null }, nameOf)), /기항 수 없음 수입 추정 없음 수출 추정 없음/);
     for (const p of C.ports()) {
         const t = text(C.detailHtml(p, nameOf));
-        assert.match(t, /날씨 자료가 아직 없습니다/);
-        assert.doesNotMatch(t, /[\d,.]+\s*(만|억)?\s*TEU|파나막스|접안|undefined|NaN|null/, p.name);
+        assert.doesNotMatch(t, /[\d,.]+\s*(만|억)?\s*TEU|파나막스|영향 낮음|중단 위험|undefined|NaN|null/, p.name);
     }
     assert.doesNotMatch(C.listHtml(nameOf), /undefined|NaN|null/);
     // The other port screens load the weather file themselves; this module must not name it in code.
     assert.doesNotMatch(read('resource-monitor-containers.js').replace(/^\s*\/\/.*$/gm, ''), /port_weather/);
+});
+
+test('weather: this hour, whole days ahead, missing as 없음, and nothing from a stale file', async () => {
+    const at = Date.UTC(2026, 11, 31, 1, 20) / 1000; // 10:20 KST
+    const start = Date.UTC(2026, 11, 31, 0) / 1000;
+    const day = (n) => Date.UTC(2026, 11, 30 + n, 15) / 1000; // midnight KST, n days after 31 December
+    const site = { point: [0, 0], start, air_grid: [129, 35, 3], sea_grid: [129, 35, 5], days: Array.from({ length: 8 }, (_, i) => [day(i + 1), 10 + i, 20, 9000, 1.5, 2.5, 7]),
+        hours: Array.from({ length: 54 }, (_, i) => [i, i + 1, 12000, 0, 0.5, 4]) };
+    const file = { schema: 'container_weather_v1', ports: { port1065: site, port446: { ...site, sea_grid: null, hours: site.hours.map((h) => [...h.slice(0, 4), null, null]) } } };
+    box.at = at;
+    vm.runInContext('RealDate = Date; Date = class extends RealDate { static now() { return at * 1000; } };', box);
+    const real = box.fetch;
+    box.fetch = async () => ({ ok: true, json: async () => file });
+    await C.loadWeather();
+    const html = text(C.detailHtml(C.find('port1065'), nameOf));
+    assert.match(html, /12\/31 10시 KST 풍속 1 m\/s 돌풍 2 m\/s 유의파고 0.5 m 파주기 4 초 강수 0 mm 시정 12 km/);
+    assert.match(html, /1일 후 01\/01 10 20 2.5 1.5 .*7일 후 01\/07 16/);
+    assert.doesNotMatch(html, /8일 후/);
+    assert.match(html, /판정하지 않습니다/);
+    const river = C.detailHtml(C.find('port446'), nameOf);
+    assert.match(text(river), /유의파고 없음 파주기 없음/);
+    assert.doesNotMatch(river, /marine-weather-api/);
+    box.at = at + 16 * 3600; // 02:20 KST the next day: that day is today now
+    assert.match(text(C.detailHtml(C.find('port1065'), nameOf)), /1일 후 01\/02 11 /);
+    box.at = at + 31 * 3600;
+    assert.equal(C.weather(C.find('port1065')), null);
+    assert.match(text(C.detailHtml(C.find('port1065'), nameOf)), /최신 날씨 예보가 없습니다/);
+    box.fetch = async () => ({ ok: false, status: 404 });
+    box.at = at;
+    box.console = { error() {} };
+    await C.loadWeather();
+    assert.ok(C.weather(C.find('port1065')), 'a failed reload keeps the copy it has');
+    box.fetch = real;
+    vm.runInContext('Date = RealDate;', box);
 });
 
 // ---- the real page ------------------------------------------------------
@@ -130,6 +163,7 @@ for (const [width, height] of [[1280, 860], [390, 844], [320, 700]]) {
         await shot('india');
         await press('[data-rm-wport="port777"]');
         assert.equal(await page.locator('.rm-detail h3').textContent(), '문드라');
+        assert.equal(await page.locator('[data-rm-cweather]').count(), 1);
         assert.equal(await layer('resource-monitor-lanes'), 0);
         await shot('mundra');
         await press('[data-rm-wx-back]');

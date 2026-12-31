@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Representative mineral rail routes of China, Mongolia, Australia and Brazil.
+"""Representative mineral rail routes of China, Mongolia, Australia, Brazil and
+across the borders of Eurasia, and inside the former Soviet Union.
 
 Everything is done by rail_africa.py: the same rules for owners and articles,
 the same way of following Natural Earth's tracks. This file only names the
 routes. Owners, funders and articles are written by hand in
-rail_asia_oceania_inputs.json and rail_brazil_inputs.json.
+rail_<region>_inputs.json.
 
 A line that ends at a border or an inland town has no PortWatch port: `port`
 is None, and `end_town` is Natural Earth's town when it has one.
 
-    python rail_regions.py --cache DIR [--region asia_oceania|brazil]
+    python rail_regions.py --cache DIR [--region asia_oceania|brazil|eurasia|cis]
 """
 import argparse
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 from rail_africa import publish
 
 HERE = Path(__file__).parent
+UNSURE_ROUTE = "이 광산의 물량이 이 길로 가는지는 확인하지 못함"
 
 ASIA_OCEANIA = [
     {"key": "chn-daqin", "group": "cn", "name_ko": "다퉁 → 친황다오", "via_ko": "다친선", "countries": ["CHN"], "commodities": ["coal"],
@@ -61,10 +63,78 @@ BRAZIL = [
     {"key": "bra-minas-itaguai", "group": "br-southeast", "name_ko": "미나스제라이스 → 이타과이(세페치바)", "via_ko": "MRS 철도, 볼타헤돈다 경유", "countries": ["BRA"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000128830", "start_ko": "카자지페드라 광산", "rule_ko": "이타과이항으로 광석을 보낸다고 회사가 공시한 광산", "via": ["Barra Mansa"], "until": ("Volta Redonda", "Nova Iguacu", "Duque de Caxias"), "port": "port2045", "port_ko": "이타과이"},
 ]
+EURASIA = [
+    {"key": "rus-chn-manzhouli-coal", "group": "eu-rus", "name_ko": "쿠즈바스 → 자바이칼스크 → 만저우리", "via_ko": "시베리아 횡단철도·치타 경유", "countries": ["RUS", "CHN"], "commodities": ["coal"],
+     "start": "gem-gcmt:M0772", "start_ko": "쿠즈바스(바차츠키 탄광)", "rule_ko": f"러시아 노선과 같은 쿠즈바스의 큰 탄광. {UNSURE_ROUTE}", "via": ["Achinsk", "Krasnoyarsk", "Tayshet", "Irkutsk", "Chita"], "port": None, "end_town": "Manzhouli", "port_ko": "만저우리(중국 국경)"},
+    {"key": "rus-chn-suifenhe-coal", "group": "eu-rus", "name_ko": "남야쿠티아 → 그로데코보 → 쑤이펀허 → 무단장", "via_ko": "BAM·하바롭스크·우수리스크 경유", "countries": ["RUS", "CHN"], "commodities": ["coal"],
+     "start": "gem-gcmt:M1265", "start_ko": "이나글린스카야 탄광(야쿠티아)", "rule_ko": f"네륜그리 일대에서 최근 생산량이 가장 큰 탄광. {UNSURE_ROUTE}", "via": ["Tynda", "Komsomolsk na Amure", "Khabarovsk", "Ussuriysk"], "port": None, "end_town": "Mudangiang", "port_ko": "무단장(헤이룽장성)"},
+    {"key": "rus-chn-tongjiang-iron", "group": "eu-rus", "name_ko": "킴칸 → 니즈넬레닌스코예 → 퉁장", "via_ko": "아무르강 철도 다리", "countries": ["RUS", "CHN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000129477", "start_ko": "킴칸 광산", "rule_ko": "아무르강 다리로 중국에 철광석을 보낸다고 회사가 공시한 광산", "via": [], "port": None, "end_town": "Fujin", "port_ko": "푸진(헤이룽장성)"},
+    {"key": "rus-chn-manzhouli-ore", "group": "eu-rus", "name_ko": "비스트린스키 → 자바이칼스크 → 만저우리", "via_ko": "보르자 경유", "countries": ["RUS", "CHN"], "commodities": ["copper", "iron_ore"],
+     "start": "icmm:ICMM08053", "start_ko": "비스트린스키 광산(자바이칼)", "rule_ko": f"구리·철광석 정광을 중국에 팔아 온 광산. {UNSURE_ROUTE}", "via": [], "port": None, "end_town": "Manzhouli", "port_ko": "만저우리(중국 국경)"},
+    {"key": "kaz-chn-aktogay", "group": "eu-kaz", "name_ko": "악토가이 → 도스티크 → 아라산커우 → 우루무치", "via_ko": "카자흐스탄·중국 국경 도스티크", "countries": ["KAZ", "CHN"], "commodities": ["copper"],
+     "start": "icmm:ICMM07909", "start_ko": "악토가이 광산", "rule_ko": "철도로 이틀이면 아라산커우에 닿는다고 회사가 소개한 광산", "via": [], "port": None, "end_town": "Urumqi", "port_ko": "우루무치"},
+    {"key": "kaz-rus-ust-luga", "group": "eu-kaz", "name_ko": "슈바르콜 → 우스트루가", "via_ko": "페트로파블·예카테린부르크·볼로그다 경유", "countries": ["KAZ", "RUS"], "commodities": ["coal"],
+     "start": "gem-gcmt:M0722", "start_ko": "슈바르콜 탄광", "rule_ko": f"카자흐스탄의 수출 탄광 가운데 직접 고른 곳. {UNSURE_ROUTE}. 2026년 10~11월에는 발트해 항만으로 가는 수송 승인이 거의 끊겼다는 보도가 있음", "via": ["Petropavlovsk", "Yekaterinburg", "Perm", "Kirov", "Vologda", "Cherepovets", "Tikhvin", "Volkhov", "Gatchina"], "port": "port1095", "port_ko": "우스트루가"},
+    {"key": "mng-chn-khangi", "group": "eu-mng", "name_ko": "타반톨고이 → 준바얀 → 항기 → 만달", "via_ko": "타반톨고이~준바얀, 준바얀~항기 선", "countries": ["MNG", "CHN"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0736", "start_ko": "타반톨고이 탄광", "rule_ko": f"이 철도의 서쪽 끝에 있는 탄광. {UNSURE_ROUTE}", "via": [], "port": None, "port_ko": "항기(중국 국경)"},
+    {"key": "mng-chn-erenhot-iron", "group": "eu-mng", "name_ko": "다르항 → 자민우드 → 얼롄", "via_ko": "몽골 종단철도, 울란바토르 경유", "countries": ["MNG", "CHN"], "commodities": ["iron_ore"],
+     "start": "gem-giomt:P100000129321", "start_ko": "투무르테이 광산", "rule_ko": f"다르항 일대에서 가동 중이고 위치가 정확한 철광석 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}", "via": ["Ulaanbaatar", "Buyant-Uhaa"], "port": None, "end_town": "Erenhot", "port_ko": "얼롄(중국 국경)"},
+    {"key": "pak-karachi-sahiwal", "group": "eu-pak", "name_ko": "카라치항 → 사히왈 석탄발전소", "via_ko": "수쿠르·물탄 경유(ML-1)", "countries": ["PAK"], "commodities": ["coal"],
+     "start": "Karachi", "start_ko": "카라치", "rule_ko": "수입 석탄을 항만에서 발전소로 나르는 노선이라 출발점이 항만 도시임", "via": ["Sukkur", "Multan"], "port": None, "end_town": "Sahiwal", "port_ko": "사히왈"},
+    {"key": "pak-thar-karachi", "group": "eu-pak", "name_ko": "타르 탄전 → 카라치·포트카심", "via_ko": "미르푸르카스·하이데라바드 경유. 탄전 연결선은 공사 중", "countries": ["PAK"], "commodities": ["coal"],
+     "start": "gem-gcmt:M6768", "start_ko": "타르 2광구 탄광", "rule_ko": "타르 탄전에서 가동 중이고 위치가 정확한 탄광. 탄전과 기존 철도를 잇는 선은 2026년 7월 현재 공사 중이라 아직 석탄이 다니지 않음", "via": ["Hyderabad"], "port": "port775", "port_ko": "포트카심"},
+    {"key": "pak-reko-diq-karachi", "group": "eu-pak", "name_ko": "레코디크 → 퀘타 → 카라치", "via_ko": "ML-3 개량 계획, 수쿠르 경유", "countries": ["PAK"], "commodities": ["copper"],
+     "start": "icmm:ICMM08727", "start_ko": "레코디크 광산", "rule_ko": "2028년 생산을 목표로 하는 광산이라 아직 구리가 다니지 않음. 기존 철도를 고쳐 잇는 계획", "via": ["Quetta", "Sukkur"], "port": "port543", "port_ko": "카라치"},
+    {"key": "pak-chn-khunjerab", "group": "eu-pak", "name_ko": "하벨리안 → 쿤자랍 → 카슈가르(계획)", "via_ko": "중국·파키스탄을 잇는 철도는 아직 없음", "countries": ["PAK", "CHN"], "commodities": ["coal", "copper"], "no_track": True,
+     "start": "Abbottabad", "start_ko": "하벨리안(아보타바드 부근)", "rule_ko": "지금 철도가 끝나는 곳. 여기서 중국 국경까지는 계획만 있음", "via": [], "port": None, "end_town": "Kashgar", "port_ko": "카슈가르(신장)"},
+    {"key": "lao-chn-kunming", "group": "eu-lao", "name_ko": "비엔티안 → 보텐 → 모한 → 쿤밍", "via_ko": "중국·라오스 철도", "countries": ["LAO", "CHN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "Vientiane", "start_ko": "비엔티안", "rule_ko": "라오스 철광석이 이 철도로 나간다는 보도가 있으나 싣는 역을 확인하지 못해 철도의 남쪽 끝 도시를 썼음", "via": [], "port": None, "end_town": "Kunming", "port_ko": "쿤밍"},
+]
+CIS = [
+    {"key": "kaz-rus-reftinskaya", "group": "cis-kaz", "name_ko": "에키바스투즈 → 레프틴스키 발전소(우랄)", "via_ko": "아스타나·페트로파블·쿠르간 경유", "countries": ["KAZ", "RUS"], "commodities": ["coal"],
+     "start": "gem-gcmt:M0717", "start_ko": "보가티르 탄광", "rule_ko": "에키바스투즈에서 생산량이 가장 큰 탄광. 레프틴스키 발전소는 이 탄전 석탄의 가장 큰 해외 고객으로 보도됨", "via": ["Astana", "Kokshetau", "Petropavlovsk", "Kurgan", "Kamensk Uralskiy"], "port": None, "end_town": "Asbest", "port_ko": "아스베스트(레프틴스키 발전소 부근)"},
+    {"key": "kaz-chn-rudny", "group": "cis-kaz", "name_ko": "루드니 → 아라산커우 → 우루무치", "via_ko": "아스타나·카라간다·도스티크 경유", "countries": ["KAZ", "CHN"], "commodities": ["iron_ore"],
+     "start": "gem-giomt:P100000128577", "start_ko": "소콜로프·사르바이 광산", "rule_ko": "러시아 판매를 멈춘 뒤 중국으로만 수출한다고 회사가 밝힌 광산. 2026년 초에는 러시아 제철소로 일부 다시 간다는 보도도 있음", "via": ["Tobol", "Esil", "Astana", "Qaraghandy", "Aqadyr", "Ayakoz"], "port": None, "end_town": "Urumqi", "port_ko": "우루무치"},
+    {"key": "kaz-chn-bozshakol", "group": "cis-kaz", "name_ko": "보즈샤콜 → 아라산커우 → 우루무치", "via_ko": "아스타나·카라간다·도스티크 경유", "countries": ["KAZ", "CHN"], "commodities": ["copper"],
+     "start": "icmm:ICMM08032", "start_ko": "보즈샤콜 광산", "rule_ko": "철도로 구리 정광을 고객에게 보낸다고 회사가 소개한 광산. 정광은 대부분 중국 제련소로 감", "via": ["Astana", "Qaraghandy"], "port": None, "end_town": "Urumqi", "port_ko": "우루무치"},
+    {"key": "kaz-uranium-aktau", "group": "cis-kaz", "name_ko": "자나타스 → 악타우항", "via_ko": "제즈카즈간~베이네우 선. 악타우에서 배로 카스피해를 건넘", "countries": ["KAZ"], "commodities": ["uranium_ore"], "no_track": True,
+     "start": None, "start_ko": "자나타스역", "rule_ko": "우라늄 컨테이너를 모아 악타우로 보낸다고 보도된 역. 광산마다 싣는 곳은 확인하지 못함", "via": [], "port": "port16", "port_ko": "악타우"},
+    {"key": "kaz-khromtau-aktobe", "group": "cis-kaz", "name_ko": "흐롬타우 → 악토베 합금철 공장", "via_ko": "칸디아가시 경유", "countries": ["KAZ"], "commodities": ["chromium"],
+     "start": "icmm:ICMM17476", "start_ko": "돈스코이 광산", "rule_ko": "악토베와 악수의 합금철 공장에 크롬 정광을 대는 광산. 정광이 철도로 가는지는 확인하지 못함", "via": [], "port": None, "end_town": "Aqtobe", "port_ko": "악토베"},
+    {"key": "uzb-tkm-almalyk", "group": "cis-ca", "name_ko": "알말리크 → 투르크멘바시항", "via_ko": "사마르칸트·부하라·아시가바트 경유. 여기서 배로 카스피해를 건넘", "countries": ["UZB", "TKM"], "commodities": ["copper"], "no_track": True,
+     "start": "icmm:ICMM13285", "start_ko": "알말리크 선광장", "rule_ko": "2022년 12월 이 길로 유럽에 구리 정광을 처음 보낸 곳. 지금도 이 길을 쓰는지는 확인하지 못함", "via": [], "port": "port1330", "port_ko": "투르크멘바시"},
+    {"key": "uzb-rus-navoi", "group": "cis-ca", "name_ko": "나보이 → 상트페테르부르크", "via_ko": "타슈켄트·아랄·오렌부르크·사마라 경유", "countries": ["UZB", "KAZ", "RUS"], "commodities": ["uranium_ore"],
+     "start": "Navoi", "start_ko": "나보이", "rule_ko": "우라늄을 열차로 카자흐스탄과 러시아를 지나 상트페테르부르크항으로 보낸다고 회사 채권 자료에 나온 곳. 거쳐 가는 도시는 확인하지 못해 간선을 따름", "via": ["Tashkent", "Shymkent", "Turkistan", "Aral", "Aqtobe", "Orenburg", "Samara", "Ryazan", "Tver"], "port": "port1150", "port_ko": "상트페테르부르크"},
+    {"key": "tjk-uzb-coal", "group": "cis-ca", "name_ko": "두샨베 → 데나우 → 테르메즈", "via_ko": "두샨베 서쪽 국경 경유", "countries": ["TJK", "UZB"], "commodities": ["coal"],
+     "start": "Dushanbe", "start_ko": "두샨베", "rule_ko": "타지키스탄 석탄은 거의 모두 우즈베키스탄이 사지만, 싣는 역을 확인하지 못해 철도가 있는 가장 가까운 대도시를 썼음", "via": ["Denow"], "port": None, "end_town": "Termiz", "port_ko": "테르메즈"},
+    {"key": "kgz-kara-keche", "group": "cis-ca", "name_ko": "카라케체 → 코치코르 → 비슈케크", "via_ko": "발릭치 경유. 카라케체~코치코르는 아직 철도가 없음", "countries": ["KGZ"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M1413", "start_ko": "카라케체 탄광", "rule_ko": "코치코르역에서 비슈케크 발전소로 가는 석탄을 싣는 탄광. 발릭치~코치코르 구간은 2026년 7월에 완공된 것으로 보도됨", "via": [], "port": None, "end_town": "Bishkek", "port_ko": "비슈케크"},
+    {"key": "chn-kgz-uzb", "group": "cis-ca", "name_ko": "카슈가르 → 토루가르트 → 잘랄아바트 → 안디잔(공사 중)", "via_ko": "중국·키르기스스탄·우즈베키스탄 철도", "countries": ["CHN", "KGZ", "UZB"], "commodities": ["coal", "copper"], "no_track": True,
+     "start": "Kashgar", "start_ko": "카슈가르", "rule_ko": "2024년 12월 착공한 철도. 개통 목표는 2031년으로 보도됐고 더 늦어진다는 보도도 있음. 아직 화물이 다니지 않음", "via": [], "port": None, "end_town": "Andijon", "port_ko": "안디잔"},
+    {"key": "aze-geo-poti", "group": "cis-cau", "name_ko": "바쿠 → 트빌리시 → 포티항", "via_ko": "간자·트빌리시 경유. 카스피해를 건넌 화물이 이어 타는 길", "countries": ["AZE", "GEO"], "commodities": ["uranium_ore", "copper"],
+     "start": "Baku", "start_ko": "바쿠", "rule_ko": "카자흐스탄 우라늄과 우즈베키스탄 구리 정광이 배에서 내려 철도로 갈아타는 곳", "via": ["Ganca", "Tbilisi"], "port": "port1016", "port_ko": "포티"},
+    {"key": "geo-madneuli-poti", "group": "cis-cau", "name_ko": "카즈레티 → 포티항", "via_ko": "마르네울리·트빌리시 경유", "countries": ["GEO"], "commodities": ["copper"],
+     "start": "icmm:ICMM05876", "start_ko": "마드네울리 광산", "rule_ko": "조지아산 구리 정광이 철도로 포티항에 왔다고 항만이 알린 기사와 같은 품목의 주요 광산", "via": ["Tbilisi"], "port": "port1016", "port_ko": "포티"},
+    {"key": "geo-chiatura-poti", "group": "cis-cau", "name_ko": "치아투라 → 제스타포니 → 포티항", "via_ko": "제스타포니 합금철 공장 경유", "countries": ["GEO"], "commodities": ["manganese"], "no_track": True,
+     "start": None, "start_ko": "치아투라역", "rule_ko": "망간 광산 도시의 철도역. 2024년 11월부터 갱내 채굴이 멈춘 것으로 보도돼 지금 광석이 다니는지는 확인하지 못함", "via": [], "port": "port1016", "port_ko": "포티"},
+    {"key": "blr-rus-ust-luga", "group": "cis-west", "name_ko": "솔리고르스크 → 우스트루가항", "via_ko": "오르샤·비쳅스크·루가 경유", "countries": ["BLR", "RUS"], "commodities": ["potash"], "no_track": True,
+     "start": None, "start_ko": "솔리고르스크역", "rule_ko": "칼륨 광산 도시의 철도역. 벨라루스 칼륨비료를 러시아 항만에서 싣는다는 보도가 있음", "via": [], "port": "port1095", "port_ko": "우스트루가"},
+    {"key": "ukr-chop", "group": "cis-west", "name_ko": "크리비리흐 → 르비우 → 우주호로드(슬로바키아 국경)", "via_ko": "테르노필·르비우 경유", "countries": ["UKR"], "commodities": ["iron_ore"],
+     "start": "gem-giomt:P100000129374", "start_ko": "북부 광산(크리비리흐)", "rule_ko": f"크리비리흐에서 위치가 정확한 수출 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}. 2026년 12월 이 국경으로 가는 광석 수송이 한때 제한된 것으로 보도됨", "via": ["Ternopil", "Lvov"], "port": None, "end_town": "Uzhgorod", "port_ko": "우주호로드(슬로바키아 국경)"},
+    {"key": "ukr-izov", "group": "cis-west", "name_ko": "크리비리흐 → 코벨(폴란드 국경 방면)", "via_ko": "지토미르 경유. 폴란드행 광석은 코벨을 지나 이조우 국경으로 감", "countries": ["UKR"], "commodities": ["iron_ore"],
+     "start": "gem-giomt:P100000129375", "start_ko": "중부 광산(크리비리흐)", "rule_ko": f"크리비리흐에서 위치가 정확한 수출 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}", "via": ["Zhytomyr"], "port": None, "end_town": "Kovel", "port_ko": "코벨"},
+    {"key": "ukr-pivdennyi", "group": "cis-west", "name_ko": "폴타바 광산 → 피우덴니항", "via_ko": "크레멘추크 경유", "countries": ["UKR"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128675", "start_ko": "폴타바 광산(페렉스포)", "rule_ko": "흑해 항만과 철도로 펠릿을 수출하는 광산. 2025년 12월부터 흑해 수출이 막혀 서쪽 국경 철도로 돌렸다고 회사가 밝힘", "via": [], "port": "port1419", "port_ko": "피우덴니"},
+]
 REGIONS = {
     "asia_oceania": {"routes": ASIA_OCEANIA, "box": (87.0, -45.0, 154.0, 54.0),
                      "groups": {"cn": "중국", "mn": "몽골", "au-pilbara": "호주 필바라", "au-qld": "호주 퀸즐랜드", "au-nsw": "호주 뉴사우스웨일스"}},
     "brazil": {"routes": BRAZIL, "box": (-60.0, -34.0, -34.0, 6.0), "groups": {"br-north": "브라질 북부", "br-southeast": "브라질 남동부"}},
+    "eurasia": {"routes": EURASIA, "box": (25.0, 5.0, 150.0, 70.0),
+                "groups": {"eu-rus": "러시아–중국", "eu-kaz": "카자흐스탄 연결", "eu-mng": "몽골–중국", "eu-pak": "파키스탄", "eu-lao": "라오스–중국"}},
+    "cis": {"routes": CIS, "box": (20.0, 34.0, 100.0, 65.0),
+            "groups": {"cis-kaz": "카자흐스탄", "cis-ca": "중앙아시아", "cis-cau": "캅카스", "cis-west": "벨라루스·우크라이나"}},
 }
 
 

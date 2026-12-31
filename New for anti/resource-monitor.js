@@ -513,7 +513,8 @@
     const provincesOn = () => !!(ui.iso && R && (ui.showProvinces || (ui.byRegion && G?.enabled(ui.iso))));
     const provincesReady = () => { if (ui.host.isActive() && ui.iso) { if (ui.byRegion) { ui.keepScroll = true; renderPanel(); } ui.host.updateLayers(layers()); renderLegend(); } };
     const provinceHtml = (info) => regionsOn() ? G.tooltip(ui.iso, info, regionGroups()) : R.tooltip(info, powerOn() ? null : facilitiesFor(ui.iso).filter(isDrawable).filter((f) => passFilter(f)));
-    const railApplies = () => !!ui.iso && T.applies(ui.iso, ui.commodity) && ui.view === 'facilities' && ui.tab === 'facilities';
+    const railGoods = () => (ui.allInCountry ? null : ui.commodity); // null: whatever the country's railways carry
+    const railApplies = () => !!ui.iso && T.applies(ui.iso, railGoods()) && ui.view === 'facilities' && ui.tab === 'facilities';
     const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     const wxSegment = () => ['weather', 'container'].includes(ui.view) ? ui.view : ui.view === 'ports' ? ui.riskSeg : ui.commodity;
@@ -601,7 +602,7 @@
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
-        if (railOn()) out.push(...T.layers(h, { iso: ui.iso, commodity: ui.commodity, route: ui.railKey, onReady: pipesReady }));
+        if (railOn()) out.push(...T.layers(h, { iso: ui.iso, commodity: railGoods(), route: ui.railKey, onReady: pipesReady }));
         if (!ui.iso && ['facilities', 'power', 'ports', 'weather', 'container', 'risk'].includes(ui.view)) return [...out, ...worldLayers(h)];
         if (powerOn()) {
             const base = W.layers(h, { iso: ui.iso, commodity: 'all', id: ui.powerId, hover: ui.hoverId });
@@ -1217,7 +1218,8 @@
                 <label class="rm-toggle"><input type="checkbox" data-rm-all ${ui.allInCountry ? 'checked' : ''}> 이 나라 전체 품목 시설 보기</label>
                 ${!(ui.byRegion && G?.enabled(iso)) && R && (R.ready(iso) || !R.settled(iso)) ? `<label class="rm-toggle"><input type="checkbox" data-rm-provinces ${ui.showProvinces ? 'checked' : ''}> 도·주 경계 표시 <span class="rm-dim">가리키거나 누르면 이름과 시설 수</span></label>` : ''}
                 ${!prospects && P.applies(ui.commodity) ? `<label class="rm-toggle"><input type="checkbox" data-rm-pipes ${ui.showPipes ? 'checked' : ''}> 파이프라인 함께 보기</label>` : ''}
-                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, ui.commodity) ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml(iso, ui.commodity)}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
+                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, railGoods()) ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml(iso, railGoods())}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
+                ${!prospects && !railApplies() && T.applies(iso, null) ? '<p class="rm-small rm-dim">이 품목의 철도 노선은 없습니다. 위의 ‘이 나라 전체 품목 시설 보기’를 켜면 다른 품목의 철도 노선이 나옵니다.</p>' : ''}
                 ${prospects ? '' : `<label class="rm-toggle"><input type="checkbox" data-rm-ports ${X.portsFor(iso, ui.commodity).length ? (ui.showPorts ? 'checked' : '') : 'disabled'}> 수출 항만 표시 <span class="rm-dim">${X.portsFor(iso, ui.commodity).length ? `${X.portsFor(iso, ui.commodity).length}곳 · 누르면 가까운 시설` : X.portsReady() ? '이 나라 자료 미확보' : '불러오는 중'}</span></label>`}
                 ${list.length ? `
                 ${prospects ? '' : `<p class="rm-small rm-typeline">${typeLine}</p>
@@ -1426,7 +1428,7 @@
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
                 ${pipesOn() ? P.legendHtml(ui.commodity) : ''}
-                ${railOn() ? T.legendHtml(ui.iso, ui.commodity) : ''}
+                ${railOn() ? T.legendHtml(ui.iso, railGoods()) : ''}
                 ${ui.showPorts && X.portsFor(ui.iso, ui.commodity).length ? `<span><i class="rm-dot rm-dot-port"></i>${X.segmentsFor(ui.iso, ui.commodity).length ? '선적 항만(크기 = 추정 선적량)' : '수출 항만(크기 = 항만 전체 수출)'}</span>` : ''}
                 ${ui.tab === 'exports' && X.lanesFor(ui.iso, segmentNow()).length ? '<span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span>' : ''}
                 ${ui.showAreas && X.isEnergy(ui.commodity) && X.areasFor(manifest, ui.iso).some((x) => x.geometry) ? '<span><i class="rm-sw rm-sw-area"></i>공동개발·입찰 구역(참고용 경계)</span>' : ''}
@@ -2240,6 +2242,10 @@
     const refreshWeather = async () => {
         if (lastWeatherHour === X.wxHour() || !ui.host?.isActive()) return;
         lastWeatherHour = X.wxHour();
+        if (ui.view === 'container') {
+            await C.loadWeather();
+            if (ui.host?.isActive() && ui.view === 'container') { ui.keepScroll = true; redraw(); }
+        }
         if (X.peek('port_weather_v1.json') === undefined) return;
         await X.reloadWeather();
         if (ui.host?.isActive() && X.wxEnabled(wxSegment())) { ui.keepScroll = true; redraw(); }

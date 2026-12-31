@@ -1160,6 +1160,7 @@
     const regionalNote = r => {
         if (!regionalLive(r)) return '';
         if (r.kind==='geraldton') return '정박 '+esc(r.anchor)+'척 · 철광석 '+esc(r.ore)+'척';
+        if (r.kind==='qships') return '벌크선 정박 '+esc(r.anchor)+'척';
         if (r.kind==='southern') return '벌크선 정박 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
         if (r.kind==='santos' && berthWindows(r).length) return '산투스 접안 예정표';
         if (r.kind==='inaport') return '7일간 국제항로 출항 '+esc(r.n)+'건';
@@ -1172,7 +1173,7 @@
         if (!r) return '';
         const live=regionalLive(r);
         const time=t=>sourceTime(new Date(t*1000).toISOString()).slice(5);
-        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
+        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|qships\.tmr\.qld\.gov\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
             ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
         let title=regionalNote(r), body;
         if (r.kind==='geraldton') {
@@ -1180,6 +1181,13 @@
             body='Mid West Ports · 원문 갱신 '+sourceTime(r.observed)+'<br>재항 확인 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
                 (r.unidentified?'<br>선박번호 미기재 재항 '+esc(r.unidentified)+'행은 제외':'')+
                 '<br>정박 중 철광석 '+esc(r.ore)+'척 · 밀 '+esc(r.wheat)+'척<br>정박 사유와 실제 대기시간은 미확인입니다.';
+        } else if (r.kind==='qships') {
+            title ||= '퀸즐랜드 재항 명단';
+            body='퀸즐랜드 해사안전청 QSHIPS · 명단 기준 '+sourceTime(r.observed)+
+                '<br>벌크선 정박 '+esc(r.anchor)+'척 · 접안 '+esc(r.inside)+'척'+
+                (r.unknown?'<br>선종을 확인하지 못한 정박선 '+esc(r.unknown)+'척은 제외':'')+
+                (r.elapsed!=null?'<br>정박 중인 벌크선의 도착 후 경과 중앙값 '+esc(r.elapsed)+'일':'')+
+                '<br>정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다.';
         } else if (r.kind==='southern') {
             title ||= '서호주 벌크선 일정';
             const due=r.due.filter(t=>t*1000>=Date.now() && t*1000<Date.now()+7*86400000);
@@ -1650,6 +1658,37 @@
                 <small>반복 확인한 시각 기준입니다. 관측 사이에 이동했을 수 있습니다.</small>`:''}
             </section>`;
     };
+    // Who counted the ships and when, next to the count itself.
+    const QUEUE_HOSTS = {
+        'qships.tmr.qld.gov.au':'퀸즐랜드 해사안전청 QSHIPS', 'coal.mysteel.com':'마이스틸 석탄 일보',
+        'paradipport.gov.in':'파라디프 항만청 일보', 'puertobahiablanca.com':'바이아블랑카 항만 정박 명단',
+        'www.portodesantos.com.br':'산투스 항만청 정박 명단', 'www.appaweb.appa.pr.gov.br':'파라나과 항만청 선박 명단',
+        'www.southernports.com.au':'Southern Ports 선박 일정', 'www.midwestports.com.au':'Mid West Ports 선박 명단',
+        'africaports.co.za':'Africa Ports 선박 명단', 'www.digitraffic.fi':'Fintraffic AIS'
+    };
+    const queueSource = s => {
+        const q=s.queue;
+        if (!q) return '';
+        const feed=s.report || s.bulletin || [s.lineup,s.movements,s.regional].find(x=>x?.anchor!=null) || (s.aisSource && s.radar);
+        if (!feed) return '';
+        const url=feed===s.report ? 'https://coal.mysteel.com/a/'+feed.ref+'.html' :
+            feed===s.radar ? 'https://www.digitraffic.fi/en/marine-traffic/' : feed.url;
+        const host=/^https:\/\/([a-z0-9.-]+)\//.exec(url||'')?.[1], name=QUEUE_HOSTS[host];
+        if (!name) return '';
+        const ago=stamp=>{
+            const h=Math.floor((Date.now()-Date.parse(stamp))/3600000);
+            return !(h>=0)?'':h<1?' (1시간 이내)':h<48?' ('+h+'시간 전)':' ('+Math.floor(h/24)+'일 전)';
+        };
+        const stamp=feed.observed || (feed===s.radar && feed.at);
+        const when=stamp ? '자료 기준 <b>'+sourceTime(stamp)+'</b>'+ago(stamp) :
+            feed.day ? '자료 기준일 <b>'+esc(feed.day)+'</b>' : '원문에 기준 시각 없음';
+        const kept=q.latest && q.fixedAt && q.latest.count!==q.count ?
+            '<br>기준 관측 '+esc(q.count)+'척은 '+sourceTime(q.fixedAt)+' 집계 · 최근 '+esc(q.latest.count)+'척' : '';
+        return '<div class="rm-wx-src rm-queue-src"><span>척수 출처</span><a href="'+esc(url)+'" target="_blank" rel="noopener">'+name+' ↗</a>'+
+            '<small>'+when+(queueObserved(s)?'':' · 과거 기록')+
+            (feed.at && feed!==s.radar?'<br>'+(feed.fallback?'갱신 실패 · 이전 수집 ':'수집 ')+sourceTime(feed.at)+(stamp || feed.day?'':ago(feed.at)):'')+
+            (feed===s.report?' · 원문 확인 후 반영':' · 매일 오전 갱신')+kept+'</small></div>';
+    };
     const queuePanel = s => {
         const q=s.queue, g=queueGrade(s), live=queueObserved(s);
         const history=live ? (q.samples||[]).filter(x=>x[0]<=q.day && Number.isInteger(x[1])).slice(-10) : [];
@@ -1681,6 +1720,7 @@
             ${g && q.cuts?`<div class="rm-cut-row">${[1,2,3,4,5].map(i=>'<span data-grade="'+i+'" class="rm-pressure'+(g===i?' rm-current':'')+'">'+pressureNames[i]+'</span>').join('')}</div>
                  <small>혼잡 ${esc(q.cuts[2])}척부터 · 심각 ${esc(q.cuts[3])}척부터</small>`:''}
             ${live && !g && q.n<30?`<progress value="${q.n}" max="30" aria-label="혼잡도 비교 표본"></progress><small>최소 ${30-q.n}일 추가 관측 필요</small>`:''}
+            ${queueSource(s)}
             ${activityChart}
             ${horizons?`<div class="rm-audit-strip"><b>혼잡도 전망</b><div>${horizons}</div>
                 <small>검증 표본은 기간별 최소 30건입니다. 항만별 조건은 아래 산정 근거에서 확인하세요.</small></div>`:''}

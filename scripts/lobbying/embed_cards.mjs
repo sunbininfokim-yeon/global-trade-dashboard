@@ -316,6 +316,9 @@ export async function write(db, cards, since, key, { deadline = Infinity, starte
       else {
         await upsertCards(rpc, batch.map(({ embed_text, record_at, ...card }) => card), wait);
         cardsWritten += batch.length;
+        // Bill <-> filing amounts follow the same records (lobby_bill_money).
+        const ids = [...new Set(batch.filter(c => c.source === 'lda' && c.record_id).map(c => c.record_id))];
+        for (let k = 0; k < ids.length; k += 100) await rpc('lobby_refresh_bill_filings', { p_record_ids: ids.slice(k, k + 100) });
       }
       cursor = await saveCursor(rpc, batch, cursor, source);
       if (pauseMs && i + 500 < cards.length) await wait(pauseMs);
