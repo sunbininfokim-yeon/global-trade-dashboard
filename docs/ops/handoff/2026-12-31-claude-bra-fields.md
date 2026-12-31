@@ -1,6 +1,6 @@
 # 브라질 유·가스전 (2026-12-31)
 
-브랜치 `claude/bra-fields`. 병합 순서는 #1643 → #1645 → #1649 → 이 PR.
+브랜치 `claude/bra-fields`. #1643, #1645, #1649 다음이며 셋은 병합됐다.
 
 - 대조 결과는 `scripts/resource_monitor/review/br_anp_diff.md`, 자료는 `public/data/br_fields_anp.json`, 생성 코드는 `br_anp.py`.
 - Global Energy Monitor의 2024년 생산량은 144개가 ANP와 다르고, 그중 141개는 똑같이 5.17% 크다. 화면은 ANP 값을 앞세우고 이유를 적는다.
