@@ -122,3 +122,17 @@ python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --r
 - 육상 등록부에는 상태가 없다. 최근 12개월 안에 생산했으면 생산 중으로 적고 `stage_from`으로 표시한다.
 - NSTA의 `Offshore fields in production` 엑셀은 등록부가 생산 종료로 적은 곳(Hewett, Tern 등)도 담고 있어 쓰지 않는다.
 - 위치 8곳과 육상·해상 구분 10곳은 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
+- 화면은 `resource-monitor-fields.js`가 노르웨이, 영국 등 여러 나라를 함께 그린다. 나라를 더할 때는 `COUNTRIES`에 넣고 그 나라 원본의 뜻에 맞는 상세 화면을 만든다. 나라마다 단계 기준일, 생산량의 뜻과 단위가 달라 합치거나 순위를 매기지 않는다.
+
+## 호주 유·가스전
+
+`../au_fields.py`가 퀸즐랜드·서호주 정부와 호주 연방 자료를 받아 `public/data/au_fields_official.json`으로 만든다. 결과는 `../review/au_fields_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/au_fields.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 주마다 뜻과 단위가 달라 합치지 않는다. 기록마다 `agency`가 있다.
+- 퀸즐랜드는 2024년 이후 보고가 빠진 유전이 많다. 보고가 없다고 생산이 끝났다고 보지 않는다. 최근 1년 안에 보고가 있을 때만 단계를 정한다.
+- 서호주 등록부는 2019년 4월 추출본이라 Global Energy Monitor의 단계를 바꾸지 않는다.
+- 빅토리아, 남호주, 노던준주의 유전 파일은 받지 못했다.

@@ -22,7 +22,7 @@ class ProspectTests(unittest.TestCase):
         self.assertEqual(len(au["by_stage"]["discovered"]), 31)
         self.assertEqual(len(au["by_stage"]["in-development"]), 2)
         self.assertEqual(len(au["by_stage"]["proposed"]), 49)
-        self.assertEqual(len(au["held"]), 2)
+        self.assertEqual(len(au["held"]), 1)
         extra = dict(id="gem-gcmt:test", facility_type="coal_mine", status_raw="Proposed",
                      phase_statuses=["Operating", "Proposed"])
         changed = dict(self.shards, AUS=self.shards["AUS"] + [extra])

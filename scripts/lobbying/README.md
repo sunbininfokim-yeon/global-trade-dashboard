@@ -10,7 +10,7 @@ confirmed policy links have separate completeness states.
 - FARA daily bulk: Registrants, ForeignPrincipals, ShortForms, RegistrantDocs.
 - LDA official filings REST API: year-by-year historical collection and a separate posted-date refresh.
 - Supabase `lobby_records`: official metadata/raw JSON, current text and source identities.
-- `lobby_record_versions`: immutable observed metadata and PDF text revisions.
+- `lobby_record_versions`: superseded metadata payloads and PDF text revisions (the current payload is only in `lobby_records`).
 - `lobby_activities`: LDA issue blocks, not individual meetings.
 - `lobby_policy_links`: explicit references, with unresolved Congress kept ambiguous.
 - `lobby_sync_state`: durable per-stream cursor, lease, expected inventory and failures.
