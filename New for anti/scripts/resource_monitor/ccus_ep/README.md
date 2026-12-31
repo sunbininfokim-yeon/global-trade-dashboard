@@ -112,12 +112,13 @@ python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더
 
 ## 영국 유·가스전
 
-`../uk_nsta.py`가 NSTA의 개발 승인 목록과 생산 목록을 받아 `public/data/uk_fields_nsta.json`으로 만든다. 이름으로만 연결하고, 표기가 다른 곳은 `REVIEWED`에 적는다. 결과는 `../review/uk_nsta_diff.md`에 있다.
+`../uk_nsta.py`가 NSTA의 유전 등록부(경계, 상태, 발견과 생산 개시 월), 1975년부터의 월별 생산량, 개발 승인 목록을 받아 `public/data/uk_fields_nsta.json`으로 만든다. 이름으로만 연결하고, 표기가 다르거나 한 유전의 일부인 곳은 `REVIEWED`에 적는다. 결과는 `../review/uk_nsta_diff.md`에 있다.
 
 ```sh
 python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --refresh
 ```
 
-- 두 목록은 해상만 다루고 좌표, 생산량, 매장량이 없다. 그 자료가 있는 NSTA 공개 자료 사이트는 이 환경에서 막혀 있다.
-- 생산 목록에 없다고 폐쇄로 적지 않는다. 목록에는 다른 자료가 끝났다고 보는 곳도 들어 있다.
-- 위치 8곳과 육상·해상 구분 9곳은 NSTA 시추공 등록부와 승인 목록으로 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
+- 생산량은 NSTA 단위(원유·콘덴세이트 m³, 가스 천 Sm³) 그대로 둔다. NSTA가 비운 달은 0이 아니라 null이다.
+- 육상 등록부에는 상태가 없다. 최근 12개월 안에 생산했으면 생산 중으로 적고 `stage_from`으로 표시한다.
+- NSTA의 `Offshore fields in production` 엑셀은 등록부가 생산 종료로 적은 곳(Hewett, Tern 등)도 담고 있어 쓰지 않는다.
+- 위치 8곳과 육상·해상 구분 10곳은 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.

@@ -46,7 +46,7 @@ UK = {
                                     point=(0.95489, 60.66497), well="2/15-1"),
 }
 
-# GEM's onshore/offshore against NSTA: a block in the offshore consent list, or a well of that name registered landward.
+# GEM's onshore/offshore against NSTA: a block in the offshore consent list, or a well or field of that name registered landward.
 SETTING = {
     "gem-goget:L100000301942": ("onshore", "offshore", "43/19"),
     "gem-goget:L100000301975": ("onshore", "offshore", "110/2b"),  # Dalton
@@ -55,6 +55,7 @@ SETTING = {
     "gem-goget:L100000302129": ("onshore", "offshore", "49/5"),  # Markham
     "gem-goget:L100000302125": ("offshore", "onshore", "MALTON 1"),
     "gem-goget:L100000302092": ("offshore", "onshore", "KIRKLEATHAM 1"),
+    "gem-goget:L100000302093": ("offshore", "onshore", "KIRKLINGTON"),
     "gem-goget:L100000302204": ("offshore", "onshore", "SOUTH LEVERTON 1"),
     "gem-goget:L100000302239": ("offshore", "onshore", "WADDOCK CROSS 1"),
 }

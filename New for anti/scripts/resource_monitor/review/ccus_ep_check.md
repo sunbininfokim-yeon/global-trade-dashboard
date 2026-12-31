@@ -100,5 +100,3 @@
 |www.energy4climate.nrw|페이지가 없어짐|코베스트로 도르마겐|
 |www.eia.gov, eur-lex.europa.eu|사이트가 자동 접속 거절|EIA 기사, EU 위임규정|
 |www.sec.gov|자동 접속은 연락처를 밝혀야 함. 보내지 않음|Woodside·Suncor 공시(대체 원문)|
-|open-data-ukcs-transition.hub.arcgis.com|네트워크 허용 목록에 없음|영국 유·가스전 좌표와 생산량|
-|data.nstauthority.co.uk|서버에 연결되지 않음(502)|영국 유·가스전(옛 주소)|
