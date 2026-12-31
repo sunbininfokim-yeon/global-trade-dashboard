@@ -10,7 +10,8 @@
 //  - a port without lane data says so; no lane is guessed from distance;
 //  - PortWatch tonnes come from draught, for the whole port. They are never turned into TEU;
 //  - depth only: no container ship class is judged, there is no sourced class table;
-//  - port_weather_v1.json is about bulk terminals and is not used for these ports.
+//  - weather is values only (container_weather_v1.json). port_weather_v1.json judges bulk
+//    terminals and is not used; no official limit is confirmed for these container terminals.
 (() => {
     const X = window.ResourceMonitorDetail;
     const LIST = 'container_ports_v1.json';
@@ -35,8 +36,14 @@
     const LOCAL = ['IND', 'TUR'];
     let pick = 'all'; // all | trade id | iso:XXX
 
+    // Fetched apart from the other files: it is read again every hour, and the list works without it.
+    let wx = null;
+    const loadWeather = () => fetch('/public/data/container_weather_v1.json', { cache: 'no-cache' })
+        .then((r) => { if (!r.ok) throw new Error(`container weather ${r.status}`); return r.json(); })
+        .then((d) => { if (d.schema !== 'container_weather_v1') throw new Error('container weather schema'); wx = d; })
+        .catch((e) => { console.error('[ResourceMonitor]', e); }); // an older copy stays; weather() checks its age
     const FILES = [LIST, LANES, MIX, DETOUR];
-    const load = () => Promise.all([X.loadPorts(), X.loadAll(FILES)]);
+    const load = () => Promise.all([X.loadPorts(), X.loadAll(FILES), wx ? null : loadWeather()]);
     const settled = () => X.portsReady() && FILES.every((f) => X.peek(f) !== undefined);
     const ready = () => settled() && !!(X.peek(LIST) && X.allPorts().length);
 
@@ -119,7 +126,7 @@
     // ---- list -----------------------------------------------------------
     const chip = (id, label, n) => `<button type="button" class="ec-filter${pick === id ? ' is-on' : ''}" data-rm-cpick="${id}" aria-pressed="${pick === id}">${esc(label)}${n == null ? '' : `<span>${n}</span>`}</button>`;
     const rowHtml = (nameOf) => (p, i) => `<li><button type="button" class="ec-country" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${p.iso3}"><span class="rm-rank-n">${i + 1}</span>
-        <span class="ec-name">${esc(p.name)} ${tier(p)}<br><span class="rm-dim">${esc(nameOf(p.iso3))}${p.box ? ` · 수입 ${X.tons(p.box.import_t)} · 수출 ${X.tons(p.box.export_t)}` : ''}</span></span><span class="rm-count">${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></button></li>`;
+        <span class="ec-name">${esc(p.name)} ${tier(p)}<br><span class="rm-dim">${esc(nameOf(p.iso3))}${p.box ? ` · 수입 ${X.tons(p.box.import_t)} · 수출 ${X.tons(p.box.export_t)}` : ''}<br>${nowLine(p)}</span></span><span class="rm-count">${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></button></li>`;
     const group = (title, list, nameOf) => (list.length ? `<h4>${esc(title)} <span class="rm-tag">${list.length}곳</span></h4><ol class="rm-rank">${list.map(rowHtml(nameOf)).join('')}</ol>` : '');
     const laneList = (rows, limit = 10) => (rows.length ? `<ul class="rm-dest">${rows.slice(0, limit).map((l) => `<li><span class="rm-dest-h"><b>${esc(nodeKo(l.a))} ↔ ${esc(nodeKo(l.b))}</b><span>${X.tons(l.t)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, l.t / rows[0].t * 100).toFixed(1)}%"></i></span>
         <span class="rm-dim">약 ${num(l.distance_nm)}해리${l.corridors?.length ? ` · ${l.corridors.map((c) => esc(corridorKo(c))).join(', ')}` : ''}</span></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">항로 자료 없음</p>');
@@ -141,7 +148,7 @@
         return `<div class="ec-filters rm-types" role="group" aria-label="정기선 항로"><span class="rm-chip-l">항로</span>${chip('all', '전체')}${TRADES.map((x) => chip(x.id, x.label)).join('')}</div>
             <div class="ec-filters rm-types" role="group" aria-label="나라별 항만"><span class="rm-chip-l">나라</span>${LOCAL.map((c) => chip(`iso:${c}`, nameOf(c), m.ports.filter((p) => p.iso3 === c).length)).join('')}${iso && !LOCAL.includes(iso) ? chip(pick, nameOf(iso), shown.length) : ''}</div>
             <p class="rm-summary">${iso ? `<b>${esc(nameOf(iso))}</b> 컨테이너 항만 <b>${shown.length}</b>곳` : t ? `<b>${esc(t.label)}</b> 주요 기항지 <b>${shown.length}</b>곳` : `정기선 주요 기항지 <b>${liner.length}</b>곳 · 로컬항 ${LOCAL.map((c) => `${esc(nameOf(c))} <b>${local(c).length}</b>곳`).join(', ')}`}</p>
-            <p class="rm-small rm-dim">숫자는 1년간 컨테이너선 기항 수입니다. 컨테이너 항만의 날씨 자료는 아직 없습니다.</p>
+            <p class="rm-small rm-dim">숫자는 1년간 컨테이너선 기항 수입니다. 바람과 파고는 현재 예보값입니다.</p>
             ${body}
             <h4>${iso ? '이 나라를 오가는 항로' : '큰 항로'} <span class="rm-tag">컨테이너 화물 추정, 양방향</span></h4>${laneList([...rows].sort((a, b) => b.t - a.t))}
             ${avoidedHtml(rows)}${detours().length ? '<p class="rm-small">주황 선은 희망봉으로 돌아가는 상하이–로테르담, 상하이–제노바 항로입니다.</p>' : ''}
@@ -149,8 +156,46 @@
     };
 
     // ---- one port -------------------------------------------------------
-    // Weather goes here. port_weather_v1.json is judged at bulk terminals, so it is not read.
-    const weatherHtml = () => '<h4>항만 날씨</h4><p class="rm-small rm-dim" data-rm-cweather>이 컨테이너 항만의 날씨 자료가 아직 없습니다.</p>';
+    const weatherHtml = (p) => {
+        const w = weather(p);
+        const wrap = (b) => `<div class="rm-wx" data-rm-cweather><div class="rm-wx-top"><b>항만 날씨</b>${w ? `<span>${stamp(w.t)} KST</span>` : ''}</div>${b}</div>`;
+        if (!w) return wrap('<p class="rm-small rm-dim">최신 날씨 예보가 없습니다.</p>');
+        const { site, rows, t } = w;
+        const cells = ([wind, gust, vis, rain, wave, period]) => [['풍속', val(wind, 'm/s')], ['돌풍', val(gust, 'm/s')], ['유의파고', val(wave, 'm')], ['파주기', val(period, '초')], ['강수', val(rain, 'mm')], ['시정', val(vis == null ? null : vis / 1000, 'km')]];
+        const today = kst(t).slice(0, 10);
+        const days = site.days.filter((d) => kst(d[0]).slice(0, 10) > today).slice(0, 7);
+        const table = (head, list) => `<table class="rm-metrics rm-cwx"><thead><tr><th>${head}</th><th>풍속</th><th>돌풍</th><th>파고</th><th>강수</th></tr></thead><tbody>${list.map(([name, r]) => `<tr><td>${name}</td>${[r[0], r[1], r[4], r[3]].map((v) => `<td class="rm-num">${val(v, '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        return wrap(`<div class="rm-wx-values">${cells(rows[0]).map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>
+            ${site.fallback ? '<p class="rm-banner">갱신에 실패해 이전 예보를 보여줍니다.</p>' : ''}
+            <details><summary>앞으로 24시간</summary>${table('시각', rows.slice(0, 24).map((r, i) => [stamp(t + i * 3600), r]))}</details>
+            <h4>날짜별 가장 나쁜 값</h4>${table('날짜', days.map(([d, ...r], i) => [`${i + 1}일 후 <span class="rm-dim">${stamp(d).slice(0, 5)}</span>`, r]))}
+            <p class="rm-small rm-dim">단위는 풍속·돌풍 m/s, 파고 m, 강수 mm입니다. 날짜는 한국 시간 0~24시이며 풍속·돌풍·파고는 그날 최댓값, 강수는 합계입니다. 날짜마다 값이 나온 시각은 서로 다를 수 있습니다.</p>
+            <p class="rm-small rm-dim">접안이나 하역이 가능한지는 판정하지 않습니다. 이 항만의 컨테이너 부두에 적용할 공식 기준을 확인하지 못했습니다.</p>
+            ${site.sea_grid ? '' : '<p class="rm-small">가까운 바다 격자가 없어 파고와 파주기가 없습니다.</p>'}
+            ${sourceHtml(site)}`);
+    };
+    const kst = (t) => new Date((t + 32400) * 1000).toISOString();
+    const stamp = (t) => `${kst(t).slice(5, 10).replace('-', '/')} ${kst(t).slice(11, 13)}시`;
+    const val = (v, unit) => (Number.isFinite(v) ? `${num(v)}${unit && ` ${unit}`}` : '없음');
+    /** The forecast row of this hour and those after it; null when the file is over 30 hours old. */
+    const weather = (p) => {
+        const site = wx?.ports?.[p.portid];
+        if (!site) return null;
+        const t = Math.floor(Date.now() / 3600000) * 3600;
+        const i = (t - site.start) / 3600;
+        return i >= 0 && i < 30 && site.hours[i]?.[0] != null ? { site, t, rows: site.hours.slice(i) } : null;
+    };
+    const nowLine = (p) => {
+        const r = weather(p)?.rows[0];
+        return r ? `바람 ${val(r[0], 'm/s')} · 파고 ${val(r[4], 'm')}` : '날씨 예보 없음';
+    };
+    /** The same grid cells and models on the source's own page. */
+    const sourceHtml = (s) => {
+        const url = (path, cell, hourly, model) => `https://open-meteo.com/en/docs${path}?latitude=${cell[1]}&longitude=${cell[0]}&hourly=${hourly}&models=${model}&timezone=Asia%2FTokyo&forecast_days=8`;
+        const links = [[`${url('', s.air_grid, 'wind_speed_10m,wind_gusts_10m,visibility,precipitation', 'gfs_global')}&wind_speed_unit=ms#api_response`, '바람·강수·시정 예보'],
+            ...(s.sea_grid ? [[`${url('/marine-weather-api', s.sea_grid, 'wave_height,wave_period', s.waveModel || 'ecmwf_wam')}#api_response`, '파도 예보']] : [])];
+        return `<div class="rm-wx-src"><span>이 항만 날씨 원본</span>${links.map(([u, l]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}<small>Open-Meteo · 바람 격자 ${num(s.air_grid[2])}km${s.sea_grid ? `, 파도 격자 ${num(s.sea_grid[2])}km 거리` : ' 거리'}</small></div>`;
+    };
     const lanesHtml = (p) => {
         if (!p.node) return '<h4>지나는 항로</h4><p class="rm-small rm-dim">항로 자료 없음. 정기선 항로 자료에 이 항만이 들어 있지 않습니다.</p>';
         const { nodes, region, regions } = model();
@@ -208,7 +253,8 @@
         return [D.laneLayer(h, lanes(portid)), ...(cape.length ? [D.laneLayer(h, cape, [251, 146, 60], 200).clone({ id: 'resource-monitor-lanes-detour', pickable: false })] : []), portLayer(ports())];
     };
     const tip = (p, nameOf) => `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.tier === 'local' ? '로컬항' : '정기선 주요 기항지'}</span><span>${esc(nameOf(p.iso3))}</span></div>
-        <div class="tooltip-stat"><span>컨테이너선 기항(1년)</span><span>${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></div>`;
+        <div class="tooltip-stat"><span>컨테이너선 기항(1년)</span><span>${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></div>
+        <div class="tooltip-stat"><span>현재 예보</span><span>${nowLine(p)}</span></div>`;
     const laneTip = (l) => `<div class="tooltip-title">${esc(nodeKo(l.a))} ↔ ${esc(nodeKo(l.b))}</div><div class="tooltip-stat"><span>컨테이너 화물(연, 추정)</span><span>${X.tons(l.t)}</span></div>
         <div class="tooltip-stat"><span>최단 바닷길</span><span>약 ${num(l.distance_nm)}해리</span></div>`;
     const legendHtml = () => `<div class="rm-leg"><span><i class="rm-dot rm-dot-port"></i>정기선 주요 기항지(크기 = 기항 수)</span>${ports().some((p) => p.tier === 'local') ? '<span><i class="rm-dot rm-dot-cport"></i>로컬항</span>' : ''}<span><i class="rm-sw rm-sw-lane"></i>항로(최단 바닷길, 굵기 = 화물 추정)</span>${detours().length ? '<span><i class="rm-sw rm-sw-lane" style="background:rgb(251,146,60)"></i>희망봉 우회</span>' : ''}</div>`;
@@ -221,5 +267,5 @@
         return [[Math.min(...xs) - 1.5, Math.min(...ys) - 1.5], [Math.max(...xs) + 1.5, Math.max(...ys) + 1.5]];
     };
 
-    window.ResourceMonitorContainers = { load, settled, ready, ports, find, lanes, detours, hasCountry, setPick, pick: () => pick, reset: () => { pick = 'all'; }, listHtml, detailHtml, layers, tip, laneTip, legendHtml, bounds, TRADES };
+    window.ResourceMonitorContainers = { load, loadWeather, weather, settled, ready, ports, find, lanes, detours, hasCountry, setPick, pick: () => pick, reset: () => { pick = 'all'; }, listHtml, detailHtml, layers, tip, laneTip, legendHtml, bounds, TRADES };
 })();
