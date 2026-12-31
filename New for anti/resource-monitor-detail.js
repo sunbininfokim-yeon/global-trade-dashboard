@@ -941,7 +941,7 @@
         const reason=q?'자료 확인':'판단 보류 · '+observationReason(s);
         const src = s.report?'석탄 일보':s.bulletin?'항만청 일보':
             s.lineup?'정박 명단':s.movements?.anchor!=null?'항만 정박 명단':
-            s.regional?.anchor!=null?'정박 명단':s.aisSource?'벌크선 AIS 표본':'';
+            s.regional?.anchor!=null?'정박 명단':s.regional?.stock!=null?'재항 명단':s.aisSource?'벌크선 AIS 표본':'';
         const rows=[];
         const when=q?.day || s.movements?.day || s.regional?.day || s.bulletin?.day;
         if (s.iso==='RUS' && !s.aisSource && !q && !src) rows.push('이 항만의 대기선 명단과 벌크선 AIS 정박 자료가 필요합니다.');
@@ -1163,7 +1163,8 @@
         if (r.kind==='qships') return '벌크선 정박 '+esc(r.anchor)+'척';
         if (r.kind==='southern') return '벌크선 정박 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
         if (r.kind==='santos' && berthWindows(r).length) return '산투스 접안 예정표';
-        if (r.kind==='inaport') return '7일간 국제항로 출항 '+esc(r.n)+'건';
+        if (r.kind==='inaport') return r.coal?.label ? '석탄선 체류 '+esc(r.coal.days)+'일 · '+esc(r.coal.label) : '7일간 국제항로 출항 '+esc(r.n)+'건';
+        if (r.kind==='portmis') return '재항 벌크선 '+esc(r.stock)+'척 · 정박 '+esc(r.waiting)+'척';
         if (r.kind==='saldanha') return '내항 정박 '+esc(r.anchor)+'척';
         if (r.kind==='portelizabeth') return '항만 정박 '+esc(r.anchor)+'척';
         if (r.kind==='durban') return '메이던 부두 재항 '+esc(r.inside)+'척';
@@ -1173,7 +1174,7 @@
         if (!r) return '';
         const live=regionalLive(r);
         const time=t=>sourceTime(new Date(t*1000).toISOString()).slice(5);
-        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|qships\.tmr\.qld\.gov\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
+        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|qships\.tmr\.qld\.gov\.au|new\.portmis\.go\.kr|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
             ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
         let title=regionalNote(r), body;
         if (r.kind==='geraldton') {
@@ -1187,6 +1188,14 @@
                 '<br>벌크선 정박 '+esc(r.anchor)+'척 · 접안 '+esc(r.inside)+'척'+
                 (r.unknown?'<br>선종을 확인하지 못한 정박선 '+esc(r.unknown)+'척은 제외':'')+
                 (r.elapsed!=null?'<br>정박 중인 벌크선의 도착 후 경과 중앙값 '+esc(r.elapsed)+'일':'')+
+                '<br>정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다.';
+        } else if (r.kind==='portmis') {
+            title ||= '한국 재항 벌크선';
+            const cargo=[['fuel','연료(석탄 등)'],['ore','광석·슬래그'],['grain','곡물·사료'],['other','기타·미기재']]
+                .filter(([k])=>r.cargo?.[k]).map(([k,name])=>name+' '+esc(r.cargo[k])+'척');
+            body='해양수산부 PORT-MIS · 외항 벌크선 1만 GT 이상'+'<br>재항 '+esc(r.stock)+'척 중 정박지 '+esc(r.waiting)+'척'+
+                (cargo.length?'<br>신고 화물 · '+cargo.join(' / '):'')+
+                (r.stay!=null?'<br>최근 30일 출항선의 입항~출항 중앙값 '+esc(r.stay)+'일 ('+esc(r.stays)+'척)':'')+
                 '<br>정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다.';
         } else if (r.kind==='southern') {
             title ||= '서호주 벌크선 일정';
@@ -1208,7 +1217,10 @@
             const sizes=Object.entries(r.sizes).map(([k,n])=>esc(k)+' '+esc(n)+'건');
             body='인도네시아 교통부 Inaportnet · '+esc(r.start)+' ~ '+esc(r.end)+
                 '<br>국제항로 신고 중 AIS 출항 시각이 있는 전 선종 '+esc(r.n)+'건'+
-                '<br>DWT 기준 · '+sizes.join(' / ')+'<br>마지막 표본 '+esc(r.day)+' · 대기시간은 확인되지 않습니다.';
+                '<br>DWT 기준 · '+sizes.join(' / ')+'<br>마지막 표본 '+esc(r.day)+' · 대기시간은 확인되지 않습니다.'+
+                (r.coal?.days!=null?'<br><b>석탄선 체류 '+esc(r.coal.days)+'일</b> · 최근 7일 출항 '+esc(r.coal.n)+'척의 신고 도착~출항 중앙값'+
+                (r.coal.label?'<br>직전 '+esc(r.coal.weeks)+'주 중앙값 '+esc(r.coal.base)+'일 · '+esc(r.coal.label):'<br>평소와 비교할 기록 부족')+
+                '<br>2만 톤 이상 실은 벌크선 기준이며 대기와 선적 시간을 합친 값입니다.':'');
         } else if (r.kind==='ice') {
             title='바니노 해빙 공지 · '+esc(r.day);
             body='항만청 게시 목록에서 확인한 최근 공지일입니다. 쇄빙선 지원 및 운항 제한은 원문 확인이 필요합니다.';
@@ -1663,13 +1675,14 @@
         'qships.tmr.qld.gov.au':'퀸즐랜드 해사안전청 QSHIPS', 'coal.mysteel.com':'마이스틸 석탄 일보',
         'paradipport.gov.in':'파라디프 항만청 일보', 'puertobahiablanca.com':'바이아블랑카 항만 정박 명단',
         'www.portodesantos.com.br':'산투스 항만청 정박 명단', 'www.appaweb.appa.pr.gov.br':'파라나과 항만청 선박 명단',
+        'new.portmis.go.kr':'해양수산부 PORT-MIS',
         'www.southernports.com.au':'Southern Ports 선박 일정', 'www.midwestports.com.au':'Mid West Ports 선박 명단',
         'africaports.co.za':'Africa Ports 선박 명단', 'www.digitraffic.fi':'Fintraffic AIS'
     };
     const queueSource = s => {
         const q=s.queue;
         if (!q) return '';
-        const feed=s.report || s.bulletin || [s.lineup,s.movements,s.regional].find(x=>x?.anchor!=null) || (s.aisSource && s.radar);
+        const feed=s.report || s.bulletin || [s.lineup,s.movements,s.regional].find(x=>x?.anchor!=null || x?.stock!=null) || (s.aisSource && s.radar);
         if (!feed) return '';
         const url=feed===s.report ? 'https://coal.mysteel.com/a/'+feed.ref+'.html' :
             feed===s.radar ? 'https://www.digitraffic.fi/en/marine-traffic/' : feed.url;

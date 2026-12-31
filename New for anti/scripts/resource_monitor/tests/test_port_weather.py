@@ -759,7 +759,9 @@ class RegionalTest(unittest.TestCase):
 
         now = datetime(2026, 12, 31, 23, tzinfo=timezone.utc)
         d = p.indonesia("IDSGQ", now, get)
-        self.assertEqual(len(calls), 2)
+        # The departure sample spans two months; later calls read closed months for coal stays.
+        self.assertEqual([c[-7:] for c in calls[:2]], ["2026/12", "2027/01"])
+        self.assertTrue(all(c[-7:] < "2026/12" for c in calls[2:]))
         self.assertEqual(d["n"], 1)
         self.assertEqual(d["sizes"], {"6.5~10만": 1})
         self.assertNotIn("PKK", str(d))
