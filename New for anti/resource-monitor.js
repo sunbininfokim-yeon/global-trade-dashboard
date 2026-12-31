@@ -43,7 +43,7 @@
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
         import('./resource-monitor-ccus.js?v=9'),
-        import('./resource-monitor-fields.js?v=3')
+        import('./resource-monitor-fields.js?v=4')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -2229,6 +2229,10 @@
     const refreshWeather = async () => {
         if (lastWeatherHour === X.wxHour() || !ui.host?.isActive()) return;
         lastWeatherHour = X.wxHour();
+        if (ui.view === 'container') {
+            await C.loadWeather();
+            if (ui.host?.isActive() && ui.view === 'container') { ui.keepScroll = true; redraw(); }
+        }
         if (X.peek('port_weather_v1.json') === undefined) return;
         await X.reloadWeather();
         if (ui.host?.isActive() && X.wxEnabled(wxSegment())) { ui.keepScroll = true; redraw(); }

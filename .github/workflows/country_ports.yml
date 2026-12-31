@@ -30,6 +30,8 @@ on:
       - 'New for anti/scripts/resource_monitor/port_weather.py'
       - 'New for anti/scripts/resource_monitor/port_score.py'
       - 'New for anti/scripts/resource_monitor/port_queensland.py'
+      - 'New for anti/scripts/resource_monitor/port_container_weather.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_score.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_queensland.py'
@@ -59,6 +61,7 @@ jobs:
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_score.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_queensland.py)
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_container_weather.py)
           node --test tests/resource-monitor/port-weather.test.cjs
       - name: Recover last bulk anchorage sample
         if: github.event_name != 'pull_request'
@@ -80,6 +83,15 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         run: python -B 'New for anti/scripts/resource_monitor/port_score.py'
+      # Values for the container ports, in their own file. Its failure leaves the bulk forecast alone.
+      - name: Collect container port forecasts
+        id: container
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python -B 'New for anti/scripts/resource_monitor/port_container_weather.py'
       - name: Publish forecast only
         if: github.event_name != 'pull_request'
         run: |
@@ -89,11 +101,19 @@ jobs:
           if [ "${{ steps.score.outcome }}" = success ]; then
             git add 'New for anti/public/data/port_score_v1.json' 'New for anti/scripts/resource_monitor/port_score_state.json'
           fi
+          if [ "${{ steps.container.outcome }}" = success ]; then
+            git add 'New for anti/public/data/container_weather_v1.json'
+          fi
           git diff --cached --quiet && exit 0
           git commit -m "chore: refresh bulk port weather"
           bash tools/ops/git_push_retry.sh
+      - name: Report a failed container forecast
+        if: github.event_name != 'pull_request' && steps.container.outcome == 'failure'
+        run: |
+          echo "::error::port_container_weather.py failed; the previous container forecast was kept"
+          exit 1
       - name: Report a failed score
-        if: github.event_name != 'pull_request' && steps.score.outcome == 'failure'
+        if: always() && github.event_name != 'pull_request' && steps.score.outcome == 'failure'
         run: |
           echo "::error::port_score.py failed; the forecast was published without new scores"
           exit 1

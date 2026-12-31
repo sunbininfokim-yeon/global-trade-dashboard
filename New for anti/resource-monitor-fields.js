@@ -3,6 +3,7 @@
 // (Global Energy Monitor); norway_fields_sodir.json adds the regulator's own record
 // of the same field, joined by name in norway_sodir.py. Where both speak, the
 // regulator's dated figure leads and a different GEM figure is shown beside it.
+// Fields only the regulator lists (register.extra) are drawn here and nowhere else.
 // Same interface as ResourceStudy; resource-monitor.js draws whichever is active.
 (() => {
     const STAGES = {
@@ -35,7 +36,8 @@
     let register = null, rows = null, wells = [], active = false, stage = 'operating', sort = 'oil', picked = '', limit = PAGE;
 
     const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const num = (v) => v.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+    // A small figure must not round to a zero the source did not give.
+    const num = (v, digits = 2) => v.toLocaleString('ko-KR', v && Math.abs(v) < 5 / 10 ** digits ? { maximumSignificantDigits: 1 } : { maximumFractionDigits: digits });
     const unit = (u) => ({ 'million Sm³/y': '백만 Sm³/년', 'billion Sm³/y': '십억 Sm³/년', 'million Sm³': '백만 Sm³', 'billion Sm³': '십억 Sm³', 'million tonnes': '백만 톤', 'bbl/d': '배럴/일', 'million boe': '백만 boe', 'million Sm³ o.e.': '백만 Sm³ 석유환산' }[u] || u);
     const stageOf = (f) => (['discovered', 'development', 'operating'].includes(f.status) ? f.status : 'ended');
     const cleanName = (s) => s.trim().replace(/ \(Norway\)$/, '').replace(/ (Oil and Gas|Oil|Gas and Condensate|Gas) Field$/, '');
@@ -49,8 +51,8 @@
     const output = (f, what) => {
         const now = +register?.output_through.slice(0, 4), a = f.reg?.annual;
         if (a) {
-            const done = a.filter((y) => y[0] < now && (f.stage !== 'ended' || y[6] > 0));
-            const y = done.at(-1) || a.at(-1);
+            // A closed field's last trickle says nothing of its size, so it is ranked by its best year.
+            const y = f.stage === 'ended' ? a.reduce((x, z) => (z[COL[what]] > x[COL[what]] ? z : x)) : a.filter((z) => z[0] < now).at(-1) || a.at(-1);
             return { value: y[COL[what]], when: y[1] === 12 ? `${y[0]}` : `${y[0]} · ${y[1]}개월` };
         }
         if (f.reg?.gem_output_is_host) return null;
@@ -66,11 +68,18 @@
         .catch((e) => { console.error('[Norway fields] register', e); return null; });
     const install = (facilities, areas = [], reg = null) => {
         register = reg?.version === 1 ? reg : null;
+        if (register) register.fields_as_of = Object.values(register.fields).map((r) => r.reserves?.as_of || '').sort().at(-1);
         rows = facilities.filter((f) => f.facility_type === 'oil_gas_field' && f.detail?.production_type === 'conventional' && Number.isFinite(f.location?.lon))
             .map((f) => {
                 const own = register?.fields[f.id];
                 return { ...f, reg: own, label: cleanName(f.name), stage: own?.stage || stageOf(f), location: own?.pos ? { ...f.location, lon: own.pos[0], lat: own.pos[1] } : f.location };
             });
+        for (const [id, own] of Object.entries(register?.extra || {})) {
+            rows.push({
+                id, reg: own, label: own.label, stage: own.stage, extra: true, commodities: own.products, operator: own.operator,
+                owners: [], metrics: [], detail: {}, location: { lon: own.pos[0], lat: own.pos[1], setting: 'offshore' },
+            });
+        }
         wells = areas.filter((a) => a.iso === 'NOR' && a.theme === 'ep');
     };
     const list = () => {
@@ -100,9 +109,11 @@
     const timeline = (f) => {
         const d = f.detail, g = f.reg, plan = g?.pdo_first || g?.plan?.[0], start = startOf(f), found = foundIn(f);
         const waiting = ['discovered', 'development'].includes(f.stage);
-        const steps = [['발견', found, '미확인'], ['개발 승인', plan ? +plan.slice(0, 4) : null, g ? '기록 없음' : '미확인'], ['생산 개시', start, waiting ? '생산 전' : '미확인']];
+        const steps = [['발견', found, '미확인'], ['개발 승인', plan ? +plan.slice(0, 4) : null, g ? '기록 없음' : '미확인'], ['생산 개시', start, waiting ? '생산 전' : g && f.stage === 'ended' ? '생산 없음' : '미확인']];
         const lines = [];
         if (start) lines.push(`발견부터 생산 개시까지 ${start - found}년.`);
+        if (g?.first && g.producing_from && g.first < g.producing_from.slice(0, 7) && !g.start_diff?.gem) lines.push(`생산량은 그보다 앞선 ${day(g.first)}부터 기록돼 있습니다.`);
+        if (g && f.stage === 'development' && start) lines.push('예전에 생산했고 지금은 다시 개발하고 있습니다.');
         if (plan) lines.push(`첫 개발·운영 계획(PDO) 승인 ${day(plan)}.`);
         else if (g?.plan) lines.push('개발·운영 계획 기록은 있으나 승인일이 비어 있습니다.');
         if (plan && g.producing_from && plan > g.producing_from) lines.push('생산 상태가 계획 승인보다 먼저 기록돼 있습니다.');
@@ -124,6 +135,8 @@
             if (u) out.push(`해양청 기록과 연결하지 못했습니다. ${esc(u.why)}. 아래 값은 모두 ${GEM} 자료입니다.`);
             return out;
         }
+        if (g.norwegian_share) out.push(`국경에 걸친 유·가스전이며 노르웨이 몫은 ${num(g.norwegian_share)}%입니다.${g.also_uk ? ' 영국 자료에도 같은 이름의 시설이 있어 두 값을 더하면 안 됩니다.' : ''}`);
+        if (f.stage === 'development' && g.reserves?.remaining.oe === 0) out.push(`남은 매장량이 0으로 적혀 있습니다. ${day(g.reserves.as_of)} 기준 추정치라 그 뒤의 개발 계획이 반영되지 않았을 수 있습니다.`);
         if (g.gem_stage) out.push(`단계가 출처마다 다릅니다. ${GEM} 2026년 3월판은 ‘${STAGES[g.gem_stage][0]}’, 해양청은 ‘${STAGES[f.stage][0]}’입니다.`);
         if (g.note) out.push(esc(g.note));
         if (g.host) {
@@ -131,7 +144,7 @@
             out.push(`해양청은 이 발견을 ${host ? `<button type="button" class="rm-link" data-field-pick="${esc(host.id)}">${esc(host.label)}</button>` : esc(g.host.name)}에 포함해 관리합니다. 단계는 ${GEM} 표기이고, 이 발견만의 생산량은 없습니다.`);
         }
         if (g.gem_output_is_host) out.push(`${GEM}의 ${g.gem_output_is_host}년 생산량은 포함된 유전 전체의 값과 같아 이곳 실적으로 표시하지 않습니다.`);
-        if (g.pos) out.push(`${GEM} 위치가 발견 시추공 ${esc(g.discovery_well)}에서 ${num(g.well_km)} km 떨어져 있어 지도에는 해양청 시추공 위치를 썼습니다.`);
+        if (g.pos && !f.extra) out.push(`${GEM} 위치가 발견 시추공 ${esc(g.discovery_well)}에서 ${num(g.well_km)} km 떨어져 있어 지도에는 해양청 시추공 위치를 썼습니다.`);
         if (g.discovery_diff) out.push(`발견 연도는 해양청 ${g.discovery_diff.sodir}년, ${GEM} ${g.discovery_diff.gem}년입니다.`);
         if (g.start_diff?.gem && g.start_diff.sodir) out.push(`생산 개시는 해양청 상태 기록으로 ${g.start_diff.sodir}년, ${GEM}는 ${g.start_diff.gem}년입니다. 생산량이 처음 기록된 달은 ${g.start_diff.first_output}입니다.`);
         return out;
@@ -158,12 +171,12 @@
             ${bars}${Array.from({ length: Math.ceil(n / step) }, (_, i) => y0 + i * step).map((v) => `<text class="rm-c-t" x="${(L + (v - y0) * slot + wide / 2).toFixed(1)}" y="${H - 3}" text-anchor="${v === y0 ? 'start' : 'middle'}"${v === y0 ? ` dx="${(-wide / 2).toFixed(1)}"` : ''}>${v}</text>`).join('')}
         </svg></div><p class="rm-field-key">${FLOWS.map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</p>`;
     };
-    const cells = (r) => r.map((v) => `<td class="rm-num">${v == null ? '미보고' : v.toLocaleString('ko-KR', { maximumFractionDigits: 3 })}</td>`).join('');
+    const cells = (r) => r.map((v) => `<td class="rm-num">${v == null ? '미보고' : num(v, 3)}</td>`).join('');
     const HEAD = '<th>원유</th><th>가스</th><th>NGL</th><th>콘덴<br>세이트</th><th>합계</th>';
     const flowTable = (label, head, list) => `<details class="rm-table"><summary>${label}</summary><div class="rm-table-box"><table class="rm-metrics rm-field-flow"><thead><tr><th>${head}</th>${HEAD}</tr></thead><tbody>${list}</tbody></table></div></details>`;
     const outputHtml = (f) => {
         const g = f.reg;
-        if (!g?.peak) return `<h4>생산량</h4><p class="rm-small">${g?.kind === 'field' || f.stage === 'discovered' ? '생산 기록이 없습니다.' : '이 발견만의 생산량은 없습니다(0이 아님).'}</p>`;
+        if (!g?.peak) return `<h4>생산량</h4><p class="rm-small">${f.stage === 'operating' && g?.kind === 'field' ? '해양청 표에 이곳만의 생산량이 아직 없습니다(0이 아님).' : g?.kind === 'field' || f.stage === 'discovered' ? '생산 기록이 없습니다.' : '이 발견만의 생산량은 없습니다(0이 아님).'}</p>`;
         const r = g.recent, now = +register.output_through.slice(0, 4), lines = [];
         lines.push(`가장 많이 생산한 해는 <b>${g.peak.year}년</b>, ${num(g.peak.oe)} 백만 Sm³ 석유환산입니다.${g.peak.year === now ? ` ${now}년은 ${+register.output_through.slice(5)}월까지의 값이라 정점인지 아직 알 수 없습니다.` : ''}`);
         if (r && f.stage === 'operating') {
@@ -174,11 +187,12 @@
         return `<h4>${f.stage === 'discovered' ? '시험 생산량' : '연간 생산량'}</h4><p class="rm-small">${lines.join(' ')}</p>${chart(f)}
             <p class="rm-small rm-dim">판매 가능한 순생산량, 백만 Sm³ 석유환산(가스 십억 Sm³ = 백만 Sm³ 석유환산).${partial[0] === now && partial[1] < 12 ? ` 흐린 막대는 ${now}년 ${+g.last.slice(5)}월까지입니다.` : ''} 증감에는 정비, 생산 조정, 추가 시추가 섞여 있어 자연 감퇴율이 아닙니다.</p>
             ${flowTable('연도별 표', '연도', [...g.annual].reverse().map((y) => `<tr><td>${y[0]}${y[1] < 12 ? `<br><small class="rm-dim">${y[1]}개월</small>` : ''}</td>${cells(y.slice(2))}</tr>`).join(''))}
-            ${flowTable(`월별 표 · 최근 ${g.monthly.length}개월`, '월', [...g.monthly].reverse().map((m) => `<tr><td>${m[0]}</td>${cells(m.slice(1))}</tr>`).join(''))}`;
+            ${flowTable(`월별 표 · ${day(g.monthly[0][0])}~${day(g.last)}`, '월', [...g.monthly].reverse().map((m) => `<tr><td>${m[0]}</td>${cells(m.slice(1))}</tr>`).join(''))}`;
     };
     const GOODS = [['oil', '원유', '백만 Sm³'], ['gas', '천연가스', '십억 Sm³'], ['NGL', 'NGL', '백만 톤'], ['condensate', '콘덴세이트', '백만 Sm³'], ['oe', '합계', '백만 Sm³ 석유환산']];
     const reservesHtml = (f) => {
         const g = f.reg;
+        if (g.kind === 'field' && !g.reserves) return '<h4>매장량</h4><p class="rm-small">해양청 표에 값이 없습니다(0이 아님).</p>';
         if (g.kind === 'field') {
             const { original: o, remaining: r, as_of } = g.reserves;
             return `<h4>매장량 · ${day(as_of)} 기준</h4><table class="rm-metrics"><thead><tr><th></th><th>남은 양</th><th>처음 회수 가능량</th></tr></thead><tbody>${GOODS.map(([k, l, u]) => `<tr><td>${l}<br><small class="rm-dim">${u}</small></td><td>${r[k] == null ? '미보고' : num(r[k])}</td><td>${o[k] == null ? '미보고' : num(o[k])}</td></tr>`).join('')}</tbody></table>
@@ -220,8 +234,9 @@
         const overlay = g?.monthly && CC?.site(f.id)?.theme === 'E&P' ? '' : CC?.siteHtml(f.id) || '';
         return `<section class="rm-study-detail"><button type="button" class="ec-back" data-field-list>← ${STAGES[f.stage][0]} 목록</button>
             <h3>${dot(f.stage)} ${esc(f.label)}</h3>
-            <p class="rm-small">전통형 · ${(f.commodities || []).map((c) => COMMODITY[c] || esc(c)).join('·')} · ${f.location.setting === 'offshore' ? '해상' : '육상'}${operator ? ` · 운영사 ${esc(operator)}` : ''}</p>
+            <p class="rm-small">${f.extra ? '해양청 등록' : '전통형'} · ${(f.commodities || []).map((c) => COMMODITY[c] || esc(c)).join('·')} · ${f.location.setting === 'offshore' ? '해상' : '육상'}${operator ? ` · 운영사 ${esc(operator)}` : ''}</p>
             ${notices(f).map((t) => `<p class="rm-field-note">${t}</p>`).join('')}
+            ${f.extra ? `<p class="rm-small rm-dim">${GEM}에 없어 해양청 자료만 표시합니다. 위치는 ${g.pos_from === 'area' ? '등록된 유·가스전 경계 안의 한 점' : `발견 시추공 ${esc(g.discovery_well)}`}입니다. 자원 모니터의 다른 지도에는 나오지 않습니다.</p>` : ''}
             ${timeline(f)}
             ${g ? `${outputHtml(f)}${reservesHtml(f)}${plansHtml(f)}${compareHtml(f)}
             <p class="rm-small"><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">해양청 원본 · ${esc(g.name)} ↗</a></p>` : `
@@ -231,10 +246,10 @@
             ${overlay}
             ${drilled.length ? `<h4>2026년 시추</h4>${drilled.map((w) => `<button type="button" class="rm-link" data-area-pick="${esc(w.id)}">${esc(w.name)} · ${esc(w.reason)}</button>`).join('')}` : ''}
             ${own.length ? `<details class="rm-refs"><summary>지분 보유 ${own.length}곳</summary>${own.map((o) => `<div class="rm-kv"><span>${esc(o.name)}</span><span>${o.share_pct == null ? '미확인' : `${num(o.share_pct)}%`}</span></div>`).join('')}</details>` : ''}
-            <p><button type="button" class="rm-link" data-field-site="${esc(f.id)}">시설 상세 보기 →</button></p></section>`;
+            ${f.extra ? '' : `<p><button type="button" class="rm-link" data-field-site="${esc(f.id)}">시설 상세 보기 →</button></p>`}</section>`;
     };
     const side = (f) => {
-        if (sort === 'left') return left(f) == null ? '<small>미확보</small>' : num(left(f));
+        if (sort === 'left') return left(f) == null ? '<small>미확보</small>' : `${num(left(f))}${f.reg.reserves.as_of < register.fields_as_of ? ` <small>${f.reg.reserves.as_of.slice(0, 4)}</small>` : ''}`;
         if (sort === 'oil' || sort === 'gas') { const m = output(f, sort); return m ? `${num(m.value)} <small>${m.when}</small>` : f.metrics.some((x) => x.kind === 'production' && split(x)[0] === sort) ? '<small>단위 다름 · 상세</small>' : '<small>미확보</small>'; }
         return `<small>발견</small> ${foundIn(f)}`;
     };
@@ -249,8 +264,8 @@
         return `<p class="rm-small">발견부터 첫 생산까지 걸린 기간의 중앙값은 <b>${m.years}년</b>입니다. 두 연도가 모두 있는 ${m.n}곳을 계산했고, 아직 개발하지 못한 발견지는 빠져 있습니다.</p>
             ${apart.length ? `<p class="rm-small">단계는 해양청 ${day(register.synced)} 기준입니다. ${GEM}와 단계가 다른 곳: ${apart.map((f) => `<button type="button" class="rm-link" data-field-pick="${esc(f.id)}">${esc(f.label)}</button>`).join(', ')}</p>` : ''}
             <div class="rm-study-choices"><label>정렬 <select data-field-sort>${sorts.map(([k, l]) => `<option value="${k}"${k === sort ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
-            ${['oil', 'gas'].includes(sort) ? `<p class="rm-small rm-dim">${sort === 'oil' ? '원유 백만 Sm³/년' : '가스 십억 Sm³/년'} · 오른쪽 작은 숫자는 실적 연도입니다. 연도가 다른 값도 함께 정렬합니다.</p>` : ''}
-            ${sort === 'left' ? `<p class="rm-small rm-dim">남은 양, 백만 Sm³ 석유환산 · ${day(rows.map((f) => f.reg?.reserves?.as_of || '').sort().at(-1))} 기준. 다른 유·가스전에 포함된 발견은 값이 없습니다.</p>` : ''}
+            ${['oil', 'gas'].includes(sort) ? `<p class="rm-small rm-dim">${sort === 'oil' ? '원유 백만 Sm³/년' : '가스 십억 Sm³/년'} · ${stage === 'ended' ? '가장 많이 생산한 해의 값과 그 연도입니다.' : '오른쪽 작은 숫자는 실적 연도입니다. 연도가 다른 값도 함께 정렬합니다.'}</p>` : ''}
+            ${sort === 'left' ? `<p class="rm-small rm-dim">남은 양, 백만 Sm³ 석유환산 · ${day(register.fields_as_of)} 기준. 다른 유·가스전에 포함된 발견은 값이 없습니다.</p>` : ''}
             <ol class="rm-rank">${all.slice(0, limit).map((f, i) => `<li><button type="button" class="ec-country" data-field-pick="${esc(f.id)}"><span class="rm-rank-n">${i + 1}</span><span class="ec-name">${esc(f.label)}</span><span class="rm-count">${side(f)}</span></button></li>`).join('')}</ol>
             ${all.length > limit ? `<button type="button" class="ec-filter" data-field-more>더 보기 · ${all.length - limit}곳 남음</button>` : ''}`;
     };
@@ -258,18 +273,17 @@
         if (!rows) return '<p class="ec-empty">유·가스전을 불러오는 중…</p>';
         const f = current();
         const count = (s) => rows.filter((r) => r.stage === s).length;
-        const only = register?.register_only || [], tally = {};
-        for (const [, s] of only) tally[s] = (tally[s] || 0) + 1;
+        const only = rows.filter((r) => r.extra), listed = rows.filter((r) => !r.extra);
         const about = register ? `<details class="rm-refs"><summary>자료 연결 상태</summary>
-            <p class="rm-small">${rows.length}곳 중 ${rows.filter((r) => r.reg).length}곳을 해양청 기록과 이름 또는 발견 시추공 번호로 연결했습니다. 연결하지 못한 곳: ${rows.filter((r) => !r.reg).map((r) => `<button type="button" class="rm-link" data-field-pick="${esc(r.id)}">${esc(r.label)}</button>`).join(', ') || '없음'}.</p>
-            <p class="rm-small">해양청에는 있지만 이 지도에 없는 유·가스전이 ${only.length}곳 있습니다(${Object.entries(tally).map(([s, n]) => `${STATUS[s]} ${n}`).join(', ')}). ${esc(only.map((x) => x[0]).join(', '))}</p></details>` : '<p class="rm-small">해양청 자료를 불러오지 못해 Global Energy Monitor 값만 표시합니다.</p>';
+            <p class="rm-small">${GEM}의 전통형 ${listed.length}곳 중 ${listed.filter((r) => r.reg).length}곳을 해양청 기록과 이름 또는 발견 시추공 번호로 연결했습니다. 연결하지 못한 곳: ${rows.filter((r) => !r.reg).map((r) => `<button type="button" class="rm-link" data-field-pick="${esc(r.id)}">${esc(r.label)}</button>`).join(', ') || '없음'}.</p>
+            <p class="rm-small">${GEM}에 없는 ${only.length}곳은 해양청 자료만으로 더했습니다(${Object.entries(STAGES).map(([k, [l]]) => [l, only.filter((r) => r.stage === k).length]).filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(', ')}). 이미 생산이 끝난 곳이 많습니다.</p></details>` : '<p class="rm-small">해양청 자료를 불러오지 못해 Global Energy Monitor 값만 표시합니다.</p>';
         return `<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>노르웨이 전통 유·가스전</h3>
             <div class="rm-stages" role="group" aria-label="사업 단계">
                 <button type="button" data-area-open="NOR"><span>탐사 시추</span><b>${wells.length}</b><small>2026년 시추공</small></button>
                 ${Object.entries(STAGES).map(([k, [l]]) => `<button type="button" data-field-stage="${k}" aria-pressed="${k === stage}"><span>${dot(k)}${l}</span><b>${count(k)}</b><small>유·가스전</small></button>`).join('')}</div>
             ${f ? detail(f) : listHtml()}
             ${f ? '' : about}
-            <p class="rm-small rm-dim">유·가스전 ${rows.length}곳의 목록, 유형, 지분, 위치${register ? '' : ', 연도, 생산량, 매장량'}는 <a href="https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker" target="_blank" rel="noopener noreferrer">Global Energy Monitor</a> 2026년 3월판(CC BY 4.0)입니다. ${register ? `단계, 연도, 생산량, 매장량과 탐사 시추는 노르웨이 해양청 <a href="https://factpages.sodir.no/" target="_blank" rel="noopener noreferrer">FactPages</a> 자료를 가공했습니다. 이용 조건은 <a href="https://data.norge.no/nlod/en" target="_blank" rel="noopener noreferrer">NLOD</a>입니다. <span lang="en">${esc(register.source.attribution)}</span>` : '탐사 시추는 노르웨이 해양청 공개 자료(NLOD)를 가공했습니다.'} 시추공과 유·가스전은 세는 단위가 달라 더할 수 없습니다.</p>`;
+            <p class="rm-small rm-dim">유·가스전 ${rows.filter((r) => !r.extra).length}곳의 목록, 유형, 지분, 위치${register ? '' : ', 연도, 생산량, 매장량'}는 <a href="https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker" target="_blank" rel="noopener noreferrer">Global Energy Monitor</a> 2026년 3월판(CC BY 4.0)입니다. ${register ? `단계, 연도, 생산량, 매장량과 탐사 시추는 노르웨이 해양청 <a href="https://factpages.sodir.no/" target="_blank" rel="noopener noreferrer">FactPages</a> 자료를 가공했습니다. ${only.length}곳은 해양청에만 있어 목록과 위치도 해양청 자료입니다. 이용 조건은 <a href="https://data.norge.no/nlod/en" target="_blank" rel="noopener noreferrer">NLOD</a>입니다. <span lang="en">${esc(register.source.attribution)}</span>` : '탐사 시추는 노르웨이 해양청 공개 자료(NLOD)를 가공했습니다.'} 시추공과 유·가스전은 세는 단위가 달라 더할 수 없습니다.</p>`;
     };
     const layer = (h) => {
         const shown = rows || [];
