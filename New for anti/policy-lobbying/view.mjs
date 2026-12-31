@@ -1,4 +1,5 @@
 import {compareLeaf, mountComparison} from './compare.mjs';
+import {mountBillMoney, mountTopBills} from './bills.mjs?v=1';
 import {cardsLeaf, COUNTRIES, INDUSTRIES, OTHER_ISSUES} from './browse.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,7 +8,7 @@ const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_require
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=6';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=7';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -38,13 +39,17 @@ export function mount(root,{id,navigate}={}){
         return;
       }
       if(id==='cards' || id?.startsWith('cards:')){
-        const {mountCards}=await import('./cards.mjs?v=4');
+        const {mountCards}=await import('./cards.mjs?v=5');
         if(active)childCleanup=mountCards(root,navigate,new URLSearchParams(id.slice(6)));
         return;
       }
       if(id==='fara-principals'){
         const {mountFaraPrincipals}=await import('./fara-principals.mjs?v=2');
         if(active)childCleanup=mountFaraPrincipals(root,navigate);
+        return;
+      }
+      if(id==='bills' || id?.startsWith('bills:')){
+        if(active)childCleanup=mountTopBills(root,navigate,new URLSearchParams(id.slice(6)));
         return;
       }
       if(id==='explore'){
@@ -59,6 +64,7 @@ export function mount(root,{id,navigate}={}){
           href="/policy/us/lobbying/${encodeURIComponent(leaf)}">${esc(label)}<span aria-hidden="true">›</span></a>`;
       };
       root.innerHTML=`<h2>로비·사안</h2>
+        <p class="lobby-note">LDA 로비 신고는 2025년 신고분부터 수록합니다.</p>
         <form class="lobby-search-primary" data-activity-search>
           <input name="q" type="search" aria-label="로비 활동 검색" placeholder="기업·정책·법안 검색" maxlength="300">
           <select name="mode" aria-label="검색 방식"><option value="semantic">의미 검색</option><option value="keyword">단어 검색</option></select>
@@ -74,6 +80,7 @@ export function mount(root,{id,navigate}={}){
           <div class="lobby-browse-grid">${OTHER_ISSUES.map(([label,filters])=>tile(label,filters)).join('')}</div>
         </section>
         <div class="lobby-browse-tools">
+        <button type="button" data-bills>법안별 로비 기업·금액</button>
         <button type="button" data-cards>전체 활동 보기</button>
         <button type="button" data-compare>입장 비교</button>
         <button type="button" data-fara-principals>FARA 국가별 외국 의뢰인</button>
@@ -110,6 +117,7 @@ export function mount(root,{id,navigate}={}){
     }
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-compare'))navigate('lobbying','compare');
+    if(b.hasAttribute('data-bills'))navigate('lobbying','bills');
     if(b.hasAttribute('data-cards'))navigate('lobbying','cards');
     if(b.hasAttribute('data-fara-principals'))navigate('lobbying','fara-principals');
     if(b.hasAttribute('data-explore'))navigate('lobbying','explore');
@@ -133,6 +141,7 @@ export function mount(root,{id,navigate}={}){
 }
 
 export function mountPolicyLinks(root,type,id,navigate){
+  if(type==='bill')return mountBillMoney(root,navigate,id);
   const controller=new AbortController();
   root.innerHTML='<h3>관련 로비 공시</h3><p role="status">연결 자료 조회 중입니다.</p>';
   fetch('/api/us/lobbying/records?'+new URLSearchParams({policy_type:type,policy_id:id}),{signal:controller.signal})

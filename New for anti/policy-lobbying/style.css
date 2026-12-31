@@ -56,3 +56,17 @@
 .lobby-position-fields dt {font-weight:600}
 .lobby-position-fields dd {margin:0;overflow-wrap:anywhere}
 .lobby-position-fields ul {margin:0;padding-left:16px}
+
+.lobby-money-table {color:inherit}
+.lobbying .lobby-link {padding:0;border:0;background:none;color:var(--link-color,#83b9ff);text-align:left}
+.lobbying .lobby-link:hover,.lobbying .lobby-link:focus-visible {text-decoration:underline}
+.lobby-bill-list {padding-left:28px}.lobby-bill-list li {padding:9px 0;border-bottom:1px solid #7774;line-height:1.5}
+@media(max-width:600px){
+  .lobbying table.lobby-money-table {min-width:0;table-layout:auto}
+  .lobby-money-table thead {display:none}
+  .lobby-money-table tr {display:block;padding:10px 0;border-bottom:1px solid #7774}
+  .lobbying .lobby-money-table td {display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0;padding:3px 0;border:0}
+  .lobby-money-table td>span {flex:1;min-width:0}
+  .lobby-money-table td::before {content:attr(data-label);flex:0 0 96px;opacity:.6;font-size:12px}
+  .lobby-money-table td:first-child::before {content:none}.lobby-money-table td:first-child {font-weight:600}
+}
