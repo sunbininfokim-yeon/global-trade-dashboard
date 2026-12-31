@@ -136,6 +136,11 @@
         mismatch: '검토 필요 — 빌드의 좌표 검사에서 다른 나라와 걸림(좌표는 출처 원값 그대로)',
         missing: '좌표 없음 — 출처에 위치가 없어 시설 점을 찍지 않음',
     };
+    // Points moved by scripts/resource_monitor/site_fixes.py, by the register the new position comes from.
+    const LOCATION_SOURCE_KO = {
+        sodir_wellbore: '노르웨이 해양청(NLOD)의 발견 시추공',
+        nsta_wons: '영국 NSTA 시추공 등록부의',
+    };
     // Why a point sits in the human-review queue (audit/geo_check_report.json).
     const REASON_KO = {
         offshore_other: '해상 시설인데 가장 가까운 육지가 다른 나라',
@@ -1355,7 +1360,7 @@
                 ${f.detail?.parents_raw ? `<div class="rm-kv"><span>모회사</span><span>${esc(f.detail.parents_raw)}<br><span class="rm-dim">${esc(f.source?.release || '')} 자료 기준</span></span></div>` : ''}
                 ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
                 <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
-                    ? `${fmt(f.location.lat)}, ${fmt(f.location.lon)} · ${f.location.accuracy === 'exact' ? '정확' : f.location.accuracy === 'approximate' ? '근사(대표점)' : '정확도 미상'}${f.location.setting === 'offshore' ? ' · 해상' : ''}${f.detail?.location_source_key === 'sodir_wellbore' ? `<br><span class="rm-dim">노르웨이 해양청의 발견 시추공 ${esc(f.detail.location_name)} 위치(NLOD). ${esc(f.source?.dataset)} 좌표 ${fmt(f.detail.location_raw.lat)}, ${fmt(f.detail.location_raw.lon)}는 다른 곳이라 쓰지 않았습니다.</span>` : ''}`
+                    ? `${fmt(f.location.lat)}, ${fmt(f.location.lon)} · ${f.location.accuracy === 'exact' ? '정확' : f.location.accuracy === 'approximate' ? '근사(대표점)' : '정확도 미상'}${f.location.setting === 'offshore' ? ' · 해상' : ''}${LOCATION_SOURCE_KO[f.detail?.location_source_key] ? `<br><span class="rm-dim">${LOCATION_SOURCE_KO[f.detail.location_source_key]} ${esc(f.detail.location_name)} 위치. ${esc(f.source?.dataset)} 좌표 ${fmt(f.detail.location_raw.lat)}, ${fmt(f.detail.location_raw.lon)}는 다른 곳이라 쓰지 않았습니다.</span>` : ''}${f.detail?.setting_raw ? `<br><span class="rm-dim">${esc(f.source?.dataset)}에는 ${f.detail.setting_raw === 'onshore' ? '육상' : '해상'}으로 적혀 있으나 영국 NSTA 자료(${esc(f.detail.setting_basis)})에 따라 바로잡았습니다.</span>` : ''}`
                     : `<span class="rm-warn">${esc(GEO_KO[geo])}</span>`}</span></div>
                 ${geo === 'mismatch' ? `<div class="rm-kv"><span>검토 필요</span><span class="rm-review-t">${esc(REASON_KO[auditById.get(f.id)?.reason] || '')}${auditById.get(f.id)?.map_id ? ` · 관련국 ${esc(nameOf(auditById.get(f.id).map_id))}` : ''}<br><span class="rm-dim">좌표는 출처 원값입니다. 사람 검토 전까지 주황 테두리로 표시합니다.</span></span></div>` : ''}
                 ${geo === 'near_border' || geo === 'offshore_ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}

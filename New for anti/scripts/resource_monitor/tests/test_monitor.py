@@ -77,7 +77,7 @@ class SnapshotTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
 
     def test_bundle(self):
-        self.assertEqual(validate(self.files)["mismatch"], 95)
+        self.assertEqual(validate(self.files)["mismatch"], 91)
         self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 6 + 2 + 5 + 7 + 30)
 
     def test_boundary_and_display_are_independent(self):
@@ -90,7 +90,7 @@ class SnapshotTests(unittest.TestCase):
                          ["XKX", "NE:CYN", "NE:SOL", "FRA", "NOR"])
         self.assertEqual(len(self.files["index.json"]), 227 + 7)
         self.assertEqual(Counter(r["reason"] for r in audit["mismatches"]),
-                         {"offshore_other": 52, "inside_other": 29, "outside_tolerance": 14})
+                         {"offshore_other": 52, "inside_other": 29, "outside_tolerance": 10})
         with self.assertRaises(ValueError):
             verify("ne10m", b"changed")
 
