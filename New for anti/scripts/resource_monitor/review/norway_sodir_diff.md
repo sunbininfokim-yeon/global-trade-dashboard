@@ -152,4 +152,6 @@ Global Energy Monitor는 2023년, 해양청은 2025-12-31 값이라 자원량은
 
 ## 해양청에만 있는 유·가스전
 
+화면에는 해양청 자료만으로 넣었다.
+
 ALBUSKJELL(Approved for production), ATLA(Shut down), BESTLA(Producing), BRYNHILD(Shut down), BYRDING(Producing), COD(Shut down), EDDA(Shut down), ENOCH(Producing), FLYNDRE(Shut down), FRIGG(Shut down), FRØY(Shut down), GAUPE(Shut down), GIMLE(Producing), GLITNE(Shut down), GYDA(Shut down), HUGIN SATELLITTER(Approved for production), HULDRA(Shut down), IDUN NORD(Producing), ISLAY(Producing), JETTE(Shut down), JOTUN(Shut down), LILLE-FRIGG(Shut down), MIME(Shut down), MURCHISON(Shut down), NORDØST FRIGG(Shut down), ODIN(Shut down), OSELVAR(Shut down), REV(Producing), SINDRE(Producing), TAMBAR ØST(Producing), TOMMELITEN GAMMA(Approved for production), TROLL BRENT B(Shut down), VARG(Shut down), VEST EKOFISK(Approved for production), VOLVE(Shut down), YTTERGRYTA(Shut down)
