@@ -10,6 +10,7 @@ on:
       - 'New for anti/index.html'
       - 'New for anti/resource-monitor*'
       - 'New for anti/public/data/resource_monitor/**'
+      - 'New for anti/public/data/container_ports_v1.json'
       - 'New for anti/public/data/energy_production/**'
       - 'New for anti/public/data/norway_fields_sodir.json'
       - 'New for anti/scripts/resource_monitor/**'
@@ -53,5 +54,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: node --test tests/resource-monitor/mobile-switch.test.cjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - run: node --test tests/resource-monitor/container-ports.test.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
