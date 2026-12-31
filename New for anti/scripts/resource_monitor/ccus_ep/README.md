@@ -85,9 +85,9 @@ Boundary Dam 3호기는 발표 월에 해당 분기 자료를 한 번 수록한�
 
 ## CO₂ 사용처
 
-co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 원문은 이 환경에서 열리지 않아 검색 결과에 나온 문서 내용으로 확인했으므로 원문 대조가 남아 있다. 30-30, Barnett RDC, Bowie는 Class II 주입정이라는 것만 확인돼 용도 미확인이다. 
+co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 2026-12-31에 시설별 문서를 직접 열어 확인했다. 30-30과 Bowie는 산성가스 처분, Barnett RDC는 원유 회수 사업이 아닌 주입정이다. 기록별 결과는 `../review/ccus_ep_check.md`에 있다. 
 
-제품 전환 9건과 온실 직접 공급 2건은 ccu.json에 있다. 세계 대표 사례만 골랐으며 전체 목록이 아니다. 시설 좌표를 찾지 못해 GeoNames(CC BY 4.0) 도시 대표점을 쓰고 approx로 표시한다. output의 값은 대부분 설비 용량이며 kind로 실적과 구분한다. 근거는 검색 결과에 나온 내용으로 확인했고 원문 대조가 남아 있다. 미국 Searles Valley(소다회)는 공식 수치를 확인하지 못해 넣지 않았다.
+제품 전환 9건과 온실 직접 공급 2건은 ccu.json에 있다. 세계 대표 사례만 골랐으며 전체 목록이 아니다. 시설 좌표를 찾지 못해 GeoNames(CC BY 4.0) 도시 대표점을 쓰고 approx로 표시한다. output의 값은 대부분 설비 용량이며 kind로 실적과 구분한다. 원문 대조 결과는 `../review/ccus_ep_check.md`에 있다. SABIC, AVR, 코베스트로는 원문을 열지 못했다. 미국 Searles Valley(소다회)는 공식 수치를 확인하지 못해 넣지 않았다.
 
 ## 두 축: 전통 유·가스전 E&P와 CCU
 
@@ -109,3 +109,15 @@ python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더
 - 매달 25일 `.github/workflows/norway_fields_refresh.yml`이 다시 받아 만들고, 바뀐 것이 있으면 PR을 올린다. main에는 직접 쓰지 않는다. 이름이나 표가 달라져 멈추면 이슈를 연다.
 - 갱신할 때 `ccus_ep.json`의 노르웨이 시추공도 등록부와 비교해 PR 본문에 적는다. 그 파일은 사람이 확인하고 고친다.
 - Global Energy Monitor가 같은 이름의 다른 곳에 찍은 위치(Carmen, Othello)는 `../site_fixes.py`가 바로잡는다. 원래 좌표는 `detail.location_raw`에 남긴다.
+
+## 영국 유·가스전
+
+`../uk_nsta.py`가 NSTA의 개발 승인 목록과 생산 목록을 받아 `public/data/uk_fields_nsta.json`으로 만든다. 이름으로만 연결하고, 표기가 다른 곳은 `REVIEWED`에 적는다. 결과는 `../review/uk_nsta_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 두 목록은 해상만 다루고 좌표, 생산량, 매장량이 없다. 그 자료가 있는 NSTA 공개 자료 사이트는 이 환경에서 막혀 있다.
+- 생산 목록에 없다고 폐쇄로 적지 않는다. 목록에는 다른 자료가 끝났다고 보는 곳도 들어 있다.
+- 위치 8곳과 육상·해상 구분 9곳은 NSTA 시추공 등록부와 승인 목록으로 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
