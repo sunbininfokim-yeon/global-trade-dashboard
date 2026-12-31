@@ -1828,6 +1828,7 @@
         if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
         if (t.hasAttribute('data-field-open')) { openFields(t); return; }
         if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldKind) { fields.setKind(t.dataset.fieldKind); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.dataset.fieldWhere) { fields.setWhere(t.dataset.fieldWhere); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }
         if (t.hasAttribute('data-field-list')) { fields.unpick(); redraw(); ui.host.fitBounds(fields.bounds()); return; }
