@@ -102,6 +102,7 @@ python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더
 ```
 
 - 단계, 연도, 생산량, 매장량은 해양청 값을 먼저 보여 주고 Global Energy Monitor와 다르면 두 값을 함께 적는다. 원래 `countries/NOR.json`은 바꾸지 않는다.
+- Global Energy Monitor에 없는 36곳은 `extra`에 해양청 자료만으로 넣는다. 위치는 등록 경계 안의 한 점이고, 경계가 없거나 겹치면 발견 시추공이다. 노르웨이 화면에만 나온다. Global Energy Monitor가 나중에 넣으면 이름으로 연결돼 `extra`에서 빠진다.
 - 연간 생산량은 월별 표를 더해 만든다. 해양청 연간 표는 합계가 0인 해를 대부분 빼고, 2026년 GIMLE와 SINDRE는 월별 표와 다르다(2026-12-30 확인).
 - 자원 표는 음수를 괄호로 적는다. 다른 발견이나 유·가스전에 포함된 발견은 자기 생산량이 없다.
 - 새 이름이 연결되지 않거나 연도가 어긋나면 스크립트가 멈춘다. `REVIEWED`나 `UNLINKED`에 근거를 적고 다시 실행한다.

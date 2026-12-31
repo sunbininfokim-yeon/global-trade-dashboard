@@ -42,6 +42,11 @@ class Figures(unittest.TestCase):
     def test_signs_and_blanks(self):
         self.assertEqual([N.number(x) for x in ("(0.03)", "0.00", "1.5", "")], [-0.03, 0.0, 1.5, None])
 
+    def test_norwegian_share(self):
+        say = "The Norwegian share of the field {} per cent and the rest is British."
+        self.assertEqual([N.norwegian_share(say.format(x)) for x in ("is 5.51", "was 22.2", "is seven")], [5.51, 22.2, 7.0])
+        self.assertIsNone(N.norwegian_share("The water depth is 70 metres."))
+
     def test_output(self):
         series = {f"{y}-{m:02}": [1.0, 0.0, 0.0, -0.5, 0.5] for y in (2024, 2025) for m in range(1, 13)}
         out = N.output(series)
