@@ -23,7 +23,7 @@ const KO = { IND: '인도', TUR: '튀르키예' };
 const nameOf = (iso) => KO[iso] || iso;
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-test('every listed port is in PortWatch, and only India and Türkiye have local ports', async () => {
+test('every listed port is in PortWatch, and ports without lanes are local or more', async () => {
     await C.load();
     const list = json('container_ports_v1.json').ports;
     const nodes = new Map(json('global_lanes_v1.json').ports.map((n) => [n.node, n]));
@@ -32,7 +32,8 @@ test('every listed port is in PortWatch, and only India and Türkiye have local 
     // A weekly refresh may drop a small port; the liner ports must stay.
     for (const p of list.filter((x) => x.tier === 'liner')) assert.ok(C.find(p.portid), p.name);
     for (const p of list) {
-        if (p.tier === 'local') { assert.ok(['IND', 'TUR'].includes(p.iso3), p.name); assert.equal(p.node, null); }
+        assert.ok(['pacific', 'indian', 'atlantic'].includes(p.sea), p.name);
+        if (p.tier !== 'liner') { assert.equal(p.tier === 'local', ['KOR', 'TUR', 'IND', 'CHN'].includes(p.iso3), p.name); assert.equal(p.node, null); }
         else assert.equal(nodes.get(p.node)?.iso3, p.iso3, p.name);
     }
     assert.deepEqual(list.filter((p) => p.rep).map((p) => p.node).sort(), [...nodes.keys()].sort(), 'one representative port per lane node');
@@ -48,6 +49,8 @@ test('a port has the lanes of the data and no others', () => {
     for (const t of C.TRADES) { C.setPick(t.id); assert.ok(C.lanes().length, t.id); assert.ok(C.ports().every((p) => p.tier === 'liner'), t.id); }
     C.setPick('asia_eu');
     assert.equal(C.detours().length, 2);
+    C.setPick('sea:pacific');
+    assert.ok(C.ports().length > 60 && C.ports().every((p) => p.sea === 'pacific') && C.lanes().length);
     C.setPick('iso:XXX');
     assert.equal(C.pick(), 'all');
 });
@@ -151,13 +154,18 @@ for (const [width, height] of [[1280, 860], [390, 844], [320, 700]]) {
         await press('[data-rm-menu^="container"]');
         await page.waitForSelector('#resource-monitor-content [data-rm-cpick]', { timeout: 40000 });
         const all = await layer('resource-monitor-ports');
-        assert.ok(all > 90, `ports drawn: ${all}`);
+        assert.ok(all > 250, `ports drawn: ${all}`);
         assert.ok(await layer('resource-monitor-lanes') > 30);
         await shot('all');
         await press('[data-rm-cpick="asia_eu"]');
         assert.equal(await layer('resource-monitor-lanes-detour'), 2);
         assert.ok(await layer('resource-monitor-ports') < all);
         await shot('asia-europe');
+        await press('[data-rm-cpick="sea:pacific"]');
+        assert.ok(await layer('resource-monitor-ports') > 60);
+        await shot('pacific');
+        await press('[data-rm-cpick="iso:CHN"]');
+        await shot('china');
         await press('[data-rm-cpick="iso:IND"]');
         assert.ok(await layer('resource-monitor-ports') > 12);
         await shot('india');

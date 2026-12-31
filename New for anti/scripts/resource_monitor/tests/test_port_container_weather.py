@@ -81,6 +81,21 @@ class ContainerWeather(unittest.TestCase):
             return out
         self.assertEqual(self.collect(fetch)["ports"]["a"]["hours"][0][4:], [None, None])
 
+    def test_only_new_ports_are_asked_when_told_so(self):
+        calls = []
+        def fetch(points, marine, **kw):
+            calls.append((marine, kw.get("model"), points))
+            return rows(points, marine, **kw)
+        old = {"schema": "container_weather_v1", "collected_at": "x", "fresh": 1, "ports": {"a": {"kept": True}}}
+        with mock.patch.object(C, "ports", return_value=SPOTS), mock.patch("builtins.print"):
+            new = C.collect(NOW, old, fetch, only_new=True)
+            self.assertEqual(new["ports"]["a"], {"kept": True})
+            self.assertEqual((new["fresh"], new["collected_at"], sorted(new["ports"])), (2, "x", ["a", "river"]))
+            self.assertEqual([c[:2] for c in calls], [(False, None), (True, None), (True, W.MFWAM)])
+            self.assertTrue(all(c[2] == [SPOTS["river"]] for c in calls))
+            self.assertIs(C.collect(NOW, new, fetch, only_new=True), new)
+            self.assertEqual(len(calls), 3, "nothing new, no request")
+
     def test_failed_port_keeps_a_recent_forecast_only(self):
         def fetch(points, marine, **kw):
             out = rows(points, marine, **kw)

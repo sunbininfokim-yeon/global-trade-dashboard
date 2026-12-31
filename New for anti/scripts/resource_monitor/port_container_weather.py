@@ -7,6 +7,7 @@ checks, own output file, so the bulk forecast and its scores stay as they are.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from datetime import datetime, timezone
 
@@ -19,9 +20,16 @@ DAYS = 8                # full KST days after the collection day: +7 stays there
 KST = 9 * 3600
 # Every location asked costs one call of the free daily allowance, so ask once each.
 # No sea cell in either wave model within reach (checked 2026-12-31): never asked for waves.
-RIVER = {"port57", "port446", "port426", "port481", "port207", "port401"}
+RIVER = {
+    "port57", "port111", "port207", "port228", "port375", "port401", "port426", "port446",
+    "port481", "port517", "port901", "port1086", "port1291", "port1298", "port2020", "port2085",
+    "port2283", "port2349", "port2351", "port2352",
+}
 # Masked in ECMWF WAM, present in Météo-France MFWAM (checked 2026-12-31): asked there only.
-MFWAM_PORTS = {"port1188", "port903", "port1114", "port540", "port510"}
+MFWAM_PORTS = {
+    "port101", "port112", "port183", "port370", "port420", "port432", "port510", "port540",
+    "port715", "port903", "port1114", "port1188", "port1216", "port1237",
+}
 REST_HOURS = 3  # a rerun this soon makes no calls
 BATCH = 24
 
@@ -74,8 +82,13 @@ def day(series, first):
     return [top(0, max), top(1, max), top(2, min), round(sum(rain), 1) if None not in rain else None, wave, period]
 
 
-def collect(now, previous, fetch=patient):
+def collect(now, previous, fetch=patient, only_new=False):
+    """only_new: ask for the ports the previous file lacks and keep the rest as they are."""
     places = ports()
+    kept = previous.get("ports", {}) if only_new else {}
+    places = {pid: p for pid, p in places.items() if pid not in kept}
+    if not places:
+        return previous
     ids, points = list(places), list(places.values())
     air = fetch_all(points, False, fetch, extra=",".join(AIR))
     found = {}
@@ -84,6 +97,14 @@ def collect(now, previous, fetch=patient):
     for group, model in ((main, {}), (other, {"model": W.MFWAM})):
         for pid, row in zip(group, fetch_all([W.SEA_POINTS.get(p, places[p]) for p in group], True, fetch, **model)):
             found[pid] = waves(places[pid], row)
+    if only_new:
+        # First time asked: find which model covers a port, to be written into the two lists above.
+        masked = [pid for pid in main if not found[pid]]
+        for pid, row in zip(masked, fetch_all([places[p] for p in masked], True, fetch, model=W.MFWAM)):
+            found[pid] = waves(places[pid], row)
+        other = [*other, *(pid for pid in masked if found[pid])]
+        print("add to MFWAM_PORTS:", [pid for pid in masked if found[pid]])
+        print("add to RIVER:", [pid for pid in masked if not found[pid]])
     start = int(now.timestamp()) // 3600 * 3600
     midnight = (start + KST) // 86400 * 86400 - KST
     out = {}
@@ -107,6 +128,8 @@ def collect(now, previous, fetch=patient):
     fresh = sum(not p.get("fallback") for p in out.values())
     if not fresh:
         raise ValueError("no fresh forecast, keeping the previous file")
+    if kept:
+        return {**previous, "fresh": previous["fresh"] + fresh, "ports": {**kept, **out}}
     return {"schema": "container_weather_v1", "collected_at": now.isoformat(), "fresh": fresh,
             "source": "Open-Meteo / NOAA GFS Global + ECMWF WAM / MeteoFrance MFWAM",
             "columns": ["wind_ms", "gust_ms", "visibility_m", "rain_mm", "wave_m", "wave_period_s"], "ports": out}
@@ -115,10 +138,11 @@ def collect(now, previous, fetch=patient):
 if __name__ == "__main__":
     prev = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
     now = datetime.now(timezone.utc)
-    if prev and (now - datetime.fromisoformat(prev["collected_at"])).total_seconds() < REST_HOURS * 3600:
+    only_new = "--new" in sys.argv[1:]
+    if not only_new and prev and (now - datetime.fromisoformat(prev["collected_at"])).total_seconds() < REST_HOURS * 3600:
         print("collected within the last hours: no request made")
         raise SystemExit(0)
-    result = collect(now, prev)
+    result = collect(now, prev, only_new=only_new)
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     tmp.replace(OUTPUT)
