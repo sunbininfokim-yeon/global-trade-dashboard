@@ -42,8 +42,8 @@
     const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=9'),
-        import('./resource-monitor-fields.js?v=4')
+        import('./resource-monitor-ccus.js?v=10'),
+        import('./resource-monitor-fields.js?v=5')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -1639,12 +1639,14 @@
         ui.host.fitBounds(which.bounds());
     };
     const openFields = async (button) => {
-        if (!fields.ready()) {
-            const [rows, register] = await Promise.all([loadShard('NOR'), fields.load()]);
+        const iso = button.dataset.fieldOpen || 'NOR';
+        if (!fields.ready(iso)) {
+            const [rows, register] = await Promise.all([loadShard(iso), fields.load(iso)]);
             if (!ui.host.isActive()) return;
             if (!Array.isArray(rows)) { button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
-            fields.install(rows, CC.areas(), register);
+            fields.install(rows, CC.areas(), register, iso);
         }
+        fields.open(iso);
         openAtlas(fields);
     };
     const selectCountry = async (iso) => {
@@ -1826,6 +1828,7 @@
         if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
         if (t.hasAttribute('data-field-open')) { openFields(t); return; }
         if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldWhere) { fields.setWhere(t.dataset.fieldWhere); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }
         if (t.hasAttribute('data-field-list')) { fields.unpick(); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.dataset.fieldPick) {
@@ -1836,7 +1839,7 @@
         }
         if (t.dataset.fieldSite) {
             setCommodity('oil_gas');
-            openWorldPoint([t.dataset.fieldSite, '', 'NOR']);
+            openWorldPoint([t.dataset.fieldSite, '', fields.country()]);
             return;
         }
         if (t.hasAttribute('data-area-back')) {

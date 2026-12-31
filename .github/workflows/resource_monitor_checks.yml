@@ -50,6 +50,7 @@ jobs:
           node-version: '22'
       - run: node --test tests/resource-monitor/thai-production.test.cjs
       - run: node --test tests/resource-monitor/norway-fields.test.cjs
+      - run: node --test tests/resource-monitor/uk-fields.test.cjs
       # The runner's own Chrome is used, so no browser is downloaded.
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56
         env:

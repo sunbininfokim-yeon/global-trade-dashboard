@@ -121,3 +121,4 @@ python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --r
 - 두 목록은 해상만 다루고 좌표, 생산량, 매장량이 없다. 그 자료가 있는 NSTA 공개 자료 사이트는 이 환경에서 막혀 있다.
 - 생산 목록에 없다고 폐쇄로 적지 않는다. 목록에는 다른 자료가 끝났다고 보는 곳도 들어 있다.
 - 위치 8곳과 육상·해상 구분 9곳은 NSTA 시추공 등록부와 승인 목록으로 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
+- 화면은 `resource-monitor-fields.js`가 노르웨이와 영국을 함께 그린다. 나라를 더할 때는 `COUNTRIES`에 넣고 그 나라 원본의 뜻에 맞는 상세 화면을 만든다. 두 나라는 단계 기준일, 생산량의 뜻과 단위가 달라 합치거나 순위를 매기지 않는다.
