@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| PORT-KOR-IDN-20261231 | 한국 8곳 재항 벌크선 혼잡도와 인도네시아 석탄선 체류일수 | claude | port_korea.py·port_regional.py·port_queue.py·시드·상세 화면·country_ports.yml·시험 | claude/port-korea-indonesia | review | PORT-MIS·Inaportnet 공개 자료 |
 | QLD-PORT-QUEUE-20261231 | 호주 퀸즐랜드 석탄항 3곳 정박 벌크선 혼잡도 | claude | port_queensland.py·port_queue_seed.json·port_regional.py·상세 화면·country_ports.yml·시험 | claude/qld-port-queue | review | QSHIPS 공개 명단 · 과거 95일 복원 |
 | CONTAINER-WX-20261231 | 컨테이너 항만 96곳 날씨 값과 매일 수집 | claude | port_container_weather.py·country_ports.yml·컨테이너 화면·시험 | claude/container-port-weather | review | 색 판정 기준은 사용자 결정 대기 |
 | CONTAINER-PORTS-20261230 | 자원 모니터 항만 메뉴에 컨테이너 항만 추가 | claude | resource-monitor-containers.js·resource-monitor.js·container_ports_v1.json·시험 | claude/resource-container-ports | done | #1638 병합·배포 |

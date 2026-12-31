@@ -634,6 +634,7 @@ def audit(result, now):
             | port_regional.AFRICA.keys()
             | port_regional.INDO.keys()
             | port_regional.port_queensland.PORTS.keys()
+            | port_regional.port_korea.PORTS.keys()
             | {"port1160", "port187", "port391"},
         ),
     ]:
