@@ -61,6 +61,26 @@ BR = {
     "gem-goget:L100000320321": dict(name="Agulhinha Oil and Gas Field (Sergipe, Brazil)", raw=(-36.3012, -10.967), point=(-36.12533, -10.9885), well="AGULHINHA", well_id="4847"),
 }
 
+# BSEE borehole file, read 2026-12-31, NAD27 to WGS84 by EPSG:15856. Position of the well bottom; well_id is the API number.
+BSEE = "bsee_bore"
+US = {
+    # One degree of latitude off. Shell's well in block MC612.
+    "gem-goget:L100000317960": dict(name="Dover (MC612) - Shell Oil and Gas Asset (Federal offshore, United States)", raw=(-87.9919, 27.3683),
+                                    point=(-88.00164, 28.38859), well="MC612 DV001", well_id="608174150800"),
+    # 54 km from every producing well of the field.
+    "gem-goget:L100000318925": dict(name="Whale (AC772) - Shell Oil and Gas Asset (Federal offshore, United States)", raw=(-94.2048, 26.2944),
+                                    point=(-94.75027, 26.21024), well="AC772 WS301", well_id="608054009800"),
+    # 26 km from the only producing well.
+    "gem-goget:L100000319532": dict(name="Leon (KC642) - LLOG Oil and Gas Asset (Federal offshore, United States)", raw=(-92.9129, 26.3366),
+                                    point=(-92.65276, 26.32721), well="KC642 SS002", well_id="608084007601"),
+    # 171 km from block KC964. The well Kosmos drilled there in 2023, the year GEM gives for the discovery.
+    "gem-goget:L100000320669": dict(name="Tiberius (KC964) - Kosmos Oil Asset (Federal offshore, United States)", raw=(-93.1807, 27.1396),
+                                    point=(-91.99229, 26.03475), well="KC964 004", well_id="608084007401"),
+    # 10 km from every well in block WR051.
+    "gem-goget:L100000319529": dict(name="Shenandoah (WR051) - Beacon Oil and Gas Asset (Federal offshore, United States)", raw=(-91.4737, 26.9315),
+                                    point=(-91.58107, 26.91154), well="WR051 SA009", well_id="608124014400"),
+}
+
 # Far offshore, so the nearest land is another country's or an Australian territory's, and the location check held them
 # back. Register: point equal to the Western Australian field register. EEZ: point inside Australia's zone (Marine
 # Regions 8323, oceania_supply.json) and NOPIMS lists the field's wells in Commonwealth waters.
@@ -90,7 +110,7 @@ SETTING = {
 
 def apply(f):
     fix, source = FIXES.get(f["id"]), SOURCE
-    for table, key in ((UK, NSTA), (AU, QLD), (BR, ANP)):
+    for table, key in ((UK, NSTA), (AU, QLD), (BR, ANP), (US, BSEE)):
         if f["id"] in table:
             fix, source = table[f["id"]], key
     if fix:

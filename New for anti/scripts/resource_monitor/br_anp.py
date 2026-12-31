@@ -351,7 +351,8 @@ def build(cache):
             r["notes"] = [NOTES[n]] + r.get("notes", [])
         shape = shapes.get(fields[k]["code"]) if k in fields else None
         if shape is not None and f["location"]["lon"] is not None and how == "name":
-            p = Point(f["location"]["lon"], f["location"]["lat"])
+            raw = f["detail"].get("location_raw") or f["location"]  # GEM's own point, also after site_fixes.py moved it
+            p = Point(raw["lon"], raw["lat"])
             q = nearest_points(shape, p)[0]
             r["km"] = round(math.hypot((q.x - p.x) * math.cos(math.radians(p.y)), q.y - p.y) * 111.2, 1)
         elif shape is not None and f["location"]["lon"] is None and how == "name":
@@ -419,7 +420,7 @@ def report(doc, sites, unmatched, unplaced, loose, repeats, share):
          "- 육상·해상이 ANP와 다른 곳: " + (", ".join(short(f) for f in where) or "없음") + ". ANP는 유전 하나에 한 가지만 적으므로 바꾸지 않았다.",
          "- 매장량은 ANP가 유전별로 이 자료에 싣지 않아 비교하지 않았다. Global Energy Monitor의 ‘volume in place’는 회수 가능량이 아니다.",
          f"- 이름이 같은 유전이 두 주에 있으면 ANP 파일은 같은 시추공을 두 주에 모두 적는다. 시추공 번호의 주와 다른 {repeats:,}줄을 뺐다(Brejinho, Fazenda Belém, Fazenda Boa Esperança). 다 더한 2024년 생산량은 원유와 콘덴세이트 하루 {share[1]:,.0f}배럴이다.", "",
-         "## 위치가 1 km 넘게 벗어난 곳", "", "|유·가스전|거리|", "|---|---:|"]
+         "## 위치가 1 km 넘게 벗어난 곳", "", "Agulhinha는 옆 유전 안이라 등록 경계 안으로 옮겼다(`site_fixes.py`). Canapu는 그대로 두었다.", "", "|유·가스전|거리|", "|---|---:|"]
     L += [f"|{short(by[k])}|{F[k]['km']} km|" for k in sorted(pick(lambda r: r.get("km", 0) > 1), key=lambda k: -F[k]["km"])]
     L += ["", "## 단계가 다른 곳", "", "|유·가스전|GEM|ANP|마지막 생산|", "|---|---|---|---|"]
     L += [f"|{short(by[k])}|{W[F[k]['gem_stage']]}|{W[F[k]['stage']]}({STATUS.get(F[k].get('status'), '계약 상태 없음')})|{F[k].get('last_output', '없음')}|" for k in pick(lambda r: "gem_stage" in r)]
