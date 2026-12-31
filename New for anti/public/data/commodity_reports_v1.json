@@ -1,6 +1,6 @@
 {
   "schema_version": "commodity-reports-v1",
-  "generated_at": "2026-12-31T04:00:36.254148+00:00",
+  "generated_at": "2026-12-31T04:09:30.489904+00:00",
   "model": {
     "name": "commodity_reports_v1",
     "description": "Official crop/energy/metal reports tagged (commodity × country) so the dashboard's stage-2 country window can show what was published about that country's commodity. The report's text picks the country, not the publisher: a USDA release on Brazilian wheat belongs on BRA·wheat.",
@@ -17,15 +17,15 @@
     "per_bucket_limit": 500
   },
   "stats": {
-    "sources_ok": 143,
-    "sources_failed": 2,
-    "raw_items": 2746,
-    "scored": 1267,
-    "unclassified": 1274,
-    "rejected": 60,
-    "published": 1141,
+    "sources_ok": 134,
+    "sources_failed": 11,
+    "raw_items": 2648,
+    "scored": 1263,
+    "unclassified": 1184,
+    "rejected": 55,
+    "published": 1121,
     "commodities": 62,
-    "buckets": 485
+    "buckets": 472
   },
   "feed_status": [
     {
@@ -82,11 +82,11 @@
     },
     {
       "source_id": "br_conab",
-      "ok": true,
-      "count": 21,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "URLError: <urlopen error [Errno 101] Network is unreachable>",
       "mode": "live",
-      "archived": 6
+      "carried_over": 8
     },
     {
       "source_id": "int_fao_newsroom",
@@ -122,7 +122,7 @@
       "count": 60,
       "error": null,
       "mode": "live",
-      "note": "45 list pages, 61 reports linked, 35 read, 25 already known",
+      "note": "45 list pages, 61 reports linked, 30 read, 30 already known",
       "archived": 60
     },
     {
@@ -135,11 +135,11 @@
     },
     {
       "source_id": "id_kemendag",
-      "ok": true,
-      "count": 20,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>",
       "mode": "live",
-      "archived": 20
+      "carried_over": 21
     },
     {
       "source_id": "cl_cochilco",
@@ -247,11 +247,10 @@
     },
     {
       "source_id": "in_dgft_notifications",
-      "ok": false,
-      "count": 0,
-      "error": "HTTPError: HTTP Error 403: Forbidden",
-      "mode": "live",
-      "carried_over": 18
+      "ok": true,
+      "count": 40,
+      "error": null,
+      "mode": "live"
     },
     {
       "source_id": "ar_boletin_oficial",
@@ -262,11 +261,11 @@
     },
     {
       "source_id": "int_ita_tin",
-      "ok": true,
-      "count": 10,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 415: Unsupported Media Type",
       "mode": "live",
-      "archived": 8
+      "carried_over": 13
     },
     {
       "source_id": "int_wgc_press",
@@ -278,18 +277,19 @@
     },
     {
       "source_id": "int_ilzsg",
-      "ok": true,
-      "count": 1,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 415: Unsupported Media Type",
       "mode": "live",
-      "archived": 1
+      "carried_over": 2
     },
     {
       "source_id": "int_cobalt_institute",
-      "ok": true,
-      "count": 5,
-      "error": null,
-      "mode": "live"
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 502: Bad Gateway",
+      "mode": "live",
+      "carried_over": 2
     },
     {
       "source_id": "id_esdm",
@@ -474,19 +474,19 @@
     },
     {
       "source_id": "my_mpoc_news",
-      "ok": true,
-      "count": 10,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "HTTPError: HTTP Error 415: Unsupported Media Type",
       "mode": "live",
-      "archived": 12
+      "carried_over": 20
     },
     {
       "source_id": "id_gapki_en",
-      "ok": true,
-      "count": 10,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "URLError: <urlopen error _ssl.c:994: The handshake operation timed out>",
       "mode": "live",
-      "archived": 47
+      "carried_over": 53
     },
     {
       "source_id": "id_antara_en",
@@ -514,26 +514,28 @@
     {
       "source_id": "gn_freight_coal",
       "ok": true,
-      "count": 0,
+      "count": 8,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 3,
-      "asked_at": "2026-12-30T19:30:50.603543+00:00",
-      "asked_count": 7,
-      "published": 3,
-      "dropped": {}
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:30.119064+00:00",
+      "archived": 3,
+      "published": 4,
+      "dropped": {
+        "untrusted_outlet": 5
+      }
     },
     {
       "source_id": "gn_freight_ore_grain",
       "ok": true,
-      "count": 0,
+      "count": 8,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 3,
-      "asked_at": "2026-12-30T19:30:54.929592+00:00",
-      "asked_count": 8,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:34.390535+00:00",
+      "archived": 3,
       "published": 3,
-      "dropped": {}
+      "dropped": {
+        "untrusted_outlet": 6
+      }
     },
     {
       "source_id": "gn_freight_idn",
@@ -634,108 +636,103 @@
     {
       "source_id": "gn_drc_cobalt_copper",
       "ok": true,
-      "count": 25,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 6,
       "asked_at": "2026-12-31T04:03:41.561697+00:00",
-      "archived": 4,
+      "asked_count": 25,
       "published": 6,
-      "dropped": {
-        "untrusted_outlet": 11,
-        "not_market_news": 2,
-        "no_commodity": 2
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_zambia_zimbabwe",
       "ok": true,
-      "count": 25,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 6,
       "asked_at": "2026-12-31T04:03:45.919406+00:00",
-      "archived": 4,
+      "asked_count": 25,
       "published": 6,
-      "dropped": {
-        "untrusted_outlet": 13,
-        "no_commodity": 6
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_sa_pgm_chrome_manganese",
       "ok": true,
-      "count": 25,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 2,
       "asked_at": "2026-12-31T04:03:50.309965+00:00",
-      "archived": 2,
+      "asked_count": 25,
       "published": 2,
-      "dropped": {
-        "untrusted_outlet": 19,
-        "no_commodity": 3,
-        "no_article_address": 1
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_guinea_bauxite",
       "ok": true,
-      "count": 25,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 3,
       "asked_at": "2026-12-31T04:03:54.695188+00:00",
-      "archived": 2,
+      "asked_count": 25,
       "published": 3,
-      "dropped": {
-        "untrusted_outlet": 21,
-        "no_commodity": 1
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_steel_market",
       "ok": true,
-      "count": 0,
+      "count": 25,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 18,
-      "asked_at": "2026-12-30T16:33:20.494480+00:00",
-      "asked_count": 25,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:38.738153+00:00",
+      "archived": 18,
       "published": 18,
-      "dropped": {}
+      "dropped": {
+        "untrusted_outlet": 17
+      }
     },
     {
       "source_id": "gn_steel_products",
       "ok": true,
-      "count": 0,
+      "count": 25,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 44,
-      "asked_at": "2026-12-30T19:30:59.484450+00:00",
-      "asked_count": 25,
-      "published": 44,
-      "dropped": {}
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:43.223147+00:00",
+      "archived": 44,
+      "published": 45,
+      "dropped": {
+        "untrusted_outlet": 15,
+        "not_market_news": 1
+      }
     },
     {
       "source_id": "gn_steel_remedy",
       "ok": true,
-      "count": 0,
+      "count": 25,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 5,
-      "asked_at": "2026-12-30T19:32:04.323759+00:00",
-      "asked_count": 25,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:47.571427+00:00",
+      "archived": 5,
       "published": 5,
-      "dropped": {}
+      "dropped": {
+        "untrusted_outlet": 21
+      }
     },
     {
       "source_id": "gn_steel_korea",
       "ok": true,
-      "count": 0,
+      "count": 25,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 8,
-      "asked_at": "2026-12-30T19:32:08.777797+00:00",
-      "asked_count": 25,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:12:51.949402+00:00",
+      "archived": 8,
       "published": 8,
-      "dropped": {}
+      "dropped": {
+        "untrusted_outlet": 23
+      }
     },
     {
       "source_id": "gn_sahel_uranium",
@@ -835,25 +832,23 @@
     },
     {
       "source_id": "int_allafrica_mining",
-      "ok": true,
-      "count": 30,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "URLError: <urlopen error [Errno 111] Connection refused>",
       "mode": "live",
+      "carried_over": 7,
       "published": 7,
-      "dropped": {
-        "no_commodity": 23
-      }
+      "dropped": {}
     },
     {
       "source_id": "int_allafrica_energy",
-      "ok": true,
-      "count": 30,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "URLError: <urlopen error [Errno 111] Connection refused>",
       "mode": "live",
+      "carried_over": 2,
       "published": 2,
-      "dropped": {
-        "no_commodity": 28
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_food_export_measures",
@@ -974,7 +969,7 @@
       "count": 0,
       "error": null,
       "mode": "waiting",
-      "carried_over": 12,
+      "carried_over": 11,
       "asked_at": "2026-12-30T22:30:11.632172+00:00",
       "asked_count": 30,
       "published": 11,
@@ -983,87 +978,74 @@
     {
       "source_id": "gn_uranium_supply",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 3,
       "asked_at": "2026-12-31T04:04:17.525563+00:00",
-      "archived": 2,
+      "asked_count": 30,
       "published": 3,
-      "dropped": {
-        "untrusted_outlet": 23,
-        "no_commodity": 1
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_cocoa_coffee",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 6,
       "asked_at": "2026-12-31T04:04:21.974568+00:00",
-      "archived": 6,
+      "asked_count": 30,
       "published": 6,
-      "dropped": {
-        "untrusted_outlet": 24
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_southam_grain",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 10,
       "asked_at": "2026-12-31T04:04:26.321206+00:00",
-      "archived": 8,
+      "asked_count": 30,
       "published": 10,
-      "dropped": {
-        "untrusted_outlet": 17,
-        "no_commodity": 4
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_india_trade_rules",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 6,
       "asked_at": "2026-12-31T04:04:30.728352+00:00",
-      "archived": 6,
+      "asked_count": 30,
       "published": 6,
-      "dropped": {
-        "untrusted_outlet": 20,
-        "no_article_address": 1,
-        "no_commodity": 1
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_us_metal_tariffs",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 1,
       "asked_at": "2026-12-31T04:04:35.145557+00:00",
-      "archived": 1,
+      "asked_count": 30,
       "published": 1,
-      "dropped": {
-        "untrusted_outlet": 26,
-        "no_article_address": 1,
-        "no_commodity": 2
-      }
+      "dropped": {}
     },
     {
       "source_id": "gn_opec_output",
       "ok": true,
-      "count": 30,
+      "count": 0,
       "error": null,
-      "mode": "live",
+      "mode": "waiting",
+      "carried_over": 4,
       "asked_at": "2026-12-31T04:04:39.448508+00:00",
-      "archived": 3,
+      "asked_count": 30,
       "published": 4,
-      "dropped": {
-        "untrusted_outlet": 24,
-        "no_commodity": 1
-      }
+      "dropped": {}
     },
     {
       "source_id": "us_fas_wmt_circulars",
@@ -1115,114 +1097,122 @@
     {
       "source_id": "gn_sea_ores",
       "ok": true,
-      "count": 29,
-      "error": null,
-      "mode": "live",
-      "asked_at": "2026-12-31T04:05:09.463261+00:00",
-      "archived": 5,
-      "published": 5,
-      "dropped": {
-        "untrusted_outlet": 17,
-        "no_commodity": 7
-      }
-    },
-    {
-      "source_id": "gn_idn_nickel_coal_en",
-      "ok": true,
-      "count": 0,
-      "error": null,
-      "mode": "waiting",
-      "carried_over": 8,
-      "asked_at": "2026-12-30T16:34:30.994672+00:00",
-      "asked_count": 23,
-      "published": 7,
-      "dropped": {}
-    },
-    {
-      "source_id": "gn_idn_esdm_id",
-      "ok": true,
-      "count": 0,
-      "error": null,
-      "mode": "waiting",
-      "carried_over": 32,
-      "asked_at": "2026-12-30T16:34:35.417817+00:00",
-      "asked_count": 40,
-      "published": 32,
-      "dropped": {}
-    },
-    {
-      "source_id": "gn_palm_oil_en",
-      "ok": true,
-      "count": 0,
-      "error": null,
-      "mode": "waiting",
-      "carried_over": 20,
-      "asked_at": "2026-12-30T16:34:40.249093+00:00",
-      "asked_count": 40,
-      "published": 20,
-      "dropped": {}
-    },
-    {
-      "source_id": "gn_china_output_control",
-      "ok": true,
       "count": 0,
       "error": null,
       "mode": "waiting",
       "carried_over": 5,
-      "asked_at": "2026-12-30T16:34:44.575151+00:00",
-      "asked_count": 14,
+      "asked_at": "2026-12-31T04:05:09.463261+00:00",
+      "asked_count": 29,
       "published": 5,
       "dropped": {}
     },
     {
-      "source_id": "gn_mine_suspension",
+      "source_id": "gn_idn_nickel_coal_en",
       "ok": true,
-      "count": 0,
-      "error": null,
-      "mode": "waiting",
-      "carried_over": 8,
-      "asked_at": "2026-12-30T16:34:48.896582+00:00",
-      "asked_count": 15,
-      "published": 8,
-      "dropped": {}
-    },
-    {
-      "source_id": "gn_commodity_pacts",
-      "ok": true,
-      "count": 1,
+      "count": 21,
       "error": null,
       "mode": "live",
-      "asked_at": "2026-12-31T04:05:13.721705+00:00",
-      "published": 0,
+      "asked_at": "2026-12-31T04:13:35.624343+00:00",
+      "archived": 7,
+      "published": 7,
       "dropped": {
-        "untrusted_outlet": 1
+        "untrusted_outlet": 12,
+        "no_commodity": 4
       }
     },
     {
-      "source_id": "gn_russia_coal_ports",
-      "ok": true,
-      "count": 0,
-      "error": null,
-      "mode": "waiting",
-      "carried_over": 1,
-      "asked_at": "2026-12-30T16:34:53.155342+00:00",
-      "asked_count": 10,
-      "published": 1,
-      "dropped": {}
-    },
-    {
-      "source_id": "gn_russia_coal_rail",
+      "source_id": "gn_idn_esdm_id",
       "ok": true,
       "count": 40,
       "error": null,
       "mode": "live",
-      "asked_at": "2026-12-31T04:05:18.067007+00:00",
-      "archived": 10,
-      "published": 13,
+      "asked_at": "2026-12-31T04:13:39.999314+00:00",
+      "archived": 32,
+      "published": 36,
       "dropped": {
-        "title_rule": 25,
-        "untrusted_outlet": 8
+        "untrusted_outlet": 9,
+        "no_commodity": 4
       }
+    },
+    {
+      "source_id": "gn_palm_oil_en",
+      "ok": true,
+      "count": 40,
+      "error": null,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:13:44.494033+00:00",
+      "archived": 20,
+      "published": 20,
+      "dropped": {
+        "untrusted_outlet": 26,
+        "not_market_news": 3
+      }
+    },
+    {
+      "source_id": "gn_china_output_control",
+      "ok": true,
+      "count": 12,
+      "error": null,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:13:48.767806+00:00",
+      "archived": 5,
+      "published": 5,
+      "dropped": {
+        "untrusted_outlet": 6,
+        "no_commodity": 3
+      }
+    },
+    {
+      "source_id": "gn_mine_suspension",
+      "ok": true,
+      "count": 16,
+      "error": null,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:13:53.041168+00:00",
+      "archived": 7,
+      "published": 7,
+      "dropped": {
+        "untrusted_outlet": 4,
+        "not_market_news": 1,
+        "no_commodity": 8
+      }
+    },
+    {
+      "source_id": "gn_commodity_pacts",
+      "ok": true,
+      "count": 0,
+      "error": null,
+      "mode": "waiting",
+      "carried_over": 0,
+      "asked_at": "2026-12-31T04:05:13.721705+00:00",
+      "asked_count": 1,
+      "published": 0,
+      "dropped": {}
+    },
+    {
+      "source_id": "gn_russia_coal_ports",
+      "ok": true,
+      "count": 9,
+      "error": null,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:13:57.254445+00:00",
+      "archived": 1,
+      "published": 1,
+      "dropped": {
+        "untrusted_outlet": 9
+      }
+    },
+    {
+      "source_id": "gn_russia_coal_rail",
+      "ok": true,
+      "count": 0,
+      "error": null,
+      "mode": "waiting",
+      "carried_over": 13,
+      "asked_at": "2026-12-31T04:05:18.067007+00:00",
+      "asked_count": 40,
+      "published": 13,
+      "dropped": {}
     },
     {
       "source_id": "gn_idn_mine_safety",
@@ -1254,7 +1244,7 @@
       "count": 0,
       "error": null,
       "mode": "waiting",
-      "carried_over": 21,
+      "carried_over": 17,
       "asked_at": "2026-12-30T22:30:52.077303+00:00",
       "asked_count": 40,
       "published": 17,
@@ -1266,7 +1256,7 @@
       "count": 0,
       "error": null,
       "mode": "waiting",
-      "carried_over": 18,
+      "carried_over": 17,
       "asked_at": "2026-12-30T22:29:09.761183+00:00",
       "asked_count": 40,
       "published": 17,
@@ -1275,14 +1265,15 @@
     {
       "source_id": "gn_freight_dry_bulk",
       "ok": true,
-      "count": 0,
+      "count": 19,
       "error": null,
-      "mode": "waiting",
-      "carried_over": 7,
-      "asked_at": "2026-12-30T19:30:46.221933+00:00",
-      "asked_count": 20,
+      "mode": "live",
+      "asked_at": "2026-12-31T04:14:01.567959+00:00",
+      "archived": 7,
       "published": 7,
-      "dropped": {}
+      "dropped": {
+        "untrusted_outlet": 13
+      }
     },
     {
       "source_id": "ru_prime",
@@ -1312,9 +1303,9 @@
       "count": 100,
       "error": null,
       "mode": "live",
-      "published": 9,
+      "published": 8,
       "dropped": {
-        "no_commodity": 44
+        "no_commodity": 62
       }
     },
     {
@@ -1323,20 +1314,21 @@
       "count": 100,
       "error": null,
       "mode": "live",
-      "published": 17,
+      "published": 10,
       "dropped": {
-        "no_commodity": 75
+        "no_commodity": 83
       }
     },
     {
       "source_id": "ru_seanews",
-      "ok": true,
-      "count": 30,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "error": "TimeoutError: The read operation timed out",
       "mode": "live",
-      "published": 2,
+      "carried_over": 2,
+      "published": 1,
       "dropped": {
-        "no_commodity": 28
+        "no_commodity": 1
       }
     },
     {
@@ -1345,8 +1337,10 @@
       "count": 10,
       "error": null,
       "mode": "live",
-      "published": 10,
-      "dropped": {}
+      "published": 1,
+      "dropped": {
+        "no_commodity": 7
+      }
     },
     {
       "source_id": "id_bloombergtechnoz",
@@ -1365,9 +1359,9 @@
       "count": 25,
       "error": null,
       "mode": "live",
-      "published": 3,
+      "published": 2,
       "dropped": {
-        "no_commodity": 22
+        "no_commodity": 23
       }
     },
     {
@@ -1453,8 +1447,9 @@
       "count": 10,
       "error": null,
       "mode": "live",
-      "published": 9,
+      "published": 8,
       "dropped": {
+        "title_rule": 1,
         "no_commodity": 1
       }
     }
@@ -1468,53 +1463,53 @@
     "error": "HTTP 402 on gemini-flash-lite-latest"
   },
   "news": {
-    "rows": 580,
+    "rows": 565,
     "folded_same_story": 9,
-    "dropped_untrusted_outlet": 224,
+    "dropped_untrusted_outlet": 166,
     "untrusted_outlets": {
-      "energynow.com": 13,
-      "commodity-board.com": 11,
-      "alcircle.com": 9,
-      "nasdaq.com": 8,
-      "tradingview.com": 8,
-      "britannica.com": 7,
-      "oec.world": 6,
-      "seekingalpha.com": 5,
-      "energynews.pro": 4,
-      "agrolatam.com": 4,
-      "orfonline.org": 3,
-      "intellinews.com": 3,
-      "dailyinvestor.com": 3,
+      "eurometal.net": 9,
+      "commodity-board.com": 9,
+      "steelradar.com": 5,
+      "com.ru": 5,
+      "yahoo.com": 4,
+      "steelnews.biz": 4,
+      "steeldaily.co.kr": 4,
       "biggo.com": 3,
-      "investingnews.com": 3,
-      "stonex.com": 3,
-      "yahoo.com": 2,
-      "finimize.com": 2,
-      "cruxinvestor.com": 2,
-      "moomoo.com": 2,
-      "indrastra.com": 2,
-      "sightlineu3o8.com": 2,
-      "barchart.com": 2,
-      "dailycoffeenews.com": 2,
-      "producer.com": 2,
-      "pressinsider.com": 2,
-      "ndtvprofit.com": 2,
-      "legal500.com": 2,
-      "energynow.ca": 2,
-      "247wallst.com": 2
+      "tradingview.com": 3,
+      "marketscreener.com": 3,
+      "legal500.com": 3,
+      "cmegroup.com": 3,
+      "snmnews.com": 3,
+      "newswav.com": 3,
+      "worldatlas.com": 2,
+      "alcircle.com": 2,
+      "recyclingtoday.com": 2,
+      "dailynewsegypt.com": 2,
+      "yieh.com": 2,
+      "seoulfn.com": 2,
+      "seekingalpha.com": 2,
+      "bigmint.co": 2,
+      "orfonline.org": 2,
+      "bioenergytimes.com": 2,
+      "businesstoday.com.my": 2,
+      "newsband.in": 2,
+      "bairdmaritime.com": 2,
+      "shippingtelegraph.com": 2,
+      "energynow.com": 1,
+      "people.com": 1
     },
     "skip_refs": [
-      "0d9e9d39bae1",
-      "12760ec5c28a",
-      "277ef8572009",
-      "3398300cc168",
-      "732bd0a31cb5",
-      "9fee94f76315",
-      "c847c3408cc1"
+      "16bbbddb06d8",
+      "3f54a6d9b1f9",
+      "88edb34e545d",
+      "919ffe61f049",
+      "97b5ef997743",
+      "b312b0208885",
+      "b38c8f56fa2e"
     ],
-    "resolved_new": 19,
-    "resolved_cached": 49,
-    "unresolved": 3,
+    "resolved_new": 16,
+    "resolved_cached": 67,
+    "unresolved": 0,
     "outlet_mismatch": 0,
     "skipped_known": 0,
     "deferred": 0
@@ -1645,6 +1640,7 @@
       "4011ffe16a69fad8",
       "74d54b4012dcca89",
       "37bf6b8432907223",
+      "b40b397962957daa",
       "ee920d69400d7660",
       "7655ec66f001260a",
       "688929f7ad939ee1",
@@ -2171,9 +2167,6 @@
         "1b88eb4f1ca1dcbd"
       ],
       "_global": [
-        "961e0c85c2a7af71",
-        "2eb87434cfa7f291",
-        "982a43597e1b5458",
         "8f9baf23fe9a3d19",
         "595ab3c4e7115500",
         "c1f2a3bfe0fa694d",
@@ -2187,9 +2180,6 @@
       "KHM": [
         "b9464782992065f8",
         "b1d80de49dc79390"
-      ],
-      "KAZ": [
-        "bffe689ce1a681dd"
       ],
       "VEN": [
         "bf540915870c3b2a"
@@ -2270,9 +2260,6 @@
         "b48738264cd2dd03",
         "d0cbde05b43893bc"
       ],
-      "KAZ": [
-        "bffe689ce1a681dd"
-      ],
       "NGA": [
         "29ee4e32a01f13fd"
       ],
@@ -2314,9 +2301,11 @@
         "a584cafe1b84e9c1",
         "5bc2b774a45a9051",
         "c201329dff303d35",
+        "8c7296551b5dc379",
         "496dd8106699ba05",
         "299dfea468f83849",
         "fc97b9cf778c7a5d",
+        "ee293687b9f1c8da",
         "431df303e0abefc5"
       ],
       "KEN": [
@@ -2346,8 +2335,10 @@
       "RUS": [
         "5bc2b774a45a9051",
         "c201329dff303d35",
+        "8c7296551b5dc379",
         "496dd8106699ba05",
         "fc97b9cf778c7a5d",
+        "ee293687b9f1c8da",
         "431df303e0abefc5"
       ],
       "KEN": [
@@ -2358,21 +2349,11 @@
       "BGR": [
         "481befc9688bdc64"
       ],
-      "IND": [
-        "a50f7dd85302c113"
-      ],
-      "PAK": [
-        "3a1c1cf395e30dcd"
-      ],
       "_global": [
         "7f846c6df192827e",
         "b30c21253041a175",
         "16c6c69f0a99392f",
-        "c7280ae97c8b5dab",
-        "fea1697202557590"
-      ],
-      "ARG": [
-        "e36e7155dc085ab6"
+        "c7280ae97c8b5dab"
       ]
     },
     "oil": {
@@ -2498,9 +2479,6 @@
         "597a17a5925ab318",
         "9cb4901b93672136"
       ],
-      "KAZ": [
-        "bffe689ce1a681dd"
-      ],
       "VEN": [
         "bf540915870c3b2a"
       ],
@@ -2532,8 +2510,10 @@
       "RUS": [
         "5bc2b774a45a9051",
         "c201329dff303d35",
+        "8c7296551b5dc379",
         "496dd8106699ba05",
         "fc97b9cf778c7a5d",
+        "ee293687b9f1c8da",
         "431df303e0abefc5"
       ],
       "ESP": [
@@ -2625,12 +2605,6 @@
         "b9c2780ed17c4f7f",
         "00ad4b7cf3672e65"
       ],
-      "IND": [
-        "825a677708b7e334",
-        "a50f7dd85302c113",
-        "0a90963e82cd3908",
-        "a4496b7b251f04a2"
-      ],
       "BRA": [
         "b66adc4e2311df22",
         "dc5fc7e39eb86c3c",
@@ -2647,9 +2621,6 @@
         "670bddbdce99170a",
         "035f9b5354fe7584"
       ],
-      "PAK": [
-        "3a1c1cf395e30dcd"
-      ],
       "_global": [
         "dcf308c5d5ee2186",
         "c0a5256ab918052b",
@@ -2660,12 +2631,16 @@
         "16c6c69f0a99392f",
         "c7280ae97c8b5dab",
         "b48738264cd2dd03",
-        "fea1697202557590",
         "976dad99c36e6871",
         "d0cbde05b43893bc"
       ],
       "VNM": [
         "2147f5407a8ae8de"
+      ],
+      "IND": [
+        "825a677708b7e334",
+        "0a90963e82cd3908",
+        "a4496b7b251f04a2"
       ],
       "MYS": [
         "825a677708b7e334",
@@ -2678,7 +2653,6 @@
         "8fc8850d719dfb6e"
       ],
       "ARG": [
-        "e36e7155dc085ab6",
         "faa03ed8944f2dc2",
         "999266ce7c884948",
         "2088abaa82e4bc2f"
@@ -2744,28 +2718,6 @@
         "c7c90cf6cc411310"
       ]
     },
-    "soybean_meal": {
-      "IND": [
-        "a50f7dd85302c113"
-      ],
-      "PAK": [
-        "3a1c1cf395e30dcd"
-      ],
-      "_global": [
-        "7f846c6df192827e",
-        "b30c21253041a175",
-        "98e24eb0f647378e",
-        "78dab0f5e809d525",
-        "16c6c69f0a99392f",
-        "c7280ae97c8b5dab",
-        "b48738264cd2dd03",
-        "fea1697202557590",
-        "d0cbde05b43893bc"
-      ],
-      "ARG": [
-        "e36e7155dc085ab6"
-      ]
-    },
     "copper": {
       "CHL": [
         "e882eeca35ca4226",
@@ -2787,7 +2739,6 @@
         "eef9e0ac726cb19a",
         "533a158627b4d745",
         "77ceffdc9c54c488",
-        "76588acde5b86db6",
         "1239bcc9b30853b7",
         "53b12d39465d4e68",
         "b81793996496f4a8",
@@ -2969,7 +2920,6 @@
       ],
       "_global": [
         "404e504c45ed2fee",
-        "a2e79a02e4dd0b84",
         "7c31594effbe196e",
         "472350ac5482d7da",
         "5b9438d49beb4399",
@@ -3087,6 +3037,7 @@
         "b320327f7644bf19"
       ],
       "TWN": [
+        "38f82012fb7cbdb2",
         "8283f957a5db80f4",
         "b320327f7644bf19"
       ],
@@ -3233,7 +3184,6 @@
         "1355ffac03d49246"
       ],
       "IDN": [
-        "b85747de3aa0e11e",
         "809e5f963c9ea612",
         "2091bba8a94715ba",
         "7efb0444cb5305f9",
@@ -3256,6 +3206,37 @@
         "eb708b9b379e3fcd",
         "03342ab30eeba11a"
       ],
+      "RUS": [
+        "bb49e3631e2b7f4a",
+        "1e69b309534abfbe",
+        "15b9d9213d45f66b",
+        "4f046a327a68bf9a",
+        "7919baf43a250f59",
+        "cb4a43e3be2b04e6",
+        "2eb87434cfa7f291",
+        "2215bbf085f130d4",
+        "8ae6ca58e68f28c4",
+        "5d6d293f01e1880f",
+        "c4fe1f45998c3a22",
+        "16b8425f3b0e672f",
+        "3b6d6b9bc68c55fe",
+        "3ef98e779af96e35",
+        "e477e80c5cd47e5c",
+        "d300261fd694a353",
+        "ce2c8b2add637ce1",
+        "afef0dc9265354c0",
+        "df3719f226109967",
+        "51a502e67bf7475a",
+        "12cfafdb1a69bb93",
+        "6b9b06f6c6892510",
+        "62adf65d57abcf5c",
+        "154c57e3dac795b1",
+        "bd2ae9adb7643002",
+        "cd5f7964848ee1f1",
+        "809f218c4fed61da",
+        "846781b330acefb8",
+        "d67a89deedcd0e4f"
+      ],
       "IND": [
         "482fe2207f64568d",
         "7ac835c8ddbfbb06",
@@ -3273,29 +3254,6 @@
         "81112f3bf4cc45b8",
         "dbfcb7cf3cef65d8",
         "c7457cde072fe6ff"
-      ],
-      "RUS": [
-        "bb49e3631e2b7f4a",
-        "1e69b309534abfbe",
-        "7919baf43a250f59",
-        "cb4a43e3be2b04e6",
-        "2215bbf085f130d4",
-        "5d6d293f01e1880f",
-        "c4fe1f45998c3a22",
-        "16b8425f3b0e672f",
-        "3b6d6b9bc68c55fe",
-        "3ef98e779af96e35",
-        "d300261fd694a353",
-        "ce2c8b2add637ce1",
-        "afef0dc9265354c0",
-        "df3719f226109967",
-        "51a502e67bf7475a",
-        "6b9b06f6c6892510",
-        "62adf65d57abcf5c",
-        "154c57e3dac795b1",
-        "bd2ae9adb7643002",
-        "cd5f7964848ee1f1",
-        "846781b330acefb8"
       ],
       "ZAF": [
         "23843b0f8618e93e",
@@ -3370,6 +3328,18 @@
         "a3e2a890073eaf85"
       ]
     },
+    "soybean_meal": {
+      "_global": [
+        "7f846c6df192827e",
+        "b30c21253041a175",
+        "98e24eb0f647378e",
+        "78dab0f5e809d525",
+        "16c6c69f0a99392f",
+        "c7280ae97c8b5dab",
+        "b48738264cd2dd03",
+        "d0cbde05b43893bc"
+      ]
+    },
     "palm_oil": {
       "_global": [
         "0e388097c86f44f8",
@@ -3418,7 +3388,6 @@
       ],
       "IDN": [
         "08f53ac7323170ff",
-        "b85747de3aa0e11e",
         "104e1741362838b0",
         "a3a9deb0a6882b86",
         "d5e47796a6d117c5",
@@ -3562,8 +3531,10 @@
       "RUS": [
         "5bc2b774a45a9051",
         "c201329dff303d35",
+        "8c7296551b5dc379",
         "496dd8106699ba05",
         "fc97b9cf778c7a5d",
+        "ee293687b9f1c8da",
         "431df303e0abefc5"
       ]
     },
@@ -3668,14 +3639,11 @@
         "9134f8518af7bc1d"
       ],
       "IDN": [
-        "75405c7c662f08ab",
-        "4599a53eb020f7cc",
-        "4998001c0934c1f1",
+        "5bb7f9176d70e5fb",
         "2da4357b36a52aa6",
-        "22ac437964e5311d",
         "809e5f963c9ea612",
         "2091bba8a94715ba",
-        "67925b0a181f3fbe",
+        "87b7371e2aa3181a",
         "0650f7e96864d926",
         "7efb0444cb5305f9",
         "293d9d02b8f8d18c",
@@ -3683,6 +3651,7 @@
         "a7b3077ea4a6544b",
         "df49130c230c50ba",
         "f46f5273f474e9f9",
+        "4b626ad77810b37c",
         "820b10219e86c13e",
         "13528b6e6e7fe192",
         "9ff0040df9642f83",
@@ -3700,15 +3669,16 @@
         "8ec846bc2acd8876",
         "487e75a942dd7175",
         "484b240589d583d6",
+        "9f1aafcefc754fe0",
         "c1352458bcf33d36",
         "e0c6bc115e53fd9d",
         "0502f72cd24f7ce3",
         "851050bf83ce0886",
+        "660f6879216356da",
         "42993841cbd80404",
         "46ac1d10a5f9a698",
         "2f839d60bbfa289f",
         "242d8d4a8c5bd967",
-        "660f6879216356da",
         "6b8624c5657b2b97",
         "d4b5b71f49cfd9e3",
         "7103e273519438c4",
@@ -3716,11 +3686,7 @@
       ],
       "_global": [
         "6e26f765b93092ce",
-        "e35ed1ed1e42424c",
-        "2b801431ef159dc2",
         "b8c61ea69b2ee6a6",
-        "db47f340b30f5c7c",
-        "a1aab50f80e5f85c",
         "57ca2dc7faf572d1",
         "a409ca8c9bb033d2",
         "ba41b5ad73fb0513"
@@ -3732,12 +3698,6 @@
         "9134f8518af7bc1d",
         "cb092e0e33a01346",
         "27a6375f7fa1e47e"
-      ],
-      "MYS": [
-        "4998001c0934c1f1"
-      ],
-      "VNM": [
-        "22ac437964e5311d"
       ],
       "CAN": [
         "2b01032e6309c950"
@@ -4151,7 +4111,6 @@
     },
     "ferroalloys": {
       "IDN": [
-        "b85747de3aa0e11e",
         "4e179aff71527e1b",
         "a234c003c846d183",
         "2dd029b787f7c50f",
@@ -4502,6 +4461,10 @@
         "5a8b9c80e808c321",
         "ed5ad2c2681830ff"
       ],
+      "TWN": [
+        "38f82012fb7cbdb2",
+        "ed5ad2c2681830ff"
+      ],
       "THA": [
         "f2a56461b380fbbb"
       ],
@@ -4528,9 +4491,6 @@
         "61023925cff88ab0"
       ],
       "CHN": [
-        "ed5ad2c2681830ff"
-      ],
-      "TWN": [
         "ed5ad2c2681830ff"
       ]
     },
@@ -4661,39 +4621,63 @@
         "b518bacf4a3175a8"
       ],
       "_global": [
-        "15b9d9213d45f66b",
-        "ee3b8778c71865d6",
         "ac8c8da7dafb0467",
-        "71e41b995addf722",
-        "8c7296551b5dc379",
-        "d5fe9c094fa4a011",
-        "982a43597e1b5458",
         "1a18c75907abf8c1",
-        "14ccdc2bcbd73751",
         "b758ccd336f0caf3",
         "77582529174bae9b",
-        "a26c64a885d03862",
-        "c1a2e6a3594e797f",
-        "9f3665523b5433f6",
-        "ee293687b9f1c8da",
-        "809f218c4fed61da",
-        "4f343c5a94376e90"
-      ],
+        "9f3665523b5433f6"
+      ]
+    },
+    "met_coal": {
       "RUS": [
+        "bb49e3631e2b7f4a",
+        "1e69b309534abfbe",
+        "15b9d9213d45f66b",
         "4f046a327a68bf9a",
+        "7919baf43a250f59",
+        "cb4a43e3be2b04e6",
+        "2eb87434cfa7f291",
+        "2215bbf085f130d4",
         "8ae6ca58e68f28c4",
+        "c4fe1f45998c3a22",
+        "16b8425f3b0e672f",
+        "3b6d6b9bc68c55fe",
+        "3ef98e779af96e35",
         "e477e80c5cd47e5c",
+        "d300261fd694a353",
+        "df3719f226109967",
         "12cfafdb1a69bb93",
-        "846781b330acefb8",
+        "6b9b06f6c6892510",
+        "62adf65d57abcf5c",
+        "154c57e3dac795b1",
+        "cd5f7964848ee1f1",
+        "809f218c4fed61da",
         "d67a89deedcd0e4f"
+      ],
+      "CHN": [
+        "3d89bcee37f2b0dc",
+        "16457c7aee5d06da",
+        "3b6d6b9bc68c55fe"
+      ],
+      "IND": [
+        "482fe2207f64568d",
+        "a4cf6910cf6c7df2"
+      ],
+      "AUS": [
+        "2df4e56bc10dd206"
+      ],
+      "_global": [
+        "ac8c8da7dafb0467"
       ]
     },
     "buckwheat": {
       "RUS": [
         "5bc2b774a45a9051",
         "c201329dff303d35",
+        "8c7296551b5dc379",
         "496dd8106699ba05",
         "fc97b9cf778c7a5d",
+        "ee293687b9f1c8da",
         "431df303e0abefc5"
       ]
     },
@@ -4721,40 +4705,6 @@
         "ec240ffb361a6f3b",
         "c6863b34baa01009",
         "137b1715f293efcd"
-      ]
-    },
-    "met_coal": {
-      "RUS": [
-        "bb49e3631e2b7f4a",
-        "1e69b309534abfbe",
-        "7919baf43a250f59",
-        "cb4a43e3be2b04e6",
-        "2215bbf085f130d4",
-        "c4fe1f45998c3a22",
-        "16b8425f3b0e672f",
-        "3b6d6b9bc68c55fe",
-        "3ef98e779af96e35",
-        "d300261fd694a353",
-        "df3719f226109967",
-        "6b9b06f6c6892510",
-        "62adf65d57abcf5c",
-        "154c57e3dac795b1",
-        "cd5f7964848ee1f1"
-      ],
-      "CHN": [
-        "3d89bcee37f2b0dc",
-        "16457c7aee5d06da",
-        "3b6d6b9bc68c55fe"
-      ],
-      "IND": [
-        "482fe2207f64568d",
-        "a4cf6910cf6c7df2"
-      ],
-      "AUS": [
-        "2df4e56bc10dd206"
-      ],
-      "_global": [
-        "ac8c8da7dafb0467"
       ]
     },
     "platinum": {
@@ -4862,7 +4812,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 5.898,
+      "importance": 5.897,
       "reasons": [
         "series:USDA_GAIN",
         "has_figure",
@@ -4929,7 +4879,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 5.256,
+      "importance": 5.255,
       "reasons": [
         "series:USDA_GAIN",
         "has_figure",
@@ -4962,7 +4912,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 4.254,
+      "importance": 4.253,
       "reasons": [
         "series:USDA_GAIN",
         "has_figure",
@@ -5170,41 +5120,6 @@
       "first_seen_at": "2026-12-12T01:51:50.233021+00:00"
     },
     {
-      "id": "a50f7dd85302c113",
-      "title": {
-        "original": "India: Oilseeds and Products Update",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Post lowers its forecast for India's peanut production by 15.4 percent to 6.6 million metric tons. Irregular monsoon rainfall linked to El Niño reduced both...",
-      "url": "https://www.fas.usda.gov/data/gain/2026/11/india-oilseeds-and-products-update",
-      "published_at": "2026-11-24T15:01:00+00:00",
-      "agency": "USDA FAS GAIN",
-      "agency_ko": "미 농무부 해외농업국(FAS) GAIN 보고서",
-      "source_id": "us_fas_gain_reports",
-      "commodities": [
-        "soybeans",
-        "soybean_meal",
-        "canola"
-      ],
-      "countries": [
-        "IND"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "series_id": "USDA_GAIN",
-      "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 3.676,
-      "reasons": [
-        "series:USDA_GAIN",
-        "has_figure",
-        "revision_language",
-        "country_in_text"
-      ],
-      "agency_url": "https://www.fas.usda.gov/",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "51341abd01e6eef5",
       "title": {
         "original": "European Union: Grain and Feed Quarterly",
@@ -5225,7 +5140,7 @@
       "country_source": "none",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 3.635,
+      "importance": 3.634,
       "reasons": [
         "series:USDA_GAIN",
         "has_figure",
@@ -5447,7 +5362,7 @@
       "country_source": "none",
       "series_id": "USDA_EXPORT_SALES",
       "series_label_ko": "USDA 주간 수출판매",
-      "importance": 3.354,
+      "importance": 3.353,
       "reasons": [
         "series:USDA_EXPORT_SALES",
         "has_figure",
@@ -5542,7 +5457,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 3.158,
+      "importance": 3.157,
       "reasons": [
         "series:USDA_GAIN",
         "country_in_text"
@@ -5700,7 +5615,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 2.924,
+      "importance": 2.923,
       "reasons": [
         "has_figure",
         "revision_language",
@@ -5732,7 +5647,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.89,
+      "importance": 2.889,
       "reasons": [
         "series:USDA_GAIN",
         "has_figure",
@@ -5833,7 +5748,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.799,
+      "importance": 2.798,
       "reasons": [
         "series:USDA_GAIN",
         "country_in_text"
@@ -5864,7 +5779,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.789,
+      "importance": 2.788,
       "reasons": [
         "series:USDA_GAIN",
         "country_in_text"
@@ -5896,7 +5811,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 2.78,
+      "importance": 2.779,
       "reasons": [
         "has_figure",
         "revision_language",
@@ -5988,7 +5903,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 2.658,
+      "importance": 2.657,
       "reasons": [
         "has_figure",
         "revision_language"
@@ -6081,7 +5996,7 @@
       "country_source": "text",
       "series_id": "COCHILCO_COPPER_MARKET",
       "series_label_ko": "Cochilco 구리시장 보고",
-      "importance": 2.602,
+      "importance": 2.601,
       "reasons": [
         "series:COCHILCO_COPPER_MARKET",
         "has_figure",
@@ -6313,39 +6228,6 @@
       ],
       "agency_url": "http://www.nass.usda.gov/",
       "first_seen_at": "2026-11-19T13:50:06.795312+00:00"
-    },
-    {
-      "id": "3a1c1cf395e30dcd",
-      "title": {
-        "original": "Pakistan: Oilseeds and Products Update",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "This report contains updates to FAS Islamabad's oilseeds forecast since the Oilseeds and Products Annual was released in April 2026. In marketing year 2026/2027...",
-      "url": "https://www.fas.usda.gov/data/gain/2026/12/pakistan-oilseeds-and-products-update",
-      "published_at": "2026-12-03T15:01:00+00:00",
-      "agency": "USDA FAS GAIN",
-      "agency_ko": "미 농무부 해외농업국(FAS) GAIN 보고서",
-      "source_id": "us_fas_gain_reports",
-      "commodities": [
-        "soybeans",
-        "soybean_meal",
-        "canola"
-      ],
-      "countries": [
-        "PAK"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "series_id": "USDA_GAIN",
-      "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.478,
-      "reasons": [
-        "series:USDA_GAIN",
-        "country_in_text"
-      ],
-      "agency_url": "https://www.fas.usda.gov/",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "4c0bf959a136544f",
@@ -6595,38 +6477,6 @@
       "first_seen_at": "2026-09-26T13:18:41.861691+00:00"
     },
     {
-      "id": "fea1697202557590",
-      "title": {
-        "original": "European Union: Oilseeds and Products Update",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Post raises its EU oilseed area planted forecast by 2 percent for MY 2026/27 from its Spring report. MY 2026/27 production is lowered after heat and drought cut...",
-      "url": "https://www.fas.usda.gov/data/gain/2026/10/european-union-oilseeds-and-products-update",
-      "published_at": "2026-10-16T14:24:00+00:00",
-      "agency": "USDA FAS GAIN",
-      "agency_ko": "미 농무부 해외농업국(FAS) GAIN 보고서",
-      "source_id": "us_fas_gain_reports",
-      "commodities": [
-        "soybeans",
-        "soybean_meal",
-        "canola"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "series_id": "USDA_GAIN",
-      "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.398,
-      "reasons": [
-        "series:USDA_GAIN",
-        "has_figure",
-        "revision_language"
-      ],
-      "agency_url": "https://www.fas.usda.gov/",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "f8aa4f64781b6480",
       "title": {
         "original": "Electric Power Monthly",
@@ -6649,7 +6499,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 2.397,
+      "importance": 2.396,
       "reasons": [
         "has_figure",
         "revision_language",
@@ -6776,7 +6626,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.347,
+      "importance": 2.346,
       "reasons": [
         "series:USDA_GAIN",
         "revision_language",
@@ -6851,39 +6701,6 @@
       ],
       "agency_url": "https://www.fas.usda.gov/",
       "first_seen_at": "2026-10-20T05:12:53.224752+00:00"
-    },
-    {
-      "id": "bffe689ce1a681dd",
-      "title": {
-        "original": "Kazakhstan: Grain and Feed Update",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Kazakhstan has completed its 2026 grain harvesting campaign, with producers reporting favorable progress across major grain-growing regions. Harvest operations...",
-      "url": "https://www.fas.usda.gov/data/gain/2026/11/kazakhstan-grain-and-feed-update",
-      "published_at": "2026-11-25T15:00:00+00:00",
-      "agency": "USDA FAS GAIN",
-      "agency_ko": "미 농무부 해외농업국(FAS) GAIN 보고서",
-      "source_id": "us_fas_gain_reports",
-      "commodities": [
-        "wheat",
-        "corn",
-        "rice"
-      ],
-      "countries": [
-        "KAZ"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "series_id": "USDA_GAIN",
-      "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 2.232,
-      "reasons": [
-        "series:USDA_GAIN",
-        "country_in_text"
-      ],
-      "agency_url": "https://www.fas.usda.gov/",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "aed7a8fa5e867064",
@@ -7261,7 +7078,7 @@
       "country_source": "text",
       "series_id": "MPOB_SUPPLY_DEMAND",
       "series_label_ko": "MPOB 팜유 수급",
-      "importance": 2.06,
+      "importance": 2.059,
       "reasons": [
         "series:MPOB_SUPPLY_DEMAND",
         "has_figure",
@@ -7615,7 +7432,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.928,
+      "importance": 1.927,
       "reasons": [
         "country_in_text"
       ],
@@ -7799,7 +7616,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.88,
+      "importance": 1.879,
       "reasons": [
         "country_in_text"
       ],
@@ -7892,7 +7709,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 1.853,
+      "importance": 1.852,
       "reasons": [
         "series:USDA_GAIN",
         "country_in_text"
@@ -7923,7 +7740,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.838,
+      "importance": 1.837,
       "reasons": [
         "revision_language",
         "country_in_text"
@@ -8053,7 +7870,7 @@
       "country_source": "text",
       "series_id": "USDA_GAIN",
       "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 1.812,
+      "importance": 1.811,
       "reasons": [
         "series:USDA_GAIN",
         "country_in_text"
@@ -8146,7 +7963,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.774,
+      "importance": 1.773,
       "reasons": [
         "has_figure",
         "country_in_text"
@@ -8366,7 +8183,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.722,
+      "importance": 1.721,
       "reasons": [
         "has_figure",
         "country_in_text"
@@ -8815,7 +8632,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.623,
+      "importance": 1.622,
       "reasons": [
         "has_figure",
         "country_in_text"
@@ -8951,39 +8768,6 @@
       "first_seen_at": "2026-10-09T21:12:42.574098+00:00"
     },
     {
-      "id": "e36e7155dc085ab6",
-      "title": {
-        "original": "Argentina: Oilseeds and Products Update",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Argentina’s oilseed sector enters MY2026/27 with a positive outlook, supported by strong prices, favorable producer margins, and expectations for abundant...",
-      "url": "https://www.fas.usda.gov/data/gain/2026/10/argentina-oilseeds-and-products-update",
-      "published_at": "2026-10-07T12:00:00+00:00",
-      "agency": "USDA FAS GAIN",
-      "agency_ko": "미 농무부 해외농업국(FAS) GAIN 보고서",
-      "source_id": "us_fas_gain_reports",
-      "commodities": [
-        "soybeans",
-        "soybean_meal",
-        "canola"
-      ],
-      "countries": [
-        "ARG"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "series_id": "USDA_GAIN",
-      "series_label_ko": "USDA GAIN 주재관 보고",
-      "importance": 1.578,
-      "reasons": [
-        "series:USDA_GAIN",
-        "country_in_text"
-      ],
-      "agency_url": "https://www.fas.usda.gov/",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "80352747ac8a00ff",
       "title": {
         "original": "Pakistan: Sugar Semi-annual",
@@ -9035,7 +8819,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 1.573,
+      "importance": 1.572,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-23T19:16:13.399403+00:00"
@@ -9694,7 +9478,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 1.468,
-      "also": 1,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -10101,7 +9884,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.44,
+      "importance": 1.439,
       "reasons": [
         "has_figure",
         "country_in_text"
@@ -10133,7 +9916,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 1.438,
-      "src_ref": "201b35fc2989",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-28T19:24:08.344557+00:00"
@@ -10325,32 +10107,6 @@
       "first_seen_at": "2026-12-12T01:51:50.233021+00:00"
     },
     {
-      "id": "a22593856e981151",
-      "title": {
-        "original": "Oil prices settle 3% lower after Trump rules out immediate military action against Iran",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.investing.com/news/commodities-news/oil-prices-fall-slightly-after-trump-says-no-iran-attack-plan-5101838",
-      "published_at": "2026-12-23T20:24:16+00:00",
-      "agency": "Investing.com",
-      "agency_ko": "인베스팅닷컴 원자재 뉴스",
-      "source_id": "int_investing_commodities",
-      "commodities": [
-        "oil"
-      ],
-      "countries": [
-        "IRN"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 1.385,
-      "agency_url": "https://www.investing.com/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-23T11:47:22.667121+00:00"
-    },
-    {
       "id": "a9f843ce3c7f8039",
       "title": {
         "original": "IAEA and Urenco Renew Partnership on Workforce Development, with Total Contributions Exceeding €1 Million",
@@ -10379,6 +10135,32 @@
       ],
       "agency_url": "https://www.iaea.org/",
       "first_seen_at": "2026-12-01T23:03:13.231731+00:00"
+    },
+    {
+      "id": "a22593856e981151",
+      "title": {
+        "original": "Oil prices settle 3% lower after Trump rules out immediate military action against Iran",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://www.investing.com/news/commodities-news/oil-prices-fall-slightly-after-trump-says-no-iran-attack-plan-5101838",
+      "published_at": "2026-12-23T20:24:16+00:00",
+      "agency": "Investing.com",
+      "agency_ko": "인베스팅닷컴 원자재 뉴스",
+      "source_id": "int_investing_commodities",
+      "commodities": [
+        "oil"
+      ],
+      "countries": [
+        "IRN"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "importance": 1.385,
+      "agency_url": "https://www.investing.com/",
+      "publisher_type": "news",
+      "first_seen_at": "2026-12-23T11:47:22.667121+00:00"
     },
     {
       "id": "929ed97d51e69a11",
@@ -10464,7 +10246,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.373,
+      "importance": 1.372,
       "reasons": [
         "has_figure",
         "country_in_text"
@@ -11223,7 +11005,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 1.265,
+      "importance": 1.264,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-30T16:29:03.222052+00:00"
@@ -11312,7 +11094,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 1.26,
-      "also": 1,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
@@ -12232,7 +12013,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.175,
+      "importance": 1.174,
       "reasons": [
         "country_in_text"
       ],
@@ -12480,7 +12261,7 @@
       "country_source": "source_default",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.146,
+      "importance": 1.145,
       "reasons": [],
       "board": "export_controls",
       "control": {
@@ -12818,7 +12599,7 @@
       "country_source": "source_default",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 1.124,
+      "importance": 1.123,
       "reasons": [],
       "agency_url": "https://www.cochilco.cl/",
       "first_seen_at": "2026-12-09T18:20:43.008955+00:00"
@@ -13004,7 +12785,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 1.119,
+      "importance": 1.118,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-24T19:12:39.733556+00:00"
@@ -13063,35 +12844,6 @@
       "first_seen_at": "2026-12-30T06:13:10.532791+00:00"
     },
     {
-      "id": "f7ac9aa7b773cc8e",
-      "title": {
-        "original": "China to Keep 40% Ferrous Scrap Export Duty in 2027",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://news.metal.com/newscontent/KBJW3LKS266LJV6AKDK5K2O6WOEHLUETADYIDOA-china-to-keep-40-ferrous-scrap-export-duty-in-2027",
-      "published_at": "2026-12-30T03:03:00+00:00",
-      "agency": "Shanghai Metals Market",
-      "agency_ko": "Shanghai Metals Market",
-      "source_id": "gn_steel_products",
-      "commodities": [
-        "steel_scrap"
-      ],
-      "countries": [
-        "CHN"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 1.115,
-      "src_ref": "c3382ed7d86f",
-      "also": 2,
-      "publisher_type": "news",
-      "source_agency": "Google News",
-      "source_agency_ko": "구글 뉴스 경유",
-      "first_seen_at": "2026-12-30T07:10:41.781392+00:00"
-    },
-    {
       "id": "29b98a2907b78c50",
       "title": {
         "original": "Alphamin focuses on exploration as Q3 output steady",
@@ -13119,6 +12871,35 @@
       ],
       "agency_url": "https://www.internationaltin.org/",
       "first_seen_at": "2026-10-07T15:50:50.281353+00:00"
+    },
+    {
+      "id": "f7ac9aa7b773cc8e",
+      "title": {
+        "original": "China to Keep 40% Ferrous Scrap Export Duty in 2027",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://news.metal.com/newscontent/KBJW3LKS266LJV6AKDK5K2O6WOEHLUETADYIDOA-china-to-keep-40-ferrous-scrap-export-duty-in-2027",
+      "published_at": "2026-12-30T03:03:00+00:00",
+      "agency": "Shanghai Metals Market",
+      "agency_ko": "Shanghai Metals Market",
+      "source_id": "gn_steel_products",
+      "commodities": [
+        "steel_scrap"
+      ],
+      "countries": [
+        "CHN"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "importance": 1.115,
+      "src_ref": "c3382ed7d86f",
+      "also": 3,
+      "publisher_type": "news",
+      "source_agency": "Google News",
+      "source_agency_ko": "구글 뉴스 경유",
+      "first_seen_at": "2026-12-30T07:10:41.781392+00:00"
     },
     {
       "id": "a377e4b401894ee4",
@@ -13372,7 +13153,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 1.083,
+      "importance": 1.082,
       "src_ref": "5eba3dfe13b5",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -14770,7 +14551,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 1.036,
+      "importance": 1.035,
       "agency_url": "https://allafrica.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T01:34:42.743583+00:00"
@@ -14856,7 +14637,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 1.026,
-      "src_ref": "225a47f00395",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-30T16:29:03.222052+00:00"
@@ -15194,7 +14974,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 1.013,
+      "importance": 1.012,
       "src_ref": "62b09cb9dfe1",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -15533,35 +15313,6 @@
       "first_seen_at": "2026-12-09T06:12:36.836852+00:00"
     },
     {
-      "id": "7b4c8b5488822979",
-      "title": {
-        "original": "SMM Steel | Turkish mills race to cut rebar prices at year-end; price matches August low and may fall further",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://news.metal.com/newscontent/PW3UCCCB4ZG7LMPTG5ALCFTGKCD5C4SBYYM4GXY-smm-steel-turkish-mills-race-to-cut-rebar-prices-at-year-end-price-matches-august-low-and-may-fall-further",
-      "published_at": "2026-12-30T06:55:00+00:00",
-      "agency": "Shanghai Metals Market",
-      "agency_ko": "Shanghai Metals Market",
-      "source_id": "gn_steel_products",
-      "commodities": [
-        "steel",
-        "steel_long"
-      ],
-      "countries": [
-        "TUR"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 1.001,
-      "src_ref": "e9ffd71f9f6b",
-      "publisher_type": "news",
-      "source_agency": "Google News",
-      "source_agency_ko": "구글 뉴스 경유",
-      "first_seen_at": "2026-12-30T19:29:16.756414+00:00"
-    },
-    {
       "id": "b1d80de49dc79390",
       "title": {
         "original": "GIEWS Country Brief: Cambodia (February 2026)",
@@ -15722,6 +15473,35 @@
       ],
       "agency_url": "https://www.fao.org/",
       "first_seen_at": "2026-12-09T06:12:36.836852+00:00"
+    },
+    {
+      "id": "7b4c8b5488822979",
+      "title": {
+        "original": "SMM Steel | Turkish mills race to cut rebar prices at year-end; price matches August low and may fall further",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://news.metal.com/newscontent/PW3UCCCB4ZG7LMPTG5ALCFTGKCD5C4SBYYM4GXY-smm-steel-turkish-mills-race-to-cut-rebar-prices-at-year-end-price-matches-august-low-and-may-fall-further",
+      "published_at": "2026-12-30T06:55:00+00:00",
+      "agency": "Shanghai Metals Market",
+      "agency_ko": "Shanghai Metals Market",
+      "source_id": "gn_steel_products",
+      "commodities": [
+        "steel",
+        "steel_long"
+      ],
+      "countries": [
+        "TUR"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "importance": 1.001,
+      "src_ref": "e9ffd71f9f6b",
+      "publisher_type": "news",
+      "source_agency": "Google News",
+      "source_agency_ko": "구글 뉴스 경유",
+      "first_seen_at": "2026-12-30T19:29:16.756414+00:00"
     },
     {
       "id": "5d6e29f8ad7bf9f7",
@@ -16001,7 +15781,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.988,
+      "importance": 0.987,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-28T19:24:08.344557+00:00"
@@ -16064,7 +15844,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.987,
+      "importance": 0.986,
       "reasons": [],
       "agency_url": "https://worldstainless.org/",
       "first_seen_at": "2026-12-21T18:10:43.852830+00:00"
@@ -16153,7 +15933,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.984,
-      "also": 1,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -16207,6 +15986,7 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.984,
+      "src_ref": "14feaffc9ae1",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-28T19:24:08.344557+00:00"
@@ -16513,7 +16293,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.96,
+      "importance": 0.959,
       "agency_url": "https://www.brecorder.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -16537,7 +16317,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.96,
+      "importance": 0.959,
       "agency_url": "https://1prime.ru/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -16623,7 +16403,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.956,
+      "importance": 0.955,
       "src_ref": "802c3fe2c849",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -16677,7 +16457,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.955,
+      "importance": 0.954,
       "agency_url": "https://www.investing.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-29T03:12:02.770810+00:00"
@@ -16733,7 +16513,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.954,
+      "importance": 0.953,
       "src_ref": "c29d386666f4",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -16986,7 +16766,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.951,
+      "importance": 0.95,
       "reasons": [],
       "agency_url": "https://www.ers.usda.gov",
       "first_seen_at": "2026-12-15T19:49:15.573050+00:00"
@@ -17014,7 +16794,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.951,
+      "importance": 0.95,
       "reasons": [],
       "agency_url": "https://www.ers.usda.gov",
       "first_seen_at": "2026-12-15T19:49:15.573050+00:00"
@@ -17040,7 +16820,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.951,
+      "importance": 0.95,
       "reasons": [],
       "agency_url": "https://www.ers.usda.gov",
       "first_seen_at": "2026-12-15T19:49:15.573050+00:00"
@@ -17066,7 +16846,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.951,
+      "importance": 0.95,
       "reasons": [],
       "agency_url": "https://www.ers.usda.gov",
       "first_seen_at": "2026-12-15T19:49:15.573050+00:00"
@@ -17092,7 +16872,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.951,
+      "importance": 0.95,
       "reasons": [],
       "agency_url": "https://www.ers.usda.gov",
       "first_seen_at": "2026-12-15T19:49:15.573050+00:00"
@@ -17141,11 +16921,14 @@
       "agency_ko": "프라임(러시아 경제통신)",
       "source_id": "ru_prime",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "countries": [
+        "RUS"
+      ],
+      "scope": "country",
+      "country_source": "watched_issue",
       "importance": 0.949,
       "agency_url": "https://1prime.ru/",
       "publisher_type": "news",
@@ -17227,7 +17010,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.947,
+      "importance": 0.946,
       "src_ref": "3c044c27706d",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -17366,9 +17149,9 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.938,
+      "importance": 0.937,
       "src_ref": "13c0917dc2a1",
-      "also": 4,
+      "also": 5,
       "agency_url": "https://en.antaranews.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-26T06:34:04.758078+00:00"
@@ -17426,7 +17209,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.936,
+      "importance": 0.935,
       "src_ref": "cac7475708f1",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -17613,30 +17396,6 @@
       "first_seen_at": "2026-12-28T19:24:08.344557+00:00"
     },
     {
-      "id": "2b801431ef159dc2",
-      "title": {
-        "original": "Ekonomi Tumbuh 5,47%, Kinerja Sektor Produktif Belum Optimal",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/30/ekonomi-tumbuh-547-kinerja-sektor-produktif-belum-optimal/",
-      "published_at": "2026-12-29T18:18:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.932,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "1567267dbea83a95",
       "title": {
         "original": "China's Copper Wire Rod Exports Down 2.57% MoM but Up 34.24% YoY in November 2026",
@@ -17657,7 +17416,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.931,
+      "importance": 0.93,
       "src_ref": "de4efcb74b7a",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -18107,7 +17866,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.909,
+      "importance": 0.908,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-24T19:12:39.733556+00:00"
@@ -18194,7 +17953,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.907,
-      "src_ref": "1b18d48de0b4",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-24T19:12:39.733556+00:00"
@@ -18249,7 +18007,7 @@
       ],
       "scope": "country",
       "country_source": "watched_issue",
-      "importance": 0.906,
+      "importance": 0.905,
       "agency_url": "https://www.infranews.ru/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -18367,7 +18125,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.903,
+      "importance": 0.902,
       "reasons": [
         "country_in_text"
       ],
@@ -18397,7 +18155,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.898,
-      "src_ref": "9f53039d55eb",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -18577,7 +18334,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.89,
-      "also": 1,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-23T19:16:13.399403+00:00"
@@ -19070,7 +18826,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.874,
-      "src_ref": "8a535ff39b36",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
@@ -19097,6 +18852,7 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.874,
+      "src_ref": "1f80888b5757",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
@@ -19738,7 +19494,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.855,
+      "importance": 0.854,
       "src_ref": "4a5293bf5647",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -19759,8 +19515,7 @@
       "agency_ko": "브구독(러시아 철도 전문)",
       "source_id": "ru_vgudok",
       "commodities": [
-        "thermal_coal",
-        "iron_ore"
+        "thermal_coal"
       ],
       "countries": [
         "RUS"
@@ -20098,7 +19853,8 @@
       "agency_ko": "ProFinance.Ru",
       "source_id": "gn_russia_coal_rail",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
       "countries": [
         "RUS"
@@ -20131,7 +19887,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.84,
+      "importance": 0.839,
       "agency_url": "https://www.investing.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-16T21:21:59.542781+00:00"
@@ -20268,9 +20024,9 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.835,
+      "importance": 0.834,
       "src_ref": "a4492751840f",
-      "also": 2,
+      "also": 3,
       "publisher_type": "news",
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
@@ -20423,7 +20179,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.824,
+      "importance": 0.823,
       "agency_url": "https://www.bloombergtechnoz.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -20612,7 +20368,8 @@
       "agency_ko": "Vgudok",
       "source_id": "gn_russia_coal_rail",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
       "countries": [
         "RUS"
@@ -21102,7 +20859,7 @@
       "country_source": "text",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.801,
+      "importance": 0.8,
       "reasons": [
         "country_in_text"
       ],
@@ -21225,7 +20982,6 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.798,
-      "src_ref": "5aa484c3bd05",
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-17T20:44:40.059283+00:00"
@@ -21251,7 +21007,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.798,
+      "importance": 0.797,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-17T20:44:40.059283+00:00"
@@ -21659,7 +21415,7 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.786,
-      "also": 57,
+      "also": 58,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-16T21:21:59.542781+00:00"
@@ -21986,7 +21742,7 @@
       "first_seen_at": "2026-12-23T19:16:13.399403+00:00"
     },
     {
-      "id": "75405c7c662f08ab",
+      "id": "5bb7f9176d70e5fb",
       "title": {
         "original": "2026: Tahun Ketika Industri Nikel Indonesia Diuji, dari Hilirisasi hingga Kedaulatan Mineral",
         "original_lang": "id",
@@ -21996,8 +21752,8 @@
       "url": "https://nikel.co.id/2026/12/31/2026-tahun-ketika-industri-nikel-indonesia-diuji-dari-hilirisasi-hingga-kedaulatan-mineral/",
       "published_at": "2026-12-31T00:35:00+00:00",
       "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
+      "agency_ko": "Media Nikel Indonesia",
+      "source_id": "gn_idn_esdm_id",
       "commodities": [
         "nickel"
       ],
@@ -22007,9 +21763,11 @@
       "scope": "country",
       "country_source": "text",
       "importance": 0.778,
-      "agency_url": "https://nikel.co.id/",
+      "src_ref": "27898ffc76f1",
       "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
     },
     {
       "id": "4845d189a2f762c3",
@@ -22071,32 +21829,6 @@
       "first_seen_at": "2026-11-20T07:41:57.109750+00:00"
     },
     {
-      "id": "4599a53eb020f7cc",
-      "title": {
-        "original": "INDEF: Transisi Energi Buka Peluang Investasi US$13,3 Miliar bagi Indonesia",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/31/indef-transisi-energi-buka-peluang-investasi-us133-miliar-bagi-indonesia/",
-      "published_at": "2026-12-30T21:57:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [
-        "IDN"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 0.776,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "6a26333120bac2cc",
       "title": {
         "original": "RECOVERING SILVER FROM SOLAR PANELS",
@@ -22125,33 +21857,6 @@
       ],
       "agency_url": "https://silverinstitute.org/",
       "first_seen_at": "2026-11-19T23:12:04.918979+00:00"
-    },
-    {
-      "id": "4998001c0934c1f1",
-      "title": {
-        "original": "Produktivitas Pekerja Indonesia US$30.000, Malaysia US$70.000, INDEF Soroti Kebutuhan Transformasi Industri",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/31/produktivitas-pekerja-indonesia-us30-000-malaysia-us70-000-indef-soroti-kebutuhan-transformasi-industri/",
-      "published_at": "2026-12-30T18:46:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [
-        "IDN",
-        "MYS"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 0.774,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "7032f2bd4a7c0deb",
@@ -22238,7 +21943,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.772,
+      "importance": 0.771,
       "agency_url": "https://www.newsday.co.zw/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -22561,6 +22266,35 @@
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
+      "id": "38f82012fb7cbdb2",
+      "title": {
+        "original": "SMM Stainless Steel Flash | Taiwan (PoC) stainless scrap exports hit multi-year high in November as imports climb",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://news.metal.com/newscontent/GZZXIEVVIPQUMZLHRF5VWJ7KFHG7XLLSICEPZPY-smm-stainless-steel-flash-taiwan-poc-stainless-scrap-exports-hit-multi-year-high-in-november-as-imports-climb",
+      "published_at": "2026-12-30T08:02:00+00:00",
+      "agency": "Shanghai Metals Market",
+      "agency_ko": "Shanghai Metals Market",
+      "source_id": "gn_steel_products",
+      "commodities": [
+        "steel",
+        "steel_stainless"
+      ],
+      "countries": [
+        "TWN"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "importance": 0.766,
+      "src_ref": "ae1703510fb3",
+      "publisher_type": "news",
+      "source_agency": "Google News",
+      "source_agency_ko": "구글 뉴스 경유",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
+    },
+    {
       "id": "f2a56461b380fbbb",
       "title": {
         "original": "SMM Stainless Steel Flash | Thailand's industry minister to consult agencies on scrap metal export tax",
@@ -22612,7 +22346,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.766,
+      "importance": 0.765,
       "src_ref": "a620e34c998f",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -23016,33 +22750,6 @@
       "first_seen_at": "2026-12-01T03:04:45.487257+00:00"
     },
     {
-      "id": "22ac437964e5311d",
-      "title": {
-        "original": "Kapasitas Manufaktur Modul Solar Indonesia Baru 11 GW, Vietnam Sudah 40 GW",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/30/kapasitas-manufaktur-modul-solar-indonesia-baru-11-gw-vietnam-sudah-40-gw/",
-      "published_at": "2026-12-29T17:57:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [
-        "IDN",
-        "VNM"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 0.757,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "6a14b600dda13762",
       "title": {
         "original": "Amendment to 2026 pricing schedule for Australian wheat, barley assessments",
@@ -23263,7 +22970,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.755,
+      "importance": 0.754,
       "src_ref": "b6ad3868ba6c",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -23492,7 +23199,7 @@
       "country_source": "text",
       "importance": 0.75,
       "src_ref": "5fcb501cea0a",
-      "also": 2,
+      "also": 3,
       "publisher_type": "news",
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
@@ -23599,6 +23306,36 @@
       "first_seen_at": "2026-12-29T13:00:14.126871+00:00"
     },
     {
+      "id": "b40b397962957daa",
+      "title": {
+        "original": "Indonesian thermal coal prices at Indian ports rise again on tight supply, higher freight",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://thecoaltrader.com/indonesian-thermal-coal-prices-at-indian-ports-rise-again-on-tight-supply-higher-freight/",
+      "published_at": "2026-12-24T22:09:05+00:00",
+      "agency": "The Coal Trader",
+      "agency_ko": "The Coal Trader",
+      "source_id": "gn_freight_coal",
+      "commodities": [
+        "thermal_coal"
+      ],
+      "countries": [
+        "IDN",
+        "IND"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "importance": 0.747,
+      "board": "freight",
+      "src_ref": "2e6c1acf10db",
+      "publisher_type": "news",
+      "source_agency": "Google News",
+      "source_agency_ko": "구글 뉴스 경유",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
+    },
+    {
       "id": "75ca556f302df3f2",
       "title": {
         "original": "Russia’s LNG output set to hold steady in 2026",
@@ -23672,7 +23409,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.745,
+      "importance": 0.744,
       "src_ref": "a32e43f03a68",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -23698,7 +23435,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.745,
+      "importance": 0.744,
       "src_ref": "1d8294144c6f",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -23761,32 +23498,6 @@
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
       "first_seen_at": "2026-12-30T07:10:41.781392+00:00"
-    },
-    {
-      "id": "67925b0a181f3fbe",
-      "title": {
-        "original": "Belajar dari Swedia, BRIN Dorong Indonesia Perkuat Inovasi dan Konsistensi Transisi Energi",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/29/belajar-dari-swedia-brin-dorong-indonesia-perkuat-inovasi-dan-konsistensi-transisi-energi/",
-      "published_at": "2026-12-28T20:36:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [
-        "IDN"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 0.743,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "3d89bcee37f2b0dc",
@@ -24180,7 +23891,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.735,
+      "importance": 0.734,
       "src_ref": "29cace79e271",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -24301,6 +24012,34 @@
       "first_seen_at": "2026-12-17T15:20:54.092306+00:00"
     },
     {
+      "id": "660f6879216356da",
+      "title": {
+        "original": "Serapan Kuota RKAB Nikel 2026 Baru 69,9%, APNI Dorong Kuota 2027 Lebih Realistis",
+        "original_lang": "id",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://nikel.co.id/2026/12/17/serapan-kuota-rkab-nikel-2026-baru-699-apni-dorong-kuota-2027-lebih-realistis/",
+      "published_at": "2026-12-17T08:00:00+00:00",
+      "agency": "Media Nikel Indonesia",
+      "agency_ko": "Media Nikel Indonesia",
+      "source_id": "gn_idn_esdm_id",
+      "commodities": [
+        "nickel"
+      ],
+      "countries": [
+        "IDN"
+      ],
+      "scope": "country",
+      "country_source": "source_default",
+      "importance": 0.731,
+      "src_ref": "82c53ec1651e",
+      "publisher_type": "news",
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-17T06:31:18.736285+00:00"
+    },
+    {
       "id": "f433172aceb1ffed",
       "title": {
         "original": "Peluang Ekspor Produk Pertanian Terbuka Lebar, Kemendag Dorong Eksportir Bersiap Manfaatkan I-EU CEPA",
@@ -24329,34 +24068,6 @@
       ],
       "agency_url": "https://www.kemendag.go.id/",
       "first_seen_at": "2026-10-17T18:47:20.144283+00:00"
-    },
-    {
-      "id": "660f6879216356da",
-      "title": {
-        "original": "Serapan Kuota RKAB Nikel 2026 Baru 69,9%, APNI Dorong Kuota 2027 Lebih Realistis",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/17/serapan-kuota-rkab-nikel-2026-baru-699-apni-dorong-kuota-2027-lebih-realistis/",
-      "published_at": "2026-12-17T04:06:37+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "Media Nikel Indonesia",
-      "source_id": "gn_idn_esdm_id",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [
-        "IDN"
-      ],
-      "scope": "country",
-      "country_source": "source_default",
-      "importance": 0.729,
-      "src_ref": "82c53ec1651e",
-      "publisher_type": "news",
-      "source_agency": "Google News (인니어)",
-      "source_agency_ko": "구글 뉴스 경유(인니어)",
-      "first_seen_at": "2026-12-17T06:31:18.736285+00:00"
     },
     {
       "id": "dac2d9aa0663ed90",
@@ -24484,7 +24195,7 @@
       "country_source": "text",
       "importance": 0.727,
       "src_ref": "03bc3de9c94e",
-      "also": 6,
+      "also": 7,
       "publisher_type": "news",
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
@@ -24512,7 +24223,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.726,
+      "importance": 0.725,
       "src_ref": "afad3aa1e6d8",
       "publisher_type": "news",
       "source_agency": "Google News (러시아어)",
@@ -24806,7 +24517,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.715,
+      "importance": 0.714,
       "src_ref": "1767b7c55cc3",
       "publisher_type": "news",
       "source_agency": "Google News (Reuters)",
@@ -25493,7 +25204,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.683,
+      "importance": 0.682,
       "src_ref": "1ad958f00a11",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -25990,7 +25701,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.675,
+      "importance": 0.674,
       "src_ref": "adca02e96f1b",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -26124,31 +25835,6 @@
       "first_seen_at": "2026-11-16T18:52:20.073302+00:00"
     },
     {
-      "id": "f34f1c65913fd4f2",
-      "title": {
-        "original": "Lloyds Metals signs term sheet to revive Panguna copper-gold mine",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.mining.com/lloyds-metals-signs-term-sheet-to-revive-panguna-copper-gold-mine/",
-      "published_at": "2026-12-22T17:06:00+00:00",
-      "agency": "MINING.COM",
-      "agency_ko": "마이닝닷컴(광업 전문 매체)",
-      "source_id": "int_mining_all",
-      "commodities": [
-        "gold",
-        "copper"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.673,
-      "agency_url": "https://www.mining.com/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
-    },
-    {
       "id": "7c2c4d1c8844ab36",
       "title": {
         "original": "Large Diameter Graphite Electrodes From the People's Republic of China: Postponement of Final Determination of Sales at Less-Than-Fair-Value Investigation and Extension of Provisional Measures",
@@ -26178,6 +25864,31 @@
       ],
       "agency_url": "https://www.federalregister.gov/",
       "first_seen_at": "2026-10-17T12:22:50.861121+00:00"
+    },
+    {
+      "id": "f34f1c65913fd4f2",
+      "title": {
+        "original": "Lloyds Metals signs term sheet to revive Panguna copper-gold mine",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://www.mining.com/lloyds-metals-signs-term-sheet-to-revive-panguna-copper-gold-mine/",
+      "published_at": "2026-12-22T17:06:00+00:00",
+      "agency": "MINING.COM",
+      "agency_ko": "마이닝닷컴(광업 전문 매체)",
+      "source_id": "int_mining_all",
+      "commodities": [
+        "gold",
+        "copper"
+      ],
+      "countries": [],
+      "scope": "global",
+      "country_source": "none",
+      "importance": 0.673,
+      "agency_url": "https://www.mining.com/",
+      "publisher_type": "news",
+      "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
     },
     {
       "id": "aea7e8a6174b8cc7",
@@ -26224,7 +25935,7 @@
       ],
       "scope": "country",
       "country_source": "source_default",
-      "importance": 0.673,
+      "importance": 0.672,
       "agency_url": "https://en.antaranews.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
@@ -26250,7 +25961,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.673,
+      "importance": 0.672,
       "src_ref": "47ee50427de0",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -26616,7 +26327,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.668,
+      "importance": 0.667,
       "src_ref": "eb83e6c4525b",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -26828,7 +26539,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.666,
+      "importance": 0.665,
       "src_ref": "6734dad257f1",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -27344,7 +27055,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.657,
+      "importance": 0.656,
       "src_ref": "9f6e4f9a84c2",
       "publisher_type": "news",
       "source_agency": "Google News (Reuters)",
@@ -27399,7 +27110,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.656,
+      "importance": 0.655,
       "src_ref": "6039941e15e5",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -27537,7 +27248,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.655,
+      "importance": 0.654,
       "src_ref": "55ae0aae970f",
       "publisher_type": "news",
       "source_agency": "Google News (Argus Media)",
@@ -27680,7 +27391,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.653,
+      "importance": 0.652,
       "src_ref": "093fd66f53c1",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -27982,7 +27693,7 @@
       "country_source": "text",
       "importance": 0.649,
       "src_ref": "f0444779458d",
-      "also": 2,
+      "also": 3,
       "publisher_type": "news",
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
@@ -28546,7 +28257,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.641,
+      "importance": 0.64,
       "src_ref": "39fa92173a9f",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -29553,7 +29264,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.613,
+      "importance": 0.612,
       "agency_url": "https://www.mining.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-17T15:20:54.092306+00:00"
@@ -30902,34 +30613,6 @@
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
-      "id": "b85747de3aa0e11e",
-      "title": {
-        "original": "Telkom TLKM Lepas Kepemilikan Mediacast ke Danantara, Nilainya Rp 155 Miliar",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://katadata.co.id/finansial/korporasi/6b35a1ac316ac/telkom-tlkm-lepas-kepemilikan-mediacast-ke-danantara-nilainya-rp-155-miliar",
-      "published_at": "2026-12-31T00:28:00+00:00",
-      "agency": "Katadata",
-      "agency_ko": "카타데이터",
-      "source_id": "id_katadata",
-      "commodities": [
-        "thermal_coal",
-        "palm_oil",
-        "ferroalloys"
-      ],
-      "countries": [
-        "IDN"
-      ],
-      "scope": "country",
-      "country_source": "watched_issue",
-      "importance": 0.598,
-      "agency_url": "https://katadata.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "2fc5cedc58837c60",
       "title": {
         "original": "Harga Emas Turun Usai The Fed Sinyalkan Kenaikan Suku Bunga",
@@ -31095,7 +30778,7 @@
       ],
       "scope": "country",
       "country_source": "text",
-      "importance": 0.597,
+      "importance": 0.596,
       "src_ref": "49c97d187d83",
       "publisher_type": "news",
       "source_agency": "Google News (러시아어)",
@@ -31745,7 +31428,8 @@
       "agency_ko": "Альта-Софт",
       "source_id": "gn_russia_coal_rail",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
       "countries": [
         "RUS"
@@ -31833,7 +31517,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.592,
+      "importance": 0.591,
       "agency_url": "https://www.chinimandi.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
@@ -31904,6 +31588,30 @@
       "first_seen_at": "2026-10-01T10:27:43.350823+00:00"
     },
     {
+      "id": "de291a302157830d",
+      "title": {
+        "original": "European wheat slips as Black Sea export outlook improves",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://www.investing.com/news/commodities-news/european-wheat-slips-as-black-sea-export-outlook-improves-93CH-5100835",
+      "published_at": "2026-12-22T18:58:49+00:00",
+      "agency": "Investing.com",
+      "agency_ko": "인베스팅닷컴 원자재 뉴스",
+      "source_id": "int_investing_commodities",
+      "commodities": [
+        "wheat"
+      ],
+      "countries": [],
+      "scope": "global",
+      "country_source": "none",
+      "importance": 0.59,
+      "agency_url": "https://www.investing.com/",
+      "publisher_type": "news",
+      "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
+    },
+    {
       "id": "404e504c45ed2fee",
       "title": {
         "original": "Viewpoint: Bio-LNG growing as strategic bunker option",
@@ -31928,30 +31636,6 @@
       "source_agency": "Google News (Argus Media)",
       "source_agency_ko": "구글 뉴스 경유(아거스)",
       "first_seen_at": "2026-12-30T16:29:03.222052+00:00"
-    },
-    {
-      "id": "de291a302157830d",
-      "title": {
-        "original": "European wheat slips as Black Sea export outlook improves",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.investing.com/news/commodities-news/european-wheat-slips-as-black-sea-export-outlook-improves-93CH-5100835",
-      "published_at": "2026-12-22T18:58:49+00:00",
-      "agency": "Investing.com",
-      "agency_ko": "인베스팅닷컴 원자재 뉴스",
-      "source_id": "int_investing_commodities",
-      "commodities": [
-        "wheat"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.59,
-      "agency_url": "https://www.investing.com/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-22T19:36:24.428744+00:00"
     },
     {
       "id": "7919baf43a250f59",
@@ -32007,30 +31691,6 @@
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
       "first_seen_at": "2026-12-30T19:29:16.756414+00:00"
-    },
-    {
-      "id": "961e0c85c2a7af71",
-      "title": {
-        "original": "С Новым годом и Рождеством Христовым!",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://seanews.ru/2026/12/30/ru-s-novym-godom-i-rozhdestvom-hristovym-6/",
-      "published_at": "2026-12-30T06:54:10+00:00",
-      "agency": "SeaNews",
-      "agency_ko": "시뉴스(러시아 해운)",
-      "source_id": "ru_seanews",
-      "commodities": [
-        "rice"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.589,
-      "agency_url": "https://seanews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "7f1a58c74ebe75cc",
@@ -32499,6 +32159,38 @@
       "first_seen_at": "2026-12-29T03:12:02.770810+00:00"
     },
     {
+      "id": "c63451d4716080cf",
+      "title": {
+        "original": "Russia Begins Fuel Deliveries For First Load At Rooppur-2 Nuclear Plant",
+        "original_lang": "en",
+        "ko": null
+      },
+      "summary": "Russia’s state-owned nuclear corporation Rosatom has begun delivering nuclear fuel for the initial loading of Unit 2 at Bangladesh’s Rooppur nuclear power station, a statement said. Rosatom said that it had completed a first shipment of fuel assemblies manufactured by its Novosibirsk Chemical Concentrates Plant in Russia. The fuel was transported to Bangladesh on a dedicated cargo flight. The company said the fuel containers had been transferred to a storage facility at Rooppur, where the assemblies undergo visual and technical inspections before they can be loaded into the reactor.",
+      "url": "https://www.nucnet.org/news/russia-begins-fuel-deliveries-for-first-load-at-rooppur-2-nuclear-plant-10-4-2026",
+      "published_at": "2026-10-29T14:03:39+00:00",
+      "agency": "NucNet",
+      "agency_ko": "NucNet(독립 원자력 뉴스)",
+      "source_id": "int_nucnet",
+      "commodities": [
+        "uranium",
+        "uranium_ore"
+      ],
+      "countries": [
+        "RUS",
+        "BGD"
+      ],
+      "scope": "country",
+      "country_source": "text",
+      "series_id": null,
+      "series_label_ko": null,
+      "importance": 0.584,
+      "reasons": [
+        "country_in_text"
+      ],
+      "agency_url": "https://www.nucnet.org/",
+      "first_seen_at": "2026-10-29T15:30:38.620636+00:00"
+    },
+    {
       "id": "27a6375f7fa1e47e",
       "title": {
         "original": "RKAB 2027 Batasi Pasokan Nikel, Impor dari Filipina Dinilai Sulit Dihindari",
@@ -32541,7 +32233,8 @@
       "agency_ko": "Forbes.ru",
       "source_id": "gn_russia_coal_rail",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
       "countries": [
         "RUS"
@@ -32582,62 +32275,6 @@
       "first_seen_at": "2026-12-30T11:02:32.731528+00:00"
     },
     {
-      "id": "c63451d4716080cf",
-      "title": {
-        "original": "Russia Begins Fuel Deliveries For First Load At Rooppur-2 Nuclear Plant",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": "Russia’s state-owned nuclear corporation Rosatom has begun delivering nuclear fuel for the initial loading of Unit 2 at Bangladesh’s Rooppur nuclear power station, a statement said. Rosatom said that it had completed a first shipment of fuel assemblies manufactured by its Novosibirsk Chemical Concentrates Plant in Russia. The fuel was transported to Bangladesh on a dedicated cargo flight. The company said the fuel containers had been transferred to a storage facility at Rooppur, where the assemblies undergo visual and technical inspections before they can be loaded into the reactor.",
-      "url": "https://www.nucnet.org/news/russia-begins-fuel-deliveries-for-first-load-at-rooppur-2-nuclear-plant-10-4-2026",
-      "published_at": "2026-10-29T14:03:39+00:00",
-      "agency": "NucNet",
-      "agency_ko": "NucNet(독립 원자력 뉴스)",
-      "source_id": "int_nucnet",
-      "commodities": [
-        "uranium",
-        "uranium_ore"
-      ],
-      "countries": [
-        "RUS",
-        "BGD"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "series_id": null,
-      "series_label_ko": null,
-      "importance": 0.584,
-      "reasons": [
-        "country_in_text"
-      ],
-      "agency_url": "https://www.nucnet.org/",
-      "first_seen_at": "2026-10-29T15:30:38.620636+00:00"
-    },
-    {
-      "id": "e35ed1ed1e42424c",
-      "title": {
-        "original": "Ratna Juwita Desak Komposisi 70:30 Ditegaskan dalam RUU Komoditas Strategis",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/30/ratna-juwita-desak-komposisi-7030-ditegaskan-dalam-ruu-komoditas-strategis/",
-      "published_at": "2026-12-29T20:19:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.583,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "b8c61ea69b2ee6a6",
       "title": {
         "original": "Diplomasi Pertambangan Jadi Jembatan Kepentingan Industri, Pemerintah, dan Masyarakat",
@@ -32662,34 +32299,6 @@
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
-      "id": "76588acde5b86db6",
-      "title": {
-        "original": "Narryer adds Chilean copper project to portfolio",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://mining.com.au/narryer-adds-chilean-copper-project-to-portfolio/",
-      "published_at": "2026-12-16T04:03:44+00:00",
-      "agency": "Mining.com.au",
-      "agency_ko": "Mining.com.au",
-      "source_id": "gn_mine_suspension",
-      "commodities": [
-        "copper"
-      ],
-      "countries": [
-        "CHL"
-      ],
-      "scope": "country",
-      "country_source": "text",
-      "importance": 0.582,
-      "src_ref": "ebbdb3e9c3c8",
-      "publisher_type": "news",
-      "source_agency": "Google News",
-      "source_agency_ko": "구글 뉴스 경유",
-      "first_seen_at": "2026-12-25T06:56:12.193435+00:00"
-    },
-    {
       "id": "f20cce6502b92820",
       "title": {
         "original": "Fuel plates milestone for FRM-II conversion",
@@ -32711,7 +32320,7 @@
       "country_source": "none",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.582,
+      "importance": 0.581,
       "reasons": [],
       "agency_url": "https://www.world-nuclear-news.org/",
       "first_seen_at": "2026-11-26T08:52:29.800435+00:00"
@@ -32761,7 +32370,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.581,
+      "importance": 0.58,
       "src_ref": "5d38115f3c7e",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -32825,30 +32434,6 @@
       "first_seen_at": "2026-10-28T15:24:36.185956+00:00"
     },
     {
-      "id": "ee3b8778c71865d6",
-      "title": {
-        "original": "В Таджикистане построят новые железнодорожные грузовые терминалы в Душанбе, Худжане и Бохтаре",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72613-v-tadzhikistane-postroyat-novye-zheleznodorozhnye-gruzovye-terminaly-v-dushanbe-hudzhane-i-bohtare/",
-      "published_at": "2026-12-29T13:04:02+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.58,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "cdece5564f600918",
       "title": {
         "original": "Counter Narcotics and Counter Terrorism Designations",
@@ -32909,7 +32494,7 @@
       "country_source": "source_default",
       "importance": 0.579,
       "src_ref": "38ce02b6678e",
-      "also": 4,
+      "also": 5,
       "publisher_type": "news",
       "source_agency": "Google News (인니어)",
       "source_agency_ko": "구글 뉴스 경유(인니어)",
@@ -33428,18 +33013,21 @@
       "agency_ko": "브구독(러시아 철도 전문)",
       "source_id": "ru_vgudok",
       "commodities": [
-        "rice"
+        "thermal_coal",
+        "met_coal"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "countries": [
+        "RUS"
+      ],
+      "scope": "country",
+      "country_source": "watched_issue",
       "importance": 0.572,
       "agency_url": "https://vgudok.com/",
       "publisher_type": "news",
       "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
-      "id": "db47f340b30f5c7c",
+      "id": "87b7371e2aa3181a",
       "title": {
         "original": "BRIN Dorong Penerapan LCA untuk Minimalkan Dampak Lingkungan Perusahaan Tambang",
         "original_lang": "id",
@@ -33449,18 +33037,22 @@
       "url": "https://nikel.co.id/2026/12/29/brin-dorong-penerapan-lca-untuk-minimalkan-dampak-lingkungan-perusahaan-tambang/",
       "published_at": "2026-12-28T19:29:00+00:00",
       "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
+      "agency_ko": "Media Nikel Indonesia",
+      "source_id": "gn_idn_esdm_id",
       "commodities": [
         "nickel"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "countries": [
+        "IDN"
+      ],
+      "scope": "country",
+      "country_source": "source_default",
       "importance": 0.571,
-      "agency_url": "https://nikel.co.id/",
+      "src_ref": "a09441c834a3",
       "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
     },
     {
       "id": "ac8c8da7dafb0467",
@@ -33491,30 +33083,6 @@
       "first_seen_at": "2026-12-30T03:12:24.726255+00:00"
     },
     {
-      "id": "a1aab50f80e5f85c",
-      "title": {
-        "original": "INDEF Soroti Lemahnya Integrasi Industri Domestik ke Rantai Pasok Global",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://nikel.co.id/2026/12/29/indef-soroti-lemahnya-integrasi-industri-domestik-ke-rantai-pasok-global/",
-      "published_at": "2026-12-28T19:08:00+00:00",
-      "agency": "Media Nikel Indonesia",
-      "agency_ko": "미디어 니켈 인도네시아",
-      "source_id": "id_nikel",
-      "commodities": [
-        "nickel"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.571,
-      "agency_url": "https://nikel.co.id/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "0650f7e96864d926",
       "title": {
         "original": "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa",
@@ -33541,30 +33109,6 @@
       "source_agency": "Google News (인니어)",
       "source_agency_ko": "구글 뉴스 경유(인니어)",
       "first_seen_at": "2026-12-30T01:39:24.124990+00:00"
-    },
-    {
-      "id": "71e41b995addf722",
-      "title": {
-        "original": "Масштабная реформа железнодорожных тарифов в Казахстане. Дорожная карта",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72604-masshtabnaya-reforma-zheleznodorozhnyh-tarifov-v-kazahstane-dorozhnaya-karta/",
-      "published_at": "2026-12-28T13:15:25+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.568,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
     },
     {
       "id": "1847bd7b61e2bce9",
@@ -33642,7 +33186,7 @@
       ],
       "scope": "country",
       "country_source": "source_default",
-      "importance": 0.567,
+      "importance": 0.566,
       "src_ref": "f9876335441d",
       "publisher_type": "news",
       "source_agency": "Google News (인니어)",
@@ -34000,11 +33544,17 @@
       "agency_ko": "브구독(러시아 철도 전문)",
       "source_id": "ru_vgudok",
       "commodities": [
-        "iron_ore"
+        "wheat",
+        "barley",
+        "corn",
+        "sunflower",
+        "buckwheat"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "countries": [
+        "RUS"
+      ],
+      "scope": "country",
+      "country_source": "watched_issue",
       "importance": 0.56,
       "agency_url": "https://vgudok.com/",
       "publisher_type": "news",
@@ -34186,30 +33736,6 @@
       "first_seen_at": "2026-12-30T01:39:24.124990+00:00"
     },
     {
-      "id": "d5fe9c094fa4a011",
-      "title": {
-        "original": "Больничный под камерами РЖД. Новогодние пытки или управленческая мудрость: в железнодорожных депо решают проблему праздничного наряда",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://vgudok.com/rassledovaniya/bolnichnyy-pod-kamerami-rzhd-novogodnie-pytki-ili-upravlencheskaya-mudrost-v",
-      "published_at": "2026-12-27T07:28:04+00:00",
-      "agency": "Vgudok",
-      "agency_ko": "브구독(러시아 철도 전문)",
-      "source_id": "ru_vgudok",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.553,
-      "agency_url": "https://vgudok.com/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "2d85da4eb092121f",
       "title": {
         "original": "Joint venture to produce HALEU in South Africa",
@@ -34322,35 +33848,6 @@
       "first_seen_at": "2026-10-22T14:17:06.104282+00:00"
     },
     {
-      "id": "f46f5273f474e9f9",
-      "title": {
-        "original": "Gebrakan Bahlil di Awal Tahun: Pangkas Produksi Batu Bara-Nikel RI",
-        "original_lang": "id",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.cnbcindonesia.com/news/20261226080330-4-797283/gebrakan-bahlil-di-awal-tahun-pangkas-produksi-batu-bara-nikel-ri",
-      "published_at": "2026-12-26T13:00:01+00:00",
-      "agency": "CNBC Indonesia",
-      "agency_ko": "CNBC Indonesia",
-      "source_id": "gn_idn_rkab",
-      "commodities": [
-        "thermal_coal",
-        "nickel"
-      ],
-      "countries": [
-        "IDN"
-      ],
-      "scope": "country",
-      "country_source": "source_default",
-      "importance": 0.545,
-      "src_ref": "eb7b2c552f82",
-      "publisher_type": "news",
-      "source_agency": "Google News (인니어)",
-      "source_agency_ko": "구글 뉴스 경유(인니어)",
-      "first_seen_at": "2026-12-30T01:39:24.124990+00:00"
-    },
-    {
       "id": "48dcb474c8e5d81b",
       "title": {
         "original": "Sweden’s Studsvik Signs ‘Landmark’ Spent Nuclear Fuel Agreement With Norway",
@@ -34413,6 +33910,35 @@
       ],
       "agency_url": "https://www.world-nuclear-news.org/",
       "first_seen_at": "2026-10-23T20:03:54.076904+00:00"
+    },
+    {
+      "id": "f46f5273f474e9f9",
+      "title": {
+        "original": "Gebrakan Bahlil di Awal Tahun: Pangkas Produksi Batu Bara-Nikel RI",
+        "original_lang": "id",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://www.cnbcindonesia.com/news/20261226080330-4-797283/gebrakan-bahlil-di-awal-tahun-pangkas-produksi-batu-bara-nikel-ri",
+      "published_at": "2026-12-26T13:00:01+00:00",
+      "agency": "CNBC Indonesia",
+      "agency_ko": "CNBC Indonesia",
+      "source_id": "gn_idn_rkab",
+      "commodities": [
+        "thermal_coal",
+        "nickel"
+      ],
+      "countries": [
+        "IDN"
+      ],
+      "scope": "country",
+      "country_source": "source_default",
+      "importance": 0.545,
+      "src_ref": "eb7b2c552f82",
+      "publisher_type": "news",
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-30T01:39:24.124990+00:00"
     },
     {
       "id": "bafa4acd0c82c71b",
@@ -34648,30 +34174,6 @@
       "first_seen_at": "2026-12-30T03:12:24.726255+00:00"
     },
     {
-      "id": "a2e79a02e4dd0b84",
-      "title": {
-        "original": "LNG Prime announces collective breaks",
-        "original_lang": "en",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://lngprime.com/corporate/lng-prime-announces-collective-breaks/201611/",
-      "published_at": "2026-12-25T11:24:21+00:00",
-      "agency": "LNG Prime",
-      "agency_ko": "LNG 프라임",
-      "source_id": "int_lngprime",
-      "commodities": [
-        "gas"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.533,
-      "agency_url": "https://lngprime.com/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "7c31594effbe196e",
       "title": {
         "original": "Atlantic LNG rates flat, Pacific rates down this week",
@@ -34803,31 +34305,6 @@
       "first_seen_at": "2026-12-30T01:39:24.124990+00:00"
     },
     {
-      "id": "982a43597e1b5458",
-      "title": {
-        "original": "Китай приступил к проработке проекта железной дороги вдоль границы с РФ",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/logistika/72585-kitaj-pristupil-k-prorabotke-proekta-zheleznoj-dorogi-vdol-granitsy-s-rf/",
-      "published_at": "2026-12-25T07:47:19+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore",
-        "rice"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.532,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "55f9a87eaef8ce83",
       "title": {
         "original": "[SMM Analysis] Stainless Steel Prices Consolidate at Lows, Social Inventory Accelerates Destocking to Yearly Low",
@@ -34929,7 +34406,7 @@
       "country_source": "source_default",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.531,
+      "importance": 0.53,
       "reasons": [],
       "board": "export_controls",
       "control": {
@@ -34966,7 +34443,7 @@
       "country_source": "source_default",
       "series_id": null,
       "series_label_ko": null,
-      "importance": 0.531,
+      "importance": 0.53,
       "reasons": [],
       "board": "export_controls",
       "control": {
@@ -35166,6 +34643,34 @@
       "source_agency": "Google News",
       "source_agency_ko": "구글 뉴스 경유",
       "first_seen_at": "2026-12-27T02:29:16.945975+00:00"
+    },
+    {
+      "id": "4b626ad77810b37c",
+      "title": {
+        "original": "ESDM: Transparansi Rantai Pasok Mineral Penting untuk Kawal Transisi Energi",
+        "original_lang": "id",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://nikel.co.id/2026/12/24/esdm-transparansi-rantai-pasok-mineral-penting-untuk-kawal-transisi-energi/",
+      "published_at": "2026-12-24T11:20:39+00:00",
+      "agency": "Media Nikel Indonesia",
+      "agency_ko": "Media Nikel Indonesia",
+      "source_id": "gn_idn_esdm_id",
+      "commodities": [
+        "nickel"
+      ],
+      "countries": [
+        "IDN"
+      ],
+      "scope": "country",
+      "country_source": "source_default",
+      "importance": 0.523,
+      "src_ref": "fddfe9686f2d",
+      "publisher_type": "news",
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
     },
     {
       "id": "472350ac5482d7da",
@@ -35969,30 +35474,6 @@
       "first_seen_at": "2026-10-26T15:26:47.278870+00:00"
     },
     {
-      "id": "14ccdc2bcbd73751",
-      "title": {
-        "original": "Турция и Армения возобновили торговлю с использованием железнодорожного транспорта",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72549-turtsiya-i-armeniya-vozobnovili-torgovlyu-s-ispolzovaniem-zheleznodorozhnogo-transporta/",
-      "published_at": "2026-12-22T15:44:17+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.504,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "e342767408a7ea4a",
       "title": {
         "original": "Squeeze threatens LME aluminum benchmark status, sources say",
@@ -36716,7 +36197,7 @@
       ],
       "scope": "country",
       "country_source": "source_default",
-      "importance": 0.481,
+      "importance": 0.48,
       "src_ref": "9060154859e4",
       "publisher_type": "news",
       "source_agency": "Google News (인니어)",
@@ -36884,54 +36365,6 @@
       "first_seen_at": "2026-10-27T05:31:31.167836+00:00"
     },
     {
-      "id": "a26c64a885d03862",
-      "title": {
-        "original": "Железную дорогу Китай — Кыргызстан — Узбекистан планируют запустить в 2031 году",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72536-zheleznuyu-dorogu-kitaj-kyrgyzstan-uzbekistan-planiruyut-zapustit-v-2031-godu/",
-      "published_at": "2026-12-18T15:07:45+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.468,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
-      "id": "c1a2e6a3594e797f",
-      "title": {
-        "original": "Новая железнодорожная госкорпорация в Великобритании совместит функции оператора инфраструктуры, пассажирского перевозчика и регулятора",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72534-novaya-zheleznodorozhnaya-goskorporatsiya-v-velikobritanii-sovmestit-funktsii-operatora-infrastruktury-passazhirskogo-perevozchika-i-regulyatora/",
-      "published_at": "2026-12-18T13:41:58+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
-      ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.467,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
       "id": "12cfafdb1a69bb93",
       "title": {
         "original": "Минэнерго предложило не повышать тарифы на железнодорожные грузоперевозки в 2027 году",
@@ -36946,7 +36379,8 @@
       "agency_ko": "Портньюс",
       "source_id": "gn_russia_coal_rail",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
       "countries": [
         "RUS"
@@ -37272,7 +36706,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.466,
+      "importance": 0.465,
       "src_ref": "fa0965a6d799",
       "publisher_type": "news",
       "source_agency": "Google News",
@@ -37388,6 +36822,34 @@
       "first_seen_at": "2026-12-23T19:16:13.399403+00:00"
     },
     {
+      "id": "9f1aafcefc754fe0",
+      "title": {
+        "original": "Kadin Dorong Pengawasan Perusahaan Tambang untuk Maksimalkan PNBP",
+        "original_lang": "id",
+        "ko": null
+      },
+      "summary": null,
+      "url": "https://nikel.co.id/2026/12/18/kadin-dorong-pengawasan-perusahaan-tambang-untuk-maksimalkan-pnbp/",
+      "published_at": "2026-12-18T07:58:36+00:00",
+      "agency": "Media Nikel Indonesia",
+      "agency_ko": "Media Nikel Indonesia",
+      "source_id": "gn_idn_esdm_id",
+      "commodities": [
+        "nickel"
+      ],
+      "countries": [
+        "IDN"
+      ],
+      "scope": "country",
+      "country_source": "source_default",
+      "importance": 0.465,
+      "src_ref": "1b00e10f82aa",
+      "publisher_type": "news",
+      "source_agency": "Google News (인니어)",
+      "source_agency_ko": "구글 뉴스 경유(인니어)",
+      "first_seen_at": "2026-12-31T04:09:30.489904+00:00"
+    },
+    {
       "id": "01c26d20e2a74ece",
       "title": {
         "original": "[SMM Analysis] Futures-Physical Linkage Drives Low-Price Transactions, Stainless Steel Social Inventory Continues Narrow Destocking",
@@ -37454,11 +36916,17 @@
       "agency_ko": "브구독(러시아 철도 전문)",
       "source_id": "ru_vgudok",
       "commodities": [
-        "iron_ore"
+        "wheat",
+        "barley",
+        "corn",
+        "sunflower",
+        "buckwheat"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "countries": [
+        "RUS"
+      ],
+      "scope": "country",
+      "country_source": "watched_issue",
       "importance": 0.462,
       "agency_url": "https://vgudok.com/",
       "publisher_type": "news",
@@ -38381,35 +37849,14 @@
       "agency_ko": "인프라뉴스(러시아 물류)",
       "source_id": "ru_infranews",
       "commodities": [
-        "iron_ore"
+        "thermal_coal",
+        "met_coal"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
-      "importance": 0.451,
-      "agency_url": "https://www.infranews.ru/",
-      "publisher_type": "news",
-      "first_seen_at": "2026-12-31T04:00:36.254148+00:00"
-    },
-    {
-      "id": "4f343c5a94376e90",
-      "title": {
-        "original": "Железнодорожная реформа по-румынски",
-        "original_lang": "ru",
-        "ko": null
-      },
-      "summary": null,
-      "url": "https://www.infranews.ru/novosti/72497-zheleznodorozhnaya-reforma-po-rumynski/",
-      "published_at": "2026-12-16T12:47:17+00:00",
-      "agency": "InfraNews",
-      "agency_ko": "인프라뉴스(러시아 물류)",
-      "source_id": "ru_infranews",
-      "commodities": [
-        "iron_ore"
+      "countries": [
+        "RUS"
       ],
-      "countries": [],
-      "scope": "global",
-      "country_source": "none",
+      "scope": "country",
+      "country_source": "watched_issue",
       "importance": 0.451,
       "agency_url": "https://www.infranews.ru/",
       "publisher_type": "news",
@@ -38764,7 +38211,7 @@
       "countries": [],
       "scope": "global",
       "country_source": "none",
-      "importance": 0.429,
+      "importance": 0.428,
       "board": "freight",
       "src_ref": "a1be1c1fecb0",
       "publisher_type": "news",
