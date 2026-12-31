@@ -676,3 +676,9 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 선은 전부 OSM이다. `africa_more_osm_tracks_v1.json`, `latin_osm_tracks_v1.json`(HOT 나라별 철도 내보내기, ODbL 1.0).
 - 광산 전용선은 국가 철도망과 떨어져 있어, 이름을 정하지 않은 노선은 가장 큰 철도망이 아니라 양 끝에 가장 가까운 철도망을 쓴다.
 - 역에서 시작하는 노선의 위치는 `rail_osm.py`의 `STARTS`, PortWatch에 없는 페펠 부두는 `STOPS`에 있다.
+
+## 트럭·강 운송과 점선 구간
+
+- `rail_haul.py`가 `haul_v1.json`(철도 없는 경로, `legs`)과 `links_v1.json`(철도 노선의 빈 끝을 무엇으로 나르는지, `connect`)을 쓴다. 손으로 적는 입력은 `rail_haul_inputs.json`.
+- 점선은 화면(`resource-monitor-rail.js`의 `linksOf`)이 그린다. 철로 자료가 5 km 이상 빈 곳은 모두 두 끝을 곧게 잇고, `links_v1.json`에 근거가 없으면 「수단 미확인」으로 적는다. OSM 선의 끝점이 필요해 데이터 파일에는 좌표를 넣지 않는다.
+- 트럭·컨베이어는 직선이다. 강은 [Natural Earth 10m Rivers](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/)(퍼블릭 도메인)를 따라간다. 제티 위치는 자료에 없다.

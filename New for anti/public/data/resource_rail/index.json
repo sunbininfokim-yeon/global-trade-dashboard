@@ -1,5 +1,6 @@
 {
  "schema_version": "resource_rail_index_v1",
+ "links": "links_v1.json",
  "bundles": [
   {
    "key": "russia_coal",
@@ -371,6 +372,49 @@
    "file": "latin_v1.json",
    "news": "latin_news_v1.json",
    "tracks": "latin_osm_tracks_v1.json"
+  },
+  {
+   "key": "haul",
+   "name_ko": "트럭·강 수송",
+   "countries": [
+    "ARG",
+    "BRA",
+    "CHN",
+    "IDN",
+    "MNG",
+    "PRY",
+    "URY"
+   ],
+   "commodities": [
+    "coal",
+    "copper",
+    "iron_ore"
+   ],
+   "scope": {
+    "ARG": [
+     "iron_ore"
+    ],
+    "BRA": [
+     "iron_ore"
+    ],
+    "CHN": [
+     "copper"
+    ],
+    "IDN": [
+     "coal"
+    ],
+    "MNG": [
+     "copper"
+    ],
+    "PRY": [
+     "iron_ore"
+    ],
+    "URY": [
+     "iron_ore"
+    ]
+   },
+   "file": "haul_v1.json",
+   "news": "haul_news_v1.json"
   }
  ]
 }

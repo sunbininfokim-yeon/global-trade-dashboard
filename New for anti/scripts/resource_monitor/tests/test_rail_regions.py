@@ -193,6 +193,8 @@ class GaugeTest(unittest.TestCase):
         for b in read("resource_rail/index.json")["bundles"]:
             data = read(f"resource_rail/{b['file']}")
             self.assertTrue(data["gauge_source"]["url"].startswith("https://"))
+            if b["key"] == "haul":  # no railway, no gauge
+                continue
             for r in data["routes"]:
                 self.assertEqual(r["gauge"], {"mm": [1520], "note_ko": ""} if b["key"] == "russia_coal" else rail_gauge.gauge(r["key"]))
                 self.assertTrue(r["gauge"]["mm"] and set(r["gauge"]["mm"]) <= {914, 1000, 1067, 1435, 1520, 1600, 1676}, r["key"])
