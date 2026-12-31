@@ -54,16 +54,24 @@ EURASIA = {
     "lao-chn-kunming": ANY, "mng-chn-khangi": ANY,
     **dict.fromkeys(("rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "kaz-rus-ust-luga", "mng-chn-erenhot-iron")),
 }
+CIS = {
+    **dict.fromkeys(("kaz-uranium-aktau", "uzb-tkm-almalyk", "kgz-kara-keche", "geo-chiatura-poti", "blr-rus-ust-luga", "ukr-pivdennyi"), ANY),
+    "kaz-chn-bozshakol": None,
+}
 # The exports stop at each border: one piece on each side, and the hole between
 # them is reported. The crossing is named by a box, because the two countries'
 # tracks come nearer to each other at Khabarovsk, where no railway crosses.
 SPLIT = {"rus-chn-tongjiang-iron": (132.3, 47.6, 133.0, 48.1)}
 # Where an unnamed railway without a port on record ends: its own border town.
 ENDS = {"mng-chn-khangi": (109.0, 42.6, 110.0, 43.0)}
+# A town without a point of its own on record starts at its station, found here.
+STARTS = {"kaz-uranium-aktau": (69.728, 43.561), "geo-chiatura-poti": (43.283, 42.287), "blr-rus-ust-luga": (27.545, 52.793)}
+PAD = {"kaz-uranium-aktau": 6}  # degrees round both ends; this line runs far north of them
 REGIONS = {  # the bundle whose routes these are, the lines, and what is said about the source
     "china": ("asia_oceania_v1.json", CHINA, {"dataset": "OpenStreetMap (HOT exports: Railways of China, Mongolia)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/dataset/hotosm_chn_railways"}),
     "africa": ("africa_v1.json", AFRICA, {"dataset": "OpenStreetMap (HOT export: Railways of Guinea)", "release": "2026-12-03", "url": "https://data.humdata.org/dataset/hotosm_gin_railways"}),
     "eurasia": ("eurasia_v1.json", EURASIA, {"dataset": "OpenStreetMap (HOT exports: Railways of Russia, China, Kazakhstan, Mongolia, Laos)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/organization/hot"}),
+    "cis": ("cis_v1.json", CIS, {"dataset": "OpenStreetMap (HOT exports: Railways of Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan, Georgia, Belarus, Ukraine, Russia)", "release": "2026-10-18~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "russia": ("russia_coal_v1.json", RUSSIA, {"dataset": "OpenStreetMap (HOT export: Railways of Russian Federation)", "release": "2026-10-18", "url": "https://data.humdata.org/dataset/hotosm_rus_railways"}),
 }
 # The export has a hole in the middle of the Daqin line. Natural Earth has the
@@ -109,9 +117,9 @@ def leave(graph, line, at):
 
 def draw(features, route, names, east_of=None):
     """Path, gaps and the share on the named railway. With `east_of`, only the part beyond that longitude."""
-    start_at, end_at = route["origin"]["at"], route["port"]["at"]
+    start_at, end_at = route["origin"]["at"] or STARTS[route["key"]], route["port"]["at"]
     xs, ys = zip(start_at, end_at or start_at)
-    pad = 3 if end_at else 8  # no port on record: the whole railway from the mine
+    pad = PAD.get(route["key"], 3) if end_at else 8  # no port on record: the whole railway from the mine
     graph, own = network(features, names, (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad))
     # The largest connected part that holds the railway: a mine's own siding may stand alone.
     left, main = {a for a, _ in own}, set()
@@ -196,19 +204,25 @@ def branch(features, route):
     return path, i, left, length(path) - length(line[:i + 1])
 
 
-def build(features, routes, lines):
+def build(everything, routes, lines):
     out = {}
+
+    def within(route):
+        """Only the tracks of the countries it passes: a neighbour's may be a short cut."""
+        own = {c.lower() for c in route.get("countries", [])}
+        return [f for f in everything if not own or f["export"] in own]
+
     for key in (k for k in SPLIT if k in routes):
-        one, two, gaps = split(features, routes[key])
+        one, two, gaps = split(within(routes[key]), routes[key])
         print(key, round(length(one)), "+", round(length(two)), "km", [(g["at"], g["km"]) for g in gaps])
         out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(length(one) + length(two)), "gaps": gaps, "railways": [], "adds_to_line": False, "base_from": 0, "path": thin(one), "more": thin(two)}
     for key, names in lines.items():
         if names is None:
-            path, i, gaps, more = branch(features, routes[key])
+            path, i, gaps, more = branch(within(routes[key]), routes[key])
             print(key, round(length(path)), "km of branch, joins at vertex", i, [(g["at"], g["km"]) for g in gaps])
             out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(more), "gaps": gaps, "railways": [], "adds_to_line": True, "base_from": i, "path": thin(path)}
             continue
-        path, gaps, share = draw(features, routes[key], names, EAST_OF.get(key))
+        path, gaps, share = draw(within(routes[key]), routes[key], names, EAST_OF.get(key))
         print(key, round(length(path)), "km", f"{share:.0%} on the named railway", [(g["at"], g["km"]) for g in gaps])
         if share < MIN_SHARE:
             raise SystemExit(f"{key}: too much of the line is some other railway")
@@ -225,7 +239,8 @@ def main():
     features = []
     for one in raw:
         with zipfile.ZipFile(one) as z:
-            features += json.loads(z.read("railways.geojson"))["features"]
+            export = one.stem.removeprefix("hotosm_")[:3]  # the country
+            features += [f | {"export": export} for f in json.loads(z.read("railways.geojson"))["features"]]
     routes = {r["key"]: r for r in json.loads((DATA / "resource_rail" / bundle).read_text(encoding="utf-8"))["routes"]}
     write(f"{args.region}_osm_tracks_v1.json", {
         "schema_version": "resource_rail_tracks_v1",

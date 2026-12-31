@@ -1,7 +1,8 @@
-"""Points GEM placed on another site of the same name. Applied after the workbook is read, before the location check.
+"""Points GEM placed on another site, or marked onshore for offshore. Applied after the workbook is read, before the
+location check.
 
 A fix needs an official position for the very site GEM names, and stops when GEM's own point changes, so a
-corrected release is noticed. The workbook's point stays in detail.location_raw.
+corrected release is noticed. The workbook's values stay in detail.location_raw and detail.setting_raw.
 """
 
 # Sodir FactPages wellbore register, ED50 converted to WGS84 as in norway_sodir.py. Position of the discovery well.
@@ -15,14 +16,94 @@ FIXES = {
                                     point=(3.78928, 56.72731), well="2/6-7 S", well_id="10171"),
 }
 
+# NSTA public wellbore search (WONS), read 2026-12-31. ED50 to WGS84 by EPSG:1311, British National Grid by EPSG:27700.
+# well_id is the registration number. Each point was outside the block NSTA or GEM itself gives for the field.
+NSTA = "nsta_wons"
+UK = {
+    # Point of Egmanton, an onshore field. The first well in the only field NSTA lists in 43/19; GEM also has 1989.
+    "gem-goget:L100000301942": dict(name="Cavendish Oil and Gas Field (United Kingdom)", raw=(-0.8698, 53.1963),
+                                    point=(1.75272, 54.47737), well="43/19-1"),
+    # The only 1992 exploration well in 44/23, where NSTA lists Hunter. Its development well is 1 km away.
+    "gem-goget:L100000302069": dict(name="Hunter Oil and Gas Field (United Kingdom)", raw=(2.8121, 53.0915),
+                                    point=(2.41894, 54.31651), well="44/23a-10"),
+    # GEM's point is in 44/23. The 1984 well in 44/28, where Ketch is the only field NSTA lists.
+    "gem-goget:L100000302086": dict(name="Ketch Oil and Gas Field (United Kingdom)", raw=(2.4192, 54.3122),
+                                    point=(2.44653, 54.06092), well="44/28-1"),
+    # Point of Markham, 240 km out to sea. The well is registered as MALTON 1.
+    "gem-goget:L100000302125": dict(name="Malton Oil and Gas Field (United Kingdom)", raw=(2.8876, 53.8366),
+                                    point=(-0.84477, 54.17784), well="L41/21-1 (MALTON 1)"),
+    # The well is registered as ISABELLA.
+    "gem-goget:L100000313116": dict(name="Isabella Oil and Gas Field (United Kingdom)", raw=(2.1903, 56.8236),
+                                    point=(2.22035, 56.6475), well="30/12d-11 (ISABELLA)"),
+    # The production wells are registered as MUR.
+    "gem-goget:L100000317492": dict(name="Murlach (redevelopment) Oil and Gas Field (United Kingdom)", raw=(1.233, 57.083),
+                                    point=(1.62788, 57.23472), well="22/24h-13 (MUR SD)"),
+    # GEM dropped a digit of the longitude. The only wells in 21/3d, drilled by the operator GEM names.
+    "gem-goget:L100000317409": dict(name="Leverett Gas Field (United Kingdom)", raw=(0.0462, 57.852),
+                                    point=(0.5283, 57.97819), well="21/3d-9"),
+    # The same slip, 0.0849 for 0.849. The only 1981 well in GEM's three blocks, the year GEM gives for the discovery.
+    "gem-goget:L100000317406": dict(name="Cheviot Oil and Gas Field (United Kingdom)", raw=(0.0849, 60.699),
+                                    point=(0.95489, 60.66497), well="2/15-1"),
+}
+
+# Queensland borehole register, GDA94, which is within two metres of WGS84.
+QLD = "qld_bores"
+AU = {
+    # 67 km from all three boreholes named SCOTIA.
+    "gem-goget:L100000310710": dict(name="Scotia Gas Field (Queensland, Australia)", raw=(149.6494, -25.48436),
+                                    point=(150.08076, -25.94781), well="SCOTIA 1", well_id="BH001007"),
+}
+
+# Far offshore, so the nearest land is another country's or an Australian territory's, and the location check held them
+# back. Register: point equal to the Western Australian field register. EEZ: point inside Australia's zone (Marine
+# Regions 8323, oceania_supply.json) and NOPIMS lists the field's wells in Commonwealth waters.
+# Laminaria East lies under Indonesia's water column but Australia's seabed, by the 1972 seabed boundary.
+COUNTRY_OK = {
+    "gem-goget:L100000310006": "register",  # Ichthys
+    "gem-goget:L100000310067": "register",  # Laminaria East
+    "gem-goget:L100000310170": "register",  # Prelude
+    "gem-goget:L100000320352": "eez",  # Crux
+    "gem-goget:L100000310810": "eez",  # Barossa
+}
+
+# GEM's onshore/offshore against NSTA: a block in the offshore consent list, or a well or field of that name registered landward.
+SETTING = {
+    "gem-goget:L100000301942": ("onshore", "offshore", "43/19"),
+    "gem-goget:L100000301975": ("onshore", "offshore", "110/2b"),  # Dalton
+    "gem-goget:L100000302050": ("onshore", "offshore", "48/17b"),  # Guinevere
+    "gem-goget:L100000302094": ("onshore", "offshore", "21/18"),  # Kittiwake
+    "gem-goget:L100000302129": ("onshore", "offshore", "49/5"),  # Markham
+    "gem-goget:L100000302125": ("offshore", "onshore", "MALTON 1"),
+    "gem-goget:L100000302092": ("offshore", "onshore", "KIRKLEATHAM 1"),
+    "gem-goget:L100000302093": ("offshore", "onshore", "KIRKLINGTON"),
+    "gem-goget:L100000302204": ("offshore", "onshore", "SOUTH LEVERTON 1"),
+    "gem-goget:L100000302239": ("offshore", "onshore", "WADDOCK CROSS 1"),
+}
+
 
 def apply(f):
-    fix = FIXES.get(f["id"])
-    if not fix:
-        return
-    loc = f["location"]
-    if f["name"].strip() != fix["name"] or (loc["lon"], loc["lat"]) != fix["raw"]:
-        raise ValueError(("GEM changed a corrected site, review site_fixes.py", f["id"], f["name"], loc))
-    f["location"] = {**loc, "lon": fix["point"][0], "lat": fix["point"][1]}
-    f["detail"].update(location_source_key=SOURCE, location_source_id=fix["well_id"], location_name=fix["well"],
-                       location_raw=dict(lon=loc["lon"], lat=loc["lat"]))
+    fix, source = FIXES.get(f["id"]), SOURCE
+    for table, key in ((UK, NSTA), (AU, QLD)):
+        if f["id"] in table:
+            fix, source = table[f["id"]], key
+    if fix:
+        loc = f["location"]
+        if f["name"].strip() != fix["name"] or (loc["lon"], loc["lat"]) != fix["raw"]:
+            raise ValueError(("GEM changed a corrected site, review site_fixes.py", f["id"], f["name"], loc))
+        f["location"] = {**loc, "lon": fix["point"][0], "lat": fix["point"][1]}
+        f["detail"].update(location_source_key=source, location_source_id=fix.get("well_id", fix["well"].split(" (")[0]),
+                           location_name=fix["well"], location_raw=dict(lon=loc["lon"], lat=loc["lat"]))
+    if f["id"] in SETTING:
+        was, now, basis = SETTING[f["id"]]
+        if f["location"]["setting"] != was:
+            raise ValueError(("GEM changed a corrected setting, review site_fixes.py", f["id"], f["name"]))
+        f["location"] = {**f["location"], "setting": now}
+        f["detail"].update(setting_raw=was, setting_basis=basis)
+
+
+def country_ok(f, check):
+    """The check after a source settled which country's waters a held site lies in."""
+    if check != "mismatch" or f["id"] not in COUNTRY_OK:
+        return check
+    f["detail"]["country_basis"] = COUNTRY_OK[f["id"]]
+    return "offshore_ok"

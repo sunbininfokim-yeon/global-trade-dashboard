@@ -42,8 +42,8 @@
     const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=9'),
-        import('./resource-monitor-fields.js?v=4')
+        import('./resource-monitor-ccus.js?v=11'),
+        import('./resource-monitor-fields.js?v=6')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -135,6 +135,12 @@
         offshore_ok: '해상(최근접국 일치)',
         mismatch: '검토 필요 — 빌드의 좌표 검사에서 다른 나라와 걸림(좌표는 출처 원값 그대로)',
         missing: '좌표 없음 — 출처에 위치가 없어 시설 점을 찍지 않음',
+    };
+    // Points moved by scripts/resource_monitor/site_fixes.py, by the register the new position comes from.
+    const LOCATION_SOURCE_KO = {
+        sodir_wellbore: '노르웨이 해양청(NLOD)의 발견 시추공',
+        nsta_wons: '영국 NSTA 시추공 등록부의',
+        qld_bores: '퀸즐랜드 정부 시추공 자료의',
     };
     // Why a point sits in the human-review queue (audit/geo_check_report.json).
     const REASON_KO = {
@@ -506,7 +512,8 @@
     const provincesOn = () => !!(ui.iso && R && (ui.showProvinces || (ui.byRegion && G?.enabled(ui.iso))));
     const provincesReady = () => { if (ui.host.isActive() && ui.iso) { if (ui.byRegion) { ui.keepScroll = true; renderPanel(); } ui.host.updateLayers(layers()); renderLegend(); } };
     const provinceHtml = (info) => regionsOn() ? G.tooltip(ui.iso, info, regionGroups()) : R.tooltip(info, powerOn() ? null : facilitiesFor(ui.iso).filter(isDrawable).filter((f) => passFilter(f)));
-    const railApplies = () => !!ui.iso && T.applies(ui.iso, ui.commodity) && ui.view === 'facilities' && ui.tab === 'facilities';
+    const railGoods = () => (ui.allInCountry ? null : ui.commodity); // null: whatever the country's railways carry
+    const railApplies = () => !!ui.iso && T.applies(ui.iso, railGoods()) && ui.view === 'facilities' && ui.tab === 'facilities';
     const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     const wxSegment = () => ['weather', 'container'].includes(ui.view) ? ui.view : ui.view === 'ports' ? ui.riskSeg : ui.commodity;
@@ -594,7 +601,7 @@
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
         if (pipesOn()) out.push(...P.layers(h, { commodity: ui.commodity, iso: ui.iso, key: ui.pipeKey, onReady: pipesReady }));
-        if (railOn()) out.push(...T.layers(h, { iso: ui.iso, commodity: ui.commodity, route: ui.railKey, onReady: pipesReady }));
+        if (railOn()) out.push(...T.layers(h, { iso: ui.iso, commodity: railGoods(), route: ui.railKey, onReady: pipesReady }));
         if (!ui.iso && ['facilities', 'power', 'ports', 'weather', 'container', 'risk'].includes(ui.view)) return [...out, ...worldLayers(h)];
         if (powerOn()) {
             const base = W.layers(h, { iso: ui.iso, commodity: 'all', id: ui.powerId, hover: ui.hoverId });
@@ -1210,7 +1217,8 @@
                 <label class="rm-toggle"><input type="checkbox" data-rm-all ${ui.allInCountry ? 'checked' : ''}> 이 나라 전체 품목 시설 보기</label>
                 ${!(ui.byRegion && G?.enabled(iso)) && R && (R.ready(iso) || !R.settled(iso)) ? `<label class="rm-toggle"><input type="checkbox" data-rm-provinces ${ui.showProvinces ? 'checked' : ''}> 도·주 경계 표시 <span class="rm-dim">가리키거나 누르면 이름과 시설 수</span></label>` : ''}
                 ${!prospects && P.applies(ui.commodity) ? `<label class="rm-toggle"><input type="checkbox" data-rm-pipes ${ui.showPipes ? 'checked' : ''}> 파이프라인 함께 보기</label>` : ''}
-                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, ui.commodity) ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml(iso, ui.commodity)}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
+                ${railApplies() ? `<label class="rm-toggle"><input type="checkbox" data-rm-rails ${ui.showRail ? 'checked' : ''}> 철도 노선 보기 <span class="rm-dim">노선을 누르면 ${iso === 'RUS' ? '관련 기사' : '최대 주주와 관련 기사'}</span></label>${railOn() ? (T.ready(iso, railGoods()) ? `<details class="rm-refs" open><summary>철도 노선 목록</summary>${T.listHtml(iso, railGoods())}</details>` : '<p class="rm-small rm-dim">철도 노선을 불러오는 중…</p>') : ''}` : ''}
+                ${!prospects && !railApplies() && T.applies(iso, null) ? '<p class="rm-small rm-dim">이 품목의 철도 노선은 없습니다. 위의 ‘이 나라 전체 품목 시설 보기’를 켜면 다른 품목의 철도 노선이 나옵니다.</p>' : ''}
                 ${prospects ? '' : `<label class="rm-toggle"><input type="checkbox" data-rm-ports ${X.portsFor(iso, ui.commodity).length ? (ui.showPorts ? 'checked' : '') : 'disabled'}> 수출 항만 표시 <span class="rm-dim">${X.portsFor(iso, ui.commodity).length ? `${X.portsFor(iso, ui.commodity).length}곳 · 누르면 가까운 시설` : X.portsReady() ? '이 나라 자료 미확보' : '불러오는 중'}</span></label>`}
                 ${list.length ? `
                 ${prospects ? '' : `<p class="rm-small rm-typeline">${typeLine}</p>
@@ -1353,7 +1361,7 @@
                 ${f.detail?.parents_raw ? `<div class="rm-kv"><span>모회사</span><span>${esc(f.detail.parents_raw)}<br><span class="rm-dim">${esc(f.source?.release || '')} 자료 기준</span></span></div>` : ''}
                 ${f._via ? `<div class="rm-kv"><span>소유국</span><span>${esc(nameOf(f._via.owner))} <span class="rm-dim">— ${esc(nameOf(ui.iso))}과(와) ${esc(REASON_KO[f._via.relation] || '')}</span></span></div>` : ''}
                 <div class="rm-kv"><span>위치</span><span>${isDrawable(f)
-                    ? `${fmt(f.location.lat)}, ${fmt(f.location.lon)} · ${f.location.accuracy === 'exact' ? '정확' : f.location.accuracy === 'approximate' ? '근사(대표점)' : '정확도 미상'}${f.location.setting === 'offshore' ? ' · 해상' : ''}${f.detail?.location_source_key === 'sodir_wellbore' ? `<br><span class="rm-dim">노르웨이 해양청의 발견 시추공 ${esc(f.detail.location_name)} 위치(NLOD). ${esc(f.source?.dataset)} 좌표 ${fmt(f.detail.location_raw.lat)}, ${fmt(f.detail.location_raw.lon)}는 다른 곳이라 쓰지 않았습니다.</span>` : ''}`
+                    ? `${fmt(f.location.lat)}, ${fmt(f.location.lon)} · ${f.location.accuracy === 'exact' ? '정확' : f.location.accuracy === 'approximate' ? '근사(대표점)' : '정확도 미상'}${f.location.setting === 'offshore' ? ' · 해상' : ''}${LOCATION_SOURCE_KO[f.detail?.location_source_key] ? `<br><span class="rm-dim">${LOCATION_SOURCE_KO[f.detail.location_source_key]} ${esc(f.detail.location_name)} 위치. ${esc(f.source?.dataset)} 좌표 ${fmt(f.detail.location_raw.lat)}, ${fmt(f.detail.location_raw.lon)}는 다른 곳이라 쓰지 않았습니다.</span>` : ''}${f.detail?.setting_raw ? `<br><span class="rm-dim">${esc(f.source?.dataset)}에는 ${f.detail.setting_raw === 'onshore' ? '육상' : '해상'}으로 적혀 있으나 영국 NSTA 자료(${esc(f.detail.setting_basis)})에 따라 바로잡았습니다.</span>` : ''}`
                     : `<span class="rm-warn">${esc(GEO_KO[geo])}</span>`}</span></div>
                 ${geo === 'mismatch' ? `<div class="rm-kv"><span>검토 필요</span><span class="rm-review-t">${esc(REASON_KO[auditById.get(f.id)?.reason] || '')}${auditById.get(f.id)?.map_id ? ` · 관련국 ${esc(nameOf(auditById.get(f.id).map_id))}` : ''}<br><span class="rm-dim">좌표는 출처 원값입니다. 사람 검토 전까지 주황 테두리로 표시합니다.</span></span></div>` : ''}
                 ${geo === 'near_border' || geo === 'offshore_ok' ? `<div class="rm-kv"><span>좌표 검사</span><span>${esc(GEO_KO[geo])}</span></div>` : ''}
@@ -1419,7 +1427,7 @@
                 ${[...new Set(activeWellSets().filter((s) => zoomNow() >= X.wellZoom(s) && X.wellsReady(s)).flatMap((s) => (s.cls ? [s.cls] : ['live', 'other'])))].map((c) => `<span><i class="rm-dot rm-dot-well" style="--c:rgb(${X.WELL_CLASS[c].color.join(',')})"></i>시추공: ${X.WELL_CLASS[c].ko}</span>`).join('')}
                 ${provincesOn() && R.ready(ui.iso) ? '<span><i class="rm-sw rm-sw-province"></i>도·주 경계</span>' : ''}
                 ${pipesOn() ? P.legendHtml(ui.commodity) : ''}
-                ${railOn() ? T.legendHtml(ui.iso, ui.commodity) : ''}
+                ${railOn() ? T.legendHtml(ui.iso, railGoods()) : ''}
                 ${ui.showPorts && X.portsFor(ui.iso, ui.commodity).length ? `<span><i class="rm-dot rm-dot-port"></i>${X.segmentsFor(ui.iso, ui.commodity).length ? '선적 항만(크기 = 추정 선적량)' : '수출 항만(크기 = 항만 전체 수출)'}</span>` : ''}
                 ${ui.tab === 'exports' && X.lanesFor(ui.iso, segmentNow()).length ? '<span><i class="rm-sw rm-sw-lane"></i>항로(추정, 굵기 = 물량)</span>' : ''}
                 ${ui.showAreas && X.isEnergy(ui.commodity) && X.areasFor(manifest, ui.iso).some((x) => x.geometry) ? '<span><i class="rm-sw rm-sw-area"></i>공동개발·입찰 구역(참고용 경계)</span>' : ''}
@@ -1634,12 +1642,14 @@
         ui.host.fitBounds(which.bounds());
     };
     const openFields = async (button) => {
-        if (!fields.ready()) {
-            const [rows, register] = await Promise.all([loadShard('NOR'), fields.load()]);
+        const iso = button.dataset.fieldOpen || 'NOR';
+        if (!fields.ready(iso)) {
+            const [rows, register] = await Promise.all([loadShard(iso), fields.load(iso)]);
             if (!ui.host.isActive()) return;
             if (!Array.isArray(rows)) { button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
-            fields.install(rows, CC.areas(), register);
+            fields.install(rows, CC.areas(), register, iso);
         }
+        fields.open(iso);
         openAtlas(fields);
     };
     const selectCountry = async (iso) => {
@@ -1821,6 +1831,8 @@
         if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
         if (t.hasAttribute('data-field-open')) { openFields(t); return; }
         if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldKind) { fields.setKind(t.dataset.fieldKind); redraw(); ui.host.fitBounds(fields.bounds()); return; }
+        if (t.dataset.fieldWhere) { fields.setWhere(t.dataset.fieldWhere); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.hasAttribute('data-field-more')) { fields.more(); ui.keepScroll = true; renderPanel(); return; }
         if (t.hasAttribute('data-field-list')) { fields.unpick(); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.dataset.fieldPick) {
@@ -1831,7 +1843,7 @@
         }
         if (t.dataset.fieldSite) {
             setCommodity('oil_gas');
-            openWorldPoint([t.dataset.fieldSite, '', 'NOR']);
+            openWorldPoint([t.dataset.fieldSite, '', fields.country()]);
             return;
         }
         if (t.hasAttribute('data-area-back')) {

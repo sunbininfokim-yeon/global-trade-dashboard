@@ -18,9 +18,10 @@
         'af-south': [244, 114, 182], 'af-central': [192, 132, 252], 'af-west': [52, 211, 153],
         cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
         'eu-rus': [52, 211, 153], 'eu-kaz': [192, 132, 252], 'eu-mng': [244, 114, 182], 'eu-pak': [52, 211, 153], 'eu-lao': [192, 132, 252],
+        'cis-kaz': [52, 211, 153], 'cis-ca': [244, 114, 182], 'cis-cau': [192, 132, 252], 'cis-west': [52, 211, 153],
         'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
-    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트' };
+    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료' };
     const LAYER = 'resource-monitor-rail';
 
     let index = null;
@@ -39,8 +40,8 @@
             .catch((e) => { console.error('[Rail]', e); indexPending = null; return null; });
         return indexPending;
     };
-    // Without arguments every function means Russian coal, the first bundle.
-    const bundles = (iso = 'RUS', commodity = 'coal') => (index?.bundles || []).filter((b) => b.scope[iso]?.includes(commodity));
+    // Without arguments every function means Russian coal, the first bundle; commodity null means all of them.
+    const bundles = (iso = 'RUS', commodity = 'coal') => (index?.bundles || []).filter((b) => b.scope[iso] && (commodity === null || b.scope[iso].includes(commodity)));
     const applies = (iso, commodity) => bundles(iso, commodity).length > 0;
     const ready = (iso, commodity) => applies(iso, commodity) && bundles(iso, commodity).every((b) => loaded.has(b.key));
     const failed = (e) => { console.error('[Rail]', e); return null; };
@@ -71,7 +72,7 @@
     const load = (iso, commodity) => loadIndex().then(() => Promise.all(bundles(iso, commodity).map(loadBundle))).then(() => ready(iso, commodity));
     // Russian routes carry no country or commodity of their own: the bundle's scope is theirs.
     const routesOf = (bundle, iso = 'RUS', commodity = 'coal') => bundle.data.routes
-        .filter((r) => (!r.countries || r.countries.includes(iso)) && (!r.commodities || r.commodities.includes(commodity)));
+        .filter((r) => (!r.countries || r.countries.includes(iso)) && (!r.commodities || commodity === null || r.commodities.includes(commodity)));
     const sets = (iso, commodity) => bundles(iso, commodity).map((b) => loaded.get(b.key)).filter(Boolean)
         .map((bundle) => ({ bundle, routes: routesOf(bundle, iso, commodity) }));
     const find = (id) => home.get(id)?.data.routes.find((r) => r.key === id) || null;

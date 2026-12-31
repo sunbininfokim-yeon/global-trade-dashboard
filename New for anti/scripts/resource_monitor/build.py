@@ -356,6 +356,7 @@ def generate(cache, cross):
         seen.add(fid)
         loc = f["location"]
         check, detail = world.check(iso, loc, BORDER_KM)
+        check = site_fixes.country_ok(f, check)
         f["geo_check"] = check
         audit["counts"][check or "no_point"] += 1
         if check is None:

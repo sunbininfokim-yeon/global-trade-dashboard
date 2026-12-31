@@ -564,6 +564,10 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 | [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
 | [Eurostat nrg_cb_oilm, nrg_cb_gasm, nrg_cb_sffm](https://ec.europa.eu/eurostat/help/copyright-notice) | 월간 국내 생산(IPRD) 35개국. 원유·석탄은 천 톤, 가스는 백만 m³. | "Reuse of statistical data ... for commercial or non-commercial purposes is authorised provided the source is acknowledged." |
 | [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수. 유·가스전별 상태, 생산량, 매장량, 개발 승인일과 발견별 자원 등급(`norway_fields_sodir.json`), Carmen과 Othello의 위치(`site_fixes.py`) | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
+| [NSTA](https://open-data-ukcs-transition.hub.arcgis.com/) | 영국 유·가스전의 상태, 발견·생산 개시 월, 월별 생산량, 경계 안의 한 점, 개발 승인(`uk_fields_nsta.json`). 시추공 등록부의 좌표로 8곳의 위치를 바로잡음(`site_fixes.py`) | NSTA Open User Licence. Contains information provided by the North Sea Transition Authority and/or other third parties. |
+| [퀸즐랜드 정부](https://www.data.qld.gov.au/dataset/petroleum-gas-production-and-reserve-statistics) | 유·가스전별 반기 생산량, 2025년 말 매장량, 같은 이름의 1번 시추공 좌표(`au_fields_official.json`, `site_fixes.py`) | CC BY 4.0. © State of Queensland. |
+| [서호주 정부 DMIRS-089](https://catalogue.data.wa.gov.au/dataset/oil-and-gas-fields-dmirs-089) | 유·가스전 대표점, 상태, 발견 연도. 2019-04-11 추출본 | CC BY 4.0. © State of Western Australia. |
+| [호주 연방 NOPIMS](https://public.neats.nopta.gov.au/) | 연방 해역 시추공의 착수일, 관할, 광구. 좌표는 목록에 없음 | © Commonwealth of Australia. 사실 정보만 사용. |
 | [NLOG 시추공 목록](https://www.nlog.nl/en/data-overview/gis-data-live-datalinks/) (`www.gdngeoservices.nl`) | 네덜란드 석유·가스 시추공 개수 요약. 암염·지열·석탄 등은 제외했다. | [Disclaimer](https://www.nlog.nl/en/disclaimer): "Provided that the source is acknowledged, the information and/or design may also be copied, reproduced or modified." |
 
 넣지 않은 자료(2026-12-24에 이용 조건 원문을 읽었다):
@@ -656,3 +660,10 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 궤간은 `rail_gauge.py`에 노선 키별로 손으로 적는다. 출처는 [CIA World Factbook: Railways](https://www.cia.gov/the-world-factbook/about/archives/2023/field/railways)와 노선별 공개 자료. 값이 둘이면 중간에 궤간이 바뀌거나 두 궤간을 함께 놓는 노선이다. 러시아 노선은 전부 1,520 mm다.
 - OSM 선은 `eurasia_osm_tracks_v1.json`과 `africa_osm_tracks_v1.json`에만 있다. 원본은 HOT의 러시아·중국·카자흐스탄·몽골·라오스·기니 철도 내보내기(ODbL 1.0)이고, 파일별 SHA256을 JSON에 적는다.
 - 퉁장 다리 노선은 나라별 내보내기가 국경에서 끝나 두 토막(`path`, `more`)이다. 만나는 곳은 `rail_osm.py`의 `SPLIT` 상자로 정한다. 상자가 없으면 철도가 없는 하바롭스크 쪽에서 가장 가까운 점을 고른다.
+
+## 원자재 철도: CIS·우크라이나·조지아
+
+- `rail_regions.py cis`가 `cis_v1.json`(17개 노선)을 쓴다. 손으로 적는 입력은 `rail_cis_inputs.json`. 기사와 소유 자료는 검색 결과로만 봐서 전부 `원문 미확인`이고 수치가 없다.
+- `cis_osm_tracks_v1.json`의 원본은 HOT의 카자흐스탄·우즈베키스탄·투르크메니스탄·키르기스스탄·조지아·벨라루스·우크라이나·러시아 철도 내보내기(ODbL 1.0)다.
+- `rail_osm.py`는 노선이 지나는 나라의 내보내기만 쓴다. 합쳐 쓰면 이웃 나라로 질러가는 선이 나온다.
+- 자나타스·치아투라·솔리고르스크는 위치가 OSM 역에만 있어 `cis_v1.json`에 좌표를 넣지 않았다. 역 위치는 `rail_osm.py`의 `STARTS`.

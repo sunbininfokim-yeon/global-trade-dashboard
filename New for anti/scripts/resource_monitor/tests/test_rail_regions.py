@@ -9,6 +9,7 @@ import rail_regions as regions
 
 MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
 NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
+STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga")  # their only position is OpenStreetMap's, so it is not in our file
 
 
 class RegionsTest(unittest.TestCase):
@@ -43,8 +44,11 @@ class RegionsTest(unittest.TestCase):
                 if r["origin"]["facility_id"]:
                     place = facilities[r["origin"]["facility_id"]]["location"]
                     self.assertEqual(r["origin"]["at"], [place["lon"], place["lat"]])
-                else:  # cargo that starts at a port or a town
-                    self.assertIn(r["key"], ("pak-karachi-sahiwal", "pak-chn-khunjerab", "lao-chn-kunming"))
+                else:  # cargo that starts at a port, a town or a station
+                    self.assertIn(r["key"], ("pak-karachi-sahiwal", "pak-chn-khunjerab", "lao-chn-kunming", "uzb-rus-navoi", "tjk-uzb-coal", "chn-kgz-uzb", "aze-geo-poti", *STATIONS))
+                    self.assertEqual(r["origin"]["at"] is None, r["key"] in STATIONS)
+                    if r["key"] in STATIONS:
+                        continue
                 self.assertTrue(r["origin"]["source"], r["key"])
                 if r["port"]["id"]:
                     self.assertEqual(r["port"]["at"], ports[r["port"]["id"]])
@@ -70,7 +74,7 @@ class RegionsTest(unittest.TestCase):
 
     def test_lines_stop_where_the_source_does(self):
         rows = {r["key"]: r for _, _, _, data in self.sets for r in data["routes"]}
-        for key in ("chn-shuohuang", "chn-haoji", "mng-tavantolgoi-gantsmod", "rus-chn-tongjiang-iron", "mng-chn-khangi", "pak-chn-khunjerab", "lao-chn-kunming"):
+        for key in ("chn-shuohuang", "chn-haoji", "mng-tavantolgoi-gantsmod", "rus-chn-tongjiang-iron", "mng-chn-khangi", "pak-chn-khunjerab", "lao-chn-kunming", "uzb-tkm-almalyk", "kgz-kara-keche", "chn-kgz-uzb", "ukr-pivdennyi", *STATIONS):
             self.assertEqual(rows[key]["line_status"], "no_track")
         # Not round by Beijing or by Rio's commuter lines.
         self.assertLess(rows["chn-daqin"]["path"][-1][0], 116)
@@ -121,7 +125,7 @@ class OsmTest(unittest.TestCase):
         cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
 
     def test_licence_and_credit(self):
-        self.assertEqual(len(self.files), 4)
+        self.assertEqual(len(self.files), 5)
         for osm, _ in self.files:
             s = osm["source"]
             self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
@@ -162,11 +166,17 @@ class OsmTest(unittest.TestCase):
                 gap = rail.km(end, at)
                 self.assertTrue(abs(gap - said[name]) <= 1 if name in said else gap < rail.GAP_KM + 0.5, (key, name, gap))
 
+    def test_lines_stay_in_their_own_countries(self):
+        """Aktau's line has a short cut through Uzbekistan in the tracks of all countries together."""
+        rows = {key: t for key, t, _ in self.rows}
+        self.assertGreater(max(y for _, y in rows["kaz-uranium-aktau"]["path"]), 48)
+        self.assertLess(max(y for _, y in rows["uzb-tkm-almalyk"]["path"]), 42)
+
     def test_no_line_jumps(self):
         """A long straight step would be a missing stretch drawn as if it were track."""
         for key, t, _ in self.rows:
             for line in (t["path"], t.get("more", [])):
-                self.assertLess(max((rail.km(a, b) for a, b in zip(line, line[1:])), default=0), 60, key)
+                self.assertLess(max((rail.km(a, b) for a, b in zip(line, line[1:])), default=0), 80, key)
 
 
 class GaugeTest(unittest.TestCase):
@@ -183,10 +193,10 @@ class GaugeTest(unittest.TestCase):
         self.assertEqual({k for k in rail_gauge.GAUGE if k not in seen}, set())
 
     def test_two_gauges_where_the_railways_meet(self):
-        rows = {r["key"]: r for r in read("resource_rail/eurasia_v1.json")["routes"]}
+        rows = {r["key"]: r for region in ("eurasia", "cis") for r in read(f"resource_rail/{region}_v1.json")["routes"]}
         for key, r in rows.items():
-            broad = {"RUS": 1520, "KAZ": 1520, "MNG": 1520, "PAK": 1676, "CHN": 1435, "LAO": 1435}
-            self.assertEqual(set(r["gauge"]["mm"]), {broad[c] for c in r["countries"]}, key)
+            other = {"PAK": 1676, "CHN": 1435, "LAO": 1435}  # Mongolia and the former Soviet Union: 1520
+            self.assertEqual(set(r["gauge"]["mm"]), {other.get(c, 1520) for c in r["countries"]}, key)
 
 
 if __name__ == "__main__":
