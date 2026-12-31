@@ -41,13 +41,24 @@
         differ: '호주는 주마다 자료가 달라 주끼리도 비교하지 않습니다. 생산량은 퀸즐랜드만 반기 단위로 있고, 서호주의 상태는 2019년 4월 기준입니다.',
         caution: '생산량은 퀸즐랜드만 공개돼 있어 정렬 순위가 호주 전체 순위는 아닙니다.',
     };
+    COUNTRIES.BRA = {
+        name: '브라질', title: '브라질 유·가스전', file: 'br_fields_anp.json', locale: 'pt', suffix: / \([^()]*Brazil\)$/, agency: 'ANP',
+        cols: [['원유', 'oil'], ['콘덴세이트', 'liquid'], ['수반가스', 'gas'], ['비수반가스', 'gas']], scale: { oil: 1e-3, gas: 1e-3 }, units: { oil: '천 m³', gas: '백만 m³' },
+        volume: 'ANP에 보고된 시추공별 생산량을 유전별로 더한 값입니다. 가스에는 지하에 다시 넣은 양과 현장에서 쓰거나 태운 양이 들어 있습니다.',
+        status: { 'Produção': '생산 단계', Desenvolvimento: '개발 단계', 'Em Devolução': '반납 중', 'Em devolução, licitado': '반납 중 · 재입찰됨', Devolvido: '반납됨' },
+        basis: 'ANP의 ‘생산 단계’는 계약 단계라 실제 생산과 다를 수 있습니다. 그래서 최근 12개월 안에 생산했는지로 판단했습니다.',
+        source: '<a href="https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao" target="_blank" rel="noopener noreferrer">브라질 석유청(ANP)</a> 공개 자료의 유전 목록, 등록 경계, 시추공별 월 생산량을 가공했습니다.',
+        differ: '브라질의 가스 생산량에는 지하에 다시 넣은 가스가 들어 있고, 노르웨이는 판매 가능한 순생산량입니다. 계약 단계와 개발 승인 제도도 다릅니다.',
+        kindNote: '비전통형은 Global Energy Monitor의 분류입니다. ANP는 전통형과 비전통형을 나누지 않아 공식 자료로 확인하지 못했습니다.',
+        caution: '생산 유형은 Global Energy Monitor 분류입니다. 비전통형 29곳은 대부분 심해 암염층 아래 유전이며, ANP는 전통형과 비전통형을 나누지 않습니다.',
+    };
     const KIND = { conventional: '전통형', unconventional: '비전통형', none: '유형 미기재' };
     const kindOf = (f) => (iso !== 'NOR' && f.reg?.kind) || f.detail?.production_type || 'none';
     // Straddles the border and is in the Norwegian list too, by name.
     const SHARED = { GBR: new Set(['Blane', 'Enoch', 'Flyndre', 'Frigg', 'Islay', 'Murchison', 'Statfjord', 'Tommeliten A', 'Utgard']) };
     const WHERE = { all: '전체', offshore: '해상', onshore: '육상', unknown: '구분 없음' };
     const SORTS = { name: '이름순', found: '최근 발견순', oil: '원유 생산량순', gas: '가스 생산량순', left: '잔여 매장량순' };
-    const COMMODITY = { oil: '원유', gas: '천연가스', NGL: 'NGL', condensate: '콘덴세이트', hydrocarbons: '탄화수소 합계', 'gas condensate': '가스 콘덴세이트', 'associated gas': '수반가스', 'dry gas': '건성가스', 'sales gas': '판매 가스', 'coal seam gas': '탄층가스', LPG: 'LPG', 'oil and condensate': '원유 · 콘덴세이트', 'crude oil and condensate': '원유 · 콘덴세이트' };
+    const COMMODITY = { oil: '원유', gas: '천연가스', NGL: 'NGL', condensate: '콘덴세이트', hydrocarbons: '탄화수소 합계', 'gas condensate': '가스 콘덴세이트', 'associated gas': '수반가스', 'dry gas': '건성가스', 'nonassociated gas': '비수반가스', 'sales gas': '판매 가스', 'coal seam gas': '탄층가스', LPG: 'LPG', 'oil and condensate': '원유 · 콘덴세이트', 'crude oil and condensate': '원유 · 콘덴세이트' };
     const BASIS = {
         production: '생산량', 'remaining reserves': '잔여 매장량', 'remaining recoverable reserves': '잔여 회수 가능 매장량',
         'original recoverable reserves': '최초 회수 가능 매장량', '1P reserves': '확인 매장량(1P)', reserves: '매장량', recoverable: '회수 가능량',
@@ -60,6 +71,7 @@
         'estimated resources': '추정 자원량', resources: '자원량', 'contingent resources': '조건부 자원량', '2C Contingent Resources': '조건부 자원량(2C)',
         'P50 Prospective Resources': '탐사 자원량(P50) · 발견 전 추정', 'P50 recoverable resources': '회수 가능 자원량(P50)', P50: '추정량(P50)',
         '2p reserves': '확인+추정 매장량(2P)', 'gas in place': '땅속에 있는 전체 양(회수 가능량 아님)', 'gas initially in place': '처음 땅속에 있던 전체 양(회수 가능량 아님)',
+        proven: '확인 매장량', '1P': '확인 매장량(1P)', '2P': '확인+추정 매장량(2P)', '3P': '확인+추정+가능 매장량(3P)', 'volume in place': '땅속에 있는 전체 양(회수 가능량 아님)', 'oil in place': '땅속에 있는 전체 양(회수 가능량 아님)', 'original oil in place': '처음 땅속에 있던 전체 양(회수 가능량 아님)',
         '2C resources': '조건부 자원량(2C)', '2C': '조건부 자원량(2C)', '2C contingent resources': '조건부 자원량(2C)', 'initial estimated reserves': '최초 추정 매장량', 'initial reserves': '최초 매장량',
         'mean prospective resources': '탐사 자원량(평균) · 발견 전 추정', 'unrisked prospective resources': '탐사 자원량(위험 미반영) · 발견 전 추정', 'gross resources': '자원량(전체 지분)',
         // Classes 4 to 7 of the Norwegian register are contingent resources, not reserves.
@@ -87,7 +99,7 @@
         'm³/y': 'm³/년', 'thousand m³/y': '천 m³/년', 'thousand Sm³/y': '천 Sm³/년', 'million bbl/y': '백만 배럴/년', 'tons/y': '톤/년', 'boe/d': 'boe/일', 'thousand bbl': '천 배럴', 'million bbl': '백만 배럴',
         'million m³': '백만 m³', bcm: '십억 m³', 'million cubic feet': '백만 세제곱피트', bcf: '십억 세제곱피트', 'billion scf': '십억 세제곱피트', tcf: '조 세제곱피트',
         'petajoules/y': 'PJ/년', petajoules: 'PJ', 'tj/d': 'TJ/일', 'STB/d': '배럴/일', 'thousand scf/d': '천 세제곱피트/일', 'bbl/y': '배럴/년', 'giga m³': '십억 m³', 'million m³/y': '백만 m³/년',
-        'million boe/y': '백만 boe/년', 'thousand boe/d': '천 boe/일', megalitres: '백만 리터', 'megalitres/y': '백만 리터/년', 'kilotonnes/y': '천 톤/년', 'thousand tonnes': '천 톤' }[u] || u);
+        'million boe/y': '백만 boe/년', 'million tons': '백만 톤', 'billion boe': '십억 boe', 'billion bbl': '십억 배럴', 'million m³/d': '백만 m³/일', 'thousand m³/d': '천 m³/일', 'thousand boe/d': '천 boe/일', megalitres: '백만 리터', 'megalitres/y': '백만 리터/년', 'kilotonnes/y': '천 톤/년', 'thousand tonnes': '천 톤' }[u] || u);
     // A cancelled project never produced, so it is an undeveloped discovery, not a closed field.
     const stageOf = (f) => (['discovered', 'development', 'operating'].includes(f.status) ? f.status : iso !== 'NOR' && f.status === 'unknown' && f.status_raw !== 'cancelled' ? 'unknown' : f.status_raw === 'cancelled' ? 'discovered' : 'ended');
     const cleanName = (s) => s.trim().replace(COUNTRIES[iso].suffix, '').replace(/ (Oil and Gas|Oil|Gas and Condensate|Gas) Field$/, '');
@@ -333,7 +345,7 @@
         if (granted) lines.push(`첫 개발 승인 ${day(granted[0])}${granted[1] ? `(당시 운영사 ${esc(granted[1])})` : ''}.`);
         if (g?.first_output) lines.push(`생산 기록은 ${ym(g.first_output)}부터 ${ym(g.last_output)}까지 있습니다.`);
         if (d.fid_year) lines.push(`투자 결정(FID) ${d.fid_year}년은 ${GEM} 값이며 정부의 개발 승인과 다른 사건입니다.`);
-        const basis = g?.stage_from === 'output' ? `${by(f)} 자료에 이곳의 상태가 없어, 최근 12개월 안에 생산했는지로 판단했습니다.`
+        const basis = g?.stage_from === 'output' ? C.basis ? `${C.basis}${g.status ? ` 계약 상태는 ${esc(C.status[g.status] || g.status)}입니다.` : ' ANP 유전 목록에는 이 이름이 없습니다.'}` : `${by(f)} 자료에 이곳의 상태가 없어, 최근 12개월 안에 생산했는지로 판단했습니다.`
             : g?.stage && g.status ? `${by(f)} 상태 ${esc(C.status[g.status] || g.status)}${g.as_of ? `(${day(g.as_of)} 기준. 그 뒤 바뀌었을 수 있습니다)` : ''}${f.stage === 'ended' && g.last_output && !g.as_of && register.output_through.slice(0, 4) === g.last_output.slice(0, 4) ? '. 올해 생산 기록도 있어 최근에 끝난 것으로 보입니다' : ''}.`
                 : f.extra ? '지금 상태를 알 수 있는 자료가 없습니다.' : `상태는 ${GEM} 표기 ${esc(f.status_raw || '없음')}${d.status_year ? ` · ${d.status_year}년 확인` : ''}입니다.`;
         return `<ol class="rm-life">${steps.map(([l, y, none]) => `<li class="${y ? 'is-on' : ''}"><span>${l}</span><b>${y ? `${y}년` : none}</b></li>`).join('')}
@@ -351,7 +363,10 @@
         if (SHARED[iso]?.has(f.label)) out.push('국경에 걸친 유·가스전입니다. 다른 나라 자료의 같은 이름과 더하면 안 됩니다.');
         if (g?.gem_kind) out.push(`생산 유형이 출처마다 다릅니다. ${GEM}는 ‘${KIND[g.gem_kind]}’, ${by(f)} 자료는 ‘${KIND[g.kind]}’입니다.`);
         if (g?.pos && !f.extra && g.bore) out.push(`${GEM}에 좌표가 없어 ${by(f)} 시추공 ${esc(g.bore.name)} 위치를 썼습니다. 유전의 중심은 아닙니다.`);
-        if (d.location_raw) out.push(`${GEM} 위치가 다른 곳이라 ${by(f)} 시추공 ${esc(d.location_name)} 위치를 썼습니다.`);
+        if (g?.pos && !f.extra && !g.bore) out.push(`${GEM}에 좌표가 없어 ${by(f)} 등록 경계 안의 한 점을 썼습니다.`);
+        if (d.location_source_key === 'anp_outline') out.push(`${GEM} 위치가 옆 유전 안이라 ${by(f)} 등록 경계 안의 한 점으로 옮겼습니다.`);
+        else if (d.location_raw) out.push(`${GEM} 위치가 다른 곳이라 ${by(f)} 시추공 ${esc(d.location_name)} 위치를 썼습니다.`);
+        if (C.kindNote && f.detail.production_type === 'unconventional') out.push(C.kindNote);
         for (const n of g?.notes || []) out.push(esc(n));
         return out;
     };
@@ -391,6 +406,7 @@
         return `<details class="rm-refs"><summary>${GEM} 생산량과 대조${g?.diff.length ? ` · ${g.diff.length}개 다름` : ''}</summary>
             <p class="rm-small">${n ? `뜻, 연도, 단위가 같은 값 ${n}개 중 ${g.same}개가 같습니다.` : '뜻, 연도, 단위가 같아 비교할 수 있는 값이 없습니다.'}</p>
             ${g?.diff.length ? `<table class="rm-metrics"><thead><tr><th>항목</th><th>${by(f)}</th><th>GEM</th></tr></thead><tbody>${g.diff.map(([w, y, theirs, ours]) => `<tr><td>${esc(COMMODITY[w] || w)}<br><small class="rm-dim">${y}년</small></td><td>${num(ours)}</td><td>${num(theirs)}</td></tr>`).join('')}</tbody></table>` : ''}
+            ${g?.diff_note ? `<p class="rm-small">${esc(g.diff_note)}</p>` : ''}
             ${metricTable(f, 'production', `${GEM} 생산량`, '')}</details>`;
     };
     const offRecord = (f) => {

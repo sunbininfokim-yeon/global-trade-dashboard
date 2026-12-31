@@ -130,7 +130,7 @@ def queensland(cache):
     return out, through, repeats
 
 
-UNITS = {"PETAJOULES (PJ)": "PJ", "MILLION BBLS OIL EQUIV. (MMBOE)": "백만 boe", "KILOTONNES (KT)": "천 톤"}
+UNITS = {"PETAJOULES (PJ)": "PJ", "MILLION BBLS OIL EQUIV. (MMBOE)": "백만 boe", "KILOTONNES (KT)": "천 톤", "MILLION BARRELS (MMBBL)": "백만 배럴"}
 GOODS = {"GAS": "가스", "OIL": "원유", "CONDENSATE": "콘덴세이트", "LPG": "LPG", "COAL SEAM GAS": "탄층가스"}
 
 
