@@ -649,3 +649,10 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 원본: HDX [Railways of China](https://data.humdata.org/dataset/hotosm_chn_railways)(HOT 내보내기, OSM 2026-10-09 시점), [Railways of Russian Federation](https://data.humdata.org/dataset/hotosm_rus_railways)(2026-10-17 시점). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 원본은 커밋하지 않고 SHA256을 JSON에 적는다.
 - 지킬 것: 화면에 "© OpenStreetMap contributors"를 표시한다(지도 범례, 목록, 상세). 가공한 선은 이 두 파일에만 두고 같은 ODbL로 공개한다. 다른 JSON에 옮기거나 합치지 않는다. 화면이 노선 키로 이어 붙인다.
 - 다친선은 원본 가운데가 비어 있어 동쪽만 OSM이고 서쪽은 Natural Earth다. 두 선은 다른 파일에 있다.
+
+## 원자재 철도: 유라시아 국경 연결과 궤간
+
+- `rail_regions.py eurasia`가 `eurasia_v1.json`(13개 노선)을 쓴다. 손으로 적는 입력은 `rail_eurasia_inputs.json`. 규칙은 다른 지역과 같다.
+- 궤간은 `rail_gauge.py`에 노선 키별로 손으로 적는다. 출처는 [CIA World Factbook: Railways](https://www.cia.gov/the-world-factbook/about/archives/2023/field/railways)와 노선별 공개 자료. 값이 둘이면 중간에 궤간이 바뀌거나 두 궤간을 함께 놓는 노선이다. 러시아 노선은 전부 1,520 mm다.
+- OSM 선은 `eurasia_osm_tracks_v1.json`과 `africa_osm_tracks_v1.json`에만 있다. 원본은 HOT의 러시아·중국·카자흐스탄·몽골·라오스·기니 철도 내보내기(ODbL 1.0)이고, 파일별 SHA256을 JSON에 적는다.
+- 퉁장 다리 노선은 나라별 내보내기가 국경에서 끝나 두 토막(`path`, `more`)이다. 만나는 곳은 `rail_osm.py`의 `SPLIT` 상자로 정한다. 상자가 없으면 철도가 없는 하바롭스크 쪽에서 가장 가까운 점을 고른다.

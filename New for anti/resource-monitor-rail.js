@@ -17,6 +17,7 @@
         east: [192, 132, 252], west: [52, 211, 153], south: [244, 114, 182],
         'af-south': [244, 114, 182], 'af-central': [192, 132, 252], 'af-west': [52, 211, 153],
         cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
+        'eu-rus': [52, 211, 153], 'eu-kaz': [192, 132, 252], 'eu-mng': [244, 114, 182], 'eu-pak': [52, 211, 153], 'eu-lao': [192, 132, 252],
         'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
     const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트' };
@@ -48,7 +49,7 @@
         const t = tracks?.routes[r.key];
         if (!t) return;
         // `base_from`: where a branch from the mine meets the route's own line; t.km is the change in length.
-        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from), more: [t.path], km: r.km + t.km } : { path: t.path, km: t.km },
+        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from), more: [t.path], km: r.km + t.km } : { path: t.path, more: t.more && [t.more], km: t.km },
             { gaps: t.gaps, line_status: t.line_status, tracks });
     });
     const loadBundle = (b) => {
@@ -124,6 +125,9 @@
     // ---- text -----------------------------------------------------------
     const swatch = (group) => `<i class="rm-pipe-sw" style="--c:rgb(${COLOR[group].join(',')})"></i>`;
     const goods = (r) => (r.commodities || ['coal']).map((c) => COMMODITY[c] || c).join('·');
+    /** "광궤 1,520 mm", or both where the line changes gauge. */
+    const width = (mm) => `${mm === 1435 ? '표준궤' : mm > 1435 ? '광궤' : '협궤'} ${fmt(mm)} mm`;
+    const gaugeOf = (r) => (r.gauge ? r.gauge.mm.map(width).join(' ↔ ') : '');
     const review = '<span class="rm-badge rm-badge-review">원문 미확인</span>';
 
     // ---- who owns it ----------------------------------------------------
@@ -164,6 +168,7 @@
         const { data } = home.get(r.key);
         return `<div class="tooltip-title">${esc(r.name_ko)}</div>
             <div class="tooltip-stat"><span>${esc(data.groups[r.group])} · ${esc(r.via_ko)}</span><span>${esc(goods(r))}</span></div>
+            ${r.gauge ? `<div class="tooltip-stat"><span>궤간: ${gaugeOf(r)}</span></div>` : ''}
             ${r.owners ? `<div class="tooltip-stat"><span>${operatorLine(data, r)}</span></div>` : ''}
             <div class="tooltip-stat"><span>${esc(data.note_ko)}</span></div>`;
     };
@@ -171,11 +176,14 @@
     const osm = (t) => `<a style="color:inherit" href="${esc(safeUrl(t.source.attribution_url))}" target="_blank" rel="noopener">${esc(t.source.attribution)}</a>`;
     const tracksOf = (routes) => routes.find((r) => r.tracks)?.tracks;
     const groupsOf = ({ bundle, routes }) => Object.entries(bundle.data.groups).filter(([k]) => routes.some((r) => r.group === k));
-    const legendHtml = (iso, commodity) => sets(iso, commodity).map(({ bundle, routes }) => {
-        const drawn = groupsOf({ bundle, routes: routes.filter((r) => r.path.length) });
+    // Two bundles can share a country: the wording and the credit are said once.
+    const legendHtml = (iso, commodity) => {
+        const all = sets(iso, commodity), routes = all.flatMap((s) => s.routes);
+        const drawn = all.flatMap(({ bundle, routes: own }) => groupsOf({ bundle, routes: own.filter((r) => r.path.length) }));
+        const notes = drawn.length ? [...new Set(all.map(({ bundle }) => bundle.data.note_ko))] : all.length ? ['철로 자료가 없어 선을 그리지 않았습니다.'] : [];
         return `${drawn.map(([k, ko]) => `<span>${swatch(k)}${esc(ko)}</span>`).join('')}
-        <span>${drawn.length ? esc(bundle.data.note_ko) : '철로 자료가 없어 선을 그리지 않았습니다.'}</span>${tracksOf(routes) ? `<span>${osm(tracksOf(routes))}</span>` : ''}`;
-    }).join('');
+        ${notes.map((n) => `<span>${esc(n)}</span>`).join('')}${tracksOf(routes) ? `<span>${osm(tracksOf(routes))}</span>` : ''}`;
+    };
 
     const newsFor = (news, r) => (news?.items || []).filter((n) => [r.group, r.key, 'all'].some((k) => n.routes.includes(k)))
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -213,7 +221,7 @@
             const { data } = s.bundle;
             return `${noteHtml(data)}${s.routes.length > 1 ? '<p class="rm-small rm-dim">여러 노선이 함께 쓰는 구간은 지도에서 한 색으로 보입니다. 아래에서 고르면 그 노선만 진하게 나옵니다.</p>' : ''}${groupsOf(s).map(([k, ko]) => `<section class="rm-sec"><h4>${esc(ko)}</h4><ul class="rm-facs">${s.routes.filter((r) => r.group === k).map((r) => `<li>
             <button type="button" class="rm-fac" data-rm-rail="${esc(r.key)}">${swatch(k)}
-            <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${esc(r.via_ko)}${lineState(r)}</span>${r.owners ? `<span class="rm-fac-sub">${operatorLine(data, r)}</span>` : ''}</span></button></li>`).join('')}</ul></section>`).join('')}
+            <span class="rm-fac-main"><span class="rm-fac-name">${esc(r.name_ko)}</span><span class="rm-fac-sub">${esc(r.via_ko)}${lineState(r)}</span>${r.gauge ? `<span class="rm-fac-sub">궤간: ${gaugeOf(r)}</span>` : ''}${r.owners ? `<span class="rm-fac-sub">${operatorLine(data, r)}</span>` : ''}</span></button></li>`).join('')}</ul></section>`).join('')}
             ${s.routes.flatMap((r) => r.gaps).map((g) => `<p class="rm-small rm-dim">${esc(g.at)}: ${esc(g.ko)}</p>`).join('')}${sourceHtml(data, s.routes)}`;
         }).join('');
     };
@@ -227,6 +235,7 @@
         <h3>${esc(r.name_ko)}</h3>
         ${noteHtml(data, r)}
         ${r.countries ? `<div class="rm-kv"><span>지나는 나라</span><span>${r.countries.map((c) => esc(nation(data, c))).join(', ')}</span></div>` : ''}
+        ${r.gauge ? `<div class="rm-kv"><span>궤간</span><span>${gaugeOf(r)} <span class="rm-dim">${r.gauge.note_ko ? `${esc(r.gauge.note_ko)}<br>` : ''}선로 폭. 1,435 mm보다 넓으면 광궤, 좁으면 협궤 · <a href="${esc(safeUrl(data.gauge_source.url))}" target="_blank" rel="noopener">${esc(data.gauge_source.title)}</a>, 노선별 공개 자료</span></span></div>` : ''}
         <div class="rm-kv"><span>경유</span><span>${esc(r.via_ko)}</span></div>
         <div class="rm-kv"><span>출발</span><span>${esc(o.name_ko)} <span class="rm-dim">${place ? `${esc(place)}<br>` : ''}${esc(o.rule_ko)}</span></span></div>
         <div class="rm-kv"><span>도착</span><span>${esc(r.port.name_ko)}${r.port.id ? '항' : ''}</span></div>

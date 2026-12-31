@@ -23,6 +23,8 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, shape
 
+from rail_gauge import SOURCE as GAUGE_SOURCE
+
 DATA = Path(__file__).resolve().parents[2] / "public/data"
 OUT = DATA / "resource_rail/russia_coal_v1.json"
 RELEASE = "v5.1.2"
@@ -65,6 +67,13 @@ MORE = [
      "start": "gem-gcmt:M1265", "start_ko": "이나글린스카야 탄광(야쿠티아)", "rule_ko": f"네륜그리 일대에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳. {UNSURE}"},
     {"key": "buryatia-vanino", "group": "east", "name_ko": "부랴티아 → 바니노", "via_ko": "치타·하바롭스크 경유", "via": ["Chita", "Skovorodino", "Svobodnyy", "Khabarovsk", "Komsomolsk na Amure"], "port": "port187", "port_ko": "바니노",
      "start": "gem-gcmt:M0783", "start_ko": "투그누이 탄광(부랴티아)", "rule_ko": f"부랴티아 일대에서 생산량이 가장 큰 탄광. {UNSURE}"},
+    *({"key": f"{key}-vostochny", "group": "east", "name_ko": f"{name} → 보스토치니", "via_ko": via_ko, "via": via, "port": "port1374", "port_ko": "보스토치니",
+       "start": mine, "start_ko": start_ko, "rule_ko": f"{rule} {UNSURE}"}
+      for key, name, via_ko, via, mine, start_ko, rule in (
+          ("elga", "엘가", "울라크~엘가 선·BAM·하바롭스크 경유", ["Komsomolsk na Amure", "Khabarovsk", "Ussuriysk"], "gem-gcmt:M0794", "엘가 탄광(야쿠티아)", "울라크에서 BAM과 만나는 철도가 시작하는 탄광."),
+          ("yakutia", "남야쿠티아", "틴다·BAM·하바롭스크 경유", ["Tynda", "Komsomolsk na Amure", "Khabarovsk", "Ussuriysk"], "gem-gcmt:M1265", "이나글린스카야 탄광(야쿠티아)", "네륜그리 일대에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳."),
+          ("buryatia", "부랴티아", "치타·하바롭스크 경유(시베리아 횡단철도)", ["Chita", "Skovorodino", "Svobodnyy", "Khabarovsk", "Ussuriysk"], "gem-gcmt:M0783", "투그누이 탄광(부랴티아)", "부랴티아 일대에서 생산량이 가장 큰 탄광."),
+      )),
     {"key": "khakassia-vostochny", "group": "east", "name_ko": "하카시야 → 보스토치니", "via_ko": "아바칸·타이셰트·시베리아 횡단철도", "via": ["Abakan", *TRANSSIB[2:]], "port": "port1374", "port_ko": "보스토치니",
      "start": "gem-gcmt:M0790", "start_ko": "체르노고르스크 탄광(하카시야)", "rule_ko": f"하카시야에서 가동 중이고 위치가 정확한 탄광 가운데 최근 생산량이 가장 큰 곳. {UNSURE}"},
 ]
@@ -253,6 +262,8 @@ def build(rail, places, admin, ports, facilities):
             row |= {"line_status": "partial" if gaps else "drawn", "km": round(length(path)), "gaps": gaps,
                     "path": [[round(x, 3), round(y, 3)] for x, y in LineString(path).simplify(TOLERANCE).coords]}
         routes.append(row)
+    for r in routes:
+        r["gauge"] = {"mm": [1520], "note_ko": ""}
     value, year = output_mt(origin)
     return {
         "schema_version": "resource_rail_v1",
@@ -268,7 +279,7 @@ def build(rail, places, admin, ports, facilities):
             "dataset": "Natural Earth 10m Railroads", "release": RELEASE, "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/",
             "license": "퍼블릭 도메인", "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
         },
-        "port_source": "IMF PortWatch",
+        "port_source": "IMF PortWatch", "gauge_source": GAUGE_SOURCE,
         "routes": routes,
     }
 
