@@ -150,3 +150,17 @@ python3 -B scripts/resource_monitor/br_anp.py <저장소 밖 캐시 폴더> --re
 - ‘생산 단계’는 계약 단계다. 실제 생산 여부는 최근 12개월 기록으로 정한다.
 - 다른 유전에 합쳐진 곳은 시추공 번호를 따라가 확인하고 생산 종료로 적지 않는다.
 - ANP는 전통형과 비전통형을 나누지 않는다. 비전통형 29곳은 Global Energy Monitor의 분류다.
+
+## 미국 멕시코만 유·가스전
+
+`../us_bsee.py`가 BSEE 공개 파일을 받아 `public/data/us_gulf_fields_bsee.json`으로 만든다. 결과는 `../review/us_bsee_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/us_bsee.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- Global Energy Monitor는 유전이 아니라 운영사별 자산을 적는다. 이름 속 유전 번호로 연결하고, 한 유전에 자산이 여럿이면 유전 전체 값임을 적는다.
+- 번호가 같아도 다른 유전일 수 있다. Tiberius(KC964)는 Hadrian South와 다르므로 `APART`에 넣어 뺐다.
+- `countries/USA.json`에는 상세 항목이 없다. 화면에 필요한 상세 값은 `fields[id].gem`에 함께 넣는다.
+- 단계는 최근 12개월 생산 기록으로 정한다. 중단은 폐쇄가 아니다.
+- 육상과 주 정부 해역은 없다. 필요한 주별 자료 목록은 `../review/onshore_sources.md`에 있다.

@@ -21,6 +21,8 @@
 
 ## 위치가 1 km 넘게 벗어난 곳
 
+Agulhinha는 옆 유전 안이라 등록 경계 안으로 옮겼다(`site_fixes.py`). Canapu는 그대로 두었다.
+
 |유·가스전|거리|
 |---|---:|
 |Agulhinha|5.6 km|
