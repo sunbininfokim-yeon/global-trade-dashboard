@@ -8,6 +8,7 @@
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
 | QLD-PORT-QUEUE-20261231 | 호주 퀸즐랜드 석탄항 3곳 정박 벌크선 혼잡도 | claude | port_queensland.py·port_queue_seed.json·port_regional.py·상세 화면·country_ports.yml·시험 | claude/qld-port-queue | review | QSHIPS 공개 명단 · 과거 95일 복원 |
+| CONTAINER-QUEUE-20261231 | 컨테이너 항만 혼잡도 3곳과 입항 흐름 271곳 | claude | port_container_queue.py·country_ports.yml·컨테이너 화면·시험 | claude/container-congestion | review | 한국은 공공데이터포털 활용 신청 필요. 종합 엔진 제외 |
 | CONTAINER-MORE-20261231 | 컨테이너 항만 271곳으로 확대(한국·중국·태평양·대서양) | claude | container_ports_v1.json·컨테이너 화면·날씨 수집·시험 | claude/container-more-ports | review | 추가 항만은 항로 자료 없음 |
 | CONTAINER-WX-20261231 | 컨테이너 항만 96곳 날씨 값과 매일 수집 | claude | port_container_weather.py·country_ports.yml·컨테이너 화면·시험 | claude/container-port-weather | review | 색 판정 기준은 사용자 결정 대기 |
 | CONTAINER-PORTS-20261230 | 자원 모니터 항만 메뉴에 컨테이너 항만 추가 | claude | resource-monitor-containers.js·resource-monitor.js·container_ports_v1.json·시험 | claude/resource-container-ports | done | #1638 병합·배포 |

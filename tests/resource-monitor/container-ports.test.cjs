@@ -108,6 +108,30 @@ test('weather: this hour, whole days ahead, missing as 없음, and nothing from 
     vm.runInContext('Date = RealDate;', box);
 });
 
+test('congestion only from a recent official count; arrivals are never called congestion', async () => {
+    box.at = Date.UTC(2026, 11, 31, 3) / 1000;
+    vm.runInContext('RealDate = Date; Date = class extends RealDate { static now() { return at * 1000; } };', box);
+    const real = box.fetch;
+    const la = { source: 'BTS', url: 'https://data.bts.gov/d/x', cadence: 'weekly', day: '2026-12-15', count: 3, n: 52, base: 1, cuts: [0, 2, 3, 4], grade: 4, series: [['2026-12-08', 1], ['2026-12-15', 3]] };
+    const file = (queue) => ({ schema: 'container_queue_v1', queue, arrivals: { port1065: { end: '2026-12-25', last: 150, base: 200, pct: -25, label: 'less', weeks: [] }, port709: { end: '2026-12-25', last: 0, base: 0, pct: null, label: null, weeks: [] } } });
+    const use = async (f) => { box.fetch = async () => ({ ok: true, json: async () => f }); await C.loadQueue(); };
+    await use(file({ port664: la }));
+    const html = (id) => text(C.detailHtml(C.find(id), nameOf));
+    assert.match(html('port664'), /혼잡도 혼잡 선석을 기다리는 컨테이너선 3척/);
+    assert.match(html('port664'), /주의 2척, 혼잡 3척, 심각 4척부터/);
+    assert.match(html('port1065'), /혼잡도 자료 없음/);
+    assert.match(html('port1065'), /최근 7일 150회 · 평소보다 적음 평소 7일 200회 \(-25%\)/);
+    assert.match(html('port709'), /기항이 적어 평소와 비교하지 않습니다/);
+    C.reset();
+    assert.match(text(C.listHtml(nameOf)), /혼잡도를 볼 수 있는 항만 1곳/);
+    await use(file({ port664: { ...la, day: '2026-11-20' } }));
+    assert.match(html('port664'), /혼잡도 자료 없음/, 'an old count is not shown as current');
+    await use(file({ port664: { ...la, grade: null, cuts: null } }));
+    assert.match(html('port664'), /혼잡도 자료 없음/);
+    box.fetch = real;
+    vm.runInContext('Date = RealDate;', box);
+});
+
 // ---- the real page ------------------------------------------------------
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const CDN = [[/deck\.gl@/, 'deck.gl/dist.min.js'], [/maplibre-gl\.js/, 'maplibre-gl/dist/maplibre-gl.js'], [/maplibre-gl\.css/, 'maplibre-gl/dist/maplibre-gl.css'], [/chart\.js/, 'chart.js/dist/chart.umd.js'], [/supabase/, '@supabase/supabase-js/dist/umd/supabase.js']];

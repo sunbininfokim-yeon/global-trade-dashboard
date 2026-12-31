@@ -519,7 +519,7 @@
             radiusUnits: 'pixels', lineWidthUnits: 'pixels',
             getPosition: (p) => p.coordinates,
             getRadius: (p) => size * (5 + 6 * Math.sqrt((p._t || 0) / max)) + (p.portid === ui.portId ? 3 : 0),
-            getFillColor: (p) => X.wxEnabled(seg) ? X.wxColor(X.weather(p, seg)?.now?.[5]) : [15, 23, 42, 200],
+            getFillColor: (p) => p.fill ? p.fill : X.wxEnabled(seg) ? X.wxColor(X.weather(p, seg)?.now?.[5]) : [15, 23, 42, 200],
             getLineColor: (p) => (p.portid === ui.portId ? [255, 255, 255, 255] : p.tier && p.tier !== 'liner' ? [251, 191, 36, 255] : [125, 211, 252, 255]), getLineWidth: size * 2.5,
             updateTriggers: { getRadius: [ui.portId], getLineColor: [ui.portId], getFillColor: [seg, X.wxHour(), X.peek('port_weather_v1.json')] },
         });
@@ -2235,7 +2235,7 @@
         if (lastWeatherHour === X.wxHour() || !ui.host?.isActive()) return;
         lastWeatherHour = X.wxHour();
         if (ui.view === 'container') {
-            await C.loadWeather();
+            await Promise.all([C.loadWeather(), C.loadQueue()]);
             if (ui.host?.isActive() && ui.view === 'container') { ui.keepScroll = true; redraw(); }
         }
         if (X.peek('port_weather_v1.json') === undefined) return;
