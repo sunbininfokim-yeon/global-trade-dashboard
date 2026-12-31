@@ -1,0 +1,103 @@
+name: CCUS and drilling refresh
+
+# 노르웨이 시추 결과·허가와 Boundary Dam 분기 포집량 주간 갱신. Rebuilds
+# public/data/ccus_ep.json with scripts/resource_monitor/ccus_ep/refresh.py from
+# the Norwegian Offshore Directorate, SaskPower, BSEE, EPA and the news feeds.
+# SaskPower reports by quarter; the weekly run looks for the next quarter's page
+# and takes it once it is out, so no second schedule is needed.
+#
+# Never pushes to main: a change becomes a pull request whose body says what
+# moved, and a person merges it. A run that finds only new download times or
+# register dates does nothing. Each run starts from main, so a newer pull request
+# replaces an unmerged older one. A page or table the script does not recognise
+# stops it, and the failure opens (or comments on) one issue.
+#
+# A push to a claude/ branch that touches these scripts tries the download, the
+# build and the tests on a runner without publishing anything.
+
+on:
+  schedule:
+    # Tuesday 05:23 UTC = 14:23 KST.
+    - cron: '23 5 * * 2'
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - New for anti/scripts/resource_monitor/ccus_ep/*.py
+      - .github/workflows/ccus_ep_refresh.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ccus-ep-refresh-${{ github.event_name == 'push' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  PREFIX: claude/ccus-ep-refresh-
+  LABEL: ccus-ep-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet 'pyproj>=3.6,<4' 'openpyxl>=3.1,<4'
+
+      - name: Download and rebuild
+        id: build
+        working-directory: New for anti/scripts/resource_monitor
+        run: |
+          set -o pipefail
+          python -B ccus_ep/refresh.py "$RUNNER_TEMP/ccus" --summary "$RUNNER_TEMP/body.md" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checks
+        run: |
+          set -o pipefail
+          cd 'New for anti/scripts/resource_monitor/ccus_ep'
+          python -B -m unittest discover -p 'test_*.py' 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Open the pull request
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add 'New for anti/public/data/ccus_ep.json'
+          if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch="$PREFIX$GITHUB_RUN_ID"
+          git checkout -b "$branch"
+          git commit -m 'chore(resource-monitor): refresh wells, permits and Boundary Dam capture'
+          git push origin "$branch"
+          older=$(gh pr list --base main --state open --limit 100 --json number,headRefName,isCrossRepository \
+            --jq ".[] | select((.isCrossRepository | not) and (.headRefName | startswith(\"$PREFIX\"))) | .number")
+          gh pr create --base main --head "$branch" --title "시추·포집 자료 주간 갱신 $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/body.md"
+          for n in $older; do gh pr close "$n" --comment "실행 ${GITHUB_RUN_ID}의 새 PR로 대체했다."; done
+
+      - name: Report a failed refresh
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          { echo '주간 갱신이 멈췄다. 공개된 자료는 그대로다.'; echo
+            echo "실행 기록: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo
+            echo '```'; tail -n 25 "$RUNNER_TEMP/build.log" 2>/dev/null || echo '기록 없음'; echo '```'; } > "$RUNNER_TEMP/issue.md"
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name="$LABEL" -f color=fb923c >/dev/null 2>&1 || true
+          open=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=$LABEL&state=open&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$open/comments" -F body=@"$RUNNER_TEMP/issue.md" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title='시추·포집 자료 주간 갱신 실패' -F body=@"$RUNNER_TEMP/issue.md" -f "labels[]=$LABEL" --jq .html_url
+          fi
