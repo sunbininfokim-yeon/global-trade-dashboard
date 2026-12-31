@@ -58,6 +58,20 @@ def summary(old, new):
     L += part('새 발표', [f"- {r['date']} · {r['agency']} · {r['title']}" for r in fresh if not r['id'].startswith('bd3-')])
     months = [f"- {s['name']} · {s['monthly'][-1][0]}까지" for k, s in new['sites'].items() if s.get('monthly') and s['monthly'][-1][0] != (old['sites'].get(k, {}).get('monthly') or [['']])[-1][0]]
     L += part('생산량이 새로 나온 유·가스전', months)
+    other = []
+    for what in ('areas', 'sources'):
+        a, b = ({x['id']: x for x in substance(d)[what]} for d in (old, new))
+        for k in b.keys() & a.keys():
+            keys = sorted(n for n in a[k].keys() | b[k].keys() if a[k].get(n) != b[k].get(n) and n != 'status')
+            other += [f"- {b[k].get('name') or b[k].get('title')} · {n}: {a[k].get(n)} → {b[k].get(n)}"[:300] for n in keys]
+    a, b = substance(old), substance(new)
+    other += [f'- {k} 항목' for k in sorted(a.keys() | b.keys()) if k not in ('areas', 'sources', 'sites') and a.get(k) != b.get(k)]
+    for k in b['sites'].keys() | a['sites'].keys():
+        x, y = a['sites'].get(k, {}), b['sites'].get(k, {})
+        other += [f"- {y.get('name') or x.get('name')} · {n}" for n in sorted(x.keys() | y.keys()) if x.get(n) != y.get(n)]
+    if [x['id'] for x in a['areas']] != [x['id'] for x in b['areas']] and not other and a['areas'] != b['areas']:
+        other.append('- 순서만 바뀌었다.')
+    L += part('그 밖에 달라진 값', sorted(other)[:60] + ([f'- 외 {len(other) - 60}개'] if len(other) > 60 else []))
     bare = [r for r in fresh if not r.get('title_ko') and not r['id'].startswith('bd3-')]
     L += part('사람이 확인할 것', [f'- 새 발표 {len(bare)}건은 제목이 영어다. `reviewed_titles.json`에 한국어 제목을 넣어야 한다.'] if bare else [])
     return '\n'.join(L) + '\n'
