@@ -22,45 +22,74 @@ def call(ship, entry, leave, place="MBH", grtg=40000, cargo="연료, 에너지",
 
 
 class KoreaTest(unittest.TestCase):
-    def test_ships_in_port_and_at_anchor_now(self):
+    def ports(self, rows, listed, wanted):
+        """Run the collector on fixed answers: call rows and ships-in-port by port code."""
+        def call_list(code, begin, end):
+            if rows is None:
+                raise ConnectionError(code)
+            return rows
+
+        with patch.object(k, "call_list", call_list), patch.object(
+            k, "in_port", lambda code, today: listed.get(code, {})
+        ), patch.object(k.time, "sleep"):
+            return k.korea(NOW, wanted)
+
+    def test_official_list_decides_who_is_in_port(self):
         rows = [
             call("A", "202612251200", "202701051200"),
-            call("B", "202612281200", "202701051200", "WAD", cargo="광,슬랙,회"),
-            call("C", "202612201200", "202612311200"),  # Left half an hour ago.
-            call("D", "202612311700", "202701101200", "WAD"),  # Not here yet.
-            call("E", "202612281200", "202701051200", grtg=9999),
-            call("F", "202601011200", None),  # Left open for a year.
-            call("G", "202612301200", None, cargo=None),
-            call("H", "202612071800", "202612161600", reqstSeNm="최초"),  # Plan passed, still here.
+            call("B", "202612281200", "202701051200", cargo="광,슬랙,회"),
+            call("C", "202612071800", "202612161600", reqstSeNm="최초"),  # Plan passed, still listed.
+            call("D", "202612250700", "202701022300"),  # Plan ahead, but no longer listed.
         ]
-        out = k.summarise(rows, NOW)
-        self.assertEqual((out["stock"], out["waiting"]), (4, 1))
-        self.assertEqual(out["cargo"], {"fuel": 2, "ore": 1, "other": 1})
-        self.assertIsNone(out["stay"])
+        out = self.ports(rows, {"030": {"A": False, "B": True, "C": False}}, {"port494"})["port494"]
+        self.assertEqual((out["stock"], out["waiting"]), (3, 1))
+        self.assertEqual(out["cargo"], {"fuel": 1, "ore": 1, "other": 1})
+        self.assertFalse(out["reported"])
         self.assertNotIn("vsslInnb", json.dumps(out))
 
-    def test_stay_uses_real_departures_only(self):
+    def test_gwangyang_uses_reported_times_and_nearby_anchorages(self):
+        rows = [
+            call("A", "202612251200", "202701051200"),
+            call("B", "202612281200", "202701051200"),
+            call("C", "202612201200", "202612311200"),  # Left half an hour ago.
+            call("D", "202612311700", "202701101200"),  # Not here yet.
+            call("E", "202612281200", "202701051200", grtg=9999),
+            call("F", "202601011200", None),  # Left open for a year.
+        ]
+        listed = {"620": {"B": True, "X": True}, "621": {"D": True, "A": False}}
+        out = self.ports(rows, listed, {"port432"})["port432"]
+        self.assertEqual((out["stock"], out["waiting"], out["reported"]), (2, 1, True))
+
+    def test_stay_uses_past_departures_only(self):
         rows = [call(str(n), "202612201200", f"2026122{n}1200") for n in range(2, 7)]
-        out = k.summarise(rows, NOW)
-        self.assertEqual((out["stay"], out["stays"]), (4.0, 5))
+        rows.append(call("9", "202612201200", "202701201200"))
+        out = k.summarise(k.calls(rows), {}, NOW)
+        self.assertEqual((out["stay"], out["stays"], out["stock"]), (4.0, 5, 0))
 
-    def test_partial_or_mixed_lists_are_refused(self):
-        with self.assertRaises(ValueError):
-            k.check([call("A", "202612251200", None, totalCount=2)])
-        with self.assertRaises(ValueError):
-            k.check([call("A", "202612251200", None, vsslKindNm="모래운반선")])
-        with self.assertRaises(ValueError):
-            k.summarise([], NOW)
+    def test_empty_list_with_ships_expected_is_a_failure(self):
+        rows = [call("A", "202612251200", "202701051200")]
+        self.assertEqual(self.ports(rows, {}, {"port608"}), {})
+        self.assertEqual(self.ports([], {}, {"port608"})["port608"]["stock"], 0)
+        self.assertEqual(self.ports(None, {}, {"port608"}), {})
 
-    def test_one_failed_port_does_not_stop_the_others(self):
-        def ask(code, begin, end):
-            if code == "622":
-                raise ConnectionError(code)
-            return [call("A", "202612251200", "202701051200")]
+    def test_lists_are_checked(self):
+        def answer(rows):
+            body = json.dumps({"dltVsslStatusList": rows, "dltInOutList": rows}).encode()
+            return patch.object(k.subprocess, "run", return_value=type("R", (), dict(returncode=0, stdout=body))())
 
-        with patch.object(k, "ask", ask), patch.object(k.time, "sleep"):
-            out = k.korea(NOW, {"port432", "port608"})
-        self.assertEqual(list(out), ["port608"])
+        ship = dict(
+            vsslInnb="A", fcltyCd="WAD", vsslKndNm=k.BULK, ibobprtSe="외항입항", grtg=20000, totalCount=4,
+        )
+        rows = [
+            ship, dict(ship, vsslInnb="B", grtg=9999), dict(ship, vsslInnb="C", ibobprtSe="내항입항"),
+            dict(ship, vsslInnb="D", fcltyCd="MB1"),
+        ]
+        with answer(rows):
+            self.assertEqual(k.in_port("031", date(2026, 12, 31)), {"A": True, "D": False})
+        with answer(rows[:2]), self.assertRaises(ValueError):
+            k.in_port("031", date(2026, 12, 31))
+        with answer([call("A", "202612251200", None, vsslKindNm="모래운반선")]), self.assertRaises(ValueError):
+            k.call_list("031", date(2026, 12, 1), date(2026, 12, 31))
 
     def test_rebuilt_history_grades_the_first_day(self):
         import port_queue as q

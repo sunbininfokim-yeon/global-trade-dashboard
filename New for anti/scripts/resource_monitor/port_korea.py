@@ -1,9 +1,9 @@
-"""Bulk carriers in eight Korean ports, from the public PORT-MIS vessel call list.
+"""Bulk carriers in eight Korean ports, from two public PORT-MIS lists.
 
-PORT-MIS (Ministry of Oceans and Fisheries) answers the call list without a login.
-A call has its entry and exit time and its latest berth or anchorage, so ships in port
-can be counted for any past day. Anchored ships can be counted only for now, because
-the berth is overwritten when a ship moves. Vessel names and numbers are not returned.
+PORT-MIS (Ministry of Oceans and Fisheries) answers both lists without a login. The
+ships-in-port list says who is in port now and where. The call list has cargo, entry and
+exit times, so ships in port can be counted for past days. Its place is the one first
+reported, so it cannot tell who was at anchor. Vessel names and numbers are not returned.
 
 `python port_korea.py --seed` rebuilds the past daily counts in port_queue_seed.json.
 """
@@ -17,7 +17,8 @@ from datetime import datetime, timedelta, timezone
 from statistics import median
 
 HOME = "https://new.portmis.go.kr/portmis/"
-URL = HOME + "sp/vssl/vsch/selectSpVsslAllPagingList.do"
+CALLS = ("sp/vssl/vsch/selectSpVsslAllPagingList.do", "dltInOutList")
+IN_PORT = ("ct/cntl/cinq/selectCtCntlVsslStatusList.do", "dltVsslStatusList")
 KST = timezone(timedelta(hours=9))
 PORTS = {
     "port432": ["622"],  # Gwangyang
@@ -29,6 +30,10 @@ PORTS = {
     "port1338": ["820"],  # Ulsan
     "port2455": ["204"],  # Okgye: none or one ship on most days, so counted but not graded.
 }
+# The ships-in-port list is empty for Gwangyang. Its anchored ships are listed under Yeosu
+# and Yeocheon, so they are matched to Gwangyang calls; the total comes from reported times.
+GWANGYANG = "port432"
+GWANGYANG_ANCHORAGE = ["620", "621"]
 BULK = "산물선(벌크선)"
 BULK_CODE = "21"
 TONNAGE = 10000  # Gross tonnage. Leaves out coasters.
@@ -41,7 +46,33 @@ def moment(value):
     return datetime.strptime(value[:12], "%Y%m%d%H%M").replace(tzinfo=KST) if value else None
 
 
-def ask(code, begin, end, tries=4):
+def ask(report, form, tries=4):
+    path, name = report
+    for n in range(tries):
+        done = subprocess.run(
+            [
+                "curl", "-fsS", "--compressed", "--max-time", "25", "--tls-max", "1.2",
+                "--max-filesize", "8000000",
+                "-H", "Content-Type: application/json; charset=UTF-8",
+                "--data-binary", json.dumps({"dmaParam": form}), HOME + path,
+            ],
+            capture_output=True,
+        )
+        if not done.returncode:
+            try:
+                rows = json.loads(done.stdout)[name]
+            except json.JSONDecodeError:
+                rows = None
+            if rows is not None:
+                if len(rows) >= LIMIT or any(int(x["totalCount"]) != len(rows) for x in rows[:1]):
+                    raise ValueError("partial list")
+                return rows
+        if n + 1 < tries:
+            time.sleep(6 * (n + 1))  # The server drops connections that follow closely.
+    raise ConnectionError(form["prtAgCd"])
+
+
+def call_list(code, begin, end, tries=4):
     form = dict(
         prtAgCd=code,
         ibobprtSe="1",  # International voyages.
@@ -53,40 +84,35 @@ def ask(code, begin, end, tries=4):
         recordCount=str(LIMIT),
         loginAt="N",
     )
-    for n in range(tries):
-        done = subprocess.run(
-            [
-                "curl", "-fsS", "--compressed", "--max-time", "25", "--tls-max", "1.2",
-                "--max-filesize", "8000000",
-                "-H", "Content-Type: application/json; charset=UTF-8",
-                "--data-binary", json.dumps({"dmaParam": form}), URL,
-            ],
-            capture_output=True,
-        )
-        if not done.returncode:
-            try:
-                return check(json.loads(done.stdout)["dltInOutList"])
-            except json.JSONDecodeError:
-                pass
-        if n + 1 < tries:
-            time.sleep(6 * (n + 1))  # The server drops connections that follow closely.
-    raise ConnectionError(code)
-
-
-def check(rows):
-    if len(rows) >= LIMIT or any(int(r["totalCount"]) != len(rows) for r in rows[:1]):
-        raise ValueError("partial list")
+    rows = ask(CALLS, form, tries)
     if any(r["vsslKindNm"] != BULK or r["ibobprtSe"] != "1" for r in rows):
         raise ValueError("unexpected ship type")
     return rows
 
 
-def calls(rows, now):
-    """One record per port call: entry, exit, anchored now, cargo, ship.
+def in_port(code, today):
+    """Bulk carriers in port now: ship -> whether it is at anchor."""
+    form = dict(
+        prtAgCd=code,
+        etryptDtFr=f"{today - timedelta(days=180):%Y%m%d}",
+        etryptDtTo=f"{today:%Y%m%d}",
+        schGubun="1",
+        schFcltyType="1",
+        ioGubun="0",
+        currentPageNo="1",
+        recordCount=str(LIMIT),
+    )
+    return {
+        r["vsslInnb"]: (r["fcltyCd"] or "")[:1] == "W"  # PORT-MIS's own mark of an anchorage.
+        for r in ask(IN_PORT, form)
+        if r["vsslKndNm"] == BULK
+        and r["ibobprtSe"] == "외항입항"
+        and (r["grtg"] or 0) >= TONNAGE
+    }
 
-    A departure is settled only in a final report. When the reported exit has passed and
-    the report is not final, the ship is still there, so the call is left open.
-    """
+
+def calls(rows):
+    """One record per port call: entry, reported exit, cargo, ship."""
     found = {}
     for r in rows:
         entry = moment(r["etryptDt"])
@@ -95,12 +121,9 @@ def calls(rows, now):
         leave = moment(r["tkoffDt"])
         if leave and leave < entry:
             continue
-        if leave and leave <= now and r["reqstSeNm"] != "최종":
-            leave = None
         found[r["prtAgCd"], r["vsslInnb"], r["etryptYear"], r["etryptCo"]] = (
             entry,
             leave,
-            (r["laidupFcltyCd"] or "")[:1] == "W",  # PORT-MIS's own mark of an anchorage.
             CARGO.get(r["ldadngFrghtClNm"], "other"),
             r["vsslInnb"],
         )
@@ -108,37 +131,57 @@ def calls(rows, now):
 
 
 def present(found, at):
-    # A call left open is not kept for ever.
-    return [
-        c
-        for c in found
-        if c[0] <= at and (c[1] > at if c[1] else at - c[0] < timedelta(days=LOOKBACK))
-    ]
+    """Ship -> cargo at a moment. A call left open is not kept for ever."""
+    return {
+        ship: cargo
+        for entry, leave, cargo, ship in found
+        if entry <= at and (leave > at if leave else at - entry < timedelta(days=LOOKBACK))
+    }
 
 
-def summarise(rows, now):
-    found = calls(rows, now)
-    if not found:
-        raise ValueError("empty call list")
-    here = present(found, now)
+def summarise(found, listed, now):
+    """`listed` is the ships-in-port list, or None where the port has none."""
+    reported = present(found, now)
+    ships = reported if listed is None else listed
+    cargo = Counter(reported.get(ship, "other") for ship in ships)
+    # Later calls overwrite earlier ones, so a ship keeps the cargo of its latest call.
     stays = [
-        (c[1] - c[0]).total_seconds() / 86400
-        for c in found
-        if c[1] and now - timedelta(days=30) <= c[1] <= now
+        (leave - entry).total_seconds() / 86400
+        for entry, leave, _, _ in found
+        if leave and now - timedelta(days=30) <= leave <= now
     ]
-    waiting = {c[4] for c in here if c[2]}
     return dict(
         kind="portmis",
         url=HOME,
-        stock=len({c[4] for c in here}),
-        waiting=len(waiting),
-        cargo=dict(Counter(c[3] for c in here)),
+        stock=len(ships),
+        cargo=dict(cargo),
         stay=round(median(stays), 1) if len(stays) >= 5 else None,
         stays=len(stays),
+        reported=listed is None,
     )
 
 
-def korea(now, wanted=None, budget=240):
+def port(pid, codes, today, now):
+    found = []
+    for code in codes:
+        found += calls(call_list(code, today - timedelta(days=LOOKBACK), today))
+        time.sleep(2)
+    listed = {}
+    for code in GWANGYANG_ANCHORAGE if pid == GWANGYANG else codes:
+        listed.update(in_port(code, today))
+        time.sleep(2)
+    if pid == GWANGYANG:
+        if not found:
+            raise ValueError("empty call list")
+        bound = present(found, now)
+        waiting = sum(anchor and ship in bound for ship, anchor in listed.items())
+        return dict(summarise(found, None, now), waiting=waiting)
+    if not listed and present(found, now):
+        raise ValueError("empty ships-in-port list")
+    return dict(summarise(found, listed, now), waiting=sum(listed.values()))
+
+
+def korea(now, wanted=None, budget=200):
     """All ports in turn. A port that cannot be read is left out."""
     out = {}
     today = now.astimezone(KST).date()
@@ -150,11 +193,7 @@ def korea(now, wanted=None, budget=240):
             print(f"::warning::PORT-MIS out of time before {pid}")
             break
         try:
-            rows = []
-            for code in codes:
-                rows += ask(code, today - timedelta(days=LOOKBACK), today)
-                time.sleep(2)
-            out[pid] = summarise(rows, now)
+            out[pid] = port(pid, codes, today, now)
         except (ConnectionError, ValueError, KeyError, TypeError) as exc:
             print(f"::warning::PORT-MIS {pid} {type(exc).__name__}")
     return out
@@ -171,17 +210,17 @@ def rebuild(now, days=95):
             continue
         rows = []
         for code in codes:
-            rows += ask(code, today - timedelta(days=days + LOOKBACK), today, tries=12)
+            rows += call_list(code, today - timedelta(days=days + LOOKBACK), today, tries=12)
             time.sleep(10)
-        found = calls(rows, now)
+        found = calls(rows)
         series = []
         for n in range(days, 0, -1):
             day = today - timedelta(days=n)
             at = datetime(day.year, day.month, day.day, 7, 17, tzinfo=KST)
-            series.append([str(day), len({c[4] for c in present(found, at)}), "PORT-MIS"])
+            series.append([str(day), len(present(found, at)), "PORT-MIS"])
         seed[pid] = series
         write_seed(seed)
-        print(pid, len(rows), [r[1] for r in series][-14:], summarise(rows, now), flush=True)
+        print(pid, len(rows), [r[1] for r in series][-14:], flush=True)
 
 
 if __name__ == "__main__":
