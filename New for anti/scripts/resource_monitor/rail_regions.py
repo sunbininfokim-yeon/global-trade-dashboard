@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Representative mineral rail routes of China, Mongolia, Australia, Brazil and
 across the borders of Eurasia, inside the former Soviet Union, in more of
-Africa than rail_africa.py names, and in Latin America.
+Africa than rail_africa.py names, in Latin America, in South and
+Southeast Asia, and in the Middle East.
 
 Everything is done by rail_africa.py: the same rules for owners and articles,
 the same way of following Natural Earth's tracks. This file only names the
@@ -11,7 +12,7 @@ rail_<region>_inputs.json.
 A line that ends at a border or an inland town has no PortWatch port: `port`
 is None, and `end_town` is Natural Earth's town when it has one.
 
-    python rail_regions.py --cache DIR [--region asia_oceania|brazil|eurasia|cis|africa_more|latin]
+    python rail_regions.py --cache DIR [--region asia_oceania|brazil|eurasia|cis|africa_more|latin|asia_south|mideast]
 """
 import argparse
 import json
@@ -182,6 +183,36 @@ LATIN = [
     {"key": "mex-nacozari-guaymas", "group": "la-north", "name_ko": "나코사리 → 나코 → 과이마스", "via_ko": "아과프리에타·카나네아 부근·노갈레스 경유", "countries": ["MEX"], "commodities": ["copper"], "no_track": True,
      "start": "Nacozari de Garcia", "start_ko": "나코사리(라카리다드 광산)", "rule_ko": "2026년 7월 나코에서 구리 정광을 실은 열차가 탈선한 것으로 보도된 노선. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port427", "port_ko": "과이마스"},
 ]
+ASIA_SOUTH = [
+    {"key": "ind-kirandul-vizag", "group": "as-ind", "name_ko": "키란둘(바일라딜라) → 비샤카파트남", "via_ko": "코라푸트 경유. 코타발라사~키란둘 선", "countries": ["IND"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128117", "start_ko": "바일라딜라 14호 광산(키란둘)", "rule_ko": "NMDC가 이 철도로 비샤카파트남에 철광석을 보내는 광산", "via": [], "port": "port1367", "port_ko": "비샤카파트남"},
+    {"key": "ind-joda-paradip", "group": "as-ind", "name_ko": "조다 → 파라디프", "via_ko": "케온자르·자즈푸르 경유", "countries": ["IND"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128477", "start_ko": "조다 동부 광산", "rule_ko": "파라디프항에 철광석을 대는 오디샤 북부에서 위치가 정확한 큰 광산. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port883", "port_ko": "파라디프"},
+    {"key": "ind-talcher-paradip", "group": "as-ind", "name_ko": "탈체르 → 파라디프", "via_ko": "쿠타크 경유. 여기서 배로 남부 발전소에 보냄", "countries": ["IND"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0486", "start_ko": "부바네스와리 탄광(탈체르)", "rule_ko": "철도로 파라디프에 와서 배로 갈아타는 석탄의 주산지에 있는 큰 탄광", "via": [], "port": "port883", "port_ko": "파라디프"},
+    {"key": "ind-damanjodi-vizag", "group": "as-ind", "name_ko": "다만조디 → 비샤카파트남", "via_ko": "코라푸트 경유", "countries": ["IND"], "commodities": ["bauxite", "aluminum"], "no_track": True,
+     "start": "icmm:ICMM08634", "start_ko": "판치파트말리 보크사이트 광산", "rule_ko": "날코의 보크사이트 광산. 바로 옆 다만조디 공장에서 만든 알루미나가 철도로 항만에 감", "via": [], "port": "port1367", "port_ko": "비샤카파트남"},
+    {"key": "idn-tanjung-enim-tarahan", "group": "as-sea", "name_ko": "탄중에님 → 타라한", "via_ko": "프라부물리 경유", "countries": ["IDN"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0691", "start_ko": "부킷아삼 탄광", "rule_ko": "이 노선을 쓰는 탄광", "via": [], "port": "port881", "port_ko": "타라한(판장)"},
+    {"key": "idn-tanjung-enim-kertapati", "group": "as-sea", "name_ko": "탄중에님 → 크르타파티", "via_ko": "프라부물리 경유. 무시강 부두", "countries": ["IDN"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0691", "start_ko": "부킷아삼 탄광", "rule_ko": "이 노선을 쓰는 탄광", "via": [], "port": "port875", "port_ko": "팔렘방(크르타파티)"},
+    {"key": "vnm-lao-cai-hai-phong", "group": "as-sea", "name_ko": "폼한(라오까이) → 하노이 → 하이퐁", "via_ko": "옌바이·푸토 경유", "countries": ["VNM"], "commodities": ["phosphate"], "no_track": True,
+     "start": None, "start_ko": "폼한역", "rule_ko": "인회석 광산 도시의 역. 인회석을 싣는 철도로 보도됐지만 하이퐁까지 가는 몫은 확인하지 못함", "via": [], "port": "port434", "port_ko": "하이퐁"},
+]
+MIDEAST = [
+    {"key": "irn-gol-gohar-bandar-abbas", "group": "me-irn", "name_ko": "골고하르 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128556", "start_ko": "골고하르 광산", "rule_ko": "철도로 반다르아바스에 철광석을 보낸다고 소개된 광산", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
+    {"key": "irn-bafq-bandar-abbas", "group": "me-irn", "name_ko": "바프크 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128554", "start_ko": "초가르트 광산(바프크)", "rule_ko": "바프크 일대에서 위치가 정확한 큰 광산. 이 일대 철광석이 반다르아바스로 수출된다고 보도됨. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
+    {"key": "irn-sangan-bafq", "group": "me-irn", "name_ko": "상간 → 바프크", "via_ko": "토르바트헤이다리예·타바스 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128560", "start_ko": "상간 광산", "rule_ko": "동부의 철광석을 중부 제철소로 보내는 길. 수송 능력이 모자라 늘리자는 제안이 나옴", "via": [], "port": None, "port_ko": "바프크"},
+    {"key": "sau-jalamid-ras-al-khair", "group": "me-sau", "name_ko": "알잘라미드 → 라스알카이르", "via_ko": "하일 북쪽 경유. 북남 광물 철도", "countries": ["SAU"], "commodities": ["phosphate"], "no_track": True,
+     "start": None, "start_ko": "알잘라미드 광산 쪽 철도 끝", "rule_ko": "인광석을 이 철도로 보내는 광산. 광산 좌표가 자료에 없어 지도에는 철도 끝을 썼음", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
+    {"key": "sau-baitha-ras-al-khair", "group": "me-sau", "name_ko": "알바이타 → 라스알카이르", "via_ko": "북남 광물 철도", "countries": ["SAU"], "commodities": ["bauxite"], "no_track": True,
+     "start": "icmm:ICMM07911", "start_ko": "알바이타 보크사이트 광산", "rule_ko": "보크사이트를 철도로 라스알카이르 알루미나 공장에 보내는 광산", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
+    {"key": "tur-divrigi-iskenderun", "group": "me-tur", "name_ko": "디브리이 → 말라티아 → 이스켄데룬", "via_ko": "헤킴한·말라티아 경유", "countries": ["TUR"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000129389", "start_ko": "디브리이 광산", "rule_ko": "이 일대의 철광석을 철도로 이스켄데룬 제철소에 보낸다고 철도회사가 밝힌 곳", "via": [], "port": "port1406", "port_ko": "이스켄데룬(야카즉)"},
+]
 REGIONS = {
     "asia_oceania": {"routes": ASIA_OCEANIA, "box": (87.0, -45.0, 154.0, 54.0),
                      "groups": {"cn": "중국", "mn": "몽골", "au-pilbara": "호주 필바라", "au-qld": "호주 퀸즐랜드", "au-nsw": "호주 뉴사우스웨일스"}},
@@ -192,6 +223,8 @@ REGIONS = {
             "groups": {"cis-kaz": "카자흐스탄", "cis-ca": "중앙아시아", "cis-cau": "캅카스", "cis-west": "벨라루스·우크라이나"}},
     "africa_more": {"routes": AFRICA_MORE, "box": (-20.0, -36.0, 45.0, 38.0), "groups": {"af-north": "북아프리카", "af-west2": "서아프리카", "af-south2": "남부 아프리카(추가)"}},
     "latin": {"routes": LATIN, "box": (-118.0, -56.0, -57.0, 33.0), "groups": {"la-chl": "칠레", "la-and": "볼리비아·페루", "la-north": "콜롬비아·멕시코"}},
+    "asia_south": {"routes": ASIA_SOUTH, "box": (68.0, -9.0, 120.0, 36.0), "groups": {"as-ind": "인도", "as-sea": "동남아시아"}},
+    "mideast": {"routes": MIDEAST, "box": (26.0, 12.0, 64.0, 42.0), "groups": {"me-irn": "이란", "me-sau": "사우디아라비아", "me-tur": "튀르키예"}},
 }
 
 

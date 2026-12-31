@@ -215,8 +215,8 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
 
 
 # Lines under another licence, in a file of their own (rail_osm.py).
-TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia", "cis": "cis", "africa_more": "africa_more", "latin": "latin"}.items()}
-REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도", "cis": "CIS·우크라이나·조지아 원자재 철도", "africa_more": "아프리카 원자재 철도(추가)", "latin": "중남미 원자재 철도", "haul": "트럭·강 수송"}
+TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia", "cis": "cis", "africa_more": "africa_more", "latin": "latin", "asia_south": "asia_south", "mideast": "mideast"}.items()}
+REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도", "cis": "CIS·우크라이나·조지아 원자재 철도", "africa_more": "아프리카 원자재 철도(추가)", "latin": "중남미 원자재 철도", "asia_south": "남아시아·동남아시아 원자재 철도", "mideast": "중동 원자재 철도", "haul": "트럭·강 수송"}
 
 
 def index(published):

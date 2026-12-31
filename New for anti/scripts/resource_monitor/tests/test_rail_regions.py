@@ -10,7 +10,7 @@ import rail_regions as regions
 MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
 NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
 STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
-            "nam-ariamsvlei-luderitz", "chl-andina-ventanas", "per-pillones-matarani")  # their only position is OpenStreetMap's, so it is not in our file
+            "nam-ariamsvlei-luderitz", "chl-andina-ventanas", "per-pillones-matarani", "vnm-lao-cai-hai-phong", "sau-jalamid-ras-al-khair")  # their only position is OpenStreetMap's, so it is not in our file
 
 
 class RegionsTest(unittest.TestCase):
@@ -127,7 +127,7 @@ class OsmTest(unittest.TestCase):
         cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
 
     def test_licence_and_credit(self):
-        self.assertEqual(len(self.files), 7)
+        self.assertEqual(len(self.files), 9)
         for osm, _ in self.files:
             s = osm["source"]
             self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
