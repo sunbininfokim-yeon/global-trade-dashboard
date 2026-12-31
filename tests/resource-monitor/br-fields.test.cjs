@@ -51,3 +51,13 @@ test('two contracts on one field are not added twice', () => {
     const of = (r) => r.annual.find((y) => y[0] === 2024)[2];
     assert.ok(of(total) > of(eco));
 });
+
+test('an ECO contract is not ranked beside the field that already includes it', () => {
+    F.setStage('operating');
+    F.unpick();
+    F.change({ matches: () => true, value: 'oil' });
+    const top = [...F.panel().matchAll(/<span class="ec-name">([^<]*)<\/span>/g)].map((m) => m[1]);
+    assert.ok(top.includes('Buzios'), top.join());
+    assert.ok(!top.some((n) => / Eco\b/.test(n)), top.join());
+    for (const id of sites.filter((f) => /^(Atapu|Buzios|Itapu|Sepia) Eco /.test(f.name)).map((f) => f.id)) assert.match(show(id), /이미 들어 있으니 더하면 안 됩니다/);
+});

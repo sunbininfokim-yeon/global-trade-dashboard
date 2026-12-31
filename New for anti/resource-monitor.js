@@ -43,7 +43,7 @@
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
         import('./resource-monitor-ccus.js?v=13'),
-        import('./resource-monitor-fields.js?v=8')
+        import('./resource-monitor-fields.js?v=9')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;

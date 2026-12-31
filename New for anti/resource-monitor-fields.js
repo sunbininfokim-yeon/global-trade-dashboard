@@ -122,11 +122,13 @@
 
     // The regulator's last finished year, or the running one for a field that has just started.
     const COL = { oil: 2, gas: 3 };
+    // Brazil's ECO rows are a second contract on a field whose own row already holds their output.
+    const inside = (f) => iso === 'BRA' && f.reg?.how === 'part' && / Eco\b/.test(f.label);
     const output = (f, what) => {
         if (iso !== 'NOR') {
             const { cols, scale, shared } = COUNTRIES[iso], a = f.reg?.annual;
             // The figure of a part is the whole field's, which has its own row.
-            if (!a || (shared && f.reg.how === 'part')) return null;
+            if (!a || (shared && f.reg.how === 'part') || inside(f)) return null;
             const of = (y) => { const v = cols.map(([, g], i) => (g === what ? y[i + 2] : null)).filter((x) => x != null); return v.length ? v.reduce((p, x) => p + x, 0) * scale[what] : null; };
             const best = f.stage === 'ended' || f.stage === 'unknown', rowsOf = a.map((y) => [y, of(y)]).filter(([, v]) => v != null);
             if (!rowsOf.length) return null;
@@ -449,7 +451,7 @@
 
     const side = (f) => {
         if (sort === 'left') return left(f) == null ? '<small>미확보</small>' : `${num(left(f))}${f.reg.reserves.as_of < register.fields_as_of ? ` <small>${f.reg.reserves.as_of.slice(0, 4)}</small>` : ''}`;
-        if (sort === 'oil' || sort === 'gas') { const m = output(f, sort); return COUNTRIES[iso].shared && f.reg?.how === 'part' && f.reg.annual ? '<small>유전 일부 · 상세</small>' : m ? `${num(m.value)} <small>${m.when}</small>` : f.metrics.some((x) => x.kind === 'production' && split(x)[0] === sort) ? '<small>단위 다름 · 상세</small>' : '<small>미확보</small>'; }
+        if (sort === 'oil' || sort === 'gas') { const m = output(f, sort); return inside(f) ? '<small>본 유전에 포함 · 상세</small>' : COUNTRIES[iso].shared && f.reg?.how === 'part' && f.reg.annual ? '<small>유전 일부 · 상세</small>' : m ? `${num(m.value)} <small>${m.when}</small>` : f.metrics.some((x) => x.kind === 'production' && split(x)[0] === sort) ? '<small>단위 다름 · 상세</small>' : '<small>미확보</small>'; }
         return `<small>발견</small> ${foundIn(f) || '<small>미확인</small>'}`;
     };
     const median = () => {
