@@ -667,3 +667,10 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - `cis_osm_tracks_v1.json`의 원본은 HOT의 카자흐스탄·우즈베키스탄·투르크메니스탄·키르기스스탄·조지아·벨라루스·우크라이나·러시아 철도 내보내기(ODbL 1.0)다.
 - `rail_osm.py`는 노선이 지나는 나라의 내보내기만 쓴다. 합쳐 쓰면 이웃 나라로 질러가는 선이 나온다.
 - 자나타스·치아투라·솔리고르스크는 위치가 OSM 역에만 있어 `cis_v1.json`에 좌표를 넣지 않았다. 역 위치는 `rail_osm.py`의 `STARTS`.
+
+## 원자재 철도: 아프리카 추가분과 중남미
+
+- `rail_regions.py africa_more`(14개 노선)와 `latin`(11개 노선)이 쓴다. 손으로 적는 입력은 `rail_africa_more_inputs.json`, `rail_latin_inputs.json`. 기사와 소유 자료는 전부 `원문 미확인`이고 수치가 없다.
+- 선은 전부 OSM이다. `africa_more_osm_tracks_v1.json`, `latin_osm_tracks_v1.json`(HOT 나라별 철도 내보내기, ODbL 1.0).
+- 광산 전용선은 국가 철도망과 떨어져 있어, 이름을 정하지 않은 노선은 가장 큰 철도망이 아니라 양 끝에 가장 가까운 철도망을 쓴다.
+- 역에서 시작하는 노선의 위치는 `rail_osm.py`의 `STARTS`, PortWatch에 없는 페펠 부두는 `STOPS`에 있다.

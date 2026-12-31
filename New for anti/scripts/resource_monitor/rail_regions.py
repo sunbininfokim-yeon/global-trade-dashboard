@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Representative mineral rail routes of China, Mongolia, Australia, Brazil and
-across the borders of Eurasia, and inside the former Soviet Union.
+across the borders of Eurasia, inside the former Soviet Union, in more of
+Africa than rail_africa.py names, and in Latin America.
 
 Everything is done by rail_africa.py: the same rules for owners and articles,
 the same way of following Natural Earth's tracks. This file only names the
@@ -10,7 +11,7 @@ rail_<region>_inputs.json.
 A line that ends at a border or an inland town has no PortWatch port: `port`
 is None, and `end_town` is Natural Earth's town when it has one.
 
-    python rail_regions.py --cache DIR [--region asia_oceania|brazil|eurasia|cis]
+    python rail_regions.py --cache DIR [--region asia_oceania|brazil|eurasia|cis|africa_more|latin]
 """
 import argparse
 import json
@@ -127,6 +128,60 @@ CIS = [
     {"key": "ukr-pivdennyi", "group": "cis-west", "name_ko": "폴타바 광산 → 피우덴니항", "via_ko": "크레멘추크 경유", "countries": ["UKR"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128675", "start_ko": "폴타바 광산(페렉스포)", "rule_ko": "흑해 항만과 철도로 펠릿을 수출하는 광산. 2025년 12월부터 흑해 수출이 막혀 서쪽 국경 철도로 돌렸다고 회사가 밝힘", "via": [], "port": "port1419", "port_ko": "피우덴니"},
 ]
+AFRICA_MORE = [
+    {"key": "dza-gara-djebilet", "group": "af-north", "name_ko": "가라제빌레트 → 베샤르 → 아르제우", "via_ko": "틴두프·베샤르 경유. 2026년 개통한 서부 광산선", "countries": ["DZA"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128018", "start_ko": "가라제빌레트 광산", "rule_ko": "2026년 2월 이 광산의 철광석이 처음으로 철도를 타고 오랑 근처 제철소에 닿은 것으로 보도됨", "via": [], "port": "port70", "port_ko": "아르제우"},
+    {"key": "dza-ouenza-annaba", "group": "af-north", "name_ko": "우엔자 → 안나바", "via_ko": "수크아흐라스 경유. 동부 광산선으로 고치는 중", "countries": ["DZA"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128024", "start_ko": "우엔자 광산", "rule_ko": "안나바의 제철소에 철광석을 대 온 광산. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port53", "port_ko": "안나바"},
+    {"key": "mar-khouribga-casablanca", "group": "af-north", "name_ko": "쿠리브가 → 카사블랑카", "via_ko": "국영철도 인광석 노선", "countries": ["MAR"], "commodities": ["phosphate"], "no_track": True,
+     "start": None, "start_ko": "쿠리브가역", "rule_ko": "인광석 광산 도시의 철도역. 같은 광산에서 조르프라스파르로는 관으로도 보내 철도로 가는 몫은 확인하지 못함", "via": [], "port": "port220", "port_ko": "카사블랑카"},
+    {"key": "tun-metlaoui-sfax", "group": "af-north", "name_ko": "메틀라위 → 스팍스", "via_ko": "가프사 경유", "countries": ["TUN"], "commodities": ["phosphate"], "no_track": True,
+     "start": None, "start_ko": "메틀라위역", "rule_ko": "인광석 광산 도시의 철도역. 2026년에도 스팍스항과 비료 공장으로 인광석을 나른 것으로 보도됨", "via": [], "port": "port733", "port_ko": "스팍스"},
+    {"key": "lbr-yekepa-buchanan", "group": "af-west2", "name_ko": "예케파(토카데) → 부캐넌항", "via_ko": "아르셀로미탈 철도", "countries": ["LBR"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128592", "start_ko": "웨스턴레인지 광산(토카데)", "rule_ko": "이 노선을 쓰는 광산. 국경 너머 기니의 철광석도 이 길로 내보낼 계획", "via": [], "port": "port181", "port_ko": "부캐넌"},
+    {"key": "sle-tonkolili-pepel", "group": "af-west2", "name_ko": "통콜릴리 → 페펠항", "via_ko": "룬사르 경유", "countries": ["SLE"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128844", "start_ko": "통콜릴리 광산", "rule_ko": "이 노선을 쓰는 광산", "via": [], "port": None, "port_ko": "페펠"},
+    {"key": "gha-nsuta-takoradi", "group": "af-west2", "name_ko": "은수타 → 타코라디", "via_ko": "가나 서부선", "countries": ["GHA"], "commodities": ["manganese"], "no_track": True,
+     "start": None, "start_ko": "타르콰역(은수타 부근)", "rule_ko": "망간 광산이 있는 은수타 바로 옆의 철도역. 철도로 나른다는 보도와 트럭만 쓴다는 보도가 엇갈림", "via": [], "port": "port1255", "port_ko": "타코라디"},
+    {"key": "zwe-shurugwi-beira", "group": "af-south2", "name_ko": "슈루귀 → 하라레 → 베이라", "via_ko": "퀘퀘·무타레 경유", "countries": ["ZWE", "MOZ"], "commodities": ["chromium"], "no_track": True,
+     "start": "icmm:ICMM07672", "start_ko": "셀루퀘 크롬 광산(슈루귀)", "rule_ko": "크롬 회사가 철도로 베이라와 마푸투에 제품을 보낸다고 보도된 지역의 광산. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port137", "port_ko": "베이라"},
+    {"key": "zwe-gwanda-maputo", "group": "af-south2", "name_ko": "관다 → 치콸라콸라 → 마푸투", "via_ko": "베이트브리지·림포푸선 경유", "countries": ["ZWE", "MOZ"], "commodities": ["lithium"], "no_track": True,
+     "start": "Gwanda", "start_ko": "관다", "rule_ko": "2026년 7월 관다 리튬 광산의 정광이 이 길로 처음 떠난 것으로 보도됨. 광산 좌표가 자료에 없어 도시 위치를 썼음", "via": [], "port": "port702", "port_ko": "마푸투"},
+    {"key": "zaf-chrome-maputo", "group": "af-south2", "name_ko": "스틸푸트 → 벨파스트 → 마푸투", "via_ko": "코마티푸트 경유", "countries": ["ZAF", "MOZ"], "commodities": ["chromium"], "no_track": True,
+     "start": "icmm:ICMM07748", "start_ko": "스틸푸트 크롬 광산", "rule_ko": "크롬 열차가 마푸투항으로 다니는 지역의 광산. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port702", "port_ko": "마푸투"},
+    {"key": "zaf-palabora-richards-bay", "group": "af-south2", "name_ko": "팔라보르와 → 에스와티니 → 리처즈베이", "via_ko": "코마티푸트·에스와티니 경유", "countries": ["ZAF", "SWZ"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128613", "start_ko": "팔라보라 광산", "rule_ko": "에스와티니 철도가 이곳의 자철석을 리처즈베이와 마푸투로 나른다고 밝힌 광산", "via": [], "port": "port1099", "port_ko": "리처즈베이"},
+    {"key": "nam-tsumeb-walvis-bay", "group": "af-south2", "name_ko": "추메브 → 월비스베이", "via_ko": "오치와롱고·우사코스 경유", "countries": ["NAM"], "commodities": ["copper"], "no_track": True,
+     "start": "Tsumeb", "start_ko": "추메브", "rule_ko": "구리 제련소 도시. 정광 대부분을 철도로 나른다고 보도됨. 자료의 광산 좌표가 실제와 멀어 도시 위치를 썼음", "via": [], "port": "port1381", "port_ko": "월비스베이"},
+    {"key": "nam-rossing-walvis-bay", "group": "af-south2", "name_ko": "뢰싱 → 월비스베이", "via_ko": "아란디스·스바코프문트 경유", "countries": ["NAM"], "commodities": ["uranium_ore"], "no_track": True,
+     "start": "usgs:NAM0038", "start_ko": "뢰싱 광산", "rule_ko": "우라늄을 컨테이너에 담아 철도로 항만에 보낸다고 보도된 광산", "via": [], "port": "port1381", "port_ko": "월비스베이"},
+    {"key": "nam-ariamsvlei-luderitz", "group": "af-south2", "name_ko": "아리암스블레이 → 뤼데리츠", "via_ko": "케이트만스호프 경유", "countries": ["NAM"], "commodities": ["manganese"], "no_track": True,
+     "start": None, "start_ko": "아리암스블레이역", "rule_ko": "남아공 북부의 망간을 여기서 열차에 실어 보낸다고 보도된 국경역. 광산에서 여기까지는 트럭으로 옴", "via": [], "port": "port668", "port_ko": "뤼데리츠"},
+]
+LATIN = [
+    {"key": "chl-chuquicamata-mejillones", "group": "la-chl", "name_ko": "추키카마타 → 메히요네스", "via_ko": "칼라마 경유. 안토파가스타 철도(FCAB)", "countries": ["CHL"], "commodities": ["copper"], "no_track": True,
+     "start": "icmm:ICMM01372", "start_ko": "추키카마타 광산", "rule_ko": "이 철도가 칼라마 일대의 구리를 나르는 곳", "via": [], "port": "port728", "port_ko": "메히요네스"},
+    {"key": "chl-teniente-ventanas", "group": "la-chl", "name_ko": "랑카과 → 벤타나스", "via_ko": "산티아고 경유", "countries": ["CHL"], "commodities": ["copper"], "no_track": True,
+     "start": "Rancagua", "start_ko": "랑카과(엘테니엔테 광산)", "rule_ko": "엘테니엔테의 구리를 벤타나스항으로 나르던 열차가 2024년에 보도됨. 광산 좌표가 자료에 없어 도시 위치를 썼음", "via": [], "port": "port90", "port_ko": "벤타나스"},
+    {"key": "chl-andina-ventanas", "group": "la-chl", "name_ko": "살라디요 → 벤타나스", "via_ko": "로스안데스 경유", "countries": ["CHL"], "commodities": ["copper"], "no_track": True,
+     "start": None, "start_ko": "리오블랑코역(살라디요 부근)", "rule_ko": "안디나 광산의 구리 정광을 철도로 벤타나스항에 보낸다고 회사가 소개한 곳", "via": [], "port": "port90", "port_ko": "벤타나스"},
+    {"key": "chl-colorados-huasco", "group": "la-chl", "name_ko": "로스콜로라도스 → 우아스코", "via_ko": "바예나르·마이텐시요 경유", "countries": ["CHL"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128215", "start_ko": "로스콜로라도스 광산", "rule_ko": "철광석을 철도로 우아스코 펠릿 공장에 보낸다고 감독기관 보고서에 나온 광산", "via": [], "port": None, "end_town": "Huasco", "port_ko": "우아스코"},
+    {"key": "bol-san-cristobal", "group": "la-and", "name_ko": "산크리스토발 → 오야구에 → 메히요네스", "via_ko": "아바로아 국경·칼라마 경유", "countries": ["BOL", "CHL"], "commodities": ["zinc", "lead", "silver"], "no_track": True,
+     "start": "icmm:ICMM01309", "start_ko": "산크리스토발 광산", "rule_ko": "아연·납 정광을 컨테이너에 담아 이 철도로 보낸다고 운영사와 칠레 감독기관이 밝힌 광산", "via": [], "port": "port728", "port_ko": "메히요네스"},
+    {"key": "per-cerro-callao", "group": "la-and", "name_ko": "세로데파스코 → 라오로야 → 카야오", "via_ko": "페루 중앙철도", "countries": ["PER"], "commodities": ["zinc", "lead", "copper"], "no_track": True,
+     "start": "Cerro de Pasco", "start_ko": "세로데파스코", "rule_ko": "중앙철도가 시작하는 광산 도시. 어느 광산이 얼마나 쓰는지는 확인하지 못함", "via": [], "port": "port1045", "port_ko": "카야오"},
+    {"key": "per-pillones-matarani", "group": "la-and", "name_ko": "피요네스 → 아레키파 → 마타라니", "via_ko": "페루 남부철도. 라스밤바스 광산에서 피요네스까지는 트럭", "countries": ["PER"], "commodities": ["copper"], "no_track": True,
+     "start": None, "start_ko": "피요네스역", "rule_ko": "라스밤바스의 구리 정광을 트럭에서 열차로 옮겨 싣는 역", "via": [], "port": "port88", "port_ko": "마타라니"},
+    {"key": "per-cuajone-ilo", "group": "la-and", "name_ko": "콰호네 → 토케팔라 → 일로", "via_ko": "서던코퍼 전용 철도", "countries": ["PER"], "commodities": ["copper"], "no_track": True,
+     "start": "icmm:ICMM01048", "start_ko": "콰호네 광산", "rule_ko": "일로 제련소로 정광을 보내는 광산", "via": [], "port": "port1047", "port_ko": "일로"},
+    {"key": "col-cerrejon", "group": "la-north", "name_ko": "세레혼 → 푸에르토볼리바르", "via_ko": "광산 전용선", "countries": ["COL"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0440", "start_ko": "세레혼 탄광", "rule_ko": "이 노선이 시작하는 탄광", "via": [], "port": "port1027", "port_ko": "푸에르토볼리바르"},
+    {"key": "col-la-loma-cienaga", "group": "la-north", "name_ko": "라로마 → 시에나가", "via_ko": "페노코 철도", "countries": ["COL"], "commodities": ["coal"], "no_track": True,
+     "start": "gem-gcmt:M0441", "start_ko": "엘데스칸소 탄광", "rule_ko": "페노코 철도로 석탄을 항만에 보내는 세사르주의 탄광 가운데 직접 고른 곳", "via": [], "port": "port1054", "port_ko": "푸에르토누에보"},
+    {"key": "mex-nacozari-guaymas", "group": "la-north", "name_ko": "나코사리 → 나코 → 과이마스", "via_ko": "아과프리에타·카나네아 부근·노갈레스 경유", "countries": ["MEX"], "commodities": ["copper"], "no_track": True,
+     "start": "Nacozari de Garcia", "start_ko": "나코사리(라카리다드 광산)", "rule_ko": "2026년 7월 나코에서 구리 정광을 실은 열차가 탈선한 것으로 보도된 노선. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port427", "port_ko": "과이마스"},
+]
 REGIONS = {
     "asia_oceania": {"routes": ASIA_OCEANIA, "box": (87.0, -45.0, 154.0, 54.0),
                      "groups": {"cn": "중국", "mn": "몽골", "au-pilbara": "호주 필바라", "au-qld": "호주 퀸즐랜드", "au-nsw": "호주 뉴사우스웨일스"}},
@@ -135,6 +190,8 @@ REGIONS = {
                 "groups": {"eu-rus": "러시아–중국", "eu-kaz": "카자흐스탄 연결", "eu-mng": "몽골–중국", "eu-pak": "파키스탄", "eu-lao": "라오스–중국"}},
     "cis": {"routes": CIS, "box": (20.0, 34.0, 100.0, 65.0),
             "groups": {"cis-kaz": "카자흐스탄", "cis-ca": "중앙아시아", "cis-cau": "캅카스", "cis-west": "벨라루스·우크라이나"}},
+    "africa_more": {"routes": AFRICA_MORE, "box": (-20.0, -36.0, 45.0, 38.0), "groups": {"af-north": "북아프리카", "af-west2": "서아프리카", "af-south2": "남부 아프리카(추가)"}},
+    "latin": {"routes": LATIN, "box": (-118.0, -56.0, -57.0, 33.0), "groups": {"la-chl": "칠레", "la-and": "볼리비아·페루", "la-north": "콜롬비아·멕시코"}},
 }
 
 
