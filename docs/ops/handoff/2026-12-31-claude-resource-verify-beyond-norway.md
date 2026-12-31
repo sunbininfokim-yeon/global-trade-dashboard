@@ -14,7 +14,7 @@
 ## 확인하지 못한 것
 
 - 영국 생산량과 공식 유전 좌표. NSTA 공개 자료가 `open-data-ukcs-transition.hub.arcgis.com`으로 옮겨졌고 이 환경에서 막혀 있다. 받을 때 다른 호스트로 넘어갈 수 있다.
-- NSTA 생산 목록에 있는데 Global Energy Monitor는 중단으로 적은 28곳. 어느 쪽이 맞는지 생산량이 있어야 안다.
+- NSTA 생산 목록에 있는데 Global Energy Monitor는 중단으로 적은 29곳. 어느 쪽이 맞는지 생산량이 있어야 안다.
 - 영국 육상 유전의 상태와 연도. NSTA 목록은 해상만 다룬다.
 - Kirklington은 육상으로 보이지만 같은 이름의 시추공을 찾지 못해 고치지 않았다.
 
