@@ -7,6 +7,7 @@
 
 | id | task | owner | files / scope | branch | status | note |
 |----|------|-------|---------------|--------|--------|------|
+| QLD-PORT-QUEUE-20261231 | 호주 퀸즐랜드 석탄항 3곳 정박 벌크선 혼잡도 | claude | port_queensland.py·port_queue_seed.json·port_regional.py·상세 화면·country_ports.yml·시험 | claude/qld-port-queue | review | QSHIPS 공개 명단 · 과거 95일 복원 |
 | CONTAINER-PORTS-20261230 | 자원 모니터 항만 메뉴에 컨테이너 항만 추가 | claude | resource-monitor-containers.js·resource-monitor.js·container_ports_v1.json·시험 | claude/resource-container-ports | review | 날씨는 12/31 13:00 KST 예약 작업이 이어받음 |
 | PORT-SCORE-20261230 | 항만 예보·혼잡도 사후 채점과 실제 입항 비교 | claude | port_score.py·country_ports.yml·상세 화면·시험 | claude/port-forecast-score | review | #1623 후속 · 종합 엔진 제외 |
 | PORT-BOARD-20261230 | 항만 목록 비교와 기상·혼잡도 상세 시각화 | codex | resource-monitor.js·상세 화면·CSS·항만 시험 | codex/port-board-20261230 | review | #1616 후속 · 항만 126곳 |

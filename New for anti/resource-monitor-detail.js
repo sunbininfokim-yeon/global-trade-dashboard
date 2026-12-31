@@ -1160,6 +1160,7 @@
     const regionalNote = r => {
         if (!regionalLive(r)) return '';
         if (r.kind==='geraldton') return '정박 '+esc(r.anchor)+'척 · 철광석 '+esc(r.ore)+'척';
+        if (r.kind==='qships') return '벌크선 정박 '+esc(r.anchor)+'척';
         if (r.kind==='southern') return '벌크선 정박 '+esc(r.anchor)+'척'+(r.stats?' · '+esc(r.stats.label):'');
         if (r.kind==='santos' && berthWindows(r).length) return '산투스 접안 예정표';
         if (r.kind==='inaport') return '7일간 국제항로 출항 '+esc(r.n)+'건';
@@ -1172,7 +1173,7 @@
         if (!r) return '';
         const live=regionalLive(r);
         const time=t=>sourceTime(new Date(t*1000).toISOString()).slice(5);
-        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
+        const link = /^https:\/\/(www\.midwestports\.com\.au|www\.southernports\.com\.au|qships\.tmr\.qld\.gov\.au|www\.portodesantos\.com\.br|monitoring-inaportnet\.dephub\.go\.id|africaports\.co\.za|ampvanino\.ru)\//.test(r.url) ?
             ' · <a target="_blank" rel="noopener" href="'+esc(r.url)+'">원문</a>' : '';
         let title=regionalNote(r), body;
         if (r.kind==='geraldton') {
@@ -1180,6 +1181,13 @@
             body='Mid West Ports · 원문 갱신 '+sourceTime(r.observed)+'<br>재항 확인 '+esc(r.inside)+'척 · 정박 '+esc(r.anchor)+'척'+
                 (r.unidentified?'<br>선박번호 미기재 재항 '+esc(r.unidentified)+'행은 제외':'')+
                 '<br>정박 중 철광석 '+esc(r.ore)+'척 · 밀 '+esc(r.wheat)+'척<br>정박 사유와 실제 대기시간은 미확인입니다.';
+        } else if (r.kind==='qships') {
+            title ||= '퀸즐랜드 재항 명단';
+            body='퀸즐랜드 해사안전청 QSHIPS · 명단 기준 '+sourceTime(r.observed)+
+                '<br>벌크선 정박 '+esc(r.anchor)+'척 · 접안 '+esc(r.inside)+'척'+
+                (r.unknown?'<br>선종을 확인하지 못한 정박선 '+esc(r.unknown)+'척은 제외':'')+
+                (r.elapsed!=null?'<br>정박 중인 벌크선의 도착 후 경과 중앙값 '+esc(r.elapsed)+'일':'')+
+                '<br>정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다.';
         } else if (r.kind==='southern') {
             title ||= '서호주 벌크선 일정';
             const due=r.due.filter(t=>t*1000>=Date.now() && t*1000<Date.now()+7*86400000);
