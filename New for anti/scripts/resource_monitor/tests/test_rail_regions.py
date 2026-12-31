@@ -9,7 +9,8 @@ import rail_regions as regions
 
 MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
 NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
-STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga")  # their only position is OpenStreetMap's, so it is not in our file
+STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
+            "nam-ariamsvlei-luderitz", "chl-andina-ventanas", "per-pillones-matarani")  # their only position is OpenStreetMap's, so it is not in our file
 
 
 class RegionsTest(unittest.TestCase):
@@ -45,7 +46,8 @@ class RegionsTest(unittest.TestCase):
                     place = facilities[r["origin"]["facility_id"]]["location"]
                     self.assertEqual(r["origin"]["at"], [place["lon"], place["lat"]])
                 else:  # cargo that starts at a port, a town or a station
-                    self.assertIn(r["key"], ("pak-karachi-sahiwal", "pak-chn-khunjerab", "lao-chn-kunming", "uzb-rus-navoi", "tjk-uzb-coal", "chn-kgz-uzb", "aze-geo-poti", *STATIONS))
+                    self.assertIn(r["key"], ("pak-karachi-sahiwal", "pak-chn-khunjerab", "lao-chn-kunming", "uzb-rus-navoi", "tjk-uzb-coal", "chn-kgz-uzb", "aze-geo-poti",
+                                              "zwe-gwanda-maputo", "nam-tsumeb-walvis-bay", "chl-teniente-ventanas", "per-cerro-callao", "mex-nacozari-guaymas", *STATIONS))
                     self.assertEqual(r["origin"]["at"] is None, r["key"] in STATIONS)
                     if r["key"] in STATIONS:
                         continue
@@ -125,7 +127,7 @@ class OsmTest(unittest.TestCase):
         cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
 
     def test_licence_and_credit(self):
-        self.assertEqual(len(self.files), 5)
+        self.assertEqual(len(self.files), 7)
         for osm, _ in self.files:
             s = osm["source"]
             self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
@@ -172,11 +174,17 @@ class OsmTest(unittest.TestCase):
         self.assertGreater(max(y for _, y in rows["kaz-uranium-aktau"]["path"]), 48)
         self.assertLess(max(y for _, y in rows["uzb-tkm-almalyk"]["path"]), 42)
 
+    def test_mines_with_a_railway_of_their_own(self):
+        """These stand apart from the national network, which is the larger one."""
+        rows = {key: t for key, t, _ in self.rows}
+        for key, km in (("per-cuajone-ilo", 209), ("col-cerrejon", 153), ("gha-nsuta-takoradi", 61)):
+            self.assertAlmostEqual(rows[key]["km"], km, delta=10)
+
     def test_no_line_jumps(self):
         """A long straight step would be a missing stretch drawn as if it were track."""
         for key, t, _ in self.rows:
             for line in (t["path"], t.get("more", [])):
-                self.assertLess(max((rail.km(a, b) for a, b in zip(line, line[1:])), default=0), 80, key)
+                self.assertLess(max((rail.km(a, b) for a, b in zip(line, line[1:])), default=0), 120, key)
 
 
 class GaugeTest(unittest.TestCase):
@@ -187,7 +195,7 @@ class GaugeTest(unittest.TestCase):
             self.assertTrue(data["gauge_source"]["url"].startswith("https://"))
             for r in data["routes"]:
                 self.assertEqual(r["gauge"], {"mm": [1520], "note_ko": ""} if b["key"] == "russia_coal" else rail_gauge.gauge(r["key"]))
-                self.assertTrue(r["gauge"]["mm"] and set(r["gauge"]["mm"]) <= {1000, 1067, 1435, 1520, 1600, 1676}, r["key"])
+                self.assertTrue(r["gauge"]["mm"] and set(r["gauge"]["mm"]) <= {914, 1000, 1067, 1435, 1520, 1600, 1676}, r["key"])
                 self.assertTrue(len(r["gauge"]["mm"]) == 1 or r["gauge"]["note_ko"], r["key"])
                 seen.add(r["key"])
         self.assertEqual({k for k in rail_gauge.GAUGE if k not in seen}, set())

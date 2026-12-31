@@ -19,9 +19,11 @@
         cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
         'eu-rus': [52, 211, 153], 'eu-kaz': [192, 132, 252], 'eu-mng': [244, 114, 182], 'eu-pak': [52, 211, 153], 'eu-lao': [192, 132, 252],
         'cis-kaz': [52, 211, 153], 'cis-ca': [244, 114, 182], 'cis-cau': [192, 132, 252], 'cis-west': [52, 211, 153],
+        'af-north': [244, 114, 182], 'af-west2': [52, 211, 153], 'af-south2': [52, 211, 153],
+        'la-chl': [244, 114, 182], 'la-and': [52, 211, 153], 'la-north': [192, 132, 252],
         'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
-    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료' };
+    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료', phosphate: '인광석', lithium: '리튬', zinc: '아연', lead: '납', silver: '은' };
     const LAYER = 'resource-monitor-rail';
 
     let index = null;
