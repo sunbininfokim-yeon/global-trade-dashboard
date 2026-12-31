@@ -38,6 +38,11 @@ GAUGE = {
     **dict.fromkeys(("sle-tonkolili-pepel", "gha-nsuta-takoradi", "zwe-shurugwi-beira", "zwe-gwanda-maputo", "zaf-chrome-maputo", "zaf-palabora-richards-bay", "nam-tsumeb-walvis-bay", "nam-rossing-walvis-bay", "nam-ariamsvlei-luderitz"), [CAPE]),
     **dict.fromkeys(("dza-gara-djebilet", "dza-ouenza-annaba", "mar-khouribga-casablanca", "lbr-yekepa-buchanan", "per-cerro-callao", "per-pillones-matarani", "per-cuajone-ilo", "col-cerrejon", "mex-nacozari-guaymas"), [STANDARD]),
     **dict.fromkeys(("tun-metlaoui-sfax", "chl-chuquicamata-mejillones", "chl-colorados-huasco", "bol-san-cristobal"), [METRE]),
+    # South and Southeast Asia, and the Middle East
+    **dict.fromkeys(("ind-kirandul-vizag", "ind-joda-paradip", "ind-talcher-paradip", "ind-damanjodi-vizag"), [INDIAN]),
+    **dict.fromkeys(("idn-tanjung-enim-tarahan", "idn-tanjung-enim-kertapati"), [CAPE]),
+    "vnm-lao-cai-hai-phong": [METRE],
+    **dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun"), [STANDARD]),
     "chl-teniente-ventanas": [INDIAN], "chl-andina-ventanas": [INDIAN], "col-la-loma-cienaga": [YARD],
 }
 NOTES = {

@@ -21,10 +21,11 @@
         'cis-kaz': [52, 211, 153], 'cis-ca': [244, 114, 182], 'cis-cau': [192, 132, 252], 'cis-west': [52, 211, 153],
         'af-north': [244, 114, 182], 'af-west2': [52, 211, 153], 'af-south2': [52, 211, 153],
         'la-chl': [244, 114, 182], 'la-and': [52, 211, 153], 'la-north': [192, 132, 252],
-        'haul-id': [52, 211, 153], 'haul-mn': [52, 211, 153], 'haul-br': [192, 132, 252],
+        'as-ind': [192, 132, 252], 'as-sea': [192, 132, 252], 'me-irn': [52, 211, 153], 'me-sau': [52, 211, 153], 'me-tur': [52, 211, 153],
+        'haul-in': [52, 211, 153], 'haul-jo': [52, 211, 153], 'haul-id': [52, 211, 153], 'haul-mn': [52, 211, 153], 'haul-br': [192, 132, 252],
         'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
-    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료', phosphate: '인광석', lithium: '리튬', zinc: '아연', lead: '납', silver: '은' };
+    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료', phosphate: '인광석', lithium: '리튬', zinc: '아연', lead: '납', silver: '은', aluminum: '알루미늄' };
     const LAYER = 'resource-monitor-rail';
 
     let index = null;

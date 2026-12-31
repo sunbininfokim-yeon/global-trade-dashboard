@@ -29,7 +29,7 @@ HERE = Path(__file__).parent
 MODES = {"truck": "트럭", "barge": "강 바지선", "conveyor": "컨베이어", "rail": "철도(선 자료 없음)", "planned": "공사·계획 중", "unknown": "수단 미확인"}
 NOTE = "대표 경로이며 실제 도로나 뱃길이 아님"
 JOIN_KM = 8
-GROUPS = {"haul-id": "인도네시아 광산 → 항만", "haul-mn": "몽골 트럭 수송", "haul-br": "파라과이강 수송"}
+GROUPS = {"haul-in": "인도 트럭 수송", "haul-jo": "요르단 트럭 수송", "haul-id": "인도네시아 광산 → 항만", "haul-mn": "몽골 트럭 수송", "haul-br": "파라과이강 수송"}
 
 
 def rivers(features):
@@ -73,19 +73,27 @@ def legs(route, start, end, graph):
     return out
 
 
-def build(inputs, graph, ports):
+def build(inputs, graph, ports, towns):
     rows = []
     for r in inputs["list"]:
-        facility = load_facilities({r["countries"][0]})[r["start"]]
+        here = load_facilities({r["countries"][0]})
+        if ":" in r["start"]:
+            facility = here[r["start"]]
+        else:  # the town nearest a mine that is not on record
+            lon, lat = towns[r["countries"][0], r["start"]]
+            facility = {"id": None, "name": None, "location": {"lon": lon, "lat": lat, "accuracy": "town"}, "source": {"dataset": "Natural Earth 10m Populated Places"}}
         at = [facility["location"]["lon"], facility["location"]["lat"]]
         port = ports[r["port"]] if r["port"] else {"name": None, "coordinates": None}
+        if "end" in r:  # a smelter, not a port
+            end = here[r["end"]]
+            port = {"name": end["name"], "coordinates": [end["location"]["lon"], end["location"]["lat"]]}
         rows.append({
             **{k: r[k] for k in ("key", "group", "name_ko", "via_ko", "countries", "commodities")},
             "origin": {"name_ko": r["start_ko"], "rule_ko": r["rule_ko"], "facility_id": facility["id"], "facility": facility["name"], "at": at, "accuracy": facility["location"]["accuracy"], "source": facility["source"]["dataset"]},
             "port": {"id": r["port"], "name": port["name"], "name_ko": r["port_ko"], "at": port["coordinates"]},
             "gauge": None, "line_status": "no_rail", "km": None, "gaps": [], "path": [],
             # The end of a railway route drawn from OpenStreetMap: the page looks it up, so its position is not in this file.
-            **({"legs": legs(r, at, port["coordinates"], graph)} if r["port"] else {"legs": [{"mode": r["mode"], "km": None, "path": [], "to_end_of": r["to_end_of"]}]}),
+            **({"legs": legs(r, at, port["coordinates"], graph)} if port["coordinates"] else {"legs": [{"mode": r["mode"], "km": None, "path": [], "to_end_of": r["to_end_of"]}]}),
         } | inputs["routes"][r["key"]])
     return {
         "schema_version": "resource_rail_v2", "as_of": inputs["as_of"], "groups": GROUPS, "roles": ROLES, "country_names": inputs["country_names"], "note_ko": NOTE,
@@ -119,7 +127,9 @@ def main():
         raise SystemExit("\n".join(bad))
     graph = rivers(json.loads((args.cache / "ne_10m_rivers_lake_centerlines.geojson").read_text(encoding="utf-8"))["features"])
     ports = {p["portid"]: p for c in json.loads((DATA / "resource_ports_v1.json").read_text(encoding="utf-8"))["countries"] for p in c["ports"]}
-    data = build(inputs, graph, ports)
+    places = json.loads((args.cache / "ne_10m_populated_places_simple.geojson").read_text(encoding="utf-8"))["features"]
+    towns = {(f["properties"]["adm0_a3"], f["properties"]["nameascii"]): f["geometry"]["coordinates"][:2] for f in places}
+    data = build(inputs, graph, ports, towns)
     for r in data["routes"]:
         print(r["key"], [(leg["mode"], leg["km"]) for leg in r["legs"]])
     write("haul_v1.json", data, separators=(",", ":"))

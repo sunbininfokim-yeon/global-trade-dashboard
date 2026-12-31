@@ -1,6 +1,8 @@
 {
  "as_of": "2026-12-31",
  "country_names": {
+  "IND": "인도",
+  "JOR": "요르단",
   "IDN": "인도네시아",
   "MNG": "몽골",
   "CHN": "중국",
@@ -198,6 +200,44 @@
     -57.6,
     -19.0
    ]
+  },
+  {
+   "key": "ind-agucha-chanderiya",
+   "group": "haul-in",
+   "name_ko": "람푸라 아구차 → 찬데리야 제련소",
+   "via_ko": "운반 트럭",
+   "countries": [
+    "IND"
+   ],
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "start": "icmm:ICMM08714",
+   "start_ko": "람푸라 아구차 광산",
+   "rule_ko": "정광을 전기 트럭으로 라자스탄의 제련소에 나르는 계약을 맺은 광산. 가는 제련소가 이곳 하나인지는 확인하지 못함",
+   "port": null,
+   "port_ko": "찬데리야 제련소",
+   "mode": "truck",
+   "end": "icmm:ICMM08088"
+  },
+  {
+   "key": "jor-shidiya-aqaba",
+   "group": "haul-jo",
+   "name_ko": "마안(시디야 광산) → 아카바",
+   "via_ko": "트럭. 새 철도는 착공 단계",
+   "countries": [
+    "JOR"
+   ],
+   "commodities": [
+    "phosphate"
+   ],
+   "start": "Ma'an",
+   "start_ko": "마안(시디야 광산 부근)",
+   "rule_ko": "옛 철도가 2018년에 문을 닫아 인광석을 트럭으로 나른다고 보도된 곳. 광산 좌표가 자료에 없어 가까운 도시를 썼음",
+   "port": "port19",
+   "port_ko": "아카바",
+   "mode": "truck"
   }
  ],
  "connect": {
@@ -508,6 +548,54 @@
     "operator",
     "port"
    ]
+  },
+  "ind-agucha-chanderiya": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "힌두스탄 징크",
+     "largest_holder": "베단타",
+     "holder_country": "IND",
+     "share_pct": null,
+     "state_owned": false,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Hindustan Zinc",
+     "source_url": "https://en.wikipedia.org/wiki/Hindustan_Zinc",
+     "verified": false,
+     "note_ko": "베단타가 과반을 갖고 인도 정부가 일부를 가진 것으로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "jor-shidiya-aqaba": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "요르단 인광석 광업(JPMC)",
+     "largest_holder": null,
+     "holder_country": null,
+     "share_pct": null,
+     "state_owned": null,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Jordan Phosphate Mines",
+     "source_url": "https://en.wikipedia.org/wiki/Jordan_Phosphate_Mines",
+     "verified": false,
+     "note_ko": "최대 주주를 확인하지 못했습니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
   }
  },
  "news": {
@@ -794,6 +882,53 @@
     ],
     "routes": [
      "bra-corumba-paraguay"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "energetica-hzl",
+    "title": "hindustan zinc signs six year contract to deploy 30 electric trucks for concentrate transport",
+    "title_from": "url",
+    "title_ko": "힌두스탄 징크, 정광 운반에 전기 트럭 투입",
+    "outlet": "Energetica India",
+    "date": null,
+    "url": "https://www.energetica-india.net/news/hindustan-zinc-signs-six-year-contract-to-deploy-30-electric-trucks-for-concentrate-transport",
+    "summary_ko": "람푸라 아구차 광산의 정광을 전기 트럭으로 제련소에 나르는 계약을 맺었다는 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "zinc",
+     "lead"
+    ],
+    "countries": [
+     "IND"
+    ],
+    "routes": [
+     "ind-agucha-chanderiya"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "rg-jordan-20261020",
+    "title": "Jordan launches US$2.5bn UAE-backed mining railway project",
+    "title_from": "page",
+    "title_ko": "요르단, 인광석·칼륨 철도 착공",
+    "outlet": "Railway Gazette",
+    "date": "2026-10-20",
+    "url": "https://www.railwaygazette.com/jordan/2026/10/20/jordan-breaks-ground-on-uae-backed-2-5bn-freight-railway/",
+    "summary_ko": "시디야 광산과 아카바항을 잇는 새 철도 사업이 시작됐다는 기사입니다.",
+    "topic": "투자·자금",
+    "commodities": [
+     "phosphate"
+    ],
+    "countries": [
+     "JOR"
+    ],
+    "routes": [
+     "jor-shidiya-aqaba"
     ],
     "agency": null,
     "verified": false,
