@@ -54,6 +54,13 @@ AU = {
                                     point=(150.08076, -25.94781), well="SCOTIA 1", well_id="BH001007"),
 }
 
+# ANP field outlines, SIRGAS 2000, which is within a metre of WGS84. A point inside the outline, not a well.
+ANP = "anp_outline"
+BR = {
+    # GEM's point lies in Agulhinha Oeste, a separate field, 5.6 km outside the outline of Agulhinha.
+    "gem-goget:L100000320321": dict(name="Agulhinha Oil and Gas Field (Sergipe, Brazil)", raw=(-36.3012, -10.967), point=(-36.12533, -10.9885), well="AGULHINHA", well_id="4847"),
+}
+
 # Far offshore, so the nearest land is another country's or an Australian territory's, and the location check held them
 # back. Register: point equal to the Western Australian field register. EEZ: point inside Australia's zone (Marine
 # Regions 8323, oceania_supply.json) and NOPIMS lists the field's wells in Commonwealth waters.
@@ -83,7 +90,7 @@ SETTING = {
 
 def apply(f):
     fix, source = FIXES.get(f["id"]), SOURCE
-    for table, key in ((UK, NSTA), (AU, QLD)):
+    for table, key in ((UK, NSTA), (AU, QLD), (BR, ANP)):
         if f["id"] in table:
             fix, source = table[f["id"]], key
     if fix:

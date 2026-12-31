@@ -42,8 +42,8 @@
     const atlas = () => [study, fields].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=11'),
-        import('./resource-monitor-fields.js?v=6')
+        import('./resource-monitor-ccus.js?v=12'),
+        import('./resource-monitor-fields.js?v=7')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
@@ -141,6 +141,7 @@
         sodir_wellbore: '노르웨이 해양청(NLOD)의 발견 시추공',
         nsta_wons: '영국 NSTA 시추공 등록부의',
         qld_bores: '퀸즐랜드 정부 시추공 자료의',
+        anp_outline: '브라질 석유청 등록 경계의',
     };
     // Why a point sits in the human-review queue (audit/geo_check_report.json).
     const REASON_KO = {
