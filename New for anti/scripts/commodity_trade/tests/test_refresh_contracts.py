@@ -51,6 +51,44 @@ class RefreshContracts(unittest.TestCase):
         self.assertEqual(c['USA']['latest_available_month'],'2026-06')
         self.assertEqual(old['energy']['commodities']['crude_oil']['countries']['USA']['points'][0]['value'],200)
 
+    def test_failed_source_preserves_off_board_products(self):
+        # 2026-12-28: JODI's secondary files failed and diesel, LPG, jet fuel and fuel oil vanished (#1592).
+        row=lambda month,value:{'points':[dict(month=month,value=value,unit='KTONS')]}
+        old={'energy':{'commodities':{'crude_oil':{'countries':{}}},'supplemental_commodities':{
+            'gasoil_diesel':{'countries':{'NLD':row('2026-10',5)}},'lpg':{'countries':{'USA':row('2026-09',7),'QAT':row('2026-10',8)}},
+            'coal':{'countries':{'IDN':row('2026-10',9)}}}}}
+        new={'energy':{'commodities':{'crude_oil':{'countries':{}},'coal':{'countries':{}}},
+                       'supplemental_commodities':{'lpg':{'countries':{'USA':row('2026-10',6)}}}}}
+        retained=preserve_monthly(old,new)
+        kept=new['energy']['supplemental_commodities']
+        self.assertEqual(kept['gasoil_diesel']['countries']['NLD']['points'][0]['value'],5)
+        self.assertEqual([p['month'] for p in kept['lpg']['countries']['USA']['points']],['2026-09','2026-10'])
+        self.assertIn(['energy','lpg','QAT'],retained)
+        self.assertIn(['energy','gasoil_diesel','NLD'],retained)
+        self.assertEqual(kept['gasoil_diesel']['countries']['NLD']['refresh_status'],'retained_previous_no_new_observations')
+        # coal has since joined the board: its history follows it there.
+        self.assertIn('IDN',new['energy']['commodities']['coal']['countries'])
+        self.assertNotIn('coal',kept)
+        bare={'energy':{'commodities':{}}}
+        preserve_monthly(old,bare)
+        self.assertEqual(set(bare['energy']['supplemental_commodities']),{'gasoil_diesel','lpg','coal'})
+
+    def test_dropped_download_is_asked_once_more(self):
+        from urllib.error import HTTPError
+        from sources import jodi_oil
+        with patch.object(jodi_oil.time,'sleep') as nap:
+            fetch=MagicMock(side_effect=[ConnectionResetError('reset'),'file'])
+            self.assertEqual(jodi_oil.once_more(fetch,'u'),'file')
+            nap.assert_called_once_with(60)
+            fetch=MagicMock(side_effect=TimeoutError('slow'))
+            with self.assertRaises(TimeoutError):
+                jodi_oil.once_more(fetch,'u')
+            self.assertEqual(fetch.call_count,2)
+            fetch=MagicMock(side_effect=HTTPError('u',403,'no',{},None))
+            with self.assertRaises(HTTPError):
+                jodi_oil.once_more(fetch,'u')
+            self.assertEqual(fetch.call_count,1)
+
     def test_watchdog_distinguishes_attempt_from_success(self):
         now=datetime(2026,10,7,tzinfo=timezone.utc)
         good={'last_attempt_at':now.isoformat(),'status':'completed','scope':'scheduled'}

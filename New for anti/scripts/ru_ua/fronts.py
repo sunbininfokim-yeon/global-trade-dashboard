@@ -47,13 +47,13 @@ def month_end(day):
     return day >= FIRST and (following - date(y, m, d)).days == 1
 
 
-def control(folder, last_year):
+def control(folder, last_year, first_year=int(FIRST[:4])):
     folder.mkdir(parents=True, exist_ok=True)
     tess = fetch(folder, 'gn_UA_tess.geojson', 'https://raw.githubusercontent.com/' + ROOT + 'gn_UA_tess.geojson')
     tiles = {int(f['properties']['geonameid']): shape(f['geometry']).buffer(0)
              for f in json.loads(tess.read_text())['features']}
     days = {}
-    for year in range(int(FIRST[:4]), last_year + 1):
+    for year in range(first_year, last_year + 1):
         name = f'control_latest_{year}.zip'
         archive = fetch(folder, name, 'https://media.githubusercontent.com/media/' + ROOT + name)
         found = read_year(archive, year, month_end)
@@ -72,12 +72,30 @@ def control(folder, last_year):
     return frames, grey
 
 
-def update(folder, last_year):
+def size(polygons):
+    """Planar area in square degrees; only the ratio of two frames is used."""
+    return sum(g.Polygon(rings[0], rings[1:]).area for rings in polygons)
+
+
+def update(folder, last_year, first_year=None):
+    """first_year: reread from here and keep the stored month-ends of earlier years."""
     out = DATA / 'ru_ua_map_v1.json'
     data = json.loads(out.read_text())
-    frames, grey = control(folder, last_year)
-    if data.get('frontSource') == 'VIINA' and max(frames) < max(data['frames']):
-        raise ValueError('refusing older VIINA release')
+    ours = data.get('frontSource') == 'VIINA'
+    if not ours or first_year is None:
+        first_year = int(FIRST[:4])
+    frames, grey = control(folder, last_year, first_year)
+    if ours:
+        before = max(data['frames'])
+        if max(frames) < before:
+            raise ValueError('refusing older VIINA release')
+        # The line moves well under 1% a week; more means a broken release, so a person looks.
+        change = size(frames[max(frames)]) / size(data['frames'][before]) - 1
+        if abs(change) > .05:
+            raise ValueError(f'controlled area changed {change:+.1%} since {before}')
+        for old, new in ((data['frames'], frames), (data['grey'], grey)):
+            new.update({day: v for day, v in old.items() if int(day[:4]) < first_year})
+        frames, grey = dict(sorted(frames.items())), dict(sorted(grey.items()))
     data.update(frames=frames, grey=grey, frontSource='VIINA', frontNotice=NOTICE)
     pending = out.with_suffix('.json.pending')
     pending.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')

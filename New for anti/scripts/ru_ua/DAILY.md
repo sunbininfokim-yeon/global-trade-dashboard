@@ -9,6 +9,7 @@
 - 검색을 완료한 경우에만 asOf를 한국 기준 검토일로 갱신한다. 부분 실패 시 남은 범위를 보고하고 마지막 전체 검토일은 유지한다. 정정·추가 시 이전 caseId를 재사용한다. 날짜는 자료 실제 기준을 따른다.
 
 ## 지도와 검증
+- 전선과 세 출처 비교는 `.github/workflows/ru_ua_front_daily.yml`이 매일 18시 41분(한국 시각)에 `daily.py --site`로 갱신한다. 최신 해 파일만 받고, 지난번보다 점령 면적이 5% 넘게 바뀌면 올리지 않는다. 뉴스는 자동으로 바꾸지 않는다.
 - 전선은 VIINA 종합 판정(ODbL)만 쓴다. DeepState API와 cyterat 보관본은 재배포 조건 때문에 받거나 저장하지 않는다. 링크만 둔다.
 - python3 -B scripts/ru_ua/daily.py 실행. 뉴스 검토는 위 절차가 담당하고 스크립트는 지도 다운로드 및 재계산, 검사, 로컬 HTML 교체를 수행한다. 네트워크 제한 시 승인된 실행 경로로 재시도한다. 매번 새 원자료를 받아 전선 비교는 동일 날짜 세 자료의 완전성을 검사한다. 자료가 그대로면 관측일을 바꾸지 않는다. 연초에 새 파일이 없으면 전년도 최신 자료를 유지한다.
 - Python 환경이 사라진 경우 python3 -m pip install --target "$HOME/Documents/.ru-ua-runtime/libs" --only-binary=:all: 'shapely>=2,<3' numpy 로 복구한다. 지도 오류는 출처별로 분리하고 검증된 자료를 유지한다. 뉴스만 재출력할 때는 python3 -B scripts/ru_ua/daily.py --export-only 를 사용한다.

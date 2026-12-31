@@ -66,7 +66,8 @@ class FullRefreshGateTests(unittest.TestCase):
             for country in block['countries'].values():
                 self.assertIn('series_quality', country)
                 for point in country['points']:
-                    self.assertEqual(point['normalized']['unit'], 'kg', cid)
+                    # History kept from the committed file has a few volume-only (KBBL) rows.
+                    self.assertEqual(point['normalized']['unit'], None if point['unit'] == 'KBBL' else 'kg', cid)
 
     def test_fresh_build_passes_release_gate(self):
         self.build()

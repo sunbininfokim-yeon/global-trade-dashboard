@@ -1,0 +1,45 @@
+name: Russia-Ukraine front refresh
+
+# Redraws the front and the three-source comparison from VIINA (ODbL), one
+# 40 MB file a day. Damage and repair news is reviewed by a person
+# (scripts/ru_ua/DAILY.md) and is not touched here.
+on:
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ru-ua-front
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Refresh and check the maps
+        working-directory: New for anti
+        run: |
+          python3 -m pip install --quiet 'shapely>=2,<3' numpy
+          python3 -B -m unittest discover -s scripts/ru_ua
+          python3 -B scripts/ru_ua/daily.py --site
+          node --test js/elections/tests/ru-ua.test.mjs
+      - name: Publish
+        run: |
+          git add -- 'New for anti/public/data/ru_ua_map_v1.json' 'New for anti/public/data/ru_ua_compare_v1.json'
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh Russia-Ukraine front'
+          bash "$GITHUB_WORKSPACE/tools/ops/git_push_retry.sh"

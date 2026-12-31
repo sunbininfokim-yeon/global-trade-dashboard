@@ -69,7 +69,7 @@ def latest_month(points: list[dict]) -> str | None:
 def build_energy(cache: Path) -> dict:
     jodi = jodi_oil.load_export_series(cache_dir=cache, years=[2025, 2026])
     try:
-        gas = jodi_gas.load_lng_export_series(cache_dir=cache)
+        gas = jodi_oil.once_more(lambda: jodi_gas.load_lng_export_series(cache_dir=cache))
     except Exception as exc:
         gas = {"available": False, "reason": f"JODI-Gas retrieval failed: {exc}", "series": {"lng": {}}}
     # merge gas lng series into oil bundle shape
@@ -134,6 +134,7 @@ def build_energy(cache: Path) -> dict:
                 "available": gas.get("available"),
                 "url": gas.get("source_url"),
                 "download": gas.get("download"),
+                "reason": gas.get("reason"),
                 "note_ko": gas.get("note_ko"),
             },
         },

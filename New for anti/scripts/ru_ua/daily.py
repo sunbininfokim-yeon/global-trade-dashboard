@@ -3,6 +3,7 @@ import argparse
 from datetime import date
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -40,7 +41,12 @@ def compare_latest(folder):
     download('https://raw.githubusercontent.com/'+root+'gn_UA_tess.geojson',folder/'gn_UA_tess.geojson')
     for y in sorted({year,int(prior['day'][:4])},reverse=True):
         try:
-            download('https://media.githubusercontent.com/media/'+root+f'control_latest_{y}.zip',folder/'ctrl.zip')
+            # front() has usually just fetched this file.
+            same = folder/'fronts'/f'control_latest_{y}.zip'
+            if same.exists():
+                shutil.copyfile(same,folder/'ctrl.zip')
+            else:
+                download('https://media.githubusercontent.com/media/'+root+f'control_latest_{y}.zip',folder/'ctrl.zip')
             out = folder/'new.json'
             compare.build(folder,y,out)
             d = read(out)
@@ -52,7 +58,9 @@ def compare_latest(folder):
                 low,major,high = stats['agreement']
                 if not (0<=low<=major<=high<=100 and all(low<=s<=high for s in stats['shares']) and 85<stats['coverage']<101):
                     raise ValueError('Invalid spatial comparison')
-            atomic(file('compare'),out.read_text())
+            # The access date alone is not news; keep the file so nothing is committed or deployed.
+            if any(d[k]!=prior.get(k) for k in d if k!='accessed'):
+                atomic(file('compare'),out.read_text())
             return
         except Exception as err:
             if y==int(prior['day'][:4]):
@@ -62,11 +70,11 @@ def compare_latest(folder):
 
 def front(folder):
     import fronts
-    # Past years no longer change, but the file is small enough to refetch.
+    # Past years no longer change; each is a 40 MB file, so only the current one is fetched.
     last = int(max(read(file('map'))['frames'])[:4])
     for y in sorted({date.today().year, last}, reverse=True):
         try:
-            return fronts.update(folder/'fronts', y)
+            return fronts.update(folder/'fronts', y, last)
         except Exception as err:
             if y == last:
                 raise
@@ -86,6 +94,7 @@ mountStudy(document.querySelector('main'), ['''+data+''']);
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--export-only',action='store_true')
+    parser.add_argument('--site',action='store_true',help='refresh the two maps for the site; no local HTML')
     args=parser.parse_args()
     failed=[]
     if not args.export_only:
@@ -95,6 +104,10 @@ if __name__=='__main__':
                     task(Path(tmp))
                 except Exception as e:
                     failed.append(f'{task.__name__}: {e}')
+    if args.site:
+        for line in failed:
+            print('::warning::kept the last verified data —',line)
+        sys.exit(len(failed)==2)
     publish()
     if failed:
         sys.exit('Last verified data retained for '+str(failed))
