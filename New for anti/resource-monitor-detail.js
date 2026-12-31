@@ -1193,7 +1193,7 @@
             title ||= '한국 재항 벌크선';
             const cargo=[['fuel','연료(석탄 등)'],['ore','광석·슬래그'],['grain','곡물·사료'],['other','기타·미기재']]
                 .filter(([k])=>r.cargo?.[k]).map(([k,name])=>name+' '+esc(r.cargo[k])+'척');
-            body='해양수산부 PORT-MIS · 외항 벌크선 1만 GT 이상'+(r.reported?' · 입출항 신고 시각 기준':'')+'<br>재항 '+esc(r.stock)+'척 중 정박지 '+esc(r.waiting)+'척'+
+            body='해양수산부 PORT-MIS · 외항 벌크선 1만 GT 이상'+'<br>재항 '+esc(r.stock)+'척 중 정박지 '+esc(r.waiting)+'척'+
                 (cargo.length?'<br>신고 화물 · '+cargo.join(' / '):'')+
                 (r.stay!=null?'<br>최근 30일 출항선의 입항~출항 중앙값 '+esc(r.stay)+'일 ('+esc(r.stays)+'척)':'')+
                 '<br>정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다.';

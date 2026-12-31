@@ -35,10 +35,11 @@ PORTS = {
     "port1338": ["820"],  # Ulsan
     "port2455": ["204"],  # Okgye: none or one ship on most days, so counted but not graded.
 }
-# The ships-in-port list is empty for Gwangyang. Its anchored ships are listed under Yeosu
-# and Yeocheon, so they are matched to Gwangyang calls; the total comes from reported times.
+# The ships-in-port list is empty for Gwangyang (622). Its ships are on the list of
+# Yeocheon (621) as arrivals from another domestic port, so they are matched by ship to the
+# calls reported to Gwangyang.
 GWANGYANG = "port432"
-GWANGYANG_ANCHORAGE = ["620", "621"]
+YEOCHEON = "621"
 BULK = "산물선(벌크선)"
 BULK_CODE = "21"
 TONNAGE = 10000  # Gross tonnage. Leaves out coasters.
@@ -95,7 +96,7 @@ def call_list(code, begin, end, tries=4):
     return rows
 
 
-def in_port(code, today):
+def in_port(code, today, domestic=False):
     """Bulk carriers in port now: ship -> whether it is at anchor."""
     form = dict(
         prtAgCd=code,
@@ -111,7 +112,7 @@ def in_port(code, today):
         r["vsslInnb"]: (r["fcltyCd"] or "")[:1] == "W"  # PORT-MIS's own mark of an anchorage.
         for r in ask(IN_PORT, form)
         if r["vsslKndNm"] == BULK
-        and r["ibobprtSe"] == "외항입항"
+        and (domestic or r["ibobprtSe"] == "외항입항")
         and (r["grtg"] or 0) >= TONNAGE
     }
 
@@ -145,11 +146,8 @@ def present(found, at):
 
 
 def summarise(found, listed, now):
-    """`listed` is the ships-in-port list, or None where the port has none."""
-    reported = present(found, now)
-    ships = reported if listed is None else listed
-    cargo = Counter(reported.get(ship, "other") for ship in ships)
-    # Later calls overwrite earlier ones, so a ship keeps the cargo of its latest call.
+    latest = {ship: cargo for _, _, cargo, ship in sorted(found, key=lambda c: c[0])}
+    cargo = Counter(latest.get(ship, "other") for ship in listed)
     stays = [
         (leave - entry).total_seconds() / 86400
         for entry, leave, _, _ in found
@@ -159,11 +157,11 @@ def summarise(found, listed, now):
         kind="portmis",
         url=HOME,
         observed=now.isoformat(),
-        stock=len(ships),
+        stock=len(listed),
+        waiting=sum(listed.values()),
         cargo=dict(cargo),
         stay=round(median(stays), 1) if len(stays) >= 5 else None,
         stays=len(stays),
-        reported=listed is None,
     )
 
 
@@ -173,18 +171,17 @@ def port(pid, codes, today, now):
         found += calls(call_list(code, today - timedelta(days=LOOKBACK), today))
         time.sleep(2)
     listed = {}
-    for code in GWANGYANG_ANCHORAGE if pid == GWANGYANG else codes:
-        listed.update(in_port(code, today))
-        time.sleep(2)
     if pid == GWANGYANG:
-        if not found:
-            raise ValueError("empty call list")
-        bound = present(found, now)
-        waiting = sum(anchor and ship in bound for ship, anchor in listed.items())
-        return dict(summarise(found, None, now), waiting=waiting)
+        called = {call[3] for call in found}
+        nearby = in_port(YEOCHEON, today, domestic=True)
+        listed = {ship: anchor for ship, anchor in nearby.items() if ship in called}
+    else:
+        for code in codes:
+            listed.update(in_port(code, today))
+            time.sleep(2)
     if not listed and present(found, now):
         raise ValueError("empty ships-in-port list")
-    return dict(summarise(found, listed, now), waiting=sum(listed.values()))
+    return summarise(found, listed, now)
 
 
 def korea(now, wanted=None, budget=200):

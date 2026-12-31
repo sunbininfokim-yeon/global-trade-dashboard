@@ -30,7 +30,7 @@ class KoreaTest(unittest.TestCase):
             return rows
 
         with patch.object(k, "call_list", call_list), patch.object(
-            k, "in_port", lambda code, today: listed.get(code, {})
+            k, "in_port", lambda code, today, domestic=False: listed.get(code, {})
         ), patch.object(k.time, "sleep"):
             return k.korea(NOW, wanted)
 
@@ -43,22 +43,19 @@ class KoreaTest(unittest.TestCase):
         ]
         out = self.ports(rows, {"030": {"A": False, "B": True, "C": False}}, {"port494"})["port494"]
         self.assertEqual((out["stock"], out["waiting"]), (3, 1))
-        self.assertEqual(out["cargo"], {"fuel": 1, "ore": 1, "other": 1})
-        self.assertFalse(out["reported"])
+        self.assertEqual(out["cargo"], {"fuel": 2, "ore": 1})
         self.assertNotIn("vsslInnb", json.dumps(out))
 
-    def test_gwangyang_uses_reported_times_and_nearby_anchorages(self):
+    def test_gwangyang_ships_are_matched_on_the_yeocheon_list(self):
         rows = [
-            call("A", "202612251200", "202701051200"),
-            call("B", "202612281200", "202701051200"),
-            call("C", "202612201200", "202612311200"),  # Left half an hour ago.
-            call("D", "202612311700", "202701101200"),  # Not here yet.
-            call("E", "202612281200", "202701051200", grtg=9999),
-            call("F", "202601011200", None),  # Left open for a year.
+            call("A", "202612251200", "202701051200", cargo="광,슬랙,회"),
+            call("B", "202612311400", "202701051200"),  # Berth planned for later, at anchor now.
+            call("C", "202612281200", "202701051200"),  # Not on the list.
         ]
-        listed = {"620": {"B": True, "X": True}, "621": {"D": True, "A": False}}
+        listed = {"621": {"A": False, "B": True, "X": True}, "622": {}}
         out = self.ports(rows, listed, {"port432"})["port432"]
-        self.assertEqual((out["stock"], out["waiting"], out["reported"]), (2, 1, True))
+        self.assertEqual((out["stock"], out["waiting"]), (2, 1))
+        self.assertEqual(out["cargo"], {"ore": 1, "fuel": 1})
 
     def test_stay_uses_past_departures_only(self):
         rows = [call(str(n), "202612201200", f"2026122{n}1200") for n in range(2, 7)]
@@ -86,6 +83,7 @@ class KoreaTest(unittest.TestCase):
         ]
         with answer(rows):
             self.assertEqual(k.in_port("031", date(2026, 12, 31)), {"A": True, "D": False})
+            self.assertIn("C", k.in_port("621", date(2026, 12, 31), domestic=True))
         with answer(rows[:2]), self.assertRaises(ValueError):
             k.in_port("031", date(2026, 12, 31))
         with answer([call("A", "202612251200", None, vsslKindNm="모래운반선")]), self.assertRaises(ValueError):
