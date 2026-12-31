@@ -10,7 +10,9 @@ begin
   n := lobby_commit_batch('fara:document',owner,'[{"record_id":"fara:document:transaction-fixture","source":"fara","kind":"document","source_url":"https://efile.fara.gov/docs/fixture.pdf","raw_payload":{},"payload_hash":"fixture-v1","text_state":"pending","country_codes":[],"related_countries":[],"topics":[]}]','{"after":"a"}',1,false);
   n := lobby_commit_batch('fara:document',owner,'[{"record_id":"fara:document:transaction-fixture","source":"fara","kind":"document","source_url":"https://efile.fara.gov/docs/fixture.pdf","raw_payload":{},"payload_hash":"fixture-v1","text_state":"pending","country_codes":[],"related_countries":[],"topics":[]}]','{"after":"a"}',1,false);
   if (select count(*) from lobby_records where record_id='fara:document:transaction-fixture')<>1 then raise exception 'replay duplicated record'; end if;
-  if (select count(*) from lobby_record_versions where record_id='fara:document:transaction-fixture')<>1 then raise exception 'replay duplicated revision'; end if;
+  if (select count(*) from lobby_record_versions where record_id='fara:document:transaction-fixture')<>0 then raise exception 'current payload copied to revisions'; end if;
+  n := lobby_commit_batch('fara:document',owner,'[{"record_id":"fara:document:transaction-fixture","source":"fara","kind":"document","source_url":"https://efile.fara.gov/docs/fixture.pdf","raw_payload":{"changed":true},"payload_hash":"fixture-v1b","text_state":"pending","country_codes":[],"related_countries":[],"topics":[]}]','{"after":"a"}',1,false);
+  if (select array_agg(payload_hash) from lobby_record_versions where record_id='fara:document:transaction-fixture') is distinct from array['fixture-v1'] then raise exception 'superseded payload not kept'; end if;
   begin
     n:=lobby_commit_batch('fara:document',owner,'[{"record_id":"fara:document:must-rollback","source":"fara","kind":"document","source_url":"https://efile.fara.gov/docs/fixture.pdf","raw_payload":{},"payload_hash":"fixture-v2","text_state":"pending"},{"record_id":"bad","source":"lda"}]','{"after":"b"}',1,false);
     raise exception 'invalid batch accepted';
