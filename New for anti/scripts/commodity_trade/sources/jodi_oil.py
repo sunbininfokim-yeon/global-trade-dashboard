@@ -10,9 +10,11 @@ import csv
 import io
 import math
 import json
+import time
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 JODI_BASE = "https://www.jodidata.org"
@@ -90,6 +92,20 @@ def _fetch(url: str, cache_dir: Path, timeout: int = 120) -> Path:
     return dest
 
 
+RETRY_SECONDS = 60
+
+
+def once_more(fetch, *args):
+    """Ask again once, a minute later, when the connection dropped or the server was busy."""
+    try:
+        return fetch(*args)
+    except OSError as exc:
+        if isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
+            raise
+        time.sleep(RETRY_SECONDS)
+        return fetch(*args)
+
+
 def _parse_value(raw: str) -> float | None:
     if raw is None:
         return None
@@ -124,7 +140,7 @@ def load_export_series(
             if not url:
                 continue
             try:
-                path = _fetch(url, cache_dir)
+                path = once_more(_fetch, url, cache_dir)
             except Exception as exc:
                 files_used.append({"url": url, "error": str(exc)})
                 continue
