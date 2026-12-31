@@ -24,6 +24,7 @@ from pathlib import Path
 
 from shapely.geometry import LineString
 
+from rail_gauge import SOURCE as GAUGE_SOURCE, gauge
 from rail_russia import DATA, GAP_KM, PLACES, RAIL, RELEASE, TOLERANCE, component, km, length, nearest, shortest, source, trim
 
 OUT = DATA / "resource_rail"
@@ -192,7 +193,7 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
             **{k: r[k] for k in ("key", "group", "name_ko", "via_ko", "countries", "commodities")},
             "origin": {"name_ko": r["start_ko"], "rule_ko": r["rule_ko"], **origin},
             "port": {"id": r["port"], "name": port["name"], "name_ko": r["port_ko"], "at": port["coordinates"]},
-            "line_status": "no_track", "km": None, "gaps": [], "path": [],
+            "gauge": gauge(r["key"]), "line_status": "no_track", "km": None, "gaps": [], "path": [],
         }
         if not r.get("no_track"):
             path, gaps = draw(graph, r, at, port["coordinates"], near)
@@ -208,14 +209,14 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
             "dataset": "Natural Earth 10m Railroads", "release": RELEASE, "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/",
             "license": "퍼블릭 도메인", "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
         },
-        "port_source": "IMF PortWatch",
+        "port_source": "IMF PortWatch", "gauge_source": GAUGE_SOURCE,
         "routes": routes,
     }
 
 
 # Lines under another licence, in a file of their own (rail_osm.py).
-TRACKS = {"asia_oceania": "china_osm_tracks_v1.json"}
-REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도"}
+TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia"}.items()}
+REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도"}
 
 
 def index(published):
