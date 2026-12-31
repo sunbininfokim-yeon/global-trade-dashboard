@@ -47,7 +47,7 @@
     "palm_oil",
     "ferroalloys"
    ],
-   "match": "Danantara|export platform|single[- ]gate|export rules|ekspor SDA",
+   "match": "(?=.*Danantara)(?=.*(?:coal|batu ?bara|palm|sawit|\\bCPO\\b|ferro|ekspor|export|komoditas|commodit))|export platform|single[- ]gate|export rules|ekspor SDA",
    "example": "Palm oil, nickel groups push back on Indonesia’s export platform fees",
    "source": "https://gulfnews.com/amp/story/business%2Fmarkets%2Findonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift-1.500569090"
   },
@@ -547,7 +547,7 @@
     "thermal_coal",
     "met_coal"
    ],
-   "match": "(?!.*(?:пассажир|билет|купе|плацкарт))(?:(?=.*(?:РЖД|ж/д|железнодорожн|железных дорог|\\bRZD\\b))(?=.*(?:тариф|надбавк|скидк|индексац|груз|вагон|перевалк|\\bпорт|\\bуг(?:оль|л)|freight|\\bcoal\\b))|(?=.*(?:\\bcoal\\b|\\bуг(?:оль|л)))(?=.*(?:\\brail|\\bports?\\b|тариф|скидк|\\bпорт)))",
+   "match": "^(?!.*(?:Таджик|Казахстан|Узбек|Турци|Армени|Киргиз|Монгол|пассажир|билет|купе|плацкарт))(?:(?=.*(?:РЖД|ж/д|железнодорожн|железн\\w+ дорог|\\bRZD\\b))(?=.*(?:тариф|надбавк|скидк|индексац|груз|вагон|перевалк|\\bпорт|\\bуг(?:оль|л)|freight|\\bcoal\\b))|(?=.*(?:\\bcoal\\b|\\bуг(?:оль|л)))(?=.*(?:\\brail|\\bports?\\b|тариф|скидк|\\bпорт)))",
    "example": "РЖД ввели скидки на перевозку грузов по МТК «Север – Юг»",
    "source": "https://1prime.ru/20261230/fas-876501874.html"
   },
@@ -629,9 +629,10 @@
     "steel_stainless",
     "steel_semi"
    ],
-   "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?|anthracite)\\b)",
+   "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\b(?:Trump|U\\.?S\\.?|Washington|Section 232)\\b)(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?)\\b)(?=.*\\bimports?\\b)",
    "example": "Trump updates Section 232 tariffs on steel, aluminum and copper imports",
-   "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/"
+   "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/",
+   "anywhere": true
   },
   {
    "id": "eu-trade",

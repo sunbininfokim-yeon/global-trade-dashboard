@@ -86,6 +86,11 @@ def compile_terms(terms: Sequence[str]) -> List[re.Pattern[str]]:
             continue
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .'\-/]*", term):
             out.append(re.compile(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", re.I))
+        elif re.match(r"[а-яё]", term, re.I):
+            # Russian aliases are stems, so only the front is anchored; three letters or
+            # fewer must be the whole word ("рис" is in "риски" and "Христовым").
+            tail = r"(?![а-яё])" if len(term) <= 3 else ""
+            out.append(re.compile(rf"(?<![а-яё]){re.escape(term)}{tail}", re.I))
         else:
             # IGNORECASE matters beyond Latin script: "Việt Nam", "Thái Lan"
             # and "Нефть" are capitalized in headlines, the aliases are not.
