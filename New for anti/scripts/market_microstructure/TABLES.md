@@ -1,4 +1,4 @@
-# Market microstructure tables — 2026-12-29
+# Market microstructure tables — 2026-12-30
 
 공개 상품 AUM·거래대금 기반 추정. 증권사 고객 레버리지 공시가 아님. 투자 권유 아님.
 
@@ -14,11 +14,11 @@
 
 | metric | value | source | quality |
 |--------|------:|--------|---------|
-| Conc_top2 (005930+000660) % | 43.7223 | KRX OpenAPI sto/stk_bydd_trd basDd=20261229 | observed |
-| Conc_top5 % | 50.6437 | KRX OpenAPI sto/stk_bydd_trd basDd=20261229 | observed |
-| Conc_top10 % | 57.9073 | KRX OpenAPI sto/stk_bydd_trd basDd=20261229 | observed |
+| Conc_top2 (005930+000660) % | 43.0375 | KRX OpenAPI sto/stk_bydd_trd basDd=20261230 | observed |
+| Conc_top5 % | 49.9609 | KRX OpenAPI sto/stk_bydd_trd basDd=20261230 | observed |
+| Conc_top10 % | 57.379 | KRX OpenAPI sto/stk_bydd_trd basDd=20261230 | observed |
 | Top5 tickers | 005930, 000660, 005935, 402340, 373220 | | |
-| Top10 tickers | 005930, 000660, 005935, 402340, 373220, 207940, 009150, 005380, 032830, 068270 | | |
+| Top10 tickers | 005930, 000660, 005935, 402340, 373220, 207940, 005380, 009150, 032830, 068270 | | |
 
 Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30 보관이어도 분모는 전종목 합; Top10은 시총 정렬로 확정.
 
@@ -26,30 +26,30 @@ Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30
 
 | actor | net_krw | scope | quality |
 |-------|--------:|-------|---------|
-| foreign | -708723565100 | covered_underlyings_spot | estimated |
-| retail | 889501359400 | covered_underlyings_spot | estimated |
-| institution | -156244769100 | covered_underlyings_spot | estimated |
+| foreign | -273833949600 | covered_underlyings_spot | estimated |
+| retail | 1118005400300 | covered_underlyings_spot | estimated |
+| institution | -870229013200 | covered_underlyings_spot | estimated |
 
 ## 3. Leveraged ETF AUM (paper: leverage reset)
 
 | metric | KRW | USD | source | quality |
 |--------|----:|----:|--------|---------|
-| total levered ETF AUM | 17,934,350,885,783 | 12,810,250,632.70 | KRX OpenAPI etp/etf_bydd_trd names 레버리지|인버스 basDd=20261229 | observed |
-| KR single-stock LETF AUM (listed) | 2,675,752,347,664 | 1,911,251,676.90 | sum products | observed |
+| total levered ETF AUM | 0 | 0.00 | KRX OpenAPI etp/etf_bydd_trd names 레버리지|인버스 basDd=20261230 | partial |
+| KR single-stock LETF AUM (listed) | 0 | 0.00 | sum products | partial |
 
 ## 4. Stock LETF turnover & leverage exposure
 
 | ticker | LETF AUM | ADV spot | LETF turnover / ADV | lev_exposure % free float | short_ratio % |
 |--------|---------:|---------:|--------------------:|--------------------------:|--------------:|
-| 000660 | 1,583,888,299,638 | 2,515,640,808,500 | 0.0797 | 0.538 | None |
-| 005930 | 1,091,864,048,026 | 2,573,935,004,250 | 0.0273 | 0.2946 | None |
+| 000660 | — | 1,733,023,851,000 | 0.0814 | None | None |
+| 005930 | — | 1,945,185,208,350 | 0.0219 | None | None |
 
 ## 4b. Flow tangle (수급이 어떻게 꼬였는지)
 
 | ticker | day_R | wag_the_dog | long_aum% | inv_aum% | inv_tv% | retail_net | foreign_net | realized IR% |
 |--------|------:|:-----------:|----------:|---------:|--------:|-----------:|------------:|-------------:|
-| 000660 | 0.0203 | mid | 94.5 | 5.5 | 42.3 | 523202342000 | -339290250000 | 2.8348 |
-| 005930 | 0.0134 | low | 98.6 | 1.4 | 7.0 | 366299017400 | -369433315100 | 1.1694 |
+| 000660 | -0.0285 | mid | None | None | 42.6 | 427516772000 | 5364852000 | None |
+| 005930 | -0.0276 | low | None | None | 9.9 | 690488628300 | -279198801600 | None |
 
 해석 힌트: `wag_the_dog=high`면 LETF 거래가 현물을 잠식. 인버스 거래비중(`inv_tv%`)이 AUM 비중보다 크면 하락일에 리밸런싱 압력이 비대칭.
 
@@ -57,22 +57,22 @@ Conc_topN = Σ(시총 TopN) / KOSPI 전체시총 ×100. constituent 표는 Top30
 
 | underlying | product | L | AUM | trading_value | structure |
 |------------|---------|--:|----:|--------------:|-----------|
-| 000660 | 0193T0 KODEX SK하이닉스단일종목레버리지 | 2.0 | 899,044,199,191 | 84,869,549,886 | cash |
-| 000660 | 0195S0 TIGER SK하이닉스단일종목레버리지 | 2.0 | 535,474,556,519 | 29,788,986,927 | cash |
-| 000660 | 0194T0 ACE SK하이닉스단일종목레버리지 | 2.0 | 19,526,914,795 | 215,155,935 | cash |
-| 000660 | 0192L0 RISE SK하이닉스단일종목레버리지 | 2.0 | 14,182,831,122 | 190,820,250 | cash |
-| 000660 | 0197W0 SOL SK하이닉스단일종목레버리지 | 2.0 | 17,358,556,604 | 336,154,445 | cash |
-| 000660 | 0194R0 KIWOOM SK하이닉스선물단일종목레버리지 | 2.0 | 3,659,745,571 | 37,838,470 | futures |
-| 000660 | 0198D0 1Q SK하이닉스선물단일종목레버리지 | 2.0 | 8,343,518,492 | 250,899,515 | futures |
-| 000660 | 0197X0 SOL SK하이닉스선물단일종목인버스2X | -2.0 | 86,297,977,344 | 84,726,623,613 | futures |
-| 005930 | 0193W0 KODEX 삼성전자단일종목레버리지 | 2.0 | 667,206,378,889 | 37,423,770,764 | cash |
-| 005930 | 0195R0 TIGER 삼성전자단일종목레버리지 | 2.0 | 361,224,613,299 | 27,076,245,635 | cash |
-| 005930 | 0194M0 ACE 삼성전자단일종목레버리지 | 2.0 | 20,197,978,688 | 744,979,100 | cash |
-| 005930 | 0192M0 RISE 삼성전자단일종목레버리지 | 2.0 | 11,816,552,037 | 40,746,475 | cash |
-| 005930 | 0193K0 PLUS 삼성전자단일종목레버리지 | 2.0 | 6,186,249,487 | 51,218,695 | cash |
-| 005930 | 0194N0 KIWOOM 삼성전자선물단일종목레버리지 | 2.0 | 3,483,868,466 | 97,228,990 | futures |
-| 005930 | 0198B0 1Q 삼성전자선물단일종목레버리지 | 2.0 | 6,108,785,598 | 5,710,945 | futures |
-| 005930 | 0193L0 PLUS 삼성전자선물단일종목인버스2X | -2.0 | 15,639,621,562 | 4,925,028,510 | futures |
+| 000660 | 0193T0 KODEX SK하이닉스단일종목레버리지 | 2.0 | — | 58,389,998,583 | cash |
+| 000660 | 0195S0 TIGER SK하이닉스단일종목레버리지 | 2.0 | — | 21,454,308,079 | cash |
+| 000660 | 0194T0 ACE SK하이닉스단일종목레버리지 | 2.0 | — | 116,195,305 | cash |
+| 000660 | 0192L0 RISE SK하이닉스단일종목레버리지 | 2.0 | — | 372,577,885 | cash |
+| 000660 | 0197W0 SOL SK하이닉스단일종목레버리지 | 2.0 | — | 513,981,455 | cash |
+| 000660 | 0194R0 KIWOOM SK하이닉스선물단일종목레버리지 | 2.0 | — | 77,950,205 | futures |
+| 000660 | 0198D0 1Q SK하이닉스선물단일종목레버리지 | 2.0 | — | 65,385,800 | futures |
+| 000660 | 0197X0 SOL SK하이닉스선물단일종목인버스2X | -2.0 | — | 60,034,607,078 | futures |
+| 005930 | 0193W0 KODEX 삼성전자단일종목레버리지 | 2.0 | — | 26,369,830,112 | cash |
+| 005930 | 0195R0 TIGER 삼성전자단일종목레버리지 | 2.0 | — | 11,673,154,647 | cash |
+| 005930 | 0194M0 ACE 삼성전자단일종목레버리지 | 2.0 | — | 88,397,195 | cash |
+| 005930 | 0192M0 RISE 삼성전자단일종목레버리지 | 2.0 | — | 165,534,945 | cash |
+| 005930 | 0193K0 PLUS 삼성전자단일종목레버리지 | 2.0 | — | 25,089,925 | cash |
+| 005930 | 0194N0 KIWOOM 삼성전자선물단일종목레버리지 | 2.0 | — | 70,924,730 | futures |
+| 005930 | 0198B0 1Q 삼성전자선물단일종목레버리지 | 2.0 | — | 21,838,835 | futures |
+| 005930 | 0193L0 PLUS 삼성전자선물단일종목인버스2X | -2.0 | — | 4,199,942,000 | futures |
 
 ## 4d. Global leverage stack (HK + crypto, venue-separated)
 
@@ -80,11 +80,11 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | venue | metric | USD |
 |-------|--------|----:|
-| KR single-stock LETF | notional AUM×\|L\| | 3822503353.81 |
+| KR single-stock LETF | notional AUM×\|L\| | 0 |
 | HK CSOP swap LETF | notional AUM×\|L\| | None |
 | Crypto Binance perps | OI notional | None |
 | Crypto Binance perps | 24h quote volume | 0.0 |
-| Stack (KR+HK+crypto OI) | sum (reference only) | 166190376049.81 |
+| Stack (KR+HK+crypto OI) | sum (reference only) | 162367872696.0 |
 
 | underlying | HK notional USD | Crypto OI USD | HK/spot ADV | Crypto OI/spot ADV |
 |------------|----------------:|--------------:|------------:|-------------------:|
@@ -109,22 +109,14 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | ticker | R | TR_abs | IR % | band |
 |--------|--:|-------:|-----:|------|
-| 000660 | -0.05 | 175,648,425,433 | 6.9823 | watch |
-| 000660 | -0.1 | 351,296,850,865 | 13.9645 | high |
-| 000660 | 0.05 | 175,648,425,433 | 6.9823 | watch |
-| 000660 | 0.0203 | 71,313,260,726 | 2.8348 | low |
-| 005930 | -0.05 | 112,314,329,115 | 4.3635 | watch |
-| 005930 | -0.1 | 224,628,658,230 | 8.7271 | watch |
-| 005930 | 0.05 | 112,314,329,115 | 4.3635 | watch |
-| 005930 | 0.0134 | 30,100,240,203 | 1.1694 | low |
 
 ## 6. Paper calibration
 
 | field | paper_anchor | model_value | delta_pct | quality |
 |-------|-------------:|------------:|----------:|---------|
-| levered_etf_aum_usd | 26000000000.0 | 12810250632.7 | -50.73 | observed |
-| leverage_exposure_pct_aum_over_ff | 2.1 | 0.5572 | -73.47 | estimated |
-| leverage_exposure_pct_notional | None | 0.4024 |  | estimated |
+| levered_etf_aum_usd | 26000000000.0 | 0.0 | -100.00 | partial |
+| leverage_exposure_pct_aum_over_ff | 2.1 | 0.0 | -100.00 | estimated |
+| leverage_exposure_pct_notional | None | None |  | estimated |
 
 ## 7. Deposit & credit (Naver / FreeSIS-style)
 
@@ -132,17 +124,17 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | metric | 억원 | as_of | quality |
 |--------|-----:|-------|---------|
-| 고객예탁금 | 820497.0 | 2026-11-24 | carried_forward |
-| 신용잔고 | 258777.46 | 2026-11-24 | carried_forward |
-| 신용/예탁금 % | 31.539 |  |  |
+| 고객예탁금 | 893266.4 | 2026-12-29 | observed |
+| 신용잔고 | 262895.59 | 2026-12-29 | observed |
+| 신용/예탁금 % | 29.431 |  |  |
 
 ## 8. KOSPI market investor flows
 
 | actor | net_krw | date | quality |
 |-------|--------:|------|---------|
-| foreign | -243800000000.0 | 26.12.30 | observed |
-| retail | 1150200000000.0 | 26.12.30 | observed |
-| institution | -929700000000.0 | 26.12.30 | observed |
+| foreign | -240800000000.0 | 26.12.30 | observed |
+| retail | 1149000000000.0 | 26.12.30 | observed |
+| institution | -930700000000.0 | 26.12.30 | observed |
 
 ## 9. Levered ETF TV by category
 
@@ -150,10 +142,10 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | category | n | TV 조 | % of lev TV | % of KOSPI TV |
 |----------|--:|------:|------------:|--------------:|
-| index | 53 | 2.35 | 82.08 | 21.987 |
-| overseas | 25 | 0.017 | 0.58 | 0.154 |
-| sector | 8 | 0.313 | 10.93 | 2.929 |
-| single_stock | 16 | 0.184 | 6.41 | 1.718 |
+| index | 53 | 2.35 | 82.08 | 21.451 |
+| overseas | 25 | 0.017 | 0.58 | 0.151 |
+| sector | 8 | 0.313 | 10.93 | 2.858 |
+| single_stock | 16 | 0.184 | 6.41 | 1.676 |
 
 ## 10. Short interest
 
