@@ -21,6 +21,7 @@ import oceania
 import north_america
 import prospects
 import mena_sea
+import site_fixes
 import northeast_asia_supply
 from usgs_geo import geocoded_sites, WD_POINTS
 from metals import EXTRA_PRODUCTS, TYPES, metal_index, mine_sites, refineries, refinery_references
@@ -347,6 +348,7 @@ def generate(cache, cross):
         fid, iso = f["id"], f["country_iso3"]
         if fid in mena_sea.FIELDS:
             mena_sea.supplement(f, regional_rows)
+        site_fixes.apply(f)
         if f["facility_type"] == "oil_refinery" and iso in REFINERY_DETAIL:
             africa_energy.refinery_owners(f, cache, refinery_history)
         if fid in seen:
