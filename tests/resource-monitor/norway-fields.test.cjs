@@ -43,9 +43,27 @@ test('every facility is joined or listed as not joined, and no record is used tw
     for (const id of open) assert.match(show(id), /연결하지 못했습니다/);
 });
 
+test('fields only the register lists are drawn from it alone, once, and say so', () => {
+    const extra = Object.entries(register.extra);
+    assert.deepEqual(extra.map(([, r]) => r.name).sort(), register.register_only.map(([n]) => n).sort());
+    const taken = new Set(Object.values(register.fields).filter((r) => r.kind === 'field').map((r) => r.id));
+    const at = new Set();
+    for (const [id, r] of extra) {
+        assert.ok(!taken.has(r.id), r.name);
+        assert.ok(r.pos[0] > 1 && r.pos[0] < 32 && r.pos[1] > 56 && r.pos[1] < 74, r.name);
+        at.add(r.pos.join());
+        const html = show(id);
+        assert.doesNotMatch(html, /undefined|NaN|>null|data-field-site/, r.name);
+        assert.match(html, /해양청 자료만 표시합니다/, r.name);
+        assert.deepEqual(F.current().pos, r.pos);
+    }
+    assert.equal(at.size, extra.length);
+    assert.match(show('sodir:' + extra.find(([, r]) => r.name === 'ENOCH')[1].id), /노르웨이 몫은 20%.*더하면 안 됩니다/);
+});
+
 test('output is the published sum: years follow months, zeros and negatives stay', () => {
     let below = 0;
-    for (const r of Object.values(register.fields)) {
+    for (const r of [...Object.values(register.fields), ...Object.values(register.extra)]) {
         if (!r.annual) continue;
         for (const row of [...r.annual.map((y) => y.slice(2)), ...r.monthly.map((m) => m.slice(1))]) {
             assert.ok(Math.abs(row[0] + row[1] + row[2] + row[3] - row[4]) < 0.001, r.name);
@@ -72,6 +90,12 @@ test('an approved plan is never called an investment decision, nor a fall in out
     assert.match(html, /<span>개발 승인<\/span><b>2021년/);
     assert.match(html, /투자 결정\(FID\) 2020년은 Global Energy Monitor/);
     for (const f of fields) assert.doesNotMatch(show(f.id).replaceAll('자연 감퇴율이 아닙니다', ''), /감퇴/);
+});
+
+test('a small output is not rounded to zero', () => {
+    const [id, r] = Object.entries(register.extra).find(([, x]) => x.name === 'ENOCH');
+    assert.ok(r.recent.now[4] > 0 && r.recent.before[4] > 0);
+    assert.doesNotMatch(show(id), /12개월은 0[,입]/);
 });
 
 test('a discovery inside another field does not borrow that field output', () => {

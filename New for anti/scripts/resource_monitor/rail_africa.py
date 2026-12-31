@@ -24,6 +24,7 @@ from pathlib import Path
 
 from shapely.geometry import LineString
 
+from rail_gauge import SOURCE as GAUGE_SOURCE, gauge
 from rail_russia import DATA, GAP_KM, PLACES, RAIL, RELEASE, TOLERANCE, component, km, length, nearest, shortest, source, trim
 
 OUT = DATA / "resource_rail"
@@ -121,7 +122,7 @@ def draw(graph, route, at, port, towns):
     gaps = []
     for name, gap in ((route["start_ko"], start_gap), (port_label(route["port"], route["port_ko"]), end_gap)):
         if gap > GAP_KM:
-            gaps.append({"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없어 그리지 않았습니다."})
+            gaps.append({"at": name, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."})
     return path, gaps
 
 
@@ -192,7 +193,7 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
             **{k: r[k] for k in ("key", "group", "name_ko", "via_ko", "countries", "commodities")},
             "origin": {"name_ko": r["start_ko"], "rule_ko": r["rule_ko"], **origin},
             "port": {"id": r["port"], "name": port["name"], "name_ko": r["port_ko"], "at": port["coordinates"]},
-            "line_status": "no_track", "km": None, "gaps": [], "path": [],
+            "gauge": gauge(r["key"]), "line_status": "no_track", "km": None, "gaps": [], "path": [],
         }
         if not r.get("no_track"):
             path, gaps = draw(graph, r, at, port["coordinates"], near)
@@ -208,14 +209,14 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
             "dataset": "Natural Earth 10m Railroads", "release": RELEASE, "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/railroads/",
             "license": "퍼블릭 도메인", "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
         },
-        "port_source": "IMF PortWatch",
+        "port_source": "IMF PortWatch", "gauge_source": GAUGE_SOURCE,
         "routes": routes,
     }
 
 
 # Lines under another licence, in a file of their own (rail_osm.py).
-TRACKS = {"asia_oceania": "china_osm_tracks_v1.json"}
-REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도"}
+TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia", "cis": "cis", "africa_more": "africa_more", "latin": "latin", "asia_south": "asia_south", "mideast": "mideast"}.items()}
+REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도", "cis": "CIS·우크라이나·조지아 원자재 철도", "africa_more": "아프리카 원자재 철도(추가)", "latin": "중남미 원자재 철도", "asia_south": "남아시아·동남아시아 원자재 철도", "mideast": "중동 원자재 철도", "haul": "트럭·강 수송"}
 
 
 def index(published):
@@ -230,7 +231,7 @@ def index(published):
                 scope[iso].update(r["commodities"])
         scope = {iso: sorted(c) for iso, c in sorted(scope.items())}
         bundles.append({"key": key, "name_ko": name, "countries": list(scope), "commodities": sorted({c for v in scope.values() for c in v}), "scope": scope, "file": f"{key}_v1.json", "news": f"{key}_news_v1.json"} | ({"tracks": TRACKS[key]} if key in TRACKS else {}))
-    return {"schema_version": "resource_rail_index_v1", "bundles": bundles}
+    return {"schema_version": "resource_rail_index_v1", "links": "links_v1.json", "bundles": bundles}
 
 
 def write(name, data, **style):

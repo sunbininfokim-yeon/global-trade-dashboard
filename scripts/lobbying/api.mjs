@@ -119,6 +119,19 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
       const embedding = semantic ? JSON.stringify(truncate(await embedQuery(env, text), DIMENSIONS)) : null;
       return json(await rpc(env, 'lobby_card_search', {p_filters: filters, p_embedding: embedding}));
     }
+    if (path === 'bills') {
+      // Bills ranked by number of lobbying clients, or the bills one client named.
+      const client = (q.get('client') || '').trim();
+      if (client.length > 120) return json({error:'기업명은 120자 이내로 입력해 주세요.'},400);
+      return json(await rpc(env,'lobby_top_bills',{p_client:client,
+        p_offset:bounded(q.get('offset'),0,100000), p_limit:Math.max(1,bounded(q.get('limit'),25,50))}));
+    }
+    if (path.startsWith('bills/')) {
+      const id = path.slice(6);
+      if (!/^\d{3}-[a-z]{1,7}-\d{1,5}$/.test(id)) return json({error:'Invalid bill'},400);
+      return json(await rpc(env,'lobby_bill_money',{p_bill_id:id,
+        p_offset:bounded(q.get('offset'),0,100000), p_limit:Math.max(1,bounded(q.get('limit'),25,100))}));
+    }
     if (path === 'cases') return json({items:cases});
     if (path.startsWith('cases/')) {
       const item = cases.find(c=>c.case_id===path.slice(6));

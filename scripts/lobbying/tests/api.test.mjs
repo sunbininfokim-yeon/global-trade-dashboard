@@ -127,3 +127,27 @@ test('stance stays unconfirmed for attribution, negation, narrower targets, and 
   assert.equal(positionFromEvidence({...example,before:'Request amendments to '}).position,'amend');
   assert.equal(positionFromEvidence({...example,before:'Delay implementation of '}).position,'delay');
 });
+
+test('bill lobbying endpoints validate input and call the bounded functions', async () => {
+  const calls = [];
+  const rpc = async (_env, name, args) => { calls.push([name, args]); return {}; };
+  for (const path of ['bills/119-hr-1%29', 'bills/x', 'bills?client=' + 'a'.repeat(121)])
+    assert.equal((await handleLobbying(request(path), {}, null, rpc)).status, 400);
+  assert.equal(calls.length, 0);
+  await handleLobbying(request('bills/119-hr-3633?offset=25&limit=999'), {}, null, rpc);
+  await handleLobbying(request('bills?client=Coupang'), {}, null, rpc);
+  assert.deepEqual(calls, [
+    ['lobby_bill_money', {p_bill_id: '119-hr-3633', p_offset: 25, p_limit: 100}],
+    ['lobby_top_bills', {p_client: 'Coupang', p_offset: 0, p_limit: 25}]]);
+});
+
+test('bill money view never presents filing totals as money spent on the bill', async () => {
+  const {billMoneyMarkup, topBillsMarkup, money} = await import('../../../New for anti/policy-lobbying/bills.mjs');
+  assert.equal(money(null), '금액 미기재'); assert.equal(money('95162.00'), '10만 달러'); assert.equal(money(130000000), '1.3억 달러');
+  const html = billMoneyMarkup({clients: 1, filings: 2, number_only: 3, items: [{client_name: '<b>X</b>', client_country: 'KR', filings: 2,
+    in_house_amount: 500000, outside_amount: 40000, firms: ['F'], min_bills: 4, max_bills: 9, record_id: 'lda:1'}]});
+  assert.match(html, /신고서들의 총액/); assert.match(html, /더하면 안 됩니다/); assert.match(html, /4~9건/);
+  assert.ok(!html.includes('<b>X</b>')); assert.match(html, /3건은 뺐습니다/);
+  assert.match(billMoneyMarkup({clients: 0, number_only: 0}), /로비가 없었다는 뜻은 아닙니다/);
+  assert.match(topBillsMarkup({total: 1, items: [{bill_id: '119-hr-3633', title: 'T', clients: 2, filings: 3}]}, ''), /H\.R\. 3633/);
+});

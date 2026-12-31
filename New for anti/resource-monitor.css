@@ -162,6 +162,9 @@
 
 .rm-dot-port { background: #0f172a; border: 2.5px solid #7dd3fc; width: 8px; height: 8px; }
 .rm-sw-province { height: 2px; background: #94c5e9; }
+.rm-cwx td, .rm-cwx th { padding-left: 2px; padding-right: 2px; }
+.rm-panel .rm-cwx td:last-child { min-width: 0; }
+.rm-dot-cport { background: #0f172a; border: 2.5px solid #fbbf24; width: 8px; height: 8px; }
 .rm-sw-lane { height: 3px; background: #338ced; }
 .rm-dest { list-style: none; margin: 4px 0 6px; padding: 0; font-size: 11.5px; }
 .rm-dest li { padding: 5px 0; }
@@ -476,6 +479,10 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-panel .rm-study-detail a, .rm-panel .rm-ccus a { color:#7dd3fc; }
 .rm-panel [data-ccus-library] article { padding:10px 0; border-bottom:1px solid #334155; }
 
+.rm-field-pickers { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:8px; }
+.rm-field-seg { display:flex; flex-wrap:wrap; gap:4px; }
+.rm-panel .rm-field-seg .ec-filter { margin:0; }
+.rm-panel .rm-field-seg .ec-filter[aria-pressed=true] { border-color:#7dd3fc; background:#173650; color:#f4f8ff; }
 .rm-stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:6px; margin:10px 0 14px; }
 .rm-stages button { appearance:none; display:grid; gap:2px; align-content:start; text-align:left; padding:8px; border:1px solid #334155; border-radius:8px; background:#102232; color:#cbd5e1; font:inherit; font-size:12px; line-height:1.35; word-break:keep-all; cursor:pointer; }
 .rm-stages button:is(:hover,:focus-visible) { border-color:#7dd3fc; }
@@ -509,3 +516,8 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 .rm-score small { display:block; margin-top:4px; color:var(--port-muted); font-size:11px; }
 :is(.rm-score,.rm-port-card) .rm-metrics { table-layout:fixed; }
 :is(.rm-score,.rm-port-card) .rm-metrics :is(th,td) { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
+.rm-wx-grade small { display:block; margin-top:1px; font-size:10px; font-weight:500; line-height:1.1; color:inherit; }
+.rm-wx-src { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; margin-top:10px; padding-top:9px; border-top:1px solid var(--port-edge); font-size:12px; }
+.rm-wx-src span, .rm-wx-src small { flex-basis:100%; color:var(--port-muted); font-size:11px; }
+.rm-wx-src a { padding:5px 8px; border:1px solid var(--port-edge); border-radius:6px; color:#7dd3fc; text-decoration:none; }
+.rm-wx-src a:hover { background:#192f45; }

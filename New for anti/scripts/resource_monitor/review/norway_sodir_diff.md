@@ -67,7 +67,7 @@
 
 ## 발견의 자원 등급
 
-Global Energy Monitor는 2023년, 해양청은 2025년 말 값이라 자원량은 비교하지 않았다. 해양청 공개 표에는 최신 값만 있다.
+Global Energy Monitor는 2023년, 해양청은 2025-12-31 값이라 자원량은 비교하지 않았다. 해양청 공개 표에는 최신 값만 있다.
 
 |이름|Global Energy Monitor 등급|해양청 등급|해양청 상태|
 |---|---|---|---|
@@ -88,6 +88,12 @@ Global Energy Monitor는 2023년, 해양청은 2025년 말 값이라 자원량�
 |7220/11-1 (Alta)|4F|4F, 5F|Production in clarification phase|
 |34/6-2 S (Garantiana)|4F|5F, 4F, 7F|Production in clarification phase|
 |Othello|없음|7F|Production not evaluated|
+
+## 등록부와 달라진 노르웨이 시추공
+
+`ccus_ep.json`의 시추공을 등록부와 비교했다. 그 파일은 자동으로 고치지 않는다.
+
+없음
 
 ## 투자 결정(FID)과 개발·운영 계획(PDO) 승인
 
@@ -145,5 +151,7 @@ Global Energy Monitor는 2023년, 해양청은 2025년 말 값이라 자원량�
 - Countach: 등록부에는 Countach S2(7122/8-1 S)와 Countach S3(7122/8-2 S)가 따로 있어 하나로 정할 수 없음
 
 ## 해양청에만 있는 유·가스전
+
+화면에는 해양청 자료만으로 넣었다.
 
 ALBUSKJELL(Approved for production), ATLA(Shut down), BESTLA(Producing), BRYNHILD(Shut down), BYRDING(Producing), COD(Shut down), EDDA(Shut down), ENOCH(Producing), FLYNDRE(Shut down), FRIGG(Shut down), FRØY(Shut down), GAUPE(Shut down), GIMLE(Producing), GLITNE(Shut down), GYDA(Shut down), HUGIN SATELLITTER(Approved for production), HULDRA(Shut down), IDUN NORD(Producing), ISLAY(Producing), JETTE(Shut down), JOTUN(Shut down), LILLE-FRIGG(Shut down), MIME(Shut down), MURCHISON(Shut down), NORDØST FRIGG(Shut down), ODIN(Shut down), OSELVAR(Shut down), REV(Producing), SINDRE(Producing), TAMBAR ØST(Producing), TOMMELITEN GAMMA(Approved for production), TROLL BRENT B(Shut down), VARG(Shut down), VEST EKOFISK(Approved for production), VOLVE(Shut down), YTTERGRYTA(Shut down)

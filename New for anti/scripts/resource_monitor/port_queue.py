@@ -18,6 +18,16 @@ SCOPES = {
     "port1048": "바이아블랑카 항만권 · 정박 명단 전체",
     "port1160": "산투스 · 확인된 건화물 정박선",
     "port885": "파라나과 · 확인된 건화물 외항선",
+    "port458": "헤이포인트 · 벌크선 정박",
+    "port398": "글래드스톤 · 벌크선 정박",
+    "port0": "애벗포인트 · 벌크선 정박",
+    "port432": "광양 · 재항 벌크선(1만 GT 이상)",
+    "port915": "포항 · 재항 벌크선(1만 GT 이상)",
+    "port1067": "평택·당진 · 재항 벌크선(1만 GT 이상)",
+    "port494": "인천 · 재항 벌크선(1만 GT 이상)",
+    "port1309": "동해 · 재항 벌크선(1만 GT 이상)",
+    "port608": "군산 · 재항 벌크선(1만 GT 이상)",
+    "port1338": "울산 · 재항 벌크선(1만 GT 이상)",
     "port391": "제럴턴 · 전 선종 정박선",
     "port190": "번버리 · 벌크선 정박",
     "port331": "에스페란스 · 벌크선 정박",
@@ -25,6 +35,17 @@ SCOPES = {
     "port1133": "살다냐베이 · 내항 정박",
     "port948": "포트엘리자베스 · 항만 정박",
 }
+
+
+def write_seed(seed):
+    """One observation per line, so that a rebuild reads well in review."""
+    blocks = (
+        f"  {json.dumps(pid)}: [\n"
+        + ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in series)
+        + "\n  ]"
+        for pid, series in seed.items()
+    )
+    SEED.write_text("{\n" + ",\n".join(blocks) + "\n}\n")
 
 
 def shift(day, days):
@@ -255,14 +276,16 @@ def facts(pid, site, now):
             else "regional"
         )
         r = site.get(key) or {}
-        if "anchor" not in r:
+        # Korean ports count every bulk carrier in port, at berth or at anchor.
+        count = "ready" if pid == "port883" else "stock" if "stock" in r else "anchor"
+        if count not in r:
             return SCOPES[pid], None, False, []
         dated = r.get("day")
         stamp = datetime.fromisoformat(r["at"].replace("Z", "+00:00"))
         day = dated or str((stamp + KST).date())
         rows = [[d, n] for d, n, _ in r.get("catchup", [])]
         if not r.get("fallback"):
-            rows.append([day, r["ready"] if pid == "port883" else r["anchor"]])
+            rows.append([day, r[count]])
         return SCOPES[pid], day, valid(r, now), rows
     if site.get("aisSource"):
         source = site["aisSource"]
@@ -371,7 +394,8 @@ def evaluate(
             (
                 site[key].get("at")
                 for key in ("lineup", "movements", "regional", "radar")
-                if "anchor" in (site.get(key) or {}) and not site[key].get("fallback")
+                if {"anchor", "stock"} & set(site.get(key) or {})
+                and not site[key].get("fallback")
             ),
             None,
         )

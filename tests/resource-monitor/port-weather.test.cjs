@@ -40,7 +40,7 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     assert.doesNotMatch(X.portHtml(p, [], 'coal', 'coal'), /rm-wx-values/);
 });
 
-test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and expiry', async () => {
+test('weather menu shows the hour now, the worst hour of a coming day, gaps and expiry', async () => {
     hour = start;
     await X.loadPorts();
     const p = X.wxPorts().find((s) => s.portid === 'port1374');
@@ -51,22 +51,33 @@ test('weather menu compares exact hours and distinguishes 24-hour peak, gaps and
     // The port rows only: the score box above them has its own test.
     const summary = () => X.wxSummary([p], 'weather').replace(/<details class="rm-score">[^]*?<\/details>/, '');
     const detail = () => X.wxDetails(p, 'weather');
-    site.hours[72] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
-    site.hours[120] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
-    site.hours[168] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
-    site.hours[169] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
+    // Coming days are calendar days in KST; at() finds an hour of one of them.
+    const at = (day, h) => (Math.floor((hour + 32400) / 86400) + day) * 24 + h - (hour + 32400) / 3600;
+    const day7 = at(7, 0);
+    site.hours[at(3, 5)] = [8, 12, 9000, 1, 6, 1, 1, ['wind']];
+    site.hours[at(5, 5)] = [11, 14, 6500, 2.6, 7, 2, 2, ['wave']];
+    site.hours[day7 - 1] = [30, 40, 5000, 6, 7, 3, 3, ['wind']]; // 23:00 the day before
     assert.match(summary(), /현재.*7일 후/s);
-    assert.match(summary(), /보스토치니.*영향 낮음.*어려움/s);
-    assert.doesNotMatch(summary(), /중단 위험|풍속|파주기/);
+    assert.doesNotMatch(summary(), /중단 위험/);
+    site.hours[day7] = [7, 9, 5000, 2.6, 7, 2, 0, ['wave']];
+    site.hours[day7 + 23] = [18, 25, 5000, 4, 7, 3, 3, ['wind']];
+    assert.match(summary(), /보스토치니.*영향 낮음.*중단 위험<small>일부 시간/s);
+    assert.doesNotMatch(summary(), /풍속|파주기/);
     const days = detail().split('<details class="rm-wx-day">').slice(1).map(d => d.split('</details>')[0]);
     assert.equal(days.length, 7);
-    assert.match(days[2], /3일 후.*주의.*8 m\/s/s);
+    assert.match(days[2], /3일 후.*주의.*가장 나쁠 때.*8 m\/s/s);
     assert.match(days[4], /5일 후.*어려움.*11 m\/s/s);
-    assert.match(days[6], /7일 후.*어려움.*영향 낮음.*이후 24시간 최고.*중단 위험/s);
+    assert.match(days[6], /7일 후.*중단 위험.*가장 나쁠 때.*18 m\/s/s);
+    assert.doesNotMatch(days.join(''), /\d시(?!간)|\d시간/); // no clock times or hour counts after today
+    for (let h = 0; h < 12; h++) site.hours[day7 + h][5] = 2;
+    assert.match(summary(), /중단 위험<small>하루 대부분/);
+    for (let h = 0; h < 12; h++) site.hours[day7 + h][5] = 0;
     hour += 3600;
     assert.match(summary(), /중단 위험/);
-    site.hours[169][5] = null;
-    assert.match(summary(), /판단 보류/);
+    site.hours[day7 + 23][5] = null;
+    assert.match(summary(), /판단 보류/); // the rest of the day is calm, but an hour is missing
+    site.hours[day7 + 9][5] = 2;
+    assert.match(summary(), /어려움<small>일부 시간/); // a bad hour counts even beside a gap
     site.hours.length = 72;
     assert.match(summary(), /판단 보류/);
     assert.match(detail(), /7일 후[^]*판단 보류/);
@@ -303,6 +314,86 @@ test('Regional coverage separates airport observations and expiring ship lists',
     assert.match(detail(),/제럴턴 선박 명단 · 과거 기록/);
 });
 
+test('Queensland anchor counts name the source, keep the limits and expire',()=>{
+    const file=X.peek('port_weather_v1.json'), saved=file.checked_at;
+    hour=Date.parse('2026-12-31T01:00Z')/1000;
+    const at=new Date(hour*1000).toISOString();
+    file.checked_at=at;
+    for (const [pid,name] of [['port458','헤이포인트'],['port398','글래드스톤'],['port0','애벗포인트']]) {
+        const p=X.wxPorts().find(x=>x.portid===pid), s=file.ports[pid];
+        s.regional={kind:'qships',at,observed:at,anchor:32,inside:4,unknown:0,elapsed:6.9,url:'https://qships.tmr.qld.gov.au/webx/'};
+        s.queue={version:1,scope:name+' · 벌크선 정박',day:'2026-12-31',live:true,n:90,cuts:[24,33,35,37],base:29,
+            count:32,grade:2,samples:[['2026-12-30',31],['2026-12-31',32]],metrics:[],records:[],outlook:[]};
+        const detail=()=>X.wxDetails(p,'weather');
+        assert.match(detail(),/벌크선 정박 32척 · 접안 4척/);
+        assert.match(detail(),/도착 후 경과 중앙값 6.9일/);
+        assert.match(detail(),/href="https:\/\/qships\.tmr\.qld\.gov\.au\/webx\/"/);
+        assert.match(detail(),/정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다/);
+        assert.match(detail(),/등급 산정 가능/);
+        assert.doesNotMatch(detail(),/선종을 확인하지 못한/);
+        s.regional.unknown=1;
+        assert.match(detail(),/선종을 확인하지 못한 정박선 1척은 제외/);
+        hour+=31*3600;
+        assert.match(detail(),/퀸즐랜드 재항 명단 · 과거 기록/);
+        assert.doesNotMatch(detail(),/등급 산정 가능/);
+        hour-=31*3600;
+    }
+    file.checked_at=saved;
+});
+
+test('Korean ships in port and Indonesian coal stays are named for what they are',()=>{
+    const file=X.peek('port_weather_v1.json');
+    hour=Date.parse('2026-12-31T01:00Z')/1000;
+    const at=new Date(hour*1000).toISOString();
+    file.checked_at=at;
+    let p=X.wxPorts().find(x=>x.portid==='port432'), s=file.ports.port432;
+    const detail=()=>X.wxDetails(p,'weather');
+    s.regional={kind:'portmis',at,stock:14,waiting:8,cargo:{fuel:4,ore:5,other:5},stay:4,stays:71,url:'https://new.portmis.go.kr/portmis/'};
+    s.queue={version:1,scope:'광양 · 재항 벌크선(1만 GT 이상)',day:'2026-12-31',live:true,n:90,cuts:[8,12,15,17],base:10,count:14,grade:3,
+        samples:[['2026-12-30',14],['2026-12-31',14]],metrics:[],records:[],outlook:[]};
+    assert.match(detail(),/재항 14척 중 정박지 8척/);
+    assert.match(detail(),/연료\(석탄 등\) 4척 \/ 광석·슬래그 5척 \/ 기타·미기재 5척/);
+    assert.match(detail(),/척수 출처<\/span><a href="https:\/\/new\.portmis\.go\.kr\/portmis\/"[^>]*>해양수산부 PORT-MIS/);
+    assert.match(detail(),/재항 벌크선\(1만 GT 이상\)/);
+    p=X.wxPorts().find(x=>x.portid==='port1137'); s=file.ports.port1137;
+    s.regional={kind:'inaport',at,day:'2026-12-30',start:'2026-12-24',end:'2026-12-30',n:30,sizes:{'6.5~10만':30},
+        coal:{n:25,days:6.5,base:4.8,weeks:12,label:'평소보다 김',loads:[]},url:'https://monitoring-inaportnet.dephub.go.id/monitoring/byPort/IDSRI/ln/2026/12'};
+    assert.match(detail(),/석탄선 체류 6.5일<\/b> · 최근 7일 출항 25척/);
+    assert.match(detail(),/직전 12주 중앙값 4.8일 · 평소보다 김/);
+    assert.match(detail(),/대기와 선적 시간을 합친 값/);
+    s.regional.coal={n:3,loads:[]};
+    assert.doesNotMatch(detail(),/석탄선 체류/);
+});
+
+test('Every congestion count shows its source and the age of the data',()=>{
+    const file=X.peek('port_weather_v1.json'), original=JSON.parse(read('public/data/port_weather_v1.json'));
+    hour=Date.parse(original.checked_at)/1000;
+    let checked=0;
+    for (const [pid,site] of Object.entries(original.ports)) {
+        if (!site.queue?.live) continue;
+        file.ports[pid]=site;
+        const html=X.wxDetails(X.wxPorts().find(x=>x.portid===pid),'weather');
+        assert.match(html,/척수 출처<\/span><a href="https:\/\//,site.name);
+        assert.match(html,/자료 기준(일)? <b>20\d\d-|원문에 기준 시각 없음<br>수집 20\d\d-/,site.name);
+        checked++;
+    }
+    assert.ok(checked>=10,`ports checked: ${checked}`);
+    const at=new Date(hour*1000).toISOString(), observed=new Date((hour-5*3600)*1000).toISOString();
+    const s=file.ports.port458, p=X.wxPorts().find(x=>x.portid==='port458');
+    s.regional={kind:'qships',at,observed,anchor:33,inside:4,unknown:0,elapsed:6,url:'https://qships.tmr.qld.gov.au/webx/'};
+    s.queue={version:1,scope:'t',day:at.slice(0,10),live:true,n:90,cuts:[24,32,35,37],base:29,count:32,grade:3,
+        samples:[],metrics:[],records:[],outlook:[],fixedAt:observed,latest:{at,count:33}};
+    const block=()=>/<div class="rm-wx-src rm-queue-src">.*?<\/div>/s.exec(X.wxDetails(p,'weather'))[0];
+    assert.match(block(),/QSHIPS ↗/);
+    assert.match(block(),/\(5시간 전\)/);
+    assert.match(block(),/기준 관측 32척은 .* 최근 33척/);
+    assert.doesNotMatch(block(),/과거 기록/);
+    hour+=50*3600;
+    assert.match(block(),/\(2일 전\) · 과거 기록/);
+    s.regional.url='https://bad.test/';
+    assert.doesNotMatch(X.wxDetails(p,'weather'),/rm-queue-src/);
+});
+
 test('Congestion pressure expires and historical replay is separate from verification',()=>{
     const file=X.peek('port_weather_v1.json');
     hour=Date.parse(file.checked_at)/1000;
@@ -482,7 +573,7 @@ test('Port board filters reflect live grades and show separate weather and conge
         assert.match(summary(),/data-port-risk="true" data-port-grade="4"/);
         assert.match(summary(),/중국 CHN/);
         assert.match(summary(),/테스트 &lt;항만&gt;/);
-        assert.match(summary(),/현재 접안.*7일 후 접안.*혼잡도/s);
+        assert.match(summary(),/현재 접안.*7일 후 하루.*혼잡도/s);
         assert.match(draw(),/data-rm-wday="3"/);
         assert.match(draw(),/data-rm-forecast-day="7"/);
         assert.match(draw(),/최근 2회 관측/);
@@ -522,4 +613,21 @@ test('Forecast scores show counts, pending dates and nothing without a score fil
     } finally {
         Object.assign(file, saved);
     }
+});
+
+test('Weather source links open the grid cell and model the port uses', async () => {
+    await X.loadPorts();
+    const ports = X.peek('port_weather_v1.json').ports;
+    const links = (id) => [...X.wxDetails(X.wxPorts().find((p) => p.portid === id), 'weather').split('rm-wx-src')[1].split('</div>')[0].matchAll(/href="([^"]+)"/g)]
+        .map((m) => new URL(m[1].replace(/&amp;/g, '&')));
+    const [id, site] = Object.entries(ports).find(([, s]) => s.station && s.sea_grid && s.waveModel !== 'meteofrance_wave');
+    const [air, sea, metar] = links(id);
+    assert.equal(Number(air.searchParams.get('latitude')), site.air_grid[1]);
+    assert.equal(Number(sea.searchParams.get('longitude')), site.sea_grid[0]);
+    assert.equal(sea.searchParams.get('models'), 'ecmwf_wam');
+    assert.equal(air.hash + sea.hash, '#api_response#api_response');
+    assert.equal(metar.searchParams.get('ids'), site.station.code);
+    const [other] = Object.entries(ports).find(([, s]) => s.waveModel === 'meteofrance_wave' && !s.station);
+    assert.equal(links(other).length, 2);
+    assert.equal(links(other)[1].searchParams.get('models'), 'meteofrance_wave');
 });

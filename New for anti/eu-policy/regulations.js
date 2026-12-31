@@ -25,20 +25,29 @@ function cbamDecision(review, annualMass, kiln) {
   return { status: 'none', text: review.cbam };
 }
 
-function coalSanctions(product, review, kiln, origin) {
-  if (kiln || !product.coal) {
-    const text = !kiln && product.otherLabel === '원산지·제재'
-      ? '석탄 금지 조항의 CN 2701에 해당하지 않습니다. ' + review.other
-      : '선택한 EU 통관품은 제3j조의 석탄 품목에 해당하지 않습니다. 다른 원산지·상대방 제재는 통관 행에서 확인하세요.';
-    return { status: 'none', text };
-  }
+function isSanctionsProduct(product) {
+  return product.coal || ['7601', '7604', '7403 11 00', '7901', '7204'].includes(product.code);
+}
 
+function importSanctions(product, kiln, origin) {
+  if (kiln || !isSanctionsProduct(product)) {
+    return {
+      status: 'check',
+      text: '이 거래는 석탄·비철금속·철스크랩의 개별 판정 범위 밖입니다. 수입품의 전체 CN 코드와 원산지를 TARIC에서 확인하세요. 철강은 제3g조와 부속서 XVII에 따라 투입재 원산지도 확인합니다.',
+    };
+  }
+  const exception = product.code === '7601'
+    ? ' CN 7601은 2025년 2월 25일 전 체결 계약과 필요한 부수계약의 이행에 대해 2026년 2월 26일~12월 31일 EU 전체 수입 한도 5만 t의 예외가 있습니다. 잔여 한도와 적용 요건을 확인하세요.'
+    : '';
   const cases = {
-    russia: { status: 'applies', text: '러시아 원산 CN 2701 석탄은 제3j조의 EU 구매·수입·이전 금지에 해당합니다.' },
-    transit: { status: 'check', text: '비러시아 원산 물품이 러시아에서 선적되거나 경유합니다. 비러시아 원산지·소유자 증빙과 적용 제재 조항을 통관 전에 확인합니다.' },
-    other: { status: 'none', text: '입력한 원산지와 선적 경로에는 제3j조의 러시아 원산·수출 조건이 해당하지 않습니다. 다른 제재는 별도로 확인합니다.' },
+    russia: {
+      status: exception ? 'check' : 'applies',
+      text: '러시아 원산 ' + product.name + '은 제3i조와 부속서 XXI의 구매·수입·이전 금지 대상입니다. 개별 예외는 별도 검토합니다.' + exception,
+    },
+    transit: { status: 'check', text: '러시아에서의 수출과 단순 경유를 구분하고 비러시아 원산지·소유자 증빙 및 선적 경로를 확인합니다.' + exception },
+    other: { status: 'none', text: '입력한 원산지와 선적 경로에는 제3i조의 러시아 원산·수출 조건이 해당하지 않습니다. 다른 제재는 별도로 확인합니다.' },
   };
-  return cases[origin] ?? { status: 'check', text: review.other };
+  return cases[origin] ?? { status: 'check', text: '원산지와 러시아 수출 여부를 선택하세요. 러시아 원산 또는 러시아에서 수출된 물품은 제3i조와 부속서 XXI를 확인합니다.' + exception };
 }
 
 function packagingDecision(packaging) {
@@ -53,7 +62,7 @@ function packagingDecision(packaging) {
 
 function productRegulations(product, review, { annualMass, kiln, origin, packaging }) {
   const cbam = cbamDecision(review, annualMass, kiln);
-  const sanctions = coalSanctions(product, review, kiln, origin);
+  const sanctions = importSanctions(product, kiln, origin);
   const pack = packagingDecision(packaging);
   const construction = kiln || review.otherLabel === '건설제품 규정';
   const reachApplies = review.chromium || product.sapDuty;
@@ -82,8 +91,15 @@ function productRegulations(product, review, { annualMass, kiln, origin, packagi
       source: euSources.cpr[1],
     },
     {
-      key: 'sanctions', title: '대러 석탄 수입 금지 · 제3j조', ...sanctions,
-      source: euSources.sanctions[1],
+      key: 'sanctions', title: '대러 수입 제재 · 제3i조', ...sanctions,
+      source: euSources.sanctions[1], secondarySource: euSources.taric[1],
+    },
+    {
+      key: 'methane', title: '메탄 규정 · 수입자 보고', status: product.coal && !kiln ? 'check' : 'none',
+      text: product.coal && !kiln
+        ? 'EU 시장에 석탄을 공급하는 수입자는 제27조와 부속서 IX의 생산자 정보 및 연례 보고를 확인합니다. 계약 체결·갱신일에 따라 제28조의 측정·보고·검증 동등성 요건도 확인하세요.'
+        : '선택한 EU 수입품은 제27조에서 정한 석탄·원유·천연가스에 해당하지 않습니다.',
+      source: euSources.methane[1],
     },
     {
       key: 'sap', title: '한국산 SAP 반덤핑 · EU 2022/547', status: product.sapDuty ? 'applies' : 'none',

@@ -99,7 +99,7 @@
         if (!data) return failed ? '<p class="rm-small">CCUS · E&amp;P 자료 수신 실패</p>' : '';
         const links = Object.entries(data.sites).map(([id,s]) =>
             `<p><button type="button" class="rm-link" data-rm-study="${esc(id)}">${esc(s.iso)} · ${label(s)}</button> <small>${esc(s.theme)}</small></p>`).join('');
-        return `${data.areas?.length && window.ResourceStudy?'<button class="ec-filter" type="button" data-area-open>세계 탐사·저장 지도</button> <button class="ec-filter" type="button" data-field-open>노르웨이 전통 유·가스전</button> <button class="ec-filter" type="button" data-area-open="CCU">CCU · CO₂ 활용</button>':''}
+        return `${data.areas?.length && window.ResourceStudy?'<button class="ec-filter" type="button" data-area-open>세계 탐사·저장 지도</button> <button class="ec-filter" type="button" data-field-open="NOR">노르웨이 전통 유·가스전</button> <button class="ec-filter" type="button" data-field-open="GBR">영국 유·가스전</button> <button class="ec-filter" type="button" data-field-open="AUS">호주 유·가스전</button> <button class="ec-filter" type="button" data-field-open="BRA">브라질 유·가스전</button> <button class="ec-filter" type="button" data-field-open="USA">미국 멕시코만 유·가스전</button> <button class="ec-filter" type="button" data-area-open="CCU">CCU · CO₂ 활용</button>':''}
             <p class="rm-small"><a class="rm-link" href="/policy-ccus.html">정책 자료와 월보</a> · <a class="rm-link" href="/energy-carbon.html">탄소 감축 근거</a></p>
             <details class="rm-refs rm-ccus"><summary>CCUS · E&amp;P 연구 자료</summary>
             <h4>시설별 실적과 근거</h4>${links}
