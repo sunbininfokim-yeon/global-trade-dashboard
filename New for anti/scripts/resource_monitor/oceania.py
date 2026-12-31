@@ -5,6 +5,7 @@ import json
 
 from fetch_gem import DATA, SOURCES, verify
 from regional import OCEANIA
+from site_fixes import COUNTRY_OK
 
 OUTPUT = "oceania_supply.json"
 RIG_KEYS = {"AUS": "Australia", "NZL": "New Zealand", "PNG": "Papua New Guinea"}
@@ -77,8 +78,9 @@ def coverage(shards):
 
 
 def offshore_conflicts(shards):
+    """Points nearer another country, with the EEZ evidence kept for those site_fixes.py has settled."""
     return {f["id"]: f for iso in OCEANIA for f in shards.get(iso, [])
-            if f["geo_check"] == "mismatch" and f["location"]["setting"] == "offshore"}
+            if (f["geo_check"] == "mismatch" or f["id"] in COUNTRY_OK) and f["location"]["setting"] == "offshore"}
 
 
 def build(cache, shards):
