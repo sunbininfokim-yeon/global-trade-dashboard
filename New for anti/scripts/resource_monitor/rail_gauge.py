@@ -27,11 +27,19 @@ GAUGE = {
     "kaz-rus-ust-luga": [RUSSIAN],
     "pak-karachi-sahiwal": [INDIAN], "pak-thar-karachi": [INDIAN], "pak-reko-diq-karachi": [INDIAN], "pak-chn-khunjerab": [INDIAN, STANDARD],
     "lao-chn-kunming": [STANDARD],
+    # The former Soviet Union
+    **dict.fromkeys((
+        "kaz-rus-reftinskaya", "kaz-uranium-aktau", "kaz-khromtau-aktobe", "uzb-tkm-almalyk", "uzb-rus-navoi",
+        "tjk-uzb-coal", "kgz-kara-keche", "aze-geo-poti", "geo-madneuli-poti", "geo-chiatura-poti",
+        "blr-rus-ust-luga", "ukr-chop", "ukr-izov", "ukr-pivdennyi",
+    ), [RUSSIAN]),
+    "kaz-chn-rudny": [RUSSIAN, STANDARD], "kaz-chn-bozshakol": [RUSSIAN, STANDARD], "chn-kgz-uzb": [STANDARD, RUSSIAN],
 }
 NOTES = {
-    **{k: BREAK for k in ("rus-chn-manzhouli-coal", "rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "mng-chn-khangi", "mng-chn-erenhot-iron", "mng-erdenet-erenhot")},
+    **{k: BREAK for k in ("rus-chn-manzhouli-coal", "rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "mng-chn-khangi", "mng-chn-erenhot-iron", "mng-erdenet-erenhot", "kaz-chn-rudny", "kaz-chn-bozshakol")},
     "rus-chn-tongjiang-iron": "러시아는 광궤, 중국은 표준궤입니다. 아무르강 다리에서 만납니다.",
     "mng-tavantolgoi-gantsmod": "몽골 구간은 광궤이고, 짓고 있는 국경 구간은 광궤와 표준궤를 함께 놓습니다.",
+    "chn-kgz-uzb": "중국은 표준궤, 우즈베키스탄은 광궤입니다. 키르기스스탄 안에서 두 궤간이 만날 계획입니다.",
     "pak-chn-khunjerab": "파키스탄은 광궤, 중국은 표준궤라 이어지더라도 궤간이 다릅니다.",
 }
 

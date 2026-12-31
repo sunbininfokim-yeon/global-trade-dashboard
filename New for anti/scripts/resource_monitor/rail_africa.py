@@ -215,8 +215,8 @@ def build(rail, places, ports, facilities, inputs, wanted_routes=ROUTES, groups=
 
 
 # Lines under another licence, in a file of their own (rail_osm.py).
-TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia"}.items()}
-REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도"}
+TRACKS = {k: f"{v}_osm_tracks_v1.json" for k, v in {"africa": "africa", "asia_oceania": "china", "eurasia": "eurasia", "cis": "cis"}.items()}
+REGIONS = {"africa": "아프리카 원자재 철도", "asia_oceania": "아시아·오세아니아 원자재 철도", "brazil": "브라질 원자재 철도", "eurasia": "유라시아 국경 연결 철도", "cis": "CIS·우크라이나·조지아 원자재 철도"}
 
 
 def index(published):
