@@ -14,6 +14,7 @@ on:
       - 'New for anti/public/data/energy_production/**'
       - 'New for anti/public/data/norway_fields_sodir.json'
       - 'New for anti/public/data/uk_fields_nsta.json'
+      - 'New for anti/public/data/au_fields_official.json'
       - 'New for anti/scripts/resource_monitor/**'
       - 'tests/resource-monitor/**'
       - '.github/workflows/resource_monitor_checks.yml'
@@ -51,6 +52,7 @@ jobs:
       - run: node --test tests/resource-monitor/thai-production.test.cjs
       - run: node --test tests/resource-monitor/norway-fields.test.cjs
       - run: node --test tests/resource-monitor/uk-fields.test.cjs
+      - run: node --test tests/resource-monitor/au-fields.test.cjs
       # The runner's own Chrome is used, so no browser is downloaded.
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56
         env:

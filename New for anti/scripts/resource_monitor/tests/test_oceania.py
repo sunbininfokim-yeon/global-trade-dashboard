@@ -5,6 +5,7 @@ import unittest
 
 from fetch_gem import DATA, SOURCES
 import oceania
+from site_fixes import COUNTRY_OK
 from regional import HISTORY_BASIS, OCEANIA, REGIONS
 from refresh_oceania import CRUDE, NGPL, ROOT, WELLS, check_months, validate_wells
 
@@ -34,16 +35,19 @@ class PacificTests(unittest.TestCase):
         self.assertEqual(self.doc["countries"]["TKL"]["status"], "not_covered")
         checks = Counter(s["geo_check"] for s in self.sites.values())
         self.assertEqual(checks,
-                         {"ok": 802, "near_border": 10, "offshore_ok": 54, "mismatch": 6, None: 103})
+                         {"ok": 802, "near_border": 10, "offshore_ok": 59, "mismatch": 1, None: 103})
         self.assertEqual(sum(len(c["held"]) for c in self.doc["countries"].values()), checks[None] + checks["mismatch"])
 
-    def test_eez_never_overrides_primary_check(self):
+    def test_eez_alone_settles_nothing(self):
         review = self.doc["offshore_review"]
         self.assertEqual(Counter(x["territory"] for x in review.values()), {"AUS": 4, "IDN": 1})
         self.assertFalse(review["gem-goget:L100000310067"]["sole_match"])
-        for uid in review:
-            self.assertEqual(self.sites[uid]["geo_check"], "mismatch")
-            self.assertIn(uid, self.doc["countries"]["AUS"]["held"])
+        # Each was settled by a government register, or by the zone and the government's own well list together.
+        self.assertEqual(review.keys(), COUNTRY_OK.keys())
+        for uid, basis in COUNTRY_OK.items():
+            self.assertEqual((self.sites[uid]["geo_check"], self.sites[uid]["detail"]["country_basis"]), ("offshore_ok", basis))
+            self.assertNotIn(uid, self.doc["countries"]["AUS"]["held"])
+            self.assertTrue(basis == "register" or review[uid]["sole_match"])
         bad = deepcopy(self.doc)
         bad["offshore_review"]["gem-goget:L100000310067"]["sole_match"] = True
         with self.assertRaisesRegex(ValueError, "EEZ"):

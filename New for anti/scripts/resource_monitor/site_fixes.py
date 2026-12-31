@@ -46,6 +46,26 @@ UK = {
                                     point=(0.95489, 60.66497), well="2/15-1"),
 }
 
+# Queensland borehole register, GDA94, which is within two metres of WGS84.
+QLD = "qld_bores"
+AU = {
+    # 67 km from all three boreholes named SCOTIA.
+    "gem-goget:L100000310710": dict(name="Scotia Gas Field (Queensland, Australia)", raw=(149.6494, -25.48436),
+                                    point=(150.08076, -25.94781), well="SCOTIA 1", well_id="BH001007"),
+}
+
+# Far offshore, so the nearest land is another country's or an Australian territory's, and the location check held them
+# back. Register: point equal to the Western Australian field register. EEZ: point inside Australia's zone (Marine
+# Regions 8323, oceania_supply.json) and NOPIMS lists the field's wells in Commonwealth waters.
+# Laminaria East lies under Indonesia's water column but Australia's seabed, by the 1972 seabed boundary.
+COUNTRY_OK = {
+    "gem-goget:L100000310006": "register",  # Ichthys
+    "gem-goget:L100000310067": "register",  # Laminaria East
+    "gem-goget:L100000310170": "register",  # Prelude
+    "gem-goget:L100000320352": "eez",  # Crux
+    "gem-goget:L100000310810": "eez",  # Barossa
+}
+
 # GEM's onshore/offshore against NSTA: a block in the offshore consent list, or a well or field of that name registered landward.
 SETTING = {
     "gem-goget:L100000301942": ("onshore", "offshore", "43/19"),
@@ -63,8 +83,9 @@ SETTING = {
 
 def apply(f):
     fix, source = FIXES.get(f["id"]), SOURCE
-    if not fix:
-        fix, source = UK.get(f["id"]), NSTA
+    for table, key in ((UK, NSTA), (AU, QLD)):
+        if f["id"] in table:
+            fix, source = table[f["id"]], key
     if fix:
         loc = f["location"]
         if f["name"].strip() != fix["name"] or (loc["lon"], loc["lat"]) != fix["raw"]:
@@ -78,3 +99,11 @@ def apply(f):
             raise ValueError(("GEM changed a corrected setting, review site_fixes.py", f["id"], f["name"]))
         f["location"] = {**f["location"], "setting": now}
         f["detail"].update(setting_raw=was, setting_basis=basis)
+
+
+def country_ok(f, check):
+    """The check after a source settled which country's waters a held site lies in."""
+    if check != "mismatch" or f["id"] not in COUNTRY_OK:
+        return check
+    f["detail"]["country_basis"] = COUNTRY_OK[f["id"]]
+    return "offshore_ok"
