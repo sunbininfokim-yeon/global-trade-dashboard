@@ -268,10 +268,11 @@ test('lanes: cards never touch Gemini, vectors wait on HTTP 402 with their own c
   const { write, vectorsLane } = await import('../embed_cards.mjs');
   const calls = [];
   const db = async (path, body) => { calls.push([path, body]); return path.endsWith('cursor_set') ? body.p_at : path.endsWith('missing') ? ['h1'] : 1; };
-  const cards = [{ card_id: 'c1', text_hash: 'h1', embed_text: 't', occurred_on: '2026-12-01', themes: [], foreign_entities: [], countries: [], record_at: '2026-12-20T00:00:01Z' }];
+  const cards = [{ card_id: 'c1', source: 'lda', record_id: 'lda:1', text_hash: 'h1', embed_text: 't', occurred_on: '2026-12-01', themes: [], foreign_entities: [], countries: [], record_at: '2026-12-20T00:00:01Z' }];
   assert.equal((await write(db, cards, '2024-12-01', null)).complete, true);
-  assert.deepEqual(calls.map(c => c[0]), ['rpc/lobby_upsert_cards', 'rpc/lobby_card_cursor_set']);
-  assert.equal(calls[1][1].p_source, 'lda');
+  assert.deepEqual(calls.map(c => c[0]), ['rpc/lobby_upsert_cards', 'rpc/lobby_refresh_bill_filings', 'rpc/lobby_card_cursor_set']);
+  assert.deepEqual(calls[1][1], { p_record_ids: ['lda:1'] });
+  assert.equal(calls[2][1].p_source, 'lda');
 
   const realFetch = globalThis.fetch;
   calls.length = 0;

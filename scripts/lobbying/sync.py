@@ -25,8 +25,11 @@ BULK = {'registrant': 'Registrants', 'principal': 'ForeignPrincipals',
 LDA = 'https://lda.gov/api/v1/filings/'
 # Before 2021-02-14 the API lists agencies only per filing, not per issue, so
 # "who lobbied where on what" cannot be answered; older years would cost ~0.35GB
-# per year of raw records. Collection starts at filing year 2021 (user, 2026-12-10).
-LDA_FIRST_FILING_YEAR = 2021
+# per year of raw records. Collection starts at filing year 2025, the 119th
+# Congress our bills cover (user, 2026-12-31; was 2021).
+LDA_FIRST_FILING_YEAR = 2025
+# Days between full historical scans: rewriting every filing costs disk IO.
+LDA_REST_DAYS = 30
 LDA_CURSOR_VERSION = 2
 # Seconds of rest after each commit: the database's disk IO budget is small.
 COMMIT_PAUSE = float(os.environ.get('LOBBYING_COMMIT_PAUSE', 0))
@@ -222,6 +225,16 @@ def lda_sync(db, http, pages):
                     }
             else:
                 filters = cursor.get('filters') or {'filing_year': today.year}
+                done = cursor.get('completed_on')
+                if done and not next_url and today - date.fromisoformat(done) < timedelta(days=LDA_REST_DAYS):
+                    # Every year is in; the refresh lane brings new and amended filings.
+                    return {'status': 'complete_pass', 'processed': 0, 'filtered_query': filters}
+                if filters['filing_year'] < LDA_FIRST_FILING_YEAR:
+                    # The scan has passed the first year in scope: that pass is complete.
+                    cursor = {'version': LDA_CURSOR_VERSION, 'next': None, 'filters': {'filing_year': today.year},
+                              'completed_passes': completed_passes + 1, 'completed_on': today.isoformat()}
+                    commit(db, stream, owner, [], cursor, None, True)
+                    return {'status': 'complete_pass', 'processed': 0, 'filtered_query': filters}
 
             url = next_lda_url(next_url, filters) or LDA + '?' + urlencode(filters)
             processed = 0
@@ -233,11 +246,13 @@ def lda_sync(db, http, pages):
                 rows = [lda_record(row) for row in page['results']]
                 nxt = next_lda_url(page['next'], filters)
                 next_filters = filters
-                complete = nxt is None and (lane == 'refresh' or filters['filing_year'] == LDA_FIRST_FILING_YEAR)
+                complete = nxt is None and (lane == 'refresh' or filters['filing_year'] <= LDA_FIRST_FILING_YEAR)
                 if nxt is None and lane == 'backfill':
                     next_filters = {'filing_year': today.year if complete else filters['filing_year'] - 1}
                 cursor = {'version': LDA_CURSOR_VERSION, 'next': nxt, 'filters': next_filters,
                           'completed_passes': completed_passes + int(complete)}
+                if complete and lane == 'backfill':
+                    cursor['completed_on'] = today.isoformat()
                 # The count is for this query window/year, not the full corpus.
                 commit(db, stream, owner, rows, cursor, page['count'], complete)
                 processed += len(rows)

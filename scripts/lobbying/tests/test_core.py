@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from urllib.parse import parse_qs
 import zipfile
 
@@ -136,6 +137,7 @@ class DurableCursorTests(unittest.TestCase):
         self.assertIn('filing_dt_posted_after', db.state['lda:refresh']['filters'])
         self.assertEqual(len(db.events),2)
 
+    @patch('sync.LDA_FIRST_FILING_YEAR', 2000)
     def test_old_unfiltered_cursor_restarts_and_history_advances_by_year(self):
         class DB:
             def __init__(self):
@@ -160,6 +162,28 @@ class DurableCursorTests(unittest.TestCase):
         self.assertEqual(second[1]['status'], 'partial')
         self.assertNotIn('page', http.queries[1])
         self.assertEqual(int(http.queries[3]['filing_year'][0]), int(http.queries[1]['filing_year'][0]) - 1)
+
+    def test_history_rests_after_the_first_filing_year(self):
+        state = {'lda:backfill': {'version': 2, 'next': 'https://lda.gov/api/v1/filings/?filing_year=2024&page=9',
+                                  'filters': {'filing_year': 2024}}}
+        queries = []
+        class DB:
+            def rpc(self, name, **args):
+                if name == 'lobby_database_bytes': return 0
+                stream = args['p_stream']
+                if name == 'lobby_claim_stream': return {'cursor': state.get(stream)}
+                if name == 'lobby_commit_batch': state[stream] = args['p_cursor']
+        class HTTP:
+            def get(self, url, **kwargs):
+                queries.append(parse_qs(url.split('?')[1]))
+                return json.dumps({'count': 1, 'results': [filing()], 'next': None}).encode()
+        for _ in range(2):
+            self.assertEqual(lda_sync(DB(), HTTP(), 1)[1]['status'], 'complete_pass')
+        self.assertFalse([q for q in queries if 'filing_year' in q])
+        self.assertIn('completed_on', state['lda:backfill'])
+        state['lda:backfill']['completed_on'] = '2026-01-01'
+        lda_sync(DB(), HTTP(), 1)
+        self.assertEqual(len([q for q in queries if 'filing_year' in q]), 1)
 
     def test_403_does_not_commit_a_cursor(self):
         class DB:
