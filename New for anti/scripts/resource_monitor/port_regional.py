@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from port_baltic import band
 from port_movements import Page, fetch, names, ZA
+import port_queensland
 
 AU = "https://www.southernports.com.au/in-port/shipping-schedule"
 BR = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/atracacoes-programadas/"
@@ -338,6 +339,11 @@ def collect(ports, old, now):
                 jobs[pid] = pool.submit(
                     lambda slug: southern(source.result(), slug, now), WEST[pid]
                 )
+        # The Queensland coal ports share a single in-port list.
+        if port_queensland.PORTS.keys() & ports.keys():
+            state = pool.submit(port_queensland.queensland, now)
+            for pid in port_queensland.PORTS.keys() & ports.keys():
+                jobs[pid] = pool.submit(lambda key: state.result()[key], pid)
         if "port391" in ports:
             jobs["port391"] = pool.submit(fetch_geraldton, now)
         if "port1160" in ports:

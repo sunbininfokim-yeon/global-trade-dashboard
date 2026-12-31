@@ -29,10 +29,12 @@ on:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/resource_ports.py'
       - 'New for anti/scripts/resource_monitor/port_weather.py'
       - 'New for anti/scripts/resource_monitor/port_score.py'
+      - 'New for anti/scripts/resource_monitor/port_queensland.py'
       - 'New for anti/scripts/resource_monitor/port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_container_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_weather.py'
       - 'New for anti/scripts/resource_monitor/tests/test_port_score.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_queensland.py'
       - 'tests/resource-monitor/port-weather.test.cjs'
       - '.github/workflows/country_ports.yml'
 
@@ -58,6 +60,7 @@ jobs:
         run: |
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_score.py)
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_queensland.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_container_weather.py)
           node --test tests/resource-monitor/port-weather.test.cjs
       - name: Recover last bulk anchorage sample

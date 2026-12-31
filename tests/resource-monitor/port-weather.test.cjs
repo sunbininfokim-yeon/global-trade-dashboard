@@ -314,6 +314,62 @@ test('Regional coverage separates airport observations and expiring ship lists',
     assert.match(detail(),/제럴턴 선박 명단 · 과거 기록/);
 });
 
+test('Queensland anchor counts name the source, keep the limits and expire',()=>{
+    const file=X.peek('port_weather_v1.json'), saved=file.checked_at;
+    hour=Date.parse('2026-12-31T01:00Z')/1000;
+    const at=new Date(hour*1000).toISOString();
+    file.checked_at=at;
+    for (const [pid,name] of [['port458','헤이포인트'],['port398','글래드스톤'],['port0','애벗포인트']]) {
+        const p=X.wxPorts().find(x=>x.portid===pid), s=file.ports[pid];
+        s.regional={kind:'qships',at,observed:at,anchor:32,inside:4,unknown:0,elapsed:6.9,url:'https://qships.tmr.qld.gov.au/webx/'};
+        s.queue={version:1,scope:name+' · 벌크선 정박',day:'2026-12-31',live:true,n:90,cuts:[24,33,35,37],base:29,
+            count:32,grade:2,samples:[['2026-12-30',31],['2026-12-31',32]],metrics:[],records:[],outlook:[]};
+        const detail=()=>X.wxDetails(p,'weather');
+        assert.match(detail(),/벌크선 정박 32척 · 접안 4척/);
+        assert.match(detail(),/도착 후 경과 중앙값 6.9일/);
+        assert.match(detail(),/href="https:\/\/qships\.tmr\.qld\.gov\.au\/webx\/"/);
+        assert.match(detail(),/정박 사유와 앞으로 기다릴 시간은 확인되지 않습니다/);
+        assert.match(detail(),/등급 산정 가능/);
+        assert.doesNotMatch(detail(),/선종을 확인하지 못한/);
+        s.regional.unknown=1;
+        assert.match(detail(),/선종을 확인하지 못한 정박선 1척은 제외/);
+        hour+=31*3600;
+        assert.match(detail(),/퀸즐랜드 재항 명단 · 과거 기록/);
+        assert.doesNotMatch(detail(),/등급 산정 가능/);
+        hour-=31*3600;
+    }
+    file.checked_at=saved;
+});
+
+test('Every congestion count shows its source and the age of the data',()=>{
+    const file=X.peek('port_weather_v1.json'), original=JSON.parse(read('public/data/port_weather_v1.json'));
+    hour=Date.parse(original.checked_at)/1000;
+    let checked=0;
+    for (const [pid,site] of Object.entries(original.ports)) {
+        if (!site.queue?.live) continue;
+        file.ports[pid]=site;
+        const html=X.wxDetails(X.wxPorts().find(x=>x.portid===pid),'weather');
+        assert.match(html,/척수 출처<\/span><a href="https:\/\//,site.name);
+        assert.match(html,/자료 기준(일)? <b>20\d\d-|원문에 기준 시각 없음<br>수집 20\d\d-/,site.name);
+        checked++;
+    }
+    assert.ok(checked>=10,`ports checked: ${checked}`);
+    const at=new Date(hour*1000).toISOString(), observed=new Date((hour-5*3600)*1000).toISOString();
+    const s=file.ports.port458, p=X.wxPorts().find(x=>x.portid==='port458');
+    s.regional={kind:'qships',at,observed,anchor:33,inside:4,unknown:0,elapsed:6,url:'https://qships.tmr.qld.gov.au/webx/'};
+    s.queue={version:1,scope:'t',day:at.slice(0,10),live:true,n:90,cuts:[24,32,35,37],base:29,count:32,grade:3,
+        samples:[],metrics:[],records:[],outlook:[],fixedAt:observed,latest:{at,count:33}};
+    const block=()=>/<div class="rm-wx-src rm-queue-src">.*?<\/div>/s.exec(X.wxDetails(p,'weather'))[0];
+    assert.match(block(),/QSHIPS ↗/);
+    assert.match(block(),/\(5시간 전\)/);
+    assert.match(block(),/기준 관측 32척은 .* 최근 33척/);
+    assert.doesNotMatch(block(),/과거 기록/);
+    hour+=50*3600;
+    assert.match(block(),/\(2일 전\) · 과거 기록/);
+    s.regional.url='https://bad.test/';
+    assert.doesNotMatch(X.wxDetails(p,'weather'),/rm-queue-src/);
+});
+
 test('Congestion pressure expires and historical replay is separate from verification',()=>{
     const file=X.peek('port_weather_v1.json');
     hour=Date.parse(file.checked_at)/1000;
