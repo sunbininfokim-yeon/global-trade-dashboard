@@ -41,7 +41,8 @@ class WellEvidence(unittest.TestCase):
         # Raising oil output is not product conversion, and an unproven use stays unknown.
         self.assertEqual(self.rows['Petra Nova West Ranch']['co2']['use'],'eor')
         self.assertEqual(self.rows['포항제철소 CO₂ 재투입 실증']['co2']['use'],'process')
-        self.assertEqual(self.rows['30-30 Gas Plant']['co2']['use'],'unknown')
+        self.assertEqual(self.rows['30-30 Gas Plant']['co2']['use'],'storage')
+        self.assertEqual(self.rows['보령화력 습식 포집']['co2']['use'],'unknown')
 
     def test_ccu_projects(self):
         rows=[a for a in self.data['areas'] if 'output' in a]

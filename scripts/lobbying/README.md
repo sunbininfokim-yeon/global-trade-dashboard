@@ -10,7 +10,7 @@ confirmed policy links have separate completeness states.
 - FARA daily bulk: Registrants, ForeignPrincipals, ShortForms, RegistrantDocs.
 - LDA official filings REST API: year-by-year historical collection and a separate posted-date refresh.
 - Supabase `lobby_records`: official metadata/raw JSON, current text and source identities.
-- `lobby_record_versions`: immutable observed metadata and PDF text revisions.
+- `lobby_record_versions`: superseded metadata payloads and PDF text revisions (the current payload is only in `lobby_records`).
 - `lobby_activities`: LDA issue blocks, not individual meetings.
 - `lobby_policy_links`: explicit references, with unresolved Congress kept ambiguous.
 - `lobby_sync_state`: durable per-stream cursor, lease, expected inventory and failures.
@@ -39,7 +39,7 @@ outside a plausible source year remain null with their original value preserved.
 Source access failures hold the cursor and keep prior rows. LDA next links and
 source redirects are restricted to official hosts before credentials are sent.
 LDA requires a query filter to fetch page 2 and later. Historical collection
-starts with the current filing year and works backward through 2021 (issue-level
+starts with the current filing year and works backward through 2025 (issue-level
 agencies begin 2021-02-14; older years are out of scope to bound storage). The first
 year in the API's year filter. Refresh resumes within a posted-date window and
 overlaps recent dates on the next pass. Each stream reports the active query's

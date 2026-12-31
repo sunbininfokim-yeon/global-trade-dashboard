@@ -164,6 +164,9 @@ class Events(unittest.TestCase):
         modules = [json.loads((B.DATA / "export_controls" / f"{n}.json").read_text(encoding="utf-8")) for n in ("agri", "energy", "minerals")]
         self.assertEqual({c["id"] for m in modules for c in m["controls"]} - {c["id"] for c in B.controls_in(modules, labels)}, set())
 
+    def test_a_russian_surcharge_is_a_supply_issue(self):
+        self.assertEqual(C.by_rule("ФАС установила надбавку 4% к грузовым железнодорожным тарифам")[0], "issue")
+
     def test_the_monthly_limit_stops_the_calls(self):
         purse = budget.Budget({"2026-12": {"in": 0, "out": 10 ** 6, "calls": 9}}, "2026-12")
         self.assertFalse(purse.open)

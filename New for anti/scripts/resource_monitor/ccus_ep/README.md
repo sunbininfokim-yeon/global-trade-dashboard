@@ -85,9 +85,9 @@ Boundary Dam 3호기는 발표 월에 해당 분기 자료를 한 번 수록한�
 
 ## CO₂ 사용처
 
-co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 원문은 이 환경에서 열리지 않아 검색 결과에 나온 문서 내용으로 확인했으므로 원문 대조가 남아 있다. 30-30, Barnett RDC, Bowie는 Class II 주입정이라는 것만 확인돼 용도 미확인이다. 
+co2_use.json이 CCUS 기록마다 사용처(제품 전환, 공정 재투입, EOR, EGR, 저장 전용, 용도 미확인)와 근거 주소를 담고 co2_use.py가 areas에 붙인다. 빠진 기록이 있으면 빌드가 멈춘다. 미국 시설은 EPA Subpart RR 문서로 나눴다. 2026-12-31에 시설별 문서를 직접 열어 확인했다. 30-30과 Bowie는 산성가스 처분, Barnett RDC는 원유 회수 사업이 아닌 주입정이다. 기록별 결과는 `../review/ccus_ep_check.md`에 있다. 
 
-제품 전환 9건과 온실 직접 공급 2건은 ccu.json에 있다. 세계 대표 사례만 골랐으며 전체 목록이 아니다. 시설 좌표를 찾지 못해 GeoNames(CC BY 4.0) 도시 대표점을 쓰고 approx로 표시한다. output의 값은 대부분 설비 용량이며 kind로 실적과 구분한다. 근거는 검색 결과에 나온 내용으로 확인했고 원문 대조가 남아 있다. 미국 Searles Valley(소다회)는 공식 수치를 확인하지 못해 넣지 않았다.
+제품 전환 9건과 온실 직접 공급 2건은 ccu.json에 있다. 세계 대표 사례만 골랐으며 전체 목록이 아니다. 시설 좌표를 찾지 못해 GeoNames(CC BY 4.0) 도시 대표점을 쓰고 approx로 표시한다. output의 값은 대부분 설비 용량이며 kind로 실적과 구분한다. 원문 대조 결과는 `../review/ccus_ep_check.md`에 있다. SABIC, AVR, 코베스트로는 원문을 열지 못했다. 미국 Searles Valley(소다회)는 공식 수치를 확인하지 못해 넣지 않았다.
 
 ## 두 축: 전통 유·가스전 E&P와 CCU
 
@@ -102,7 +102,65 @@ python3 -B scripts/resource_monitor/norway_sodir.py <저장소 밖 캐시 폴더
 ```
 
 - 단계, 연도, 생산량, 매장량은 해양청 값을 먼저 보여 주고 Global Energy Monitor와 다르면 두 값을 함께 적는다. 원래 `countries/NOR.json`은 바꾸지 않는다.
+- Global Energy Monitor에 없는 36곳은 `extra`에 해양청 자료만으로 넣는다. 위치는 등록 경계 안의 한 점이고, 경계가 없거나 겹치면 발견 시추공이다. 노르웨이 화면에만 나온다. Global Energy Monitor가 나중에 넣으면 이름으로 연결돼 `extra`에서 빠진다.
 - 연간 생산량은 월별 표를 더해 만든다. 해양청 연간 표는 합계가 0인 해를 대부분 빼고, 2026년 GIMLE와 SINDRE는 월별 표와 다르다(2026-12-30 확인).
 - 자원 표는 음수를 괄호로 적는다. 다른 발견이나 유·가스전에 포함된 발견은 자기 생산량이 없다.
 - 새 이름이 연결되지 않거나 연도가 어긋나면 스크립트가 멈춘다. `REVIEWED`나 `UNLINKED`에 근거를 적고 다시 실행한다.
-- 자동 갱신은 예약하지 않았다. 해양청 월별 자료가 새로 나오면 손으로 실행한다.
+- 매달 25일 `.github/workflows/norway_fields_refresh.yml`이 다시 받아 만들고, 바뀐 것이 있으면 PR을 올린다. main에는 직접 쓰지 않는다. 이름이나 표가 달라져 멈추면 이슈를 연다.
+- 갱신할 때 `ccus_ep.json`의 노르웨이 시추공도 등록부와 비교해 PR 본문에 적는다. 그 파일은 사람이 확인하고 고친다.
+- Global Energy Monitor가 같은 이름의 다른 곳에 찍은 위치(Carmen, Othello)는 `../site_fixes.py`가 바로잡는다. 원래 좌표는 `detail.location_raw`에 남긴다.
+
+## 영국 유·가스전
+
+`../uk_nsta.py`가 NSTA의 유전 등록부(경계, 상태, 발견과 생산 개시 월), 1975년부터의 월별 생산량, 개발 승인 목록을 받아 `public/data/uk_fields_nsta.json`으로 만든다. 이름으로만 연결하고, 표기가 다르거나 한 유전의 일부인 곳은 `REVIEWED`에 적는다. 결과는 `../review/uk_nsta_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/uk_nsta.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 생산량은 NSTA 단위(원유·콘덴세이트 m³, 가스 천 Sm³) 그대로 둔다. NSTA가 비운 달은 0이 아니라 null이다.
+- 육상 등록부에는 상태가 없다. 최근 12개월 안에 생산했으면 생산 중으로 적고 `stage_from`으로 표시한다.
+- NSTA의 `Offshore fields in production` 엑셀은 등록부가 생산 종료로 적은 곳(Hewett, Tern 등)도 담고 있어 쓰지 않는다.
+- 위치 8곳과 육상·해상 구분 10곳은 `../site_fixes.py`가 바로잡는다. 원래 값은 `detail.location_raw`와 `detail.setting_raw`에 남긴다.
+- 화면은 `resource-monitor-fields.js`가 노르웨이, 영국 등 여러 나라를 함께 그린다. 나라를 더할 때는 `COUNTRIES`에 넣고 그 나라 원본의 뜻에 맞는 상세 화면을 만든다. 나라마다 단계 기준일, 생산량의 뜻과 단위가 달라 합치거나 순위를 매기지 않는다.
+
+## 호주 유·가스전
+
+`../au_fields.py`가 퀸즐랜드·서호주 정부와 호주 연방 자료를 받아 `public/data/au_fields_official.json`으로 만든다. 결과는 `../review/au_fields_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/au_fields.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 주마다 뜻과 단위가 달라 합치지 않는다. 기록마다 `agency`가 있다.
+- 퀸즐랜드는 2024년 이후 보고가 빠진 유전이 많다. 보고가 없다고 생산이 끝났다고 보지 않는다. 최근 1년 안에 보고가 있을 때만 단계를 정한다.
+- 서호주 등록부는 2019년 4월 추출본이라 Global Energy Monitor의 단계를 바꾸지 않는다.
+- 빅토리아, 남호주, 노던준주의 유전 파일은 받지 못했다.
+
+## 브라질 유·가스전
+
+`../br_anp.py`가 석유청(ANP)의 유전 목록, 등록 경계, 시추공별 월 생산량을 받아 `public/data/br_fields_anp.json`으로 만든다. 결과는 `../review/br_anp_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/br_anp.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- 단위는 ANP 그대로다(원유·콘덴세이트 m³, 가스와 주입 CO₂ 천 m³). ANP의 `Mm³`는 백만이 아니라 천 m³다.
+- ANP 파일의 함정: 2022년과 2023년 파일 이름이 같다. 2018~2021년 파일 일부는 줄 전체가 따옴표로 묶여 있다. 이름이 같은 유전이 두 주에 있으면 같은 시추공이 두 번 나온다.
+- ‘생산 단계’는 계약 단계다. 실제 생산 여부는 최근 12개월 기록으로 정한다.
+- 다른 유전에 합쳐진 곳은 시추공 번호를 따라가 확인하고 생산 종료로 적지 않는다.
+- ANP는 전통형과 비전통형을 나누지 않는다. 비전통형 29곳은 Global Energy Monitor의 분류다.
+
+## 미국 멕시코만 유·가스전
+
+`../us_bsee.py`가 BSEE 공개 파일을 받아 `public/data/us_gulf_fields_bsee.json`으로 만든다. 결과는 `../review/us_bsee_diff.md`에 있다.
+
+```sh
+python3 -B scripts/resource_monitor/us_bsee.py <저장소 밖 캐시 폴더> --refresh
+```
+
+- Global Energy Monitor는 유전이 아니라 운영사별 자산을 적는다. 이름 속 유전 번호로 연결하고, 한 유전에 자산이 여럿이면 유전 전체 값임을 적는다.
+- 번호가 같아도 다른 유전일 수 있다. Tiberius(KC964)는 Hadrian South와 다르므로 `APART`에 넣어 뺐다.
+- `countries/USA.json`에는 상세 항목이 없다. 화면에 필요한 상세 값은 `fields[id].gem`에 함께 넣는다.
+- 단계는 최근 12개월 생산 기록으로 정한다. 중단은 폐쇄가 아니다.
+- 육상과 주 정부 해역은 없다. 필요한 주별 자료 목록은 `../review/onshore_sources.md`에 있다.

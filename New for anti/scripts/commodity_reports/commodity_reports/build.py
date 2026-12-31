@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import ssl
 import time
@@ -123,6 +124,8 @@ def source_home(src: Dict[str, Any]) -> Optional[str]:
 
 # A build asks Google about at most this many new links; the rest wait for the next one.
 RESOLVE_BUDGET = 150
+# A one-market outlet also runs general business news; only its mining headlines are about its market.
+OUTLET_TRADE = re.compile(r"\b(?:RKAB|tambang|pertambangan|penambang|smelter|hilirisasi|mineral|bijih|ESDM|APNI|HPM|mining|mines?|ore)\b", re.I)
 
 
 def load_trusted_outlets() -> List[str]:
@@ -350,6 +353,12 @@ GNEWS_PER_BUILD = 13
 GNEWS_PAUSED = "paused: Google News asked us to slow down"
 
 
+def google_allowed() -> bool:
+    """Only the scheduled main build asks Google News. Work branches and local runs keep the last
+    headlines: seven branch builds in 90 minutes got every search refused (2026-12-30)."""
+    return os.environ.get("GITHUB_REF") == "refs/heads/main" or os.environ.get("ASK_GOOGLE_NEWS") == "1"
+
+
 def _asks_google(source: Dict[str, Any]) -> bool:
     """A Google News search. newsfilter.is_google_news_url knows only the article links inside one."""
     return "//news.google.com/" in (source.get("url") or "")
@@ -368,7 +377,7 @@ def google_news_waiting(sources: List[Dict[str, Any]], asked_at: Dict[str, str],
     """Searches that sit this build out: all but the longest unasked, those with nothing to show first."""
     searches = [s["id"] for s in sources if _asks_google(s)]
     searches.sort(key=lambda i: (asked_at.get(i) or "", bool(carried.get(i))))
-    return set(searches[GNEWS_PER_BUILD:])
+    return set(searches[GNEWS_PER_BUILD if google_allowed() else 0:])
 
 
 def _collect_live(
@@ -731,10 +740,15 @@ def build_commodity_reports(
         if r.scope_hint == "global" and tagged.country_source == "source_default":
             tagged.countries, tagged.scope, tagged.country_source = [], "global", "none"
         apply_series_commodity_fallback(tagged, scorer, r.title, r.summary)
-        if not tagged.commodities and by_src.get(r.source_id, {}).get("item_publisher"):
-            # An outlet about one market first, then the watched issue the headline is about.
-            issue = issue_for(r.title, tagged.countries or [r.default_country], [], issues)
-            tagged.commodities = list(outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or "")) or (issue or {}).get("commodities") or [])
+        if by_src.get(r.source_id, {}).get("publisher_type") == "news":
+            issue = issue_for(r.title, tagged.countries or [r.default_country], tagged.commodities, issues)
+            if not tagged.commodities:
+                # An outlet about one market first, then the watched issue the headline is about.
+                own = outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or r.url)) if OUTLET_TRADE.search(r.title) else None
+                tagged.commodities = list(own or (issue or {}).get("commodities") or [])
+            if issue and not tagged.countries and r.default_country in issue["iso3"]:
+                # A national paper does not name its own country: "the regulator raised rail tariffs".
+                tagged.countries, tagged.scope, tagged.country_source = [r.default_country], "country", "watched_issue"
         # A standing report page (WASDE, a GIEWS country brief) is filed where
         # its page config says, not where its text happens to point.
         if r.fixed_commodities:

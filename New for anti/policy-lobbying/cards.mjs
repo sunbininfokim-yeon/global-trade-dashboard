@@ -45,7 +45,7 @@ function facetMarkup(title, items, attr, label = v => v) {
 export function mountCards(root, navigate, initialFilters = new URLSearchParams()) {
   let active = true, controller = null, offset = 0;
   root.innerHTML = `<button type="button" data-documents>← 로비 탐색</button><h2 data-cards-title>로비 활동</h2>
-    <p class="lobby-note">LDA 이슈 묶음과 FARA 활동을 한 장씩 카드로 묶었습니다(LDA는 2021년 신고분부터). 미국 자회사로 신고한 외국 기업은 모회사 국가로도 잡힙니다.
+    <p class="lobby-note">LDA 이슈 묶음과 FARA 활동을 한 장씩 카드로 묶었습니다(LDA는 2025년 신고분부터). 미국 자회사로 신고한 외국 기업은 모회사 국가로도 잡힙니다.
       금액은 이슈별로 나누지 않으며, 법안은 신고서에 명시된 경우에만 연결합니다.</p>
     <form data-cards-form>
       <input name="q" type="search" placeholder="예: 반도체 수출통제, CHIPS Act 보조금" aria-label="활동 내용 검색" maxlength="300">
@@ -53,7 +53,7 @@ export function mountCards(root, navigate, initialFilters = new URLSearchParams(
       <select name="theme" aria-label="주제">${options(THEMES, '모든 주제')}</select>
       <select name="country" aria-label="국가">${options(COUNTRIES, '모든 국가')}</select>
       <select name="source" aria-label="공시 제도"><option value="">LDA + FARA</option><option value="lda">LDA</option><option value="fara">FARA</option></select>
-      <select name="year_from" aria-label="시작 연도"><option value="">전체 연도</option>${[2026, 2025, 2024, 2023, 2022, 2021].map(y => `<option value="${y}">${y}년부터</option>`).join('')}</select>
+      <select name="year_from" aria-label="시작 연도"><option value="">전체 연도</option>${[2026, 2025].map(y => `<option value="${y}">${y}년부터</option>`).join('')}</select>
       <input type="hidden" name="target"><button>조회</button>
     </form>
     <div data-cards-active></div><div data-compare-options></div><details class="lobby-facets-box" data-facets-box><summary>결과 나눠 보기 · 국가 · 접촉 기관 · 기업 · 주제</summary><div data-cards-facets class="lobby-facets"></div></details>

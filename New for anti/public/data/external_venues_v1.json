@@ -1,6 +1,6 @@
 {
   "schema_version": "external-venues-v1",
-  "fetched_at": "2026-12-30T07:54:28.544161+00:00",
+  "fetched_at": "2026-12-31T07:57:03.923426+00:00",
   "fx": {
     "usdkrw": 1400.0,
     "usdhkd": 7.8,
@@ -23,12 +23,12 @@
         "aum_usd": null,
         "aum_as_of": null,
         "notional_exposure_usd": null,
-        "trading_value_usd": 201643194.09974194,
+        "trading_value_usd": 127572708.73577315,
         "trading_value_coverage_complete": true,
         "valued_listing_count": 1,
         "expected_listing_count": 1,
-        "tv_over_kr_cash_tv": 0.08558512821370075,
-        "observed_on": "2026-12-28",
+        "tv_over_kr_cash_tv": 0.06780879569583932,
+        "observed_on": "2026-12-29",
         "stale": false,
         "data_age_calendar_days": 1,
         "kr_spot_impact": "indirect_swap",
@@ -49,12 +49,12 @@
         "aum_usd": null,
         "aum_as_of": null,
         "notional_exposure_usd": null,
-        "trading_value_usd": 26840791.530625492,
+        "trading_value_usd": 13415129.1662512,
         "trading_value_coverage_complete": true,
         "valued_listing_count": 1,
         "expected_listing_count": 1,
-        "tv_over_kr_cash_tv": 0.010136343916365958,
-        "observed_on": "2026-12-28",
+        "tv_over_kr_cash_tv": 0.006969059428561058,
+        "observed_on": "2026-12-29",
         "stale": false,
         "data_age_calendar_days": 1,
         "kr_spot_impact": "indirect_swap",
@@ -75,12 +75,12 @@
         "aum_usd": null,
         "aum_as_of": null,
         "notional_exposure_usd": null,
-        "trading_value_usd": 3201922.5002746843,
+        "trading_value_usd": 3122632.717531766,
         "trading_value_coverage_complete": false,
         "valued_listing_count": 1,
         "expected_listing_count": 2,
         "tv_over_kr_cash_tv": null,
-        "observed_on": "2026-12-28",
+        "observed_on": "2026-12-29",
         "stale": false,
         "data_age_calendar_days": 1,
         "kr_spot_impact": "indirect_swap",
@@ -96,16 +96,16 @@
     },
     "tv_over_kr_cash_tv_by_underlying": {
       "000660": {
-        "as_of": "2026-12-28",
-        "ratio": 0.08558512821370075,
+        "as_of": "2026-12-29",
+        "ratio": 0.06780879569583932,
         "tickers": [
           "7709.HK"
         ],
         "excluded_other_date": []
       },
       "005930": {
-        "as_of": "2026-12-28",
-        "ratio": 0.010136343916365958,
+        "as_of": "2026-12-29",
+        "ratio": 0.006969059428561058,
         "tickers": [
           "7747.HK"
         ],
@@ -119,39 +119,169 @@
     "products": [
       {
         "ticker": "SKHYNIXUSDT",
+        "name": "Binance SK Hynix TradFi perpetual (KR equity)",
         "underlying": "000660",
-        "error": "Binance oi SKHYNIXUSDT HTTP 451: {\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
-        "quality": "error"
+        "venue": "crypto",
+        "exchange": "binance",
+        "structure": "tradifi_perp",
+        "bucket": "single_stock_kr",
+        "L_max": 50.0,
+        "open_interest_notional_usd": 144656253.78950003,
+        "notional_exposure_usd": 144656253.78950003,
+        "quote_volume_24h_usd": 228774558.883,
+        "price": 824.35,
+        "last_funding_rate": 0.0,
+        "price_change_pct_24h": -2.217,
+        "kr_spot_impact": "indirect_synthetic",
+        "note": "TRADIFI_PERPETUAL / underlyingType=KR_EQUITY. USD share price ≈ KRW/FX. Not a 2x ETF.",
+        "binance": {
+          "symbol": "SKHYNIXUSDT",
+          "price": 824.35,
+          "open_interest_contracts": 175479.17,
+          "open_interest_notional_usdt": 144656253.78950003,
+          "quote_volume_24h_usdt": 228774558.883,
+          "price_change_pct_24h": -2.217,
+          "mark_price": 824.79564142,
+          "last_funding_rate": 0.0,
+          "source": "Binance USD-M futures public API",
+          "quality": "observed"
+        },
+        "quality": "observed",
+        "source": "Binance USD-M futures public API"
       },
       {
         "ticker": "SAMSUNGUSDT",
+        "name": "Binance Samsung TradFi perpetual (KR equity)",
         "underlying": "005930",
-        "error": "Binance oi SAMSUNGUSDT HTTP 451: {\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
-        "quality": "error"
+        "venue": "crypto",
+        "exchange": "binance",
+        "structure": "tradifi_perp",
+        "bucket": "single_stock_kr",
+        "L_max": 50.0,
+        "open_interest_notional_usd": 31382890.5008,
+        "notional_exposure_usd": 31382890.5008,
+        "quote_volume_24h_usd": 51888504.7881,
+        "price": 129.94,
+        "last_funding_rate": 0.0,
+        "price_change_pct_24h": -1.799,
+        "kr_spot_impact": "indirect_synthetic",
+        "note": "TRADIFI_PERPETUAL / KR_EQUITY. Not a 2x ETF.",
+        "binance": {
+          "symbol": "SAMSUNGUSDT",
+          "price": 129.94,
+          "open_interest_contracts": 241518.32,
+          "open_interest_notional_usdt": 31382890.5008,
+          "quote_volume_24h_usdt": 51888504.7881,
+          "price_change_pct_24h": -1.799,
+          "mark_price": 129.97832782,
+          "last_funding_rate": 0.0,
+          "source": "Binance USD-M futures public API",
+          "quality": "observed"
+        },
+        "quality": "observed",
+        "source": "Binance USD-M futures public API"
       },
       {
         "ticker": "KORUUSDT",
+        "name": "Binance KORU 3x Korea ETF perp",
         "underlying": "KORU",
-        "error": "Binance oi KORUUSDT HTTP 451: {\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
-        "quality": "error"
+        "venue": "crypto",
+        "exchange": "binance",
+        "structure": "tradifi_perp",
+        "bucket": "regime_proxy",
+        "L_max": 50.0,
+        "open_interest_notional_usd": 35416186.519949995,
+        "notional_exposure_usd": 35416186.519949995,
+        "quote_volume_24h_usd": 213805502.94593,
+        "price": 5.805,
+        "last_funding_rate": 0.0,
+        "price_change_pct_24h": -4.46,
+        "kr_spot_impact": "indirect_synthetic",
+        "note": "Regime proxy only — stacked on US 3x ETF, not single-stock Hynix.",
+        "binance": {
+          "symbol": "KORUUSDT",
+          "price": 5.805,
+          "open_interest_contracts": 6100979.59,
+          "open_interest_notional_usdt": 35416186.519949995,
+          "quote_volume_24h_usdt": 213805502.94593,
+          "price_change_pct_24h": -4.46,
+          "mark_price": 5.80720903,
+          "last_funding_rate": 0.0,
+          "source": "Binance USD-M futures public API",
+          "quality": "observed"
+        },
+        "quality": "observed",
+        "source": "Binance USD-M futures public API"
       },
       {
         "ticker": "SOXLUSDT",
+        "name": "Binance SOXL 3x Semis ETF perp",
         "underlying": "SOXL",
-        "error": "Binance oi SOXLUSDT HTTP 451: {\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
-        "quality": "error"
+        "venue": "crypto",
+        "exchange": "binance",
+        "structure": "tradifi_perp",
+        "bucket": "regime_proxy",
+        "L_max": 50.0,
+        "open_interest_notional_usd": 181249381.242,
+        "notional_exposure_usd": 181249381.242,
+        "quote_volume_24h_usd": 1566599664.6401,
+        "price": 34.2,
+        "last_funding_rate": 7.113e-05,
+        "price_change_pct_24h": -9.688,
+        "kr_spot_impact": "indirect_synthetic",
+        "note": "Regime proxy only — not single-stock KR.",
+        "binance": {
+          "symbol": "SOXLUSDT",
+          "price": 34.2,
+          "open_interest_contracts": 5299689.51,
+          "open_interest_notional_usdt": 181249381.242,
+          "quote_volume_24h_usdt": 1566599664.6401,
+          "price_change_pct_24h": -9.688,
+          "mark_price": 34.21,
+          "last_funding_rate": 7.113e-05,
+          "source": "Binance USD-M futures public API",
+          "quality": "observed"
+        },
+        "quality": "observed",
+        "source": "Binance USD-M futures public API"
       },
       {
         "ticker": "SOXSUSDT",
+        "name": "Binance SOXS 3x Semis Bear ETF perp (if listed)",
         "underlying": "SOXS",
-        "error": "Binance oi SOXSUSDT HTTP 451: {\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact custom",
-        "quality": "error"
+        "venue": "crypto",
+        "exchange": "binance",
+        "structure": "tradifi_perp",
+        "bucket": "regime_proxy",
+        "L_max": 50.0,
+        "open_interest_notional_usd": 52950008.89919999,
+        "notional_exposure_usd": 52950008.89919999,
+        "quote_volume_24h_usd": 363474573.6276,
+        "price": 41.44,
+        "last_funding_rate": -0.00014654,
+        "price_change_pct_24h": 10.595,
+        "kr_spot_impact": "indirect_synthetic",
+        "note": "Optional; quality=error if delisted.",
+        "binance": {
+          "symbol": "SOXSUSDT",
+          "price": 41.44,
+          "open_interest_contracts": 1277751.18,
+          "open_interest_notional_usdt": 52950008.89919999,
+          "quote_volume_24h_usdt": 363474573.6276,
+          "price_change_pct_24h": 10.595,
+          "mark_price": 41.42,
+          "last_funding_rate": -0.00014654,
+          "source": "Binance USD-M futures public API",
+          "quality": "observed"
+        },
+        "quality": "observed",
+        "source": "Binance USD-M futures public API"
       }
     ],
-    "open_interest_notional_usd_sum": null,
-    "open_interest_notional_usd_single_stock_kr": 0.0,
-    "open_interest_notional_usd_regime_proxy": 0.0,
-    "quote_volume_24h_usd_sum": 0.0,
+    "open_interest_notional_usd_sum": 445654720.95145005,
+    "open_interest_notional_usd_single_stock_kr": 176039144.2903,
+    "open_interest_notional_usd_regime_proxy": 269615576.66115,
+    "quote_volume_24h_usd_sum": 2424542804.88473,
     "source": "Binance fapi"
   },
   "us_proxy": {
@@ -172,14 +302,14 @@
           "name": "Direxion Daily Semiconductor Bu",
           "aum": 16772744192.0,
           "currency": "USD",
-          "nav": 39.668,
-          "previous_close": 39.4882,
-          "volume": 132439340,
-          "average_volume": 207583848,
+          "nav": 37.117,
+          "previous_close": 37.2,
+          "volume": 157269220,
+          "average_volume": 209014338,
           "last_bar": {
-            "close": 37.20000076293945,
-            "volume": 134617900.0,
-            "as_of": "2026-12-29"
+            "close": 35.41999816894531,
+            "volume": 159089800.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -204,14 +334,14 @@
           "name": "Direxion Daily Semiconductor Be",
           "aum": 820744768.0,
           "currency": "USD",
-          "nav": 36.23,
-          "previous_close": 35.9076,
-          "volume": 60156093,
-          "average_volume": 98304116,
+          "nav": 38.181,
+          "previous_close": 38.06,
+          "volume": 68738495,
+          "average_volume": 98440904,
           "last_bar": {
-            "close": 38.060001373291016,
-            "volume": 61232400.0,
-            "as_of": "2026-12-29"
+            "close": 39.849998474121094,
+            "volume": 69426500.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -236,14 +366,14 @@
           "name": "Direxion Daily South Korea Bull",
           "aum": 880055616.0,
           "currency": "USD",
-          "nav": 6.347,
-          "previous_close": 5.9799,
-          "volume": 41130590,
-          "average_volume": 46458914,
+          "nav": 5.966,
+          "previous_close": 5.97,
+          "volume": 32992019,
+          "average_volume": 46834416,
           "last_bar": {
-            "close": 5.96999979019165,
-            "volume": 41490200.0,
-            "as_of": "2026-12-29"
+            "close": 5.800000190734863,
+            "volume": 33703500.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -268,14 +398,14 @@
           "name": "Direxion Daily Technology Bull ",
           "aum": 3418277632.0,
           "currency": "USD",
-          "nav": 98.235,
-          "previous_close": 98.17,
-          "volume": 651710,
-          "average_volume": 1134408,
+          "nav": 96.337,
+          "previous_close": 96.32,
+          "volume": 906911,
+          "average_volume": 1138883,
           "last_bar": {
-            "close": 96.31999969482422,
-            "volume": 653300.0,
-            "as_of": "2026-12-29"
+            "close": 94.3499984741211,
+            "volume": 909300.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -300,14 +430,14 @@
           "name": "Direxion Technology Bear 3X ETF",
           "aum": 70287336.0,
           "currency": "USD",
-          "nav": 65.299,
-          "previous_close": 64.9722,
-          "volume": 207084,
-          "average_volume": 516700,
+          "nav": 66.094,
+          "previous_close": 66.13,
+          "volume": 254437,
+          "average_volume": 514267,
           "last_bar": {
-            "close": 66.12999725341797,
-            "volume": 207200.0,
-            "as_of": "2026-12-29"
+            "close": 67.5999984741211,
+            "volume": 254500.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -332,14 +462,14 @@
           "name": "ProShares UltraPro QQQ",
           "aum": 30842462208.0,
           "currency": "USD",
-          "nav": 54.0176,
-          "previous_close": 54.01,
-          "volume": 51181161,
-          "average_volume": 86654380,
+          "nav": 53.0219,
+          "previous_close": 53.01,
+          "volume": 57867382,
+          "average_volume": 86743709,
           "last_bar": {
-            "close": 53.0099983215332,
-            "volume": 51634300.0,
-            "as_of": "2026-12-29"
+            "close": 51.81999969482422,
+            "volume": 58201600.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -364,14 +494,14 @@
           "name": "ProShares UltraPro Short QQQ",
           "aum": 1318052480.0,
           "currency": "USD",
-          "nav": 38.4462,
-          "previous_close": 38.46,
-          "volume": 23358856,
-          "average_volume": 56759611,
+          "nav": 39.1583,
+          "previous_close": 39.16,
+          "volume": 31426700,
+          "average_volume": 56414208,
           "last_bar": {
-            "close": 39.15999984741211,
-            "volume": 23621100.0,
-            "as_of": "2026-12-29"
+            "close": 40.04999923706055,
+            "volume": 31596000.0,
+            "as_of": "2026-12-30"
           },
           "source": "Yahoo Finance (yfinance)",
           "quality": "observed"
@@ -389,5 +519,26 @@
     "source": "Yahoo Finance",
     "note_ko": "SOXL/SOXS·KORU·TQQQ/SQQQ 등. 옵션 보드(us_regime)와 함께 Global Spillover에서 읽음."
   },
-  "by_underlying_usd": {}
+  "by_underlying_usd": {
+    "000660": {
+      "hk_usd": 0.0,
+      "crypto_usd": 144656253.78950003
+    },
+    "005930": {
+      "hk_usd": 0.0,
+      "crypto_usd": 31382890.5008
+    },
+    "KORU": {
+      "hk_usd": 0.0,
+      "crypto_usd": 35416186.519949995
+    },
+    "SOXL": {
+      "hk_usd": 0.0,
+      "crypto_usd": 181249381.242
+    },
+    "SOXS": {
+      "hk_usd": 0.0,
+      "crypto_usd": 52950008.89919999
+    }
+  }
 }

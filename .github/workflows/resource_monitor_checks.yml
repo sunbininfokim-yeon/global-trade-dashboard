@@ -10,8 +10,13 @@ on:
       - 'New for anti/index.html'
       - 'New for anti/resource-monitor*'
       - 'New for anti/public/data/resource_monitor/**'
+      - 'New for anti/public/data/container_ports_v1.json'
       - 'New for anti/public/data/energy_production/**'
       - 'New for anti/public/data/norway_fields_sodir.json'
+      - 'New for anti/public/data/uk_fields_nsta.json'
+      - 'New for anti/public/data/au_fields_official.json'
+      - 'New for anti/public/data/br_fields_anp.json'
+      - 'New for anti/public/data/us_gulf_fields_bsee.json'
       - 'New for anti/scripts/resource_monitor/**'
       - 'tests/resource-monitor/**'
       - '.github/workflows/resource_monitor_checks.yml'
@@ -48,10 +53,17 @@ jobs:
           node-version: '22'
       - run: node --test tests/resource-monitor/thai-production.test.cjs
       - run: node --test tests/resource-monitor/norway-fields.test.cjs
+      - run: node --test tests/resource-monitor/uk-fields.test.cjs
+      - run: node --test tests/resource-monitor/au-fields.test.cjs
+      - run: node --test tests/resource-monitor/br-fields.test.cjs
+      - run: node --test tests/resource-monitor/us-gulf-fields.test.cjs
       # The runner's own Chrome is used, so no browser is downloaded.
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: node --test tests/resource-monitor/mobile-switch.test.cjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - run: node --test tests/resource-monitor/container-ports.test.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome

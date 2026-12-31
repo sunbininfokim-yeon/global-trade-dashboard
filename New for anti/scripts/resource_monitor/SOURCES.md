@@ -563,7 +563,13 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 | [IHFC 2024 v2026.03](https://doi.org/10.5880/fidgeo.2024.014) | 16개국의 과거 탄화수소 시추 지점 751곳 | CC BY 4.0 |
 | [VLIZ Marine Regions](https://www.marineregions.org/disclaimer.php) | 해상 지점의 위치 대조. 법적 경계 판단이 아니다. | CC BY 4.0 |
 | [Eurostat nrg_cb_oilm, nrg_cb_gasm, nrg_cb_sffm](https://ec.europa.eu/eurostat/help/copyright-notice) | 월간 국내 생산(IPRD) 35개국. 원유·석탄은 천 톤, 가스는 백만 m³. | "Reuse of statistical data ... for commercial or non-commercial purposes is authorised provided the source is acknowledged." |
-| [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수. 유·가스전별 상태, 생산량, 매장량, 개발 승인일과 발견별 자원 등급(`norway_fields_sodir.json`) | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
+| [Sodir FactPages](https://factpages.sodir.no/) | 노르웨이 대륙붕 전체 월간 판매 가능량 2000-01~2026-10, 시추공 개수. 유·가스전별 상태, 생산량, 매장량, 개발 승인일과 발견별 자원 등급(`norway_fields_sodir.json`), Carmen과 Othello의 위치(`site_fixes.py`) | [NLOD](https://data.norge.no/nlod/en). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Offshore Directorate. |
+| [NSTA](https://open-data-ukcs-transition.hub.arcgis.com/) | 영국 유·가스전의 상태, 발견·생산 개시 월, 월별 생산량, 경계 안의 한 점, 개발 승인(`uk_fields_nsta.json`). 시추공 등록부의 좌표로 8곳의 위치를 바로잡음(`site_fixes.py`) | NSTA Open User Licence. Contains information provided by the North Sea Transition Authority and/or other third parties. |
+| [퀸즐랜드 정부](https://www.data.qld.gov.au/dataset/petroleum-gas-production-and-reserve-statistics) | 유·가스전별 반기 생산량, 2025년 말 매장량, 같은 이름의 1번 시추공 좌표(`au_fields_official.json`, `site_fixes.py`) | CC BY 4.0. © State of Queensland. |
+| [미국 BSEE Data Center](https://www.data.bsee.gov/Main/RawData.aspx) | 멕시코만 연방 해역의 시추공별 월 생산량(OGOR-A), 유전별 매장량 이력(BOEM), 구역 색인, 시추공 좌표(`us_gulf_fields_bsee.json`, `site_fixes.py`) | 미국 연방정부 공개 자료. |
+| [브라질 석유청(ANP) 공개 자료](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao) | 유전 목록, 등록 경계, 1941년부터의 시추공별 월 생산량(`br_fields_anp.json`, `site_fixes.py`) | 연방 공개 데이터 정책(Decreto 8.777/2016)에 따라 출처를 밝히고 자유롭게 쓴다. ANP 공개 데이터 페이지가 이 법령을 근거로 든다. 웹사이트 글 자체는 CC BY-ND 3.0이라 옮기지 않는다. 원본 파일은 저장소에 넣지 않는다. |
+| [서호주 정부 DMIRS-089](https://catalogue.data.wa.gov.au/dataset/oil-and-gas-fields-dmirs-089) | 유·가스전 대표점, 상태, 발견 연도. 2019-04-11 추출본 | CC BY 4.0. © State of Western Australia. |
+| [호주 연방 NOPIMS](https://public.neats.nopta.gov.au/) | 연방 해역 시추공의 착수일, 관할, 광구. 좌표는 목록에 없음 | © Commonwealth of Australia. 사실 정보만 사용. |
 | [NLOG 시추공 목록](https://www.nlog.nl/en/data-overview/gis-data-live-datalinks/) (`www.gdngeoservices.nl`) | 네덜란드 석유·가스 시추공 개수 요약. 암염·지열·석탄 등은 제외했다. | [Disclaimer](https://www.nlog.nl/en/disclaimer): "Provided that the source is acknowledged, the information and/or design may also be copied, reproduced or modified." |
 
 넣지 않은 자료(2026-12-24에 이용 조건 원문을 읽었다):
@@ -649,3 +655,35 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 - 원본: HDX [Railways of China](https://data.humdata.org/dataset/hotosm_chn_railways)(HOT 내보내기, OSM 2026-10-09 시점), [Railways of Russian Federation](https://data.humdata.org/dataset/hotosm_rus_railways)(2026-10-17 시점). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 원본은 커밋하지 않고 SHA256을 JSON에 적는다.
 - 지킬 것: 화면에 "© OpenStreetMap contributors"를 표시한다(지도 범례, 목록, 상세). 가공한 선은 이 두 파일에만 두고 같은 ODbL로 공개한다. 다른 JSON에 옮기거나 합치지 않는다. 화면이 노선 키로 이어 붙인다.
 - 다친선은 원본 가운데가 비어 있어 동쪽만 OSM이고 서쪽은 Natural Earth다. 두 선은 다른 파일에 있다.
+
+## 원자재 철도: 유라시아 국경 연결과 궤간
+
+- `rail_regions.py eurasia`가 `eurasia_v1.json`(13개 노선)을 쓴다. 손으로 적는 입력은 `rail_eurasia_inputs.json`. 규칙은 다른 지역과 같다.
+- 궤간은 `rail_gauge.py`에 노선 키별로 손으로 적는다. 출처는 [CIA World Factbook: Railways](https://www.cia.gov/the-world-factbook/about/archives/2023/field/railways)와 노선별 공개 자료. 값이 둘이면 중간에 궤간이 바뀌거나 두 궤간을 함께 놓는 노선이다. 러시아 노선은 전부 1,520 mm다.
+- OSM 선은 `eurasia_osm_tracks_v1.json`과 `africa_osm_tracks_v1.json`에만 있다. 원본은 HOT의 러시아·중국·카자흐스탄·몽골·라오스·기니 철도 내보내기(ODbL 1.0)이고, 파일별 SHA256을 JSON에 적는다.
+- 퉁장 다리 노선은 나라별 내보내기가 국경에서 끝나 두 토막(`path`, `more`)이다. 만나는 곳은 `rail_osm.py`의 `SPLIT` 상자로 정한다. 상자가 없으면 철도가 없는 하바롭스크 쪽에서 가장 가까운 점을 고른다.
+
+## 원자재 철도: CIS·우크라이나·조지아
+
+- `rail_regions.py cis`가 `cis_v1.json`(17개 노선)을 쓴다. 손으로 적는 입력은 `rail_cis_inputs.json`. 기사와 소유 자료는 검색 결과로만 봐서 전부 `원문 미확인`이고 수치가 없다.
+- `cis_osm_tracks_v1.json`의 원본은 HOT의 카자흐스탄·우즈베키스탄·투르크메니스탄·키르기스스탄·조지아·벨라루스·우크라이나·러시아 철도 내보내기(ODbL 1.0)다.
+- `rail_osm.py`는 노선이 지나는 나라의 내보내기만 쓴다. 합쳐 쓰면 이웃 나라로 질러가는 선이 나온다.
+- 자나타스·치아투라·솔리고르스크는 위치가 OSM 역에만 있어 `cis_v1.json`에 좌표를 넣지 않았다. 역 위치는 `rail_osm.py`의 `STARTS`.
+
+## 원자재 철도: 아프리카 추가분과 중남미
+
+- `rail_regions.py africa_more`(14개 노선)와 `latin`(11개 노선)이 쓴다. 손으로 적는 입력은 `rail_africa_more_inputs.json`, `rail_latin_inputs.json`. 기사와 소유 자료는 전부 `원문 미확인`이고 수치가 없다.
+- 선은 전부 OSM이다. `africa_more_osm_tracks_v1.json`, `latin_osm_tracks_v1.json`(HOT 나라별 철도 내보내기, ODbL 1.0).
+- 광산 전용선은 국가 철도망과 떨어져 있어, 이름을 정하지 않은 노선은 가장 큰 철도망이 아니라 양 끝에 가장 가까운 철도망을 쓴다.
+- 역에서 시작하는 노선의 위치는 `rail_osm.py`의 `STARTS`, PortWatch에 없는 페펠 부두는 `STOPS`에 있다.
+
+## 트럭·강 운송과 점선 구간
+
+- `rail_haul.py`가 `haul_v1.json`(철도 없는 경로, `legs`)과 `links_v1.json`(철도 노선의 빈 끝을 무엇으로 나르는지, `connect`)을 쓴다. 손으로 적는 입력은 `rail_haul_inputs.json`.
+- 점선은 화면(`resource-monitor-rail.js`의 `linksOf`)이 그린다. 철로 자료가 5 km 이상 빈 곳은 모두 두 끝을 곧게 잇고, `links_v1.json`에 근거가 없으면 「수단 미확인」으로 적는다. OSM 선의 끝점이 필요해 데이터 파일에는 좌표를 넣지 않는다.
+- 트럭·컨베이어는 직선이다. 강은 [Natural Earth 10m Rivers](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/)(퍼블릭 도메인)를 따라간다. 제티 위치는 자료에 없다.
+
+## 원자재 철도: 남아시아·동남아시아와 중동
+
+- `rail_regions.py asia_south`(7개 노선)와 `mideast`(6개 노선). 입력은 `rail_asia_south_inputs.json`, `rail_mideast_inputs.json`. 선은 전부 OSM(`*_osm_tracks_v1.json`, ODbL 1.0). 기사와 소유 자료는 전부 `원문 미확인`.
+- 트럭 경로 2개(인도 람푸라 아구차, 요르단 시디야)는 `rail_haul_inputs.json`에 있다.

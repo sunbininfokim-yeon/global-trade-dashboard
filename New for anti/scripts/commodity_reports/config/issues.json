@@ -47,7 +47,7 @@
     "palm_oil",
     "ferroalloys"
    ],
-   "match": "Danantara|export platform|single[- ]gate|export rules|ekspor SDA",
+   "match": "(?=.*Danantara)(?=.*(?:coal|batu ?bara|palm|sawit|\\bCPO\\b|ferro|ekspor|export|komoditas|commodit))|export platform|single[- ]gate|export rules|ekspor SDA",
    "example": "Palm oil, nickel groups push back on Indonesia’s export platform fees",
    "source": "https://gulfnews.com/amp/story/business%2Fmarkets%2Findonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift-1.500569090"
   },
@@ -120,7 +120,15 @@
    "commodities": [
     "steel",
     "iron_ore",
-    "met_coal"
+    "met_coal",
+    "steel_hrc",
+    "steel_crc",
+    "steel_coated",
+    "steel_plate",
+    "steel_long",
+    "steel_pipe",
+    "steel_stainless",
+    "steel_semi"
    ],
    "match": "crude steel|steel (?:output|production|exports?|capacity)",
    "example": "China tightens steel export controls to combat «grey» schemes",
@@ -153,9 +161,11 @@
     "germanium",
     "antimony",
     "tungsten",
-    "graphite"
+    "graphite",
+    "indium",
+    "molybdenum"
    ],
-   "match": "(?=.*(?:rare[- ]earths?|gallium|germanium|antimony|tungsten|graphite|critical minerals?))(?=.*(?:export|ban|curb|control|licen|fine))",
+   "match": "(?=.*(?:rare[- ]earths?|gallium|germanium|antimony|tungsten|graphite|indium|molybdenum|tellurium|bismuth|critical minerals?))(?=.*(?:export|ban|curb|control|licen|fine))",
    "example": "China weighs broader rare earth export curbs in showdown over US chip bill, sources say"
   },
   {
@@ -466,7 +476,14 @@
     "steel",
     "steel_hrc",
     "iron_ore",
-    "met_coal"
+    "met_coal",
+    "steel_crc",
+    "steel_coated",
+    "steel_plate",
+    "steel_long",
+    "steel_pipe",
+    "steel_stainless",
+    "steel_semi"
    ],
    "match": "(?=.*\\b(?:steel|iron ore|coke|coking coal)\\b)(?=.*\\b(?:safeguard|dut(?:y|ies)|tariff\\w*|levy|anti-?dumping|quota)\\b)",
    "example": "India imposes phased three-year safeguard duty on steel imports from China, Vietnam, Nepal",
@@ -498,7 +515,7 @@
     "oil",
     "light_oils"
    ],
-   "match": "refiner(?:y|ies)|(?=.*\\b(?:gasoline|diesel|fuel)\\b)(?=.*\\b(?:ban|export\\w*|shortage)\\b)|oil depot",
+   "match": "refiner(?:y|ies)|(?=.*\\b(?:gasoline|diesel|fuel)\\b)(?=.*\\b(?:ban|export\\w*|shortage)\\b)|oil depot|\\bНПЗ\\b|нефтеперераб|(?=.*(?:бензин|дизел|дизтоплив))(?=.*(?:экспорт|запрет|дефицит))",
    "example": "Ukrainian strikes destroy fuel tanks at Russian Ilsky oil refinery",
    "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027"
   },
@@ -513,9 +530,10 @@
     "wheat",
     "barley",
     "corn",
-    "sunflower"
+    "sunflower",
+    "buckwheat"
    ],
-   "match": "\\b(?:wheat|grain|barley|sunflower)\\b|зерн|пшениц",
+   "match": "\\b(?:wheat|grain|barley|sunflower|buckwheat)\\b|зерн|пшениц",
    "example": "Euronext wheat edges up as Russia extends grain export duty waiver"
   },
   {
@@ -529,8 +547,9 @@
     "thermal_coal",
     "met_coal"
    ],
-   "match": "РЖД|\\bRZD\\b|(?=.*(?:coal|угл|уголь|груз))(?=.*(?:rail|port|тариф|скидк|порт))",
-   "example": "РЖД ввели скидки на перевозку грузов по МТК «Север – Юг»"
+   "match": "^(?!.*(?:Таджик|Казахстан|Узбек|Турци|Армени|Киргиз|Монгол|пассажир|билет|купе|плацкарт))(?:(?=.*(?:РЖД|ж/д|железнодорожн|железн\\w+ дорог|\\bRZD\\b))(?=.*(?:тариф|надбавк|скидк|индексац|груз|вагон|перевалк|\\bпорт|\\bуг(?:оль|л)|freight|\\bcoal\\b))|(?=.*(?:\\bcoal\\b|\\bуг(?:оль|л)))(?=.*(?:\\brail|\\bports?\\b|тариф|скидк|\\bпорт)))",
+   "example": "РЖД ввели скидки на перевозку грузов по МТК «Север – Юг»",
+   "source": "https://1prime.ru/20261230/fas-876501874.html"
   },
   {
    "id": "hormuz",
@@ -600,11 +619,20 @@
    "commodities": [
     "steel",
     "aluminum",
-    "copper"
+    "copper",
+    "steel_hrc",
+    "steel_crc",
+    "steel_coated",
+    "steel_plate",
+    "steel_long",
+    "steel_pipe",
+    "steel_stainless",
+    "steel_semi"
    ],
-   "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?|anthracite)\\b)",
+   "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\b(?:Trump|U\\.?S\\.?|Washington|Section 232)\\b)(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?)\\b)(?=.*\\bimports?\\b)",
    "example": "Trump updates Section 232 tariffs on steel, aluminum and copper imports",
-   "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/"
+   "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/",
+   "anywhere": true
   },
   {
    "id": "eu-trade",
@@ -618,7 +646,15 @@
     "aluminum",
     "palm_oil",
     "coffee",
-    "cocoa"
+    "cocoa",
+    "steel_hrc",
+    "steel_crc",
+    "steel_coated",
+    "steel_plate",
+    "steel_long",
+    "steel_pipe",
+    "steel_stainless",
+    "steel_semi"
    ],
    "match": "\\bCBAM\\b|\\bEUDR\\b|deforestation|(?=.*\\b(?:EU|European Commission|Commission)\\b)(?=.*\\bsteel\\b)(?=.*\\b(?:quota\\w*|safeguard|dut(?:y|ies)|tariff\\w*)\\b)",
    "anywhere": true,
@@ -665,6 +701,178 @@
    ],
    "match": "rubber|ยางพารา",
    "example": "Thailand rubber output hit by leaf disease"
+  },
+  {
+   "id": "mex-silver",
+   "iso3": [
+    "MEX",
+    "PER"
+   ],
+   "name_ko": "은·납·아연 광산 생산",
+   "why_ko": "은은 대부분 납, 아연, 구리의 부산물이다. 멕시코와 페루 광산의 감산과 규제가 세 금속에 함께 번진다.",
+   "commodities": [
+    "silver",
+    "lead",
+    "zinc"
+   ],
+   "match": "(?=.*\\b(?:silver|lead|zinc|plata|zinc)\\b)(?=.*\\b(?:mines?|output|production|halt\\w*|strike|tax\\w*|concessions?|ban|producci[oó]n)\\b)",
+   "example": "Silver output at Mexico's San Dimas mine fell 41%, and now it has stopped",
+   "source": "https://www.kitco.com/opinion/2026-10-15/silver-output-mexicos-san-dimas-mine-fell-41-and-now-it-has-stopped"
+  },
+  {
+   "id": "blr-potash",
+   "iso3": [
+    "BLR",
+    "LTU",
+    "RUS",
+    "CAN"
+   ],
+   "name_ko": "칼륨비료 제재와 수송로",
+   "why_ko": "캐나다, 러시아, 벨라루스에 생산이 몰려 있다. 제재와 항구 이용 여부가 물량을 정한다.",
+   "commodities": [
+    "potash"
+   ],
+   "match": "potash|Belaruskali|Uralkali|Nutrien|калий",
+   "example": "Belarus potash transit through Lithuania stays closed under EU sanctions",
+   "source": "https://carnegieendowment.org/russia-eurasia/politika/2026/01/belarus-eu-fertilizers-sanctions"
+  },
+  {
+   "id": "can-canola",
+   "iso3": [
+    "CAN",
+    "CHN"
+   ],
+   "name_ko": "캐나다산 카놀라와 중국 관세",
+   "why_ko": "중국의 관세와 조사에 따라 캐나다 카놀라의 판로가 바뀐다.",
+   "commodities": [
+    "canola"
+   ],
+   "match": "canola|rapeseed",
+   "example": "China keeps duties on Canadian canola"
+  },
+  {
+   "id": "cotton-supply",
+   "iso3": [
+    "IND",
+    "PAK",
+    "USA",
+    "BRA",
+    "CHN"
+   ],
+   "name_ko": "면화 작황과 수입 관세",
+   "why_ko": "인도 수입 관세, 파키스탄 병해충, 미국·브라질 작황이 가격을 움직인다.",
+   "commodities": [
+    "cotton"
+   ],
+   "match": "cotton",
+   "example": "India extends duty-free cotton imports"
+  },
+  {
+   "id": "orange-greening",
+   "iso3": [
+    "BRA",
+    "USA"
+   ],
+   "name_ko": "오렌지 감귤녹화병과 날씨",
+   "why_ko": "브라질과 플로리다의 병해, 가뭄, 허리케인이 주스 공급을 정한다.",
+   "commodities": [
+    "orange",
+    "orange_juice"
+   ],
+   "match": "\\borange|citrus|laranja",
+   "example": "Brazil orange crop forecast cut on citrus greening"
+  },
+  {
+   "id": "phl-rice",
+   "iso3": [
+    "PHL",
+    "THA",
+    "VNM",
+    "MMR"
+   ],
+   "name_ko": "필리핀 쌀 수입 제한과 베트남·태국 수출",
+   "why_ko": "최대 수입국 필리핀이 수입을 멈추거나 풀 때마다 베트남과 태국 수출이 흔들린다.",
+   "commodities": [
+    "rice"
+   ],
+   "match": "\\brice\\b|\\bgạo\\b",
+   "example": "Philippines halts import licenses for rice from Thailand, Vietnam, Myanmar",
+   "source": "https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/091426-philippines-halts-import-licenses-for-rice-from-thailand-vietnam-myanmar"
+  },
+  {
+   "id": "bra-sugar",
+   "iso3": [
+    "BRA",
+    "THA"
+   ],
+   "name_ko": "설탕·에탄올 배분과 수확",
+   "why_ko": "브라질 공장이 사탕수수를 설탕과 에탄올 중 어디에 쓰는지가 수출량을 정한다.",
+   "commodities": [
+    "sugar"
+   ],
+   "match": "sugar|a[cç][uú]car|\\bUNICA\\b",
+   "example": "Brazil sugar output falls as mills favour ethanol"
+  },
+  {
+   "id": "stainless-nickel",
+   "iso3": [
+    "IDN",
+    "CHN"
+   ],
+   "name_ko": "스테인리스와 니켈선철(NPI) 원가",
+   "why_ko": "인도네시아 광석 쿼터와 니켈선철 생산이 스테인리스 원가를 정한다.",
+   "commodities": [
+    "steel_stainless"
+   ],
+   "match": "stainless|\\bNPI\\b|nickel pig iron|Tsingshan",
+   "example": "Ex-China stainless prices stable amid weak demand, Indonesia’s lower 2027 nickel quota",
+   "source": "https://www.steelorbis.com/steel-prices/steel-prices-market-analyses/flats-and-slab/ex-china-stainless-steel-prices-stable-amid-weak-demand-indonesias-lower-2027-nickel-quota-1496401.htm"
+  },
+  {
+   "id": "scrap-export",
+   "iso3": [
+    "EUU",
+    "TUR",
+    "IND",
+    "USA"
+   ],
+   "name_ko": "철스크랩 수출 규제",
+   "why_ko": "EU가 역외 수출 요건을 조이면 튀르키예와 인도 전기로의 원료 조달이 어려워진다.",
+   "commodities": [
+    "steel_scrap"
+   ],
+   "match": "scrap",
+   "example": "EU clears ferrous scrap exports to India ahead of trade deal",
+   "source": "https://news.metal.com/newscontent/4OMR4VMDXL4ZYCYLFPB2ZN7B43YVOMRMQI4XO7I-smm-analysis-overseas-stainless-coil-holds-before-christmas-while-scrap-slips"
+  },
+  {
+   "id": "chn-polysilicon",
+   "iso3": [
+    "CHN"
+   ],
+   "name_ko": "폴리실리콘 감산과 전력 규제",
+   "why_ko": "과잉 설비 정리와 녹색전력 의무가 태양광 원료 가격을 움직인다.",
+   "commodities": [
+    "silicon"
+   ],
+   "match": "polysilicon|silicon metal|industrial silicon|多晶硅|工业硅",
+   "example": "China’s polysilicon producers face binding green energy quotas"
+  },
+  {
+   "id": "pellet-trade",
+   "iso3": [
+    "VNM",
+    "KOR",
+    "JPN",
+    "IDN"
+   ],
+   "name_ko": "목재펠릿 수출과 지원 제도",
+   "why_ko": "한국과 일본의 발전 지원 제도와 원산지 인증이 베트남·인도네시아 수출을 정한다.",
+   "commodities": [
+    "biomass"
+   ],
+   "match": "pellets?|biomass|\\bPKS\\b|펠릿|바이오매스",
+   "example": "Vietnam wood pellet exports rise on Korean demand"
   }
  ]
 }

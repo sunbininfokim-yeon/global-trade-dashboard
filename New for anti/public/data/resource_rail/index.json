@@ -1,5 +1,6 @@
 {
  "schema_version": "resource_rail_index_v1",
+ "links": "links_v1.json",
  "bundles": [
   {
    "key": "russia_coal",
@@ -80,7 +81,8 @@
     ]
    },
    "file": "africa_v1.json",
-   "news": "africa_news_v1.json"
+   "news": "africa_news_v1.json",
+   "tracks": "africa_osm_tracks_v1.json"
   },
   {
    "key": "asia_oceania",
@@ -129,6 +131,364 @@
    },
    "file": "brazil_v1.json",
    "news": "brazil_news_v1.json"
+  },
+  {
+   "key": "eurasia",
+   "name_ko": "유라시아 국경 연결 철도",
+   "countries": [
+    "CHN",
+    "KAZ",
+    "LAO",
+    "MNG",
+    "PAK",
+    "RUS"
+   ],
+   "commodities": [
+    "coal",
+    "copper",
+    "iron_ore"
+   ],
+   "scope": {
+    "CHN": [
+     "coal",
+     "copper",
+     "iron_ore"
+    ],
+    "KAZ": [
+     "coal",
+     "copper"
+    ],
+    "LAO": [
+     "iron_ore"
+    ],
+    "MNG": [
+     "coal",
+     "iron_ore"
+    ],
+    "PAK": [
+     "coal",
+     "copper"
+    ],
+    "RUS": [
+     "coal",
+     "copper",
+     "iron_ore"
+    ]
+   },
+   "file": "eurasia_v1.json",
+   "news": "eurasia_news_v1.json",
+   "tracks": "eurasia_osm_tracks_v1.json"
+  },
+  {
+   "key": "cis",
+   "name_ko": "CIS·우크라이나·조지아 원자재 철도",
+   "countries": [
+    "AZE",
+    "BLR",
+    "CHN",
+    "GEO",
+    "KAZ",
+    "KGZ",
+    "RUS",
+    "TJK",
+    "TKM",
+    "UKR",
+    "UZB"
+   ],
+   "commodities": [
+    "chromium",
+    "coal",
+    "copper",
+    "iron_ore",
+    "manganese",
+    "potash",
+    "uranium_ore"
+   ],
+   "scope": {
+    "AZE": [
+     "copper",
+     "uranium_ore"
+    ],
+    "BLR": [
+     "potash"
+    ],
+    "CHN": [
+     "coal",
+     "copper",
+     "iron_ore"
+    ],
+    "GEO": [
+     "copper",
+     "manganese",
+     "uranium_ore"
+    ],
+    "KAZ": [
+     "chromium",
+     "coal",
+     "copper",
+     "iron_ore",
+     "uranium_ore"
+    ],
+    "KGZ": [
+     "coal",
+     "copper"
+    ],
+    "RUS": [
+     "coal",
+     "potash",
+     "uranium_ore"
+    ],
+    "TJK": [
+     "coal"
+    ],
+    "TKM": [
+     "copper"
+    ],
+    "UKR": [
+     "iron_ore"
+    ],
+    "UZB": [
+     "coal",
+     "copper",
+     "uranium_ore"
+    ]
+   },
+   "file": "cis_v1.json",
+   "news": "cis_news_v1.json",
+   "tracks": "cis_osm_tracks_v1.json"
+  },
+  {
+   "key": "africa_more",
+   "name_ko": "아프리카 원자재 철도(추가)",
+   "countries": [
+    "DZA",
+    "GHA",
+    "LBR",
+    "MAR",
+    "MOZ",
+    "NAM",
+    "SLE",
+    "SWZ",
+    "TUN",
+    "ZAF",
+    "ZWE"
+   ],
+   "commodities": [
+    "chromium",
+    "copper",
+    "iron_ore",
+    "lithium",
+    "manganese",
+    "phosphate",
+    "uranium_ore"
+   ],
+   "scope": {
+    "DZA": [
+     "iron_ore"
+    ],
+    "GHA": [
+     "manganese"
+    ],
+    "LBR": [
+     "iron_ore"
+    ],
+    "MAR": [
+     "phosphate"
+    ],
+    "MOZ": [
+     "chromium",
+     "lithium"
+    ],
+    "NAM": [
+     "copper",
+     "manganese",
+     "uranium_ore"
+    ],
+    "SLE": [
+     "iron_ore"
+    ],
+    "SWZ": [
+     "iron_ore"
+    ],
+    "TUN": [
+     "phosphate"
+    ],
+    "ZAF": [
+     "chromium",
+     "iron_ore"
+    ],
+    "ZWE": [
+     "chromium",
+     "lithium"
+    ]
+   },
+   "file": "africa_more_v1.json",
+   "news": "africa_more_news_v1.json",
+   "tracks": "africa_more_osm_tracks_v1.json"
+  },
+  {
+   "key": "latin",
+   "name_ko": "중남미 원자재 철도",
+   "countries": [
+    "BOL",
+    "CHL",
+    "COL",
+    "MEX",
+    "PER"
+   ],
+   "commodities": [
+    "coal",
+    "copper",
+    "iron_ore",
+    "lead",
+    "silver",
+    "zinc"
+   ],
+   "scope": {
+    "BOL": [
+     "lead",
+     "silver",
+     "zinc"
+    ],
+    "CHL": [
+     "copper",
+     "iron_ore",
+     "lead",
+     "silver",
+     "zinc"
+    ],
+    "COL": [
+     "coal"
+    ],
+    "MEX": [
+     "copper"
+    ],
+    "PER": [
+     "copper",
+     "lead",
+     "zinc"
+    ]
+   },
+   "file": "latin_v1.json",
+   "news": "latin_news_v1.json",
+   "tracks": "latin_osm_tracks_v1.json"
+  },
+  {
+   "key": "asia_south",
+   "name_ko": "남아시아·동남아시아 원자재 철도",
+   "countries": [
+    "IDN",
+    "IND",
+    "VNM"
+   ],
+   "commodities": [
+    "aluminum",
+    "bauxite",
+    "coal",
+    "iron_ore",
+    "phosphate"
+   ],
+   "scope": {
+    "IDN": [
+     "coal"
+    ],
+    "IND": [
+     "aluminum",
+     "bauxite",
+     "coal",
+     "iron_ore"
+    ],
+    "VNM": [
+     "phosphate"
+    ]
+   },
+   "file": "asia_south_v1.json",
+   "news": "asia_south_news_v1.json",
+   "tracks": "asia_south_osm_tracks_v1.json"
+  },
+  {
+   "key": "mideast",
+   "name_ko": "중동 원자재 철도",
+   "countries": [
+    "IRN",
+    "SAU",
+    "TUR"
+   ],
+   "commodities": [
+    "bauxite",
+    "iron_ore",
+    "phosphate"
+   ],
+   "scope": {
+    "IRN": [
+     "iron_ore"
+    ],
+    "SAU": [
+     "bauxite",
+     "phosphate"
+    ],
+    "TUR": [
+     "iron_ore"
+    ]
+   },
+   "file": "mideast_v1.json",
+   "news": "mideast_news_v1.json",
+   "tracks": "mideast_osm_tracks_v1.json"
+  },
+  {
+   "key": "haul",
+   "name_ko": "트럭·강 수송",
+   "countries": [
+    "ARG",
+    "BRA",
+    "CHN",
+    "IDN",
+    "IND",
+    "JOR",
+    "MNG",
+    "PRY",
+    "URY"
+   ],
+   "commodities": [
+    "coal",
+    "copper",
+    "iron_ore",
+    "lead",
+    "phosphate",
+    "zinc"
+   ],
+   "scope": {
+    "ARG": [
+     "iron_ore"
+    ],
+    "BRA": [
+     "iron_ore"
+    ],
+    "CHN": [
+     "copper"
+    ],
+    "IDN": [
+     "coal"
+    ],
+    "IND": [
+     "lead",
+     "zinc"
+    ],
+    "JOR": [
+     "phosphate"
+    ],
+    "MNG": [
+     "copper"
+    ],
+    "PRY": [
+     "iron_ore"
+    ],
+    "URY": [
+     "iron_ore"
+    ]
+   },
+   "file": "haul_v1.json",
+   "news": "haul_news_v1.json"
   }
  ]
 }

@@ -7,12 +7,15 @@ from email.utils import parsedate_to_datetime
 import json
 import re
 from collections import Counter
+from statistics import median
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from port_baltic import band
 from port_movements import Page, fetch, names, ZA
+import port_korea
+import port_queensland
 
 AU = "https://www.southernports.com.au/in-port/shipping-schedule"
 BR = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/atracacoes-programadas/"
@@ -137,18 +140,20 @@ def santos(html, now):
     return dict(kind="santos", url=BR, windows=windows)
 
 
-def indonesia(code, now, get=fetch):
+def indonesia(code, now, get=fetch, previous=None):
     # Count departures as dated by the registry. No arrival times inferred from ETA.
     today = now.astimezone(ZoneInfo("Asia/Makassar")).date()
     begin = today - timedelta(days=7)
     months = sorted({d.strftime("%Y/%m") for d in (begin, today)})
     calls = {}
+    loads = {}
     for month in months:
         table = json.loads(get(f"{ID}list/{code}/ln/{month}"))
         if len(table["data"]) != int(table["recordsTotal"]):
             raise ValueError("partial list")
         for row in table["data"]:
             key = row["nomor_pkk"]
+            loads.update(coal_load(row))
             if row["pelabuhan_kode"] != code or not key.startswith(f"PKK.LN.{code}."):
                 raise ValueError("incorrect registry")
             if not row["ais_atd"]:
@@ -171,7 +176,69 @@ def indonesia(code, now, get=fetch):
         day=str(max(day for day, _ in seen)),
         n=len(seen),
         sizes=dict(sorted(Counter(size for _, size in seen).items())),
+        coal=coal_stay(code, loads, months, today, get, previous),
     )
+
+
+def coal_load(row):
+    """A bulk carrier that loaded 20,000 t or more, with its reported arrival and departure."""
+    if row.get("tipe_kapal") != "1.1.1" or not row.get("ais_atd") or not row.get("eta"):
+        return {}
+    if float(row.get("total_muat_ton") or 0) < 20000:
+        return {}
+    leave = datetime.fromisoformat(row["ais_atd"])
+    days = (leave - datetime.fromisoformat(row["eta"])).total_seconds() / 86400
+    return {row["nomor_pkk"]: (leave.date(), days)} if 0 <= days < 60 else {}
+
+
+def coal_stay(code, loads, months, today, get, previous=None):
+    """Median days in port of ships that left in the last 7 days, against the 12 weeks before."""
+    begin = today - timedelta(days=7 * 13)
+    fresh = [(str(day), round(days, 2)) for day, days in loads.values()]
+    kept = [
+        (day, days)
+        for day, days in (previous or {}).get("loads", [])
+        if day[:7].replace("-", "/") not in months
+    ]
+    if not kept:
+        # First run: read the closed months once. Later runs reuse the dates and days.
+        for month in sorted(
+            {(begin + timedelta(days=n)).strftime("%Y/%m") for n in range(91)} - set(months)
+        ):
+            try:
+                table = json.loads(get(f"{ID}list/{code}/ln/{month}"))
+                if len(table["data"]) != int(table["recordsTotal"]):
+                    raise ValueError("partial list")
+                older = {}
+                for row in table["data"]:
+                    older.update(coal_load(row))
+                kept += [(str(day), round(days, 2)) for day, days in older.values()]
+            except Exception as exc:
+                # An incomplete past would never be read again, so do not keep it.
+                print(f"::warning::coal stays {code} {month} {type(exc).__name__}")
+                kept = []
+                break
+    rows = sorted(r for r in fresh + kept if str(begin) <= r[0] <= str(today))
+    weeks = [
+        [d for day, d in rows if 7 * n < (today - date.fromisoformat(day)).days <= 7 * (n + 1)]
+        for n in range(13)
+    ]
+    result = dict(n=len(weeks[0]), loads=[list(r) for r in rows] if kept else [])
+    if len(weeks[0]) < 5:
+        return result
+    result["days"] = round(median(weeks[0]), 1)
+    past = [median(w) for w in weeks[1:] if len(w) >= 5]
+    if kept and len(past) >= 8:
+        base = median(past)
+        # Same rule as the anchor counts: a change must exceed the port's own scatter.
+        margin = max(1.0, 2 * median(abs(v - base) for v in past), 0.15 * base)
+        gap = result["days"] - base
+        result.update(
+            base=round(base, 1),
+            weeks=len(past),
+            label="평소보다 김" if gap >= margin else "평소보다 짧음" if gap <= -margin else "평소 범위",
+        )
+    return result
 
 
 def vanino(html, now):
@@ -328,7 +395,7 @@ def durban_update(site, previous, job, now):
 
 
 def collect(ports, old, now):
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         jobs = {}
         durban = pool.submit(fetch, DURBAN_AIS) if "port311" in ports else None
         # Both WA ports share a single schedule.
@@ -338,6 +405,16 @@ def collect(ports, old, now):
                 jobs[pid] = pool.submit(
                     lambda slug: southern(source.result(), slug, now), WEST[pid]
                 )
+        # The Queensland coal ports share a single in-port list.
+        if port_queensland.PORTS.keys() & ports.keys():
+            state = pool.submit(port_queensland.queensland, now)
+            for pid in port_queensland.PORTS.keys() & ports.keys():
+                jobs[pid] = pool.submit(lambda key: state.result()[key], pid)
+        # One request at a time: the Korean server drops connections made together.
+        if port_korea.PORTS.keys() & ports.keys():
+            korea = pool.submit(port_korea.collected, now, port_korea.PORTS.keys() & ports.keys())
+            for pid in port_korea.PORTS.keys() & ports.keys():
+                jobs[pid] = pool.submit(lambda key: korea.result()[key], pid)
         if "port391" in ports:
             jobs["port391"] = pool.submit(fetch_geraldton, now)
         if "port1160" in ports:
@@ -347,7 +424,12 @@ def collect(ports, old, now):
         for pid in AFRICA.keys() & ports.keys():
             jobs[pid] = pool.submit(bulletin, pid, now)
         for pid in INDO.keys() & ports.keys():
-            jobs[pid] = pool.submit(indonesia, INDO[pid], now)
+            jobs[pid] = pool.submit(
+                indonesia,
+                INDO[pid],
+                now,
+                previous=(old.get(pid, {}).get("regional") or {}).get("coal"),
+            )
         for pid, job in jobs.items():
             prev = old.get(pid, {}).get("regional")
             ports[pid].pop("regional", None)
