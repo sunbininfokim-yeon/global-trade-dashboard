@@ -40,9 +40,10 @@ def latest(doc, today, exists=published):
 
 
 def substance(doc):
-    """What a reader could notice: everything but download receipts, register sync dates and the change log."""
+    """What a reader could notice: everything but the order of rows, download receipts, register sync dates and the change log."""
     d = {k: v for k, v in doc.items() if k not in ('receipts', 'changes')}
-    return dict(d, areas=[{k: v for k, v in a.items() if k not in ('sync', 'updated')} for a in doc['areas']])
+    rows = lambda name: sorted(doc[name], key=lambda x: x['id'])
+    return dict(d, sources=rows('sources'), areas=[{k: v for k, v in a.items() if k not in ('sync', 'updated')} for a in rows('areas')])
 
 
 def summary(old, new):
@@ -69,8 +70,6 @@ def summary(old, new):
     for k in b['sites'].keys() | a['sites'].keys():
         x, y = a['sites'].get(k, {}), b['sites'].get(k, {})
         other += [f"- {y.get('name') or x.get('name')} · {n}" for n in sorted(x.keys() | y.keys()) if x.get(n) != y.get(n)]
-    if [x['id'] for x in a['areas']] != [x['id'] for x in b['areas']] and not other and a['areas'] != b['areas']:
-        other.append('- 순서만 바뀌었다.')
     L += part('그 밖에 달라진 값', sorted(other)[:60] + ([f'- 외 {len(other) - 60}개'] if len(other) > 60 else []))
     bare = [r for r in fresh if not r.get('title_ko') and not r['id'].startswith('bd3-')]
     L += part('사람이 확인할 것', [f'- 새 발표 {len(bare)}건은 제목이 영어다. `reviewed_titles.json`에 한국어 제목을 넣어야 한다.'] if bare else [])

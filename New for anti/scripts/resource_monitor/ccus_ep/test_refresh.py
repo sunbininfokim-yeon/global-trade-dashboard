@@ -29,6 +29,7 @@ class Refresh(unittest.TestCase):
     def test_download_times_alone_are_not_a_change(self):
         new = copy.deepcopy(DOC)
         new['receipts'] = {}
+        new['areas'].reverse()
         for a in new['areas']:
             a['sync'] = '2030-01-01'
         self.assertEqual(R.substance(new), R.substance(DOC))
