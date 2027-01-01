@@ -20,7 +20,7 @@ const context = vm.createContext({
 const marker = 'window.ShippingDashboard = { render, unmount, loadData: loadShippingData };';
 assert.ok(source.includes(marker));
 vm.runInContext(source.replace(marker, `${marker}
-  window.__chokeTest = {normalizeSnapshot, latestOfficialCargo, officialVolumeChartData, publishedOfficialRows, publicationPeriod, renderChokepoints, renderObservedTypeComparison, typeSeries, typeChartOptions, scenarioPresetControls, trafficSummaryOf, renderTrafficComparisons, renderTrafficComposition};`), context);
+  window.__chokeTest = {normalizeSnapshot, latestOfficialCargo, officialVolumeChartData, publishedOfficialRows, publicationPeriod, renderChokepoints, renderObservedTypeComparison, typeSeries, typeChartOptions, scenarioPresetControls, trafficSummaryOf, renderTrafficComparisons, renderTrafficComposition, commodityOverviewTiles, renderCommodityOverview, chokepointCover, coverBadge, coverDetail};`), context);
 const api = context.window.__chokeTest;
 const normalized = api.normalizeSnapshot(snapshot);
 const point = id => normalized.ui.chokepoints.find(row => row.id === id);
@@ -438,4 +438,79 @@ test('widening the bulk map to every lane never drops a benchmark lane', () => {
   // Both views were cut at 45 lines, so "all lanes" lost the smaller benchmark ones.
   assert.match(source, /withFeatured = list => featuredOn\(\) \? list : \[\.\.\.list\.slice\(0, mapMax\(\)\), \.\.\.list\.slice\(mapMax\(\)\)\.filter\(r => featuredLanes\(\)\.has\(r\.key\)\)\]/);
   assert.match(source, /origin === ALL \? list : list\.slice\(0, mapMax\(\)\)/);
+});
+
+const insurance = JSON.parse(fs.readFileSync(path.join(assetRoot, 'public/data/shipping_insurance_v1.json'), 'utf8'));
+// Synthetic circular: the live file changes with each JWLA, the rules do not.
+const box = (w, s, e, n) => [[w, s], [e, s], [e, n], [w, n]];
+const cover = (over = {}, id = 'x', coordinates = [5, 5]) => api.chokepointCover({
+  corridors: [{ id: 'x', jwc_listed_areas: ['sea'] }, { id: 'calm', jwc_listed_areas: [] }],
+  jwc: { areas: [{ id: 'sea', name_ko: '시험해 (남부)', listed: true, cover_tier: 2, polygon_basis: 'circular', sea_polygon: box(0, 0, 10, 10), signals: { ais: [{ chokepoint_id: 'tied' }] }, ...over }] }
+}, { id, coordinates });
+
+test('insurance badge: only linked listed areas, and strait vs adjoining sea stay apart', () => {
+  const [inside] = cover();
+  assert.equal(inside.direct, true);
+  assert.match(api.coverBadge([inside]), /보험 2단계 · 추가 보험료/);
+  assert.doesNotMatch(api.coverBadge([inside]), /이어지는/);
+  // Outside the printed boundary, or only an approximate outline: the sea, not the strait.
+  assert.equal(cover({}, 'x', [20, 20])[0].direct, false);
+  assert.equal(cover({ polygon_basis: 'approx' })[0].direct, false);
+  assert.match(api.coverBadge(cover({}, 'x', [20, 20])), /이어지는 시험해 기준/);
+  assert.equal(cover({}, 'tied', [20, 20]).length, 1); // linked by the area's own AIS signal
+  // No link, no longer listed, or no file at all: no badge.
+  for (const none of [cover({}, 'calm'), cover({}, 'unknown'), cover({ listed: false }), plain(api.chokepointCover(null, { id: 'x' }))]) {
+    assert.equal(none.length, 0);
+    assert.equal(api.coverBadge(none), '');
+  }
+});
+
+test('insurance detail carries area, step meaning, circular, source link and no rate', () => {
+  for (const id of ['hormuz', 'suez', 'bab_el_mandeb', 'bosporus']) {
+    const hits = api.chokepointCover(insurance, point(id));
+    if (!hits.length) continue; // delisted in a later circular
+    const html = api.coverDetail(insurance, point(id), hits);
+    assert.ok(html.includes(hits[0].area.name_ko), id);
+    assert.ok(html.includes(insurance.jwc.circular));
+    assert.ok(html.includes(insurance.jwc.latest_pdf_url));
+    assert.match(html, /단계의 뜻/);
+    assert.match(html, /보험료율은 공개되지 않아/);
+  }
+  // The circular leaves Egyptian and Turkish waters out of its boundaries.
+  for (const id of ['suez', 'bosporus']) for (const hit of api.chokepointCover(insurance, point(id))) assert.equal(hit.direct, false, id);
+});
+
+test('commodity tiles name the period of the headline, both ends of the line and every point', () => {
+  const tiles = api.commodityOverviewTiles(point('hormuz'));
+  const latest = latestPublished('hormuz', 'crude_condensate');
+  const crude = tiles.find(tile => tile.key === 'crude_condensate');
+  assert.ok(crude.period.startsWith(api.publicationPeriod(latest)));
+  assert.match(crude.period, /평균 \(\d+~\d+월\)/);
+  assert.equal(crude.end, api.publicationPeriod(latest));
+  assert.equal(crude.points.length, published('hormuz', 'crude_condensate').length); // one point per publication, no daily fill
+  const box7 = tiles.find(tile => tile.key === 'container');
+  assert.match(box7.period, /^\d{4}\.\d\d\.\d\d~[\d.]+ · 최근 7일 평균$/);
+  for (const tile of tiles) for (const item of tile.points) assert.match(item.period, /\d{4}/);
+  const html = api.renderCommodityOverview(point('hormuz'));
+  for (const tile of tiles) for (const text of [tile.period, tile.start, tile.end]) assert.ok(html.includes(text));
+  assert.match(html, /서로 바로 비교할 수 없습니다/);
+});
+
+test('a period the publisher left blank is a gap in the tile, and a later blank is said', () => {
+  const row = (q, value) => ({ publisher: 'EIA', frequency: 'quarterly', cargo_category: 'lng', unit: 'billion_cubic_feet_per_day', period: `${q}Q26`,
+    period_start: `2026-0${q * 3 - 2}-01`, period_end: `2026-0${q * 3}-30`, value, status: value === null ? 'not_reported' : 'reported' });
+  const tiles = rows => api.commodityOverviewTiles({ officialCargo: { reported_series: rows } });
+  const [gap] = tiles([row(1, 2), row(2, null), row(3, 3)]);
+  assert.deepEqual(plain(gap.points.map(item => item.value)), [2, null, 3]);
+  assert.equal(gap.points[1].text, '미보고');
+  const [late] = tiles([row(1, 2), row(2, 1), row(3, null)]);
+  assert.equal(late.end, '2026년 2분기');
+  assert.match(late.note, /2026년 3분기까지 이후 값은 미보고/);
+});
+
+test('card ship-type shares carry their seven-day window', () => {
+  const { start_date: from, end_date: to } = api.trafficSummaryOf(point('suez')).ship_types[0].current;
+  const html = api.renderTrafficComposition(api.trafficSummaryOf(point('suez')));
+  assert.ok(html.includes(`선종 비중 (${from.replace(/-/g, '.')}~`));
+  assert.ok(html.includes(to.slice(5).replace('-', '.')));
 });

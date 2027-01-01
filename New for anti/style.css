@@ -2408,7 +2408,22 @@ body.trade-map-mode .right-pane {
 .shipping-kpi-spark { position: relative; height: 42px; margin-top: 10px; }
 .shipping-kpi-spark canvas { display: block; }
 
-.shipping-commodity-overview { margin-bottom: 4px; }
+.shipping-kpi-period { color: #cbd5e1; font-size: 12px; margin-top: 6px; }
+.shipping-kpi-spark-axis { display: flex; justify-content: space-between; gap: 8px; color: #94a3b8; font-size: 10px; margin-top: 2px; }
+/* Two lines are reserved so picking a point never moves the tiles. */
+.shipping-kpi-spark-readout { min-height: 2.8em; color: #64748b; font-size: 11px; line-height: 1.4; margin-top: 6px; }
+.shipping-kpi-spark-readout.is-picked { color: #f8fafc; }
+
+.shipping-commodity-overview { margin-bottom: 14px; }
+.shipping-commodity-overview > .shipping-note { margin-top: 8px; }
+
+/* War-risk cover on the chokepoint cards; --cover is the step's colour. */
+.shipping-cover-badge { display: inline-block; max-width: 100%; margin-top: 10px; padding: 4px 9px; border: 1px solid var(--cover); border-left-width: 4px; border-radius: 7px; background: color-mix(in srgb, var(--cover) 18%, transparent); color: #ffe4e6; font-size: 11px; font-weight: 600; line-height: 1.4; }
+.shipping-cover-badge small { display: block; color: #cbd5e1; font-size: 10px; font-weight: 400; }
+.shipping-cover-detail { margin-bottom: 14px; }
+.shipping-cover-detail .shipping-callout { margin: 8px 0; }
+.shipping-cover-detail a { color: #7dd3fc; }
+.shipping-cover-detail .shipping-chip { white-space: normal; }
 
 .shipping-grid {
     display: grid;
