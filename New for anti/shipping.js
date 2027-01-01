@@ -1563,6 +1563,23 @@
     .filter(row => row.cargo_category === category && row.unit === (category === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day') && finite(row.value) && row.status !== 'not_reported')
     .sort((a, b) => String(a.period_end || a.period_start || '').localeCompare(String(b.period_end || b.period_start || '')));
 
+  // 기간 표기. Every value on this screen covers a period, never an instant, so
+  // the period is spelled out next to it: "2026년 3분기 평균 (7~9월)" for a
+  // publication, "2026.12.21~12.27" for an AIS window.
+  const dotDate = value => String(value || '').slice(0, 10).replace(/-/g, '.');
+  const dotRange = (start, end) => !start || !end ? dotDate(end || start)
+    : `${dotDate(start)}~${String(start).slice(0, 4) === String(end).slice(0, 4) ? dotDate(end).slice(5) : dotDate(end)}`;
+  const officialPeriodName = row => {
+    const half = /^([12])H(\d{2})$/.exec(String(row?.period || ''));
+    if (half) return `20${half[2]}년 ${half[1] === '1' ? '상' : '하'}반기`;
+    const month = /^(\d{4})-(\d{2})$/.exec(String(row?.period || ''));
+    return month ? `${month[1]}년 ${Number(month[2])}월` : publicationPeriod(row);
+  };
+  const officialPeriodText = row => {
+    const [from, to] = [row?.period_start, row?.period_end].map(day => Number(String(day || '').slice(5, 7)));
+    return `${officialPeriodName(row)} 평균${from && to && from !== to ? ` (${from}~${to}월)` : ''}`;
+  };
+
   const COMMODITY_OVERVIEW_SERIES = [
     ['crude_condensate', '원유+콘덴세이트', OIL_SERIES.find(([key]) => key === 'crude_condensate')[2]],
     ['petroleum_products', '석유제품', OIL_SERIES.find(([key]) => key === 'petroleum_products')[2]],
@@ -1585,42 +1602,70 @@
   // commodity monitor. Container has no official figure, so it rides along
   // as an AIS-estimated tile only once at least one official tile exists —
   // elsewhere it belongs in the AIS tab, not duplicated here.
+  // `points` is one entry per published period (or AIS day), each carrying its own
+  // period; a period the publisher left blank stays a gap, never an
+  // interpolated value.
   const commodityOverviewTiles = point => {
     const tiles = COMMODITY_OVERVIEW_SERIES.map(([key, label, color]) => {
       const series = officialSeriesForCategory(point, key);
       if (!series.length) return null;
       const latest = series[series.length - 1];
+      const order = row => String(row.period_end || row.period_start || '');
+      const unreported = publishedOfficialRows(point.officialCargo)
+        .filter(row => row.cargo_category === key && row.unit === latest.unit && row.publisher === latest.publisher
+          && row.frequency === latest.frequency && (row.status === 'not_reported' || !finite(row.value)));
+      const later = unreported.filter(row => order(row) > order(latest)).sort((a, b) => order(a).localeCompare(order(b)));
+      const rows = [...series, ...unreported.filter(row => order(row) > order(series[0]) && order(row) < order(latest))]
+        .sort((a, b) => order(a).localeCompare(order(b)));
       return {
-        key, label, color, badgeLabel: '추정',
+        key, label, color, official: true, badgeLabel: '추정',
         value: formatOfficialValue(latest.value, latest.unit),
-        note: `${escapeHtml(latest.publisher)} · ${escapeHtml(publicationPeriod(latest))}`,
-        points: series.map(row => Number(row.value))
+        period: officialPeriodText(latest),
+        note: `${escapeHtml(latest.publisher)} 발표 · 기간 하루 평균${later.length ? ` · ${escapeHtml(officialPeriodName(later[later.length - 1]))}까지 이후 값은 미보고` : ''}`,
+        start: officialPeriodName(series[0]), end: officialPeriodName(latest),
+        points: rows.map(row => {
+          const reported = finite(row.value) && row.status !== 'not_reported';
+          return {
+            value: reported ? Number(row.value) : null,
+            period: `${officialPeriodText(row)} · ${row.publisher}`,
+            text: reported ? formatOfficialValue(row.value, row.unit) : '미보고'
+          };
+        })
       };
     }).filter(Boolean);
     if (!tiles.length) return tiles;
     const containerMetric = point.live?.metrics?.container;
-    const containerHistory = asArray(point.live?.metric_histories?.container?.history)
-      .filter(row => finite(row?.value));
-    if (containerMetric && containerHistory.length > 1) {
+    const history = asArray(point.live?.metric_histories?.container?.history).filter(row => row?.date);
+    if (containerMetric && history.filter(row => finite(row.value)).length > 1) {
       const perTeu = containerCargoTonnesPerTeu;
       const tonnes = containerMetric.current_7d_mean_estimated_trade_tonnes;
+      const recent = history.slice(-90);
+      // The engine's own window where it publishes one; else the same trailing 7 days.
+      const current = asArray(trafficSummaryOf(point)?.ship_types).find(row => row.metric_key === 'container')?.current;
+      const window7 = current?.start_date && current?.end_date
+        ? [current.start_date, current.end_date] : [history[Math.max(0, history.length - 7)].date, history[history.length - 1].date];
       // Older snapshots without the engine factor fall back to tonnes.
-      tiles.push(perTeu ? {
-        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'teu',
-        badgeLabel: '환산 추정',
-        value: finite(tonnes) ? `${formatTeu(Number(tonnes) / perTeu)}/일` : '—',
-        note: `AIS 추정 화물중량 ÷ 평균 ${formatNumber(perTeu, 1)}t/TEU 환산 · 실측 TEU 아님`,
-        points: containerHistory.slice(-90).map(row => Number(row.value) / perTeu)
-      } : {
-        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: 'tonnes',
-        badgeLabel: '추정',
-        value: `${formatTonnes(tonnes)}/일`,
-        note: 'AIS 포착 추정 화물중량 · 최근 7일 평균',
-        points: containerHistory.slice(-90).map(row => Number(row.value))
+      const format = value => `${perTeu ? formatTeu(Number(value) / perTeu) : formatTonnes(value)}/일`;
+      tiles.push({
+        key: 'container', label: '컨테이너', color: SHIP_TYPE_COLORS.container, unit: perTeu ? 'teu' : 'tonnes',
+        official: false, badgeLabel: perTeu ? '환산 추정' : '추정',
+        value: finite(tonnes) ? format(tonnes) : '—',
+        period: `${dotRange(...window7)} · 최근 7일 평균`,
+        note: perTeu
+          ? `AIS 추정 화물중량 ÷ 평균 ${formatNumber(perTeu, 1)}t/TEU 환산 · 실측 TEU 아님 · 추세선은 하루 값`
+          : 'AIS 포착 추정 화물중량 · 추세선은 하루 값',
+        start: dotDate(recent[0].date), end: dotDate(recent[recent.length - 1].date),
+        points: recent.map(row => ({
+          value: finite(row.value) ? Number(row.value) / (perTeu || 1) : null,
+          period: `${dotDate(row.date)} 하루`,
+          text: finite(row.value) ? format(row.value) : '자료 없음'
+        }))
       });
     }
     return tiles;
   };
+
+  const SPARK_HINT = '점에 마우스를 올리거나 누르면 기간과 값이 나옵니다';
 
   // A row of boxes so all commodities are visible without a tab click; the
   // 공식 물량 tab still holds the full chart with period labels and sources.
@@ -1634,37 +1679,47 @@
             <article class="shipping-kpi has-sparkline">
               <span class="shipping-kpi-label">${escapeHtml(tile.label)} ${badge(tile.badgeLabel, 'estimated')}</span>
               <strong>${tile.value}</strong>
-              <div class="shipping-kpi-spark"><canvas id="shipping-commodity-spark-${tile.key}" role="img" aria-label="${escapeHtml(tile.label)} 추세"></canvas></div>
+              <span class="shipping-kpi-period">${escapeHtml(tile.period)}</span>
+              <div class="shipping-kpi-spark"><canvas id="shipping-commodity-spark-${tile.key}" role="img" aria-label="${escapeHtml(`${tile.label} 추세, ${tile.start}부터 ${tile.end}까지`)}"></canvas></div>
+              <div class="shipping-kpi-spark-axis"><span>${escapeHtml(tile.start)}</span>${tile.start === tile.end ? '' : `<span>${escapeHtml(tile.end)}</span>`}</div>
+              <div class="shipping-kpi-spark-readout" data-spark-readout="${tile.key}" aria-live="polite">${SPARK_HINT}</div>
               <small>${tile.note}</small>
             </article>`).join('')}
         </div>
+        <p class="shipping-note">원유·석유제품·LNG는 기관이 발표한 기간(분기 등)의 하루 평균이고${tiles.some(tile => !tile.official) ? ', 컨테이너는 선박 위치 신호(AIS)로 추정한 최근 7일 평균입니다. 기간과 만드는 방법이 달라 서로 바로 비교할 수 없습니다.' : '입니다.'} 발표값의 점 사이 선은 이어 그린 것일 뿐 중간 날짜의 값이 아닙니다.</p>
       </section>`;
   };
 
   const bindCommodityOverview = (mount, point) => {
     commodityOverviewTiles(point).forEach(tile => {
-      if (tile.points.length < 2) return;
+      const readout = mount.querySelector(`[data-spark-readout="${tile.key}"]`);
       createChart(mount, `shipping-commodity-spark-${tile.key}`, {
         type: 'line',
         data: {
-          labels: tile.points.map((_, index) => index),
+          labels: tile.points.map(item => item.period),
           datasets: [{
-            data: tile.points, borderColor: tile.color, backgroundColor: 'transparent',
-            borderWidth: 2, pointRadius: 0, pointHitRadius: 6, tension: 0.25, spanGaps: true
+            data: tile.points.map(item => item.value), borderColor: tile.color, backgroundColor: tile.color,
+            borderWidth: 2, pointRadius: tile.official ? 3 : 0, pointHoverRadius: 5, pointHitRadius: 6, tension: 0, spanGaps: false
           }]
         },
         options: {
           responsive: true, maintainAspectRatio: false, animation: false,
+          layout: { padding: 6 },
+          // No mouseout: on a phone the browser sends one right after a tap and
+          // wiped the reading. The last picked point stays shown.
+          events: ['mousemove', 'click', 'touchstart', 'touchmove'],
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { display: false },
+            // A 42px canvas clips a drawn tooltip, so the picked point is
+            // written in the line under the chart instead.
             tooltip: {
-              backgroundColor: 'rgba(15, 23, 42, 0.96)', borderColor: 'rgba(148, 163, 184, 0.25)', borderWidth: 1, padding: 8, displayColors: false,
-              callbacks: {
-                title: () => '',
-                label: context => finite(context.parsed.y)
-                  ? (tile.key === 'container' ? (tile.unit === 'teu' ? formatTeu(context.parsed.y) : `${formatTonnes(context.parsed.y)}/일`) : formatOfficialValue(context.parsed.y, tile.key === 'lng' ? 'billion_cubic_feet_per_day' : 'barrels_per_day'))
-                  : '자료 없음'
+              enabled: false,
+              external: ({ tooltip }) => {
+                if (!readout) return;
+                const item = tooltip.opacity ? tile.points[tooltip.dataPoints?.[0]?.dataIndex] : null;
+                readout.textContent = item ? `${item.period}: ${item.text}` : SPARK_HINT;
+                readout.classList.toggle('is-picked', Boolean(item));
               }
             }
           },
@@ -2203,7 +2258,9 @@
   const renderTrafficComposition = summary => {
     const rows = asArray(summary?.ship_types).filter(row => finite(row.current?.value)).slice(0, 3);
     if (!rows.length) return '<p class="shipping-note">선종별 일별 자료 부족</p>';
+    const { start_date: from, end_date: to } = rows[0].current;
     return `<div aria-label="AIS 추정 화물중량 선종 구성" style="margin:8px 0">
+      ${from && to ? `<small class="shipping-note">선종 비중 (${escapeHtml(dotRange(from, to))})</small>` : ''}
       ${rows.map(row => `<div style="margin:5px 0">
         <div style="display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#94a3b8">
           <span>${escapeHtml(row.label_ko)}</span>
@@ -2293,6 +2350,47 @@
     return `<div class="shipping-callout gflow-jwc"><strong>전쟁위험 지정 해역 통과 (JWC):</strong> ${[...hits.values()].map(({ area, ids: via }) => `${escapeHtml(area.name_ko)} <small style="color:#94a3b8">— ${escapeHtml(via.map(corridorName).join('·'))}</small>`).join(' · ')}<br>
       <small style="color:#94a3b8">로이즈 시장 합동전쟁위원회가 지정한 해역입니다. 들어가는 배는 보통 보험사에 미리 알리고 추가 전쟁위험 보험료를 따로 협의합니다. 요율은 공개되지 않습니다. ${jwcSource(ins)}</small></div>`;
   };
+  // Listed areas behind one chokepoint card. Two links, both from the file: the
+  // corridor join, and the area's own AIS signal (how the Bosporus is tied to
+  // the Black Sea, which has no corridor). `direct` is claimed only when the
+  // boundary the circular itself prints holds the strait; an approximate
+  // outline, or a point outside it (Suez: the circular leaves out Egyptian
+  // waters), means the sea it leads to is listed, not the passage.
+  const inRing = ([x, y], ring) => asArray(ring).reduce((inside, [ax, ay], i) => {
+    const [bx, by] = ring[(i || ring.length) - 1];
+    return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !inside : inside;
+  }, false);
+  const chokepointCover = (ins, point) => {
+    const signalled = asArray(ins?.jwc?.areas).filter(area => asArray(area.signals?.ais).some(row => row.chokepoint_id === point.id));
+    return [...new Set([...jwcAreasFor(ins, point.id), ...signalled])]
+      .filter(area => area.listed === true)
+      .map(area => ({
+        area, tier: coverTier(area.cover_tier),
+        direct: area.polygon_basis === 'circular' && asArray(point.coordinates).length === 2 && inRing(point.coordinates, area.sea_polygon)
+      }))
+      .filter(hit => hit.tier.tier >= 2)
+      .sort((a, b) => b.tier.tier - a.tier.tier || Number(b.direct) - Number(a.direct));
+  };
+  const seaName = area => String(area.name_ko || '').replace(/\s*\(.*\)$/, '');
+  const COVER_BADGE = { 2: '추가 보험료', 3: '인수 제한 가능', 4: '자동 종료' };
+  const coverBadge = hits => {
+    if (!hits.length) return '';
+    const { area, tier, direct } = hits[0];
+    return `<span class="shipping-cover-badge" style="--cover:${tier.color}">보험 ${tier.tier}단계 · ${COVER_BADGE[tier.tier]}${direct ? '' : `<small>이어지는 ${escapeHtml(seaName(area))} 기준</small>`}</span>`;
+  };
+  const coverDetail = (ins, point, hits) => !hits.length ? '' : `
+    <section class="shipping-cover-detail" aria-label="전쟁위험 보험">
+      <p class="shipping-panel-kicker">전쟁위험 보험</p>
+      ${hits.map(({ area, tier, direct }) => `
+        <p class="shipping-note"><strong>${direct
+          ? '이 해협 자체가 지정 해역 안에 있습니다.'
+          : `이 통로 자체가 아니라, 이어지는 바다(${escapeHtml(seaName(area))})가 지정 해역입니다.`}</strong> ${direct
+          ? '회람에 적힌 경계 기준입니다.'
+          : '통로 자체가 지정됐다는 내용은 자료에서 확인되지 않습니다. 아래 단계는 그 바다로 들어가는 배에 해당합니다.'}</p>
+        ${riskAreaCard(ins, area)}
+        <p class="shipping-note"><strong>${tier.tier}단계의 뜻:</strong> ${escapeHtml(tier.text)}</p>`).join('')}
+      <p class="shipping-note">근거 회람: 로이즈 시장 합동전쟁위원회(JWC) ${jwcSource(ins)}${ins.jwc?.page_url ? ` · <a href="${escapeHtml(ins.jwc.page_url)}" target="_blank" rel="noopener">지정 해역 안내 ↗</a>` : ''}<br>보험료율은 공개되지 않아 싣지 않습니다.</p>
+    </section>`;
   // Whole world, Atlantic on the left: the Americas' east coast near -80, the
   // US west coast wraps to 242.
   const GMAP = { W: 960, H: 450, lon0: -100, lon1: 260, lat0: -52, lat1: 70 };
@@ -2429,17 +2527,20 @@
       const summary = trafficSummaryOf(point);
       const officialPrimary = point.id === 'hormuz' && latest && finite(latest.value);
       const isStale = Boolean(display.is_stale);
+      const windowText = summary?.current?.start_date && summary.current.end_date
+        ? ` (${escapeHtml(dotRange(summary.current.start_date, summary.current.end_date))})` : '';
       return `<article class="shipping-chokepoint-card" data-chokepoint="${escapeHtml(point.id)}"
                        role="button" tabindex="0" aria-expanded="false">
         <div class="shipping-chokepoint-head">
           <div><span>${escapeHtml(point.name_en)}</span><h3>${escapeHtml(point.name_ko)}</h3></div>
           ${badge(officialPrimary ? '공식 발표' : 'AIS 추정', officialPrimary ? 'estimated' : 'neutral')}
         </div>
+        <div data-choke-cover="${escapeHtml(point.id)}"></div>
         <strong class="shipping-change" style="font-size:clamp(18px,2vw,26px)">${officialPrimary
           ? formatOfficialValue(latest.value, latest.unit)
           : `${formatTonnes(summary?.current?.value)}/일`}</strong>
-        <p>${officialPrimary ? `석유 전체 · ${escapeHtml(latest.publisher)} · ${escapeHtml(publicationPeriod(latest))}` : '전체 선종 · AIS 포착 최근 7일 평균'}</p>
-        ${officialPrimary ? `<p class="shipping-note">전체 AIS 포착 ${formatTonnes(summary?.current?.value)}/일 · 최근 7일</p>` : ''}
+        <p>${officialPrimary ? `석유 전체 · ${escapeHtml(latest.publisher)} · ${escapeHtml(publicationPeriod(latest))}` : `전체 선종 · AIS 포착 최근 7일 평균${windowText}`}</p>
+        ${officialPrimary ? `<p class="shipping-note">전체 AIS 포착 ${formatTonnes(summary?.current?.value)}/일 · 최근 7일 평균${windowText}</p>` : ''}
         ${renderTrafficComposition(summary)}
         <small class="shipping-note">전체 AIS 포착량 변화</small>
         ${renderTrafficComparisons(summary)}
@@ -2450,7 +2551,7 @@
     }).join('');
 
     const body = `
-      <p class="shipping-note">규모·선종 비중·변화율은 AIS 포착 추정 화물중량 기준입니다. 공식 석유 물량은 별도 기간 평균이며, AIS 감소율은 실제 석유 감소율·봉쇄율이 아닙니다.<br>비교 기준: 최근 7일 평균 ↔ 전주 7일 / 전월 같은 시점 7일 / 전년 같은 요일 7일. 전월은 달 전체 평균이 아닙니다.</p>
+      <p class="shipping-note">규모·선종 비중·변화율은 AIS 포착 추정 화물중량 기준입니다. 공식 석유 물량은 별도 기간 평균이며, AIS 감소율은 실제 석유 감소율·봉쇄율이 아닙니다.<br>비교 기준: 최근 7일 평균 ↔ 전주 7일 / 전월 같은 시점 7일 / 전년 같은 요일 7일. 전월은 달 전체 평균이 아닙니다.<br><span data-choke-cover-note>보험 표시는 전쟁위험 지정 해역(JWC 회람)과 이어지는 것이 확인된 곳에만 붙습니다. 표시가 없다고 안전하다는 뜻은 아닙니다.</span></p>
       <div class="shipping-panel-tools" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:12px">
         <span class="shipping-note">${showAll ? '전체' : '핵심'} ${formatNumber(points.length)}개 통로 · 클릭하면 상세</span>
         <button type="button" class="shipping-secondary-control" id="shipping-chokepoint-scope-toggle" aria-pressed="${showAll}">
@@ -2510,6 +2611,23 @@
     const chokeSegs = window.location.pathname.split('/').slice(2).filter(Boolean);
     let openId = null;
 
+    // Insurance is a second file: cards stand without it, and a failed load
+    // says so rather than leaving "no badge" to read as "no risk".
+    const insuranceReady = cardEls.length
+      ? loadInsurance().then(ins => asArray(ins?.jwc?.areas).some(area => area.listed === true) ? ins : null).catch(() => null)
+      : Promise.resolve(null);
+    if (cardEls.length) insuranceReady.then(ins => {
+      const note = root.querySelector('[data-choke-cover-note]');
+      if (!ins) {
+        if (note) note.textContent = '보험 자료를 지금 불러오지 못해 보험 표시를 붙이지 못했습니다.';
+        return;
+      }
+      points.forEach(point => {
+        const slot = root.querySelector(`[data-choke-cover="${point.id}"]`);
+        if (slot) slot.innerHTML = coverBadge(chokepointCover(ins, point));
+      });
+    });
+
     const clearDetailCharts = () => {
       const owned = new Set(activeCharts.filter(chart => chart.canvas && detail.contains(chart.canvas)));
       owned.forEach(chart => { try { chart.destroy(); } catch (_) { /* already gone */ } });
@@ -2551,6 +2669,7 @@
 
       detail.innerHTML = `
         ${renderCommodityOverview(point)}
+        <div data-choke-cover-detail></div>
         <div class="shipping-detail-grid">
           ${panel('LOCATION', point.name_ko, '<div id="shipping-minimap"><p class="shipping-empty">지도를 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p></div>')}
           ${panel('CHOKEPOINT DETAIL', '물량과 통항 여건', `
@@ -2565,6 +2684,13 @@
           <div id="shipping-official-cargo"></div>
         </details>`;
       bindCommodityOverview(detail, point);
+      const coverSlot = detail.querySelector('[data-choke-cover-detail]');
+      insuranceReady.then(ins => {
+        if (!ins || !coverSlot.isConnected) return;
+        coverSlot.innerHTML = coverDetail(ins, point, chokepointCover(ins, point));
+        // The close button belongs to the flow map's pop-up; here the card stays.
+        coverSlot.querySelectorAll('[data-gflow-riskclose]').forEach(button => button.remove());
+      });
 
       const mounted = new Set();
       const showTab = async key => {
