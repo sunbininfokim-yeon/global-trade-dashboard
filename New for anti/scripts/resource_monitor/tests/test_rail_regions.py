@@ -9,7 +9,7 @@ import rail_regions as regions
 
 MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
 NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
-STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
+STATIONS = ("bra-trombetas", "kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
             "nam-ariamsvlei-luderitz", "chl-andina-ventanas", "per-pillones-matarani", "vnm-lao-cai-hai-phong", "sau-jalamid-ras-al-khair")  # their only position is OpenStreetMap's, so it is not in our file
 
 
@@ -127,7 +127,7 @@ class OsmTest(unittest.TestCase):
         cls.rows = [(key, t, {r["key"]: r for r in read(f"resource_rail/{base}")["routes"]}[key]) for osm, base in cls.files for key, t in osm["routes"].items()]
 
     def test_licence_and_credit(self):
-        self.assertEqual(len(self.files), 9)
+        self.assertEqual(len(self.files), 10)
         for osm, _ in self.files:
             s = osm["source"]
             self.assertEqual((s["attribution"], s["license"]), ("© OpenStreetMap contributors", "ODbL 1.0"))
@@ -140,8 +140,8 @@ class OsmTest(unittest.TestCase):
 
     def test_nothing_else_is_in_the_file_and_it_is_in_nothing_else(self):
         for key, t, r in self.rows:
-            self.assertEqual(set(t) - {"more"}, {"line_status", "km", "gaps", "railways", "adds_to_line", "base_from", "path"})
-            self.assertEqual(bool(r["path"]), t["adds_to_line"], key)
+            self.assertEqual(set(t) - {"more", "base_to"}, {"line_status", "km", "gaps", "railways", "adds_to_line", "base_from", "path"})
+            self.assertTrue(r["path"] or not t["adds_to_line"], key)  # a whole line may also replace one drawn from Natural Earth
         for _, base in self.files:
             self.assertNotIn("OpenStreetMap", (DATA / "resource_rail" / base).read_text(encoding="utf-8"))
 
@@ -154,6 +154,11 @@ class OsmTest(unittest.TestCase):
                 for x, y in (t["path"][-1], t["more"][0]):  # the Amur bridge, not Khabarovsk
                     self.assertTrue(132.3 < x < 133 and 47.6 < y < 48.1, (key, x, y))
                 self.assertLess(rail.km(t["path"][0], r["origin"]["at"]), rail.GAP_KM + 0.5)
+                continue
+            if "base_to" in t:  # a branch from the route's own line to the port
+                self.assertLess(rail.km(t["path"][0], r["path"][t["base_to"]]), 0.1)
+                self.assertEqual((t["base_from"], t["gaps"]), (0, []))
+                self.assertLess(rail.km(t["path"][-1], r["port"]["at"]), rail.GAP_KM + 0.5, key)
                 continue
             if t["adds_to_line"] and not t["railways"]:  # a branch: mine to the route's own line
                 self.assertLess(rail.km(t["path"][-1], r["path"][t["base_from"]]), 0.1)

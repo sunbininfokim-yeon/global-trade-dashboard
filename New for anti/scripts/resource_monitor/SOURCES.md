@@ -687,3 +687,11 @@ USGS는 인도 광물 가운데 티타늄·지르코늄에만 회계연도 주�
 
 - `rail_regions.py asia_south`(7개 노선)와 `mideast`(6개 노선). 입력은 `rail_asia_south_inputs.json`, `rail_mideast_inputs.json`. 선은 전부 OSM(`*_osm_tracks_v1.json`, ODbL 1.0). 기사와 소유 자료는 전부 `원문 미확인`.
 - 트럭 경로 2개(인도 람푸라 아구차, 요르단 시디야)는 `rail_haul_inputs.json`에 있다.
+
+## 기존 지역 보강 (2027-01-01)
+
+- `brazil_osm_tracks_v1.json`을 새로 쓰고, 아프리카·중국(몽골·호주 포함)·CIS·중남미·중동·러시아 파일에 노선을 더했다. 원본은 모두 HOT 철도 내보내기이고 ODbL 규칙은 위와 같다.
+- Natural Earth 선을 OSM 선이 통째로 갈음하는 노선이 생겼다(`adds_to_line: false`인데 원래 파일에도 `path`가 있음). OSM 파일을 못 읽으면 원래 선이 보인다.
+- 항만 쪽만 채우는 노선은 `rail_osm.py`의 `PORT_SIDE`이고, 파일에는 `base_to`로 나온다.
+- 노릴스크~두딘카는 OSM 내보내기에 광산 쪽 일부만 있어 Natural Earth 선을 쓴다. 카라자스도 OSM 선이 중간에 끊겨 그대로 뒀다.
+- 트롬베타스 광산은 시설 자료에 없어 OSM 철도의 광산 쪽 끝을 출발점으로 쓴다(`STARTS`).

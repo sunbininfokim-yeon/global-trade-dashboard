@@ -43,6 +43,7 @@ GAUGE = {
     **dict.fromkeys(("idn-tanjung-enim-tarahan", "idn-tanjung-enim-kertapati"), [CAPE]),
     "vnm-lao-cai-hai-phong": [METRE],
     **dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun"), [STANDARD]),
+    "bra-trombetas": [METRE], "bra-juruti": [STANDARD], "rus-norilsk-dudinka": [RUSSIAN], "ven-ciudad-piar": [STANDARD], "tur-guleman-iskenderun": [STANDARD],
     "chl-teniente-ventanas": [INDIAN], "chl-andina-ventanas": [INDIAN], "col-la-loma-cienaga": [YARD],
 }
 NOTES = {
