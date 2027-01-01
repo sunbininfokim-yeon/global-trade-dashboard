@@ -1,6 +1,6 @@
 {
   "schema_version": "official-reports-v1",
-  "generated_at": "2027-01-01T12:54:09.484201+00:00",
+  "generated_at": "2027-01-01T22:18:20.883409+00:00",
   "model": {
     "name": "official_reports_learnable_v1",
     "description": "Official sources only (US/JP/CN/EU/UK public RSS·HTML). Domains: economy/finance/diplomacy/security/agriculture. Series catalog + label_history for collaborative learning. No Dropbox.",
@@ -20,7 +20,7 @@
     "raw_items": 171,
     "scored": 171,
     "selected": 40,
-    "indicators": 10
+    "indicators": 11
   },
   "feed_status": [
     {
@@ -232,6 +232,20 @@
       "published_at": "2026-11-30T14:00:00+00:00",
       "site_slot": "ticker",
       "significance": 2.449
+    },
+    {
+      "series_id": "US_EXPORT_CONTROL",
+      "label_ko": "수출통제·Entity List",
+      "country": "JPN",
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "title": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "site_slot": "security.trade",
+      "significance": 2.306
     }
   ],
   "ticker_items": [
@@ -443,42 +457,6 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": "finance.policy"
-    },
-    {
-      "id": "97caff706736ac69",
-      "published_at": "2026-12-23T23:25:06+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "agriculture",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
-        "original_lang": "en",
-        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
-      },
-      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
     },
     {
       "id": "5dd5395e9531571d",
@@ -1630,6 +1608,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "US_EXPORT_CONTROL",
+      "title": {
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "security.trade"
     }
   ],
   "pending_review": [
@@ -1724,6 +1737,16 @@
     {
       "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "country": "USA",
+      "domains": [
+        "finance"
+      ],
+      "significance": 1.904,
+      "suggest": "label promote|keep|drop + series_id later"
+    },
+    {
+      "title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
       "country": "USA",
       "domains": [
         "finance"
@@ -1943,42 +1966,6 @@
       "site_slot": "finance.policy"
     },
     {
-      "id": "97caff706736ac69",
-      "published_at": "2026-12-23T23:25:06+00:00",
-      "source": {
-        "id": "us_whitehouse",
-        "name": "White House",
-        "region": "usa",
-        "slant": null
-      },
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/12/continuing-to-promote-pro-science-pro-farmer-agricultural-practices-and-research/",
-      "category": "official_report",
-      "commodities": [],
-      "domains": [
-        "agriculture",
-        "economy",
-        "diplomacy",
-        "security"
-      ],
-      "series_id": null,
-      "title": {
-        "original": "Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research",
-        "original_lang": "en",
-        "ko": "[USA·농업] Continuing to Promote Pro-Science, Pro-Farmer Agricultural Practices and Research"
-      },
-      "summary": "MEMORANDUM FOR THE SECRETARY OF THE INTERIOR THE SECRETARY OF AGRICULTURE THE SECRETARY OF COMMERCE THE SECRETARY OF HEALTH AND HUMAN SERVICES THE ADMINISTRATOR OF THE ENVIRONMENTAL PROTECTION AGENCY THE DIRECTOR OF THE OFFICE OF MANAGEMENT AND BUDGET SUBJECT: Continuing to Promo",
-      "scores": {
-        "significance": 2.852,
-        "final": 2.852
-      },
-      "rank_reasons": [
-        "domains:economy,diplomacy,security"
-      ],
-      "translation_status": "skipped",
-      "event_type": "official_report",
-      "site_slot": null
-    },
-    {
       "id": "5dd5395e9531571d",
       "published_at": "2026-10-28T18:00:00+00:00",
       "source": {
@@ -3128,6 +3115,41 @@
       "translation_status": "skipped",
       "event_type": "official_report",
       "site_slot": null
+    },
+    {
+      "id": "8961e6ba84e94c6f",
+      "published_at": "2026-12-22T23:50:00+00:00",
+      "source": {
+        "id": "jp_boj_whatsnew",
+        "name": "Bank of Japan",
+        "region": "jpn",
+        "slant": null
+      },
+      "url": "http://www.boj.or.jp/en/statistics/bis/ibs/index.htm",
+      "category": "official_report",
+      "commodities": [],
+      "domains": [
+        "economy",
+        "finance"
+      ],
+      "series_id": "US_EXPORT_CONTROL",
+      "title": {
+        "original": "Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan",
+        "original_lang": "en",
+        "ko": "[JPN·경제] Results of BIS International Locational Banking Statistics and International Consolidated Banking Statistics in Japan"
+      },
+      "summary": "",
+      "scores": {
+        "significance": 2.306,
+        "final": 2.306
+      },
+      "rank_reasons": [
+        "domains:economy,finance",
+        "series:US_EXPORT_CONTROL"
+      ],
+      "translation_status": "skipped",
+      "event_type": "official_report",
+      "site_slot": "security.trade"
     }
   ]
 }
