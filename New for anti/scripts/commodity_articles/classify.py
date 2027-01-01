@@ -42,7 +42,7 @@ RULES = {
     "issue": r"\b(?:shut ?downs?|shutdown|halts?|halted|suspen\w+|strikes?|walkout|force majeure|outages?|blockade|spill\w*|accident|explosion|collapse|flood\w*|trapped|missing"
              r"|quotas?|bans?|banned|curbs?|restrict\w*|embargo|sanctions?|tariffs?|duty|duties|antidumping|anti-dumping|safeguard|export (?:rules?|controls?|tax|levy|permits?|licen[cs]\w+)"
              r"|lev(?:y|ies)|new rules|royalty holiday|tax waiver|guidance|authori[sz]es? (?:imports?|exports?)|clears? .{0,30}exports?|resum\w+|restart\w*|attacks?|disrupt\w*|cuts? (?:output|production))\b"
-             r"|\b(?:RKAB|pembatasan|dibatasi|dihentikan|larangan|kebijakan)\b|\bhuelga\b|停产|限产|禁止|出口管制|запрет|скидк|надбавк|пошлин|эмбарго|забастовк|파업|금지|정지|할당",
+             r"|\b(?:RKAB|pembatasan|dibatasi|dihentikan|larangan|kebijakan)\b|\bhuelga\b|停产|限产|禁止|出口管制|запрет|скидк|надбавк|\bФАС\b.{0,90}(?:тариф|норматив|бирж|предписан|правил)|приказ\w* ФАС|индексац\w+ тариф|пошлин|эмбарго|забастовк|파업|금지|정지|할당",
 }
 RULES = {k: re.compile(v, re.I) for k, v in RULES.items()}
 # When a guess is needed: a price story about an attack is a price story.

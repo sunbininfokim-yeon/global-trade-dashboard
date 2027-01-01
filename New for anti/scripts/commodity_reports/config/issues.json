@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "What traders and analysts watch in each producing country. A headline that matches a topic of its country gets the topic, and, when it names no commodity, the topic's goods. `example` is sample wording the pattern must catch (tests check every one), not a cited report; `source` is where the topic was seen to matter when it was added. Say here why a topic matters, not where it stands today: the articles do that. `anywhere`: the words are enough without the country. `weights`: how much the topic matters to each commodity: 3 core, 2 important, 1 worth knowing. by share: the topic's countries make at least 25 % / 10 % / less of world output in the dashboard's own data on 2026-12-31. by judgement: a route, a big buyer, the top exporter; the reason is in `why`.",
+ "notes": "What traders and analysts watch in each producing country. A headline that matches a topic of its country gets the topic, and, when it names no commodity, the topic's goods. `example` is sample wording the pattern must catch (tests check every one), not a cited report; `source` is where the topic was seen to matter when it was added. Say here why a topic matters, not where it stands today: the articles do that. `anywhere`: the words are enough without the country. `weights`: how much the topic matters to each commodity: 3 core, 2 important, 1 worth knowing. by share: the topic's countries make at least 25 % / 10 % / less of world output in the dashboard's own data on 2026-12-31. by judgement: a route, a big buyer, the top exporter; the reason is in `why`. `goods_by`: for a regulator that rules on many goods, which words mean which of them; a headline with none of the words names no commodity.",
  "checked_at": "2026-12-30",
  "topics": [
   {
@@ -1117,6 +1117,89 @@
     "met_coal": {
      "w": 2,
      "why": "수출 채산성을 정한다",
+     "by": "judgement"
+    }
+   }
+  },
+  {
+   "id": "rus-fas",
+   "iso3": [
+    "RUS"
+   ],
+   "name_ko": "연방반독점청(FAS) 요율·의무판매 지시",
+   "why_ko": "철도와 송유관 요율, 항만 하역료, 거래소 의무 판매 비율을 정한다. 내수 물량과 수출 원가가 함께 바뀐다.",
+   "commodities": [
+    "thermal_coal",
+    "met_coal",
+    "oil",
+    "light_oils",
+    "gas",
+    "urea",
+    "phosphate",
+    "potash"
+   ],
+   "match": "^(?=.*(?:\\bФАС\\b|антимонопольн))(?=.*(?:тариф|надбавк|бирж|норматив|предписан|индексац|перевалк|стивидор|ставк|\\bцен|экспорт|пошлин))(?=.*(?:\\bуг(?:оль|л)|нефт|бензин|дизел|дизтоплив|топлив|\\bгаз|удобрен|карбамид))",
+   "goods_by": {
+    "\\bуг(?:оль|л)": [
+     "thermal_coal",
+     "met_coal"
+    ],
+    "нефт(?!епродукт)": [
+     "oil"
+    ],
+    "бензин|дизел|дизтоплив|топлив|нефтепродукт": [
+     "light_oils"
+    ],
+    "\\bгаз": [
+     "gas"
+    ],
+    "удобрен|карбамид": [
+     "urea",
+     "phosphate",
+     "potash"
+    ]
+   },
+   "example": "ФАС рассматривает расширение перечня угольных марок с нормативами обязательных биржевых продаж",
+   "source": "https://neftegaz.ru/news/coal/945356-fas-rassmatrivaet-rasshirenie-perechnya-ugolnykh-marok-s-normativami-obyazatelnykh-birzhevykh-prodazh/",
+   "weights": {
+    "thermal_coal": {
+     "w": 2,
+     "why": "수출 원가와 내수 의무 판매를 함께 정한다",
+     "by": "judgement"
+    },
+    "met_coal": {
+     "w": 2,
+     "why": "수출 원가와 내수 의무 판매를 함께 정한다",
+     "by": "judgement"
+    },
+    "oil": {
+     "w": 2,
+     "why": "송유관 요율을 정한다",
+     "by": "judgement"
+    },
+    "light_oils": {
+     "w": 2,
+     "why": "거래소 의무 판매와 국내 가격 규칙을 정한다",
+     "by": "judgement"
+    },
+    "gas": {
+     "w": 1,
+     "why": "국내 요금이 중심이다",
+     "by": "judgement"
+    },
+    "urea": {
+     "w": 2,
+     "why": "내수 판매 비율이 수출 물량을 줄인다",
+     "by": "judgement"
+    },
+    "phosphate": {
+     "w": 2,
+     "why": "내수 판매 비율이 수출 물량을 줄인다",
+     "by": "judgement"
+    },
+    "potash": {
+     "w": 2,
+     "why": "내수 판매 비율이 수출 물량을 줄인다",
      "by": "judgement"
     }
    }
