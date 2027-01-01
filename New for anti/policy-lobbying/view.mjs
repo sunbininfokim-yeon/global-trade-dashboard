@@ -1,5 +1,6 @@
 import {compareLeaf, mountComparison} from './compare.mjs';
 import {mountBillMoney, mountTopBills} from './bills.mjs?v=1';
+import {mountFiling} from './filing.mjs?v=1';
 import {cardsLeaf, COUNTRIES, INDUSTRIES, OTHER_ISSUES} from './browse.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,7 @@ const TEXT={pending:'본문 수집 대기',extracted:'본문 확보',ocr_require
 const STATUS={pending:'대기',running:'실행 중',partial:'수집 진행 중',complete_pass:'목록 한 차례 순회 완료',source_unavailable:'원천 접근 실패'};
 export async function prepare(){
   if(!document.querySelector('link[data-lobbying-css]')){
-    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=7';link.dataset.lobbyingCss='';document.head.append(link);
+    const link=document.createElement('link'); link.rel='stylesheet';link.href='/policy-lobbying/style.css?v=8';link.dataset.lobbyingCss='';document.head.append(link);
   }
 }
 export function markup(){return '<section class="lobbying" data-lobbying><p role="status">로비·사안 자료를 불러오는 중입니다.</p></section>';}
@@ -21,7 +22,6 @@ function detailMarkup(data){
   return `<button type="button" data-home>← 신고 검색</button><h2>${esc(r.client_name || r.registrant_name)}</h2>
     <p>${esc(r.title)} · ${esc(r.source_date || '날짜 미확인')} · ${esc(TEXT[r.text_state])}</p>
     <p>${sourceLink(r.source_url)} · ${esc(r.registrant_name)}</p>
-    ${r.source==='lda'?'<p class="lobby-note">분기별 이슈 묶음입니다. 신고서 전체 금액을 개별 법안·기관·사안 비용으로 배분하지 않습니다.</p>':''}
     <h3>정책 연결</h3>${data.links.length?`<ul>${data.links.map(l=>`<li>${esc(l.raw_reference)} · ${esc(l.resolution_status==='confirmed'?'정본 ID 확인':l.resolution_status==='ambiguous'?'회기·식별자 검토 필요':'정책 DB 미수록')}${l.resolution_status==='confirmed'&&l.target_type==='bill'?` <button type="button" data-policy="${esc(l.target_id)}">법안 열기</button>`:''}</li>`).join('')}</ul>`:'<p>확인된 정책 식별자가 없습니다. 주제만으로 법안을 연결하지 않습니다.</p>'}
     ${data.activities.map(a=>`<article><h3>${esc(a.issue_code || '신고 이슈')}</h3><p class="lobby-text">${esc(a.description)}</p><p>신고된 기관: ${(a.government_entities||[]).map(x=>esc(x.name)).join(' · ') || '미기재'}</p></article>`).join('')}
     ${r.pages?.length?`<h3>원문 본문</h3>${r.pages.map(p=>`<details><summary>PDF ${esc(p.page)}쪽</summary><pre>${esc(p.text)}</pre></details>`).join('')}`:r.body_text?`<pre>${esc(r.body_text)}</pre>`:'<p>본문 수집 대기 또는 접근 실패입니다. 공식 원문 링크로 확인할 수 있습니다.</p>'}`;
@@ -57,7 +57,7 @@ export function mount(root,{id,navigate}={}){
         if(active)childCleanup=mountExplorer(root,navigate);
         return;
       }
-      if(id){const body=await get(id.startsWith('case:')?'cases/'+encodeURIComponent(id.slice(5)):'records/'+encodeURIComponent(id));if(active)root.innerHTML=id.startsWith('case:')?caseMarkup(body):detailMarkup(body);return;}
+      if(id){const body=await get(id.startsWith('case:')?'cases/'+encodeURIComponent(id.slice(5)):'records/'+encodeURIComponent(id));if(!active)return;if(body.record?.source==='lda')childCleanup=mountFiling(root,body);else root.innerHTML=id.startsWith('case:')?caseMarkup(body):detailMarkup(body);return;}
       const tile = (label, filters) => {
         const leaf = cardsLeaf(filters);
         return `<a class="lobby-browse-tile" data-lobby-leaf="${esc(leaf)}"
