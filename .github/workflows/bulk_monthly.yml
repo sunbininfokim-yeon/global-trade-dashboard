@@ -1,7 +1,7 @@
 name: Bulk trade by month
 
-# 해운 › 글로벌 화물 흐름: monthly tonnes of grain, coal and LNG between economies
-# (UN Comtrade monthly HS, ~80 calls; coal also by kind) and monthly port totals (IMF PortWatch).
+# 해운 › 글로벌 화물 흐름: monthly tonnes of every bulk cargo between economies
+# (UN Comtrade monthly HS, ~140 calls; coal also by kind) and monthly port totals (IMF PortWatch).
 # Reporters file one to several months late, so twice a month picks up the stragglers.
 
 on:
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     defaults:
       run:
         working-directory: New for anti/scripts/shipping_capacity
