@@ -517,6 +517,12 @@ button.rm-wx-link, .rm-wx summary { cursor: pointer; }
 :is(.rm-score,.rm-port-card) .rm-metrics { table-layout:fixed; }
 :is(.rm-score,.rm-port-card) .rm-metrics :is(th,td) { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
 .rm-wx-grade small { display:block; margin-top:1px; font-size:10px; font-weight:500; line-height:1.1; color:inherit; }
+.rm-glance-row { display:grid; grid-template-columns:62px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid var(--port-edge); font-size:13px; line-height:1.5; }
+.rm-glance-row:first-child { border-top:0; }
+.rm-glance-row > span { color:var(--port-muted); font-size:12px; }
+.rm-glance-row small { display:block; }
+.rm-glance-row > div > div + div { margin-top:6px; }
+.rm-glance-lanes > span { display:block; }
 .rm-wx-src { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; margin-top:10px; padding-top:9px; border-top:1px solid var(--port-edge); font-size:12px; }
 .rm-wx-src span, .rm-wx-src small { flex-basis:100%; color:var(--port-muted); font-size:11px; }
 .rm-wx-src a { padding:5px 8px; border:1px solid var(--port-edge); border-radius:6px; color:#7dd3fc; text-decoration:none; }
