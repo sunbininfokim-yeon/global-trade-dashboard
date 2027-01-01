@@ -13,6 +13,9 @@ Every pair below was read in both sources. Rows with two candidates, another ope
 # - IDN0043, IDN0044, IDN0045, IDN0109, IDN0111, IDN0113, IDN0114, IDN0154, IDN0156: ICMM groups of many plants and mines.
 YEARBOOK_LINKS = {
     "IDN0005": ("Tayan Mine", "08869", "Tayan"),
+    # ICMM files this Indonesian island under Timor-Leste. site_fixes.py corrects the country.
+    "IDN0050": ("Wetar Mine", "08937", "Wetar"),
+    "IDN0055": ("Wetar solvent extraction- electrowinning facility", "08937", "Wetar"),
     "IDN0053": ("Smelter and refinery in Gresik", "08706", "Gresik Refinery"),
     "IDN0082": ("Toka Tindung Mine", "14626", "Toka Tindung"),
     "IDN0084": ("Bakan Mine", "07969", "Bakan"),

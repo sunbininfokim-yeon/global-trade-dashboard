@@ -7,6 +7,7 @@ from openpyxl import load_workbook
 from pypdf import PdfReader
 from pyproj import Transformer
 
+import site_fixes
 from fetch_gem import SOURCES, verify
 from regional import SUMMARY_REGIONS
 
@@ -54,6 +55,8 @@ def icmm_site(row, iso):
     products = list(dict.fromkeys(LABELS[v] for v in labels if v in LABELS))
     details = dict(asset_type=asset, confidence=confidence, primary=primary,
                    secondary=secondary, other=other)
+    if uid in site_fixes.COUNTRY:
+        details["country_raw"] = site_fixes.COUNTRY[uid]["raw"]
     # Saudi Arabia joined REGIONS for GEM detail only. Its ICMM sites keep the scope of the first release, which
     # has no dedicated smelter such as Ras Al Khair (ICMM08715). Adding one is a separate, reviewed change.
     regional = any(iso in codes for name, codes in SUMMARY_REGIONS.items() if name != "saudi_arabia")
@@ -95,7 +98,7 @@ def mine_sites(cache, cross, audit):
         seen = set()
         covered = set()
         for row in rows:
-            iso = cross[row[7]]
+            iso = site_fixes.country(row[0], row[2], cross[row[7]])
             if row[0] in seen:
                 raise ValueError(row[0])
             seen.add(row[0])

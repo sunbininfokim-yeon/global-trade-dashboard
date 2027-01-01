@@ -79,6 +79,8 @@ class SoutheastAsiaUpdateTests(unittest.TestCase):
         self.assertEqual(self.values("icmm:ICMM07983", "gold")[2025], 102758)
         self.assertEqual(self.values("icmm:ICMM08824", "nickel")[2023], 70728)
         self.assertEqual(self.values("icmm:ICMM13710", "gold")[2025], 98110)
+        self.assertEqual((self.by_id["icmm:ICMM08937"]["iso3"], self.values("icmm:ICMM08937", "copper")),
+                         ("IDN", {2024: 13902, 2025: 10454}))
         self.assertEqual(self.by_id["usgs:MYS0086"]["status"], "closed")
         self.assertEqual(self.by_id["icmm:ICMM13729"]["status"], "shut_in")
 
@@ -96,7 +98,7 @@ class SoutheastAsiaUpdateTests(unittest.TestCase):
 
     def test_reserves_are_defined_and_not_mixed(self):
         found = {r["id"]: r["reserves"] for r in self.data["facilities"] if "reserves" in r}
-        self.assertEqual(len(found), 9)
+        self.assertEqual(len(found), 10)
         for uid, rows in found.items():
             seen = set()
             for r in rows:
