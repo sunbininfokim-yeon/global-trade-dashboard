@@ -4653,7 +4653,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         })
       });
       const annual = rowSets(asArray(mix.pairs));
-      // ---- one month instead of the year (grain, coal, LNG). A pair keeps its annual ports and ship sizes and takes the
+      // ---- one month instead of the year. A pair keeps its annual ports and ship sizes and takes the
       // month's tonnes; a month nobody filed drops the pair and is named on screen, never filled in.
       const months = asArray(monthly?.months);
       const monthlySegs = new Set(asArray(monthly?.segments));
@@ -5613,11 +5613,14 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const monthChart = () => {
         if (!monthsReady() || !offered().length) return '';
         const list = monthRows();
-        const cargoName = kindOn() ? kindName(kind) : segsNow().map(id => segOf(id)?.name_ko || id).join('·');
+        const ids = segsNow(), names = ids.map(id => segOf(id)?.name_ko || id);
+        const cargoName = kindOn() ? kindName(kind) : ids.length === segs.length ? '벌크 화물' : ids.length > 3 ? `${names.slice(0, 2).join('·')} 등 ${ids.length}개 화물` : names.join('·');
         const charts = origin === ALL ? [[`세계 ${cargoName} 물동량`, list]]
           : FLOW_DIRS.filter(d => direction === 'both' || direction === d.id).map(d => [`${name(origin)} ${cargoName} ${d.short}`, list.filter(p => dirOf(p, origin) === d.id)]).filter(([, x]) => x.length);
-        const one = origin === ALL ? orePair && list.find(p => `${p.segment}|${p.origin}|${p.destination}` === orePair) : dest && list.find(p => flowKey(p, origin) === dest);
-        if (one) charts.push([`${name(one.origin)} → ${name(one.destination)} ${kindOn() ? kindName(kind) : segOf(one.segment)?.name_ko}`, [one]]);
+        // The chosen pair of countries: every cargo in view between them.
+        const mine = origin === ALL ? list.filter(p => pairKey(p) === orePair) : list.filter(p => flowKey(p, origin) === dest);
+        const one = mine.length === 1 ? mine[0] : null;
+        if (mine.length) charts.push([`${name(mine[0].origin)} → ${name(mine[0].destination)} ${kindOn() ? kindName(kind) : one ? segOf(one.segment)?.name_ko : cargoName}`, mine]);
         const end = Math.max(...months.map((m, i) => coverageOf(list, i) ? i + 1 : 0)); // the charts share one time axis
         const shown = months.map((m, i) => ({ m, i })).filter(x => coverageOf(list, x.i) >= 0.5).slice(-24);
         return `<div class="flow-voyage"><h3 class="mix-pair-title">월별 물동량</h3>
