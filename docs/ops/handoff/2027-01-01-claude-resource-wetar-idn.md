@@ -24,4 +24,4 @@ ICMM 이 준 좌표도 인도네시아 땅이다. USGS 도 말루쿠 광산으�
 
 ## 검증
 
-Python 테스트 56개 파일, `validate.py --draft` 통과. 브라우저 테스트 3개는 이 환경에서 CDN 이 막혀 GitHub 에서 확인한다.
+Python 테스트 526개(`python -m unittest discover -s tests`), `validate.py --draft` 통과. 전체 개수를 고정한 검사 6곳은 웨타르 이동분만큼 1씩 고쳤다. 파일을 하나씩 직접 실행하면 `unittest.main()` 이 없는 파일은 아무것도 검사하지 않고 통과로 보이니 discover 로 돌릴 것. 브라우저 테스트 3개는 이 환경에서 CDN 이 막혀 GitHub 에서 확인한다.

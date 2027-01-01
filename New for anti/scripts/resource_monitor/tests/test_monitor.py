@@ -77,7 +77,7 @@ class SnapshotTests(unittest.TestCase):
         cls.files = load_bundle(DATA)
 
     def test_bundle(self):
-        self.assertEqual(validate(self.files)["mismatch"], 86)
+        self.assertEqual(validate(self.files)["mismatch"], 85)
         self.assertEqual(len(self.files["country_crosswalk.json"]), 256 + 6 + 2 + 5 + 7 + 30)
 
     def test_boundary_and_display_are_independent(self):
@@ -90,7 +90,7 @@ class SnapshotTests(unittest.TestCase):
                          ["XKX", "NE:CYN", "NE:SOL", "FRA", "NOR"])
         self.assertEqual(len(self.files["index.json"]), 227 + 7)
         self.assertEqual(Counter(r["reason"] for r in audit["mismatches"]),
-                         {"offshore_other": 47, "inside_other": 29, "outside_tolerance": 10})
+                         {"offshore_other": 47, "inside_other": 28, "outside_tolerance": 10})
         with self.assertRaises(ValueError):
             verify("ne10m", b"changed")
 
@@ -279,13 +279,13 @@ class MetalsTests(unittest.TestCase):
     def test_global_scope(self):
         mines = [f for f in self.sites.values() if f["facility_type"] == "metal_mine"]
         self.assertEqual(len(mines), 2414 + 4 + 35)
-        self.assertEqual(len({f["country_iso3"] for f in mines}), 110)
+        self.assertEqual(len({f["country_iso3"] for f in mines}), 109)
         counts = Counter(c for f in mines for c in f["commodities"])
         self.assertEqual(set(counts), set(PRODUCTS) | {"uranium_ore"})
         self.assertEqual((counts["copper"], counts["nickel"], counts["cobalt"], counts["lithium"]),
                          (768, 246, 99, 44))
         self.assertEqual(Counter(f["geo_check"] for f in self.sites.values()),
-                         {"ok": 2504 + 6 + 25 + 124 + 17 + 49 + 39, "near_border": 17 + 10 + 3 + 10, "mismatch": 13})
+                         {"ok": 2504 + 6 + 25 + 125 + 17 + 49 + 39, "near_border": 17 + 10 + 3 + 10, "mismatch": 12})
         self.assertTrue(all(f["status"] == "unknown" for f in mines))
 
     def test_related_processing_not_dedicated(self):
