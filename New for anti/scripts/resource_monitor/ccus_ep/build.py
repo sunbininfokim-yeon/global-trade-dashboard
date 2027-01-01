@@ -67,7 +67,9 @@ def capture(page, year, quarter):
     pattern = rf'BD3 Status Update: Q{quarter} {year} ([A-Za-z]+ \d{{1,2}}, \d{{4}}) During the '
     hits = re.findall(pattern + r'[^.]{1,180}?Boundary Dam Power Station.{0,85}?captur(?:ed|ing) (?:a total )?([\d,]+) tonnes of CO2', body)
     if len(hits) != 1:
-        raise ValueError('BD3 quarterly capture not uniquely identified')
+        title = ' '.join(' '.join(re.findall(r'<title[^>]*>(.*?)</title>', page, re.S)[:1]).split())
+        at = body.find('BD3 Status Update')
+        raise ValueError(('BD3 quarterly capture not uniquely identified', f'{year}Q{quarter}', len(hits), len(page), title[:120], body[at:at + 600] if at >= 0 else 'no status update'))
     stamp, mass = hits[0]
     date = dt.datetime.strptime(stamp, '%B %d, %Y').date()
     if date < dt.date(year + int(quarter == 4), (quarter * 3) % 12 + 1, 1):

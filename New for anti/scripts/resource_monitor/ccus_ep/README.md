@@ -164,3 +164,12 @@ python3 -B scripts/resource_monitor/us_bsee.py <저장소 밖 캐시 폴더> --r
 - `countries/USA.json`에는 상세 항목이 없다. 화면에 필요한 상세 값은 `fields[id].gem`에 함께 넣는다.
 - 단계는 최근 12개월 생산 기록으로 정한다. 중단은 폐쇄가 아니다.
 - 육상과 주 정부 해역은 없다. 필요한 주별 자료 목록은 `../review/onshore_sources.md`에 있다.
+
+## 포집지와 유전의 연결
+
+links.json이 사업별로 CO₂가 나오는 곳, 수송, 유·가스전과 계획·실적을 담고 links.py가 지도 위치를 붙여 public/data/co2_links.json을 만든다. 화면은 resource-monitor-links.js다.
+
+- 기관이나 사업자가 CO₂의 행선지를 밝힌 경우만 연결한다. 거리로 연결하지 않는다.
+- 계획 대비 비율은 계획과 실적이 같은 것을 1년 단위로 잰 경우만 계산한다. 포집량과 저장량, 연간 값과 누적 값은 나누지 않는다.
+- checked가 search인 값은 검색 결과에 나온 내용으로만 확인했다. 원문을 대조하면 source로 바꾼다. 화면에는 "원문 대조 전"으로 나온다.
+- ccus_ep.json이나 시설 위치가 바뀌면 links.py를 다시 실행한다. test_links.py가 어긋난 파일을 잡는다.
