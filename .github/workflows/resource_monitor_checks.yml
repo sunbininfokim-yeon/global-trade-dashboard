@@ -15,6 +15,7 @@ on:
       - 'New for anti/public/data/norway_fields_sodir.json'
       - 'New for anti/public/data/uk_fields_nsta.json'
       - 'New for anti/public/data/co2_links.json'
+      - 'New for anti/public/data/resource_prospective/**'
       - 'New for anti/public/data/ccus_ep.json'
       - 'New for anti/public/data/au_fields_official.json'
       - 'New for anti/public/data/br_fields_anp.json'
@@ -66,6 +67,9 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: node --test tests/resource-monitor/mobile-switch.test.cjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - run: node --test tests/resource-monitor/ep-ccus.test.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - run: node --test tests/resource-monitor/container-ports.test.cjs
