@@ -71,6 +71,10 @@ CONTENT = [
     {"name": "가격대별 종목 구성 (코스피 시총 목록)", "file": "investor_price_levels_v1.json", "get": _universe,
      "max_age": 0, "carried": True,
      "hint": "FinanceDataReader KOSPI 목록 실패 — 직전 종목 구성을 그대로 쓰는 중 (수급·가격은 매일 갱신)"},
+    {"name": "러-우 전선 (VIINA)", "file": "ru_ua_map_v1.json", "get": lambda d: max(d["frames"]), "max_age": 6,
+     "hint": "ru_ua_front_daily.yml 로그 확인 — 원자료가 멈췄거나, 면적이 5% 넘게 바뀌어 게시를 멈춤"},
+    {"name": "러-우 전선 세 출처 비교 (VIINA)", "file": "ru_ua_compare_v1.json", "get": lambda d: d["day"], "max_age": 6,
+     "hint": "ru_ua_front_daily.yml 로그 확인"},
 ]
 
 
