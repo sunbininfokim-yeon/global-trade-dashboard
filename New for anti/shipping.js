@@ -6383,10 +6383,18 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
   const SF_COLORS = { a: '#0ea5e9', b: '#d97706', c: '#8b5cf6', d: '#10b981', other: '#64748b' };
   const SF_PROGRAM = [['russia', '러시아', SF_COLORS.a], ['iran', '이란', SF_COLORS.b], ['venezuela', '베네수엘라', SF_COLORS.c], ['north_korea', '북한', SF_COLORS.d], ['terrorism', '테러 지원', SF_COLORS.other], ['other', '기타', '#475569']];
   const SF_DEST = [['IN', '인도', SF_COLORS.a], ['CN', '중국', SF_COLORS.b], ['TR', '튀르키예', SF_COLORS.c]];
+  const SF_DEST_EXTRA = [SF_COLORS.d, '#e11d48'];   // 인도·중국·튀르키예가 아닌 상위 도착국
+  const SF_CARGO = [['crude_oil', '원유 (해상)'], ['pipeline_oil', '원유 (파이프라인)'], ['oil_products', '석유제품'], ['coal', '석탄'], ['lng', 'LNG'], ['natural_gas', '가스 (파이프라인)']];
+  const SF_COUNTRIES = [['russia', '러시아', 'RUS'], ['iran', '이란', 'IRN'], ['venezuela', '베네수엘라', 'VEN']];
+  const SF_AUTH_KO = { US: '미국', EU: 'EU', UK: '영국', Canada: '캐나다', Australia: '호주', Switzerland: '스위스', UN: '유엔' };
+  let sfCountry = 'russia';
+  let sfCargo = 'crude_oil';
   const loadShadow = lazyJson('/public/data/shadow_fleet_v1.json');
   const loadSts = lazyJson('/public/data/sts_activity_v1.json');
   const loadHot = lazyJson('/public/data/shadow_hotspots_v1.json');
   const loadHotAuto = lazyJson('/public/data/shadow_hotspots_auto_v1.json');
+  const loadOriginFlows = lazyJson('/public/data/shadow_origin_flows_v1.json');
+  const loadOriginReports = lazyJson('/public/data/shadow_origin_reports_v1.json');
   const SF_ORIGIN = { RUS: SF_COLORS.a, IRN: SF_COLORS.b, VEN: SF_COLORS.c, PRK: SF_COLORS.d };
   const SF_STATUS_CLASS = { active: 'is-closure', mixed: 'is-restriction', shrinking: 'is-restriction' };
   const SF_SIGNAL_KO = { sanctioned: '제재 선박', invalid_imo: 'IMO 번호 오류', shadow_flag: '그림자 선대 단골 국적', new_identity: '최근 2년 새 신원', renamed_or_reflagged: '이름·국적 변경', no_registry: '등록부 기록 없음' };
@@ -6595,7 +6603,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
   };
 
   // 누적 막대(월별): 2px 표면 간격, 막대마다 툴팁.
-  const sfStack = (rows, cats, { h = 220, fmt = v => formatMt(v) } = {}) => {
+  const sfStack = (rows, cats, { h = 220, fmt = v => formatMt(v), pick = false, label = '' } = {}) => {
     const W = 640, H = h, L = 48, R = 8, T = 10, B = 26;
     const max = Math.max(1, ...rows.map(r => cats.reduce((a, [k]) => a + (r.v[k] || 0), 0)));
     const bw = Math.max(6, (W - L - R) / rows.length - 6);
@@ -6604,46 +6612,275 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
     const bars = rows.map((r, i) => {
       const x0 = L + i * ((W - L - R) / rows.length) + 3;
       let acc = 0;
-      return cats.map(([k, label, color]) => {
+      // 얇은 칸은 손가락으로 누르기 어려우니, 달 세로줄 전체도 눌리게 한다(그 달 전체가 열린다).
+      const column = pick ? `<rect class="sf-stack-month" data-sf-pick-month="${escapeHtml(r.label)}" x="${(x0 - 3).toFixed(1)}" y="${T}" width="${((W - L - R) / rows.length).toFixed(1)}" height="${H - T}" fill="transparent" />` : '';
+      return column + cats.map(([k, label, color]) => {
         const v = r.v[k] || 0;
         if (!(v > 0)) return '';
         const y1 = y(acc + v), y0 = y(acc);
         acc += v;
-        return `<rect x="${x0.toFixed(1)}" y="${(y1 + 1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - y1 - 2).toFixed(1)}" rx="2" fill="${color}"><title>${escapeHtml(`${r.label} ${label}: ${fmt(v)}`)}</title></rect>`;
+        return `<rect x="${x0.toFixed(1)}" y="${(y1 + 1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - y1 - 2).toFixed(1)}" rx="2" fill="${color}"${pick ? ` class="sf-stack-seg" data-sf-pick-month="${escapeHtml(r.label)}" data-sf-pick-cat="${escapeHtml(k)}" role="button" tabindex="-1" aria-pressed="false" aria-label="${escapeHtml(`${r.label} ${label} ${fmt(v)}, 상세 보기`)}"` : ''}><title>${escapeHtml(`${r.label} ${label}: ${fmt(v)}`)}</title></rect>`;
       }).join('') + ((i % Math.ceil(rows.length / 8) === 0 || i === rows.length - 1) ? `<text x="${(x0 + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#94a3b8">${escapeHtml(r.label.slice(2).replace('-', '.'))}</text>` : '');
     }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" class="sf-chart" role="img">${ticks}${bars}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="sf-chart" role="${pick ? 'group' : 'img'}"${label ? ` aria-label="${escapeHtml(label)}"` : ''}>${ticks}${bars}</svg>`;
+  };
+
+  // ---- CREA: 달 × 도착국. 막대를 누르면 그 달 도착국 전체가 펼쳐진다.
+  const sfRegionNames = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['ko'], { type: 'region' }) : null;
+  const sfCountryName = iso => {
+    const known = SF_DEST.find(([k]) => k === iso);
+    if (known) return known[1];
+    if (!/^[A-Z]{2}$/.test(iso)) return iso === '?' ? '도착지 미상' : iso;
+    try { return sfRegionNames?.of(iso) || iso; } catch { return iso; }
+  };
+  // 화물마다 상위 3개국을 따로 칠하고 나머지는 기타로 묶는다. 인도·중국·튀르키예의 색은 화물이 바뀌어도 그대로다.
+  const sfCreaCats = (months, cargo) => {
+    if (cargo === 'crude_oil') return [...SF_DEST, ['other', '기타·미상', SF_COLORS.other]];
+    const sum = {};
+    months.forEach(m => Object.entries(m.tonnes?.[cargo] || {}).forEach(([iso, t]) => { sum[iso] = (sum[iso] || 0) + t; }));
+    const top = Object.keys(sum).filter(iso => /^[A-Z]{2}$/.test(iso)).sort((a, b) => sum[b] - sum[a]).slice(0, 3);
+    let extra = 0;
+    return [...top.map(iso => [iso, sfCountryName(iso), SF_DEST.find(([k]) => k === iso)?.[2] || SF_DEST_EXTRA[extra++] || SF_COLORS.a]), ['other', '기타·미상', SF_COLORS.other]];
+  };
+  const sfPrevMonth = month => { const d = new Date(`${month}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
+  // 한 달의 상세: 도착국별 톤·비중·전월 대비. 전월 자료가 없으면 prev 는 null.
+  const sfCreaDetail = (months, cargo, month, cat = 'all') => {
+    const now = months.find(m => m.month === month)?.tonnes?.[cargo] || {};
+    const before = months.find(m => m.month === sfPrevMonth(month));
+    const prev = before ? before.tonnes?.[cargo] || {} : null;
+    const named = sfCreaCats(months, cargo).map(([k]) => k).filter(k => k !== 'other');
+    const inCat = iso => cat === 'all' || (cat === 'other' ? !named.includes(iso) : iso === cat);
+    const sumOf = (o, f = () => true) => Object.entries(o).reduce((a, [iso, t]) => a + (f(iso) ? t : 0), 0);
+    const total = sumOf(now);
+    const rows = Object.entries(now).sort((a, b) => b[1] - a[1]).map(([iso, t]) => ({ iso, t, share: total ? t / total * 100 : 0, prev: prev ? prev[iso] || 0 : null, picked: inCat(iso) }));
+    return {
+      month, cargo, cat, total, prevTotal: prev ? sumOf(prev) : null, rows,
+      picked: { t: sumOf(now, inCat), prev: prev ? sumOf(prev, inCat) : null },
+      gone: prev ? Object.entries(prev).filter(([iso, t]) => t > 0 && !now[iso] && inCat(iso)).sort((a, b) => b[1] - a[1]) : []
+    };
+  };
+  const sfChange = (t, prev) => {
+    if (prev === null) return '전월 자료 없음';
+    if (!prev) return t ? '전월 0' : '—';
+    const d = t - prev;
+    return `${d >= 0 ? '+' : '−'}${formatPct(Math.abs(d) / prev * 100, 0)} <small>(${d >= 0 ? '+' : '−'}${formatNumber(Math.abs(d))}t)</small>`;
+  };
+  const sfCreaDetailHtml = (months, cargo, month, cat) => {
+    const d = sfCreaDetail(months, cargo, month, cat);
+    const cats = sfCreaCats(months, cargo);
+    const list = months.filter(m => m.tonnes?.[cargo]).map(m => m.month);
+    const at = list.indexOf(month);
+    const step = (to, text, name) => `<button type="button" class="shipping-chip" data-sf-detail-month="${escapeHtml(to || '')}" aria-label="${name}"${to ? '' : ' disabled'}>${text}</button>`;
+    const label = cat === 'all' ? '전체' : cats.find(([k]) => k === cat)?.[1] || cat;
+    const head = ['도착국', { label: '톤', align: 'right' }, { label: '비중', align: 'right' }, { label: '전월 대비', align: 'right' }];
+    const row = (r, mark) => `<tr${mark ? ' class="sf-row-picked"' : ''}><td>${escapeHtml(sfCountryName(r.iso))}</td><td style="text-align:right">${formatNumber(r.t)}</td><td style="text-align:right">${formatPct(r.share, 1)}</td><td style="text-align:right">${sfChange(r.t, r.prev)}</td></tr>`;
+    const sumRow = (name, t, prev) => `<tr class="sf-row-total"><td>${escapeHtml(name)}</td><td style="text-align:right">${formatNumber(t)}</td><td style="text-align:right">${formatPct(d.total ? t / d.total * 100 : 0, 1)}</td><td style="text-align:right">${sfChange(t, prev)}</td></tr>`;
+    const others = d.rows.filter(r => r.picked);
+    return `<div class="sf-detail">
+      <div class="sf-detail-head">
+        <h3 class="expo-h">${escapeHtml(month)} · ${escapeHtml(SF_CARGO.find(([k]) => k === cargo)?.[1] || cargo)} · ${escapeHtml(label)}</h3>
+        <div class="sf-detail-nav">${step(list[at - 1], '← 전달', '이전 달')}${step(list[at + 1], '다음 달 →', '다음 달')}<button type="button" class="shipping-chip" data-sf-detail-close>닫기</button></div>
+      </div>
+      <div class="impact-route-picks" role="group" aria-label="도착국 묶음">${[['all', '전체'], ...cats].map(([k, l]) => `<button type="button" class="shipping-chip" data-sf-detail-cat="${escapeHtml(k)}" aria-pressed="${String(k === cat)}">${escapeHtml(l)}</button>`).join('')}</div>
+      <p class="sf-detail-sum"><b>${escapeHtml(label)} ${formatNumber(d.picked.t)}t</b> · 전체의 ${formatPct(d.total ? d.picked.t / d.total * 100 : 0, 1)} · 전월 대비 ${sfChange(d.picked.t, d.picked.prev)}</p>
+      ${cat === 'other' ? `<h4 class="sf-detail-sub">기타·미상에 든 나라 ${others.length}곳</h4>${others.length ? table(head, others.map(r => row(r)).join('') + sumRow('기타·미상 합계', d.picked.t, d.picked.prev)) : '<p class="shipping-empty">이 달에는 없습니다.</p>'}${others.some(r => r.iso === '?') ? '' : '<p class="shipping-note">이 달 자료에는 도착지를 모르는 물량이 따로 적혀 있지 않습니다.</p>'}` : ''}
+      ${d.gone.length ? `<p class="shipping-note">전월에는 있었고 이 달에는 없는 나라: ${d.gone.map(([iso, t]) => `${escapeHtml(sfCountryName(iso))} ${formatNumber(t)}t`).join(' · ')}</p>` : ''}
+      ${(body => cat === 'other' ? `<details class="sf-more"><summary>도착국 전체 ${d.rows.length}곳 보기</summary>${body}</details>` : `<h4 class="sf-detail-sub">도착국 전체 ${d.rows.length}곳</h4>${body}`)(table(head, d.rows.map(r => row(r, cat !== 'all' && r.picked)).join('') + sumRow('합계', d.total, d.prevTotal)))}
+    </div>`;
+  };
+  const sfCreaPanel = (sf, cargo) => {
+    const months = asArray(sf.crea?.months).filter(m => m.tonnes?.[cargo]);
+    const cats = sfCreaCats(months, cargo);
+    const keys = cats.map(([k]) => k);
+    const rows = months.map(m => {
+      const v = {};
+      Object.entries(m.tonnes[cargo]).forEach(([iso, t]) => { const k = keys.includes(iso) ? iso : 'other'; v[k] = (v[k] || 0) + t; });
+      return { label: m.month, v };
+    });
+    const last = rows[rows.length - 1];
+    const total = last ? Object.values(last.v).reduce((a, b) => a + b, 0) : 0;
+    const available = SF_CARGO.filter(([k]) => asArray(sf.crea?.months).some(m => m.tonnes?.[k]));
+    return `
+      <div class="impact-route-picks" role="group" aria-label="화물 종류">${available.map(([k, l]) => `<button type="button" class="shipping-chip" data-sf-cargo="${k}" aria-pressed="${String(k === cargo)}">${escapeHtml(l)}</button>`).join('')}</div>
+      ${rows.length ? `<p class="shipping-note" style="margin-top:6px">막대를 누르면 그 달의 도착국 전체가 아래에 나옵니다.</p>${sfStack(rows, cats, { pick: true, label: '달별 도착국 누적 막대. 화살표 키로 옮기고 Enter로 상세를 엽니다.' })}` : '<p class="shipping-empty">CREA 자료가 아직 없습니다.</p>'}
+      <div class="mix-legend">${cats.map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>
+      <div data-sf-crea-detail aria-live="polite"></div>
+      ${last ? `<p class="shipping-note">${escapeHtml(last.label)}: ${cats.slice(0, 3).filter(([k]) => last.v[k]).map(([k, label]) => `${escapeHtml(label)} ${formatMt(last.v[k])} (${formatPct(last.v[k] / total * 100, 0)})`).join(' · ')} · 합계 ${formatMt(total)}. 해상과 파이프라인은 따로 셉니다. CREA는 선박 추적 자료(Kpler) 등으로 도착지를 잡습니다. 그림자 선대만이 아니라 러시아 수출 전체입니다.</p>` : ''}`;
+  };
+  const sfCreaBind = (slot, sf) => {
+    const months = asArray(sf.crea?.months);
+    const open = (month, cat, focus = '') => {
+      const box = slot.querySelector('[data-sf-crea-detail]');
+      if (!box) return;
+      slot.querySelectorAll('.sf-stack-seg').forEach(el => {
+        const on = el.dataset.sfPickMonth === month && (cat === 'all' || el.dataset.sfPickCat === cat);
+        el.classList.toggle('is-picked', on);
+        el.setAttribute('aria-pressed', String(on));
+      });
+      box.innerHTML = month ? sfCreaDetailHtml(months, sfCargo, month, cat) : '';
+      box.querySelectorAll('[data-sf-detail-cat]').forEach(b => b.addEventListener('click', () => open(month, b.dataset.sfDetailCat, `[data-sf-detail-cat="${b.dataset.sfDetailCat}"]`)));
+      box.querySelectorAll('[data-sf-detail-month]').forEach(b => b.addEventListener('click', () => open(b.dataset.sfDetailMonth, cat, `[aria-label="${b.getAttribute('aria-label')}"]`)));
+      box.querySelector('[data-sf-detail-close]')?.addEventListener('click', () => { open('', ''); slot.querySelector('.sf-stack-seg[tabindex="0"]')?.focus({ preventScroll: true }); });
+      if (focus) { const el = box.querySelector(focus); (el?.disabled ? box.querySelector('[data-sf-detail-close]') : el)?.focus({ preventScroll: true }); }
+      else if (month) box.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    };
+    const draw = () => {
+      slot.innerHTML = sfCreaPanel(sf, sfCargo);
+      slot.querySelectorAll('[data-sf-cargo]').forEach(b => b.addEventListener('click', () => { sfCargo = b.dataset.sfCargo; draw(); slot.querySelector(`[data-sf-cargo="${sfCargo}"]`)?.focus({ preventScroll: true }); }));
+      const segs = [...slot.querySelectorAll('.sf-stack-seg')];
+      // 탭 정지점은 하나, 칸 사이는 화살표로 옮긴다.
+      const stop = el => { segs.forEach(x => x.setAttribute('tabindex', x === el ? '0' : '-1')); };
+      if (segs.length) stop(segs.find(x => x.dataset.sfPickMonth === segs[segs.length - 1].dataset.sfPickMonth));
+      slot.querySelectorAll('.sf-stack-month').forEach(el => el.addEventListener('click', () => open(el.dataset.sfPickMonth, 'all')));
+      segs.forEach(el => {
+        el.addEventListener('click', () => { stop(el); open(el.dataset.sfPickMonth, el.dataset.sfPickCat); });
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el.dataset.sfPickMonth, el.dataset.sfPickCat); return; }
+          const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+          if (!move) return;
+          e.preventDefault();
+          const ms = [...new Set(segs.map(x => x.dataset.sfPickMonth))];
+          const same = m => segs.filter(x => x.dataset.sfPickMonth === m);
+          let next;
+          if (move[1]) { const col = same(el.dataset.sfPickMonth); next = col[col.indexOf(el) + move[1]]; }
+          else { const col = same(ms[ms.indexOf(el.dataset.sfPickMonth) + move[0]]); next = col.find(x => x.dataset.sfPickCat === el.dataset.sfPickCat) || col[0]; }
+          if (next) { stop(next); next.focus(); }
+        });
+      });
+    };
+    draw();
+  };
+
+  // ---- 나라별 보기: 제재 선박, 환적 해역, 수출량과 도착국. 그림자 비중은 KSE가 있는 러시아에만 쓴다.
+  const sfMan = kbd => `하루 ${formatNumber(kbd / 10, kbd % 10 ? 1 : 0)}만 배럴`;
+  const sfSrc = list => asArray(list).map(x => `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener">${escapeHtml(x.org)}</a> <small>${escapeHtml(x.date || '')}</small>`).join(' · ');
+  const sfAdded12 = (sx, key) => {
+    const cum = asArray(sx?.cumulative);
+    const last = cum[cum.length - 1];
+    if (!last) return null;
+    const cut = `${Number(last.month.slice(0, 4)) - 1}${last.month.slice(4)}`;
+    const base = [...cum].reverse().find(r => r.month <= cut);
+    return base ? { n: (last[key] || 0) - (base[key] || 0), from: cut, to: last.month } : null;
+  };
+  const sfSanctionKpis = (sx, key, label) => {
+    const add = sfAdded12(sx, key);
+    const by = Object.entries(sx?.by_authority || {}).filter(([, d]) => d[key]).sort((a, b) => b[1][key] - a[1][key]).map(([a, d]) => `${SF_AUTH_KO[a] || a} ${formatNumber(d[key])}`).join(' · ');
+    return kpi(`${label} 관련 제재 선박`, `${formatNumber(sx?.by_program?.[key] || 0)}척`, by) + (add ? kpi('최근 12개월에 새로 지정', `${formatNumber(add.n)}척`, `${add.from} 이후, 지금 명단에 남은 배 기준`) : '');
+  };
+  const sfSanctionTrend = (sx, key, label, color) => {
+    const cum = asArray(sx?.cumulative);
+    if (!cum.length) return '';
+    const top = Math.max(...cum.map(r => r[key] || 0), 4);
+    const unit = top > 200 ? 100 : 20;
+    return panel('OPENSANCTIONS', `${label} 관련 제재 선박 추이 (누적)`, `
+      ${sfLines(cum.map(r => r.month), [{ label, color, values: cum.map(r => r[key] ?? 0) }], { max: Math.ceil(top / unit) * unit, unit: '척', h: 180 })}
+      <p class="shipping-note">${escapeHtml(cum[0].month)} ~ ${escapeHtml(cum[cum.length - 1].month)}. 지금 제재 명단에 있는 배를 지정된 달에 따라 쌓은 수라, 그사이 명단에서 빠진 배는 들어 있지 않습니다. 여러 나라 제재에 걸린 배는 한 번만 세는데 러시아, 이란, 베네수엘라 순으로 먼저 맞는 쪽에 넣습니다.${key === 'russia' ? '' : ` 그래서 실제로 ${escapeHtml(label)} 제재에 걸린 배는 이보다 많을 수 있습니다.`} 출처: <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a>.</p>`);
+  };
+  const sfCountryHubs = (hot, auto, iso, label) => {
+    const spots = asArray(hot?.hotspots).filter(h => asArray(h.origins).includes(iso));
+    if (!spots.length) return '';
+    return panel('보고서 · 기사', `${label} 관련 해역 ${spots.length}곳`, `
+      <ul class="sf-hubs">${spots.map(h => { const u = auto?.updates?.[h.id]; return `<li>
+        <div><button type="button" class="shipping-link-button" data-sf-hub="${escapeHtml(h.id)}">${escapeHtml(h.name_ko)}</button> <span class="impact-kind ${SF_STATUS_CLASS[h.status] || ''}">${escapeHtml(hot.status?.[h.status] || h.status)}</span> <small>${h.kinds.map(k => escapeHtml(hot.kinds?.[k] || k)).join(' · ')}</small></div>
+        <p>${escapeHtml(h.headline_ko)} <small>(${escapeHtml(h.period)})</small></p>
+        ${u ? `<p><small>최근 보도</small> ${escapeHtml(u.headline_ko)} <small>(${escapeHtml(u.period || '')})</small></p>` : ''}
+        <p class="sf-hot-src">출처: ${sfSrc([...h.sources, ...asArray(u?.sources)])}</p></li>`; }).join('')}</ul>
+      <p class="shipping-note">해역 이름을 누르면 아래 지도와 자세한 카드가 열립니다. 해역에는 다른 나라 물량도 섞여 있습니다.</p>`);
+  };
+  const sfReportTable = items => table(['기간', '수치', '무엇을 셌나', '도착국', '집계·출처'], asArray(items).map(x => `<tr>
+      <td>${escapeHtml(x.period)}</td><td><b>${escapeHtml(x.value_ko)}</b></td>
+      <td>${escapeHtml(x.measure_ko)}${x.caveat_ko ? `<br><small class="sf-hot-caveat">${escapeHtml(x.caveat_ko)}</small>` : ''}</td>
+      <td>${escapeHtml(x.dest_ko)}</td><td>${escapeHtml(x.by)}<br><small>${sfSrc(x.sources)}</small></td></tr>`).join(''));
+  const sfComtrade = (flows, iso, label) => {
+    const ct = flows?.comtrade;
+    const years = ct?.countries?.[iso];
+    if (!years) return '';
+    const ys = Object.keys(years).sort();
+    const names = [...new Set(ys.flatMap(y => years[y].buyers.map(b => b.name_ko)))];
+    const at = (y, n) => years[y].buyers.find(b => b.name_ko === n)?.tonnes;
+    const sums = ys.map(y => years[y].buyers.reduce((a, b) => a + b.tonnes, 0));
+    const noChina = ys.filter(y => years[y].china_filed && !at(y, '중국'));
+    return panel('UN COMTRADE', `수입국이 신고한 ${label}산 원유 (연간, 톤)`, `
+      <div class="sf-narrow">${names.length ? table(['수입국', ...ys.map(y => ({ label: `${y}년`, align: 'right' }))], names.map(n => `<tr><td>${escapeHtml(n)}</td>${ys.map(y => `<td style="text-align:right">${finite(at(y, n)) ? formatMt(at(y, n)) : '신고 없음'}</td>`).join('')}</tr>`).join('')
+        + `<tr class="sf-row-total"><td>합계</td>${sums.map(t => `<td style="text-align:right">${t ? formatMt(t) : '—'}</td>`).join('')}</tr>`) : '<p class="shipping-empty">신고한 나라가 없습니다.</p>'}</div>
+      ${iso === 'IRN' && noChina.length ? `<p class="shipping-callout">중국은 ${noChina.join('·')}년 원유 수입을 신고했지만 이란산은 적지 않았습니다. 그래서 이 통계로는 이란 수출 규모를 알 수 없습니다.</p>` : ''}
+      <p class="shipping-note">세관에 신고된 수입(HS 2709)만 들어 있어, 원산지를 바꿔 신고한 물량은 빠집니다. 우리가 조회하는 주요 수입국 가운데 ${ys.map(y => `${y}년 ${formatNumber(years[y].reporters_filed)}개국`).join(', ')}이 신고했습니다. 1천 톤 미만은 뺐습니다. 출처: <a href="${escapeHtml(ct.url)}" target="_blank" rel="noopener">UN Comtrade</a>, 수집 ${escapeHtml(formatDate(ct.fetched_at))}</p>`);
+  };
+  const sfEia = flows => {
+    const months = asArray(flows?.eia?.months).slice(-24);
+    if (!months.length) return '';
+    const last = months[months.length - 1];
+    return panel('미국 EIA', '미국에 도착한 베네수엘라 원유 (공식 월별 통계)', `
+      ${sfLines(months.map(m => m.month), [{ label: '미국행', color: SF_COLORS.c, values: months.map(m => m.kbd / 10) }], { max: Math.ceil(Math.max(...months.map(m => m.kbd), 10) / 200) * 20, unit: '만', h: 180 })}
+      <p class="shipping-note">세로축은 하루 만 배럴. ${escapeHtml(last.month)} ${sfMan(last.kbd)}. 미국 세관을 통과한 합법 수입이라 그림자 선대 물량이 아닙니다. 출처: <a href="${escapeHtml(flows.eia.url)}" target="_blank" rel="noopener">EIA</a>, 수집 ${escapeHtml(formatDate(flows.eia.fetched_at))}${flows.eia.status === 'error' ? ' (최근 수집 실패, 이전 값)' : ''}</p>`);
+  };
+  const sfVenMonthly = monthly => {
+    const rows = asArray(monthly?.rows);
+    if (!rows.length) return '';
+    const DEST = [['US', '미국'], ['IN', '인도'], ['EU', '유럽'], ['CN', '중국']];
+    const max = Math.max(...rows.map(r => r.total_kbd));
+    const cell = v => `<td style="text-align:right">${finite(v) ? formatNumber(v / 10, 1) : '—'}</td>`;
+    return panel('보도 수치', '보도된 베네수엘라 석유 수출과 도착국 (하루 만 배럴)', `
+      <p class="shipping-callout">${escapeHtml(monthly.note_ko)}</p>
+      ${table(['달', '전체 수출', ...DEST.map(([, l]) => ({ label: l, align: 'right' })), '출처'], [...rows].reverse().map(r => `<tr><td>${escapeHtml(r.month)}</td>
+        <td><div class="sf-cellbar"><i style="width:${(r.total_kbd / max * 100).toFixed(1)}%"></i><span>${formatNumber(r.total_kbd / 10, 1)}</span></div></td>
+        ${DEST.map(([k]) => cell(r.dest_kbd[k])).join('')}<td><small>${sfSrc(r.sources)}</small></td></tr>`).join(''))}
+      <p class="shipping-note">${escapeHtml(monthly.name_ko)}. — 는 그 기사에서 확인하지 못한 값이며 0이라는 뜻이 아닙니다.</p>`);
+  };
+  const sfCountryView = (key, { sf, hot, hotAuto, flows, reports }) => {
+    const [, label, iso] = SF_COUNTRIES.find(([k]) => k === key);
+    const sx = sf.sanctions || {};
+    const color = SF_PROGRAM.find(([k]) => k === key)[2];
+    const tail = sfSanctionTrend(sx, key, label, color) + sfCountryHubs(hot, hotAuto, iso, label);
+    if (key === 'russia') return sfRussia(sf) + tail;
+    const rep = reports?.origins?.[iso] || {};
+    const spots = asArray(hot?.hotspots).filter(h => asArray(h.origins).includes(iso));
+    const mrows = asArray(rep.monthly?.rows);
+    const m = mrows[mrows.length - 1];
+    const first = asArray(rep.items)[0];
+    const headline = m ? kpi(`보도된 석유 수출 (${m.month})`, sfMan(m.total_kbd), [['US', '미국'], ['IN', '인도'], ['EU', '유럽']].filter(([k]) => finite(m.dest_kbd[k])).map(([k, l]) => `${l} ${formatNumber(m.dest_kbd[k] / 10, 1)}만`).join(' · '))
+      : first ? kpi(`최근 보도 (${first.period})`, first.value_ko, `${first.measure_ko} · ${first.by}`) : '';
+    const items = key === 'venezuela' && asArray(flows?.eia?.months).length ? [] : asArray(rep.items);
+    return `<div class="shipping-kpi-grid">${headline}${sfSanctionKpis(sx, key, label)}${kpi('관련 해역', `${spots.length}곳`, spots.map(h => h.name_ko.split(/ [(（]/)[0]).join(' · '))}</div>
+      <p class="shipping-callout">${escapeHtml(label)}의 그림자 선대 비중을 달마다 내는 공개 자료는 찾지 못했습니다. 그래서 비중은 추정하지 않았고, 러시아 수치와 나란히 비교하지 않습니다.</p>
+      ${sfVenMonthly(rep.monthly)}${key === 'venezuela' ? sfEia(flows) : ''}
+      ${items.length ? panel('보도 수치', key === 'iran' ? '보도된 이란 석유 수출과 도착국' : '미국 EIA 발표 (월별 통계 수집 전)', `${rep.note_ko ? `<p class="shipping-callout">${escapeHtml(rep.note_ko)}</p>` : ''}${sfReportTable(items)}`) : ''}
+      ${sfComtrade(flows, iso, label)}
+      ${reports ? `<p class="shipping-note">${escapeHtml(reports.method_ko)} 정리 ${escapeHtml(reports.updated)}.</p>` : '<p class="shipping-empty">보도 수치 자료를 불러오지 못했습니다.</p>'}${tail}`;
+  };
+
+  const sfRussia = sf => {
+    const kse = asArray(sf.kse?.months);
+    const latest = [...kse].reverse().find(m => finite(m.shadow_share_total)) || kse[kse.length - 1] || {};
+    const latestT = [...kse].reverse().find(m => finite(m.shadow_tankers_pct) || finite(m.crude_tankers_shadow_pct)) || {};
+    const pctTxt = v => finite(v) ? formatPct(v, v % 1 ? 1 : 0) : '—';
+    const months = kse.map(m => m.month);
+    // KSE 추세: 전체(원유+제품) 비중과, 옛 형식 달의 원유 비중
+    const kseChart = sfLines(months, [
+      { label: '전체', color: SF_COLORS.a, values: kse.map(m => m.shadow_share_total) },
+      { label: '원유', color: SF_COLORS.b, values: kse.map(m => m.crude_share) },
+      { label: '유조선', color: SF_COLORS.c, values: kse.map(m => m.shadow_tankers_pct ?? m.crude_tankers_shadow_pct) }
+    ]);
+    return `<div class="shipping-kpi-grid">
+        ${kpi(`그림자 선대가 실은 러시아 원유·제품 (${latest.month || '—'})`, pctTxt(latest.shadow_share_total), latest.shadow_exports_mbd ? `하루 ${formatNumber(latest.shadow_exports_mbd, 1)}백만 배럴 / 전체 ${formatNumber(latest.exports_total_mbd, 1)}` : 'KSE 월간 트래커')}
+        ${kpi(`수출에 쓰인 유조선 중 그림자 (${latestT.month || '—'})`, pctTxt(latestT.shadow_tankers_pct ?? latestT.crude_tankers_shadow_pct), latestT.tankers_total ? `${formatNumber(latestT.tankers_total)}척 중 ${formatNumber(latestT.shadow_tankers)}척` : latestT.crude_tankers ? `원유 유조선 ${formatNumber(latestT.crude_tankers)}척 기준` : '')}
+        ${kpi('그림자 물량 중 EU 제재 지정 선박', pctTxt(latest.eu_designated_share_of_shadow), '이미 제재 목록에 오른 배가 실어 나른 몫')}
+        ${kpi('러시아 관련 제재 선박', `${formatNumber(sf.sanctions?.by_program?.russia || 0)}척`, (add => add ? `최근 12개월에 ${formatNumber(add.n)}척 새로 지정` : '')(sfAdded12(sf.sanctions, 'russia')))}
+      </div>
+      ${panel('KSE INSTITUTE', '러시아 석유 수출에서 그림자 선대 비중 (월별)', `
+        ${kseChart}
+        <div class="mix-legend"><span><i style="background:${SF_COLORS.a}"></i>전체(원유+제품) 물량 중 그림자 선대</span><span><i style="background:${SF_COLORS.b}"></i>원유만 (2026년 5월까지 보고)</span><span><i style="background:${SF_COLORS.c}"></i>수출에 쓰인 유조선 중 그림자 선대</span></div>
+        ${latest.evidence ? `<p class="shipping-note">최신 보고서 원문: “${escapeHtml(Object.values(latest.evidence)[0] || '')}” <a href="${escapeHtml(latest.url || '#')}" target="_blank" rel="noopener">PDF ↗</a></p>` : ''}
+        <p class="shipping-note">${escapeHtml(sf.kse?.definition_ko || '')} KSE가 2026년 7월호부터 원유·제품을 합친 수치로 바꿔, 그 전 달은 원유·제품 비중과 물량으로 전체 비중을 다시 계산했습니다(원유 물량이 없는 달은 비움).</p>`)}
+      ${panel('CREA', '러시아 화석연료 수출 — 도착국별 (월, 톤)', '<div data-sf-crea></div>')}`;
   };
 
   const renderShadowFleet = (data, root) => {
     root.innerHTML = pageShell('shipping_shadow', '<div data-sf><p class="shipping-empty">그림자 선대 자료를 불러오는 중…</p></div>', data);
     const mount = root.querySelector('[data-sf]');
-    Promise.all([loadShadow(), loadSts().catch(() => null), loadHot().catch(() => null), loadHotAuto().catch(() => null), loadWorldGeo().catch(() => null)]).then(([sf, stsAct, hot, hotAuto, geo]) => {
+    const soft = load => load().catch(() => null);
+    Promise.all([loadShadow(), soft(loadSts), soft(loadHot), soft(loadHotAuto), soft(loadWorldGeo), soft(loadOriginFlows), soft(loadOriginReports)]).then(([sf, stsAct, hot, hotAuto, geo, flows, reports]) => {
       if (!mount.isConnected) return;
-      const kse = asArray(sf.kse?.months);
-      const latest = [...kse].reverse().find(m => finite(m.shadow_share_total)) || kse[kse.length - 1] || {};
-      const latestT = [...kse].reverse().find(m => finite(m.shadow_tankers_pct) || finite(m.crude_tankers_shadow_pct)) || {};
-      const pctTxt = v => finite(v) ? formatPct(v, v % 1 ? 1 : 0) : '—';
-      const months = kse.map(m => m.month);
-      // KSE 추세: 전체(원유+제품) 비중과, 옛 형식 달의 원유 비중
-      const kseChart = sfLines(months, [
-        { label: '전체', color: SF_COLORS.a, values: kse.map(m => m.shadow_share_total) },
-        { label: '원유', color: SF_COLORS.b, values: kse.map(m => m.crude_share) },
-        { label: '유조선', color: SF_COLORS.c, values: kse.map(m => m.shadow_tankers_pct ?? m.crude_tankers_shadow_pct) }
-      ]);
-      // CREA: 러시아 원유(해상) 도착국별
-      const crea = asArray(sf.crea?.months);
-      const creaRows = crea.map(m => {
-        const c = m.tonnes?.crude_oil || {};
-        const v = {};
-        let rest = 0;
-        Object.entries(c).forEach(([iso, t]) => { if (SF_DEST.some(([k]) => k === iso)) v[iso] = t; else rest += t; });
-        v.other = rest;
-        return { label: m.month, v };
-      });
-      const lastCrea = crea[crea.length - 1];
-      const creaTotal = r => Object.values(r?.v || {}).reduce((a, b) => a + b, 0);
-      const lastRow = creaRows[creaRows.length - 1];
       // OpenSanctions: 프로그램별, 제재 주체별, 누적
       const sx = sf.sanctions || {};
       const prog = sx.by_program || {};
@@ -6653,30 +6890,29 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       const cumChart = cum.length ? sfLines(cum.map(r => r.month), SF_PROGRAM.slice(0, 4).map(([k, label, color]) => ({ label, color, values: cum.map(r => r[k] ?? 0) })),
         { max: Math.ceil(Math.max(...cum.map(r => r.russia || 0), 10) / 100) * 100, unit: '척' }) : '';
       mount.innerHTML = `
-        <div class="shipping-kpi-grid">
-          ${kpi(`그림자 선대가 실은 러시아 원유·제품 (${latest.month || '—'})`, pctTxt(latest.shadow_share_total), latest.shadow_exports_mbd ? `하루 ${formatNumber(latest.shadow_exports_mbd, 1)}백만 배럴 / 전체 ${formatNumber(latest.exports_total_mbd, 1)}` : 'KSE 월간 트래커')}
-          ${kpi(`수출에 쓰인 유조선 중 그림자 (${latestT.month || '—'})`, pctTxt(latestT.shadow_tankers_pct ?? latestT.crude_tankers_shadow_pct), latestT.tankers_total ? `${formatNumber(latestT.tankers_total)}척 중 ${formatNumber(latestT.shadow_tankers)}척` : latestT.crude_tankers ? `원유 유조선 ${formatNumber(latestT.crude_tankers)}척 기준` : '')}
-          ${kpi('그림자 물량 중 EU 제재 지정 선박', pctTxt(latest.eu_designated_share_of_shadow), '이미 제재 목록에 오른 배가 실어 나른 몫')}
-          ${kpi('제재 대상 선박 (전 세계)', formatNumber(sx.vessels || 0), `러시아 ${formatNumber(prog.russia || 0)} · 이란 ${formatNumber(prog.iran || 0)} · 베네수엘라 ${formatNumber(prog.venezuela || 0)}`)}
-        </div>
-        ${panel('KSE INSTITUTE', '러시아 석유 수출에서 그림자 선대 비중 (월별)', `
-          ${kseChart}
-          <div class="mix-legend"><span><i style="background:${SF_COLORS.a}"></i>전체(원유+제품) 물량 중 그림자 선대</span><span><i style="background:${SF_COLORS.b}"></i>원유만 (2026년 5월까지 보고)</span><span><i style="background:${SF_COLORS.c}"></i>수출에 쓰인 유조선 중 그림자 선대</span></div>
-          ${latest.evidence ? `<p class="shipping-note">최신 보고서 원문: “${escapeHtml(Object.values(latest.evidence)[0] || '')}” <a href="${escapeHtml(latest.url || '#')}" target="_blank" rel="noopener">PDF ↗</a></p>` : ''}
-          <p class="shipping-note">${escapeHtml(sf.kse?.definition_ko || '')} KSE가 2026년 7월호부터 원유·제품을 합친 수치로 바꿔, 그 전 달은 원유·제품 비중과 물량으로 전체 비중을 다시 계산했습니다(원유 물량이 없는 달은 비움).</p>`)}
-        ${panel('CREA', '러시아 원유(해상) 도착국별 (월, 톤)', `
-          ${creaRows.length ? sfStack(creaRows, [...SF_DEST, ['other', '기타·미상', SF_COLORS.other]]) : '<p class="shipping-empty">CREA 자료가 아직 없습니다.</p>'}
-          <div class="mix-legend">${[...SF_DEST, ['other', '기타·미상', SF_COLORS.other]].map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>
-          ${lastRow ? `<p class="shipping-note">${escapeHtml(lastCrea.month)}: 인도 ${formatMt(lastRow.v.IN || 0)} (${formatPct((lastRow.v.IN || 0) / creaTotal(lastRow) * 100, 0)}) · 중국 ${formatMt(lastRow.v.CN || 0)} (${formatPct((lastRow.v.CN || 0) / creaTotal(lastRow) * 100, 0)}) · 합계 ${formatMt(creaTotal(lastRow))}. 파이프라인 원유는 뺐습니다. CREA는 선박 추적 자료(Kpler)로 도착지를 잡습니다.</p>` : ''}`)}
-        ${panel('OPENSANCTIONS', '제재 대상 선박 — 프로그램·제재 주체별', `
+        <div class="sf-countries" role="group" aria-label="나라 고르기">${SF_COUNTRIES.map(([k, label]) => `<button type="button" data-sf-country-pick="${k}"><strong>${escapeHtml(label)}</strong><small>제재 선박 ${formatNumber(prog[k] || 0)}척</small></button>`).join('')}</div>
+        <div data-sf-country></div>
+        <div data-sf-hot></div>
+        ${panel('OPENSANCTIONS', '제재 대상 선박 전체 — 프로그램·제재 주체별', `
           <div class="sf-bars">${SF_PROGRAM.filter(([k]) => prog[k]).map(([k, label, color]) => `<div class="impact-bar-row"><span class="impact-bar-name">${escapeHtml(label)}</span><div class="impact-bar-track"><i style="width:${(prog[k] / maxProg * 100).toFixed(1)}%;background:${color}" title="${escapeHtml(`${label} ${prog[k]}척`)}"></i></div><span class="impact-bar-val">${formatNumber(prog[k])}척</span></div>`).join('')}</div>
-          ${table(['제재 주체', ...SF_PROGRAM.slice(0, 5).map(([, l]) => ({ label: l, align: 'right' }))], auths.map(([a, d]) => `<tr><td>${escapeHtml({ US: '미국', EU: 'EU', UK: '영국', Canada: '캐나다', Australia: '호주', Switzerland: '스위스', UN: '유엔' }[a] || a)}</td>${SF_PROGRAM.slice(0, 5).map(([k]) => `<td style="text-align:right">${d[k] ? formatNumber(d[k]) : '—'}</td>`).join('')}</tr>`).join(''))}
+          ${table(['제재 주체', ...SF_PROGRAM.slice(0, 5).map(([, l]) => ({ label: l, align: 'right' }))], auths.map(([a, d]) => `<tr><td>${escapeHtml(SF_AUTH_KO[a] || a)}</td>${SF_PROGRAM.slice(0, 5).map(([k]) => `<td style="text-align:right">${d[k] ? formatNumber(d[k]) : '—'}</td>`).join('')}</tr>`).join(''))}
           ${cumChart ? `<h3 class="expo-h">누적 제재 선박 (2022년 이후, 프로그램별)</h3>${cumChart}<div class="mix-legend">${SF_PROGRAM.slice(0, 4).map(([, label, color]) => `<span><i style="background:${color}"></i>${escapeHtml(label)}</span>`).join('')}</div>` : ''}
           <p class="shipping-note">한 배가 여러 나라에 지정되면 제재 주체별 표에는 각각 세지만, 프로그램별 막대에는 한 번만 셉니다(러시아 → 이란 → 베네수엘라 → 북한 → 테러 순). 지정일은 제재 문서의 가장 이른 날짜. ${escapeHtml(sx.license_ko || '')}</p>`)}
-        <div data-sf-hot></div>
-        <p class="shipping-note">출처: <a href="${escapeHtml(sf.kse?.url || '#')}" target="_blank" rel="noopener">KSE Institute</a> · <a href="${escapeHtml(sf.crea?.url || '#')}" target="_blank" rel="noopener">CREA Russia Fossil Tracker</a> · <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a>. 매주 월요일 수집(${escapeHtml(formatDate(sf.generated_at))}). 이란·베네수엘라·북한은 월별 수치 자료가 없어, 위 해역 카드에 보고서·기사의 추정치를 모았습니다.${asArray(sf.errors).length ? ` 최근 수집 오류 ${asArray(sf.errors).length}건(이전 값 유지).` : ''}</p>`;
+        <p class="shipping-note">출처: <a href="${escapeHtml(sf.kse?.url || '#')}" target="_blank" rel="noopener">KSE Institute</a> · <a href="${escapeHtml(sf.crea?.url || '#')}" target="_blank" rel="noopener">CREA Russia Fossil Tracker</a> · <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a> · EIA · UN Comtrade. 매주 월요일 수집(${escapeHtml(formatDate(sf.generated_at))}). KSE와 CREA는 러시아만 다룹니다.${asArray(sf.errors).length ? ` 최근 수집 오류 ${asArray(sf.errors).length}건(이전 값 유지).` : ''}</p>`;
       const hotMount = mount.querySelector('[data-sf-hot]');
       if (hotMount) { hotMount.innerHTML = sfHotspots(hot, stsAct, hotAuto, geo); sfHotBind(hotMount, hot, geo); }
+      const show = () => {
+        mount.querySelectorAll('[data-sf-country-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sfCountryPick === sfCountry)));
+        const slot = mount.querySelector('[data-sf-country]');
+        slot.innerHTML = sfCountryView(sfCountry, { sf, hot, hotAuto, flows, reports });
+        const crea = slot.querySelector('[data-sf-crea]');
+        if (crea) sfCreaBind(crea, sf);
+        // 아래 해역 카드도 고른 나라로 맞춘다.
+        hotMount?.querySelector(`[data-sf-filter="origin"] button[data-v="${SF_COUNTRIES.find(([k]) => k === sfCountry)[2]}"]`)?.click();
+        slot.querySelectorAll('[data-sf-hub]').forEach(b => b.addEventListener('click', () => hotMount?.querySelector(`.sf-hot-grid .sf-hot[data-id="${b.dataset.sfHub}"] header strong`)?.click()));
+      };
+      mount.querySelectorAll('[data-sf-country-pick]').forEach(b => b.addEventListener('click', () => { sfCountry = b.dataset.sfCountryPick; show(); }));
+      show();
       mount.querySelector('[data-sf-goto]')?.addEventListener('click', () => {
         globalCargoMode = 'bulk';
         document.querySelector('.dropdown a[data-target="shipping_global"]')?.click();

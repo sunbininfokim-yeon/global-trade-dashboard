@@ -5,6 +5,8 @@ name: Shadow fleet
 #   CREA Russia Fossil Tracker API (러시아 수출, 도착국별 톤)
 #   OpenSanctions 통합 제재 목록의 선박 (프로그램·제재 주체별 집계만)
 #   Global Fishing Watch 배회·AIS 끄기 이벤트 — 보도된 환적 해역별 월간 건수 (GFW_API_TOKEN 시크릿 필요)
+#   미국 EIA 원산지별 원유 수입 (베네수엘라 → 미국, 월별. EIA_API_KEY 시크릿 필요, 한 번 실행에 요청 1건)
+#   UN Comtrade 이란·베네수엘라산 원유 신고 — bulk_trade_mix 가 받아 둔 원자료를 다시 집계(추가 요청 없음)
 # 매주 월요일. 실패한 출처는 이전 값을 유지한다.
 
 on:
@@ -16,6 +18,7 @@ on:
     branches: [main, 'claude/shadow-fleet-data']
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/shadow_fleet.py'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/shadow_origins.py'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/gfw_sts.py'
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/shadow_hotspots_refresh.py'
       - 'New for anti/public/data/shadow_hotspots_v1.json'
@@ -23,7 +26,12 @@ on:
   pull_request:
     paths:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/shadow_fleet.py'
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/shadow_origins.py'
       - 'New for anti/scripts/shipping_capacity/tests/test_shadow_fleet.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_shadow_origins.py'
+      - 'New for anti/scripts/shipping_capacity/tests/shadow-fleet-ui.test.cjs'
+      - 'New for anti/public/data/shadow_origin_reports_v1.json'
+      - 'New for anti/shipping.js'
 
 permissions:
   contents: write
@@ -46,10 +54,17 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -q 'pypdf>=4'
       - name: Unit tests
-        run: python -m unittest tests.test_shadow_fleet tests.test_gfw_sts tests.test_shadow_hotspots_refresh -v
+        run: python -m unittest tests.test_shadow_fleet tests.test_shadow_origins tests.test_gfw_sts tests.test_shadow_hotspots_refresh -v
+      - name: Screen tests
+        run: node --test tests/shadow-fleet-ui.test.cjs
       - name: Collect
         if: github.event_name != 'pull_request'
         run: python -m shipping_capacity.shadow_fleet --months 12
+      - name: Iran and Venezuela flows (EIA monthly, Comtrade from the stored raw file)
+        if: github.event_name != 'pull_request'
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python -m shipping_capacity.shadow_origins
       - name: STS activity (Global Fishing Watch, needs GFW_API_TOKEN secret)
         if: github.event_name != 'pull_request'
         env:
@@ -74,7 +89,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in "New for anti/public/data/shadow_fleet_v1.json" "New for anti/public/data/sts_activity_v1.json" "New for anti/public/data/shadow_hotspots_auto_v1.json"; do
+          for f in "New for anti/public/data/shadow_fleet_v1.json" "New for anti/public/data/shadow_origin_flows_v1.json" "New for anti/public/data/sts_activity_v1.json" "New for anti/public/data/shadow_hotspots_auto_v1.json"; do
             [ -e "$f" ] && git add "$f"
           done
           git diff --cached --quiet && exit 0
