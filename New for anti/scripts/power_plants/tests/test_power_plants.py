@@ -30,7 +30,7 @@ class PublishedFiles(unittest.TestCase):
 
     def test_only_operating_and_construction(self):
         self.assertEqual(Counter((p["id"][:4] == "gcpt", u["status"]) for p, u in self.units), {
-            (True, "operating"): 6591, (True, "construction"): 474, (False, "operating"): 9780, (False, "construction"): 637})
+            (True, "operating"): 6591, (True, "construction"): 474, (False, "operating"): 9777, (False, "construction"): 637})
         self.assertEqual(self.index["left_out_units"]["gcpt"]["retired"], 3212)
 
     def test_no_consumption_or_estimate_is_published(self):
@@ -60,6 +60,19 @@ class PublishedFiles(unittest.TestCase):
         self.assertEqual(self.index["countries"]["KOR"]["coal"], {"operating": {"mw": 41745, "units": 81, "plants": 25}})
         # One source row is a whole expansion phase, not a single turbine.
         self.assertEqual(max(u["mw"] for _, u in self.units), 3200)
+
+    def test_units_closed_after_the_release_stay_out(self):
+        """Operators announced these closures. The plants keep their other units."""
+        listed = self.index["retired_after_release"]
+        self.assertEqual({r["id"]: {k: v for k, v in r.items() if k != "id"} for r in listed}, pp.RETIRED)
+        self.assertFalse({u["id"] for _, u in self.units} & pp.RETIRED.keys())
+        for r in listed:
+            self.assertRegex(r["retired"], r"^20\d\d-(0[1-9]|1[0-2])$")
+            self.assertTrue(r["source"].startswith("https://"))
+            self.assertIn(r["plant"], self.plants)
+        for plant, names, mw in (("gogpt:L100000405145", ["New 1", "New 2", "New 3"], 1950), ("gogpt:L100000405186", ["2", "3", "4"], 3000)):
+            units = self.plants[plant][1]["units"]
+            self.assertEqual(([u["name"] for u in units], sum(u["mw"] for u in units)), (names, mw))
 
     def test_points_that_miss_the_country_are_flagged_and_kept(self):
         flagged = [p for _, p in self.plants.values() if p.get("geo_check") == "mismatch"]
