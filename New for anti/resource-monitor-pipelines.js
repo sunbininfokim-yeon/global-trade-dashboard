@@ -187,7 +187,7 @@
         const v = flows?.published?.[r.key];
         const link = (s, u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`;
         const mean = (x, l) => (x ? `<br>${l} 평균 하루 약 ${fmt(x.mcm_d)}백만 ㎥ <span class="rm-dim">${x.span}일 중 ${x.days}일 측정</span>` : '');
-        const body = `${d ? `<b>${esc(d.period)} 하루 약 ${fmt(d.mcm_d)}백만 ㎥</b> <span class="rm-dim">${fmt(d.gwh)} GWh, 1㎥=${flows.kwh_per_m3} kWh로 환산</span>${mean(d.week, '최근 1주')}${mean(d.month, '최근 1개월')}<br><span class="rm-dim">${esc(d.point)} · ${link(flows.daily_source.name, flows.daily_source.url)}</span>` : ''}
+        const body = `${d ? `<b>${esc(d.period)} 하루 약 ${fmt(d.mcm_d)}백만 ㎥</b> <span class="rm-dim">${fmt(d.raw)} ${esc(d.raw_unit)}, 1㎥=${d.per_m3} ${d.raw_unit === 'TJ' ? 'MJ' : 'kWh'}로 환산</span>${mean(d.week, '최근 1주')}${mean(d.month, '최근 1개월')}<br><span class="rm-dim">${esc(d.point)} · ${link(d.source, d.url)}</span>` : ''}
             ${d && v ? '<br>' : ''}${v ? `<b>${esc(v.period)}${oneDay(v) ? '' : '년'} ${rawFlow(v)}</b>${oneDay(v) ? '' : `<br>${meanText(v)} <span class="rm-dim">나누어 환산한 평균</span>`}<br><span class="rm-dim">${v.note ? `${esc(v.note)} · ` : ''}${link(v.source, v.url)}</span>` : ''}`;
         return `<div class="rm-kv"><span>실제 물동량</span><span>${d || v ? body : '<span class="rm-dim">공개된 실적을 찾지 못했습니다. 흐르지 않는다는 뜻은 아닙니다</span>'}</span></div>`;
     };

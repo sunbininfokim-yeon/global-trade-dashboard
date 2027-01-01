@@ -199,6 +199,36 @@ class Flows(unittest.TestCase):
         full = fl.summarise({f"2026-12-{d:02d}": 110.0 for d in range(1, 31)})
         self.assertEqual((full["mcm_d"], full["week"]["mcm_d"], full["month"]["days"]), (10.0, 10.0, 30))
 
+    HEAD = "GasDate,FacilityName,FacilityId,FacilityType,Demand,Supply,TransferIn,TransferOut,HeldInStorage,CushionGasStorage,State,LocationName,LocationId,LastUpdated\n"
+
+    def aemo(self, *rows):
+        return fl.australia((self.HEAD + "\n".join(rows)).encode(), {"P1153": 3.44})
+
+    def test_aemo_pipeline_flow(self):
+        row = "2026/12/30,{n},520047,PIPE,{d},{s},{i},{o},,,NSW,{l},{l},{u}".format
+        egp = "Eastern Gas Pipeline"
+        good = [row(n=egp, d=10, s=230, i=0, o=0, l=1, u="2026/12/31 08:00:00"), row(n=egp, d=180, s=0, i=0, o=38, l=2, u="2026/12/31 08:00:00")]
+        daily, review = self.aemo(*good, "2026/12/30,Iona UGS,1,STOR,0,0,0,0,9,1,VIC,x,3,2026/12/31 08:00:00")
+        self.assertEqual((daily["P1153"]["raw"], daily["P1153"]["mcm_d"], review["held"]), (228.0, 6.0, {}))
+        # a revision replaces the row it revises
+        daily, _ = self.aemo(*good, row(n=egp, d=190, s=0, i=0, o=38, l=2, u="2026/12/31 09:00:00"))
+        self.assertEqual(daily["P1153"]["raw"], 238.0)
+        self.assertEqual(self.aemo(good[0])[1]["held"], {egp: "unbalanced"})
+        self.assertEqual(self.aemo(row(n=egp, d=999, s=999, i=0, o=0, l=1, u="1"))[1]["held"], {egp: "over_capacity"})
+        self.assertEqual(self.aemo(row(n="Some New Pipe", d=9, s=9, i=0, o=0, l=1, u="1")), ({}, {"held": {"Some New Pipe": "no_match"}, "unbalanced_days": {}}))
+        with self.assertRaises(ValueError):
+            fl.australia(b"a,b\n1,2\n", {})
+
+    def test_aemo_failure_keeps_the_last_values(self):
+        old = {"daily": {"P1153": {"raw_unit": "TJ", "period": "2026-12-30"}}}
+        self.assertEqual(fl.build(old, {})["daily"], old["daily"])
+
+    def test_aemo_names_point_at_australian_gas_lines(self):
+        rows = {r["id"]: r for r in load("countries/AUS.json")}
+        for name, i in fl.aemo.NAMES.items():
+            self.assertEqual(rows[i]["fuel"], "gas", name)
+            self.assertEqual(fl.aemo.plain(name), name)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,12 +62,13 @@ jobs:
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python 'New for anti/scripts/crude_stocks/collect.py'
-      # Adds the newest ENTSOG day to the pipeline flow history. No network.
+      # Adds the newest ENTSOG day to the pipeline flow history and reads
+      # Australian pipeline flows from AEMO. Keeps old values if AEMO fails.
       - name: Update pipeline flows
         id: flows
         if: always()
         continue-on-error: true
-        run: python 'New for anti/scripts/pipelines/build_flows.py'
+        run: python 'New for anti/scripts/pipelines/build_flows.py' --aemo
       - name: Save result for diagnosis
         if: always()
         uses: actions/upload-artifact@v4
