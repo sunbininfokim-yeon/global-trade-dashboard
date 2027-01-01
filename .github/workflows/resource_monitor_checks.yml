@@ -56,6 +56,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/resource-monitor/thai-production.test.cjs
+      - run: node --test tests/resource-monitor/potential-extent.test.cjs
       - run: node --test tests/resource-monitor/norway-fields.test.cjs
       - run: node --test tests/resource-monitor/uk-fields.test.cjs
       - run: node --test tests/resource-monitor/au-fields.test.cjs
