@@ -5598,7 +5598,9 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         if (!cells.some(c => c.t > 0)) return `<p class="shipping-note"><strong>${escapeHtml(title)}:</strong> 월별 자료 없음</p>`;
         const max = Math.max(...cells.map(c => c.t));
         const full = cells.filter(c => c.cover >= FULL);
-        const now = cells.find(c => c.m === monthOn()) || full[full.length - 1] || cells[cells.length - 1];
+        // The chosen month, or the latest complete one; if that is long ago, the latest with half the trade filed, and say so.
+        const lastFull = full[full.length - 1], half = cells.filter(c => c.cover >= 0.5).pop();
+        const now = cells.find(c => c.m === monthOn()) || (lastFull && lastFull.i >= cells[cells.length - 1].i - 9 ? lastFull : half || lastFull || cells[cells.length - 1]);
         // Against the same month a year earlier, over the pairs filed in both.
         const both = now.i >= 12 ? list.filter(p => monthOf(p, now.i) !== null && monthOf(p, now.i - 12) !== null) : [];
         const [a, b] = [now.i, now.i - 12].map(i => both.reduce((s, p) => s + monthOf(p, i), 0));
@@ -5606,7 +5608,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
         const last12 = full.slice(-12);
         const peak = last12.length === 12 ? [...last12].sort((x, y) => y.t - x.t) : null;
         const tip = c => `${monthName(c.m)} · ${c.cover ? formatMt(c.t) : '자료 없음'}${c.cover && c.cover < FULL ? ` · 연간 물동량의 ${formatPct(c.cover * 100, 0)}만 신고됨` : ''}`;
-        return `<div class="bflow-month-chart"><p class="shipping-note"><strong>${escapeHtml(title)}</strong> — ${monthName(now.m)} ${formatMt(now.t)}${change === null ? '' : `, 전년 같은 달보다 ${Math.abs(change) < 0.5 ? '거의 같음' : `${formatNumber(Math.abs(change), 0)}% ${change > 0 ? '많음' : '적음'}`}`}${peak && peak[11].t > 0 ? `. 자료가 모인 최근 열두 달 중 가장 많은 달은 ${monthName(peak[0].m)}(${formatMt(peak[0].t)}), 가장 적은 달은 ${monthName(peak[11].m)}(${formatMt(peak[11].t)})` : ''}</p>
+        return `<div class="bflow-month-chart"><p class="shipping-note"><strong>${escapeHtml(title)}</strong> — ${monthName(now.m)} ${formatMt(now.t)}${now.cover < FULL ? `(연간 물동량의 ${formatPct(now.cover * 100, 0)}에 해당하는 나라만 신고)` : ''}${change === null ? '' : `, ${now.cover < FULL ? '두 해 모두 신고한 곳끼리 보면 ' : ''}전년 같은 달보다 ${Math.abs(change) < 0.5 ? '거의 같음' : `${formatNumber(Math.abs(change), 0)}% ${change > 0 ? '많음' : '적음'}`}`}${peak && peak[11].t > 0 ? `. 자료가 모인 최근 열두 달 중 가장 많은 달은 ${monthName(peak[0].m)}(${formatMt(peak[0].t)}), 가장 적은 달은 ${monthName(peak[11].m)}(${formatMt(peak[11].t)})` : ''}</p>
           <div class="bflow-month-max">${formatMt(max)}</div>
           <div class="bflow-month-bars" role="group" aria-label="${escapeHtml(title)} 월별 물동량" style="grid-template-columns:repeat(${cells.length},minmax(0,1fr))">${cells.map((c, n) => `<button type="button" data-bflow-vol="${c.m}" data-tip="${escapeHtml(tip(c))}" aria-label="${escapeHtml(tip(c))}" aria-pressed="${c.m === monthOn()}"${c.cover >= FULL ? '' : ' class="is-part"'}${n > cells.length * 0.6 ? ' data-side="left"' : ''}><span><i style="height:${c.t ? Math.max(1.5, c.t / max * 100).toFixed(1) : 0}%"></i></span><small>${c.m.endsWith('-01') || (n === 0 && Number(c.m.slice(5)) < 11) ? `<b>${c.m.slice(2, 4)}년</b>` : ''}${Number(c.m.slice(5)) % 3 === 1 ? `${Number(c.m.slice(5))}월` : ''}</small></button>`).join('')}</div></div>`;
       };
