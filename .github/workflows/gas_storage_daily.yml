@@ -62,6 +62,12 @@ jobs:
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python 'New for anti/scripts/crude_stocks/collect.py'
+      # Adds the newest ENTSOG day to the pipeline flow history. No network.
+      - name: Update pipeline flows
+        id: flows
+        if: always()
+        continue-on-error: true
+        run: python 'New for anti/scripts/pipelines/build_flows.py'
       - name: Save result for diagnosis
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,7 +83,7 @@ jobs:
           test -f 'New for anti/public/data/gas_storage_v1.json'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add 'New for anti/public/data/gas_storage_v1.json' 'New for anti/public/data/us_crude_stocks_v1.json'
+          git add 'New for anti/public/data/gas_storage_v1.json' 'New for anti/public/data/us_crude_stocks_v1.json' 'New for anti/public/data/pipelines/flows_v1.json'
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh natural gas inventories'
           for attempt in 1 2 3; do
@@ -86,5 +92,5 @@ jobs:
           done
           exit 1
       - name: Surface collection failures after persisting health
-        if: steps.collect.outcome == 'failure' || steps.crude.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.crude.outcome == 'failure' || steps.flows.outcome == 'failure'
         run: exit 1
