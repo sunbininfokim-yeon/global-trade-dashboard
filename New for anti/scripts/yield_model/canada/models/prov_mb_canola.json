@@ -28,7 +28,7 @@
     2026
   ],
   "n_seasons": 33,
-  "detrended_residual_cv": 0.10712199329023095,
+  "detrended_residual_cv": 0.11304701109866593,
   "anomaly": {
     "window_years": 20,
     "minimum_prior_years": 10,
@@ -84,8 +84,8 @@
   "trend": {
     "form": "log_linear",
     "log_poly_coef": [
-      0.017318706145633533,
-      -27.258893871456515
+      0.016641370479891577,
+      -25.901287418754382
     ]
   },
   "scaler": {
@@ -105,48 +105,48 @@
   "ridge": {
     "alpha": 17.012542798525892,
     "coef": [
-      -0.027886650145980876,
-      -0.030267526304298815,
-      0.0005328513244785693,
-      0.002047361778209282
+      -0.029008376513292446,
+      -0.033621200389330086,
+      0.0014125664031278031,
+      -0.002419488340729242
     ],
-    "intercept": -1.4023671367314478e-14
+    "intercept": -1.981050275398781e-14
   },
   "top_effects": [
     {
       "feature": "hsu_flower_z20",
-      "effect_pct_per_sd": -2.98
+      "effect_pct_per_sd": -3.31
     },
     {
       "feature": "rain_growing_z20",
-      "effect_pct_per_sd": -2.75
+      "effect_pct_per_sd": -2.86
     },
     {
       "feature": "rain_flowering_z20",
-      "effect_pct_per_sd": 0.2
+      "effect_pct_per_sd": -0.24
     },
     {
       "feature": "frost_sep_z20",
-      "effect_pct_per_sd": 0.05
+      "effect_pct_per_sd": 0.14
     }
   ],
   "uncertainty": {
     "basis": "absolute errors from forward-chaining predictions",
-    "absolute_error_q68_kg_ha": 247.167328214902,
+    "absolute_error_q68_kg_ha": 319.09060751901325,
     "absolute_error_q95_kg_ha": 618.8398468328626,
     "n_forward_errors": 15
   },
   "validation": {
     "weather": {
-      "rmse": 282.27477717071145,
-      "mae": 203.00936564375914,
-      "baseline_rmse": 266.21256200644,
-      "skill_vs_trend": -0.060336052676142504,
-      "recent_rmse": 251.63746522446618,
-      "recent_baseline_rmse": 220.46261124535422,
-      "recent_skill_vs_trend": -0.1414065351172733,
-      "detrended_r2": -0.2250550779866416,
-      "recent_trend_bias": -66.65103100833576,
+      "rmse": 293.9285145408089,
+      "mae": 222.0760323104258,
+      "baseline_rmse": 284.58847508535194,
+      "skill_vs_trend": -0.03281945782469142,
+      "recent_rmse": 270.91289495829096,
+      "recent_baseline_rmse": 252.55884646786808,
+      "recent_skill_vs_trend": -0.07267236427118373,
+      "detrended_r2": -0.11174466178735654,
+      "recent_trend_bias": -38.051031008335755,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",
@@ -172,15 +172,15 @@
       ]
     },
     "weather_soil": {
-      "rmse": 288.13512368838076,
-      "mae": 217.39546151828156,
-      "baseline_rmse": 266.21256200644,
-      "skill_vs_trend": -0.08234983922888817,
-      "recent_rmse": 259.50283044475424,
-      "recent_baseline_rmse": 220.46261124535422,
-      "recent_skill_vs_trend": -0.17708317514189242,
-      "detrended_r2": -0.2764501903386942,
-      "recent_trend_bias": -66.65103100833576,
+      "rmse": 299.9687545591807,
+      "mae": 236.46212818494823,
+      "baseline_rmse": 284.58847508535194,
+      "skill_vs_trend": -0.054043929464171026,
+      "recent_rmse": 278.89213922615346,
+      "recent_baseline_rmse": 252.55884646786808,
+      "recent_skill_vs_trend": -0.10426596861114357,
+      "detrended_r2": -0.15790692976249976,
+      "recent_trend_bias": -38.051031008335755,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",
@@ -209,15 +209,15 @@
       ]
     },
     "weather_soil_drivers": {
-      "rmse": 289.81404884928537,
-      "mae": 226.6816309416099,
-      "baseline_rmse": 266.21256200644,
-      "skill_vs_trend": -0.08865654822958513,
-      "recent_rmse": 260.4464681294334,
-      "recent_baseline_rmse": 220.46261124535422,
-      "recent_skill_vs_trend": -0.18136343690305345,
-      "detrended_r2": -0.2913689408857849,
-      "recent_trend_bias": -66.65103100833576,
+      "rmse": 305.03302105504304,
+      "mae": 245.74829760827657,
+      "baseline_rmse": 284.58847508535194,
+      "skill_vs_trend": -0.0718389807020805,
+      "recent_rmse": 285.3275386225829,
+      "recent_baseline_rmse": 252.55884646786808,
+      "recent_skill_vs_trend": -0.1297467604599778,
+      "detrended_r2": -0.1973340278962692,
+      "recent_trend_bias": -38.051031008335755,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",

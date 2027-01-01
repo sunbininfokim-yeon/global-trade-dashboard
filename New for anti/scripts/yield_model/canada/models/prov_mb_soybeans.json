@@ -28,7 +28,7 @@
     2026
   ],
   "n_seasons": 22,
-  "detrended_residual_cv": 0.12461358777038305,
+  "detrended_residual_cv": 0.12181081259080491,
   "anomaly": {
     "window_years": 20,
     "minimum_prior_years": 10,
@@ -88,8 +88,8 @@
   "trend": {
     "form": "log_linear",
     "log_poly_coef": [
-      0.018428349038217003,
-      -29.412919306260243
+      0.020221519806237723,
+      -33.020181167928584
     ]
   },
   "scaler": {
@@ -98,7 +98,7 @@
       -0.2776843734116258,
       -0.12427176912527377,
       -0.3697182884082991,
-      -0.039923692267952664,
+      -0.03407672180610865,
       -0.08643206440083676,
       0.26196050826611966,
       0.16500494810998265
@@ -108,58 +108,58 @@
       1.122886467863937,
       1.1157231545095494,
       0.9055400652623671,
-      1.1658834047628188,
+      1.1711692146008776,
       1.178155370614609,
       1.192413101696746,
       1.1844875443308664
     ]
   },
   "ridge": {
-    "alpha": 837.6776400682924,
+    "alpha": 10000.0,
     "coef": [
-      0.0011283720129734393,
-      -0.00011720718458370558,
-      0.0009581334231259227,
-      -0.00017833739603529642,
-      0.0005134102311274846,
-      1.8438923109137888e-05,
-      -0.0007682768242651035,
-      -0.0006093774403488249
+      9.499449500113739e-05,
+      -2.8943704626424745e-06,
+      7.90125239404625e-05,
+      -2.1643499661121197e-05,
+      6.783699861347686e-05,
+      1.704421051158446e-05,
+      -5.7584395734894286e-05,
+      -2.342231680940164e-05
     ],
-    "intercept": 8.633499923474586e-15
+    "intercept": 6.399379585653643e-16
   },
   "top_effects": [
     {
       "feature": "rain_may_z20",
-      "effect_pct_per_sd": 0.11
+      "effect_pct_per_sd": 0.01
     },
     {
       "feature": "excess_may_z20",
-      "effect_pct_per_sd": 0.1
-    },
-    {
-      "feature": "heat_excess_jul_z20",
-      "effect_pct_per_sd": -0.08
-    },
-    {
-      "feature": "oni_summer_z20",
-      "effect_pct_per_sd": -0.06
+      "effect_pct_per_sd": 0.01
     },
     {
       "feature": "rain_growing_z20",
-      "effect_pct_per_sd": 0.05
+      "effect_pct_per_sd": 0.01
+    },
+    {
+      "feature": "heat_excess_jul_z20",
+      "effect_pct_per_sd": -0.01
+    },
+    {
+      "feature": "oni_summer_z20",
+      "effect_pct_per_sd": -0.0
     },
     {
       "feature": "frost_sep_z20",
-      "effect_pct_per_sd": -0.02
-    },
-    {
-      "feature": "sm_may_z20",
-      "effect_pct_per_sd": -0.01
+      "effect_pct_per_sd": -0.0
     },
     {
       "feature": "sm_flowering_z20",
       "effect_pct_per_sd": 0.0
+    },
+    {
+      "feature": "sm_may_z20",
+      "effect_pct_per_sd": -0.0
     }
   ],
   "uncertainty": {
@@ -170,15 +170,15 @@
   },
   "validation": {
     "weather": {
-      "rmse": 390.66732495862743,
-      "mae": 329.07875931324935,
-      "baseline_rmse": 352.7733649691807,
-      "skill_vs_trend": -0.10741729323232008,
-      "recent_rmse": 390.66732495862743,
-      "recent_baseline_rmse": 352.7733649691807,
-      "recent_skill_vs_trend": -0.10741729323232008,
-      "detrended_r2": -0.23051741189566655,
-      "recent_trend_bias": -20.47293687273233,
+      "rmse": 390.03390747184693,
+      "mae": 327.8871694034359,
+      "baseline_rmse": 343.03340780261414,
+      "skill_vs_trend": -0.1370143507896393,
+      "recent_rmse": 390.03390747184693,
+      "recent_baseline_rmse": 343.03340780261414,
+      "recent_skill_vs_trend": -0.1370143507896393,
+      "detrended_r2": -0.3666858129735593,
+      "recent_trend_bias": -79.75865115844661,
       "features": [
         "rain_may_z20",
         "sm_may_z20",
@@ -196,15 +196,15 @@
       ]
     },
     "weather_soil": {
-      "rmse": 375.4438098011144,
-      "mae": 323.09646018347837,
-      "baseline_rmse": 352.7733649691807,
-      "skill_vs_trend": -0.0642634821195025,
-      "recent_rmse": 375.4438098011144,
-      "recent_baseline_rmse": 352.7733649691807,
-      "recent_skill_vs_trend": -0.0642634821195025,
-      "detrended_r2": -0.13648440921859706,
-      "recent_trend_bias": -20.47293687273233,
+      "rmse": 366.59175323172644,
+      "mae": 307.26463043618736,
+      "baseline_rmse": 343.03340780261414,
+      "skill_vs_trend": -0.06867653381057304,
+      "recent_rmse": 366.59175323172644,
+      "recent_baseline_rmse": 343.03340780261414,
+      "recent_skill_vs_trend": -0.06867653381057304,
+      "detrended_r2": -0.2073393075190293,
+      "recent_trend_bias": -79.75865115844661,
       "features": [
         "rain_may_z20",
         "sm_may_z20",
@@ -225,15 +225,15 @@
       ]
     },
     "weather_soil_drivers": {
-      "rmse": 352.7979815625384,
-      "mae": 301.5246343261811,
-      "baseline_rmse": 352.7733649691807,
-      "skill_vs_trend": -6.97801926170527e-05,
-      "recent_rmse": 352.7979815625384,
-      "recent_baseline_rmse": 352.7733649691807,
-      "recent_skill_vs_trend": -6.97801926170527e-05,
-      "detrended_r2": -0.003519392391648113,
-      "recent_trend_bias": -20.47293687273233,
+      "rmse": 343.17115439634694,
+      "mae": 285.37939278836967,
+      "baseline_rmse": 343.03340780261414,
+      "skill_vs_trend": -0.00040155445679523893,
+      "recent_rmse": 343.17115439634694,
+      "recent_baseline_rmse": 343.03340780261414,
+      "recent_skill_vs_trend": -0.00040155445679523893,
+      "detrended_r2": -0.057999614973224034,
+      "recent_trend_bias": -79.75865115844661,
       "features": [
         "rain_may_z20",
         "sm_may_z20",

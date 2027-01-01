@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-02T08:25:57.113859+00:00",
+  "generated_at": "2027-01-01T18:42:51.171956+00:00",
   "country": "Canada",
-  "season": 2026,
+  "season": 2027,
   "method": "SAD/CAR first (StatsCan 32-10-0002) with region-specific feature packs; province (32-10-0359) weather fallback; else log-linear trend. NASA POWER climate; forward-chaining skill gate ≥10%. Trend-only rows keep climate_risk (stance/gap/risks) for UI. Monthly refresh also scrapes AAFC/StatsCan outlooks + prairie weekly crop-report cadence.",
   "literature_note": "ICCYF Chipanshi 2015 CAR R2 canola/wheat ~0.66-0.67; Morrison HSU@29.5C; Mkhabela SMOS excess moisture; MASC Excess Moisture (MB). Phase-2 uses SAD labels + POWER.",
   "hierarchy": [
@@ -84,104 +84,103 @@
       "label_ko": "SK 산지3 카놀라(팰리서)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 1770.0167910348093,
+      "point": 1721.500852259667,
       "range_68": [
-        1115.874050283419,
-        2424.1595317861998
+        934.5887036037743,
+        2427.647893574276
       ],
       "range_95": [
-        816.172940863479,
-        2723.8606412061395
+        497.5560503811305,
+        2805.4368984159746
       ],
-      "trend": 1639.4840139007952,
-      "weather_model_point": 1770.0167910348093,
-      "weather_effect_pct": -2.9645779067740796,
+      "trend": 1660.5497090107945,
+      "weather_model_point": 1721.500852259667,
+      "weather_effect_pct": 3.6705401180180175,
       "operational_choice": "ridge_weather",
       "low_confidence": false,
       "beats_trend": true,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -2.96,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 3.67,
         "drivers": [
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 0.834,
-            "log_contribution": -0.0195,
-            "direction": "adverse"
+            "anomaly": -0.403,
+            "log_contribution": 0.0164,
+            "direction": "favor"
           },
           {
             "feature": "heat_dry_stress_z20",
             "label_ko": "고온×건조",
-            "anomaly": 0.807,
-            "log_contribution": -0.0184,
-            "direction": "adverse"
-          },
-          {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": 0.285,
-            "log_contribution": 0.0083,
+            "anomaly": -0.387,
+            "log_contribution": 0.0156,
             "direction": "favor"
           },
           {
             "feature": "vpd_flowering_z20",
             "label_ko": "개화기 VPD",
-            "anomaly": 0.087,
-            "log_contribution": -0.0005,
-            "direction": "adverse"
+            "anomaly": -0.027,
+            "log_contribution": 0.0047,
+            "direction": "favor"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.078,
+            "log_contribution": 0.0011,
+            "direction": "favor"
           }
         ],
-        "risks": [
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽",
-          "고온×건조이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
-          "생육기 강수이(가) 단수를 받치는 쪽"
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "고온×건조이(가) 단수를 받치는 쪽",
+          "개화기 VPD이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -3.0% (불리). 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽.",
+        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +3.7% (유리).",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -3.0% (불리). 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽.",
+      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +3.7% (유리).",
       "last_actual": {
         "year": 2025,
         "yield": 1793.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          1590.8802330395993,
-          1590.8802330395993
+          1522.52818594017,
+          1839.7084112378802
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.834,
-          "log_contribution": -0.0195
+          "anomaly": -0.403,
+          "log_contribution": 0.0164
         },
         {
           "feature": "heat_dry_stress_z20",
-          "anomaly": 0.807,
-          "log_contribution": -0.0184
+          "anomaly": -0.387,
+          "log_contribution": 0.0156
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.285,
-          "log_contribution": 0.0083
+          "anomaly": -0.078,
+          "log_contribution": 0.0011
         },
         {
           "feature": "vpd_flowering_z20",
-          "anomaly": 0.087,
-          "log_contribution": -0.0005
+          "anomaly": -0.027,
+          "log_contribution": 0.0047
         }
       ],
       "skill": {
@@ -242,18 +241,6 @@
           "icyf_national_mape_spring_wheat": 0.08,
           "note": "Chipanshi et al. 2015 ICCYF uses CAR+VSMB+NDVI; this Phase-1 province+POWER ridge is a weaker information set."
         }
-      },
-      "ndvi": {
-        "window": "full",
-        "ndvi": 0.6157,
-        "z": 0.5,
-        "log_adjustment": 0.1067015642667579,
-        "adjustment_pct": 11.26,
-        "backtest_skill": 0.269,
-        "fit_years": [
-          2012,
-          2025
-        ]
       }
     },
     "sad_sk_canola_blacksoil": {
@@ -261,120 +248,118 @@
       "label_ko": "SK 산지6 카놀라(레지나)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2375.698670455325,
+      "point": 2768.053017918389,
       "range_68": [
-        2092.531607280523,
-        2658.865733630127
+        2191.915232052761,
+        3209.581892475035
       ],
       "range_95": [
-        1636.2150206501735,
-        3115.1823202604764
+        1545.8951824397998,
+        3837.729321243298
       ],
-      "trend": 2549.2873081531516,
-      "weather_model_point": 2375.698670455325,
-      "weather_effect_pct": -6.809300667784834,
+      "trend": 2630.0046280101064,
+      "weather_model_point": 2768.053017918389,
+      "weather_effect_pct": 5.248978972813889,
       "operational_choice": "ridge_weather",
       "low_confidence": false,
       "beats_trend": true,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -6.81,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 5.25,
         "drivers": [
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 1.201,
-            "log_contribution": -0.0538,
-            "direction": "adverse"
-          },
-          {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": -0.486,
-            "log_contribution": -0.013,
-            "direction": "adverse"
-          },
-          {
-            "feature": "sm_preseason_z20",
-            "label_ko": "파종 전 토양수분",
-            "anomaly": -0.036,
-            "log_contribution": 0.0043,
+            "anomaly": -0.307,
+            "log_contribution": 0.0257,
             "direction": "favor"
           },
           {
             "feature": "rain_winter_z20",
             "label_ko": "동절 강수",
-            "anomaly": 0.336,
-            "log_contribution": -0.0042,
-            "direction": "adverse"
+            "anomaly": -0.393,
+            "log_contribution": 0.0079,
+            "direction": "favor"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": 0.038,
+            "log_contribution": 0.0063,
+            "direction": "favor"
+          },
+          {
+            "feature": "sm_preseason_z20",
+            "label_ko": "파종 전 토양수분",
+            "anomaly": -0.05,
+            "log_contribution": 0.0049,
+            "direction": "favor"
           }
         ],
-        "risks": [
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽",
-          "생육기 강수이(가) 단수를 누르는 쪽",
-          "동절 강수이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
-          "파종 전 토양수분이(가) 단수를 받치는 쪽"
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "동절 강수이(가) 단수를 받치는 쪽",
+          "생육기 강수이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -6.8% (불리). 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽.",
+        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +5.2% (유리).",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -6.8% (불리). 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +5.2% (유리).",
       "last_actual": {
         "year": 2025,
         "yield": 2499.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2375.698670455325,
-          2375.698670455325
+          2475.082295227563,
+          2926.414829300233
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": -0.486,
-          "log_contribution": -0.013
+          "anomaly": 0.038,
+          "log_contribution": 0.0063
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 1.201,
-          "log_contribution": -0.0538
+          "anomaly": -0.307,
+          "log_contribution": 0.0257
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.702,
-          "log_contribution": -0.0031
+          "anomaly": -0.649,
+          "log_contribution": -0.0026
         },
         {
           "feature": "rain_flowering_z20",
-          "anomaly": -0.263,
-          "log_contribution": -0.0006
+          "anomaly": -0.096,
+          "log_contribution": 0.0007
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": -0.036,
-          "log_contribution": 0.0043
+          "anomaly": -0.05,
+          "log_contribution": 0.0049
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": -0.134,
-          "log_contribution": -0.0002
+          "anomaly": 0.04,
+          "log_contribution": 0.0
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 0.336,
-          "log_contribution": -0.0042
+          "anomaly": -0.393,
+          "log_contribution": 0.0079
         }
       ],
       "skill": {
@@ -445,96 +430,91 @@
       "label_ko": "SK 산지5 카놀라(요크턴)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2710.55198902171,
+      "point": 2802.499615741909,
       "range_68": [
-        2298.3000775513956,
-        3122.8039004920247
+        2390.2477042715946,
+        3214.7515272122237
       ],
       "range_95": [
-        1858.7762205724296,
-        3562.327757470991
+        1950.7238472926285,
+        3654.27538419119
       ],
-      "trend": 2710.55198902171,
-      "weather_model_point": 2773.5364307621376,
-      "weather_effect_pct": 2.3236758415085657,
+      "trend": 2802.499615741909,
+      "weather_model_point": 2852.3633409855283,
+      "weather_effect_pct": 1.779258950243201,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "favorable",
-        "stance_ko": "유리",
-        "diagnostic_gap_pct": 2.32,
+        "stance": "near_neutral",
+        "stance_ko": "중립",
+        "diagnostic_gap_pct": 1.78,
         "drivers": [
           {
-            "feature": "sm_flowering_z20",
-            "label_ko": "개화기 토양수분",
-            "anomaly": 2.62,
-            "log_contribution": 0.0332,
+            "feature": "hsu_flower_z20",
+            "label_ko": "개화기 고온누적(HSU)",
+            "anomaly": -0.313,
+            "log_contribution": 0.0158,
             "direction": "favor"
           },
           {
             "feature": "rain_winter_z20",
             "label_ko": "동절 강수",
-            "anomaly": 1.383,
-            "log_contribution": -0.0196,
-            "direction": "adverse"
-          },
-          {
-            "feature": "hsu_flower_z20",
-            "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": -0.314,
-            "log_contribution": 0.0159,
+            "anomaly": -0.34,
+            "log_contribution": 0.003,
             "direction": "favor"
           },
           {
-            "feature": "sm_preseason_z20",
-            "label_ko": "파종 전 토양수분",
-            "anomaly": 2.618,
-            "log_contribution": -0.0134,
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.232,
+            "log_contribution": -0.0023,
+            "direction": "adverse"
+          },
+          {
+            "feature": "sm_flowering_z20",
+            "label_ko": "개화기 토양수분",
+            "anomaly": -0.1,
+            "log_contribution": -0.0021,
             "direction": "adverse"
           }
         ],
-        "risks": [
-          "동절 강수이(가) 단수를 누르는 쪽",
-          "파종 전 토양수분이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
-          "개화기 토양수분이(가) 단수를 받치는 쪽",
-          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
-          "생육기 강수이(가) 단수를 받치는 쪽"
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.3% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 동절 강수이(가) 단수를 누르는 쪽; 파종 전 토양수분이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.8% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.3% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 동절 강수이(가) 단수를 누르는 쪽; 파종 전 토양수분이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.8% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 2627.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2710.55198902171,
-          2710.55198902171
+          2802.499615741909,
+          2802.499615741909
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.951,
-          "log_contribution": 0.0072
+          "anomaly": -0.232,
+          "log_contribution": -0.0023
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": -0.314,
-          "log_contribution": 0.0159
+          "anomaly": -0.313,
+          "log_contribution": 0.0158
         },
         {
           "feature": "frost_sep_z20",
@@ -543,23 +523,23 @@
         },
         {
           "feature": "rain_flowering_z20",
-          "anomaly": -0.098,
-          "log_contribution": -0.0009
+          "anomaly": -0.181,
+          "log_contribution": -0.0017
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": 2.618,
-          "log_contribution": -0.0134
+          "anomaly": -0.123,
+          "log_contribution": 0.0005
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": 2.62,
-          "log_contribution": 0.0332
+          "anomaly": -0.1,
+          "log_contribution": -0.0021
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 1.383,
-          "log_contribution": -0.0196
+          "anomaly": -0.34,
+          "log_contribution": 0.003
         }
       ],
       "skill": {
@@ -630,104 +610,103 @@
       "label_ko": "SK 산지3 봄밀(팰리서)",
       "crop": "spring_wheat",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 1861.6652754721651,
+      "point": 2185.868145141537,
       "range_68": [
-        1326.5816176629257,
-        2396.748933281405
+        1274.4126604487506,
+        3073.8424519173036
       ],
       "range_95": [
-        921.6910557256595,
-        2801.639495218671
+        669.6623261260545,
+        3576.0602471154766
       ],
-      "trend": 2098.2192741303725,
-      "weather_model_point": 1861.6652754721651,
-      "weather_effect_pct": -11.274036111228147,
+      "trend": 2119.6510670780044,
+      "weather_model_point": 2185.868145141537,
+      "weather_effect_pct": 3.12396125437826,
       "operational_choice": "ridge_weather",
       "low_confidence": false,
       "beats_trend": true,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -11.27,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 3.12,
         "drivers": [
           {
             "feature": "vpd_heading_z20",
             "label_ko": "출수기 VPD",
-            "anomaly": 0.76,
-            "log_contribution": -0.1431,
-            "direction": "adverse"
+            "anomaly": -0.345,
+            "log_contribution": 0.1155,
+            "direction": "favor"
           },
           {
             "feature": "heat_excess_jul_z20",
             "label_ko": "7월 고온초과",
-            "anomaly": 1.036,
-            "log_contribution": 0.0406,
-            "direction": "favor"
+            "anomaly": -0.459,
+            "log_contribution": -0.0376,
+            "direction": "adverse"
           },
           {
             "feature": "rain_growing_z20",
             "label_ko": "생육기 강수",
-            "anomaly": 0.285,
-            "log_contribution": -0.0186,
+            "anomaly": -0.078,
+            "log_contribution": -0.0019,
             "direction": "adverse"
           },
           {
             "feature": "frost_sep_z20",
             "label_ko": "9월 서리일",
-            "anomaly": -0.695,
-            "log_contribution": 0.0015,
+            "anomaly": -0.619,
+            "log_contribution": 0.0012,
             "direction": "favor"
           }
         ],
         "risks": [
-          "출수기 VPD이(가) 단수를 누르는 쪽",
-          "생육기 강수이(가) 단수를 누르는 쪽"
+          "7월 고온초과이(가) 단수를 누르는 쪽"
         ],
         "favors": [
-          "7월 고온초과이(가) 단수를 받치는 쪽"
+          "출수기 VPD이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -11.3% (불리). 리스크: 출수기 VPD이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽.",
+        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +3.1% (유리). 리스크: 7월 고온초과이(가) 단수를 누르는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -11.3% (불리). 리스크: 출수기 VPD이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +3.1% (유리). 리스크: 7월 고온초과이(가) 단수를 누르는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 2116.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          1861.6652754721651,
-          1861.6652754721651
+          1809.49631825799,
+          2538.758794108064
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "heat_excess_jul_z20",
-          "anomaly": 1.036,
-          "log_contribution": 0.0406
+          "anomaly": -0.459,
+          "log_contribution": -0.0376
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.285,
-          "log_contribution": -0.0186
+          "anomaly": -0.078,
+          "log_contribution": -0.0019
         },
         {
           "feature": "vpd_heading_z20",
-          "anomaly": 0.76,
-          "log_contribution": -0.1431
+          "anomaly": -0.345,
+          "log_contribution": 0.1155
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.695,
-          "log_contribution": 0.0015
+          "anomaly": -0.619,
+          "log_contribution": 0.0012
         }
       ],
       "skill": {
@@ -793,98 +772,96 @@
       "label_ko": "SK 산지5 봄밀(요크턴)",
       "crop": "spring_wheat",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 3661.3457122607297,
+      "point": 3773.435834119091,
       "range_68": [
-        2705.447278892504,
-        4617.244145628955
+        2817.5374007508653,
+        4729.3342674873165
       ],
       "range_95": [
-        2227.1438413720225,
-        5095.547583149437
+        2339.233963230384,
+        5207.637705007798
       ],
-      "trend": 3661.3457122607297,
-      "weather_model_point": 3824.943237394537,
-      "weather_effect_pct": 4.468234851081365,
+      "trend": 3773.435834119091,
+      "weather_model_point": 3774.1722316323494,
+      "weather_effect_pct": 0.01951530503314647,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "favorable",
-        "stance_ko": "유리",
-        "diagnostic_gap_pct": 4.47,
+        "stance": "near_neutral",
+        "stance_ko": "중립",
+        "diagnostic_gap_pct": 0.02,
         "drivers": [
-          {
-            "feature": "sm_heading_z20",
-            "label_ko": "출수기 토양수분",
-            "anomaly": 2.661,
-            "log_contribution": 0.0202,
-            "direction": "favor"
-          },
-          {
-            "feature": "rain_winter_z20",
-            "label_ko": "동절 강수",
-            "anomaly": 1.383,
-            "log_contribution": 0.0073,
-            "direction": "favor"
-          },
           {
             "feature": "heat_excess_jul_z20",
             "label_ko": "7월 고온초과",
-            "anomaly": -0.333,
-            "log_contribution": 0.0055,
+            "anomaly": -0.318,
+            "log_contribution": 0.0053,
             "direction": "favor"
           },
           {
-            "feature": "sm_preseason_z20",
-            "label_ko": "파종 전 토양수분",
-            "anomaly": 2.618,
-            "log_contribution": 0.0045,
+            "feature": "frost_sep_z20",
+            "label_ko": "9월 서리일",
+            "anomaly": -0.696,
+            "log_contribution": -0.0018,
+            "direction": "adverse"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.232,
+            "log_contribution": -0.0014,
+            "direction": "adverse"
+          },
+          {
+            "feature": "gdd0_growing_z20",
+            "label_ko": "생육기 GDD0",
+            "anomaly": -0.108,
+            "log_contribution": 0.0013,
             "direction": "favor"
           }
         ],
         "risks": [],
         "favors": [
-          "출수기 토양수분이(가) 단수를 받치는 쪽",
-          "동절 강수이(가) 단수를 받치는 쪽",
           "7월 고온초과이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +4.5% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 출수기 토양수분이(가) 단수를 받치는 쪽; 동절 강수이(가) 단수를 받치는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 7월 고온초과이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +4.5% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 출수기 토양수분이(가) 단수를 받치는 쪽; 동절 강수이(가) 단수를 받치는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 7월 고온초과이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 4438.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          3661.3457122607297,
-          3661.3457122607297
+          3773.435834119091,
+          3773.435834119091
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.951,
-          "log_contribution": 0.004
+          "anomaly": -0.232,
+          "log_contribution": -0.0014
         },
         {
           "feature": "gdd0_growing_z20",
-          "anomaly": -0.64,
-          "log_contribution": 0.0041
+          "anomaly": -0.108,
+          "log_contribution": 0.0013
         },
         {
           "feature": "heat_excess_jul_z20",
-          "anomaly": -0.333,
-          "log_contribution": 0.0055
+          "anomaly": -0.318,
+          "log_contribution": 0.0053
         },
         {
           "feature": "frost_sep_z20",
@@ -893,18 +870,18 @@
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": 2.618,
-          "log_contribution": 0.0045
+          "anomaly": -0.123,
+          "log_contribution": -0.0002
         },
         {
           "feature": "sm_heading_z20",
-          "anomaly": 2.661,
-          "log_contribution": 0.0202
+          "anomaly": -0.199,
+          "log_contribution": -0.0008
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 1.383,
-          "log_contribution": 0.0073
+          "anomaly": -0.34,
+          "log_contribution": -0.0013
         }
       ],
       "skill": {
@@ -974,122 +951,118 @@
       "label_ko": "AB 산지20 카놀라(레스브리지)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2285.7801984321773,
+      "point": 2595.6567251072556,
       "range_68": [
-        1838.1525522862541,
-        2733.4078445781006
+        1788.2958933937982,
+        3222.5766054819433
       ],
       "range_95": [
-        1233.2023097199435,
-        3338.358087144411
+        889.3721320420518,
+        4144.726175595866
       ],
-      "trend": 2370.863838005381,
-      "weather_model_point": 2285.7801984321773,
-      "weather_effect_pct": -3.5887189390338303,
+      "trend": 2403.7669041523086,
+      "weather_model_point": 2595.6567251072556,
+      "weather_effect_pct": 7.982879730288039,
       "operational_choice": "ridge_weather",
       "low_confidence": false,
       "beats_trend": true,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -3.59,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 7.98,
         "drivers": [
           {
-            "feature": "sm_preseason_z20",
-            "label_ko": "파종 전 토양수분",
-            "anomaly": -0.883,
-            "log_contribution": -0.0202,
-            "direction": "adverse"
+            "feature": "heat_dry_stress_z20",
+            "label_ko": "고온×건조",
+            "anomaly": -0.232,
+            "log_contribution": 0.0127,
+            "direction": "favor"
           },
           {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": 0.437,
-            "log_contribution": 0.0187,
+            "feature": "hsu_flower_z20",
+            "label_ko": "개화기 고온누적(HSU)",
+            "anomaly": -0.231,
+            "log_contribution": 0.0126,
             "direction": "favor"
           },
           {
             "feature": "vpd_flowering_z20",
             "label_ko": "개화기 VPD",
-            "anomaly": 0.599,
-            "log_contribution": -0.014,
-            "direction": "adverse"
+            "anomaly": -0.1,
+            "log_contribution": 0.0102,
+            "direction": "favor"
           },
           {
-            "feature": "heat_dry_stress_z20",
-            "label_ko": "고온×건조",
-            "anomaly": 0.874,
-            "log_contribution": -0.0137,
-            "direction": "adverse"
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": 0.092,
+            "log_contribution": 0.0093,
+            "direction": "favor"
           }
         ],
-        "risks": [
-          "파종 전 토양수분이(가) 단수를 누르는 쪽",
-          "개화기 VPD이(가) 단수를 누르는 쪽",
-          "고온×건조이(가) 단수를 누르는 쪽",
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
-          "생육기 강수이(가) 단수를 받치는 쪽",
-          "개화기 토양수분이(가) 단수를 받치는 쪽"
+          "고온×건조이(가) 단수를 받치는 쪽",
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "개화기 VPD이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -3.6% (불리). 리스크: 파종 전 토양수분이(가) 단수를 누르는 쪽; 개화기 VPD이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽.",
+        "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +8.0% (유리).",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 -3.6% (불리). 리스크: 파종 전 토양수분이(가) 단수를 누르는 쪽; 개화기 VPD이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽.",
+      "reason_ko": "기상 모델 운영. 기후 전망은 추세 대비 +8.0% (유리).",
       "last_actual": {
         "year": 2025,
         "yield": 2953.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2285.7801984321773,
-          2285.7801984321773
+          2235.9235395397213,
+          2774.94895933602
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.876,
-          "log_contribution": -0.0136
+          "anomaly": -0.231,
+          "log_contribution": 0.0126
         },
         {
           "feature": "heat_dry_stress_z20",
-          "anomaly": 0.874,
-          "log_contribution": -0.0137
+          "anomaly": -0.232,
+          "log_contribution": 0.0127
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.437,
-          "log_contribution": 0.0187
+          "anomaly": 0.092,
+          "log_contribution": 0.0093
         },
         {
           "feature": "vpd_flowering_z20",
-          "anomaly": 0.599,
-          "log_contribution": -0.014
+          "anomaly": -0.1,
+          "log_contribution": 0.0102
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": -0.883,
-          "log_contribution": -0.0202
+          "anomaly": 0.046,
+          "log_contribution": 0.0041
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": -0.082,
-          "log_contribution": 0.006
+          "anomaly": -0.1,
+          "log_contribution": 0.0054
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 0.052,
-          "log_contribution": 0.0003
+          "anomaly": 0.392,
+          "log_contribution": -0.0012
         }
       ],
       "skill": {
@@ -1160,103 +1133,101 @@
       "label_ko": "AB 산지50 카놀라(레드디어)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2815.167657086549,
+      "point": 2857.589744832306,
       "range_68": [
-        2423.1384723219853,
-        3207.1968418511124
+        2465.5605600677427,
+        3249.6189295968697
       ],
       "range_95": [
-        2152.582291749528,
-        3477.7530224235697
+        2195.0043794952853,
+        3520.175110169327
       ],
-      "trend": 2815.167657086549,
-      "weather_model_point": 2888.6364996362577,
-      "weather_effect_pct": 2.609750164071678,
+      "trend": 2857.589744832306,
+      "weather_model_point": 2932.3577849785793,
+      "weather_effect_pct": 2.616472160900085,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "favorable",
         "stance_ko": "유리",
-        "diagnostic_gap_pct": 2.61,
+        "diagnostic_gap_pct": 2.62,
         "drivers": [
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": -0.503,
-            "log_contribution": 0.0373,
+            "anomaly": -0.327,
+            "log_contribution": 0.0305,
+            "direction": "favor"
+          },
+          {
+            "feature": "frost_sep_z20",
+            "label_ko": "9월 서리일",
+            "anomaly": -0.508,
+            "log_contribution": 0.0003,
+            "direction": "favor"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.066,
+            "log_contribution": 0.0001,
             "direction": "favor"
           },
           {
             "feature": "rain_flowering_z20",
             "label_ko": "개화기 강수",
-            "anomaly": 0.683,
-            "log_contribution": -0.0081,
+            "anomaly": 0.039,
+            "log_contribution": -0.0,
             "direction": "adverse"
-          },
-          {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": 1.649,
-            "log_contribution": -0.0037,
-            "direction": "adverse"
-          },
-          {
-            "feature": "frost_sep_z20",
-            "label_ko": "9월 서리일",
-            "anomaly": -0.472,
-            "log_contribution": 0.0003,
-            "direction": "favor"
           }
         ],
-        "risks": [
-          "개화기 강수이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
           "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.6% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 강수이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.6% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.6% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.6% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 2917.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2815.167657086549,
-          2815.167657086549
+          2857.589744832306,
+          2857.589744832306
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 1.649,
-          "log_contribution": -0.0037
+          "anomaly": -0.066,
+          "log_contribution": 0.0001
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": -0.503,
-          "log_contribution": 0.0373
+          "anomaly": -0.327,
+          "log_contribution": 0.0305
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.472,
+          "anomaly": -0.508,
           "log_contribution": 0.0003
         },
         {
           "feature": "rain_flowering_z20",
-          "anomaly": 0.683,
-          "log_contribution": -0.0081
+          "anomaly": 0.039,
+          "log_contribution": -0.0
         }
       ],
       "skill": {
@@ -1324,20 +1295,20 @@
       "label_ko": "AB 산지70 카놀라(피스)",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2311.820685592019,
+      "point": 2360.6004317011207,
       "range_68": [
-        2052.2473384088544,
-        2571.3940327751834
+        2101.027084517956,
+        2620.173778884285
       ],
       "range_95": [
-        1724.6211994720525,
-        2899.0201717119853
+        1773.4009455811542,
+        2947.799917821087
       ],
-      "trend": 2311.820685592019,
-      "weather_model_point": 2311.8122945388427,
-      "weather_effect_pct": -0.00036296297668547695,
+      "trend": 2360.6004317011207,
+      "weather_model_point": 2360.574443833779,
+      "weather_effect_pct": -0.0011009007281792549,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
@@ -1349,29 +1320,29 @@
           {
             "feature": "frost_sep_z20",
             "label_ko": "9월 서리일",
-            "anomaly": -0.594,
+            "anomaly": -0.361,
             "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "gdd0_growing_z20",
             "label_ko": "생육기 GDD0",
-            "anomaly": 0.122,
+            "anomaly": 0.245,
             "log_contribution": 0.0,
             "direction": "adverse"
           },
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": -0.557,
+            "anomaly": -0.364,
             "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "rain_growing_z20",
             "label_ko": "생육기 강수",
-            "anomaly": 0.184,
-            "log_contribution": 0.0,
+            "anomaly": -0.018,
+            "log_contribution": -0.0,
             "direction": "adverse"
           }
         ],
@@ -1387,36 +1358,36 @@
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2311.820685592019,
-          2311.820685592019
+          2360.6004317011207,
+          2360.6004317011207
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.594,
+          "anomaly": -0.361,
           "log_contribution": -0.0
         },
         {
           "feature": "gdd0_growing_z20",
-          "anomaly": 0.122,
+          "anomaly": 0.245,
           "log_contribution": 0.0
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": -0.557,
+          "anomaly": -0.364,
           "log_contribution": -0.0
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.184,
-          "log_contribution": 0.0
+          "anomaly": -0.018,
+          "log_contribution": -0.0
         }
       ],
       "skill": {
@@ -1484,131 +1455,131 @@
       "label_ko": "MB 산지2 대두(레드리버)",
       "crop": "soybeans",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2759.8064934029267,
+      "point": 2889.502090719995,
       "range_68": [
-        2312.633319914167,
-        3206.9796668916865
+        2442.328917231235,
+        3336.675264208755
       ],
       "range_95": [
-        2176.2583780773098,
-        3343.3546087285436
+        2305.953975394378,
+        3473.050206045612
       ],
-      "trend": 2759.8064934029267,
-      "weather_model_point": 2751.4472439898905,
-      "weather_effect_pct": -0.3028925916732983,
+      "trend": 2889.502090719995,
+      "weather_model_point": 2889.6180375770114,
+      "weather_effect_pct": 0.0040126933075645965,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "near_neutral",
         "stance_ko": "중립",
-        "diagnostic_gap_pct": -0.3,
+        "diagnostic_gap_pct": 0.0,
         "drivers": [
-          {
-            "feature": "oni_summer_z20",
-            "label_ko": "여름 ONI",
-            "anomaly": 3.141,
-            "log_contribution": -0.0015,
-            "direction": "adverse"
-          },
           {
             "feature": "rain_may_z20",
             "label_ko": "5월 강수",
-            "anomaly": -1.022,
-            "log_contribution": -0.0008,
+            "anomaly": -0.182,
+            "log_contribution": 0.0,
+            "direction": "adverse"
+          },
+          {
+            "feature": "sm_may_z20",
+            "label_ko": "5월 토양수분",
+            "anomaly": -0.109,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "excess_may_z20",
             "label_ko": "5월 과습일",
-            "anomaly": -0.941,
-            "log_contribution": -0.0007,
+            "anomaly": -0.345,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
-            "feature": "heat_excess_jul_z20",
-            "label_ko": "7월 고온초과",
-            "anomaly": 1.045,
-            "log_contribution": -0.0005,
+            "feature": "frost_sep_z20",
+            "label_ko": "9월 서리일",
+            "anomaly": -0.48,
+            "log_contribution": 0.0,
             "direction": "adverse"
           }
         ],
         "risks": [],
         "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.3% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.3% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
       "last_actual": {
         "year": 2026,
-        "yield": 2542.0,
+        "yield": 2957.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2759.8064934029267,
-          2759.8064934029267
+          2889.502090719995,
+          2889.502090719995
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_may_z20",
-          "anomaly": -1.022,
-          "log_contribution": -0.0008
-        },
-        {
-          "feature": "sm_may_z20",
-          "anomaly": -0.6,
+          "anomaly": -0.182,
           "log_contribution": 0.0
         },
         {
+          "feature": "sm_may_z20",
+          "anomaly": -0.109,
+          "log_contribution": -0.0
+        },
+        {
           "feature": "excess_may_z20",
-          "anomaly": -0.941,
-          "log_contribution": -0.0007
+          "anomaly": -0.345,
+          "log_contribution": -0.0
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.5,
+          "anomaly": -0.48,
           "log_contribution": 0.0
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.957,
-          "log_contribution": 0.0004
+          "anomaly": 0.06,
+          "log_contribution": 0.0
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": 0.215,
+          "anomaly": 0.095,
           "log_contribution": 0.0
         },
         {
           "feature": "heat_excess_jul_z20",
-          "anomaly": 1.045,
-          "log_contribution": -0.0005
+          "anomaly": -0.288,
+          "log_contribution": 0.0
         },
         {
           "feature": "oni_summer_z20",
-          "anomaly": 3.141,
-          "log_contribution": -0.0015
+          "anomaly": -0.206,
+          "log_contribution": 0.0
         }
       ],
       "skill": {
-        "rmse": 352.7979815625384,
-        "mae": 301.5246343261811,
-        "baseline_rmse": 352.7733649691807,
-        "skill_vs_trend": -6.97801926170527e-05,
-        "recent_rmse": 352.7979815625384,
-        "recent_baseline_rmse": 352.7733649691807,
-        "recent_skill_vs_trend": -6.97801926170527e-05,
-        "detrended_r2": -0.003519392391648113,
-        "recent_trend_bias": -20.47293687273233,
+        "rmse": 343.17115439634694,
+        "mae": 285.37939278836967,
+        "baseline_rmse": 343.03340780261414,
+        "skill_vs_trend": -0.00040155445679523893,
+        "recent_rmse": 343.17115439634694,
+        "recent_baseline_rmse": 343.03340780261414,
+        "recent_skill_vs_trend": -0.00040155445679523893,
+        "detrended_r2": -0.057999614973224034,
+        "recent_trend_bias": -79.75865115844661,
         "features": [
           "rain_may_z20",
           "sm_may_z20",
@@ -1664,103 +1635,104 @@
       "label_ko": "MB 산지8 카놀라",
       "crop": "canola",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2678.172066781416,
+      "point": 2723.0388667219127,
       "range_68": [
-        2418.529787260639,
-        2937.8143463021934
+        2463.3965872011354,
+        2982.68114624269
       ],
       "range_95": [
-        2137.620857535553,
-        3218.723276027279
+        2182.487657476049,
+        3263.590075967776
       ],
-      "trend": 2678.172066781416,
-      "weather_model_point": 2518.8167359149716,
-      "weather_effect_pct": -5.950152824122135,
+      "trend": 2723.0388667219127,
+      "weather_model_point": 2787.394144839907,
+      "weather_effect_pct": 2.363362451578488,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -5.95,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 2.36,
         "drivers": [
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 0.581,
-            "log_contribution": -0.0369,
-            "direction": "adverse"
+            "anomaly": -0.147,
+            "log_contribution": 0.0087,
+            "direction": "favor"
           },
           {
             "feature": "rain_growing_z20",
             "label_ko": "생육기 강수",
-            "anomaly": 0.993,
-            "log_contribution": -0.0238,
-            "direction": "adverse"
+            "anomaly": -0.013,
+            "log_contribution": 0.0043,
+            "direction": "favor"
           },
           {
             "feature": "frost_sep_z20",
             "label_ko": "9월 서리일",
-            "anomaly": -0.55,
-            "log_contribution": -0.0045,
+            "anomaly": -0.517,
+            "log_contribution": -0.004,
             "direction": "adverse"
           },
           {
             "feature": "rain_flowering_z20",
             "label_ko": "개화기 강수",
-            "anomaly": 1.526,
-            "log_contribution": 0.0038,
-            "direction": "favor"
+            "anomaly": -0.094,
+            "log_contribution": -0.0002,
+            "direction": "adverse"
           }
         ],
         "risks": [
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽",
-          "생육기 강수이(가) 단수를 누르는 쪽",
           "9월 서리일이(가) 단수를 누르는 쪽"
         ],
-        "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -6.0% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽; 9월 서리일이(가) 단수를 누르는 쪽.",
+        "favors": [
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "생육기 강수이(가) 단수를 받치는 쪽"
+        ],
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.4% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 9월 서리일이(가) 단수를 누르는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -6.0% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽; 9월 서리일이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +2.4% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 9월 서리일이(가) 단수를 누르는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 2693.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2678.172066781416,
-          2678.172066781416
+          2723.0388667219127,
+          2723.0388667219127
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.993,
-          "log_contribution": -0.0238
+          "anomaly": -0.013,
+          "log_contribution": 0.0043
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.581,
-          "log_contribution": -0.0369
+          "anomaly": -0.147,
+          "log_contribution": 0.0087
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.55,
-          "log_contribution": -0.0045
+          "anomaly": -0.517,
+          "log_contribution": -0.004
         },
         {
           "feature": "rain_flowering_z20",
-          "anomaly": 1.526,
-          "log_contribution": 0.0038
+          "anomaly": -0.094,
+          "log_contribution": -0.0002
         }
       ],
       "skill": {
@@ -1828,119 +1800,119 @@
       "label_ko": "온타리오 남부 옥수수",
       "crop": "corn",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 12561.008873451285,
+      "point": 12779.444341416322,
       "range_68": [
-        12027.43002985596,
-        13094.58771704661
+        12245.865497820996,
+        13313.023185011647
       ],
       "range_95": [
-        11329.951222422429,
-        13792.06652448014
+        11548.386690387466,
+        14010.501992445177
       ],
-      "trend": 12561.008873451285,
-      "weather_model_point": 12488.583539725067,
-      "weather_effect_pct": -0.5765885085814659,
+      "trend": 12779.444341416322,
+      "weather_model_point": 12795.261461821556,
+      "weather_effect_pct": 0.12377001677588151,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "near_neutral",
         "stance_ko": "중립",
-        "diagnostic_gap_pct": -0.58,
+        "diagnostic_gap_pct": 0.12,
         "drivers": [
           {
             "feature": "rain_jul_z20",
             "label_ko": "7월 강수",
-            "anomaly": -1.359,
-            "log_contribution": -0.0032,
-            "direction": "adverse"
+            "anomaly": 0.211,
+            "log_contribution": 0.0006,
+            "direction": "favor"
           },
           {
-            "feature": "vpd_jul_z20",
-            "label_ko": "7월 VPD",
-            "anomaly": 1.466,
-            "log_contribution": -0.0014,
+            "feature": "gdd10_growing_z20",
+            "label_ko": "생육기 GDD10",
+            "anomaly": 0.308,
+            "log_contribution": -0.0003,
             "direction": "adverse"
           },
           {
             "feature": "edd_jul_z20",
             "label_ko": "7월 EDD",
-            "anomaly": 1.888,
-            "log_contribution": -0.0006,
-            "direction": "adverse"
+            "anomaly": -0.281,
+            "log_contribution": 0.0002,
+            "direction": "favor"
           },
           {
-            "feature": "sm_jul_z20",
-            "label_ko": "7월 토양수분",
-            "anomaly": -1.018,
-            "log_contribution": -0.0006,
+            "feature": "heat_days_32_z20",
+            "label_ko": "32°C 초과일",
+            "anomaly": -0.375,
+            "log_contribution": -0.0002,
             "direction": "adverse"
           }
         ],
         "risks": [],
         "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.6% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.1% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.6% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.1% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
       "last_actual": {
         "year": 2025,
         "yield": 12190.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          12561.008873451285,
-          12561.008873451285
+          12779.444341416322,
+          12779.444341416322
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "gdd10_growing_z20",
-          "anomaly": 0.911,
-          "log_contribution": 0.0002
+          "anomaly": 0.308,
+          "log_contribution": -0.0003
         },
         {
           "feature": "edd_jul_z20",
-          "anomaly": 1.888,
-          "log_contribution": -0.0006
+          "anomaly": -0.281,
+          "log_contribution": 0.0002
         },
         {
           "feature": "rain_jul_z20",
-          "anomaly": -1.359,
-          "log_contribution": -0.0032
+          "anomaly": 0.211,
+          "log_contribution": 0.0006
         },
         {
           "feature": "heat_days_32_z20",
-          "anomaly": 1.9,
-          "log_contribution": 0.0005
+          "anomaly": -0.375,
+          "log_contribution": -0.0002
         },
         {
           "feature": "sm_jul_z20",
-          "anomaly": -1.018,
-          "log_contribution": -0.0006
+          "anomaly": -0.176,
+          "log_contribution": -0.0
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": -0.953,
-          "log_contribution": -0.0004
+          "anomaly": -0.177,
+          "log_contribution": 0.0
         },
         {
           "feature": "vpd_jul_z20",
-          "anomaly": 1.466,
-          "log_contribution": -0.0014
+          "anomaly": 0.197,
+          "log_contribution": -0.0
         },
         {
           "feature": "oni_summer_z20",
-          "anomaly": 3.141,
-          "log_contribution": -0.0004
+          "anomaly": -0.206,
+          "log_contribution": 0.0
         }
       ],
       "skill": {
@@ -2012,103 +1984,101 @@
       "label_ko": "온타리오 서부 옥수수",
       "crop": "corn",
       "label_scale": "sad",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 11759.678427386794,
+      "point": 11959.080470092124,
       "range_68": [
-        11109.618579042504,
-        12409.738275731084
+        11309.020621747834,
+        12609.140318436414
       ],
       "range_95": [
-        10802.29541377495,
-        12717.06144099864
+        11001.697456480279,
+        12916.463483703968
       ],
-      "trend": 11759.678427386794,
-      "weather_model_point": 11757.339622457932,
-      "weather_effect_pct": -0.01988834085305813,
+      "trend": 11959.080470092124,
+      "weather_model_point": 11885.310262969726,
+      "weather_effect_pct": -0.616855178012099,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "near_neutral",
         "stance_ko": "중립",
-        "diagnostic_gap_pct": -0.02,
+        "diagnostic_gap_pct": -0.62,
         "drivers": [
           {
-            "feature": "rain_jul_z20",
-            "label_ko": "7월 강수",
-            "anomaly": -0.421,
-            "log_contribution": -0.0112,
+            "feature": "heat_days_32_z20",
+            "label_ko": "32°C 초과일",
+            "anomaly": -0.395,
+            "log_contribution": -0.0056,
             "direction": "adverse"
           },
           {
             "feature": "edd_jul_z20",
             "label_ko": "7월 EDD",
-            "anomaly": 0.694,
-            "log_contribution": 0.0049,
-            "direction": "favor"
+            "anomaly": -0.263,
+            "log_contribution": -0.0039,
+            "direction": "adverse"
+          },
+          {
+            "feature": "rain_jul_z20",
+            "label_ko": "7월 강수",
+            "anomaly": -0.149,
+            "log_contribution": -0.0037,
+            "direction": "adverse"
           },
           {
             "feature": "gdd10_growing_z20",
             "label_ko": "생육기 GDD10",
-            "anomaly": 0.508,
-            "log_contribution": 0.0031,
-            "direction": "favor"
-          },
-          {
-            "feature": "heat_days_32_z20",
-            "label_ko": "32°C 초과일",
-            "anomaly": 0.467,
-            "log_contribution": 0.003,
-            "direction": "favor"
+            "anomaly": 0.376,
+            "log_contribution": -0.0003,
+            "direction": "adverse"
           }
         ],
         "risks": [
-          "7월 강수이(가) 단수를 누르는 쪽"
+          "32°C 초과일이(가) 단수를 누르는 쪽"
         ],
-        "favors": [
-          "7월 EDD이(가) 단수를 받치는 쪽"
-        ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 7월 강수이(가) 단수를 누르는 쪽.",
+        "favors": [],
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.6% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 32°C 초과일이(가) 단수를 누르는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 7월 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.6% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 32°C 초과일이(가) 단수를 누르는 쪽.",
       "last_actual": {
         "year": 2025,
         "yield": 11068.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          11759.678427386794,
-          11759.678427386794
+          11959.080470092124,
+          11959.080470092124
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "gdd10_growing_z20",
-          "anomaly": 0.508,
-          "log_contribution": 0.0031
+          "anomaly": 0.376,
+          "log_contribution": -0.0003
         },
         {
           "feature": "edd_jul_z20",
-          "anomaly": 0.694,
-          "log_contribution": 0.0049
+          "anomaly": -0.263,
+          "log_contribution": -0.0039
         },
         {
           "feature": "rain_jul_z20",
-          "anomaly": -0.421,
-          "log_contribution": -0.0112
+          "anomaly": -0.149,
+          "log_contribution": -0.0037
         },
         {
           "feature": "heat_days_32_z20",
-          "anomaly": 0.467,
-          "log_contribution": 0.003
+          "anomaly": -0.395,
+          "log_contribution": -0.0056
         }
       ],
       "skill": {
@@ -2176,115 +2146,114 @@
       "label_ko": "서스캐처원 카놀라(주)",
       "crop": "canola",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2568.2225940730286,
+      "point": 2514.0520138916268,
       "range_68": [
-        2214.2828939197875,
-        2922.16229422627
+        2172.805217091162,
+        2855.2988106920916
       ],
       "range_95": [
-        1868.9932411704547,
-        3267.451946975603
+        1839.8982617028869,
+        3188.2057660803666
       ],
-      "trend": 2476.121591668177,
-      "weather_model_point": 2468.3702854339876,
-      "weather_effect_pct": -3.8879927647035517,
+      "trend": 2514.0520138916268,
+      "weather_model_point": 2602.8968456982248,
+      "weather_effect_pct": 3.5339297403425896,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -3.89,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 3.53,
         "drivers": [
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 0.628,
-            "log_contribution": -0.0172,
-            "direction": "adverse"
+            "anomaly": -0.283,
+            "log_contribution": 0.0146,
+            "direction": "favor"
           },
           {
             "feature": "heat_dry_stress_z20",
             "label_ko": "고온×건조",
-            "anomaly": 0.577,
-            "log_contribution": -0.0146,
-            "direction": "adverse"
+            "anomaly": -0.28,
+            "log_contribution": 0.0135,
+            "direction": "favor"
           },
           {
             "feature": "rain_growing_z20",
             "label_ko": "생육기 강수",
-            "anomaly": 0.901,
-            "log_contribution": -0.0084,
+            "anomaly": 0.038,
+            "log_contribution": -0.0005,
             "direction": "adverse"
           },
           {
             "feature": "frost_sep_z20",
             "label_ko": "9월 서리일",
-            "anomaly": -0.697,
-            "log_contribution": 0.0006,
+            "anomaly": -0.568,
+            "log_contribution": 0.0003,
             "direction": "favor"
           }
         ],
-        "risks": [
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽",
-          "고온×건조이(가) 단수를 누르는 쪽",
-          "생육기 강수이(가) 단수를 누르는 쪽"
+        "risks": [],
+        "favors": [
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "고온×건조이(가) 단수를 받치는 쪽"
         ],
-        "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -3.9% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +3.5% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽; 고온×건조이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -3.9% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽; 고온×건조이(가) 단수를 누르는 쪽; 생육기 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +3.5% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽; 고온×건조이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2026,
-        "yield": 2348.0,
+        "yield": 2174.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2476.121591668177,
-          2476.121591668177
+          2514.0520138916268,
+          2514.0520138916268
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.901,
-          "log_contribution": -0.0084
+          "anomaly": 0.038,
+          "log_contribution": -0.0005
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.628,
-          "log_contribution": -0.0172
+          "anomaly": -0.283,
+          "log_contribution": 0.0146
         },
         {
           "feature": "heat_dry_stress_z20",
-          "anomaly": 0.577,
-          "log_contribution": -0.0146
+          "anomaly": -0.28,
+          "log_contribution": 0.0135
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.697,
-          "log_contribution": 0.0006
+          "anomaly": -0.568,
+          "log_contribution": 0.0003
         }
       ],
       "skill": {
-        "rmse": 318.9615910549576,
-        "mae": 250.02634777101187,
-        "baseline_rmse": 337.42618182249475,
-        "skill_vs_trend": 0.054721867366091304,
-        "recent_rmse": 305.8046407848173,
-        "recent_baseline_rmse": 348.7164784999211,
-        "recent_skill_vs_trend": 0.12305652402690659,
-        "detrended_r2": 0.07705426922214298,
-        "recent_trend_bias": 136.8005802152524,
+        "rmse": 323.79152855675295,
+        "mae": 261.62634777101187,
+        "baseline_rmse": 345.3239278505789,
+        "skill_vs_trend": 0.06235420588388241,
+        "recent_rmse": 313.325971506902,
+        "recent_baseline_rmse": 360.1270093004033,
+        "recent_skill_vs_trend": 0.1299570334488901,
+        "detrended_r2": 0.08107418887765483,
+        "recent_trend_bias": 154.20058021525242,
         "features": [
           "rain_growing_z20",
           "hsu_flower_z20",
@@ -2335,18 +2304,6 @@
           "icyf_national_mape_spring_wheat": 0.08,
           "note": "Chipanshi et al. 2015 ICCYF uses CAR+VSMB+NDVI; this Phase-1 province+POWER ridge is a weaker information set."
         }
-      },
-      "ndvi": {
-        "window": "full",
-        "ndvi": 0.6787,
-        "z": 0.35,
-        "log_adjustment": 0.03652060028454062,
-        "adjustment_pct": 3.72,
-        "backtest_skill": 0.113,
-        "fit_years": [
-          2012,
-          2026
-        ]
       }
     },
     "prov_ab_canola": {
@@ -2354,139 +2311,132 @@
       "label_ko": "앨버타 카놀라(주)",
       "crop": "canola",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2537.270075867775,
+      "point": 2572.913471936909,
       "range_68": [
-        2142.39293623635,
-        2932.1472154992002
+        2186.37643300854,
+        2959.450510865278
       ],
       "range_95": [
-        1697.0591311524404,
-        3377.48102058311
+        1721.1106991995366,
+        3424.7162446742814
       ],
-      "trend": 2537.270075867775,
-      "weather_model_point": 2367.2334491948436,
-      "weather_effect_pct": -6.701558036338606,
+      "trend": 2572.913471936909,
+      "weather_model_point": 2827.884489988408,
+      "weather_effect_pct": 9.90981705496512,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -6.7,
+        "stance": "favorable",
+        "stance_ko": "유리",
+        "diagnostic_gap_pct": 9.91,
         "drivers": [
-          {
-            "feature": "sm_flowering_z20",
-            "label_ko": "개화기 토양수분",
-            "anomaly": 1.552,
-            "log_contribution": -0.1189,
-            "direction": "adverse"
-          },
-          {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": 1.606,
-            "log_contribution": 0.0801,
-            "direction": "favor"
-          },
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 0.091,
-            "log_contribution": 0.0433,
+            "anomaly": -0.347,
+            "log_contribution": 0.0993,
             "direction": "favor"
+          },
+          {
+            "feature": "heat_dry_stress_z20",
+            "label_ko": "고온×건조",
+            "anomaly": -0.349,
+            "log_contribution": -0.0442,
+            "direction": "adverse"
           },
           {
             "feature": "rain_winter_z20",
             "label_ko": "동절 강수",
-            "anomaly": 1.714,
-            "log_contribution": -0.0351,
-            "direction": "adverse"
+            "anomaly": -0.914,
+            "log_contribution": 0.0391,
+            "direction": "favor"
+          },
+          {
+            "feature": "sm_flowering_z20",
+            "label_ko": "개화기 토양수분",
+            "anomaly": -0.294,
+            "log_contribution": 0.0347,
+            "direction": "favor"
           }
         ],
         "risks": [
-          "개화기 토양수분이(가) 단수를 누르는 쪽",
-          "동절 강수이(가) 단수를 누르는 쪽",
-          "여름 ONI이(가) 단수를 누르는 쪽",
           "고온×건조이(가) 단수를 누르는 쪽"
         ],
         "favors": [
-          "생육기 강수이(가) 단수를 받치는 쪽",
-          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽"
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "동절 강수이(가) 단수를 받치는 쪽",
+          "개화기 토양수분이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -6.7% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 토양수분이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽; 여름 ONI이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +9.9% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 고온×건조이(가) 단수를 누르는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -6.7% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 개화기 토양수분이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽; 여름 ONI이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +9.9% (유리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 고온×건조이(가) 단수를 누르는 쪽.",
       "last_actual": {
         "year": 2026,
-        "yield": 2309.0,
+        "yield": 2217.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2537.270075867775,
-          2537.270075867775
+          2572.913471936909,
+          2572.913471936909
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 1.606,
-          "log_contribution": 0.0801
+          "anomaly": -0.028,
+          "log_contribution": 0.0017
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.091,
-          "log_contribution": 0.0433
+          "anomaly": -0.347,
+          "log_contribution": 0.0993
         },
         {
           "feature": "heat_dry_stress_z20",
-          "anomaly": 0.178,
-          "log_contribution": -0.0142
+          "anomaly": -0.349,
+          "log_contribution": -0.0442
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.611,
-          "log_contribution": 0.0037
+          "anomaly": -0.49,
+          "log_contribution": 0.0021
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": 0.058,
-          "log_contribution": 0.0002
+          "anomaly": 0.077,
+          "log_contribution": 0.0018
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": 1.552,
-          "log_contribution": -0.1189
+          "anomaly": -0.294,
+          "log_contribution": 0.0347
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 1.714,
-          "log_contribution": -0.0351
-        },
-        {
-          "feature": "oni_summer_z20",
-          "anomaly": 3.141,
-          "log_contribution": -0.0284
+          "anomaly": -0.914,
+          "log_contribution": 0.0391
         }
       ],
       "skill": {
-        "rmse": 347.3996005530979,
-        "mae": 278.12661965003247,
-        "baseline_rmse": 349.9722091205392,
-        "skill_vs_trend": 0.007350893872133835,
-        "recent_rmse": 399.8270236322551,
-        "recent_baseline_rmse": 406.04145173737993,
-        "recent_skill_vs_trend": 0.015304910566481311,
-        "detrended_r2": -0.7614357624196835,
-        "recent_trend_bias": 321.1348738423141,
+        "rmse": 352.9544572649282,
+        "mae": 283.2399472795017,
+        "baseline_rmse": 355.2911915934938,
+        "skill_vs_trend": 0.0065769554209472725,
+        "recent_rmse": 405.2507886478531,
+        "recent_baseline_rmse": 412.9123224485078,
+        "recent_skill_vs_trend": 0.018554868392454238,
+        "detrended_r2": -0.7955714469281725,
+        "recent_trend_bias": 330.3348738423141,
         "features": [
           "rain_growing_z20",
           "hsu_flower_z20",
@@ -2494,8 +2444,7 @@
           "frost_sep_z20",
           "sm_preseason_z20",
           "sm_flowering_z20",
-          "rain_winter_z20",
-          "oni_summer_z20"
+          "rain_winter_z20"
         ],
         "fold_years": [
           2012,
@@ -2548,137 +2497,133 @@
       "label_ko": "서스캐처원 봄밀(주)",
       "crop": "spring_wheat",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 3491.4698800013666,
+      "point": 3575.7054597445936,
       "range_68": [
-        3080.132654645367,
-        3902.8071053573663
+        3164.368234388594,
+        3987.042685100593
       ],
       "range_95": [
-        2667.6277370269654,
-        4315.312022975768
+        2751.8633167701923,
+        4399.547602718994
       ],
-      "trend": 3491.4698800013666,
-      "weather_model_point": 3349.232310133203,
-      "weather_effect_pct": -4.073859284391357,
+      "trend": 3575.7054597445936,
+      "weather_model_point": 3642.7485722877236,
+      "weather_effect_pct": 1.8749618305507365,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -4.07,
+        "stance": "near_neutral",
+        "stance_ko": "중립",
+        "diagnostic_gap_pct": 1.87,
         "drivers": [
           {
             "feature": "heat_excess_jul_z20",
             "label_ko": "7월 고온초과",
-            "anomaly": 0.939,
-            "log_contribution": -0.0266,
-            "direction": "adverse"
-          },
-          {
-            "feature": "oni_summer_z20",
-            "label_ko": "여름 ONI",
-            "anomaly": 3.141,
-            "log_contribution": -0.0137,
-            "direction": "adverse"
-          },
-          {
-            "feature": "sm_heading_z20",
-            "label_ko": "출수기 토양수분",
-            "anomaly": 0.635,
-            "log_contribution": 0.0065,
+            "anomaly": -0.374,
+            "log_contribution": 0.0235,
             "direction": "favor"
           },
           {
             "feature": "rain_winter_z20",
             "label_ko": "동절 강수",
-            "anomaly": 1.39,
-            "log_contribution": -0.0045,
-            "direction": "adverse"
+            "anomaly": -0.044,
+            "log_contribution": 0.0014,
+            "direction": "favor"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.164,
+            "log_contribution": 0.0012,
+            "direction": "favor"
+          },
+          {
+            "feature": "oni_summer_z20",
+            "label_ko": "여름 ONI",
+            "anomaly": -0.206,
+            "log_contribution": 0.0009,
+            "direction": "favor"
           }
         ],
-        "risks": [
-          "7월 고온초과이(가) 단수를 누르는 쪽",
-          "여름 ONI이(가) 단수를 누르는 쪽",
-          "동절 강수이(가) 단수를 누르는 쪽"
-        ],
+        "risks": [],
         "favors": [
-          "출수기 토양수분이(가) 단수를 받치는 쪽"
+          "7월 고온초과이(가) 단수를 받치는 쪽"
         ],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -4.1% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 7월 고온초과이(가) 단수를 누르는 쪽; 여름 ONI이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.9% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 7월 고온초과이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -4.1% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 7월 고온초과이(가) 단수를 누르는 쪽; 여름 ONI이(가) 단수를 누르는 쪽; 동절 강수이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.9% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 7월 고온초과이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2026,
-        "yield": 3504.0,
+        "yield": 3586.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          3491.4698800013666,
-          3491.4698800013666
+          3575.7054597445936,
+          3575.7054597445936
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.459,
-          "log_contribution": -0.0035
+          "anomaly": -0.164,
+          "log_contribution": 0.0012
         },
         {
           "feature": "gdd0_growing_z20",
-          "anomaly": 0.199,
-          "log_contribution": -0.0003
+          "anomaly": 0.034,
+          "log_contribution": 0.0005
         },
         {
           "feature": "heat_excess_jul_z20",
-          "anomaly": 0.939,
-          "log_contribution": -0.0266
+          "anomaly": -0.374,
+          "log_contribution": 0.0235
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.649,
-          "log_contribution": 0.0009
+          "anomaly": -0.546,
+          "log_contribution": 0.0006
         },
         {
           "feature": "sm_preseason_z20",
-          "anomaly": 0.391,
-          "log_contribution": -0.0003
+          "anomaly": 0.058,
+          "log_contribution": 0.0003
         },
         {
           "feature": "sm_heading_z20",
-          "anomaly": 0.635,
-          "log_contribution": 0.0065
+          "anomaly": -0.03,
+          "log_contribution": -0.0006
         },
         {
           "feature": "rain_winter_z20",
-          "anomaly": 1.39,
-          "log_contribution": -0.0045
+          "anomaly": -0.044,
+          "log_contribution": 0.0014
         },
         {
           "feature": "oni_summer_z20",
-          "anomaly": 3.141,
-          "log_contribution": -0.0137
+          "anomaly": -0.206,
+          "log_contribution": 0.0009
         }
       ],
       "skill": {
-        "rmse": 436.6220701388924,
-        "mae": 346.7926289103884,
-        "baseline_rmse": 400.1002611437711,
-        "skill_vs_trend": -0.09128164248310155,
-        "recent_rmse": 437.4556254697642,
-        "recent_baseline_rmse": 385.7751393916804,
-        "recent_skill_vs_trend": -0.1339653098423541,
-        "detrended_r2": -0.31571512235271637,
-        "recent_trend_bias": -48.13525201243679,
+        "rmse": 439.57184499154897,
+        "mae": 352.25929557705507,
+        "baseline_rmse": 400.8533377317939,
+        "skill_vs_trend": -0.09659020797691631,
+        "recent_rmse": 441.8645566466,
+        "recent_baseline_rmse": 386.94602631087855,
+        "recent_skill_vs_trend": -0.14192814139819876,
+        "detrended_r2": -0.34071529518801946,
+        "recent_trend_bias": -56.33525201243678,
         "features": [
           "rain_growing_z20",
           "gdd0_growing_z20",
@@ -2740,131 +2685,131 @@
       "label_ko": "매니토바 대두(주)",
       "crop": "soybeans",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2759.8064934029267,
+      "point": 2889.502090719995,
       "range_68": [
-        2312.633319914167,
-        3206.9796668916865
+        2442.328917231235,
+        3336.675264208755
       ],
       "range_95": [
-        2176.2583780773098,
-        3343.3546087285436
+        2305.953975394378,
+        3473.050206045612
       ],
-      "trend": 2759.8064934029267,
-      "weather_model_point": 2751.4472439898905,
-      "weather_effect_pct": -0.3028925916732983,
+      "trend": 2889.502090719995,
+      "weather_model_point": 2889.6180375770114,
+      "weather_effect_pct": 0.0040126933075645965,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "near_neutral",
         "stance_ko": "중립",
-        "diagnostic_gap_pct": -0.3,
+        "diagnostic_gap_pct": 0.0,
         "drivers": [
-          {
-            "feature": "oni_summer_z20",
-            "label_ko": "여름 ONI",
-            "anomaly": 3.141,
-            "log_contribution": -0.0015,
-            "direction": "adverse"
-          },
           {
             "feature": "rain_may_z20",
             "label_ko": "5월 강수",
-            "anomaly": -1.022,
-            "log_contribution": -0.0008,
+            "anomaly": -0.182,
+            "log_contribution": 0.0,
+            "direction": "adverse"
+          },
+          {
+            "feature": "sm_may_z20",
+            "label_ko": "5월 토양수분",
+            "anomaly": -0.109,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "excess_may_z20",
             "label_ko": "5월 과습일",
-            "anomaly": -0.941,
-            "log_contribution": -0.0007,
+            "anomaly": -0.345,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
-            "feature": "heat_excess_jul_z20",
-            "label_ko": "7월 고온초과",
-            "anomaly": 1.045,
-            "log_contribution": -0.0005,
+            "feature": "frost_sep_z20",
+            "label_ko": "9월 서리일",
+            "anomaly": -0.48,
+            "log_contribution": 0.0,
             "direction": "adverse"
           }
         ],
         "risks": [],
         "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.3% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.3% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
       "last_actual": {
         "year": 2026,
-        "yield": 2542.0,
+        "yield": 2957.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2759.8064934029267,
-          2759.8064934029267
+          2889.502090719995,
+          2889.502090719995
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_may_z20",
-          "anomaly": -1.022,
-          "log_contribution": -0.0008
-        },
-        {
-          "feature": "sm_may_z20",
-          "anomaly": -0.6,
+          "anomaly": -0.182,
           "log_contribution": 0.0
         },
         {
+          "feature": "sm_may_z20",
+          "anomaly": -0.109,
+          "log_contribution": -0.0
+        },
+        {
           "feature": "excess_may_z20",
-          "anomaly": -0.941,
-          "log_contribution": -0.0007
+          "anomaly": -0.345,
+          "log_contribution": -0.0
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.5,
+          "anomaly": -0.48,
           "log_contribution": 0.0
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.957,
-          "log_contribution": 0.0004
+          "anomaly": 0.06,
+          "log_contribution": 0.0
         },
         {
           "feature": "sm_flowering_z20",
-          "anomaly": 0.215,
+          "anomaly": 0.095,
           "log_contribution": 0.0
         },
         {
           "feature": "heat_excess_jul_z20",
-          "anomaly": 1.045,
-          "log_contribution": -0.0005
+          "anomaly": -0.288,
+          "log_contribution": 0.0
         },
         {
           "feature": "oni_summer_z20",
-          "anomaly": 3.141,
-          "log_contribution": -0.0015
+          "anomaly": -0.206,
+          "log_contribution": 0.0
         }
       ],
       "skill": {
-        "rmse": 352.7979815625384,
-        "mae": 301.5246343261811,
-        "baseline_rmse": 352.7733649691807,
-        "skill_vs_trend": -6.97801926170527e-05,
-        "recent_rmse": 352.7979815625384,
-        "recent_baseline_rmse": 352.7733649691807,
-        "recent_skill_vs_trend": -6.97801926170527e-05,
-        "detrended_r2": -0.003519392391648113,
-        "recent_trend_bias": -20.47293687273233,
+        "rmse": 343.17115439634694,
+        "mae": 285.37939278836967,
+        "baseline_rmse": 343.03340780261414,
+        "skill_vs_trend": -0.00040155445679523893,
+        "recent_rmse": 343.17115439634694,
+        "recent_baseline_rmse": 343.03340780261414,
+        "recent_skill_vs_trend": -0.00040155445679523893,
+        "detrended_r2": -0.057999614973224034,
+        "recent_trend_bias": -79.75865115844661,
         "features": [
           "rain_may_z20",
           "sm_may_z20",
@@ -2918,114 +2863,114 @@
       "label_ko": "매니토바 카놀라(주)",
       "crop": "canola",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 2511.925274157915,
+      "point": 2516.867983919012,
       "range_68": [
-        2264.7579459430126,
-        2759.092602372817
+        2197.777376399999,
+        2835.9585914380255
       ],
       "range_95": [
-        1893.0854273250523,
-        3130.765120990777
+        1898.0281370861496,
+        3135.707830751875
       ],
-      "trend": 2511.925274157915,
-      "weather_model_point": 2422.8355366029723,
-      "weather_effect_pct": -3.5466714902499863,
+      "trend": 2516.867983919012,
+      "weather_model_point": 2553.605755757845,
+      "weather_effect_pct": 1.4596622498105116,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
-        "stance": "unfavorable",
-        "stance_ko": "불리",
-        "diagnostic_gap_pct": -3.55,
+        "stance": "near_neutral",
+        "stance_ko": "중립",
+        "diagnostic_gap_pct": 1.46,
         "drivers": [
-          {
-            "feature": "rain_growing_z20",
-            "label_ko": "생육기 강수",
-            "anomaly": 0.998,
-            "log_contribution": -0.0204,
-            "direction": "adverse"
-          },
           {
             "feature": "hsu_flower_z20",
             "label_ko": "개화기 고온누적(HSU)",
-            "anomaly": 0.555,
-            "log_contribution": -0.0187,
-            "direction": "adverse"
+            "anomaly": -0.14,
+            "log_contribution": 0.0058,
+            "direction": "favor"
+          },
+          {
+            "feature": "rain_growing_z20",
+            "label_ko": "생육기 강수",
+            "anomaly": -0.01,
+            "log_contribution": 0.0046,
+            "direction": "favor"
           },
           {
             "feature": "rain_flowering_z20",
             "label_ko": "개화기 강수",
-            "anomaly": 1.509,
-            "log_contribution": 0.0031,
+            "anomaly": -0.126,
+            "log_contribution": 0.0004,
             "direction": "favor"
           },
           {
             "feature": "frost_sep_z20",
             "label_ko": "9월 서리일",
-            "anomaly": -0.541,
-            "log_contribution": -0.0001,
+            "anomaly": -0.508,
+            "log_contribution": -0.0003,
             "direction": "adverse"
           }
         ],
-        "risks": [
-          "생육기 강수이(가) 단수를 누르는 쪽",
-          "개화기 고온누적(HSU)이(가) 단수를 누르는 쪽"
+        "risks": [],
+        "favors": [
+          "개화기 고온누적(HSU)이(가) 단수를 받치는 쪽",
+          "생육기 강수이(가) 단수를 받치는 쪽"
         ],
-        "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -3.5% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 생육기 강수이(가) 단수를 누르는 쪽; 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.5% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽; 생육기 강수이(가) 단수를 받치는 쪽.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -3.5% (불리) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 주요 리스크: 생육기 강수이(가) 단수를 누르는 쪽; 개화기 고온누적(HSU)이(가) 단수를 누르는 쪽.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +1.5% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 지지 요인: 개화기 고온누적(HSU)이(가) 단수를 받치는 쪽; 생육기 강수이(가) 단수를 받치는 쪽.",
       "last_actual": {
         "year": 2026,
-        "yield": 2404.0,
+        "yield": 2118.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          2511.925274157915,
-          2511.925274157915
+          2516.867983919012,
+          2516.867983919012
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "rain_growing_z20",
-          "anomaly": 0.998,
-          "log_contribution": -0.0204
+          "anomaly": -0.01,
+          "log_contribution": 0.0046
         },
         {
           "feature": "hsu_flower_z20",
-          "anomaly": 0.555,
-          "log_contribution": -0.0187
+          "anomaly": -0.14,
+          "log_contribution": 0.0058
         },
         {
           "feature": "frost_sep_z20",
-          "anomaly": -0.541,
-          "log_contribution": -0.0001
+          "anomaly": -0.508,
+          "log_contribution": -0.0003
         },
         {
           "feature": "rain_flowering_z20",
-          "anomaly": 1.509,
-          "log_contribution": 0.0031
+          "anomaly": -0.126,
+          "log_contribution": 0.0004
         }
       ],
       "skill": {
-        "rmse": 282.27477717071145,
-        "mae": 203.00936564375914,
-        "baseline_rmse": 266.21256200644,
-        "skill_vs_trend": -0.060336052676142504,
-        "recent_rmse": 251.63746522446618,
-        "recent_baseline_rmse": 220.46261124535422,
-        "recent_skill_vs_trend": -0.1414065351172733,
-        "detrended_r2": -0.2250550779866416,
-        "recent_trend_bias": -66.65103100833576,
+        "rmse": 293.9285145408089,
+        "mae": 222.0760323104258,
+        "baseline_rmse": 284.58847508535194,
+        "skill_vs_trend": -0.03281945782469142,
+        "recent_rmse": 270.91289495829096,
+        "recent_baseline_rmse": 252.55884646786808,
+        "recent_skill_vs_trend": -0.07267236427118373,
+        "detrended_r2": -0.11174466178735654,
+        "recent_trend_bias": -38.051031008335755,
         "features": [
           "rain_growing_z20",
           "hsu_flower_z20",
@@ -3083,131 +3028,131 @@
       "label_ko": "온타리오 옥수수(주)",
       "crop": "corn",
       "label_scale": "province",
-      "season": 2026,
+      "season": 2027,
       "unit": "kg/ha",
-      "point": 11777.667987117231,
+      "point": 11958.37230753235,
       "range_68": [
-        10936.257328932137,
-        12619.078645302325
+        11116.961649347257,
+        12799.782965717444
       ],
       "range_95": [
-        10399.013073583019,
-        13156.322900651443
+        10579.717393998139,
+        13337.027221066563
       ],
-      "trend": 11777.667987117231,
-      "weather_model_point": 11778.012535768867,
-      "weather_effect_pct": 0.0029254403504319626,
+      "trend": 11958.37230753235,
+      "weather_model_point": 11957.83444654493,
+      "weather_effect_pct": -0.004497777570300343,
       "operational_choice": "trend_only",
       "low_confidence": true,
       "beats_trend": false,
       "climate_risk": {
         "stance": "near_neutral",
         "stance_ko": "중립",
-        "diagnostic_gap_pct": 0.0,
+        "diagnostic_gap_pct": -0.0,
         "drivers": [
           {
             "feature": "gdd10_growing_z20",
             "label_ko": "생육기 GDD10",
-            "anomaly": 0.648,
-            "log_contribution": 0.0,
+            "anomaly": 0.311,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "edd_jul_z20",
             "label_ko": "7월 EDD",
-            "anomaly": 1.146,
-            "log_contribution": 0.0,
+            "anomaly": -0.353,
+            "log_contribution": -0.0,
             "direction": "adverse"
           },
           {
             "feature": "rain_jul_z20",
             "label_ko": "7월 강수",
-            "anomaly": 0.159,
+            "anomaly": 0.08,
             "log_contribution": 0.0,
             "direction": "adverse"
           },
           {
             "feature": "heat_days_32_z20",
             "label_ko": "32°C 초과일",
-            "anomaly": 1.082,
-            "log_contribution": 0.0,
+            "anomaly": -0.292,
+            "log_contribution": -0.0,
             "direction": "adverse"
           }
         ],
         "risks": [],
         "favors": [],
-        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+        "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
         "note": "diagnostic_gap_pct = climate-model vs trend. Operational point may be trend-only when skill gate fails."
       },
-      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 +0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
+      "reason_ko": "검증 스킬 미달로 운영 전망은 추세. 기후 진단 모델은 추세 대비 -0.0% (중립) — 전망 갭(진단−추세)이 시즌 유리/불리 신호. 뚜렷한 기후 드라이버 없음.",
       "last_actual": {
         "year": 2026,
-        "yield": 11687.0,
+        "yield": 11612.0,
         "status": "estimate"
       },
       "season_progress": {
-        "observed_through": "2026-09-30",
-        "critical_window_observed": 1.0,
+        "observed_through": "2026-12-27",
+        "critical_window_observed": 0.0,
         "future_weather_fill": "20-member historical-year weather ensemble",
         "weather_scenario_count": 20,
         "weather_scenario_p16_p84": [
-          11777.667987117231,
-          11777.667987117231
+          11958.37230753235,
+          11958.37230753235
         ],
         "nwp_integrated": false
       },
       "features": [
         {
           "feature": "gdd10_growing_z20",
-          "anomaly": 0.648,
-          "log_contribution": 0.0
+          "anomaly": 0.311,
+          "log_contribution": -0.0
         },
         {
           "feature": "edd_jul_z20",
-          "anomaly": 1.146,
-          "log_contribution": 0.0
+          "anomaly": -0.353,
+          "log_contribution": -0.0
         },
         {
           "feature": "rain_jul_z20",
-          "anomaly": 0.159,
+          "anomaly": 0.08,
           "log_contribution": 0.0
         },
         {
           "feature": "heat_days_32_z20",
-          "anomaly": 1.082,
-          "log_contribution": 0.0
+          "anomaly": -0.292,
+          "log_contribution": -0.0
         },
         {
           "feature": "sm_jul_z20",
-          "anomaly": -0.569,
-          "log_contribution": 0.0
+          "anomaly": -0.157,
+          "log_contribution": -0.0
         },
         {
           "feature": "rain_growing_z20",
-          "anomaly": -0.378,
-          "log_contribution": -0.0
-        },
-        {
-          "feature": "vpd_jul_z20",
-          "anomaly": 0.939,
+          "anomaly": 0.183,
           "log_contribution": 0.0
         },
         {
-          "feature": "oni_summer_z20",
-          "anomaly": 3.141,
+          "feature": "vpd_jul_z20",
+          "anomaly": 0.065,
           "log_contribution": -0.0
+        },
+        {
+          "feature": "oni_summer_z20",
+          "anomaly": -0.206,
+          "log_contribution": 0.0
         }
       ],
       "skill": {
-        "rmse": 653.285522319211,
-        "mae": 520.9233058110902,
-        "baseline_rmse": 521.7000318653908,
-        "skill_vs_trend": -0.25222442479699136,
-        "recent_rmse": 584.6602617888788,
-        "recent_baseline_rmse": 572.3353309477403,
-        "recent_skill_vs_trend": -0.021534457466970247,
-        "detrended_r2": -2.0664890864037937,
-        "recent_trend_bias": 469.561693554434,
+        "rmse": 654.3599241637359,
+        "mae": 525.9276653729402,
+        "baseline_rmse": 523.0410521050101,
+        "skill_vs_trend": -0.2510680022729097,
+        "recent_rmse": 586.4597400798872,
+        "recent_baseline_rmse": 574.1683197976083,
+        "recent_skill_vs_trend": -0.021407346693407936,
+        "detrended_r2": -2.1276145788368233,
+        "recent_trend_bias": 477.061693554434,
         "features": [
           "gdd10_growing_z20",
           "edd_jul_z20",

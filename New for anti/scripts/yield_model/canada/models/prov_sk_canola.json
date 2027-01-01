@@ -28,7 +28,7 @@
     2026
   ],
   "n_seasons": 33,
-  "detrended_residual_cv": 0.14924337218431133,
+  "detrended_residual_cv": 0.15207866060855507,
   "anomaly": {
     "window_years": 20,
     "minimum_prior_years": 10,
@@ -84,8 +84,8 @@
   "trend": {
     "form": "log_linear",
     "log_poly_coef": [
-      0.024535078928776783,
-      -41.89362116899796
+      0.024123340355157407,
+      -41.06835982127354
     ]
   },
   "scaler": {
@@ -105,17 +105,17 @@
   "ridge": {
     "alpha": 24.244620170823307,
     "coef": [
-      -0.010251778348926873,
-      -0.034281356295667136,
-      -0.03272113817694454,
-      -0.0014368311155039937
+      -0.011751404570830525,
+      -0.034497507306423585,
+      -0.03273635339338138,
+      -0.0010316697858528455
     ],
-    "intercept": -2.8265938512258155e-14
+    "intercept": -1.3597553245036383e-14
   },
   "top_effects": [
     {
       "feature": "hsu_flower_z20",
-      "effect_pct_per_sd": -3.37
+      "effect_pct_per_sd": -3.39
     },
     {
       "feature": "heat_dry_stress_z20",
@@ -123,11 +123,11 @@
     },
     {
       "feature": "rain_growing_z20",
-      "effect_pct_per_sd": -1.02
+      "effect_pct_per_sd": -1.17
     },
     {
       "feature": "frost_sep_z20",
-      "effect_pct_per_sd": -0.14
+      "effect_pct_per_sd": -0.1
     }
   ],
   "uncertainty": {
@@ -138,15 +138,15 @@
   },
   "validation": {
     "weather": {
-      "rmse": 318.9615910549576,
-      "mae": 250.02634777101187,
-      "baseline_rmse": 337.42618182249475,
-      "skill_vs_trend": 0.054721867366091304,
-      "recent_rmse": 305.8046407848173,
-      "recent_baseline_rmse": 348.7164784999211,
-      "recent_skill_vs_trend": 0.12305652402690659,
-      "detrended_r2": 0.07705426922214298,
-      "recent_trend_bias": 136.8005802152524,
+      "rmse": 323.79152855675295,
+      "mae": 261.62634777101187,
+      "baseline_rmse": 345.3239278505789,
+      "skill_vs_trend": 0.06235420588388241,
+      "recent_rmse": 313.325971506902,
+      "recent_baseline_rmse": 360.1270093004033,
+      "recent_skill_vs_trend": 0.1299570334488901,
+      "detrended_r2": 0.08107418887765483,
+      "recent_trend_bias": 154.20058021525242,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",
@@ -172,15 +172,15 @@
       ]
     },
     "weather_soil": {
-      "rmse": 313.5582898719711,
-      "mae": 248.54706422953552,
-      "baseline_rmse": 337.42618182249475,
-      "skill_vs_trend": 0.07073515108285078,
-      "recent_rmse": 308.9994630347742,
-      "recent_baseline_rmse": 348.7164784999211,
-      "recent_skill_vs_trend": 0.11389486277218153,
-      "detrended_r2": 0.10805934118938554,
-      "recent_trend_bias": 136.8005802152524,
+      "rmse": 318.21403465086297,
+      "mae": 260.14706422953554,
+      "baseline_rmse": 345.3239278505789,
+      "skill_vs_trend": 0.07850568991398232,
+      "recent_rmse": 316.0581025820998,
+      "recent_baseline_rmse": 360.1270093004033,
+      "recent_skill_vs_trend": 0.12237045703379335,
+      "detrended_r2": 0.11245956821904268,
+      "recent_trend_bias": 154.20058021525242,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",
@@ -209,15 +209,15 @@
       ]
     },
     "weather_soil_drivers": {
-      "rmse": 327.32641637300304,
-      "mae": 251.29275562937858,
-      "baseline_rmse": 337.42618182249475,
-      "skill_vs_trend": 0.02993177765560817,
-      "recent_rmse": 317.9587673299864,
-      "recent_baseline_rmse": 348.7164784999211,
-      "recent_skill_vs_trend": 0.0882026318407595,
-      "detrended_r2": 0.028010667099339526,
-      "recent_trend_bias": 136.8005802152524,
+      "rmse": 329.75058806466114,
+      "mae": 260.4471663960297,
+      "baseline_rmse": 345.3239278505789,
+      "skill_vs_trend": 0.04509777206245702,
+      "recent_rmse": 321.6940766195429,
+      "recent_baseline_rmse": 360.1270093004033,
+      "recent_skill_vs_trend": 0.10672049495960245,
+      "detrended_r2": 0.046939119568059184,
+      "recent_trend_bias": 154.20058021525242,
       "features": [
         "rain_growing_z20",
         "hsu_flower_z20",
