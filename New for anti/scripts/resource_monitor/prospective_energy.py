@@ -474,6 +474,11 @@ def named_countries(text):
     return [found[k] for k in sorted(found)]
 
 
+def with_norway(codes):
+    """Svalbard and Jan Mayen (SJM) are Norwegian, so choosing Norway must find them too."""
+    return list(dict.fromkeys(c for code in codes for c in ((code, "NOR") if code == "SJM" else (code,))))
+
+
 class Seas:
     """Land of each country and exclusive economic zones (VLIZ Marine Regions v12)."""
 
@@ -500,7 +505,7 @@ class Seas:
         return sorted((h for h in hits if h[1] >= share), key=lambda h: -h[1])
 
     def codes_at_sea(self, geom):
-        return list(dict.fromkeys(c for row, _ in self.at_sea(geom) for c in self.claimants(row)))
+        return with_norway(c for row, _ in self.at_sea(geom) for c in self.claimants(row))
 
     def all_codes(self, geom):
         return list(dict.fromkeys(base.overlapping(geom, self.codes, self.land) + self.codes_at_sea(geom)))

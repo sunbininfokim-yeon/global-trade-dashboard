@@ -198,6 +198,14 @@ class Rules(unittest.TestCase):
             path.write_bytes("A,B\nPaleozoic\x96Mesozoic,1\n".encode("latin-1"))
             self.assertEqual(energy.result_rows(path), [{"A": "Paleozoic–Mesozoic", "B": "1"}])
 
+    def test_svalbard_is_found_under_norway(self):
+        self.assertEqual(energy.with_norway(["RUS", "SJM", "GRL"]), ["RUS", "SJM", "NOR", "GRL"])
+        self.assertEqual(energy.with_norway(["NOR", "SJM", "RUS"]), ["NOR", "SJM", "RUS"])
+        for name in ("oil_gas.json", "oil_gas_update.json"):
+            for f in json.loads((energy.OUT / name).read_text(encoding="utf-8"))["features"]:
+                codes = f["properties"]["iso3"]
+                self.assertTrue("SJM" not in codes or "NOR" in codes, f["id"])
+
 
 if __name__ == "__main__":
     unittest.main()
