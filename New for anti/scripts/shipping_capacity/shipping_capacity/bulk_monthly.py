@@ -1,4 +1,4 @@
-"""Month-by-month tonnes behind the bulk cargo map: grain, coal and LNG between economies.
+"""Month-by-month tonnes behind the bulk cargo map, every cargo on it, between economies.
 
 The annual map (``bulk_trade_mix``) says how much moves in a year. Crops, heating coal and LNG
 are seasonal, so this gives each country pair its months from UN Comtrade's monthly HS trade, and
@@ -31,7 +31,7 @@ from typing import Any, Callable
 from shipping_capacity import bulk_trade_mix as bulk
 from shipping_capacity.country_ports import DAILY, SAFE_ISO3, SAFE_PORT_ID, PortWatchPortsClient, _as_date
 
-SEGMENTS = ("wheat", "corn", "soybean", "coal", "lng")
+SEGMENTS = ("iron_ore", "coal", "wheat", "corn", "soybean", "bauxite", "crude", "products", "lng", "lpg")
 # Coal by kind: HS six digits under 2701 (briquettes, 270120, and rows without a weight stay "unspecified").
 # Coking and steam coal share 270112; no worldwide code tells them apart.
 COAL_KINDS = (("anthracite", "270111", "무연탄"), ("bituminous", "270112", "유연탄"), ("other", "270119", "기타 석탄"))
