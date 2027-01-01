@@ -6,6 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import build_flows as fl  # noqa: E402
 import build_korea as kr  # noqa: E402
 import build_pipelines as b  # noqa: E402
 import geometry as geo  # noqa: E402
@@ -160,6 +161,43 @@ class Korea(unittest.TestCase):
     def test_drawn_length_is_below_the_official_total(self):
         km = sum(geo.km(p, q) for leg in self.d["routes"][0]["legs"] for p, q in zip(leg["path"], leg["path"][1:]))
         self.assertTrue(3800 < km < self.d["totals"]["trunk_km"], km)
+
+
+class Flows(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.d = load("flows_v1.json")
+        cls.top = load("routes_v1.json")
+
+    def test_keys_exist_and_every_value_is_sourced(self):
+        ids = {r["id"] for p in (DATA / "countries").glob("*.json") for r in json.loads(p.read_text(encoding="utf-8"))}
+        keys = {r["key"] for r in self.top["routes"]} | ids
+        self.assertFalse((set(self.d["published"]) | set(self.d["daily"])) - keys)
+        for v in [*self.d["published"].values(), *self.d["borders"]]:
+            self.assertRegex(v["period"], r"^\d{4}(-\d{2}-\d{2})?$")
+            self.assertIn(v["unit"], ("bcm", "mcm_d", "MMcf_d", "Mt", "Mbbl", "bpd"))
+            self.assertTrue(v["url"].startswith("https://") and v["source"] and v["value"] > 0)
+
+    def test_flow_is_plausible_against_capacity(self):
+        """Nothing above 1.3x the summed nameplate: catches unit slips."""
+        for r in self.top["routes"]:
+            v = self.d["published"].get(r["key"])
+            if not v or r.get("capacity_review"):
+                continue
+            size = lambda c: (c.get("bcm") or 0) if r["fuel"] == "gas" else (c.get("capacity") or 0) * {"bpd": 1, "mtpa": 20082}[c["unit"]]  # noqa: E731
+            cap = sum(size(c) for c in r["capacity"])
+            flow = v["value"] * {"bcm": 1, "mcm_d": .365, "MMcf_d": .0103356, "Mt": 20082, "Mbbl": 1e6 / 365, "bpd": 1}[v["unit"]]
+            self.assertLess(flow, cap * 1.3, r["key"])
+
+    def test_daily_history(self):
+        pipe = lambda day, v, label="Almería": {"ES": {"pipe": {"label": label, "period": day, "gwh_day": {"physical": v}}}}  # noqa: E731
+        h = fl.add_days({"medgaz": {"2026-12-01": 220.0}}, pipe("2026-12-02", 231.04))
+        self.assertEqual(h["medgaz"], {"2026-12-01": 220.0, "2026-12-02": 231.0})
+        self.assertEqual(fl.add_days(h, pipe("2026-12-03", 1, "Elsewhere")), h)
+        self.assertEqual(fl.add_days(h, pipe("2026-12-03", None)), h)
+        self.assertNotIn("week", fl.summarise(h["medgaz"]))
+        full = fl.summarise({f"2026-12-{d:02d}": 110.0 for d in range(1, 31)})
+        self.assertEqual((full["mcm_d"], full["week"]["mcm_d"], full["month"]["days"]), (10.0, 10.0, 30))
 
 
 if __name__ == "__main__":
