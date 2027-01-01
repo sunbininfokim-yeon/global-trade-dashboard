@@ -35,6 +35,14 @@ SOURCES = {
                   scope="50MW 이상 석유·가스 발전 설비(EU·영국은 20MW 이상)"),
 }
 STATUSES = ("operating", "construction")
+# Units the release still lists as operating although the operator has announced their closure. They are left out
+# and named in index.json. A release that catches up stops the build, so that the entry is removed here.
+JERA_2025 = "https://www.jera.co.jp/en/news/information/20250930_2275"
+RETIRED = {
+    "G100000403929": dict(plant="gogpt:L100000405145", name="5", mw=600, retired="2025-09", source=JERA_2025),
+    "G100000403930": dict(plant="gogpt:L100000405145", name="6", mw=600, retired="2025-09", source=JERA_2025),
+    "G100000404110": dict(plant="gogpt:L100000405186", name="1", mw=600, retired="2025-09", source=JERA_2025),
+}
 # One fuel family each, or several. Works-gas units burn blast furnace or coke oven gas, not natural gas.
 FAMILIES = {"fossil gas": "gas", "fossil liquids": "oil", "industrial by-product": "byproduct", "coal": "coal",
             "bioenergy": "bio", "other": "other"}
@@ -209,7 +217,7 @@ def number(value, low, high):
 
 def generate(cache, world):
     cross = json.loads(CROSSWALK.read_bytes())
-    countries, seen, left_out, checks = defaultdict(list), set(), {}, Counter()
+    countries, seen, left_out, checks, closed = defaultdict(list), set(), {}, Counter(), set()
     for key, read in READERS.items():
         sites, skipped = defaultdict(list), Counter()
         for r in rows(key, cache):
@@ -220,6 +228,11 @@ def generate(cache, world):
             if u["id"] in seen or not u["plant_name"]:
                 raise ValueError(("Repeated or unnamed unit", u["id"]))
             seen.add(u["id"])
+            if fix := RETIRED.get(u["id"]):
+                if (f"{key}:{u['plant']}", u["name"], number(u["mw"], 1, 5000), u["status"]) != (fix["plant"], fix["name"], fix["mw"], "operating"):
+                    raise ValueError(("Retired unit changed in the release", u["id"]))
+                closed.add(u["id"])
+                continue
             u.update(iso3=iso_of(u, cross), mw=number(u["mw"], 1, 5000), lon=number(u["lon"], -180, 180),
                      lat=number(u["lat"], -90, 90))
             if u["accuracy"] not in ("exact", "approximate"):
@@ -233,6 +246,8 @@ def generate(cache, world):
             if check != "ok":
                 plant["geo_check"] = check
             countries[units[0]["iso3"]].append(plant)
+    if closed != RETIRED.keys():
+        raise ValueError(("The release no longer lists these as operating", sorted(RETIRED.keys() - closed)))
     files = {}
     for iso, plants in sorted(countries.items()):
         files[f"countries/{iso}.json"] = sorted(plants, key=lambda p: p["id"])
@@ -240,7 +255,8 @@ def generate(cache, world):
         schema="power-plants-v1", statuses=list(STATUSES), categories=list(CATEGORIES),
         wiki=WIKI, note="Capacity in MW. Not fuel use, and no fuel use is derived from it. Trackers have different size limits: do not add them.",
         sources={k: {f: v for f, v in s.items() if f not in ("sheet", "intro", "file")} for k, s in SOURCES.items()},
-        left_out_units=left_out, geo_check=dict(sorted(checks.items())),
+        left_out_units=left_out, retired_after_release=[dict(id=i, **f) for i, f in sorted(RETIRED.items())],
+        geo_check=dict(sorted(checks.items())),
         countries={iso: tally(plants) for iso, plants in sorted(countries.items())})
     return files
 
@@ -260,7 +276,7 @@ def validate(files):
                 raise ValueError(("Plant", p["id"]))
             seen.add(p["id"])
             for u in p["units"]:
-                if (u["id"] in seen or u["status"] not in STATUSES or not u["mw"] > 0
+                if (u["id"] in seen or u["id"] in RETIRED or u["status"] not in STATUSES or not u["mw"] > 0
                         or (u["category"] == "coal") != (key == "gcpt") or ("families" in u) != (u["category"] == "multi" and key == "gogpt" and len(u.get("families", [])) > 1)):
                     raise ValueError(("Unit", u["id"]))
                 seen.add(u["id"])
