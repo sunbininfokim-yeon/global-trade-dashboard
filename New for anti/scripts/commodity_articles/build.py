@@ -167,7 +167,7 @@ def build(data=DATA, previous=None, answer=None, detail=None, patient=False):
     names = {k: v["name_ko"] for k, v in reports.get("country_names", {}).items() if v.get("name_ko")}
     return {"schema_version": SCHEMA, "types": classify.TYPES, "causes": events.CAUSES, "stages": events.STAGES, "generated_at": reports["generated_at"],
             "goods": GOODS, "commodity_labels": reports["commodity_labels"],
-            "topics": [{k: t[k] for k in ("id", "iso3", "name_ko", "why_ko", "commodities")} for t in TOPICS], "swept": today if sweep and asked else previous.get("swept"), "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
+            "topics": [{k: t[k] for k in ("id", "iso3", "name_ko", "why_ko", "commodities", "weights")} for t in TOPICS], "swept": today if sweep and asked else previous.get("swept"), "effects": measures["labels"]["effect"], "country_names": {**names, "WLD": "다른 나라", "EUU": "EU"}, "usage": purse.ledger, "events": found, "items": rows}, purse
 
 
 def main(argv=None):

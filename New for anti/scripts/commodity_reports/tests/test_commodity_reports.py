@@ -1442,6 +1442,15 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
         self.assertEqual(find("Уравнение для угля: что мешает согласованию интересов на российской железной дороге", ["RUS"], ["thermal_coal"]), "rus-coal-rail")
         self.assertIsNone(find("В Таджикистане построят новые железнодорожные грузовые терминалы", ["RUS"]))
 
+    def test_every_issue_says_how_much_it_matters_to_each_commodity_and_why(self):
+        from commodity_reports.issues import load_issues
+        for t in load_issues():
+            self.assertEqual(list(t["weights"]), t["commodities"], t["id"])
+            for goods, x in t["weights"].items():
+                self.assertIn(x["w"], (1, 2, 3), (t["id"], goods))
+                self.assertIn(x["by"], ("share", "judgement"), (t["id"], goods))
+                self.assertTrue(x["why"], (t["id"], goods))
+
     def test_every_commodity_has_an_issue_to_watch(self):
         from commodity_reports.issues import load_issues
         watched = {c for t in load_issues() for c in t["commodities"]}
