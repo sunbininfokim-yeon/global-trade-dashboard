@@ -151,3 +151,51 @@ test('bill money view never presents filing totals as money spent on the bill', 
   assert.match(billMoneyMarkup({clients: 0, number_only: 0}), /로비가 없었다는 뜻은 아닙니다/);
   assert.match(topBillsMarkup({total: 1, items: [{bill_id: '119-hr-3633', title: 'T', clients: 2, filings: 3}]}, ''), /H\.R\. 3633/);
 });
+
+const FILING = 'caa37b5a-702b-4ce6-a62c-426bf0adaf5b';
+const official = {filing_uuid: FILING, filing_year: 2026, filing_period: 'third_quarter', filing_type_display: '3rd Quarter - Report', income: null, expenses: '190000.00',
+  client: {name: 'X INC.', general_description: null}, registrant: {name: 'X INC.', contact_telephone: 'private'}, foreign_entities: [],
+  lobbying_activities: [{general_issue_code: 'TRD', general_issue_code_display: 'Trade', description: 'H.R. 3193 <b>', government_entities: [{name: 'SENATE'}],
+    lobbyists: [{lobbyist: {first_name: 'A', last_name: 'B'}}]}]};
+
+test('full filing comes from lda.gov once, then from the cache, and carries no contact details', async () => {
+  const store = new Map(), urls = [], real = globalThis.fetch;
+  const env = {API_CACHE: {get: async k => JSON.parse(store.get(k) ?? 'null'), put: async (k, v) => { store.set(k, v); }}};
+  globalThis.fetch = async url => { urls.push(String(url)); return Response.json(official); };
+  try {
+    assert.equal((await handleLobbying(request('filings/..%2Fx'), env)).status, 400);
+    assert.equal(urls.length, 0);
+    for (let i = 0; i < 2; i++) {
+      const text = await (await handleLobbying(request('filings/' + FILING), env)).text();
+      assert.equal(JSON.parse(text).amount, 190000); assert.ok(!text.includes('private'));
+    }
+    assert.deepEqual(urls, [`https://lda.gov/api/v1/filings/${FILING}/`]);
+    store.clear();
+    for (const [upstream, status] of [[429, 503], [404, 404], [500, 502]]) {
+      globalThis.fetch = async () => new Response('x', {status: upstream});
+      assert.equal((await handleLobbying(request('filings/' + FILING), env)).status, status);
+    }
+    globalThis.fetch = async () => { throw Error('timeout'); };
+    assert.equal((await handleLobbying(request('filings/' + FILING), env)).status, 502);
+    assert.equal(store.size, 0, 'failures are not cached');
+  } finally { globalThis.fetch = real; }
+});
+
+test('a record opens with its confirmed bills, and without them if that read fails', async () => {
+  const read = fail => async (_env, table) => {
+    if (table === 'lobby_records') return [{record_id: 'lda:' + FILING, source: 'lda'}];
+    if (table === 'lobby_bill_filings') { if (fail) throw Error('x'); return [{bill_id: '119-hr-3193'}]; }
+    return table === 'bills' ? [{bill_id: '119-hr-3193', title: 'T'}] : [];
+  };
+  const bills = async fail => (await (await handleLobbying(request('records/lda:' + FILING), {}, read(fail))).json()).bills;
+  assert.equal((await bills(false))[0].title, 'T'); assert.deepEqual(await bills(true), []);
+});
+
+test('filing page escapes text and falls back to the stored summary', async () => {
+  const {slimFiling} = await import('../api.mjs');
+  const {filingMarkup, failedMarkup} = await import('../../../New for anti/policy-lobbying/filing.mjs');
+  const html = filingMarkup(slimFiling(official), [{bill_id: '119-hr-3193', title: 'T'}]);
+  assert.match(html, /19만 달러/); assert.match(html, /직접 로비/); assert.match(html, /무역 \(TRD\)/); assert.ok(!html.includes('3193 <b>'));
+  const failed = failedMarkup('응답 없음.', {record: {source_url: 'javascript:x'}, activities: [{issue_code: 'TAX', description: 'saved', government_entities: []}]});
+  assert.match(failed, /saved/); assert.match(failed, /다시 시도/); assert.ok(!failed.includes('javascript:'));
+});

@@ -65,7 +65,7 @@
             : impact ? `<span class="cm-pill cm-${impact}">${impactKo}</span>` : '';
         return `<li class="cm-news${edge ? ` cm-edge cm-edge-${esc(edge)}` : ''}">
             <div class="cm-top">${effect}<span class="cm-when">${esc(r.date || '날짜 미확인')}</span><span class="cm-country">${KIND[r.kind] || ''}</span></div>
-            ${link(r)}${r.summary_ko ? `<span class="cm-meta">${esc(r.summary_ko)}</span>` : ''}<span class="cm-meta">${esc(r.agency)}${r.unread ? ' · 원문 미확인' : ''}</span>${sitesHtml(r, iso)}</li>`;
+            ${link(r)}${r.summary_ko ? `<span class="cm-meta">${esc(r.summary_ko)}</span>` : ''}<span class="cm-meta">${esc(r.agency)}${r.unread ? ' · 원문 미확인' : ''}${r.topic ? ` · ${esc((d.topics || []).find((t) => t.id === r.topic)?.name_ko || '')}` : ''}</span>${sitesHtml(r, iso)}</li>`;
     }
     const listHtml = (d, rows, iso) => more(rows, SHOWN, (r) => rowHtml(d, r, iso), (x) => `<ul class="cm-newslist">${x}</ul>`);
 
@@ -90,14 +90,23 @@
             ${control ? `<details class="cm-more"><summary>조치 내용</summary><p class="cm-text">${esc(control.summary_ko)}</p><p class="cm-meta">${control.basis === 'reported' ? '보도 기준 · ' : ''}출처 ${link({ ...control, title: control.agency, title_ko: null })}</p></details>` : ''}
             ${news.length ? `<details class="cm-more"><summary>기사 ${news.length}건</summary><ul class="cm-events">${news.map(one).join('')}</ul></details>` : ''}</article>`;
     }
+    const LEVEL = { 3: ['핵심', 'cm-decrease'], 2: ['중요', 'cm-active'], 1: ['참고', ''] };
+    /** How much an issue matters to the goods on screen: { w: 1-3, why }, the highest where several are shown. */
+    function weigh(d, id, v) {
+        const t = (d.topics || []).find((x) => x.id === id);
+        const goods = goodsOf(d, v.key);
+        return Object.entries(t?.weights || {}).filter(([c]) => v.all || goods.has(c)).map(([, x]) => x).sort((a, b) => b.w - a.w)[0] || { w: 0, why: '' };
+    }
     function issuesHtml(d, rows, v) {
         const byEvent = new Map();
         for (const r of rows) if (r.event) byEvent.set(r.event, [...(byEvent.get(r.event) || []), r]);
-        const events = d.events.filter((e) => byEvent.has(e.id)); // already in order of importance
+        // The stored score counts any watched issue as one point; here it counts for what it means to these goods.
+        const rank = (e) => e.score + (e.topic ? weigh(d, e.topic, v).w - 1 : 0);
+        const events = d.events.filter((e) => byEvent.has(e.id)).map((e) => [rank(e), e]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
         const loose = rows.filter((r) => !byEvent.has(r.event));
         // Events rank by importance, so news not yet grouped would sink below them all: this week's comes first.
         const since = new Date(Date.parse(d.generated_at) - FRESH_DAYS * 864e5).toISOString().slice(0, 10);
-        const fresh = loose.filter((r) => r.date >= since);
+        const fresh = loose.filter((r) => r.date >= since).map((r) => [r.topic ? weigh(d, r.topic, v).w : 0, r]).sort((a, b) => b[0] - a[0] || b[1].date.localeCompare(a[1].date)).map((x) => x[1]);
         const rest = loose.filter((r) => r.date < since);
         return `${fresh.length ? `<p class="cm-head">새로 들어온 기사</p>${listHtml(d, fresh, v.iso)}${events.length ? '<p class="cm-head">사건별로 묶은 이슈</p>' : ''}` : ''}${events.length ? more(events, EVENTS_SHOWN, (e) => eventHtml(d, e, byEvent.get(e.id), v), (x) => x) : ''}
             ${rest.length ? `${events.length || fresh.length ? '<p class="cm-head">아직 묶지 않은 기사</p>' : ''}${listHtml(d, rest, v.iso)}` : ''}`;
@@ -109,11 +118,12 @@
         const since = new Date(Date.parse(d.generated_at) - TOPIC_DAYS * 864e5).toISOString().slice(0, 10);
         const all = (d.topics || []).filter((t) => (!v.iso || t.iso3.includes(v.iso)) && (v.all || t.commodities.some((c) => goods.has(c))))
             .map((t) => ({ ...t, rows: d.items.filter((r) => r.topic === t.id && r.kind !== 'control' && r.date >= since) }))
-            .sort((a, b) => b.rows.length - a.rows.length);
+            .map((t) => ({ ...t, level: weigh(d, t.id, v) }))
+            .sort((a, b) => !!b.rows.length - !!a.rows.length || b.level.w - a.level.w || b.rows.length - a.rows.length);
         if (!all.length) return '';
-        const one = (t) => `<details class="cm-more"><summary><b class="cm-name">${esc(t.name_ko)}</b> <span class="cm-basis">${esc([v.iso ? '' : t.iso3.slice(0, 3).map((c) => place(d, v, c)).join('·'), t.rows.length ? `${t.rows.length}건 · 최근 ${t.rows[0].date}` : '최근 기사 없음'].filter(Boolean).join(' · '))}</span></summary>
-            <p class="cm-meta">${esc(t.why_ko)}</p>${t.rows.length ? `<ul class="cm-events">${t.rows.slice(0, SHOWN).map((r) => `<li><span class="cm-when">${esc(r.date)}</span> ${link(r)} <span class="cm-basis">${esc(r.agency)}</span></li>`).join('')}</ul>` : ''}</details>`;
-        return `<div class="cm-card"><p class="section-title">${esc(v.who)} 챙겨 볼 이슈</p><p class="cm-meta">업계가 주로 보는 이슈와 최근 ${TOPIC_DAYS}일 기사입니다.</p>${more(all, TOPICS_SHOWN, one, (x) => x)}</div>`;
+        const one = (t) => `<details class="cm-more"><summary>${LEVEL[t.level.w] ? `<span class="cm-pill ${LEVEL[t.level.w][1]}">${LEVEL[t.level.w][0]}</span> ` : ''}<b class="cm-name">${esc(t.name_ko)}</b> <span class="cm-basis">${esc([v.iso ? '' : t.iso3.slice(0, 3).map((c) => place(d, v, c)).join('·'), t.rows.length ? `${t.rows.length}건 · 최근 ${t.rows[0].date}` : '최근 기사 없음'].filter(Boolean).join(' · '))}</span></summary>
+            <p class="cm-meta">${esc(t.why_ko)}${t.level.why ? ` 비중 근거: ${esc(t.level.why)}.` : ''}</p>${t.rows.length ? `<ul class="cm-events">${t.rows.slice(0, SHOWN).map((r) => `<li><span class="cm-when">${esc(r.date)}</span> ${link(r)} <span class="cm-basis">${esc(r.agency)}</span></li>`).join('')}</ul>` : ''}</details>`;
+        return `<div class="cm-card"><p class="section-title">${esc(v.who)} 챙겨 볼 이슈</p><p class="cm-meta">업계가 주로 보는 이슈와 최근 ${TOPIC_DAYS}일 기사입니다. 핵심·중요·참고는 이 품목 공급에 미치는 크기이며, 일부는 판단입니다.</p>${more(all, TOPICS_SHOWN, one, (x) => x)}</div>`;
     }
 
     /** v: { iso, key, kind: 'power' | 'port' | null, type, site: id | null, who, what, nameOf } */

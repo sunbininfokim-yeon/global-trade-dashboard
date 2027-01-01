@@ -42,6 +42,17 @@ test('watched issues stand first, with their recent news or a plain word that th
     assert.ok(!html.includes('남의 이슈'));
 });
 
+test('an issue weighs what it means to the commodity on screen', () => {
+    const w = (coal, oil) => ({ thermal_coal: { w: coal, why: '석탄 근거' }, oil: { w: oil, why: '원유 근거' } });
+    const topics = [{ id: 'a', iso3: ['CHL'], name_ko: '이슈 가', why_ko: '', commodities: ['thermal_coal', 'oil'], weights: w(1, 3) }, { id: 'b', iso3: ['CHL'], name_ko: '이슈 나', why_ko: '', commodities: ['thermal_coal', 'oil'], weights: w(3, 1) }];
+    const goods = ['thermal_coal', 'oil'];
+    const d = { ...doc([row({ topic: 'a', event: 'e1', title: 'A', commodities: goods }), row({ topic: 'b', event: 'e2', title: 'B', commodities: goods }), row({ title: 'Plain fresh', date: '2026-12-30', commodities: goods }), row({ title: 'Core fresh', date: '2026-12-28', topic: 'b', commodities: goods })],
+        [event({ id: 'e1', name_ko: '사건 가', topic: 'a', score: 5 }), event({ id: 'e2', name_ko: '사건 나', topic: 'b', score: 5 })]), topics };
+    const coal = A.panelHtml(view({}), d), oil = A.panelHtml(view({ key: 'oil' }), d);
+    assert.match(coal, /핵심<\/span> <b class="cm-name">이슈 나[\s\S]*석탄 근거[\s\S]*참고<\/span> <b class="cm-name">이슈 가[\s\S]*Core fresh[\s\S]*Plain fresh[\s\S]*사건 나[\s\S]*사건 가/);
+    assert.match(oil, /핵심<\/span> <b class="cm-name">이슈 가[\s\S]*사건 가[\s\S]*사건 나/);
+});
+
 test('kinds are kept apart; supply events open first and an empty pick falls back', () => {
     const d = doc([row({ type: 'price', title: 'Price row' }), row({ title: 'Issue row', impact: 'tighter' })]);
     const first = A.panelHtml(view({}), d);

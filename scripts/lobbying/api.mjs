@@ -11,6 +11,57 @@ const json = (body, status=200) => new Response(JSON.stringify(body), {
 const identity = value => /^[a-zA-Z0-9:_-]{1,200}$/.test(value || '');
 const bounded = (value, fallback, max) => Math.min(max, Math.max(0, Number.isSafeInteger(Number(value)) && value !== null ? Number(value) : fallback));
 
+const FILING_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const names = list => (Array.isArray(list) ? list : []);
+
+// Only what the detail page shows; the official page has the rest.
+export function slimFiling(row) {
+  const amount = row.expenses ?? row.income;
+  return {
+    filing_year: row.filing_year, period: row.filing_period, type: row.filing_type_display,
+    client: row.client?.name ?? null, client_about: row.client?.general_description ?? null, registrant: row.registrant?.name ?? null,
+    amount: amount == null || amount === '' ? null : Number(amount), in_house: row.expenses != null || row.client?.name === row.registrant?.name,
+    foreign_entities: names(row.foreign_entities).map(e => ({name: e.name, country: e.country ?? null})),
+    activities: names(row.lobbying_activities).map(a => ({
+      code: a.general_issue_code ?? null, issue: a.general_issue_code_display ?? null, description: a.description ?? '',
+      agencies: names(a.government_entities).map(g => g.name).filter(Boolean),
+      lobbyists: names(a.lobbyists).map(l => [l.lobbyist?.first_name, l.lobbyist?.last_name].filter(Boolean).join(' ')).filter(Boolean),
+    })),
+  };
+}
+
+// The full filing, read from lda.gov when someone opens it. A filing never
+// changes (amendments get a new id), so KV keeps it a week: lda.gov allows only
+// 15 anonymous requests a minute.
+async function officialFiling(env, id) {
+  const key = 'lobby:filing:v1:' + id;
+  const cached = await env.API_CACHE?.get(key, 'json').catch(() => null);
+  if (cached) return json(cached);
+  const headers = {Accept: 'application/json'};
+  if (env.LDA_API_KEY) headers.Authorization = 'Token ' + env.LDA_API_KEY;
+  let res;
+  try {
+    res = await fetch(`https://lda.gov/api/v1/filings/${id}/`, {headers, signal: AbortSignal.timeout(10000)});
+  } catch {
+    return json({error: '공식 사이트가 응답하지 않습니다.'}, 502);
+  }
+  if (res.status === 404) return json({error: '공식 사이트에서 이 신고서를 찾지 못했습니다.'}, 404);
+  if (res.status === 429) return json({error: '공식 사이트 요청 한도에 걸렸습니다. 1분쯤 뒤 다시 시도해 주세요.'}, 503);
+  if (!res.ok) return json({error: '공식 사이트가 응답하지 않습니다.'}, 502);
+  const row = await res.json().catch(() => null);
+  if (String(row?.filing_uuid).toLowerCase() !== id) return json({error: '공식 사이트의 응답을 읽지 못했습니다.'}, 502);
+  const filing = slimFiling(row);
+  await env.API_CACHE?.put(key, JSON.stringify(filing), {expirationTtl: 604800}).catch(() => {});
+  return json(filing);
+}
+
+// Bills named in a filing whose title was confirmed (lobby_bill_filings).
+async function filingBills(env, read, id) {
+  const links = await read(env, 'lobby_bill_filings', new URLSearchParams({record_id: `eq.${id}`, match: 'eq.verified', select: 'bill_id', limit: '100'}).toString());
+  const ids = links.map(l => l.bill_id).filter(identity);
+  return ids.length ? read(env, 'bills', new URLSearchParams({bill_id: `in.(${ids.join(',')})`, select: 'bill_id,title', order: 'bill_id', limit: '100'}).toString()) : [];
+}
+
 export async function handleLobbying(request, env, read, rpc, embedQuery) {
   if (request.method !== 'GET') return json({error:'Method not allowed'},405);
   const url = new URL(request.url), q = url.searchParams;
@@ -138,16 +189,22 @@ export async function handleLobbying(request, env, read, rpc, embedQuery) {
       return item ? json(item) : json({error:'사안을 찾을 수 없습니다.'},404);
     }
     if (path === 'coverage') return json(await rpc(env,'lobby_coverage',{}));
+    if (path.startsWith('filings/')) {
+      const id = path.slice(8).toLowerCase();
+      return FILING_ID.test(id) ? await officialFiling(env, id) : json({error:'Invalid filing ID'},400);
+    }
     if (path.startsWith('records/')) {
       const id=decodeURIComponent(path.slice(8));
       if (!identity(id)) return json({error:'Invalid record ID'},400);
       const filter=new URLSearchParams({record_id:`eq.${id}`,limit:'1'});
-      const [rows,activities,links]=await Promise.all([
+      const [rows,activities,links,bills]=await Promise.all([
         read(env,'lobby_records',new URLSearchParams({...Object.fromEntries(filter),select:`${SELECT},pages,body_sha256,text_error,filing_year:raw_payload->>filing_year,filing_period:raw_payload->>filing_period,income:raw_payload->>income,expenses:raw_payload->>expenses`}).toString()),
         read(env,'lobby_activities',new URLSearchParams({record_id:`eq.${id}`,select:'activity_id,grain,description,issue_code,government_entities,topics,evidence',limit:'200'}).toString()),
-        read(env,'lobby_policy_links',new URLSearchParams({record_id:`eq.${id}`,select:'target_type,target_id,raw_reference,resolution_status,evidence',limit:'200'}).toString())
+        read(env,'lobby_policy_links',new URLSearchParams({record_id:`eq.${id}`,select:'target_type,target_id,raw_reference,resolution_status,evidence',limit:'200'}).toString()),
+        // Extra: the page still opens without it.
+        id.startsWith('lda:') ? filingBills(env,read,id).catch(() => []) : []
       ]);
-      return rows[0] ? json({record:rows[0],activities,links}) : json({error:'아직 수집하지 않은 문서입니다.'},404);
+      return rows[0] ? json({record:rows[0],activities,links,bills}) : json({error:'아직 수집하지 않은 문서입니다.'},404);
     }
     if (path !== '' && path !== 'records') return json({error:'Unknown endpoint'},404);
     const filter=new URLSearchParams({select:SELECT,kind:'eq.document',order:'source_date.desc.nullslast,record_id.asc'});
