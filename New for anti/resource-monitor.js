@@ -37,20 +37,23 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
-    let CC, study, fields, links, loadingStudy;
+    let CC, study, fields, links, EP, loadingStudy;
     // The study maps share one interface; at most one is open.
     const atlas = () => [study, fields, links].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
-        import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=14'),
-        import('./resource-monitor-fields.js?v=9'),
-        import('./resource-monitor-links.js?v=1')
+        import('./resource-monitor-study.js?v=8'),
+        import('./resource-monitor-ccus.js?v=15'),
+        import('./resource-monitor-fields.js?v=10'),
+        import('./resource-monitor-links.js?v=2'),
+        import('./resource-monitor-ep.js?v=1')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
         fields = window.ResourceFields;
         links = window.ResourceLinks;
-        return CC.load();
+        EP = window.ResourceEP;
+        // A field's page names the CO₂ projects on it; the page stands without them.
+        return Promise.all([CC.load(), links.load().catch((e) => console.error('[CO2 links]', e))]);
     }).catch(error => {
         loadingStudy = null;
         console.error('[Resource monitor] CCUS', error);
@@ -82,11 +85,15 @@
             ['제철', [{ c: 'steel', l: '제철소' }]]] },
         { key: 'port', label: '항만', items: [{ c: 'coal', v: 'weather', l: '주요 항만 현황' }, ...[['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'ports', s, l: S.SEG[s] })), { c: 'coal', v: 'container', l: '컨테이너' }],
             note: '구리·니켈·알루미늄은 어느 항만에서 싣는지 공개된 자료가 없어 뺐습니다. 수출 상대국은 광산 메뉴에서 나라를 고른 뒤 수출 탭에 있습니다.' },
-        { key: 'potential', label: '유망 지역', rows: [['에너지', [['oil', '석유'], ['gas', '가스'], ['coal', '석탄']]],
+        { key: 'potential', label: '유망 지역', rows: [['에너지', [['coal', '석탄']]],
             ['금속', [['copper', '구리'], ['nickel', '니켈'], ['cobalt', '코발트'], ['lithium', '리튬'], ['rare_earths', '희토류'], ['graphite', '흑연'], ['zinc', '아연'], ['lead', '납'], ['tin', '주석'], ['gold', '금'], ['platinum', '백금']]],
             ['광석', [['iron_ore', '철광석'], ['bauxite', '보크사이트'], ['manganese', '망간'], ['potash', '칼륨']]]]
-            .map(([l, list]) => [l, list.map(([c, k]) => ({ c, v: 'potential', l: k }))]) },
+            .map(([l, list]) => [l, list.map(([c, k]) => ({ c, v: 'potential', l: k }))]),
+            note: '석유와 가스는 아래 유·가스전 E&amp;P의 첫 단계에 있습니다.' },
         { key: 'risk', label: '수급 위험', items: [['oil', 'crude'], ['oil', 'products'], ['gas', 'lng'], ['gas', 'lpg'], ['coal', 'coal'], ['iron_ore', 'iron_ore'], ['bauxite', 'bauxite']].map(([c, s]) => ({ c, v: 'risk', s, l: S.SEG[s] })) },
+        // Two axes: a field from assessment to production, and where captured CO₂ goes.
+        { key: 'ep', label: '유·가스전 E&amp;P', wide: true, items: [['oil', '석유'], ['gas', '가스']].map(([c, l]) => ({ c, v: 'potential', l })) },
+        { key: 'ccus', label: 'CCUS', wide: true, items: [] },
     ];
     const itemsOf = (m) => m.items || m.rows.flatMap(([, list]) => list);
     const itemId = (x) => [x.v || '', x.c, x.t || '', x.s || ''].join(':');
@@ -590,7 +597,7 @@
         const h = ui.host;
         const shares = importsOn() ? S.originShares(ui.iso, importSegNow()) : null;
         const fill = ui.iso ? null : viewFill();
-        const key = [ui.commodity, ui.iso, ui.allInCountry, ui.worldType, ui.view, ui.riskSeg, ui.tab, shares ? importSegNow() : '', JSON.stringify(S.state()), S.ready(), Z.on(), ui.viewReady].join('|');
+        const key = [ui.commodity, ui.iso, ui.allInCountry, ui.worldType, ui.view, ui.riskSeg, ui.tab, shares ? importSegNow() : '', JSON.stringify(S.state()), S.ready(), Z.on(), ui.viewReady, !!atlas()].join('|');
         const out = [
             ...h.worldBaseLayers({ id: 'resource-monitor' }),
             new h.GeoJsonLayer({
@@ -605,6 +612,7 @@
                 lineWidthMinPixels: 1,
                 getFillColor: (f) => {
                     const iso = h.resolveIso3(f);
+                    if (atlas()) return [30, 41, 59, 255]; // the study maps' own points carry the colour
                     if (shares && iso !== ui.iso) return shares.has(iso) ? S.colour(shares.get(iso)) : [2, 6, 23, 150];
                     if (ui.iso) return iso === ui.iso ? [15, 23, 42, 60] : [2, 6, 23, 150];
                     return fill(iso);
@@ -618,6 +626,14 @@
                 updateTriggers: { getFillColor: [key], getLineColor: [key], getLineWidth: [key] },
             }),
         ];
+        if (atlas() && atlas() === links && links.current()) {
+            // Close up, a country is one flat colour: state lines and names say where this is.
+            const { iso } = links.current();
+            const again = () => { if (ui.host.isActive() && atlas() === links) ui.host.updateLayers(layers()); };
+            const lines = R.layers(h, { iso, onReady: again }).filter((l) => l.id === 'resource-monitor-province-lines');
+            const region = (pos) => { const f = (R.features(iso) || []).find((x) => R.contains(x.geometry, ...pos)); return f ? R.label(f.properties) || f.properties.name : ''; };
+            return [...out, ...lines, links.layer(h, (pos) => region(pos) || nameOf(iso))];
+        }
         if (atlas()) return [...out, atlas().layer(h)];
         if (regionsOn()) out.push(G.layer(h, ui.iso, regionGroups(), ui.facilityId && !ui.region ? '-' : ui.region));
         if (provincesOn()) out.push(...R.layers(h, { iso: ui.iso, onReady: provincesReady }));
@@ -628,7 +644,7 @@
             const base = W.layers(h, { iso: ui.iso, commodity: 'all', id: ui.powerId, hover: ui.hoverId });
             return [...out, ...(Z.on() ? [...base.map((l) => l.clone({ opacity: 0.22 })), Z.layer(h, W.drawnPlants(ui.iso, 'all').map((p) => ({ id: p.id, at: [p.lon, p.lat] })))] : base)];
         }
-        if (ui.view === 'potential') return [...out, ...V.layers(h, { commodity: ui.commodity, iso: ui.iso, id: ui.zoneId })];
+        if (ui.view === 'potential') return [...out, ...V.layers(h, { commodity: ui.commodity, iso: ui.iso, id: ui.zoneId }), ...(EP && ui.zoneId && oilGasZone() ? EP.zoneLayers(h, V.find(ui.commodity, ui.zoneId)) : [])];
         if (ui.view === 'pipes' || importsOn()) return out;
         if (ui.iso) {
             const list = facilitiesFor(ui.iso);
@@ -747,19 +763,24 @@
     // ---- panel: shared pieces -------------------------------------------
     const activeItem = () => MENU.flatMap(itemsOf).find((x) => (x.v || 'facilities') === ui.view && (['risk', 'ports'].includes(x.v) ? x.s === ui.riskSeg : x.v === 'pipes' || x.v === 'power' || (x.c === ui.commodity && (x.t || null) === ui.plantType)))
         || MENU.flatMap(itemsOf).find((x) => !x.v && x.c === ui.commodity);
-    const sectionNow = () => MENU.find((m) => itemsOf(m).includes(activeItem()));
+    const atlasSection = () => (!atlas() ? null : atlas() === fields ? 'ep' : atlas() === links ? 'ccus' : study.side());
+    const sectionNow = () => (atlas() ? MENU.find((m) => m.key === atlasSection()) : MENU.find((m) => itemsOf(m).includes(activeItem())));
+    const axisHtml = (m, chips) => {
+        if (m.key === 'ccus') return EP.ccusNav(atlas() === links ? 'joined' : study.ccusPart());
+        const step = !atlas() ? 1 : atlas() === study ? 2 : atlas() === fields ? (fields.stage() === 'discovered' ? 3 : 4) : 1;
+        return `${EP ? EP.flow(step) : ''}${step === 1 ? `<div class="ec-filters rm-chips">${chips}</div>` : ''}`;
+    };
     const menuHtml = () => {
         const on = activeItem();
         const m = sectionNow();
         const chip = (x) => `<button type="button" class="ec-filter${x === on ? ' is-on' : ''}" data-rm-menu="${itemId(x)}" aria-pressed="${x === on}">${x.l}</button>`;
         return `
             <div class="rm-menu" role="tablist" aria-label="분류">
-                ${MENU.map((x) => `<button type="button" role="tab" class="${x === m ? 'is-on' : ''}" aria-selected="${x === m}" data-rm-group="${x.key}">${x.label}</button>`).join('')}
+                ${MENU.map((x) => `<button type="button" role="tab" class="${x === m ? 'is-on' : ''}${x.wide ? ' is-wide' : ''}" aria-selected="${x === m}" data-rm-group="${x.key}">${x.label}</button>`).join('')}
             </div>
-            ${m.rows ? m.rows.map(([label, list]) => `<div class="ec-filters rm-chips rm-menu-row"><span class="rm-chip-l">${label}</span>${list.map(chip).join('')}</div>`).join('')
+            ${['ep', 'ccus'].includes(m.key) ? axisHtml(m, m.items.map(chip).join('')) : m.rows ? m.rows.map(([label, list]) => `<div class="ec-filters rm-chips rm-menu-row"><span class="rm-chip-l">${label}</span>${list.map(chip).join('')}</div>`).join('')
         : `<div class="ec-filters rm-chips">${m.items.map(chip).join('')}</div>`}
             ${m.note && !['weather', 'container'].includes(ui.view) ? `<p class="rm-small rm-dim">${m.note}</p>` : ''}
-            ${CC?.menuHtml() || ''}
             ${ui.view === 'pipes' ? `<div class="ec-filters rm-types"><span class="rm-chip-l">연료</span>${[['oil_gas', '전체'], ['oil', '원유'], ['gas', '가스']].map(([c, l]) => `<button type="button" class="ec-filter${c === ui.commodity ? ' is-on' : ''}" data-rm-menu="pipes:${c}::">${l}</button>`).join('')}</div>` : ''}`;
     };
     const choose = (id) => {
@@ -855,6 +876,7 @@
         if (kind === 'port') { selectCountry(iso).then(() => { if (ui.iso === iso) selectPort(id); }); return; }
         openWorldPoint([id, '', iso]);
     };
+    const oilGasZone = () => ui.view === 'potential' && ['oil', 'gas'].includes(ui.commodity);
     const worldHtml = () => {
         if (ui.view === 'pipes') return `${menuHtml()}${P.worldHtml(ui.commodity, true, true)}`;
         if (ui.view === 'power') return `${menuHtml()}${sancHtml()}${W.worldHtml(nameOf)}`;
@@ -870,7 +892,7 @@
             return menuHtml() + C.listHtml(nameOf);
         }
         if (ui.view === 'ports') return `${menuHtml()}${portsWorldHtml()}`;
-        if (ui.view === 'potential') return `${menuHtml()}${V.listHtml(ui.commodity, null, nameOf, ui.listLimit)}`;
+        if (ui.view === 'potential') return `${menuHtml()}${V.listHtml(ui.commodity, null, nameOf, ui.listLimit)}${oilGasZone() ? CC?.menuHtml() || '' : ''}`;
         if (ui.view === 'risk') return `${menuHtml()}${S.worldHtml(ui.riskSeg, nameOf)}`;
         const rows = Object.keys(index || {})
             .map((iso) => ({ iso, ...coverage(iso) }))
@@ -1393,6 +1415,7 @@
                 ${f.update ? U.facilityHtml(f.update) : ''}
                 ${U.factsHtml(f)}
                 ${CC?.siteHtml(f.id) || ''}
+                ${EP && f.facility_type === 'oil_gas_field' ? EP.fieldHtml(f.id, [f.location?.lon, f.location?.lat]) : ''}
                 ${Z.siteHtml(f.id)}
                 ${F.policyHtml(f.country_iso3, f.commodities || [], nameOf)}
                 ${refinery || metrics.some((m) => m.kind === 'capacity') ? section('capacity', refinery ? '원유 처리용량' : '생산 용량', '처리용량을 확보하지 못했습니다(0이 아님).', `<p class="rm-small rm-dim">설비 용량이며 실제 생산량이나 처리량이 아닙니다.${refinery ? ' 표시 연도의 값에 이전 연도 자료가 쓰였을 수 있습니다.' : ''}${metrics.some((m) => m.kind === 'capacity' && Number(m.value) === 0) ? ' 0은 출처가 적은 값이며 자료 미확보가 아닙니다.' : ''}</p>`) : ''}
@@ -1431,6 +1454,7 @@
             el.innerHTML = ui.iso ? '' : S.legendHtml(`${S.SEG[ui.riskSeg]} 수입 중 영향받는 비중`).replace(/<\/div>\s*$/, '<span><i class="rm-dot rm-dot-port"></i>해협(빨강 = 통항 감소)</span><span><i class="rm-sw" style="background:rgb(251,146,60)"></i>영향받는 항로(추정)</span></div>');
         } else if (ui.view === 'potential') {
             el.innerHTML = V.legendHtml(ui.commodity);
+            if (EP && ui.zoneId && oilGasZone()) el.innerHTML = el.innerHTML.replace(/<\/div>\s*$/, `${EP.zoneLegend}</div>`);
         } else if (ui.view === 'pipes') {
             el.innerHTML = `<div class="rm-leg">${P.legendHtml(ui.commodity)}</div>`;
         } else if (ui.view === 'weather') {
@@ -1479,9 +1503,9 @@
         const rail = railOn() && ui.railKey ? T.find(ui.railKey) : null;
         const zone = ui.view === 'potential' && ui.zoneId ? V.find(ui.commodity, ui.zoneId) : null;
         if (atlas()) {
-            html = atlas().panel();
+            html = `${menuHtml()}${atlas().panel()}${CC.menuHtml()}`;
         } else if (zone) {
-            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${V.detailHtml(zone, ui.commodity, nameOf)}`;
+            html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${ui.iso ? esc(nameOf(ui.iso)) : '세계'} 목록</button></div>${EP && oilGasZone() ? V.detailHtml(zone, ui.commodity, nameOf).replace('<p class="rm-small rm-dim">출처 ', (x) => EP.zoneHtml(zone) + x) : V.detailHtml(zone, ui.commodity, nameOf)}`;
         } else if (rail) {
             html = `<div class="rm-head"><button type="button" class="ec-back" data-rm-close>← ${esc(nameOf(ui.iso))} 목록</button></div>${T.detailHtml(rail)}`;
         } else if (pipe) {
@@ -1660,6 +1684,8 @@
     const leaveStudy = () => { study?.toggle(false); fields?.toggle(false); links?.toggle(false); };
     const openAtlas = (which) => {
         leaveStudy();
+        // These maps are of the world and of oil and gas, whatever was open before.
+        Object.assign(ui, { commodity: 'oil_gas', view: 'facilities', plantType: null, worldType: null, iso: null, facilityId: null, wellId: null, portId: null, pipeKey: null, powerId: null, zoneId: null, railKey: null });
         which.toggle(true);
         redraw();
         ui.host.fitBounds(which.bounds());
@@ -1668,8 +1694,7 @@
         try { if (!links.ready()) await links.load(); } catch (e) { console.error('[CO2 links]', e); button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
         if (ui.host.isActive()) openAtlas(links);
     };
-    const openFields = async (button) => {
-        const iso = button.dataset.fieldOpen || 'NOR';
+    const openFields = async (button, iso = button.dataset.fieldOpen || 'NOR', stage = fields.active() && fields.stage() === 'discovered' ? 'discovered' : null) => {
         if (!fields.ready(iso)) {
             const [rows, register] = await Promise.all([loadShard(iso), fields.load(iso)]);
             if (!ui.host.isActive()) return;
@@ -1677,7 +1702,25 @@
             fields.install(rows, CC.areas(), register, iso);
         }
         fields.open(iso);
+        if (stage) fields.setStage(stage);
         openAtlas(fields);
+    };
+    /** The E&P steps: assessed areas, wells, discoveries, production. */
+    const openStep = async (step, button) => {
+        await loadStudy();
+        if (!CC?.ready() || !ui.host.isActive()) return;
+        if (step === 2) { study.focus('ALL', 'ep'); openAtlas(study); return; }
+        if (step > 2) { openFields(button, fields.country(), step === 3 ? 'discovered' : 'operating'); return; }
+        ui.iso = null;
+        setCommodity('oil', { view: 'potential' });
+        ui.host.resetView();
+    };
+    const openCcus = async (part, button) => {
+        await loadStudy();
+        if (!CC?.ready() || !ui.host.isActive()) return;
+        if (part === 'joined') { links.unpick(); links.setKind('all'); openLinks(button); return; }
+        study.focusUse(part);
+        openAtlas(study);
     };
     const selectCountry = async (iso) => {
         leaveStudy();
@@ -1817,6 +1860,7 @@
         const f = V.find(ui.commodity, id);
         if (!f) return;
         ui.zoneId = id;
+        if (oilGasZone() && !D.ready('oil_gas')) D.load('oil_gas').then(() => { if (ui.host.isActive() && ui.zoneId === id) { ui.keepScroll = true; redraw(); } });
         redraw();
         ui.host.fitBounds(V.bounds(f));
     };
@@ -1866,16 +1910,33 @@
             return;
         }
         if (t.hasAttribute('data-area-open')) {
-            if (t.dataset.areaOpen === 'CCU') study.focusUse();
-            else if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
+            if (t.dataset.areaOpen) study.focus(t.dataset.areaOpen, 'ep');
             else study.focus('USA', 'all', 'epa-1013810');
             openAtlas(study);
+            return;
+        }
+        if (t.dataset.epStep) { openStep(Number(t.dataset.epStep), t); return; }
+        if (t.dataset.ccusOpen) { openCcus(t.dataset.ccusOpen, t); return; }
+        if (t.dataset.epSite) { setCommodity('oil_gas'); openWorldPoint([t.dataset.epSite, '', t.dataset.epIso]); return; }
+        if (t.dataset.epAround) {
+            const again = () => { if (ui.host.isActive()) { ui.keepScroll = true; renderPanel(); } };
+            EP.findZones(t.dataset.epAround, ...t.dataset.epPos.split(',').map(Number)).then(again);
+            again();
+            return;
+        }
+        if (t.dataset.epZone) {
+            const { epZone, epFuel } = t.dataset;
+            V.choose(epFuel, 'est');
+            ui.iso = null;
+            setCommodity(epFuel, { view: 'potential' });
+            V.load(epFuel).then(() => { if (ui.host.isActive() && ui.view === 'potential') selectZone(epZone); });
             return;
         }
         if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
         if (t.hasAttribute('data-link-open')) { openLinks(t); return; }
         if (t.dataset.linkKind) { links.setKind(t.dataset.linkKind); redraw(); ui.host.fitBounds(links.bounds()); return; }
         if (t.dataset.linkPick || t.hasAttribute('data-link-list')) {
+            if (!links.active()) openAtlas(links); // opening clears the choice, so choose after it
             if (t.dataset.linkPick) links.pick(t.dataset.linkPick); else links.unpick();
             redraw();
             ui.host.fitBounds(links.bounds());
@@ -1919,7 +1980,7 @@
             return;
         }
         if (t.dataset.areaPick) {
-            if (!study.active()) { leaveStudy(); study.focus('NOR', 'ep'); study.toggle(true); }
+            if (!study.active()) { study.focus('ALL', 'ep'); openAtlas(study); }
             study.pick(t.dataset.areaPick);
             redraw();
             const point = study.current();
@@ -1935,7 +1996,10 @@
             openWorldPoint([id, site.name, site.iso]);
         } else if (t.dataset.rmGroup) {
             const m = MENU.find((x) => x.key === t.dataset.rmGroup);
-            if (m && (m !== sectionNow() || m.key === 'port')) choose(itemId(itemsOf(m)[0]));
+            const was = atlas();
+            if (m?.key === 'ep') openStep(1, t);
+            else if (m?.key === 'ccus') openCcus('joined', t);
+            else if (m && (m !== sectionNow() || m.key === 'port')) { choose(itemId(itemsOf(m)[0])); if (was && !ui.iso) ui.host.resetView(); }
         } else if (t.dataset.rmMenu) choose(t.dataset.rmMenu);
         else if (t.dataset.rmZone) selectZone(t.dataset.rmZone);
         else if (t.dataset.rmPotkind) { V.choose(ui.commodity, t.dataset.rmPotkind); ui.listLimit = PAGE; ui.keepScroll = true; redraw(); openTab(); if (!ui.iso) framePotential(); }
@@ -2209,6 +2273,8 @@
             redraw();
             return;
         }
+        if (info.layer?.id === 'rm-zone-fields') { const r = info.object; setCommodity('oil_gas'); openWorldPoint([r[0], '', r[2]]); return; }
+        if (info.layer?.id === 'rm-zone-wells') { study.focus('ALL', 'ep'); study.pick(info.object.id); openAtlas(study); ui.host.panTo(...info.object.pos, 7); return; }
         if (V.areaOf(info)) { selectZone(V.areaOf(info).id); return; }
         const iso = ui.host.resolveIso3(info.object);
         if (!iso || iso === ui.iso) return;
@@ -2233,6 +2299,7 @@
                 <div class="tooltip-stat"><span>수도(${esc(d.cap.name)})에 임시 표시</span><span>실제 위치 아님</span></div>`);
             return;
         }
+        if (info.layer?.id.startsWith('rm-zone-')) { h.showTooltip(info, EP.zoneTip(info.object)); return; }
         if (D.pointOf(info)) { h.showTooltip(info, D.tooltip(D.pointOf(info), { power: ui.view === 'power', typeKo, nameOf })); return; }
         if (D.straitOf(info)) { const d = D.straitOf(info); h.showTooltip(info, `<div class="tooltip-title">${esc(S.STRAITS[d.id])}</div><div class="tooltip-stat"><span>${d.slow ? '최근 통항이 평소보다 적음' : '누르면 이 해협을 지나는 항로'}</span></div>`); return; }
         if (P.routeOf(info)) { h.showTooltip(info, P.tooltip(info)); return; }

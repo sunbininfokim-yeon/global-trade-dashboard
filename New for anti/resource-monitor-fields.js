@@ -346,6 +346,7 @@
             ${metricTable(f, 'reserves', '매장량 · 자원량', '매장량을 확보하지 못했습니다(0이 아님).')}
             ${f.metrics.length ? '<p class="rm-small rm-dim">0은 출처가 적은 값입니다. 생산량과 매장량은 기준 연도가 달라 나눠서 남은 기간을 계산할 수 없습니다. 조건부 자원량은 개발이 확정되지 않아 매장량과 다릅니다.</p>' : ''}`}
             ${overlay}
+            ${window.ResourceEP?.fieldHtml(f.id, [f.location.lon, f.location.lat]) || ''}
             ${drilled.length ? `<h4>2026년 시추</h4>${drilled.map((w) => `<button type="button" class="rm-link" data-area-pick="${esc(w.id)}">${esc(w.name)} · ${esc(w.reason)}</button>`).join('')}` : ''}
             ${own.length ? `<details class="rm-refs"><summary>지분 보유 ${own.length}곳</summary>${own.map((o) => `<div class="rm-kv"><span>${esc(o.name)}</span><span>${o.share_pct == null ? '미확인' : `${num(o.share_pct)}%`}</span></div>`).join('')}</details>` : ''}
             ${f.extra ? '' : `<p><button type="button" class="rm-link" data-field-site="${esc(f.id)}">시설 상세 보기 →</button></p>`}</section>`;
@@ -478,7 +479,7 @@
         const about = off ? offAbout() : register ? `<details class="rm-refs"><summary>자료 연결 상태</summary>
             <p class="rm-small">${GEM}의 전통형 ${listed.length}곳 중 ${listed.filter((r) => r.reg).length}곳을 해양청 기록과 이름 또는 발견 시추공 번호로 연결했습니다. 연결하지 못한 곳: ${rows.filter((r) => !r.reg).map((r) => `<button type="button" class="rm-link" data-field-pick="${esc(r.id)}">${esc(r.label)}</button>`).join(', ') || '없음'}.</p>
             <p class="rm-small">${GEM}에 없는 ${only.length}곳은 해양청 자료만으로 더했습니다(${Object.entries(STAGES).map(([k, [l]]) => [l, only.filter((r) => r.stage === k).length]).filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(', ')}). 이미 생산이 끝난 곳이 많습니다.</p></details>` : '<p class="rm-small">해양청 자료를 불러오지 못해 Global Energy Monitor 값만 표시합니다.</p>';
-        return `<button type="button" data-area-back class="ec-back">← 자원 모니터</button><h3>${COUNTRIES[iso].title}</h3>
+        return `<h3>${COUNTRIES[iso].title}</h3>
             <div class="rm-field-pickers">
             <div class="rm-field-seg" role="group" aria-label="나라">${Object.entries(COUNTRIES).map(([k, c]) => `<button type="button" class="ec-filter" data-field-open="${k}" aria-pressed="${k === iso}">${c.name}</button>`).join('')}</div>
             ${settings.length > 2 ? `<div class="rm-field-seg" role="group" aria-label="육상과 해상">${settings.map((w) => `<button type="button" class="ec-filter" data-field-where="${w}" aria-pressed="${w === where}">${WHERE[w]} ${rows.filter((r) => w === 'all' || r.location.setting === w).length}</button>`).join('')}</div>` : ''}
@@ -504,7 +505,7 @@
     const change = (t) => { if (!t.matches('[data-field-sort]')) return false; sort = t.value; limit = PAGE; return true; };
     window.ResourceFields = {
         load, install, open, country: () => iso, countries: Object.keys(COUNTRIES), ready: (country = 'NOR') => !!sets[country], active: () => active, toggle: (v) => { active = v; if (!v) picked = ''; },
-        basisLabel: (b) => BASIS[b], bounds, panel, legend, layer, change, current, pick, setStage, setWhere, setKind, more, unpick: () => { picked = ''; },
+        basisLabel: (b) => BASIS[b], bounds, panel, legend, layer, change, current, pick, setStage, stage: () => stage, setWhere, setKind, more, unpick: () => { picked = ''; },
         tooltip: (f) => `<div class="tooltip-title">${esc(f.label)}</div><div class="tooltip-stat"><span>${STAGES[f.stage][0]}</span><span>${foundIn(f) ? `발견 ${foundIn(f)}년` : '발견 연도 미확인'}</span></div>`,
     };
 })();

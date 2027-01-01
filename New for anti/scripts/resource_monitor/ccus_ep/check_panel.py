@@ -15,7 +15,7 @@ def route(req):
     name = urlparse(req.request.url).path.lstrip('/')
     if not name:
         req.fulfill(content_type='text/html', body='<div id="resource-monitor-content"></div><div id="resource-monitor-legend"></div>')
-    elif name in ('energy-carbon.html','energy-carbon.js','resource-monitor-study.js','resource-monitor-fields.js','policy-ccus.html','resource-monitor-ccus.js'):
+    elif name in ('energy-carbon.html','energy-carbon.js','resource-monitor-study.js','resource-monitor-fields.js','resource-monitor-links.js','resource-monitor-ep.js','policy-ccus.html','resource-monitor-ccus.js'):
         req.fulfill(path=app/name)
     elif re.fullmatch(r'public/data/[\w./-]+\.json', name) and '..' not in name:
         if (app/name).is_file():
@@ -24,6 +24,13 @@ def route(req):
         req.fulfill(content_type='application/json', body=data.stdout, status=404 if data.returncode else 200)
     else:
         req.abort()
+
+
+def open_map(p):
+    """CCUS > Petra Nova > its West Ranch record: the study map, on the United States."""
+    p.click('[data-rm-group="ccus"]')
+    p.click('.rm-links [data-link-pick="petra-nova"]')
+    p.click('[data-link-area]')
 
 
 with sync_playwright() as pw:
@@ -42,17 +49,17 @@ with sync_playwright() as pw:
           {get:(obj,key)=>obj[key]||function(){}});
         await ResourceMonitor.mount(stub);
     }""")
-    p.wait_for_selector('[data-area-open]')
+    p.wait_for_selector('[data-rm-group="ccus"]')
+    open_map(p)
     assert p.locator('a[href="/policy-ccus.html"]').count()==1
     assert p.locator('a[href="/energy-carbon.html"]').count()==1
-    p.click('[data-area-open]')
     assert '359,839.7' in p.inner_text('.rm-study-detail')
     p.select_option('[data-area-filter="country"]','KOR')
     p.select_option('[data-area-filter="selected"]','asia-hadong')
     p.click('.rm-study-detail [data-rm-study]')
     p.wait_for_function("()=>ResourceMonitor.state().powerId==='gcpt:L100000103485' && document.querySelector('section.rm-ccus')")
     p.evaluate("()=>ResourceMonitor.selectCountry(null)")
-    p.click('[data-area-open]')
+    open_map(p)
     p.select_option('[data-area-filter="country"]','NOR')
     p.select_option('[data-area-filter="stage"]','dry')
     assert '건공' in p.inner_text('.rm-study-detail')
@@ -61,9 +68,8 @@ with sync_playwright() as pw:
     p.evaluate("()=>ResourceMonitor.selectCountry('SAU')")
     assert not p.locator('.rm-study-choices').count(), 'opening a country leaves the study map'
     p.evaluate("()=>ResourceMonitor.selectCountry(null)")
-    p.click('[data-area-open]')
-    p.click('[data-area-back]')
     for fid, site in sites.items():
+        open_map(p)
         p.wait_for_selector('button[data-rm-study]',state='attached')
         p.evaluate("""id=>document.querySelector('[data-rm-study="'+id+'"]').click()""", fid)
         p.wait_for_function("""id=>{
