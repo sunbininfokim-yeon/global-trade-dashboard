@@ -14,6 +14,15 @@ def load_issues(path: Path = CONFIG) -> List[Dict[str, Any]]:
     return [{**t, "pattern": re.compile(t["match"], re.I)} for t in topics]
 
 
+def goods_for(topic: Optional[Dict[str, Any]], title: str) -> List[str]:
+    """Commodities for a headline that names none: all of the issue's, or those its words point to."""
+    if not topic:
+        return []
+    if "goods_by" not in topic:
+        return list(topic["commodities"])
+    return [g for words, goods in topic["goods_by"].items() if re.search(words, title or "", re.I) for g in goods]
+
+
 def issue_for(title: str, countries: Sequence[str], commodities: Sequence[str], topics: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """The first watched issue a headline is about: its words, its country, and a shared commodity if it names any."""
     for t in topics:
