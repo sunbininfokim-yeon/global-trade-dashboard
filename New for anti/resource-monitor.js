@@ -37,17 +37,19 @@
     const V = window.ResourceMonitorPotential;
     const N = window.ResourceMonitorNews;
     const F = window.ResourceMonitorFacilityNews;
-    let CC, study, fields, loadingStudy;
-    // The two study maps share one interface; at most one is open.
-    const atlas = () => [study, fields].find((m) => m?.active());
+    let CC, study, fields, links, loadingStudy;
+    // The study maps share one interface; at most one is open.
+    const atlas = () => [study, fields, links].find((m) => m?.active());
     const loadStudy = () => loadingStudy ||= Promise.all([
         import('./resource-monitor-study.js?v=7'),
-        import('./resource-monitor-ccus.js?v=13'),
-        import('./resource-monitor-fields.js?v=9')
+        import('./resource-monitor-ccus.js?v=14'),
+        import('./resource-monitor-fields.js?v=9'),
+        import('./resource-monitor-links.js?v=1')
     ]).then(() => {
         study = window.ResourceStudy;
         CC = window.ResourceMonitorCCUS;
         fields = window.ResourceFields;
+        links = window.ResourceLinks;
         return CC.load();
     }).catch(error => {
         loadingStudy = null;
@@ -1636,12 +1638,16 @@
     const loadingSets = new Set();
 
     // Opening anything else (a menu, a country, a site from the news pane) leaves the study map.
-    const leaveStudy = () => { study?.toggle(false); fields?.toggle(false); };
+    const leaveStudy = () => { study?.toggle(false); fields?.toggle(false); links?.toggle(false); };
     const openAtlas = (which) => {
         leaveStudy();
         which.toggle(true);
         redraw();
         ui.host.fitBounds(which.bounds());
+    };
+    const openLinks = async (button) => {
+        try { if (!links.ready()) await links.load(); } catch (e) { console.error('[CO2 links]', e); button.textContent = '불러오지 못했습니다. 다시 누르세요'; return; }
+        if (ui.host.isActive()) openAtlas(links);
     };
     const openFields = async (button) => {
         const iso = button.dataset.fieldOpen || 'NOR';
@@ -1831,6 +1837,27 @@
             return;
         }
         if (t.dataset.areaUse) { study.setUse(t.dataset.areaUse); redraw(); ui.host.fitBounds(study.bounds()); return; }
+        if (t.hasAttribute('data-link-open')) { openLinks(t); return; }
+        if (t.dataset.linkKind) { links.setKind(t.dataset.linkKind); redraw(); ui.host.fitBounds(links.bounds()); return; }
+        if (t.dataset.linkPick || t.hasAttribute('data-link-list')) {
+            if (t.dataset.linkPick) links.pick(t.dataset.linkPick); else links.unpick();
+            redraw();
+            ui.host.fitBounds(links.bounds());
+            return;
+        }
+        if (t.dataset.linkArea) {
+            study.focus(t.dataset.linkIso, 'ccus', t.dataset.linkArea);
+            openAtlas(study);
+            return;
+        }
+        if (t.dataset.linkSite) {
+            const id = t.dataset.linkSite;
+            const power = /^g[oc][gp]pt:/.test(id) || id.startsWith('gcpt:');
+            if (id.startsWith('ct:')) setCommodity('oil', { type: 'oil_refinery' });
+            else setCommodity('oil_gas', { view: power ? 'power' : 'facilities' });
+            openWorldPoint([id, '', t.dataset.linkIso]);
+            return;
+        }
         if (t.hasAttribute('data-field-open')) { openFields(t); return; }
         if (t.dataset.fieldStage) { fields.setStage(t.dataset.fieldStage); redraw(); ui.host.fitBounds(fields.bounds()); return; }
         if (t.dataset.fieldKind) { fields.setKind(t.dataset.fieldKind); redraw(); ui.host.fitBounds(fields.bounds()); return; }
