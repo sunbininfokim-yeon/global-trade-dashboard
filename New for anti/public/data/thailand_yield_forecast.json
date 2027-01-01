@@ -1,155 +1,11 @@
 {
-  "generated_at": "2026-12-25T22:20:25.216013+00:00",
-  "season": 2026,
+  "generated_at": "2027-01-01T22:51:39.721519+00:00",
+  "season": 2027,
   "country": "Thailand",
   "forecast_available": true,
   "source_note": "Weather: NASA POWER daily (GWETROOT, TEMP, precip), ET0 FAO-56. ENSO: NOAA CPC ONI. Labels: FAOSTAT Thailand national Yield (Sugar cane / Rice / Natural rubber) unless labels_official override. RID Bhumibol–Sirikit Nov-1 storage NOT wired — off-season rice uses dam_recharge_proxy only. OAE wet/dry rice split and OCSB province cane not wired. Isan cassava is T2 stub (CMD disease-primary).",
   "methodology_note": "T1 from Regions/태국 + peer-reviewed Thai sources (see SOURCES.md): Central–NE sugarcane (SM/SPI/ENSO), Chao Phraya wet rice (onset/ENSO), Chao Phraya off-season rice (dam PROXY + heat), rubber (rainy/tapping days). Ridge on log-yield residual vs tech trend; read labels_season_imperfect / dam_storage_is_proxy.",
   "regions": {
-    "central_ne_sugarcane": {
-      "label": "Central–NE Thailand sugarcane",
-      "label_ko": "중부·북동 사탕수수",
-      "unit": "kg/ha",
-      "season": 2026,
-      "season_status": "in_season",
-      "point": 50620.7,
-      "range_68": [
-        38448.0,
-        62793.3
-      ],
-      "range_95": [
-        20189.0,
-        81052.3
-      ],
-      "trend": 50622.0,
-      "weather_effect_pct": -0.0,
-      "model_weather_effect_pct": -0.0,
-      "point_basis": "model",
-      "ndvi": null,
-      "last_actual": {
-        "year": 2024,
-        "yield": 55281.3,
-        "provisional": false
-      },
-      "skill": {
-        "beats_trend": true,
-        "recent_skill_vs_trend": 0.0761894055328467,
-        "low_confidence": true,
-        "sigma_kg_ha": 12172.657444357963
-      },
-      "weather_through": "2026-12-19",
-      "critical_window_observed": 1.0,
-      "season_complete": true,
-      "provenance": {
-        "doc": "Regions/태국/중부_북동부/설탕_고무 + Pipitpukdee et al. 2020",
-        "caveat": "FAOSTAT national sugar-cane yield (not OCSB province×mill). No live CCS sweetness. GWETROOT stands in for SMAP/ETa drought indices (SEaI12) used in Thai drought-cane papers.",
-        "non_weather_drivers": "OCSB cane price, mill capacity, ratoon age, and labour; 2019/20 COVID + drought compound shock (Chula 2022 thesis).",
-        "label_source": "faostat_thailand_national_yield",
-        "labels_provisional": false,
-        "labels_season_imperfect": true,
-        "dam_storage_is_proxy": false,
-        "weather_withheld_incomplete_season": false,
-        "rid_dam_wired": false,
-        "gee_used": false,
-        "sources": [
-          "Pipitpukdee et al. (2020) Atmosphere — Kasetsart/spatial ENSO cane",
-          "Pattanapanchai et al. (2022) Agronomy 12:2005 — sat+weather cane",
-          "Promping et al. EASR — SEaI12 drought × cane yield / Nino3.4",
-          "Kapetch et al. (2014) Thai Agric. Res. J. — DSSAT-CANEGRO N/NE",
-          "OCSB / Office of the Cane and Sugar Board production stats"
-        ]
-      },
-      "crops": {
-        "sugarcane": {
-          "label_ko": "중부·북동 사탕수수",
-          "unit": "kg/ha",
-          "point": 50620.7,
-          "range_68": [
-            38448.0,
-            62793.3
-          ],
-          "range_95": [
-            20189.0,
-            81052.3
-          ],
-          "skill": {
-            "beats_trend": true,
-            "low_confidence": true
-          }
-        }
-      }
-    },
-    "chao_phraya_rice_wet": {
-      "label": "Chao Phraya wet-season rice",
-      "label_ko": "짜오프라야 우기 쌀",
-      "unit": "kg/ha",
-      "season": 2026,
-      "season_status": "in_season",
-      "point": 3980.5,
-      "range_68": [
-        3773.6,
-        4187.3
-      ],
-      "range_95": [
-        3463.2,
-        4497.7
-      ],
-      "trend": 3980.5,
-      "weather_effect_pct": 0.0,
-      "model_weather_effect_pct": 0.79,
-      "point_basis": "trend",
-      "ndvi": null,
-      "last_actual": {
-        "year": 2024,
-        "yield": 4033.1,
-        "provisional": false
-      },
-      "skill": {
-        "beats_trend": false,
-        "recent_skill_vs_trend": 0.06520024134221791,
-        "low_confidence": true,
-        "sigma_kg_ha": 206.89743039264746
-      },
-      "weather_through": "2026-12-19",
-      "critical_window_observed": 1.0,
-      "season_complete": true,
-      "provenance": {
-        "doc": "Regions/태국/중부_짜오프라야/쌀 + Prabnakorn et al. 2018",
-        "caveat": "FAOSTAT national rice mixes wet+dry seasons and basins outside Chao Phraya. Onset/flood features follow Prabnakorn/Limsakul ENSO rainfall literature, not OAE wet-only provincial yields.",
-        "non_weather_drivers": "Variety turnover, fertiliser, and irrigation expansion outside the strict rainfed Isan share.",
-        "label_source": "oae_provincial_wet_season",
-        "labels_provisional": false,
-        "labels_season_imperfect": false,
-        "dam_storage_is_proxy": false,
-        "weather_withheld_incomplete_season": false,
-        "rid_dam_wired": false,
-        "gee_used": false,
-        "sources": [
-          "Prabnakorn et al. (2018) Climatic Change — rice × ENSO Thailand",
-          "Limsakul et al. (2014) J. Earth Sci. — ENSO–rainfall maps",
-          "OAE Agricultural Statistics of Thailand"
-        ]
-      },
-      "crops": {
-        "rice": {
-          "label_ko": "짜오프라야 우기 쌀",
-          "unit": "kg/ha",
-          "point": 3980.5,
-          "range_68": [
-            3773.6,
-            4187.3
-          ],
-          "range_95": [
-            3463.2,
-            4497.7
-          ],
-          "skill": {
-            "beats_trend": false,
-            "low_confidence": true
-          }
-        }
-      }
-    },
     "chao_phraya_rice_off": {
       "label": "Chao Phraya off-season rice",
       "label_ko": "짜오프라야 건기 쌀",
@@ -181,8 +37,8 @@
         "low_confidence": true,
         "sigma_kg_ha": 119.19559339177002
       },
-      "weather_through": "2026-12-19",
-      "critical_window_observed": 0.27071823204419887,
+      "weather_through": "2026-12-27",
+      "critical_window_observed": 0.3149171270718232,
       "season_complete": false,
       "provenance": {
         "doc": "Regions/태국/중부_짜오프라야/쌀 + TDRI dam-irrigation mechanism",
@@ -226,20 +82,20 @@
       "label": "Thailand natural rubber",
       "label_ko": "태국 천연고무",
       "unit": "kg/ha",
-      "season": 2026,
+      "season": 2027,
       "season_status": "in_season",
-      "point": 1292.8,
+      "point": 1274.3,
       "range_68": [
-        1254.8,
-        1330.9
+        1236.2,
+        1312.4
       ],
       "range_95": [
-        1197.6,
-        1388.1
+        1179.0,
+        1369.5
       ],
-      "trend": 1292.8,
+      "trend": 1274.3,
       "weather_effect_pct": 0.0,
-      "model_weather_effect_pct": -0.0,
+      "model_weather_effect_pct": 0.0,
       "point_basis": "trend",
       "ndvi": null,
       "last_actual": {
@@ -253,9 +109,9 @@
         "low_confidence": true,
         "sigma_kg_ha": 38.09654064165053
       },
-      "weather_through": "2026-12-19",
-      "critical_window_observed": 1.0,
-      "season_complete": true,
+      "weather_through": "2026-12-27",
+      "critical_window_observed": 0.14393939393939395,
+      "season_complete": false,
       "provenance": {
         "doc": "Regions/태국/중부_북동부/설탕_고무 + Makkaew & Sdoodee 2015",
         "caveat": "FAOSTAT national rubber; rainy-day loss is a tapping-opportunity proxy, not measured latex kg/tree. NE vs South rainfall signs can oppose (Thaiburi 2025 JAM).",
@@ -264,7 +120,7 @@
         "labels_provisional": false,
         "labels_season_imperfect": true,
         "dam_storage_is_proxy": false,
-        "weather_withheld_incomplete_season": false,
+        "weather_withheld_incomplete_season": true,
         "rid_dam_wired": false,
         "gee_used": false,
         "sources": [
@@ -277,14 +133,14 @@
         "rubber": {
           "label_ko": "태국 천연고무",
           "unit": "kg/ha",
-          "point": 1292.8,
+          "point": 1274.3,
           "range_68": [
-            1254.8,
-            1330.9
+            1236.2,
+            1312.4
           ],
           "range_95": [
-            1197.6,
-            1388.1
+            1179.0,
+            1369.5
           ],
           "skill": {
             "beats_trend": false,
@@ -436,7 +292,7 @@
       },
       "forecast_gate": {
         "publishable": true,
-        "recent_operational_mape": 0.04517743525807122,
+        "recent_operational_mape": 0.04517743525807698,
         "latest_operational_ape": 0.006708256442388912,
         "maximum_publish_mape": 0.15,
         "status": "publishable_baseline"
@@ -450,7 +306,7 @@
     }
   },
   "climate_context": {
-    "oni_djf": -0.39,
-    "enso": "neutral"
+    "oni_djf": null,
+    "enso": "unknown"
   }
 }
