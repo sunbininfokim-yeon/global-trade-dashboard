@@ -70,3 +70,9 @@
   .lobby-money-table td::before {content:attr(data-label);flex:0 0 96px;opacity:.6;font-size:12px}
   .lobby-money-table td:first-child::before {content:none}.lobby-money-table td:first-child {font-weight:600}
 }
+
+.lobby-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.lobby-facts div {min-width:0;padding:10px 12px;border:1px solid #7776;border-radius:8px;background:var(--bg-secondary,#242a34)}
+.lobby-facts small {margin:0}.lobby-facts b {display:block;margin-top:4px;font-size:17px;overflow-wrap:anywhere}
+.lobby-skeleton {height:14px;margin:10px 0;border-radius:4px;background:#7773}
+.lobby-skeleton:nth-of-type(2) {width:85%}.lobby-skeleton:nth-of-type(3) {width:60%}
