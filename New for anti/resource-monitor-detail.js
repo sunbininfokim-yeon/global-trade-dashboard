@@ -755,6 +755,9 @@
         const score = peek(SCORE);
         done.delete(SCORE);
         if (!await load(SCORE) && score) done.set(SCORE, score);
+        const cargo = peek(CARGO_WX);
+        done.delete(CARGO_WX);
+        if (!await load(CARGO_WX) && cargo) done.set(CARGO_WX, cargo);
     };
     const weather = (p, seg) => {
         if (!wxEnabled(seg)) return null;
@@ -1798,7 +1801,7 @@
         const top = await load(PORTS);
         if (top?.resource_ports) await load(top.resource_ports);
         // Depths are optional: asked for once, not on every country.
-        await Promise.all([peek(WX) === undefined ? load(WX) : null, loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(SCORE) === undefined ? load(SCORE) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
+        await Promise.all([peek(WX) === undefined ? load(WX) : null, loadAll([MIX, LANES]), peek(LIMITS) === undefined ? load(LIMITS) : null, peek(SCORE) === undefined ? load(SCORE) : null, peek(CARGO_WX) === undefined ? load(CARGO_WX) : null, peek(TERMINALS) === undefined ? load(TERMINALS) : null]);
     };
     const portFile = () => (peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports)) || peek(PORTS);
     const portsComplete = () => !!(peek(PORTS)?.resource_ports && peek(peek(PORTS).resource_ports));
@@ -2224,7 +2227,16 @@
         if (file?.schema !== 'port_weather_v1') return [];
         if (!isNode(p)) return file.ports[p.portid] ? [file.ports[p.portid]] : [];
         const own = allPorts().filter((q) => q.iso3 === p.iso3 && p.members.includes(q.name)).map((q) => file.ports[q.portid]);
-        return [...new Set([...own, ...Object.values(file.ports).filter((s) => s.lane === p.portid)])].filter(Boolean);
+        const same = Object.entries(LANE_NODE).filter(([, node]) => `lane:${node}` === p.portid).map(([id]) => file.ports[id]);
+        return [...new Set([...own, ...same, ...Object.values(file.ports).filter((s) => s.lane === p.portid)])].filter(Boolean);
+    };
+    const CARGO_WX = 'cargo_weather_v1.json';
+    const cargoWeatherNode = (p) => {
+        const file = peek(CARGO_WX);
+        const node = file?.schema === 'cargo_weather_v1' && laneNode(p);
+        const site = node && file.ports[laneId(node)];
+        const at = site ? wxHour() - site.start / 3600 : -1;
+        return at >= 0 && at < 30 && site.hours[at]?.[0] != null ? { name: node.port_ko, row: site.hours[at] } : null;
     };
     const glanceWeather = (p, site) => {
         if (site) {
@@ -2234,8 +2246,11 @@
                 return `${wxBadge(now[5])} 바람 ${wxValue(now[0], 'm/s')} · 파고 ${wxValue(now[4] ? now[3] : null, 'm')}${now[5] && wxReasons(now, site) ? `<small>이유 · ${wxReasons(now, site)}</small>` : ''}${worst ? `<small>${worst.level ? `7일 안 가장 나쁜 날 ${esc(wxDate(t, worst.day))} · ${wxLevel(worst.level)}` : '7일 동안 영향 낮음'}</small>` : ''}`;
             }
         }
-        const values = window.ResourceMonitorContainers?.weather?.(p)?.rows?.[0];
-        if (values) return `바람 ${wxValue(values[0], 'm/s')} · 파고 ${Number.isFinite(values[4]) ? wxValue(values[4], 'm') : '없음'}<small>접안 기준이 확인되지 않아 단계는 매기지 않습니다.</small>`;
+        // A loading port of the lane model is asked at its representative point; a port in it says so.
+        const own = window.ResourceMonitorContainers?.weather?.(p)?.rows?.[0];
+        const node = !own && cargoWeatherNode(p);
+        const values = own || node?.row;
+        if (values) return `바람 ${wxValue(values[0], 'm/s')} · 파고 ${Number.isFinite(values[4]) ? wxValue(values[4], 'm') : '없음'}<small>${node ? `「${esc(node.name)}」 앞바다 예보 · ` : ''}접안 기준이 확인되지 않아 단계는 매기지 않습니다.</small>`;
         return site ? '<span class="rm-dim">지금 예보를 받지 못했습니다.</span>' : '<span class="rm-dim">이 항만은 아직 날씨를 수집하지 않습니다.</span>';
     };
     const glanceQueue = (site) => {

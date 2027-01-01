@@ -665,3 +665,23 @@ test('A port answers with weather, queue, cargo and its own lanes in any commodi
     assert.match(X.portGlance(none,x=>x),/아직 날씨를 수집하지 않습니다/);
     assert.match(X.portGlance(none,x=>x),/자료를 확보하지 못했습니다/);
 });
+
+test('Oil and gas loading ports show forecast values of their area, never a level',()=>{
+    const file=X.peek('cargo_weather_v1.json');
+    assert.equal(file.schema,'cargo_weather_v1');
+    hour=Date.parse('2027-01-02T01:00Z')/1000;
+    const row=[7.2,11,20000,0,1.3,6];
+    file.ports['lane:SAU']={point:[50.2,26.65],start:hour,sea_grid:[50,26,5],hours:Array.from({length:54},()=>row)};
+    const sau=X.findPort('lane:SAU');
+    const html=X.portHtml(sau,[],'oil','crude');
+    assert.match(html,/바람 7.2 m\/s · 파고 1.3 m/);
+    assert.match(html,/앞바다 예보 · 접안 기준이 확인되지 않아/);
+    assert.doesNotMatch(X.portGlance(sau,x=>x),/rm-wx-grade/);
+    file.ports['lane:SAU'].hours[0]=[7.2,11,20000,0,null,null];
+    assert.match(X.portGlance(sau,x=>x),/파고 없음/);
+    hour+=31*3600;
+    assert.match(X.portGlance(sau,x=>x),/아직 날씨를 수집하지 않습니다|받지 못했습니다/);
+    // A shared loading area with a bulk site uses that site.
+    assert.match(X.portGlance(X.findPort('lane:KOR_ULS'),x=>x),/혼잡도/);
+    delete file.ports['lane:SAU'];
+});
