@@ -528,6 +528,23 @@
     const railOn = () => railApplies() && ui.showRail;
     const pipesReady = () => { if (!ui.host.isActive()) return; ui.keepScroll = true; redraw(); };
     const wxSegment = () => ['weather', 'container'].includes(ui.view) ? ui.view : ui.view === 'ports' ? ui.riskSeg : ui.commodity;
+    /** The lanes of the open port, both ways. The world's trade lanes are left to the 해운 menu. */
+    const openPort = () => (ui.portId ? X.findPort(ui.portId) : null);
+    const portLaneLayers = (h) => {
+        const lanes = X.portsReady() ? X.portLanes(openPort()) : [];
+        return lanes.length ? [new h.PathLayer({
+            id: 'resource-monitor-lanes', data: lanes, pickable: true, getPath: (d) => d.path, getWidth: (d) => d.w, widthUnits: 'pixels', widthMinPixels: 1, capRounded: true, jointRounded: true,
+            getColor: (d) => [...X.LANE_COLORS[d.out ? 'out' : 'in'], 175],
+        })] : [];
+    };
+    // What a port shows besides its weather: cargo and lanes, and the forecast values of the
+    // container list. Read when a port is first opened; each file is fetched once.
+    let portFiles = null;
+    const readPortFiles = () => {
+        const waiting = !X.portsReady();
+        portFiles ||= Promise.all([X.loadPorts(), C.loadWeather()]).catch((e) => { portFiles = null; console.error('[ResourceMonitor]', e); });
+        return portFiles.then(() => { if (ui.host.isActive() && ui.portId) { ui.keepScroll = true; redraw(); } return waiting; });
+    };
     const portLayer = (ports) => {
         const seg = wxSegment();
         const max = Math.max(1, ...ports.map((p) => p._t || 0));
@@ -565,10 +582,10 @@
         const marked = (base, power) => (Z.on() ? [base.clone({ opacity: 0.35 }), Z.layer(h, worldRows(power).map((r) => ({ id: r[0], at: [r[3], r[4]] })))] : [base]);
         if (ui.view === 'facilities' && D.ready(ui.commodity)) return marked(D.facilityLayer(h, { commodity: ui.commodity, type: ui.worldType, keep: keepType, color: sancOn() ? () => [148, 163, 184] : typeColor, hover: ui.hoverId }), false);
         if (ui.view === 'power' && D.ready('power')) return marked(D.powerLayer(h), true);
-        if (ui.view === 'weather') return [portLayer(X.wxPorts())];
+        if (ui.view === 'weather') return [...portLaneLayers(h), portLayer(X.wxPorts())];
         if (ui.view === 'container') return C.layers(h, D, portLayer, ui.portId);
         if (!X.portsReady()) return [];
-        if (ui.view === 'ports') { const ports = X.cargoPorts([ui.riskSeg]); return [D.laneLayer(h, X.lanesOut(ui.riskSeg, { limit: 70 })), ...(ports.length ? [portLayer(ports)] : [])]; }
+        if (ui.view === 'ports') { const ports = X.cargoPorts([ui.riskSeg]); return ports.length ? [portLayer(ports)] : []; }
         if (ui.view === 'risk' && S.ready()) {
             const st = S.state();
             const by = st.kind === 'strait';
@@ -703,8 +720,9 @@
                 const base = out.pop();
                 out.push(base.clone({ opacity: 0.22 }), Z.layer(h, pts.map((f) => ({ id: f.id, at: [f.location.lon, f.location.lat] }))));
             }
-            if (ui.tab === 'exports') {
-                const lanes = X.lanesFor(ui.iso, segmentNow(), ui.portId?.startsWith('lane:') ? ui.portId : null);
+            if (ui.portId) out.splice(-1, 0, ...portLaneLayers(h));
+            else if (ui.tab === 'exports') {
+                const lanes = X.lanesFor(ui.iso, segmentNow(), null);
                 if (lanes.length) {
                     out.splice(-1, 0, new h.PathLayer({
                         id: 'resource-monitor-lanes', data: lanes, pickable: true,
@@ -834,7 +852,7 @@
         const max = rows[0]?.t || 1;
         return `<p class="rm-summary"><b>${label}</b>${eul(label)} 배로 수출하는 국가 <b>${rows.length}</b>곳 · 선적 항만 <b>${ports.length}</b>곳</p>
             ${X.wxSummary(ports, seg)}
-            <p class="rm-small rm-dim">연간 해상 수출량입니다. 육로와 파이프라인 물량은 뺐습니다. 지도의 원은 선적 항만, 선은 큰 항로 70개이며, 국가나 항만을 누르면 그곳에서 나가는 항로만 남습니다.</p>
+            <p class="rm-small rm-dim">연간 해상 수출량입니다. 육로와 파이프라인 물량은 뺐습니다. 지도의 원은 선적 항만입니다. 항만을 누르면 그 항만을 오가는 항로와 날씨·혼잡도·주요 화물이 나옵니다.</p>
             <h4>수출국</h4><ol class="rm-rank">${rows.slice(0, ui.listLimit).map((r, i) => `<li><button type="button" class="ec-country" data-rm-iso="${r.iso}"><span class="rm-rank-n">${i + 1}</span>
                 <span class="ec-name">${esc(nameOf(r.iso))}<span class="ec-iso">${r.iso}</span><br><span class="rm-dim">${[...r.years].sort().join('·')}년 · 항만 ${r.ports}곳 · 최대 상대국 ${esc(nameOf(r.top.destination))} ${(r.top.sea_t / r.t * 100).toFixed(0)}%</span></span><span class="rm-count">${X.tons(r.t)}</span></button><span class="rm-dest-bar"><i style="width:${Math.max(1, r.t / max * 100).toFixed(1)}%"></i></span></li>`).join('')}</ol>
             <h4>선적 항만 <span class="rm-tag">추정 선적량</span></h4><ol class="rm-rank">${ports.slice(0, 20).map((p, i) => `<li><button type="button" class="ec-country" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${p.iso3}"><span class="rm-rank-n">${i + 1}</span>
@@ -865,7 +883,7 @@
         if (ui.view === 'weather') {
             const ports = X.wxPorts();
             const site = ports.find((p) => p.portid === ui.portId);
-            if (site) return `<div class="rm-head"><button type="button" class="ec-back" data-rm-wx-back>← 주요 항만 현황</button></div>${X.wxDetails(site, 'weather')}`;
+            if (site) return `<div class="rm-head"><button type="button" class="ec-back" data-rm-wx-back>← 주요 항만 현황</button></div>${X.portGlance(site, nameOf, { title: site.name })}${X.wxDetails(site, 'weather')}`;
             return menuHtml() + X.wxSummary(ports, 'weather');
         }
         if (ui.view === 'container') {
@@ -1564,7 +1582,7 @@
         });
     };
     const fitExports = () => {
-        const pts = X.lanesFor(ui.iso, segmentNow(), ui.portId?.startsWith('lane:') ? ui.portId : null).flatMap((l) => l.path);
+        const pts = (ui.portId ? X.portLanes(openPort()) : X.lanesFor(ui.iso, segmentNow(), null)).flatMap((l) => l.path);
         if (!pts.length) { flyToCountry(ui.iso); return; }
         const xs = pts.map((p) => p[0]);
         const ys = pts.map((p) => p[1]);
@@ -1577,9 +1595,10 @@
         ui.wellId = null;
         ui.pipeKey = null; ui.powerId = null; ui.zoneId = null; ui.railKey = null;
         ui.portId = id;
+        readPortFiles();
         redraw();
         // A loading port is about where its cargo goes: show the lanes, not the quay.
-        if (p.rep && ui.tab === 'exports') fitExports();
+        if (X.portLanes(p).length) fitExports();
         else ui.host.panTo(p.coordinates[0], p.coordinates[1], Math.max(zoomNow(), 4.5));
     };
 
@@ -2169,8 +2188,10 @@
             ui.portId = portid;
             ui.host.hideTooltip();
             redraw();
-            // A port with sea lanes is shown with them; a local port has none and is shown up close.
-            ui.host.panTo(...p.coordinates, ui.view === 'container' && p.node ? 1.1 : Math.max(zoomNow(), 4.5));
+            // A port with sea lanes is shown with them; a port without is shown up close.
+            const aim = () => ui.host.panTo(...p.coordinates, (ui.view === 'container' ? p.node : X.portLanes(p).length) ? 1.1 : Math.max(zoomNow(), 4.5));
+            if (ui.view === 'container' || X.portsReady()) aim();
+            readPortFiles().then((waited) => { if (waited && ui.view === 'weather' && ui.portId === portid) aim(); });
             return;
         }
         if (index?.[iso]) selectCountry(iso).then(() => { if (ui.iso === iso) selectPort(portid); });
@@ -2285,7 +2306,7 @@
         if (info.layer?.id === 'resource-monitor-lanes') {
             const d = info.object;
             if (ui.view === 'container') { h.showTooltip(info, C.laneTip(d)); return; }
-            h.showTooltip(info, `<div class="tooltip-title">${esc(nameOf(d.pair.origin))} → ${esc(nameOf(d.pair.destination))}</div><div class="tooltip-stat"><span>${X.SEG_KO[d.pair.segment]} ${d.pair.year}</span><span>${X.tons(d.pair.sea_t)}</span></div><div class="tooltip-stat"><span>항로(추정)</span><span>약 ${fmt(d.pair.distance_nm)}해리</span></div><div class="tooltip-stat"><span>${esc(d.from.port_ko)} → ${esc(d.to?.port_ko || '')}</span></div>`);
+            h.showTooltip(info, `<div class="tooltip-title">${esc(nameOf(d.pair.origin))} → ${esc(nameOf(d.pair.destination))}</div><div class="tooltip-stat"><span>${d.ko || X.SEG_KO[d.pair.segment]} ${d.pair.year}</span><span>${X.tons(d.pair.sea_t)}</span></div><div class="tooltip-stat"><span>항로(추정)</span><span>약 ${fmt(d.pair.distance_nm)}해리</span></div><div class="tooltip-stat"><span>${esc(d.from.port_ko)} → ${esc(d.to?.port_ko || '')}</span></div>`);
             return;
         }
         if (isWellLayer(info)) {
