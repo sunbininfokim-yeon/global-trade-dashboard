@@ -20,6 +20,26 @@ def row(title, domain="cnn.com", days=1, lang="en", text=""):
 
 
 class GdeltHeadlinesTest(unittest.TestCase):
+    def test_uk_and_french_briefings_link_to_the_publisher(self):
+        import refresh_fra_politics_news as fra
+        import refresh_gbr_politics_news as gbr
+        rows = [
+            {**row("Andy Burnham sets out budget - The Guardian"), "url": "https://www.theguardian.com/a", "domain": "theguardian.com", "lang": "en"},
+            {**row("Emmanuel Macron s'exprime | LCP - Assemblée nationale"), "url": "https://lcp.fr/b", "domain": "lcp.fr", "lang": "fr"},
+            {**row("Emmanuel Macron speaks"), "url": "https://www.rfi.fr/en/c", "domain": "rfi.fr", "lang": "en"},
+        ]
+        read = Headlines(rows, NOW).reader(lambda url: self.fail(f"asked {url}"))
+        source = {"id": "s", "label": "s", "media": True, "search": True, "require_match": True,
+                  "request_url": gbr.search_url('"Andy Burnham" when:30d')}
+        found = gbr.parse_source(source, read, NOW, {"theguardian.com": "The Guardian"}, {},
+                                 lambda *_, **__: [{"id": "andy-burnham", "match": "mention"}])
+        self.assertEqual([(item["title"], item["url"], item["publisher"]) for item in found],
+                         [("Andy Burnham sets out budget", "https://www.theguardian.com/a", "The Guardian")])
+        records = list(fra.feed_records(read, {"id": "f", "label": "f", "query": "x"},
+                                        fra.search_url('"Emmanuel Macron" when:30d'), NOW, {"lcp.fr", "rfi.fr"}))
+        self.assertEqual([(r[0], r[1], r[4]) for r in records],
+                         [("Emmanuel Macron s'exprime", "https://lcp.fr/b", "LCP-Assemblée nationale")])
+
     def found(self, query, *rows, lang=None):
         return [item["title"] for item in Headlines(rows, NOW).search(query, lang)]
 
