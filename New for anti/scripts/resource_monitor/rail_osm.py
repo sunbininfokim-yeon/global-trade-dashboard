@@ -78,7 +78,7 @@ ENDS = {"mng-chn-khangi": (109.0, 42.6, 110.0, 43.0)}
 STARTS = {"kaz-uranium-aktau": (69.728, 43.561), "geo-chiatura-poti": (43.283, 42.287), "blr-rus-ust-luga": (27.545, 52.793),
           "mar-khouribga-casablanca": (-6.909, 32.884), "tun-metlaoui-sfax": (8.416, 34.316), "gha-nsuta-takoradi": (-1.996, 5.305),
           "nam-ariamsvlei-luderitz": (19.836, -28.121), "chl-andina-ventanas": (-70.305, -32.91), "per-pillones-matarani": (-71.216, -15.983),
-          "vnm-lao-cai-hai-phong": (104.021, 22.416), "sau-jalamid-ras-al-khair": (39.95, 31.3), "bra-trombetas": (-56.3815, -1.6853)}
+          "vnm-lao-cai-hai-phong": (104.021, 22.416), "sau-jalamid-ras-al-khair": (39.95, 31.3)}
 STOPS = {"sle-tonkolili-pepel": (-13.05, 8.58), "irn-sangan-bafq": (55.399, 31.588)}  # an ore pier PortWatch does not list, a junction station
 PAD = {"kaz-uranium-aktau": 6}  # degrees round both ends; this line runs far north of them
 REGIONS = {

@@ -9,7 +9,7 @@ import rail_regions as regions
 
 MODULE = (DATA.parents[1] / "resource-monitor-rail.js").read_text(encoding="utf-8")
 NEWS_KEYS = {"id", "title", "title_from", "title_ko", "outlet", "date", "url", "summary_ko", "topic", "commodities", "countries", "routes", "agency", "verified", "figures"}
-STATIONS = ("bra-trombetas", "kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
+STATIONS = ("kaz-uranium-aktau", "geo-chiatura-poti", "blr-rus-ust-luga", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "gha-nsuta-takoradi",
             "nam-ariamsvlei-luderitz", "chl-andina-ventanas", "per-pillones-matarani", "vnm-lao-cai-hai-phong", "sau-jalamid-ras-al-khair")  # their only position is OpenStreetMap's, so it is not in our file
 
 
@@ -202,7 +202,7 @@ class GaugeTest(unittest.TestCase):
                 continue
             for r in data["routes"]:
                 self.assertEqual(r["gauge"], {"mm": [1520], "note_ko": ""} if b["key"] == "russia_coal" else rail_gauge.gauge(r["key"]))
-                self.assertTrue(r["gauge"]["mm"] and set(r["gauge"]["mm"]) <= {914, 1000, 1067, 1435, 1520, 1600, 1676}, r["key"])
+                self.assertTrue(set(r["gauge"]["mm"]) <= {914, 1000, 1067, 1435, 1520, 1600, 1676}, r["key"])
                 self.assertTrue(len(r["gauge"]["mm"]) == 1 or r["gauge"]["note_ko"], r["key"])
                 seen.add(r["key"])
         self.assertEqual({k for k in rail_gauge.GAUGE if k not in seen}, set())

@@ -43,10 +43,12 @@ GAUGE = {
     **dict.fromkeys(("idn-tanjung-enim-tarahan", "idn-tanjung-enim-kertapati"), [CAPE]),
     "vnm-lao-cai-hai-phong": [METRE],
     **dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun"), [STANDARD]),
-    "bra-trombetas": [METRE], "bra-juruti": [STANDARD], "rus-norilsk-dudinka": [RUSSIAN], "ven-ciudad-piar": [STANDARD], "tur-guleman-iskenderun": [STANDARD],
+    "bra-trombetas": [], "bra-juruti": [],  # not found in any source
+    "rus-norilsk-dudinka": [RUSSIAN], "ven-ciudad-piar": [STANDARD], "tur-guleman-iskenderun": [STANDARD],
     "chl-teniente-ventanas": [INDIAN], "chl-andina-ventanas": [INDIAN], "col-la-loma-cienaga": [YARD],
 }
 NOTES = {
+    **dict.fromkeys(("bra-trombetas", "bra-juruti"), "이 철도의 궤간을 적은 자료를 찾지 못했습니다."),
     **{k: BREAK for k in ("rus-chn-manzhouli-coal", "rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "mng-chn-khangi", "mng-chn-erenhot-iron", "mng-erdenet-erenhot", "kaz-chn-rudny", "kaz-chn-bozshakol")},
     "rus-chn-tongjiang-iron": "러시아는 광궤, 중국은 표준궤입니다. 아무르강 다리에서 만납니다.",
     "mng-tavantolgoi-gantsmod": "몽골 구간은 광궤이고, 짓고 있는 국경 구간은 광궤와 표준궤를 함께 놓습니다.",

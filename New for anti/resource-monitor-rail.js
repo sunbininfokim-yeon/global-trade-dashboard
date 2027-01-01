@@ -209,7 +209,7 @@
     const goods = (r) => (r.commodities || ['coal']).map((c) => COMMODITY[c] || c).join('·');
     /** "광궤 1,520 mm", or both where the line changes gauge. */
     const width = (mm) => `${mm === 1435 ? '표준궤' : mm > 1435 ? '광궤' : '협궤'} ${fmt(mm)} mm`;
-    const gaugeOf = (r) => (r.gauge ? r.gauge.mm.map(width).join(' ↔ ') : '');
+    const gaugeOf = (r) => (r.gauge ? r.gauge.mm.map(width).join(' ↔ ') || '미확인' : '');
     const dash = '<i style="display:inline-block;width:18px;border-top:2px dashed currentColor;vertical-align:middle;margin-right:5px"></i>';
     const review = '<span class="rm-badge rm-badge-review">원문 미확인</span>';
 

@@ -65,7 +65,7 @@ BRAZIL = [
     {"key": "bra-minas-itaguai", "group": "br-southeast", "name_ko": "미나스제라이스 → 이타과이(세페치바)", "via_ko": "MRS 철도, 볼타헤돈다 경유", "countries": ["BRA"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000128830", "start_ko": "카자지페드라 광산", "rule_ko": "이타과이항으로 광석을 보낸다고 회사가 공시한 광산", "via": ["Barra Mansa"], "until": ("Volta Redonda", "Nova Iguacu", "Duque de Caxias"), "port": "port2045", "port_ko": "이타과이"},
     {"key": "bra-trombetas", "group": "br-north", "name_ko": "트롬베타스 광산 → 포르투트롬베타스", "via_ko": "광산 전용선", "countries": ["BRA"], "commodities": ["bauxite"], "no_track": True,
-     "start": None, "start_ko": "트롬베타스 철도 광산 쪽 끝", "rule_ko": "이 철도로 보크사이트를 강가 항만에 보내는 광산. 광산 좌표가 자료에 없어 철도 끝을 썼음", "via": [], "port": "port2373", "port_ko": "트롬베타스"},
+     "start": "icmm:ICMM16888", "start_ko": "트롬베타스 광산(MRN)", "rule_ko": "이 철도로 보크사이트를 강가 항만에 보내는 광산", "via": [], "port": "port2373", "port_ko": "트롬베타스"},
     {"key": "bra-juruti", "group": "br-north", "name_ko": "주루치 광산 → 주루치항", "via_ko": "광산 전용선. 여기서 배로 아마존강을 내려감", "countries": ["BRA"], "commodities": ["bauxite"], "no_track": True,
      "start": "icmm:ICMM17357", "start_ko": "주루치 광산", "rule_ko": "이 노선을 쓰는 광산", "via": [], "port": "port2361", "port_ko": "주루치"},
 ]
