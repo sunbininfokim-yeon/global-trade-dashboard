@@ -152,12 +152,10 @@ for (const [width, height] of [[1280, 860], [390, 844], [320, 700]]) {
         await page.waitForSelector('#resource-monitor-content [data-rm-cpick]', { timeout: 40000 });
         const all = await layer('resource-monitor-ports');
         assert.ok(all > 90, `ports drawn: ${all}`);
-        assert.ok(await layer('resource-monitor-lanes') > 30);
+        // Lanes belong to a port here; the trades wait for the 해운 menu.
+        assert.equal(await layer('resource-monitor-lanes'), null);
+        assert.equal(await page.locator('[data-rm-cpick="asia_eu"]').count(), 0);
         await shot('all');
-        await press('[data-rm-cpick="asia_eu"]');
-        assert.equal(await layer('resource-monitor-lanes-detour'), 2);
-        assert.ok(await layer('resource-monitor-ports') < all);
-        await shot('asia-europe');
         await press('[data-rm-cpick="iso:IND"]');
         assert.ok(await layer('resource-monitor-ports') > 12);
         await shot('india');

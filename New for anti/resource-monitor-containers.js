@@ -128,8 +128,6 @@
     const rowHtml = (nameOf) => (p, i) => `<li><button type="button" class="ec-country" data-rm-wport="${esc(p.portid)}" data-rm-wiso="${p.iso3}"><span class="rm-rank-n">${i + 1}</span>
         <span class="ec-name">${esc(p.name)} ${tier(p)}<br><span class="rm-dim">${esc(nameOf(p.iso3))}${p.box ? ` · 수입 ${X.tons(p.box.import_t)} · 수출 ${X.tons(p.box.export_t)}` : ''}<br>${nowLine(p)}</span></span><span class="rm-count">${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></button></li>`;
     const group = (title, list, nameOf) => (list.length ? `<h4>${esc(title)} <span class="rm-tag">${list.length}곳</span></h4><ol class="rm-rank">${list.map(rowHtml(nameOf)).join('')}</ol>` : '');
-    const laneList = (rows, limit = 10) => (rows.length ? `<ul class="rm-dest">${rows.slice(0, limit).map((l) => `<li><span class="rm-dest-h"><b>${esc(nodeKo(l.a))} ↔ ${esc(nodeKo(l.b))}</b><span>${X.tons(l.t)}</span></span><span class="rm-dest-bar"><i style="width:${Math.max(1, l.t / rows[0].t * 100).toFixed(1)}%"></i></span>
-        <span class="rm-dim">약 ${num(l.distance_nm)}해리${l.corridors?.length ? ` · ${l.corridors.map((c) => esc(corridorKo(c))).join(', ')}` : ''}</span></li>`).join('')}</ul>` : '<p class="rm-small rm-dim">항로 자료 없음</p>');
     const listHtml = (nameOf) => {
         if (!settled()) return '<p class="ec-empty">컨테이너 항만을 불러오는 중…<span class="inline-spinner" aria-hidden="true"></span></p>';
         if (!ready()) return '<p class="ec-warn">컨테이너 항만 자료를 불러오지 못했습니다.</p>';
@@ -138,20 +136,18 @@
         const iso = isoOf();
         const t = tradeOf(pick);
         const shown = ports();
-        const rows = lanes();
         const liner = m.ports.filter((p) => p.tier === 'liner');
         const regionKo = (id) => m.regions.find((g) => g.id === id)?.name_ko || id;
         const inRegion = (list, id) => list.filter((p) => m.region.get(p.iso3) === id);
         const body = iso ? `${group('정기선 주요 기항지', shown.filter((p) => p.tier === 'liner'), nameOf)}${group('로컬항', shown.filter((p) => p.tier === 'local'), nameOf)}${shown.some((p) => p.tier === 'local') ? `<p class="rm-small rm-dim">연 ${X.peek(LIST).local_min_calls}회 이상 들른 항만입니다. ${LOCAL_NOTE}</p>` : ''}`
             : t ? [...new Set([t.a, t.b])].map((r) => group(regionKo(r), inRegion(shown, r), nameOf)).join('')
                 : `${group('정기선 주요 기항지', liner, nameOf)}${LOCAL.map((c) => `<details class="rm-refs"><summary>${esc(nameOf(c))} 로컬항 ${local(c).length}곳</summary><ol class="rm-rank">${local(c).map(rowHtml(nameOf)).join('')}</ol></details>`).join('')}<p class="rm-small rm-dim">${LOCAL_NOTE}</p>`;
-        return `<div class="ec-filters rm-types" role="group" aria-label="정기선 항로"><span class="rm-chip-l">항로</span>${chip('all', '전체')}${TRADES.map((x) => chip(x.id, x.label)).join('')}</div>
-            <div class="ec-filters rm-types" role="group" aria-label="나라별 항만"><span class="rm-chip-l">나라</span>${LOCAL.map((c) => chip(`iso:${c}`, nameOf(c), m.ports.filter((p) => p.iso3 === c).length)).join('')}${iso && !LOCAL.includes(iso) ? chip(pick, nameOf(iso), shown.length) : ''}</div>
+        // The trades (TRADES, lanes by trade) stay in this module for the 해운 menu; here lanes show per port.
+        return `<div class="ec-filters rm-types" role="group" aria-label="나라별 항만"><span class="rm-chip-l">나라</span>${chip('all', '전체')}${LOCAL.map((c) => chip(`iso:${c}`, nameOf(c), m.ports.filter((p) => p.iso3 === c).length)).join('')}${iso && !LOCAL.includes(iso) ? chip(pick, nameOf(iso), shown.length) : ''}</div>
             <p class="rm-summary">${iso ? `<b>${esc(nameOf(iso))}</b> 컨테이너 항만 <b>${shown.length}</b>곳` : t ? `<b>${esc(t.label)}</b> 주요 기항지 <b>${shown.length}</b>곳` : `정기선 주요 기항지 <b>${liner.length}</b>곳 · 로컬항 ${LOCAL.map((c) => `${esc(nameOf(c))} <b>${local(c).length}</b>곳`).join(', ')}`}</p>
             <p class="rm-small rm-dim">숫자는 1년간 컨테이너선 기항 수입니다. 바람과 파고는 현재 예보값입니다.</p>
             ${body}
-            <h4>${iso ? '이 나라를 오가는 항로' : '큰 항로'} <span class="rm-tag">컨테이너 화물 추정, 양방향</span></h4>${laneList([...rows].sort((a, b) => b.t - a.t))}
-            ${avoidedHtml(rows)}${detours().length ? '<p class="rm-small">주황 선은 희망봉으로 돌아가는 상하이–로테르담, 상하이–제노바 항로입니다.</p>' : ''}
+            <p class="rm-small">항만을 누르면 그 항만을 오가는 항로가 지도에 나옵니다.</p>
             <p class="rm-small rm-dim">${LANE_NOTE} 항로의 화물량은 나라 사이 교역 통계를 나눈 추정입니다. ${TONS_NOTE} 기준 기간 ${esc(period())}. 출처 ${SOURCE}, <a href="https://comtradeplus.un.org/" target="_blank" rel="noopener">UN Comtrade</a> 가공</p>`;
     };
 
@@ -238,6 +234,7 @@
         const latest = X.portFile()?.countries?.find((c) => c.iso3 === p.iso3)?.latest_date;
         return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot ${p.tier === 'local' ? 'rm-dot-cport' : 'rm-dot-port'}"></i>컨테이너 항만 · ${p.tier === 'local' ? '로컬항' : '정기선 주요 기항지'}</p><h3>${esc(p.name)}</h3>
             <p class="rm-small rm-dim">${p.original === p.name ? '' : `${esc(p.original)} · `}${esc(nameOf(p.iso3))}</p>
+            ${X.portGlance(p, nameOf, { lanes: false, bulk: false })}
             ${weatherHtml(p)}
             <h4>컨테이너선 실적 <span class="rm-tag">1년</span></h4>
             ${kv('기항 수', p.calls == null ? NONE : `<b>${num(p.calls)}회</b>`)}${kv('수입 추정', p.box ? X.tons(p.box.import_t) : NONE)}${kv('수출 추정', p.box ? X.tons(p.box.export_t) : NONE)}
@@ -250,7 +247,7 @@
     const layers = (h, D, portLayer, portid) => {
         if (!ready()) return [];
         const cape = detours(portid);
-        return [D.laneLayer(h, lanes(portid)), ...(cape.length ? [D.laneLayer(h, cape, [251, 146, 60], 200).clone({ id: 'resource-monitor-lanes-detour', pickable: false })] : []), portLayer(ports())];
+        return [...(portid ? [D.laneLayer(h, lanes(portid))] : []), ...(cape.length ? [D.laneLayer(h, cape, [251, 146, 60], 200).clone({ id: 'resource-monitor-lanes-detour', pickable: false })] : []), portLayer(ports())];
     };
     const tip = (p, nameOf) => `<div class="tooltip-title">${esc(p.name)}</div><div class="tooltip-stat"><span>${p.tier === 'local' ? '로컬항' : '정기선 주요 기항지'}</span><span>${esc(nameOf(p.iso3))}</span></div>
         <div class="tooltip-stat"><span>컨테이너선 기항(1년)</span><span>${p.calls == null ? '없음' : `${num(p.calls)}회`}</span></div>

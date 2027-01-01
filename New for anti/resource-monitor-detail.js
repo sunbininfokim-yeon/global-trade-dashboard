@@ -711,6 +711,7 @@
     const shipKinds = (c) => (isEnergy(c) ? ['tanker'] : ['coal', 'iron_ore', 'bauxite', 'manganese', 'chromium'].includes(c) ? ['dry_bulk'] : ['dry_bulk', 'container']);
     const SEGMENTS = { oil_gas: ['crude', 'products', 'lng', 'lpg'], oil: ['crude', 'products'], gas: ['lng', 'lpg'], coal: ['coal'], iron_ore: ['iron_ore'], bauxite: ['bauxite'] };
     const SEG_KO = { crude: '원유', products: '석유제품', lng: 'LNG', lpg: 'LPG', coal: '석탄', iron_ore: '철광석', bauxite: '보크사이트' };
+    const LANE_KO = { ...SEG_KO, wheat: '밀', corn: '옥수수', soybean: '대두' };
     const HS = { copper: [['2603', '구리 광석·정광'], ['7403', '정련 구리']], nickel: [['7502', '니켈 괴']], cobalt: [['8105', '코발트 제품']], aluminum: [['7601', '알루미늄 괴']], manganese: [['2602', '망간 광석']], graphite: [['2504', '천연 흑연']] };
     const tons = (t) => {
         if (t == null) return '—';
@@ -760,7 +761,9 @@
         const file = peek(WX);
         if (file?.schema !== 'port_weather_v1' || !file.ports) return null;
         const site = p.rep ? Object.values(file.ports).find((s) => s?.lane === p.portid) : file.ports[p.portid];
-        if (!site || (!site.lane && seg !== 'weather')) return null;
+        return site ? siteWeather(site) : null;
+    };
+    const siteWeather = (site) => {
         const index = wxHour() - site.start / 3600;
         const valid = Number.isInteger(index) && index >= 0 && index < 30 && Array.isArray(site.hours);
         const rows = valid ? site.hours.slice(index) : [];
@@ -1820,7 +1823,7 @@
     const legsOf = (seg) => {
         const mix = peek(MIX);
         const L = peek(LANES);
-        if (!mix || !L || !SEG_KO[seg]) return [];
+        if (!mix || !L || !LANE_KO[seg]) return [];
         if (legFiles?.mix !== mix || legFiles?.L !== L) { legFiles = { mix, L, ports: new Map(L.ports.map((q) => [q.id, q])), lanes: new Map(L.lanes.map((l) => [l.key, l])) }; legCache.clear(); }
         if (!legCache.has(seg)) {
             const by = new Map();
@@ -2113,7 +2116,8 @@
         const near = facilities.filter((f) => Number.isFinite(f.location?.lon) && f.geo_check)
             .map((f) => ({ f, km: kmBetween([f.location.lon, f.location.lat], p.coordinates) })).sort((a, b) => a.km - b.km).slice(0, 10);
         return `<div class="rm-detail"><p class="rm-type"><i class="rm-dot rm-dot-port"></i>항만</p><h3>${esc(p.name)}</h3>
-            ${wxDetails(p, seg || commodity)}
+            ${portGlance(p, nameOf)}
+            ${!p.rep && weather(p, 'weather') ? `<details class="rm-refs"><summary>날씨·혼잡도 자세히</summary>${wxDetails(p, 'weather')}</details>` : wxDetails(p, seg || commodity)}
             ${p.industries?.length ? `<div class="rm-kv"><span>주요 취급 품목군</span><span>${p.industries.map((x) => esc(INDUSTRY_KO[x] || x)).join(', ')}<br><span class="rm-dim">교역 비중 상위 순, 수출입 합산</span></span></div>` : ''}
             ${p.rep ? `${outboundHtml(p, seg, nameOf)}${p.members.length ? `<div class="rm-kv"><span>묶인 항만</span><span>${p.members.map(esc).join(', ')}</span></div>` : ''}
             ${real.map((q) => `<details class="rm-refs"><summary>${esc(q.name)} 입항 선박·시설·수심</summary>${shipsHtml(q)}${terminalsHtml(q)}${limitsHtml(q)}<p class="rm-small rm-dim">배의 흘수로 추정한 항만 전체 물량입니다. 출처 IMF PortWatch</p></details>`).join('')}`
@@ -2173,6 +2177,113 @@
     };
     const lanesFor = (iso, seg, port) => (seg ? lanesOut(seg, { iso, port, limit: port ? 25 : 30 }) : []);
     const corridorKo = (id) => peek(LANES)?.corridors?.find((c) => c.id === id)?.name_ko || id;
+
+    // ---- one port at a glance: weather, queue, cargo, lanes ---------------
+    // Which representative port of the lane model a PortWatch port belongs to, where the
+    // model names it or its own harbour. A port that is not here has no lane data.
+    const LANE_NODE = {
+        port154: 'CHN_TJ', port1297: 'CHN_TJ', port1266: 'CHN_TS', port1195: 'CHN_TS', port1069: 'CHN_QD', port1070: 'CHN_QD', port1105: 'CHN_RZ', port632: 'CHN_RZ',
+        port644: 'CHN_LYG', port824: 'CHN', port1426: 'CHN_ZJ', port339: 'CHN_ZJ', port1188: 'CHN_YZ', port1253: 'CHN_YZ', port133: 'CHN_LN', port273: 'CHN_LN',
+        port2401: 'CHN_GZ', port2112: 'CHN_GZ', port1404: 'CHN_FJ', port432: 'KOR', port915: 'KOR_POH', port1067: 'KOR_DJN', port494: 'KOR_INC', port1309: 'KOR_DHE',
+        port608: 'KOR_KUN', port1338: 'KOR_ULS', port846: 'JPN_OIT', port364: 'JPN_SET', port752: 'JPN_SET', port578: 'JPN', port548: 'JPN_KSM', port883: 'IND_E',
+        port1367: 'IND_VIZ', port599: 'IND_KRI', port534: 'IND_KRI', port540: 'IND_MUN', port1114: 'NLD', port779: 'RUS_MUR', port959: 'AUS_KEM', port391: 'AUS_KWI',
+        port311: 'ZAF_DUR', port1160: 'BRA_SAN', port885: 'BRA_PNG', port1104: 'BRA_RIG', port1350: 'CAN_W', port1021: 'CAN_PRR', port1075: 'CAN_QUE', port812: 'USA_NOLA',
+        port1108: 'ARG', port1048: 'ARG_BBL', port1077: 'ARG_BBL', port868: 'SWE_BAL',
+    };
+    // The container list marks its own representative ports with `rep`, so the id decides.
+    const isNode = (p) => p.portid.startsWith('lane:');
+    const laneNode = (p) => {
+        const nodes = peek(LANES)?.ports || [];
+        if (isNode(p)) return nodes.find((n) => laneId(n) === p.portid) || null;
+        const known = allPorts().find((q) => q.portid === p.portid);
+        return nodes.find((n) => n.id === LANE_NODE[p.portid])
+            || nodes.find((n) => known && n.iso3 === known.iso3 && Object.values(n.portwatch || {}).flat().includes(known.name)) || null;
+    };
+    const TANKER = ['crude', 'products', 'lng', 'lpg'];
+    /** What the lanes of a shared representative port can be for this one: coal leaves the
+     *  Baltic node from Ust-Luga and oil from Primorsk. */
+    const laneSegs = (p, node) => {
+        const all = Object.keys(LANE_KO);
+        if (isNode(p)) return all;
+        const name = allPorts().find((q) => q.portid === p.portid)?.name;
+        const kinds = Object.entries(node.portwatch || {}).filter(([, names]) => names.includes(name)).map(([k]) => k);
+        return kinds.length ? all.filter((s) => kinds.includes(TANKER.includes(s) ? 'tanker' : 'dry_bulk')) : all;
+    };
+    /** Sea lanes of one port, both ways, largest first. */
+    const portLanes = (p, limit = 24) => {
+        const node = p && laneNode(p);
+        if (!node) return [];
+        const rows = laneSegs(p, node).flatMap((seg) => legsOf(seg).filter((g) => g.from.id === node.id || g.to.id === node.id).map((g) => ({ ...g, seg, out: g.from.id === node.id })));
+        rows.sort((a, b) => b.t - a.t);
+        const max = Math.max(1, rows[0]?.t || 0);
+        return rows.slice(0, limit).map((g) => ({ path: unwrap(g.lane.path), out: g.out, from: g.from, to: g.to, corridors: g.lane.corridors || [], w: 1.2 + 5 * Math.sqrt(g.t / max), ko: LANE_KO[g.seg],
+            pair: { segment: g.seg, origin: g.origin, destination: g.destination, year: g.year, sea_t: g.t, distance_nm: g.lane.distance_nm } }));
+    };
+    const portSites = (p) => {
+        const file = peek(WX);
+        if (file?.schema !== 'port_weather_v1') return [];
+        if (!isNode(p)) return file.ports[p.portid] ? [file.ports[p.portid]] : [];
+        const own = allPorts().filter((q) => q.iso3 === p.iso3 && p.members.includes(q.name)).map((q) => file.ports[q.portid]);
+        return [...new Set([...own, ...Object.values(file.ports).filter((s) => s.lane === p.portid)])].filter(Boolean);
+    };
+    const glanceWeather = (p, site) => {
+        if (site) {
+            const { rows, now, t } = siteWeather(site);
+            if (now?.[5] != null) {
+                const worst = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ day, level: wxDay(rows, t, day)?.level })).filter((x) => x.level != null).sort((a, b) => b.level - a.level || a.day - b.day)[0];
+                return `${wxBadge(now[5])} 바람 ${wxValue(now[0], 'm/s')} · 파고 ${wxValue(now[4] ? now[3] : null, 'm')}${now[5] && wxReasons(now, site) ? `<small>이유 · ${wxReasons(now, site)}</small>` : ''}${worst ? `<small>${worst.level ? `7일 안 가장 나쁜 날 ${esc(wxDate(t, worst.day))} · ${wxLevel(worst.level)}` : '7일 동안 영향 낮음'}</small>` : ''}`;
+            }
+        }
+        const values = window.ResourceMonitorContainers?.weather?.(p)?.rows?.[0];
+        if (values) return `바람 ${wxValue(values[0], 'm/s')} · 파고 ${Number.isFinite(values[4]) ? wxValue(values[4], 'm') : '없음'}<small>접안 기준이 확인되지 않아 단계는 매기지 않습니다.</small>`;
+        return site ? '<span class="rm-dim">지금 예보를 받지 못했습니다.</span>' : '<span class="rm-dim">이 항만은 아직 날씨를 수집하지 않습니다.</span>';
+    };
+    const glanceQueue = (site) => {
+        if (!site) return '<span class="rm-dim">공개된 대기·정박 자료를 확보하지 못했습니다.</span>';
+        const q = site.queue;
+        if (queueGrade(site)) return `${pressureBadge(site)} ${esc(q.count)}척<small>${esc(q.scope.split(' · ').pop())} · 90일 중앙값 ${esc(q.base)}척 · ${esc(q.day)}</small>`;
+        const note = regionalNote(site.regional);
+        return `${note ? `${note}<small>등급 없음 · ${esc(observationReason(site))}</small>` : `<span class="rm-dim">등급 없음 · ${esc(observationReason(site))}</span>`}`;
+    };
+    /** What the port handles: the register's sectors, and tonnes by ship type over a year. */
+    const glanceCargo = (p) => {
+        const own = isNode(p) ? allPorts().filter((q) => q.iso3 === p.iso3 && p.members.includes(q.name)) : allPorts().filter((q) => q.portid === p.portid);
+        const goods = [...new Set(own.flatMap((q) => q.industries || []))].slice(0, 3).map((x) => INDUSTRY_KO[x] || x);
+        const by = Object.keys(ALL_SHIPS).map((k) => {
+            const sum = (f) => own.reduce((s, q) => s + (q.year?.[k]?.[f] || 0), 0);
+            return { k, in: sum('import_t'), out: sum('export_t') };
+        }).map((x) => ({ ...x, t: x.in + x.out })).filter((x) => x.t > 0).sort((a, b) => b.t - a.t);
+        const all = by.reduce((s, x) => s + x.t, 0);
+        const way = (x) => (x.in > 2 * x.out ? '수입 위주' : x.out > 2 * x.in ? '수출 위주' : '수출입 비슷');
+        const lanes = isNode(p) ? p.cargo.map((s) => SEG_KO[s]) : [];
+        const head = lanes.length ? `${lanes.map(esc).join(', ')} 선적` : goods.map(esc).join(', ');
+        if (!head && !by.length) return '<span class="rm-dim">취급 화물 자료 없음</span>';
+        return `${head || '품목군 자료 없음'}${by.length ? `<small>최근 1년 물량 · ${by.slice(0, 3).filter((x) => x.t >= all / 100).map((x) => `${ALL_SHIPS[x.k]} ${(x.t / all * 100).toFixed(0)}%(${way(x)})`).join(', ')}</small>` : ''}`;
+    };
+    const glanceLanes = (p, nameOf) => {
+        const node = laneNode(p);
+        const rows = portLanes(p, 400);
+        if (!rows.length) return '<span class="rm-dim">항로 자료 없음</span>';
+        const line = (out) => {
+            const by = new Map();
+            for (const g of rows) if (g.out === out) { const k = `${nameOf(out ? g.pair.destination : g.pair.origin)} ${g.ko}`; by.set(k, (by.get(k) || 0) + g.pair.sea_t); }
+            const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 3);
+            return top.length ? `<span><i class="rm-sw" style="background:rgb(${LANE_COLORS[out ? 'out' : 'in'].join(',')})"></i>${out ? '나가는' : '들어오는'} 화물 · ${top.map(([k, t]) => `${esc(k)} ${tons(t)}`).join(', ')}</span>` : '';
+        };
+        return `<span class="rm-glance-lanes">${line(false)}${line(true)}</span><small>${isNode(p) ? '' : `대표 항만 「${esc(node.port_ko)}」 기준 · `}나라 사이 교역 통계를 항만별로 나눈 추정(연간)</small>`;
+    };
+    const LANE_COLORS = { out: [56, 148, 245], in: [250, 190, 60] };
+    const portGlance = (p, nameOf = (x) => x, { lanes = true, title = '', bulk = true } = {}) => {
+        // The levels and the queue are those of bulk terminals: a container berth gets values only.
+        const sites = bulk ? portSites(p) : [];
+        const many = sites.length > 1;
+        const ready = peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined;
+        const wait = '<span class="rm-dim">불러오는 중…</span>';
+        const row = (k, v) => `<div class="rm-glance-row"><span>${k}</span><div>${v}</div></div>`;
+        const each = (f) => (sites.length ? sites : [null]).map((s) => `<div>${many ? `<b>${esc(s.name)}</b> ` : ''}${f(s)}</div>`).join('');
+        return `<section class="rm-wx rm-port-card rm-glance">${title ? portHeading(esc(title), '한눈에 보기') : ''}
+            ${row('날씨', each((s) => glanceWeather(p, s)))}${row('혼잡도', bulk ? each(glanceQueue) : '<span class="rm-dim">컨테이너선 대기 자료 없음</span>')}${row('주요 화물', ready ? glanceCargo(p) : wait)}${lanes ? row('항로', ready ? glanceLanes(p, nameOf) : wait) : ''}</section>`;
+    };
 
     const LOAD_NOTE = '나라 사이 교역량(공식 통계)을 선적항 비율로 나눈 추정이며 항만이 발표한 실적이 아닙니다.';
     const exportsHtml = (iso, commodity, seg, nameOf) => {
@@ -2276,7 +2387,7 @@
     window.ResourceMonitorDetail = {
         portCargoHtml, portCargoListHtml, hasDomestic: (iso, commodity) => domesticSeries(iso, commodity).length > 0,
         weather, portWatch, wxSummary, wxDetails, wxPorts, wxTip, wxEnabled, wxLegend, wxColor, wxHour, reloadWeather,
-        loadPorts, loadTrade, portFile, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
+        portGlance, portLanes, LANE_COLORS, loadPorts, loadTrade, portFile, allPorts, cargoPorts, exportRank, lanesOut, portsFor, findPort, portsReady: () => peek(PORTS) !== undefined && peek(LANES) !== undefined && peek(MIX) !== undefined, nearestPortsHtml, portHtml, exportsHtml, segmentsFor, lanesFor, _verdict: (p, family) => { const f = peek(LIMITS); const L = f?.ports?.[p.portid]; return L ? verdict(f, p, L, family) : null; }, tons, SEG_KO, SHIP_KO, shipKinds,
         load, loadAll, peek, pathsFor, supply, regionsOf, isEnergy,
         nationalMonthlyHtml, compareHtml, rigLabel, monthlySeries, tableHtml,
         wellSets, wellsReady, wellRows, wellClass, wellZoom, wellHtml, WELL_CLASS,
