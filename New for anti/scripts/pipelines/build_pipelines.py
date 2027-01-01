@@ -2,7 +2,7 @@
 """GEM gas/oil pipeline workbooks + GIS -> public/data/pipelines/.
 
     python3 build_pipelines.py --gas GGIT.xlsx --oil GOIT.xlsx \\
-        --gas-gis GGIT.gpkg --oil-gis GOIT.gpkg
+        --gas-gis GGIT.gpkg --oil-gis GOIT.gpkg --land land10m.geojson
 
 Writes routes_v1.json (world view: the named routes, other cross-border and
 large lines, manifest) and countries/<ISO3>.json (every non-cancelled GEM row
@@ -39,6 +39,9 @@ ACCURACY = {"very high (within meters)": "very_high", "high": "high", "medium": 
 ACC_ORDER = ["very_low", "low", "medium", "high", "very_high"]
 ZERO_CAPACITY = "원본에 용량이 0으로 적혀 있습니다. 관 교체처럼 늘어난 용량이 없다는 뜻이거나 반올림된 값일 수 있어 실제 용량으로 보지 않습니다."
 WORLD_BOED = 400_000   # domestic lines this large also show on the world map
+# Overland routes whose line clips a coast that is not there: CPC runs along the
+# receding north Caspian shore.
+ONSHORE = {"P0646"}
 WORLD = (0.03, 2)      # simplify tolerance (deg), decimals
 COUNTRY = (0.01, 3)
 # Names GEM uses that country_crosswalk.json (read-only here) lacks.
@@ -140,8 +143,8 @@ def read_gis(path: Path):
 def published(legs, tol, digits):
     """Thin each leg; scraps under ~2 km go when a network has hundreds of them."""
     if len(legs) > 200:
-        legs = [x for x in legs if sum(geo.km(a, b) for a, b in zip(x, x[1:])) >= 2]
-    out = [[None, geo.thin(xy, tol, digits)] for xy in legs]
+        legs = [x for x in legs if sum(geo.km(a, b) for a, b in zip(x[1], x[1][1:])) >= 2]
+    out = [[int(sea), geo.thin(xy, tol, digits)] for sea, xy in legs]
     return [x for x in out if x[1]]
 
 
@@ -158,8 +161,8 @@ def build_route(spec, by_id, shapes):
     rows = [by_id[i] for i in spec["ids"]]
     cap = [by_id[i] for i in spec["cap"]]
     drawn = [i for i in spec["ids"] if i in shapes]
-    legs = [{"sea": None, "path": path, "id": i}
-            for i in drawn for _, path in published(shapes[i][0], *WORLD)]
+    legs = [{"sea": bool(sea), "path": path, "id": i}
+            for i in drawn for sea, path in published(shapes[i][0], *WORLD)]
     if not legs:
         return None
     accuracy = min((shapes[i][1] for i in drawn), key=ACC_ORDER.index)
@@ -170,7 +173,7 @@ def build_route(spec, by_id, shapes):
         "key": spec["key"], "name_ko": spec["ko"], "name": rows[0]["name"], "fuel": spec["fuel"], "status": route_status(cap),
         "countries": countries, "gem_ids": spec["ids"], "accuracy": accuracy, "legs": legs,
         "undrawn_ids": [i for i in spec["ids"] if i not in shapes] or None,
-        "has_sea": None, "boed": single.get("boed"), "bcm": single.get("bcm"),
+        "has_sea": any(x["sea"] for x in legs), "boed": single.get("boed"), "bcm": single.get("bcm"),
         "capacity": [{k: c.get(k) for k in ("id", "segment", "capacity", "unit", "bcm", "status") if c.get(k) is not None} for c in cap],
         "start": min((c["start"] for c in cap if c.get("start")), default=None), "stop": max((c["stop"] for c in cap if c.get("stop")), default=None),
         "updated": max((r["updated"] for r in rows if r.get("updated")), default=None),
@@ -182,12 +185,13 @@ def build_route(spec, by_id, shapes):
     return {k: v for k, v in d.items() if v is not None}
 
 
-def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path) -> tuple[dict, dict]:
+def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path, land_path: Path) -> tuple[dict, dict]:
     xwalk = json.loads(CROSSWALK.read_text(encoding="utf-8"))
     unknown, by_id, dropped = Counter(), {}, Counter()
     per_country = defaultdict(list)
     sources, shapes = {}, {}
     review = {}
+    land = geo.Land(land_path)
     for kind, path, name, release, page in (
             ("gas", gas, "Global Gas Infrastructure Tracker", "October 2026", "https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/"),
             ("oil", oil, "Global Oil Infrastructure Tracker - Oil/NGL Pipelines", "June 2026", "https://globalenergymonitor.org/projects/global-oil-infrastructure-tracker/")):
@@ -219,8 +223,8 @@ def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path) -> tuple[dict, dic
             elif acc == "very_low" or (kind == "oil" and acc == "low"):
                 review[pid] = "schematic"
             else:
-                shapes[pid] = (geo.lines_of(g), acc)
-                drawn_km = sum(geo.km(p, q) for xy in shapes[d["id"]][0] for p, q in zip(xy, xy[1:]))
+                shapes[pid] = (geo.legs(g, None if pid in ONSHORE else land), acc)
+                drawn_km = sum(geo.km(p, q) for xy in geo.lines_of(g) for p, q in zip(xy, xy[1:]))
                 # The line and the stated length disagree badly: say so, keep both.
                 if d.get("km", 0) >= 50 and not 1 / 3 <= drawn_km / d["km"] <= 3:
                     d["shape_km"] = round(drawn_km)
@@ -259,10 +263,12 @@ def build(gas: Path, oil: Path, gas_gis: Path, oil_gis: Path) -> tuple[dict, dic
     top = {
         "schema_version": "pipelines_v1", "risk_as_of": AS_OF, "sources": sources,
         "note_ko": "노선은 GEM이 제공한 형상이며 정확도가 노선마다 다릅니다. 정확도가 낮은 노선은 실제 매설 위치와 크게 다를 수 있습니다. 용량은 설비 용량이며 실제 수송량이 아닙니다.",
-        "changes_ko": "취소·보류 제외, 국가명 ISO3 변환, 노선 단순화 및 일부 2km 미만 조각 생략. 직선·모식도와 형상 누락은 목록 전용. GEM 육상·해저 구분은 미확인. 용량은 구간별 원본 기준.",
+        "changes_ko": "취소·보류 제외, 국가명 ISO3 변환, 노선 단순화 및 일부 2km 미만 조각 생략. 직선·모식도와 형상 누락은 목록 전용. 해저 구간은 Natural Earth 1:10m 육지 밖을 지나는 구간을 계산한 추정이며 출처의 구분이 아님. 용량은 구간별 원본 기준.",
         "route_review": dict(sorted(review.items())),
         "dropped": dict(sorted(dropped.items())), "country_counts": {iso: dict(sorted(Counter("gas" if r["fuel"] == "gas" else "oil" for r in rows).items())) for iso, rows in shards.items()},
         "shape_review": sorted(i for i, d in by_id.items() if "shape_km" in d),
+        "sea_basis": "estimate",
+        "land_source": {"dataset": "Natural Earth 1:10m land", "license": "Public domain", "url": "https://www.naturalearthdata.com/"},
         "geometry_counts": {iso: sum("legs" in r for r in rows) for iso, rows in shards.items()},
         "routes": routes, "others": others,
     }
@@ -280,11 +286,10 @@ def main() -> None:
     ap.add_argument("--oil", type=Path, required=True)
     ap.add_argument("--gas-gis", type=Path, required=True)
     ap.add_argument("--oil-gis", type=Path, required=True)
-    # Older local refresh commands still pass the former coastline argument.
-    ap.add_argument("--land", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--land", type=Path, required=True, help="Natural Earth 1:10m land as GeoJSON (npm world-atlas 2.0.2 land-10m)")
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
-    top, shards = build(a.gas, a.oil, a.gas_gis, a.oil_gis)
+    top, shards = build(a.gas, a.oil, a.gas_gis, a.oil_gis, a.land)
     dump(a.out / "routes_v1.json", top)
     for old in (a.out / "countries").glob("*.json"):
         if old.stem not in shards:

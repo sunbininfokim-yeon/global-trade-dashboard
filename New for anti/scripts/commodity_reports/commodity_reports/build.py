@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import ssl
 import time
@@ -19,7 +20,7 @@ from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
 from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
-from .issues import issue_for, load_issues
+from .issues import goods_for, issue_for, load_issues
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -352,6 +353,12 @@ GNEWS_PER_BUILD = 13
 GNEWS_PAUSED = "paused: Google News asked us to slow down"
 
 
+def google_allowed() -> bool:
+    """Only the scheduled main build asks Google News. Work branches and local runs keep the last
+    headlines: seven branch builds in 90 minutes got every search refused (2026-12-30)."""
+    return os.environ.get("GITHUB_REF") == "refs/heads/main" or os.environ.get("ASK_GOOGLE_NEWS") == "1"
+
+
 def _asks_google(source: Dict[str, Any]) -> bool:
     """A Google News search. newsfilter.is_google_news_url knows only the article links inside one."""
     return "//news.google.com/" in (source.get("url") or "")
@@ -370,7 +377,7 @@ def google_news_waiting(sources: List[Dict[str, Any]], asked_at: Dict[str, str],
     """Searches that sit this build out: all but the longest unasked, those with nothing to show first."""
     searches = [s["id"] for s in sources if _asks_google(s)]
     searches.sort(key=lambda i: (asked_at.get(i) or "", bool(carried.get(i))))
-    return set(searches[GNEWS_PER_BUILD:])
+    return set(searches[GNEWS_PER_BUILD if google_allowed() else 0:])
 
 
 def _collect_live(
@@ -738,7 +745,7 @@ def build_commodity_reports(
             if not tagged.commodities:
                 # An outlet about one market first, then the watched issue the headline is about.
                 own = outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or r.url)) if OUTLET_TRADE.search(r.title) else None
-                tagged.commodities = list(own or (issue or {}).get("commodities") or [])
+                tagged.commodities = list(own or goods_for(issue, r.title))
             if issue and not tagged.countries and r.default_country in issue["iso3"]:
                 # A national paper does not name its own country: "the regulator raised rail tariffs".
                 tagged.countries, tagged.scope, tagged.country_source = [r.default_country], "country", "watched_issue"

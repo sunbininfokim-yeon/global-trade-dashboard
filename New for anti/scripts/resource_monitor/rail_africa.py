@@ -64,9 +64,9 @@ ROUTES = [
     {"key": "mrt-nouadhibou", "group": "af-west", "name_ko": "주에라트 → 누아디부", "via_ko": "프데리크·슘 경유", "countries": ["MRT"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000129343", "start_ko": "주에라트 TO14 광산", "rule_ko": "주에라트 일대에서 가동 중이고 위치가 정확한 국영 광업공사 광산 가운데 최근 생산량이 가장 큰 곳", "via": ["Fderik"], "port": "port830", "port_ko": "누아디부"},
     {"key": "moz-nacala", "group": "af-south", "name_ko": "모아티즈 → 나칼라", "via_ko": "말라위 경유", "countries": ["MOZ", "MWI"], "commodities": ["coal"],
-     "start": "gem-gcmt:M0740", "start_ko": "모아티즈 탄광", "rule_ko": "이 노선이 시작하는 광산", "begin": ("Blantyre", "Lilongwe"), "via": ["Cuamba", "Nampula"], "port": "port784", "port_ko": "나칼라"},
+     "start": "gem-gcmt:M0740", "start_ko": "모아티즈 탄광", "rule_ko": "이 노선이 시작하는 광산. 2026년 8월판 시설 자료에는 가동 중단으로 나와 지금 석탄이 다니는지는 확인하지 못함", "begin": ("Blantyre", "Lilongwe"), "via": ["Cuamba", "Nampula"], "port": "port784", "port_ko": "나칼라"},
     {"key": "moz-beira", "group": "af-south", "name_ko": "모아티즈 → 베이라", "via_ko": "세나선, 돈두 경유", "countries": ["MOZ"], "commodities": ["coal"],
-     "start": "gem-gcmt:M0740", "start_ko": "모아티즈 탄광", "rule_ko": "이 노선이 시작하는 광산", "via": ["Dondo"], "port": "port137", "port_ko": "베이라"},
+     "start": "gem-gcmt:M0740", "start_ko": "모아티즈 탄광", "rule_ko": "이 노선이 시작하는 광산. 2026년 8월판 시설 자료에는 가동 중단으로 나와 지금 석탄이 다니는지는 확인하지 못함", "via": ["Dondo"], "port": "port137", "port_ko": "베이라"},
 ]
 
 

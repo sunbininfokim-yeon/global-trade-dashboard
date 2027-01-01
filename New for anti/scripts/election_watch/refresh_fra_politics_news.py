@@ -14,7 +14,8 @@ from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from fra_politics_roster import sync_offices
-from politics_media import press_config, press_snapshot, references_fed
+from gdelt_headlines import SEARCH, search_reader
+from politics_media import press_config, press_profiles, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
 from refresh_gbr_politics_news import merge_coverage, merge_matches, people_matcher
 from refresh_usa_politics_news import WINDOW_DAYS, body_text, clean_url, feed_entries, fetch, host, latest, utc, write_snapshot
@@ -102,8 +103,19 @@ def feed_plan(config, directory):
                    "query": f"({words_query}) when:30d", "require_people": True}
 
 
+# Outlets without a perspective entry, under the names already shown on the page.
+PUBLISHER_NAMES = {
+    "bfmtv.com": "BFM", "ouest-france.fr": "Ouest-France", "lcp.fr": "LCP-Assemblée nationale", "france24.com": "France 24",
+    "publicsenat.fr": "Public Sénat", "rfi.fr": "RFI", "la-croix.com": "La Croix", "apnews.com": "AP", "politico.eu": "Politico Europe",
+}
+
+
+def publisher_names():
+    return {**PUBLISHER_NAMES, **{domain: row["label"] for domain, row in press_profiles()["FRA"]["outlets"].items()}}
+
+
 def search_url(query):
-    return "https://news.google.com/rss/search?" + urlencode({"q": query, "hl": "fr", "gl": "FR", "ceid": "FR:fr"})
+    return SEARCH + urlencode({"q": query, "lang": "fr"})
 
 
 def official_gazette(reader, url, now):
@@ -160,6 +172,7 @@ def parse_gazette_archive(raw, now):
 
 
 def feed_records(reader, source, url, now, publishers):
+    names = publisher_names()
     for entry in feed_entries(reader(url)):
         title = body_text(entry, "title")
         link = entry.find("{*}link")
@@ -170,19 +183,20 @@ def feed_records(reader, source, url, now, publishers):
         if not source.get("query") and host(raw_url) == host(url) and raw_url.startswith("http://"):
             raw_url = "https://" + raw_url.removeprefix("http://")
         article_url = clean_url(raw_url)
-        if not article_url or host(article_url) != host(url):
+        if not article_url or (not source.get("query") and host(article_url) != host(url)):
             continue
         domain = host(article_url)
         publisher, excerpt = source["label"], body_text(entry, "description") or body_text(entry, "summary")
         if source.get("query"):
             attribution = entry.find("{*}source")
-            if attribution is None or "/rss/articles/" not in article_url:
+            domain = host(attribution.get("url", "")) if attribution is not None else ""
+            if (domain not in publishers or domain not in source.get("allowed_publishers", publishers)
+                    or not f".{host(article_url)}".endswith("." + domain)):
                 continue
-            domain = host(attribution.get("url", ""))
-            if domain not in publishers or domain not in source.get("allowed_publishers", publishers):
-                continue
-            publisher = (attribution.text or "").strip()
-            title = title.removesuffix(" - " + publisher)
+            publisher = names.get(domain, domain)
+            # "… | LCP - Assemblée nationale" is the same name as "LCP-Assemblée nationale".
+            label = re.escape(publisher).replace(r"\-", r"\s*-\s*")
+            title = re.sub(rf"\s+[-–—|]\s+{label}(?:\.fr)?$", "", title, flags=re.I)
             excerpt = ""
         kind = source.get("kind", "statement" if not source.get("query") else "news")
         if source.get("query") and re.match(r"^(?:[«“]\s*)?(?:tribune|éditorial|chronique|opinion)\b", title, re.I):
@@ -309,7 +323,10 @@ def refresh(config, personnel, previous, now, reader=fetch, *, reference=None):
             code = re.search(r"\(([A-Za-z]+)\)", key)
             party = f"party_{code[1].lower() if code else '-'.join(words(entry['party']).split())}"
             institutions[party] = {"label": key.split(" · ")[0], "official_url": entry.get("source_url")}
-    rows = latest(gathered.values())
+    # A Google row saved earlier gives way to the same headline from the publisher's own address.
+    direct = {(words(row["title"]), row.get("publisher_domain")) for row in gathered.values() if host(row["url"]) != "news.google.com"}
+    rows = latest(row for row in gathered.values() if host(row["url"]) != "news.google.com"
+                  or (words(row["title"]), row.get("publisher_domain")) not in direct)
     provenance = previous.get("personnel_input", {})
     if reference or personnel["as_of"] > provenance.get("as_of", ""):
         provenance = {"as_of": personnel["as_of"], "ref": reference}
@@ -340,7 +357,10 @@ def main():
     if "government" not in personnel and not previous.get("office_rosters"):
         parser.error("France briefing requires the expanded personnel file from PR #1269 for its first run")
     try:
-        data = refresh(config, personnel, previous, datetime.now(timezone.utc), reference=args.personnel_ref)
+        now = datetime.now(timezone.utc)
+        reader, through = search_reader(set(config["publishers"]), previous, now, fetch, window_days=7)
+        data = refresh(config, personnel, previous, now, reader, reference=args.personnel_ref)
+        data["search_through"] = through
     except RuntimeError as error:
         parser.exit(1, f"{error}\n")
     write_snapshot(args.output, press_snapshot(data))

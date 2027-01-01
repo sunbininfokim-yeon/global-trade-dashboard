@@ -14,6 +14,13 @@ BD3 = lambda period: dict(sources=[dict(id='bd3-x', period=period)])
 
 
 class Refresh(unittest.TestCase):
+    def test_missing_page_answered_as_found(self):
+        self.assertFalse(R.is_page('200', '<head><title>\n 404 \n</title></head>'))
+        self.assertFalse(R.is_page('404', ''))
+        self.assertTrue(R.is_page('200', '<title>BD3 Status Update: Q4 2026</title>'))
+        with self.assertRaises(ValueError):
+            R.is_page('503', '')
+
     def test_next_quarter_needs_to_have_ended_and_to_be_published(self):
         yes, no = (lambda u: True), (lambda u: False)
         self.assertEqual(R.latest(BD3('2026-Q3'), dt.date(2026, 12, 31), yes), '2026Q3')

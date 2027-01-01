@@ -8,8 +8,14 @@ def preserve_monthly(previous, refreshed):
     for sector, old in previous.items():
         if sector not in refreshed:
             continue
-        for cid, old_c in old.get('commodities', {}).items():
-            c = refreshed[sector].setdefault('commodities', {}).setdefault(cid, deepcopy(old_c))
+        # Off-board products (diesel, LPG, jet fuel ...) live in supplemental_commodities.
+        # They were not kept until 2026-12-31: one failed JODI download emptied them (#1592).
+        for cid, old_c, group in [(cid, c, group) for group in ('commodities', 'supplemental_commodities')
+                                  for cid, c in (old.get(group) or {}).items()]:
+            # A product the board has since added or dropped stays where the new build put it.
+            group = next((g for g in ('commodities', 'supplemental_commodities')
+                          if cid in (refreshed[sector].get(g) or {})), group)
+            c = refreshed[sector].setdefault(group, {}).setdefault(cid, {**deepcopy(old_c), 'countries': {}})
             for iso, old_country in old_c.get('countries', {}).items():
                 incoming = c.setdefault('countries', {}).get(iso)
                 if not incoming or not incoming.get('points'):

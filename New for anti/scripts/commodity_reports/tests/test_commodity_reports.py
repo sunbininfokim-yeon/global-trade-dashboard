@@ -81,7 +81,7 @@ class CommodityTagTests(unittest.TestCase):
                 calls.append(s["id"])
                 bad = refuse and s["id"].startswith("g")
                 return {"source_id": s["id"], "ok": not bad, "count": 0, "items": [], "error": "HTTP Error 429" if bad else None}
-            with mock.patch.object(b, "fetch_source", fetch), mock.patch.object(b.time, "sleep", naps.append):
+            with mock.patch.object(b, "google_allowed", lambda: True), mock.patch.object(b, "fetch_source", fetch), mock.patch.object(b.time, "sleep", naps.append):
                 _, status = b._collect_live(sources, ua="t", timeout=1, max_per=5)
             self.assertEqual(len(calls), asked)
             self.assertIn("own", calls)
@@ -95,7 +95,7 @@ class CommodityTagTests(unittest.TestCase):
         sources = [{"id": f"g{i}", "url": "https://news.google.com/rss/search?q=x"} for i in range(5)] + [{"id": "own", "url": "https://example.org/feed"}]
         ask = lambda s, **_: {"source_id": s["id"], "ok": s["id"] != "g3", "count": 0, "items": [], "error": None if s["id"] != "g3" else "timeout"}
         before = {"g0": "2026-12-30T06", "g1": "2026-12-30T03", "g2": "2026-12-30T06", "g3": "2026-12-30T03"}  # g4 is new
-        with mock.patch.object(b, "fetch_source", ask), mock.patch.object(b.time, "sleep", lambda _: None), mock.patch.object(b, "GNEWS_PER_BUILD", 3):
+        with mock.patch.object(b, "google_allowed", lambda: True), mock.patch.object(b, "fetch_source", ask), mock.patch.object(b.time, "sleep", lambda _: None), mock.patch.object(b, "GNEWS_PER_BUILD", 3):
             raw, status = b._collect_live(sources, ua="t", timeout=1, max_per=5, carried={"g0": ["kept"]}, asked_at=before, asked_count={"g0": 21})
         rows = {s["source_id"]: s for s in status}
         self.assertEqual(sorted(k for k, s in rows.items() if s["mode"] == "live"), ["g1", "g3", "g4", "own"])
@@ -533,6 +533,24 @@ class GainReuseAndBlockTests(FasGainPagesTests):
         self.assertEqual(len(calls), 5)
 
 
+class GoogleFromMainOnlyTests(unittest.TestCase):
+    def test_a_branch_or_local_build_never_asks_google(self):
+        import os
+        from unittest import mock
+        from commodity_reports import build as b
+        sources = [{"id": "g0", "url": "https://news.google.com/rss/search?q=x"}, {"id": "own", "url": "https://example.org/feed"}]
+        kept = RawReport(source_id="g0", agency="A", agency_ko="A", url="https://a.example/1", title="Kept", summary="", published_at=None)
+        for env, asked in (({}, ["own"]), ({"GITHUB_REF": "refs/heads/claude/x"}, ["own"]),
+                           ({"GITHUB_REF": "refs/heads/main"}, ["g0", "own"]), ({"ASK_GOOGLE_NEWS": "1"}, ["g0", "own"])):
+            calls = []
+            fetch = lambda s, **_: calls.append(s["id"]) or {"source_id": s["id"], "ok": True, "count": 0, "items": [], "error": None}
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(b, "fetch_source", fetch), mock.patch.object(b.time, "sleep", lambda _: None):
+                raw, status = b._collect_live(sources, ua="t", timeout=1, max_per=5, carried={"g0": [kept]}, asked_at={}, asked_count={"g0": 9})
+            self.assertEqual(sorted(calls), asked, env)
+            if "g0" not in asked:
+                self.assertEqual((raw, status[0]["mode"], status[0]["asked_count"]), ([kept], "waiting", 9))
+
+
 class CarryOverTests(unittest.TestCase):
     def test_failed_source_keeps_its_last_reports(self):
         from commodity_reports import build as build_mod
@@ -832,12 +850,12 @@ class ExportControlBoardTests(unittest.TestCase):
                                    scope_hint="global", board="freight", publisher_url="https://splash247.com")]
             return {"source_id": s["id"], "ok": bool(items), "items": items, "count": len(items), "error": None if items else "skipped"}
 
-        orig = build_mod.fetch_source, build_mod.GNEWS_PAUSE
-        build_mod.fetch_source, build_mod.GNEWS_PAUSE = fake_fetch, 0
+        orig = build_mod.fetch_source, build_mod.GNEWS_PAUSE, build_mod.google_allowed
+        build_mod.fetch_source, build_mod.GNEWS_PAUSE, build_mod.google_allowed = fake_fetch, 0, lambda: True
         try:
             doc = build_commodity_reports(fetch_live=True, now=datetime(2026, 12, 30, tzinfo=timezone.utc))
         finally:
-            build_mod.fetch_source, build_mod.GNEWS_PAUSE = orig
+            build_mod.fetch_source, build_mod.GNEWS_PAUSE, build_mod.google_allowed = orig
         self.assertEqual(len(doc["boards"]["freight"]), 1)
         self.assertNotIn("control", doc["items"][0])
         self.assertEqual(doc["index"], {})
@@ -1408,6 +1426,19 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertEqual((issue_for(t["example"], t["iso3"], t["commodities"][:1], [t]) or {}).get("id"), t["id"], t["example"])
             self.assertLessEqual(set(t["commodities"]), known, t["id"])
 
+    def test_orders_of_the_russian_antimonopoly_service_go_to_their_goods(self):
+        from commodity_reports.issues import goods_for, issue_for, load_issues
+        topics = load_issues()
+        for title, issue, goods in (
+                ("ФАС рассматривает расширение перечня угольных марок с нормативами обязательных биржевых продаж", "rus-fas", ["thermal_coal", "met_coal"]),
+                ("ФАС призвала нарастить биржевые продажи удобрений в 2027 году", "rus-fas", ["urea", "phosphate", "potash"]),
+                ("ФАС продлила приостановку спецправил расчета цен при госзакупках топлива", "rus-fas", ["light_oils"]),
+                ('Минюст зарегистрировал приказ ФАС об индексации тарифов "Транснефти" на 5,1%', "rus-fas", ["oil"]),
+                ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "rus-coal-rail", ["thermal_coal", "met_coal"]),
+                ("ФАС проверит цены на яйца", None, []), ("ФАС оштрафовала банк за рекламу", None, [])):
+            found = issue_for(title, ["RUS"], [], topics)
+            self.assertEqual(((found or {}).get("id"), goods_for(found, title)), (issue, goods), title)
+
     def test_russian_stems_do_not_match_inside_other_words(self):
         tag = CommodityTagger.from_config(cfg("commodities.json")).tag
         for title in ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "С Новым годом и Рождеством Христовым!", "Отложенные риски 2026-го"):
@@ -1423,6 +1454,15 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
         self.assertIsNone(find("Telkom TLKM Lepas Kepemilikan Mediacast ke Danantara", ["IDN"]))
         self.assertEqual(find("Уравнение для угля: что мешает согласованию интересов на российской железной дороге", ["RUS"], ["thermal_coal"]), "rus-coal-rail")
         self.assertIsNone(find("В Таджикистане построят новые железнодорожные грузовые терминалы", ["RUS"]))
+
+    def test_every_issue_says_how_much_it_matters_to_each_commodity_and_why(self):
+        from commodity_reports.issues import load_issues
+        for t in load_issues():
+            self.assertEqual(list(t["weights"]), t["commodities"], t["id"])
+            for goods, x in t["weights"].items():
+                self.assertIn(x["w"], (1, 2, 3), (t["id"], goods))
+                self.assertIn(x["by"], ("share", "judgement"), (t["id"], goods))
+                self.assertTrue(x["why"], (t["id"], goods))
 
     def test_every_commodity_has_an_issue_to_watch(self):
         from commodity_reports.issues import load_issues

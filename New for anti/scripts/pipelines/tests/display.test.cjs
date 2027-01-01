@@ -41,9 +41,22 @@ test('capacity and surface agree on hover and in the detail panel', async () => 
     const tip = pipes.tooltip({object, layer: {id: 'resource-monitor-pipes'}});
     for (const html of [tip, pipes.detailHtml(object.route, String)]) {
         assert.match(html, /하루 3,000배럴/);
-        assert.match(html, /육상·해저 미확인/);
+        assert.match(html, /육상[^]*?추정/);
     }
+    const sea = pipes.find('turkstream');
+    assert.match(pipes.detailHtml(sea, String), /해저 <b[^>]*>추정/);
+    assert.doesNotMatch(pipes.detailHtml(pipes.find('kr-gas-trunk'), String), /추정/);
     assert.ok(lines('KOR').some(x => x.route.national && x.sea === true));
+});
+
+test('actual flow is shown apart from capacity, and its absence is said', () => {
+    const detail = key => pipes.detailHtml(pipes.find(key), String);
+    assert.match(detail('trans-alaska'), /실제 물동량[^]*2025년 하루 평균 46\.3만배럴/);
+    assert.match(detail('medgaz'), /실제 물동량[^]*하루 약 [\d.]+백만 ㎥[^]*최근 1주 평균/);
+    assert.match(detail('langeled'), /공개된 실적을 찾지 못했습니다/);
+    assert.match(detail('east-west-saudi'), /2026-10-06 하루 580만배럴/);
+    assert.doesNotMatch(detail('kr-gas-trunk'), /실제 물동량/);
+    assert.match(pipes.countryHtml('USA', 'gas', {limit: 1}), /USA → MEX[^]*6,600백만 cf/);
 });
 
 test('Saudi parallel capacity records keep source values and units', () => {
