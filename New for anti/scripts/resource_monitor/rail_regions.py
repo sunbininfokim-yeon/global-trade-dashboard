@@ -120,7 +120,7 @@ CIS = [
      "start": "icmm:ICMM05876", "start_ko": "마드네울리 광산", "rule_ko": "조지아산 구리 정광이 철도로 포티항에 왔다고 항만이 알린 기사와 같은 품목의 주요 광산", "via": ["Tbilisi"], "port": "port1016", "port_ko": "포티"},
     {"key": "geo-chiatura-poti", "group": "cis-cau", "name_ko": "치아투라 → 제스타포니 → 포티항", "via_ko": "제스타포니 합금철 공장 경유", "countries": ["GEO"], "commodities": ["manganese"], "no_track": True,
      "start": None, "start_ko": "치아투라역", "rule_ko": "망간 광산 도시의 철도역. 2024년 11월부터 갱내 채굴이 멈춘 것으로 보도돼 지금 광석이 다니는지는 확인하지 못함", "via": [], "port": "port1016", "port_ko": "포티"},
-    {"key": "blr-rus-ust-luga", "group": "cis-west", "name_ko": "솔리고르스크 → 우스트루가항", "via_ko": "오르샤·비쳅스크·루가 경유", "countries": ["BLR", "RUS"], "commodities": ["potash"], "no_track": True,
+    {"key": "blr-rus-ust-luga", "group": "cis-west", "name_ko": "솔리고르스크 → 우스트루가항", "via_ko": "오르샤·비쳅스크·가치나 경유", "countries": ["BLR", "RUS"], "commodities": ["potash"], "no_track": True,
      "start": None, "start_ko": "솔리고르스크역", "rule_ko": "칼륨 광산 도시의 철도역. 벨라루스 칼륨비료를 러시아 항만에서 싣는다는 보도가 있음", "via": [], "port": "port1095", "port_ko": "우스트루가"},
     {"key": "ukr-chop", "group": "cis-west", "name_ko": "크리비리흐 → 르비우 → 우주호로드(슬로바키아 국경)", "via_ko": "테르노필·르비우 경유", "countries": ["UKR"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000129374", "start_ko": "북부 광산(크리비리흐)", "rule_ko": f"크리비리흐에서 위치가 정확한 수출 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}. 2026년 12월 이 국경으로 가는 광석 수송이 한때 제한된 것으로 보도됨", "via": ["Ternopil", "Lvov"], "port": None, "end_town": "Uzhgorod", "port_ko": "우주호로드(슬로바키아 국경)"},
@@ -156,7 +156,7 @@ AFRICA_MORE = [
      "start": "Tsumeb", "start_ko": "추메브", "rule_ko": "구리 제련소 도시. 정광 대부분을 철도로 나른다고 보도됨. 자료의 광산 좌표가 실제와 멀어 도시 위치를 썼음", "via": [], "port": "port1381", "port_ko": "월비스베이"},
     {"key": "nam-rossing-walvis-bay", "group": "af-south2", "name_ko": "뢰싱 → 월비스베이", "via_ko": "아란디스·스바코프문트 경유", "countries": ["NAM"], "commodities": ["uranium_ore"], "no_track": True,
      "start": "usgs:NAM0038", "start_ko": "뢰싱 광산", "rule_ko": "우라늄을 컨테이너에 담아 철도로 항만에 보낸다고 보도된 광산", "via": [], "port": "port1381", "port_ko": "월비스베이"},
-    {"key": "nam-ariamsvlei-luderitz", "group": "af-south2", "name_ko": "아리암스블레이 → 뤼데리츠", "via_ko": "케이트만스호프 경유", "countries": ["NAM"], "commodities": ["manganese"], "no_track": True,
+    {"key": "nam-ariamsvlei-luderitz", "group": "af-south2", "name_ko": "아리암스블레이 → 뤼데리츠", "via_ko": "카라스부르크·제하임 경유", "countries": ["NAM"], "commodities": ["manganese"], "no_track": True,
      "start": None, "start_ko": "아리암스블레이역", "rule_ko": "남아공 북부의 망간을 여기서 열차에 실어 보낸다고 보도된 국경역. 광산에서 여기까지는 트럭으로 옴", "via": [], "port": "port668", "port_ko": "뤼데리츠"},
 ]
 LATIN = [
@@ -200,13 +200,13 @@ ASIA_SOUTH = [
      "start": None, "start_ko": "폼한역", "rule_ko": "인회석 광산 도시의 역. 인회석을 싣는 철도로 보도됐지만 하이퐁까지 가는 몫은 확인하지 못함", "via": [], "port": "port434", "port_ko": "하이퐁"},
 ]
 MIDEAST = [
-    {"key": "irn-gol-gohar-bandar-abbas", "group": "me-irn", "name_ko": "골고하르 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
+    {"key": "irn-gol-gohar-bandar-abbas", "group": "me-irn", "name_ko": "골고하르 → 반다르아바스", "via_ko": "하지아바드 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128556", "start_ko": "골고하르 광산", "rule_ko": "철도로 반다르아바스에 철광석을 보낸다고 소개된 광산", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
     {"key": "irn-bafq-bandar-abbas", "group": "me-irn", "name_ko": "바프크 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128554", "start_ko": "초가르트 광산(바프크)", "rule_ko": "바프크 일대에서 위치가 정확한 큰 광산. 이 일대 철광석이 반다르아바스로 수출된다고 보도됨. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
     {"key": "irn-sangan-bafq", "group": "me-irn", "name_ko": "상간 → 바프크", "via_ko": "토르바트헤이다리예·타바스 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128560", "start_ko": "상간 광산", "rule_ko": "동부의 철광석을 중부 제철소로 보내는 길. 수송 능력이 모자라 늘리자는 제안이 나옴", "via": [], "port": None, "port_ko": "바프크"},
-    {"key": "sau-jalamid-ras-al-khair", "group": "me-sau", "name_ko": "알잘라미드 → 라스알카이르", "via_ko": "하일 북쪽 경유. 북남 광물 철도", "countries": ["SAU"], "commodities": ["phosphate"], "no_track": True,
+    {"key": "sau-jalamid-ras-al-khair", "group": "me-sau", "name_ko": "알잘라미드 → 라스알카이르", "via_ko": "알자우프·하일 부근 경유. 북남 광물 철도", "countries": ["SAU"], "commodities": ["phosphate"], "no_track": True,
      "start": None, "start_ko": "알잘라미드 광산 쪽 철도 끝", "rule_ko": "인광석을 이 철도로 보내는 광산. 광산 좌표가 자료에 없어 지도에는 철도 끝을 썼음", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
     {"key": "sau-baitha-ras-al-khair", "group": "me-sau", "name_ko": "알바이타 → 라스알카이르", "via_ko": "북남 광물 철도", "countries": ["SAU"], "commodities": ["bauxite"], "no_track": True,
      "start": "icmm:ICMM07911", "start_ko": "알바이타 보크사이트 광산", "rule_ko": "보크사이트를 철도로 라스알카이르 알루미나 공장에 보내는 광산", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
