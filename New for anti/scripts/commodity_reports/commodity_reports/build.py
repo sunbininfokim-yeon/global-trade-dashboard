@@ -20,7 +20,7 @@ from .feeds import BROWSER_HEADERS, RawReport, _board_for, fetch_text, report_id
 from .gemini import GeminiAnnotator
 from .score import ReportScorer, ScoredReport
 from .tag import CommodityTagger, CountryTagger, Tagged, tag_report, mine_wide_head
-from .issues import issue_for, load_issues
+from .issues import goods_for, issue_for, load_issues
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
@@ -745,7 +745,7 @@ def build_commodity_reports(
             if not tagged.commodities:
                 # An outlet about one market first, then the watched issue the headline is about.
                 own = outlet_goods.get(newsfilter.registrable_domain(r.publisher_url or r.url)) if OUTLET_TRADE.search(r.title) else None
-                tagged.commodities = list(own or (issue or {}).get("commodities") or [])
+                tagged.commodities = list(own or goods_for(issue, r.title))
             if issue and not tagged.countries and r.default_country in issue["iso3"]:
                 # A national paper does not name its own country: "the regulator raised rail tariffs".
                 tagged.countries, tagged.scope, tagged.country_source = [r.default_country], "country", "watched_issue"

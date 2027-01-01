@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -26,7 +27,19 @@ class Dividends(unittest.TestCase):
     def test_young_listing_is_marked(self):
         body = lambda first: {'chart': {'result': [{'meta': {'currency': 'KRW', 'firstTradeDate': first}}]}}
         self.assertIn('since', fd.parse(body(int(time.time()) - 30 * 86400)))
-        self.assertNotIn('since', fd.parse(body(int(time.time()) - 900 * 86400)))
+        older = fd.parse(body(int(time.time()) - 900 * 86400))
+        self.assertNotIn('since', older)
+        self.assertIn('first', older)
+        self.assertNotIn('first', fd.parse(body(int(time.time()) - 4000 * 86400)))
+
+    def test_history_update_leaves_other_symbols_alone(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(fd, 'HISTORY', Path(tmp)):
+            fd.save_history({'0001.HK': {'p': [['2020-01-02', 1]]}, 'AAA': {'p': [['2020-01-02', 1]]}, 'AZZ': {'p': [['2021-01-02', 2]]}})
+            fd.save_history({'AAA': {'p': [['2020-01-02', 1], ['2021-01-02', 3]], 'f': '2019-01-01'}, 'ANO': {'p': []}})
+            rows = json.loads((Path(tmp) / 'A.json').read_text())
+            self.assertEqual(sorted(rows), ['AAA', 'AZZ'])
+            self.assertEqual(len(rows['AAA']['p']), 2)
+            self.assertTrue((Path(tmp) / '0.json').exists())
 
     def test_korean_list_keeps_funds_and_stocks_but_not_notes(self):
         stocks = [{'itemCode': '1', 'stockName': 'ETF A', 'stockEndType': 'etf'}, {'itemCode': '2', 'stockName': 'B리츠', 'stockEndType': 'stock'},
@@ -48,6 +61,17 @@ class Dividends(unittest.TestCase):
             body = json.dumps({'totalInfos': [{'code': 'dividend', 'value': text}]}).encode()
             with mock.patch.object(fd, 'get', return_value=body):
                 self.assertEqual(fd.naver_ttm('338100'), want)
+
+    def test_last_known_dividend_is_kept_while_naver_is_blank(self):
+        day = fd.dt.date(2027, 1, 1)
+        def keep(value, prev):
+            row = {}
+            fd.keep_ttm(row, value, prev, '2026-12-26', day)
+            return row
+        self.assertEqual(keep(5913.0, {'ttm': 1.0}), {'ttm': 5913.0})
+        self.assertEqual(keep(None, {'ttm': 5913.0}), {'ttm': 5913.0, 'ttm_on': '2026-12-26'})
+        self.assertEqual(keep(None, {'ttm': 5913.0, 'ttm_on': '2026-08-01'}), {})     # 120일이 지나면 버린다
+        self.assertEqual(keep(None, {}), {})
 
     def test_failed_list_keeps_the_previous_symbols(self):
         def broken():

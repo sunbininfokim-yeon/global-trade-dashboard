@@ -58,12 +58,16 @@ ASIA_OCEANIA = [
      "start": "icmm:ICMM13442", "start_ko": "에르데네트 광산", "rule_ko": "구리 정광을 이 철도로 내보내는 광산", "via": ["Ulaanbaatar", "Buyant-Uhaa"], "port": None, "end_town": "Erenhot", "port_ko": "얼롄(중국 국경)"},
 ]
 BRAZIL = [
-    {"key": "bra-carajas-sao-luis", "group": "br-north", "name_ko": "카라자스 → 상루이스(폰타다마데이라)", "via_ko": "카라자스 철도, 마라바 경유", "countries": ["BRA"], "commodities": ["iron_ore"],
-     "start": "gem-giomt:P100000128206", "start_ko": "세하노르치 광산", "rule_ko": "카라자스 철도의 원래 시작점에 있는 광산", "via": [], "port": "port506", "port_ko": "이타키(폰타다마데이라)"},
+    {"key": "bra-carajas-sao-luis", "group": "br-north", "name_ko": "카라자스 → 상루이스(폰타다마데이라)", "via_ko": "카라자스 철도, 마라바 경유", "countries": ["BRA"], "commodities": ["iron_ore", "manganese", "copper"],
+     "start": "gem-giomt:P100000128206", "start_ko": "세하노르치 광산", "rule_ko": "카라자스 철도의 원래 시작점에 있는 광산. 같은 철도로 아줄 광산의 망간과 소세구·살로부 광산의 구리 정광도 나름", "via": [], "port": "port506", "port_ko": "이타키(폰타다마데이라)"},
     {"key": "bra-minas-tubarao", "group": "br-southeast", "name_ko": "미나스제라이스 → 투바랑", "via_ko": "비토리아-미나스 철도", "countries": ["BRA"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000128136", "start_ko": "이타비라 광산", "rule_ko": "이 노선이 시작하는 광산", "via": ["Ipatinga", "Governador Valadares"], "port": "port1328", "port_ko": "투바랑"},
     {"key": "bra-minas-itaguai", "group": "br-southeast", "name_ko": "미나스제라이스 → 이타과이(세페치바)", "via_ko": "MRS 철도, 볼타헤돈다 경유", "countries": ["BRA"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000128830", "start_ko": "카자지페드라 광산", "rule_ko": "이타과이항으로 광석을 보낸다고 회사가 공시한 광산", "via": ["Barra Mansa"], "until": ("Volta Redonda", "Nova Iguacu", "Duque de Caxias"), "port": "port2045", "port_ko": "이타과이"},
+    {"key": "bra-trombetas", "group": "br-north", "name_ko": "트롬베타스 광산 → 포르투트롬베타스", "via_ko": "광산 전용선", "countries": ["BRA"], "commodities": ["bauxite"], "no_track": True,
+     "start": "icmm:ICMM16888", "start_ko": "트롬베타스 광산(MRN)", "rule_ko": "이 철도로 보크사이트를 강가 항만에 보내는 광산", "via": [], "port": "port2373", "port_ko": "트롬베타스"},
+    {"key": "bra-juruti", "group": "br-north", "name_ko": "주루치 광산 → 주루치항", "via_ko": "광산 전용선. 여기서 배로 아마존강을 내려감", "countries": ["BRA"], "commodities": ["bauxite"], "no_track": True,
+     "start": "icmm:ICMM17357", "start_ko": "주루치 광산", "rule_ko": "이 노선을 쓰는 광산", "via": [], "port": "port2361", "port_ko": "주루치"},
 ]
 EURASIA = [
     {"key": "rus-chn-manzhouli-coal", "group": "eu-rus", "name_ko": "쿠즈바스 → 자바이칼스크 → 만저우리", "via_ko": "시베리아 횡단철도·치타 경유", "countries": ["RUS", "CHN"], "commodities": ["coal"],
@@ -120,7 +124,7 @@ CIS = [
      "start": "icmm:ICMM05876", "start_ko": "마드네울리 광산", "rule_ko": "조지아산 구리 정광이 철도로 포티항에 왔다고 항만이 알린 기사와 같은 품목의 주요 광산", "via": ["Tbilisi"], "port": "port1016", "port_ko": "포티"},
     {"key": "geo-chiatura-poti", "group": "cis-cau", "name_ko": "치아투라 → 제스타포니 → 포티항", "via_ko": "제스타포니 합금철 공장 경유", "countries": ["GEO"], "commodities": ["manganese"], "no_track": True,
      "start": None, "start_ko": "치아투라역", "rule_ko": "망간 광산 도시의 철도역. 2024년 11월부터 갱내 채굴이 멈춘 것으로 보도돼 지금 광석이 다니는지는 확인하지 못함", "via": [], "port": "port1016", "port_ko": "포티"},
-    {"key": "blr-rus-ust-luga", "group": "cis-west", "name_ko": "솔리고르스크 → 우스트루가항", "via_ko": "오르샤·비쳅스크·루가 경유", "countries": ["BLR", "RUS"], "commodities": ["potash"], "no_track": True,
+    {"key": "blr-rus-ust-luga", "group": "cis-west", "name_ko": "솔리고르스크 → 우스트루가항", "via_ko": "오르샤·비쳅스크·가치나 경유", "countries": ["BLR", "RUS"], "commodities": ["potash"], "no_track": True,
      "start": None, "start_ko": "솔리고르스크역", "rule_ko": "칼륨 광산 도시의 철도역. 벨라루스 칼륨비료를 러시아 항만에서 싣는다는 보도가 있음", "via": [], "port": "port1095", "port_ko": "우스트루가"},
     {"key": "ukr-chop", "group": "cis-west", "name_ko": "크리비리흐 → 르비우 → 우주호로드(슬로바키아 국경)", "via_ko": "테르노필·르비우 경유", "countries": ["UKR"], "commodities": ["iron_ore"],
      "start": "gem-giomt:P100000129374", "start_ko": "북부 광산(크리비리흐)", "rule_ko": f"크리비리흐에서 위치가 정확한 수출 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}. 2026년 12월 이 국경으로 가는 광석 수송이 한때 제한된 것으로 보도됨", "via": ["Ternopil", "Lvov"], "port": None, "end_town": "Uzhgorod", "port_ko": "우주호로드(슬로바키아 국경)"},
@@ -128,6 +132,8 @@ CIS = [
      "start": "gem-giomt:P100000129375", "start_ko": "중부 광산(크리비리흐)", "rule_ko": f"크리비리흐에서 위치가 정확한 수출 광산 가운데 직접 고른 곳. {UNSURE_ROUTE}", "via": ["Zhytomyr"], "port": None, "end_town": "Kovel", "port_ko": "코벨"},
     {"key": "ukr-pivdennyi", "group": "cis-west", "name_ko": "폴타바 광산 → 피우덴니항", "via_ko": "크레멘추크 경유", "countries": ["UKR"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128675", "start_ko": "폴타바 광산(페렉스포)", "rule_ko": "흑해 항만과 철도로 펠릿을 수출하는 광산. 2025년 12월부터 흑해 수출이 막혀 서쪽 국경 철도로 돌렸다고 회사가 밝힘", "via": [], "port": "port1419", "port_ko": "피우덴니"},
+    {"key": "rus-norilsk-dudinka", "group": "cis-rus", "name_ko": "노릴스크 → 두딘카", "via_ko": "노릴스크 철도. 본토 철도와 이어지지 않음", "countries": ["RUS"], "commodities": ["nickel", "copper"],
+     "start": "icmm:ICMM08596", "start_ko": "노릴스크 일대 광산(타이미르)", "rule_ko": "항만과 노릴스크 사이 화물만 나르는 철도를 쓰는 곳. 금속과 중간재는 두딘카에서 배로 나감", "via": [], "port": "port308", "port_ko": "두딘카"},
 ]
 AFRICA_MORE = [
     {"key": "dza-gara-djebilet", "group": "af-north", "name_ko": "가라제빌레트 → 베샤르 → 아르제우", "via_ko": "틴두프·베샤르 경유. 2026년 개통한 서부 광산선", "countries": ["DZA"], "commodities": ["iron_ore"], "no_track": True,
@@ -156,7 +162,7 @@ AFRICA_MORE = [
      "start": "Tsumeb", "start_ko": "추메브", "rule_ko": "구리 제련소 도시. 정광 대부분을 철도로 나른다고 보도됨. 자료의 광산 좌표가 실제와 멀어 도시 위치를 썼음", "via": [], "port": "port1381", "port_ko": "월비스베이"},
     {"key": "nam-rossing-walvis-bay", "group": "af-south2", "name_ko": "뢰싱 → 월비스베이", "via_ko": "아란디스·스바코프문트 경유", "countries": ["NAM"], "commodities": ["uranium_ore"], "no_track": True,
      "start": "usgs:NAM0038", "start_ko": "뢰싱 광산", "rule_ko": "우라늄을 컨테이너에 담아 철도로 항만에 보낸다고 보도된 광산", "via": [], "port": "port1381", "port_ko": "월비스베이"},
-    {"key": "nam-ariamsvlei-luderitz", "group": "af-south2", "name_ko": "아리암스블레이 → 뤼데리츠", "via_ko": "케이트만스호프 경유", "countries": ["NAM"], "commodities": ["manganese"], "no_track": True,
+    {"key": "nam-ariamsvlei-luderitz", "group": "af-south2", "name_ko": "아리암스블레이 → 뤼데리츠", "via_ko": "카라스부르크·제하임 경유", "countries": ["NAM"], "commodities": ["manganese"], "no_track": True,
      "start": None, "start_ko": "아리암스블레이역", "rule_ko": "남아공 북부의 망간을 여기서 열차에 실어 보낸다고 보도된 국경역. 광산에서 여기까지는 트럭으로 옴", "via": [], "port": "port668", "port_ko": "뤼데리츠"},
 ]
 LATIN = [
@@ -182,6 +188,8 @@ LATIN = [
      "start": "gem-gcmt:M0441", "start_ko": "엘데스칸소 탄광", "rule_ko": "페노코 철도로 석탄을 항만에 보내는 세사르주의 탄광 가운데 직접 고른 곳", "via": [], "port": "port1054", "port_ko": "푸에르토누에보"},
     {"key": "mex-nacozari-guaymas", "group": "la-north", "name_ko": "나코사리 → 나코 → 과이마스", "via_ko": "아과프리에타·카나네아 부근·노갈레스 경유", "countries": ["MEX"], "commodities": ["copper"], "no_track": True,
      "start": "Nacozari de Garcia", "start_ko": "나코사리(라카리다드 광산)", "rule_ko": "2026년 7월 나코에서 구리 정광을 실은 열차가 탈선한 것으로 보도된 노선. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port427", "port_ko": "과이마스"},
+    {"key": "ven-ciudad-piar", "group": "la-north", "name_ko": "시우다드피아르 → 푸에르토오르다스", "via_ko": "광산 전용선", "countries": ["VEN"], "commodities": ["iron_ore"], "no_track": True,
+     "start": "gem-giomt:P100000128426", "start_ko": "산이시드로 광산", "rule_ko": "시우다드피아르 일대 광산의 철광석을 이 철도로 오리노코강 항만에 보냄", "via": [], "port": "port878", "port_ko": "팔루아(푸에르토오르다스 부근)"},
 ]
 ASIA_SOUTH = [
     {"key": "ind-kirandul-vizag", "group": "as-ind", "name_ko": "키란둘(바일라딜라) → 비샤카파트남", "via_ko": "코라푸트 경유. 코타발라사~키란둘 선", "countries": ["IND"], "commodities": ["iron_ore"], "no_track": True,
@@ -200,18 +208,20 @@ ASIA_SOUTH = [
      "start": None, "start_ko": "폼한역", "rule_ko": "인회석 광산 도시의 역. 인회석을 싣는 철도로 보도됐지만 하이퐁까지 가는 몫은 확인하지 못함", "via": [], "port": "port434", "port_ko": "하이퐁"},
 ]
 MIDEAST = [
-    {"key": "irn-gol-gohar-bandar-abbas", "group": "me-irn", "name_ko": "골고하르 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
+    {"key": "irn-gol-gohar-bandar-abbas", "group": "me-irn", "name_ko": "골고하르 → 반다르아바스", "via_ko": "하지아바드 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128556", "start_ko": "골고하르 광산", "rule_ko": "철도로 반다르아바스에 철광석을 보낸다고 소개된 광산", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
     {"key": "irn-bafq-bandar-abbas", "group": "me-irn", "name_ko": "바프크 → 반다르아바스", "via_ko": "시르잔 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128554", "start_ko": "초가르트 광산(바프크)", "rule_ko": "바프크 일대에서 위치가 정확한 큰 광산. 이 일대 철광석이 반다르아바스로 수출된다고 보도됨. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port106", "port_ko": "반다르아바스(샤히드라자이)"},
     {"key": "irn-sangan-bafq", "group": "me-irn", "name_ko": "상간 → 바프크", "via_ko": "토르바트헤이다리예·타바스 경유", "countries": ["IRN"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000128560", "start_ko": "상간 광산", "rule_ko": "동부의 철광석을 중부 제철소로 보내는 길. 수송 능력이 모자라 늘리자는 제안이 나옴", "via": [], "port": None, "port_ko": "바프크"},
-    {"key": "sau-jalamid-ras-al-khair", "group": "me-sau", "name_ko": "알잘라미드 → 라스알카이르", "via_ko": "하일 북쪽 경유. 북남 광물 철도", "countries": ["SAU"], "commodities": ["phosphate"], "no_track": True,
+    {"key": "sau-jalamid-ras-al-khair", "group": "me-sau", "name_ko": "알잘라미드 → 라스알카이르", "via_ko": "알자우프·하일 부근 경유. 북남 광물 철도", "countries": ["SAU"], "commodities": ["phosphate"], "no_track": True,
      "start": None, "start_ko": "알잘라미드 광산 쪽 철도 끝", "rule_ko": "인광석을 이 철도로 보내는 광산. 광산 좌표가 자료에 없어 지도에는 철도 끝을 썼음", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
     {"key": "sau-baitha-ras-al-khair", "group": "me-sau", "name_ko": "알바이타 → 라스알카이르", "via_ko": "북남 광물 철도", "countries": ["SAU"], "commodities": ["bauxite"], "no_track": True,
      "start": "icmm:ICMM07911", "start_ko": "알바이타 보크사이트 광산", "rule_ko": "보크사이트를 철도로 라스알카이르 알루미나 공장에 보내는 광산", "via": [], "port": "port1089", "port_ko": "라스알카이르"},
     {"key": "tur-divrigi-iskenderun", "group": "me-tur", "name_ko": "디브리이 → 말라티아 → 이스켄데룬", "via_ko": "헤킴한·말라티아 경유", "countries": ["TUR"], "commodities": ["iron_ore"], "no_track": True,
      "start": "gem-giomt:P100000129389", "start_ko": "디브리이 광산", "rule_ko": "이 일대의 철광석을 철도로 이스켄데룬 제철소에 보낸다고 철도회사가 밝힌 곳", "via": [], "port": "port1406", "port_ko": "이스켄데룬(야카즉)"},
+    {"key": "tur-guleman-iskenderun", "group": "me-tur", "name_ko": "굴레만(엘라즈으) → 이스켄데룬", "via_ko": "말라티아 경유", "countries": ["TUR"], "commodities": ["chromium"], "no_track": True,
+     "start": "icmm:ICMM05981", "start_ko": "케프다으 크롬 광산(굴레만)", "rule_ko": "굴레만 일대의 크롬을 화차로 이스켄데룬항에 보낸다고 항만회사가 소개한 지역의 광산. 이 광산의 물량이 이 길로 가는지는 확인하지 못함", "via": [], "port": "port503", "port_ko": "이스켄데룬"},
 ]
 REGIONS = {
     "asia_oceania": {"routes": ASIA_OCEANIA, "box": (87.0, -45.0, 154.0, 54.0),
@@ -219,10 +229,10 @@ REGIONS = {
     "brazil": {"routes": BRAZIL, "box": (-60.0, -34.0, -34.0, 6.0), "groups": {"br-north": "브라질 북부", "br-southeast": "브라질 남동부"}},
     "eurasia": {"routes": EURASIA, "box": (25.0, 5.0, 150.0, 70.0),
                 "groups": {"eu-rus": "러시아–중국", "eu-kaz": "카자흐스탄 연결", "eu-mng": "몽골–중국", "eu-pak": "파키스탄", "eu-lao": "라오스–중국"}},
-    "cis": {"routes": CIS, "box": (20.0, 34.0, 100.0, 65.0),
-            "groups": {"cis-kaz": "카자흐스탄", "cis-ca": "중앙아시아", "cis-cau": "캅카스", "cis-west": "벨라루스·우크라이나"}},
+    "cis": {"routes": CIS, "box": (20.0, 34.0, 100.0, 70.0),
+            "groups": {"cis-kaz": "카자흐스탄", "cis-ca": "중앙아시아", "cis-cau": "캅카스", "cis-west": "벨라루스·우크라이나", "cis-rus": "러시아 북극권"}},
     "africa_more": {"routes": AFRICA_MORE, "box": (-20.0, -36.0, 45.0, 38.0), "groups": {"af-north": "북아프리카", "af-west2": "서아프리카", "af-south2": "남부 아프리카(추가)"}},
-    "latin": {"routes": LATIN, "box": (-118.0, -56.0, -57.0, 33.0), "groups": {"la-chl": "칠레", "la-and": "볼리비아·페루", "la-north": "콜롬비아·멕시코"}},
+    "latin": {"routes": LATIN, "box": (-118.0, -56.0, -57.0, 33.0), "groups": {"la-chl": "칠레", "la-and": "볼리비아·페루", "la-north": "콜롬비아·베네수엘라·멕시코"}},
     "asia_south": {"routes": ASIA_SOUTH, "box": (68.0, -9.0, 120.0, 36.0), "groups": {"as-ind": "인도", "as-sea": "동남아시아"}},
     "mideast": {"routes": MIDEAST, "box": (26.0, 12.0, 64.0, 42.0), "groups": {"me-irn": "이란", "me-sau": "사우디아라비아", "me-tur": "튀르키예"}},
 }

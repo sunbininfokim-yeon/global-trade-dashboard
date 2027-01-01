@@ -1426,6 +1426,19 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
             self.assertEqual((issue_for(t["example"], t["iso3"], t["commodities"][:1], [t]) or {}).get("id"), t["id"], t["example"])
             self.assertLessEqual(set(t["commodities"]), known, t["id"])
 
+    def test_orders_of_the_russian_antimonopoly_service_go_to_their_goods(self):
+        from commodity_reports.issues import goods_for, issue_for, load_issues
+        topics = load_issues()
+        for title, issue, goods in (
+                ("ФАС рассматривает расширение перечня угольных марок с нормативами обязательных биржевых продаж", "rus-fas", ["thermal_coal", "met_coal"]),
+                ("ФАС призвала нарастить биржевые продажи удобрений в 2027 году", "rus-fas", ["urea", "phosphate", "potash"]),
+                ("ФАС продлила приостановку спецправил расчета цен при госзакупках топлива", "rus-fas", ["light_oils"]),
+                ('Минюст зарегистрировал приказ ФАС об индексации тарифов "Транснефти" на 5,1%', "rus-fas", ["oil"]),
+                ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "rus-coal-rail", ["thermal_coal", "met_coal"]),
+                ("ФАС проверит цены на яйца", None, []), ("ФАС оштрафовала банк за рекламу", None, [])):
+            found = issue_for(title, ["RUS"], [], topics)
+            self.assertEqual(((found or {}).get("id"), goods_for(found, title)), (issue, goods), title)
+
     def test_russian_stems_do_not_match_inside_other_words(self):
         tag = CommodityTagger.from_config(cfg("commodities.json")).tag
         for title in ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "С Новым годом и Рождеством Христовым!", "Отложенные риски 2026-го"):
@@ -1441,6 +1454,15 @@ class NuclearAndBauxiteWindowTests(unittest.TestCase):
         self.assertIsNone(find("Telkom TLKM Lepas Kepemilikan Mediacast ke Danantara", ["IDN"]))
         self.assertEqual(find("Уравнение для угля: что мешает согласованию интересов на российской железной дороге", ["RUS"], ["thermal_coal"]), "rus-coal-rail")
         self.assertIsNone(find("В Таджикистане построят новые железнодорожные грузовые терминалы", ["RUS"]))
+
+    def test_every_issue_says_how_much_it_matters_to_each_commodity_and_why(self):
+        from commodity_reports.issues import load_issues
+        for t in load_issues():
+            self.assertEqual(list(t["weights"]), t["commodities"], t["id"])
+            for goods, x in t["weights"].items():
+                self.assertIn(x["w"], (1, 2, 3), (t["id"], goods))
+                self.assertIn(x["by"], ("share", "judgement"), (t["id"], goods))
+                self.assertTrue(x["why"], (t["id"], goods))
 
     def test_every_commodity_has_an_issue_to_watch(self):
         from commodity_reports.issues import load_issues

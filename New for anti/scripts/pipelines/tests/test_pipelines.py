@@ -6,6 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import build_flows as fl  # noqa: E402
 import build_korea as kr  # noqa: E402
 import build_pipelines as b  # noqa: E402
 import geometry as geo  # noqa: E402
@@ -53,9 +54,23 @@ class Published(unittest.TestCase):
             drawn = {leg["id"] for leg in route["legs"]}
             self.assertEqual(drawn, set(route["gem_ids"]) - set(review))
 
-    def test_unknown_surface_and_country_index(self):
+    def test_sea_is_declared_an_estimate(self):
+        self.assertEqual(self.top["sea_basis"], "estimate")
+        self.assertIn("추정", self.top["changes_ko"])
         for key, _, sea, _ in self.lines():
-            self.assertIsNone(sea, key)
+            self.assertIn(sea, (0, 1), key)
+        for r in self.top["routes"]:
+            self.assertEqual(r["has_sea"], any(leg["sea"] for leg in r["legs"]), r["key"])
+
+    def test_known_crossings(self):
+        """Published subsea lengths, km. Guards the coastline repair."""
+        sea = {r["key"]: sum(geo.km(p, q) for x in r["legs"] if x["sea"] for p, q in zip(x["path"], x["path"][1:])) for r in self.top["routes"]}
+        for key, real in {"nord-stream-1": 1224, "turkstream": 1860, "blue-stream": 396, "greenstream": 520, "tap": 105, "medgaz": 210, "langeled": 1166, "bbl": 235}.items():
+            self.assertAlmostEqual(sea[key], real, delta=real * .1, msg=key)
+        for key in ("druzhba-trunk", "espo", "trans-alaska", "yamal-europe", "urengoy-uzhgorod", "gasbol", "cpc"):
+            self.assertEqual(sea[key], 0, key)
+
+    def test_country_index(self):
         index = json.loads((DATA.parent / "resource_monitor/index.json").read_text())
         self.assertFalse(set(self.shards) - set(index))
         for iso, rows in self.shards.items():
@@ -146,6 +161,43 @@ class Korea(unittest.TestCase):
     def test_drawn_length_is_below_the_official_total(self):
         km = sum(geo.km(p, q) for leg in self.d["routes"][0]["legs"] for p, q in zip(leg["path"], leg["path"][1:]))
         self.assertTrue(3800 < km < self.d["totals"]["trunk_km"], km)
+
+
+class Flows(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.d = load("flows_v1.json")
+        cls.top = load("routes_v1.json")
+
+    def test_keys_exist_and_every_value_is_sourced(self):
+        ids = {r["id"] for p in (DATA / "countries").glob("*.json") for r in json.loads(p.read_text(encoding="utf-8"))}
+        keys = {r["key"] for r in self.top["routes"]} | ids
+        self.assertFalse((set(self.d["published"]) | set(self.d["daily"])) - keys)
+        for v in [*self.d["published"].values(), *self.d["borders"]]:
+            self.assertRegex(v["period"], r"^\d{4}(-\d{2}-\d{2})?$")
+            self.assertIn(v["unit"], ("bcm", "mcm_d", "MMcf_d", "Mt", "Mbbl", "bpd"))
+            self.assertTrue(v["url"].startswith("https://") and v["source"] and v["value"] > 0)
+
+    def test_flow_is_plausible_against_capacity(self):
+        """Nothing above 1.3x the summed nameplate: catches unit slips."""
+        for r in self.top["routes"]:
+            v = self.d["published"].get(r["key"])
+            if not v or r.get("capacity_review"):
+                continue
+            size = lambda c: (c.get("bcm") or 0) if r["fuel"] == "gas" else (c.get("capacity") or 0) * {"bpd": 1, "mtpa": 20082}[c["unit"]]  # noqa: E731
+            cap = sum(size(c) for c in r["capacity"])
+            flow = v["value"] * {"bcm": 1, "mcm_d": .365, "MMcf_d": .0103356, "Mt": 20082, "Mbbl": 1e6 / 365, "bpd": 1}[v["unit"]]
+            self.assertLess(flow, cap * 1.3, r["key"])
+
+    def test_daily_history(self):
+        pipe = lambda day, v, label="Almería": {"ES": {"pipe": {"label": label, "period": day, "gwh_day": {"physical": v}}}}  # noqa: E731
+        h = fl.add_days({"medgaz": {"2026-12-01": 220.0}}, pipe("2026-12-02", 231.04))
+        self.assertEqual(h["medgaz"], {"2026-12-01": 220.0, "2026-12-02": 231.0})
+        self.assertEqual(fl.add_days(h, pipe("2026-12-03", 1, "Elsewhere")), h)
+        self.assertEqual(fl.add_days(h, pipe("2026-12-03", None)), h)
+        self.assertNotIn("week", fl.summarise(h["medgaz"]))
+        full = fl.summarise({f"2026-12-{d:02d}": 110.0 for d in range(1, 31)})
+        self.assertEqual((full["mcm_d"], full["week"]["mcm_d"], full["month"]["days"]), (10.0, 10.0, 30))
 
 
 if __name__ == "__main__":

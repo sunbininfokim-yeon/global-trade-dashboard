@@ -58,6 +58,7 @@ jobs:
         run: |
           set -o pipefail
           python -B ccus_ep/refresh.py "$RUNNER_TEMP/ccus" --summary "$RUNNER_TEMP/body.md" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          python -B ccus_ep/links.py
           cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checks
@@ -72,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git add 'New for anti/public/data/ccus_ep.json'
+          git add 'New for anti/public/data/ccus_ep.json' 'New for anti/public/data/co2_links.json'
           if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

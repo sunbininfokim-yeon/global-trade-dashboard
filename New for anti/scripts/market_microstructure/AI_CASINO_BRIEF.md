@@ -157,7 +157,7 @@ KR LETF AUM **0.0조** ($0.0bn) · 일거래 **0.141조** · 노셔널 $0.0bn
 | 0195S0 | TIGER SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.021 |
 | 0194T0 | ACE SK하이닉스단일종목레버리지 | 2.0 | 0.000 | 0.000 |
 
-HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 6.78% of KR cash turnover (observed) · crypto OI $0.14bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
+HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미공개 (가변 배율 구간)) · HK turnover 13.58% of KR cash turnover (observed) · crypto OI $0.0bn — 규모 비교용. 스왑→한국 기관 헷지 경로 가능 (YouTube wag reverse / 유튜브 하닉 레버 역산 계열).
 
 ## Ranked leverage ETFs (click / open detail)
 
@@ -184,16 +184,6 @@ HK notional unobserved (운용사 기준일 AUM 또는 당일 목표 배율 미�
 | — | HK | 7709.HK | CSOP SK Hynix Daily Max (2x) | 000660 | — | — | — | indirect_swap |
 | — | HK | 7747.HK | CSOP Samsung Electronics Daily Max (2x) | 005930 | — | — | — | indirect_swap |
 | — | HK | 7347.HK | CSOP Samsung Electronics Daily Max (-2x) | 005930 | — | — | — | indirect_swap |
-
-## Crypto perps (not ETFs — OI rank)
-
-| # | ticker | und | OI $bn | 24h vol $bn |
-|--:|--------|-----|-------:|------------:|
-| 1 | SOXLUSDT | SOXL | 0.18 | 1.57 |
-| 2 | SKHYNIXUSDT | 000660 | 0.14 | 0.23 |
-| 3 | SOXSUSDT | SOXS | 0.05 | 0.36 |
-| 4 | KORUUSDT | KORU | 0.04 | 0.21 |
-| 5 | SAMSUNGUSDT | 005930 | 0.03 | 0.05 |
 
 ## Stock microstructure cards
 

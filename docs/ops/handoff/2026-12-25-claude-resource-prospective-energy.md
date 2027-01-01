@@ -75,6 +75,7 @@ USGS 표가 CURRENT로 둔 2016년 구역 50490119(Bossier Western Shelf), 50490
 - 다투는 해역은 주장국을 모두 적었다. 포클랜드 구역은 FLK, GBR, ARG다. 어떤 해역이 얼마나 걸치는지는 `maritime_claims.json`에 있다(`disputed` 분쟁, `joint` 공동 관리). 이 파일은 76곳만이 아니라 두 석유·가스 파일 전체를 본다.
 - 원본의 "South China Sea" 분쟁 구역은 주장국으로 중국만 적는다. 다른 나라는 자기 경제수역이 겹칠 때 들어간다.
 - 비어 있는 2곳: 00010201 Podvodnikov-Makarov(북극 공해), 52150103 Flemish Pass(캐나다 200해리 밖 대륙붕).
+- 스발바르와 얀마옌(SJM)은 노르웨이 땅이라 `NOR`를 함께 적는다. 노르웨이를 골라도 나온다(2027-01-01 추가: `oil_gas.json` 3곳, `oil_gas_update.json` 1곳).
 - `oil_gas_update.json`의 74400101 Larsen Basin(남극)은 어느 나라의 경제수역도 아니어서 `iso3`가 비어 있다.
 - 나라가 이미 적혀 있던 구역의 `iso3`는 고치지 않았다. 그중 일부는 `maritime_claims.json`에 나라가 더 나온다(예: 20190102의 이란).
 - `oil_gas_update.json`은 원문에 나라 칸이 없어 육지와 경제수역 겹침으로 계산했다.
