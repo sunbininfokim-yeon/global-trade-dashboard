@@ -8252,11 +8252,78 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sf-map .sf-map-mark { cursor: pointer; }
 .sf-map .sf-map-mark:focus { outline: none; }
 .sf-map .sf-map-mark:focus-visible circle:last-of-type { stroke: #f8fafc; stroke-width: 1; }
-.sf-map-label { font-size: 10px; fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.sf-map-label.is-strong { font-size: 12px; font-weight: 600; fill: #f8fafc; }
+.sf-map-label { font-size: calc(10px * var(--sf-z, 1)); fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.sf-map-label.is-strong { font-size: calc(12px * var(--sf-z, 1)); font-weight: 600; fill: #f8fafc; }
 .sf-pick { margin: 10px 0 18px; }
 .sf-pick .sf-hot { border-color: #475569; }
 .sf-hot-auto { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #10b981; background: rgba(16, 185, 129, .07); font-size: 12px; }
+.sf-countries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.sf-countries button { min-height: 52px; padding: 8px 10px; border: 1px solid #334155; border-radius: 10px; background: rgba(15, 23, 42, .6); color: #cbd5e1; font: inherit; text-align: left; cursor: pointer; }
+.sf-countries strong { display: block; font-size: 15px; }
+.sf-countries small { color: #94a3b8; font-size: 12px; }
+.sf-countries button[aria-pressed="true"] { border-color: #38bdf8; background: rgba(56, 189, 248, .12); color: #f8fafc; }
+.sf-countries button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+[data-sf-country] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+[data-sf-country] .shipping-callout { margin: 0 0 10px; }
+[data-sf-country] .shipping-table td:first-child { white-space: nowrap; }
+.sf-narrow .shipping-table { min-width: 0; }
+[data-sf] .shipping-table a, [data-sf] .shipping-note a { color: #7dd3fc; }
+.sf-hero h2 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.35; color: #f8fafc; word-break: keep-all; }
+.sf-lead { margin: 8px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.sf-lead small { color: #94a3b8; }
+.sf-split { display: flex; gap: 2px; height: 44px; margin: 18px 0 10px; }
+.sf-split i { min-width: 3px; border-radius: 3px; }
+.sf-split-key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; color: #cbd5e1; font-size: 13px; }
+.sf-split-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.sf-split-key b { margin-left: 6px; color: #f8fafc; font-size: 15px; }
+.sf-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 20px 0 0; padding: 14px 0 0; border-top: 1px solid #1e293b; list-style: none; }
+.sf-facts li { display: flex; align-items: center; gap: 10px; }
+.sf-facts b { color: #f8fafc; font-size: 22px; white-space: nowrap; }
+.sf-facts span { color: #94a3b8; font-size: 12px; line-height: 1.5; }
+.sf-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px 24px; margin-top: 18px; }
+.sf-pairs h3 { margin: 0 0 8px; color: #e2e8f0; font-size: 14px; }
+.sf-pairs p { margin: 8px 0 0; color: #94a3b8; font-size: 11px; }
+.sf-pairs a { color: #7dd3fc; }
+.sf-pair-row { margin: 6px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12px; color: #94a3b8; }
+.sf-pair-row div { grid-column: 1 / -1; grid-row: 2; height: 16px; border-radius: 3px; background: rgba(148, 163, 184, .1); }
+.sf-pair-row i { display: block; height: 100%; border-radius: 3px; background: #64748b; }
+.sf-pair-row.is-now i { background: #d97706; }
+.sf-pair-row b { color: #e2e8f0; }
+.sf-fold > summary { padding: 12px 14px; border: 1px solid #334155; border-radius: 10px; color: #cbd5e1; font-size: 14px; cursor: pointer; }
+.sf-fold > summary:hover { border-color: #64748b; }
+.sf-fold > summary:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.sf-fold-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.sf-hub-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.sf-hub-chips .shipping-chip { min-height: 32px; margin: 0; padding: 4px 12px; cursor: pointer; }
+.sf-hub-chips .shipping-chip[aria-pressed="true"] { border-color: #f8fafc; color: #f8fafc; }
+.sf-stack-seg, .sf-stack-month { cursor: pointer; }
+.sf-stack-month:hover { fill: rgba(148, 163, 184, .08); }
+.sf-stack-seg:focus { outline: none; }
+.sf-stack-seg.is-picked, .sf-stack-seg:hover { stroke: #f8fafc; stroke-width: 1.5; }
+.sf-stack-seg:focus-visible { stroke: #f8fafc; stroke-width: 3; }
+.sf-detail { margin: 12px 0; padding: 12px 14px; border: 1px solid #334155; border-radius: 10px; background: rgba(15, 23, 42, .6); min-width: 0; }
+.sf-detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sf-detail-head .expo-h { margin: 0; }
+.sf-detail-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.sf-detail-nav button:disabled { opacity: .4; cursor: default; }
+.sf-detail-sum { margin: 10px 0; color: #e2e8f0; font-size: 14px; }
+.sf-detail-sub { margin: 12px 0 4px; color: #e2e8f0; font-size: 13px; }
+.sf-row-picked td { background: rgba(56, 189, 248, .12); }
+.sf-row-total td { font-weight: 600; color: #f8fafc; border-top: 1px solid #475569; }
+.sf-cellbar { position: relative; min-width: 90px; padding: 2px 6px; }
+.sf-cellbar i { position: absolute; inset: 0 auto 0 0; background: rgba(139, 92, 246, .3); border-radius: 2px; }
+.sf-cellbar span { position: relative; color: #f8fafc; }
+@media (max-width: 600px) {
+    .sf-detail { padding: 10px; }
+    .sf-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sf-chart { overflow: visible; }
+    .sf-map-label.is-strong { font-size: 16px; }
+    .sf-chart text { font-size: 15px; }
+    .sf-detail .shipping-chip { min-height: 36px; }
+    .sf-detail .shipping-table { min-width: 0; }
+    .sf-detail .shipping-table th, .sf-detail .shipping-table td { padding: 8px 4px; }
+    .sf-detail .shipping-table small { display: block; }
+}
 .sf-more summary { cursor: pointer; color: #7dd3fc; font-size: 13px; margin: 6px 0; }
 
 /* 글로벌 화물 흐름: 고른 항로의 항차·거리·기간 (지도 바로 아래) */
