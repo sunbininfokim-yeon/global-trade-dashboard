@@ -130,13 +130,36 @@ class BuildTest(unittest.TestCase):
         return PAGE.encode() if url.endswith("/") else b"%PDF broken"
 
     def test_build_links_corridors(self):
-        out = si.build(CFG, TRADE_MIX, None, self.fetcher)
+        cfg = {**CFG, "countries": {"geojson_url": "https://example.test/geo.json", "aliases": {"UAE": "ARE"}}}
+        page = PAGE.replace("</h1>", "</h1><p>Iran, UAE</p>").encode()
+        geo = b'{"features": [{"id": "IRN", "properties": {"name": "Iran"}}]}'
+        out = si.build(cfg, TRADE_MIX, None, lambda u: geo if u.endswith("geo.json") else page if u.endswith("/") else b"%PDF broken")
         self.assertEqual(out["status"], "ok")
+        self.assertEqual([c["iso3"] for c in out["jwc"]["listed_countries"]], ["IRN", "ARE"])
         suez = next(c for c in out["corridors"] if c["id"] == "suez")
         self.assertEqual(suez["detour_extra_nm"], 3690)
         self.assertEqual(suez["observed_vs_baseline"], 0.25)
         tw = next(c for c in out["corridors"] if c["id"] == "taiwan_strait")
         self.assertEqual(tw["jwc_listed_areas"], [])
+
+    def test_missing_country_list_kept_only_from_same_circular(self):
+        cfg = {**CFG, "countries": {"geojson_url": "https://example.test/geo.json"}}
+
+        def fetcher(url):
+            if url.endswith("geo.json"):
+                raise OSError("timeout")
+            return self.fetcher(url)
+        old = [{"iso3": "IRN", "name_en": "Iran", "scope_en": "Iran", "partial": False}]
+        prev = {"jwc": {"circular": "JWLA-033", "fetched_at": "2026-12-19", "listed_countries": old}}
+        out = si.build(cfg, TRADE_MIX, prev, fetcher)
+        self.assertEqual(out["jwc"]["listed_countries"], old)
+        self.assertEqual(out["jwc"]["listed_countries_fetched_at"], "2026-12-19")
+        self.assertEqual(out["status"], "partial")
+        again = si.build(cfg, TRADE_MIX, out, fetcher)  # a second miss keeps the original date
+        self.assertEqual(again["jwc"]["listed_countries_fetched_at"], "2026-12-19")
+        other = si.build(cfg, TRADE_MIX, {"jwc": {**prev["jwc"], "circular": "JWLA-032"}}, fetcher)
+        self.assertFalse(other["jwc"]["listed_countries"])
+        self.assertEqual(other["status"], "partial")
 
     def test_failed_fetch_keeps_previous_as_stale(self):
         def boom(url):
