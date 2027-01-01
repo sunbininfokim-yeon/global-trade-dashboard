@@ -1,0 +1,57 @@
+name: Korea bulk customs by month
+
+# 해운 › 글로벌 화물 흐름: 한국의 벌크 수출입을 월·상대국·HSK 10단위로 (관세청 품목별 국가별 수출입실적).
+# UN Comtrade 의 한국 월별 신고가 늦어 그 뒤를 메우고, 유연탄 세부 품목을 나눈다.
+# 시크릿 KOREA_CUSTOMS_SERVICE_KEY (data.go.kr 일반 인증키)가 필요하다.
+
+on:
+  schedule:
+    # 17th of each month, 13:23 KST (04:23 UTC): last month's figures appear around the 15th
+    - cron: '23 4 17 * *'
+  workflow_dispatch:
+  push:
+    branches: ['claude/bulk-monthly*']
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/korea_customs_monthly.py'
+      - '.github/workflows/korea_bulk_customs.yml'
+  pull_request:
+    paths:
+      - 'New for anti/scripts/shipping_capacity/shipping_capacity/korea_customs_monthly.py'
+      - 'New for anti/scripts/shipping_capacity/tests/test_korea_customs_monthly.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: korea-bulk-customs-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: New for anti/scripts/shipping_capacity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest tests.test_korea_customs_monthly -v
+      - name: Collect
+        if: github.event_name != 'pull_request'
+        env:
+          KOREA_CUSTOMS_SERVICE_KEY: ${{ secrets.KOREA_CUSTOMS_SERVICE_KEY }}
+        run: python -m shipping_capacity.korea_customs_monthly
+      - name: Commit
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add "New for anti/scripts/shipping_capacity/generated/korea_customs_monthly.csv.gz" "New for anti/scripts/shipping_capacity/generated/korea_customs_monthly_meta.json"
+          git diff --cached --quiet && exit 0
+          git commit -m "data: refresh Korea bulk trade by month"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
