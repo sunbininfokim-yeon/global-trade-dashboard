@@ -373,6 +373,20 @@ def corridor_exposure(trade_mix: dict[str, Any], areas: list[dict[str, Any]] | N
     return rows
 
 
+def keep_countries(jwc: dict[str, Any], previous: dict[str, Any] | None) -> str | None:
+    """A run that could not read the country list (map file or PDF unreachable)
+    keeps the last one, but only from the same circular: a new circular may
+    list other countries. Returns the error line, or None when nothing was lost."""
+    if jwc.get("listed_countries"):
+        return None
+    old = previous or {}
+    if old.get("listed_countries") and old.get("circular") == jwc["circular"]:
+        jwc["listed_countries"] = old["listed_countries"]
+        jwc["listed_countries_fetched_at"] = old.get("listed_countries_fetched_at") or old.get("fetched_at")
+        return "listed_countries: not read this run, kept from the same circular"
+    return "listed_countries: not read this run, none to keep"
+
+
 def build(cfg: dict[str, Any], trade_mix: dict[str, Any], previous: dict[str, Any] | None,
           fetcher: Callable[[str], bytes] = fetch, signal_inputs: tuple[list, list] | None = None) -> dict[str, Any] | None:
     errors = []
@@ -380,6 +394,9 @@ def build(cfg: dict[str, Any], trade_mix: dict[str, Any], previous: dict[str, An
         jwc = collect_jwc(cfg, fetcher)
         if jwc["circular"] is None:
             raise ValueError("no JWLA circular number found on the page")
+        note = keep_countries(jwc, (previous or {}).get("jwc"))
+        if note:
+            errors.append(note)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"jwc: {exc}")
         jwc = (previous or {}).get("jwc")
