@@ -29,9 +29,11 @@ test('PortWatch ID, lane and commodity boundaries', async () => {
     assert.equal(X.weather(p, 'coal').site.name, '보스토치니');
     assert.equal(X.weather(p, 'iron_ore').now[5], 1);
     assert.equal(X.weather(p, 'crude'), null);
-    assert.equal(X.weather(X.findPort('port787'), 'coal'), null);
+    assert.equal(X.weather(X.findPort('port787'), 'coal').site.name, '나홋카');
+    assert.equal(X.weather({portid:'port0000'}, 'coal'), null);
     assert.match(X.portHtml(p, [], 'coal', 'coal'), /접안 풍속 기준 초과/);
-    assert.doesNotMatch(X.portHtml(p, [], 'oil', 'crude'), /rm-wx/);
+    assert.match(X.portHtml(p, [], 'oil', 'crude'), /rm-glance/);
+    assert.doesNotMatch(X.portHtml(p, [], 'oil', 'crude'), /rm-brief/);
     hour += 3600;
     assert.equal(X.weather(p, 'coal').now[5], 3);
     hour += 29 * 3600;
@@ -524,7 +526,8 @@ test('Repeated anchors expire, berth bands sum calls once and open verification 
         assert.match(draw('port1095'),/첫 관측부터 최장 1시간 미만/);
         u.radar.at='2020-01-01T00:00:00Z';
         assert.doesNotMatch(draw('port1095'),/반복 정박 관측/);
-        const k=file.ports.port597={...sites.port597,portnet:{...sites.port597.portnet,
+        // Since 2027 last year's berth record is kept apart as visitReference; not what is tested here.
+        const k=file.ports.port597={...sites.port597,visitReference:undefined,portnet:{...sites.port597.portnet,
             at:file.checked_at,issued:file.checked_at,version:2,coverageDays:168,windows:[],overlaps:[],
             turnover:['A','B'].flatMap(area=>['전체','4만 미만'].map(size=>({area,berth:'17',size,n:5,daily:0.03,hours:15})))}};
         assert.match(draw('port597'),/실적 선석 2개<br>168일 출항 10회 · 일평균 0.06회/);
@@ -630,4 +633,35 @@ test('Weather source links open the grid cell and model the port uses', async ()
     const [other] = Object.entries(ports).find(([, s]) => s.waveModel === 'meteofrance_wave' && !s.station);
     assert.equal(links(other).length, 2);
     assert.equal(links(other)[1].searchParams.get('models'), 'meteofrance_wave');
+});
+
+test('A port answers with weather, queue, cargo and its own lanes in any commodity view',async()=>{
+    const file=X.peek('port_weather_v1.json');
+    const fresh=JSON.parse(read('public/data/port_weather_v1.json'));
+    hour=Date.parse(fresh.checked_at)/1000;
+    hour-=hour%3600;
+    const at=new Date(hour*1000).toISOString();
+    file.checked_at=at;
+    const row=[4.3,8,20000,1.8,9,2,1,['wave']];
+    for (const [pid,name] of [['port915','포항'],['port1338','울산'],['port1020','프리모르스크'],['port1374','보스토치니']]) {
+        file.ports[pid]={...fresh.ports[pid],start:hour,hours:Array.from({length:222},()=>row),fallback:undefined};
+        const p={...X.findPort(pid)};
+        for (const seg of ['crude','coal','weather','lng']) assert.ok(X.portHtml(p,[],seg,seg).includes('rm-glance'),name);
+        const html=X.portGlance(p,x=>x);
+        assert.match(html,/어려움<\/b> 바람 4.3 m\/s · 파고 1.8 m/,name);
+        assert.match(html,/이유 · 높은 파도 1.8 m/);
+        assert.doesNotMatch(html,/취급 화물 자료 없음|항로 자료 없음|불러오는 중/);
+    }
+    const lanes=id=>X.portLanes(X.findPort(id),400);
+    assert.ok(lanes('port915').some(l=>!l.out && l.pair.segment==='iron_ore' && l.pair.origin==='AUS'));
+    assert.ok(lanes('port915').every(l=>l.to.id==='KOR_POH' || l.from.id==='KOR_POH'));
+    // Oil leaves the Baltic node from Primorsk, coal from Ust-Luga.
+    assert.ok(lanes('port1020').length && lanes('port1020').every(l=>['crude','products','lng','lpg'].includes(l.pair.segment)));
+    assert.ok(lanes('port1095').length && lanes('port1095').every(l=>!['crude','products','lng','lpg'].includes(l.pair.segment)));
+    // A harbour the lane model does not name gets no line by distance.
+    assert.equal(lanes('port1311').length,0);
+    assert.match(X.portGlance(X.findPort('port1311'),x=>x),/항로 자료 없음/);
+    const none=X.allPorts().find(p=>!file.ports[p.portid]);
+    assert.match(X.portGlance(none,x=>x),/아직 날씨를 수집하지 않습니다/);
+    assert.match(X.portGlance(none,x=>x),/자료를 확보하지 못했습니다/);
 });

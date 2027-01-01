@@ -14,6 +14,8 @@ on:
       - 'New for anti/public/data/energy_production/**'
       - 'New for anti/public/data/norway_fields_sodir.json'
       - 'New for anti/public/data/uk_fields_nsta.json'
+      - 'New for anti/public/data/co2_links.json'
+      - 'New for anti/public/data/ccus_ep.json'
       - 'New for anti/public/data/au_fields_official.json'
       - 'New for anti/public/data/br_fields_anp.json'
       - 'New for anti/public/data/us_gulf_fields_bsee.json'
@@ -41,6 +43,8 @@ jobs:
       - run: python -m pip install --quiet -r 'New for anti/scripts/resource_monitor/requirements.txt' 'shapely==2.1.0'
       - working-directory: New for anti/scripts/resource_monitor
         run: python -B -m unittest discover -s tests
+      - working-directory: New for anti/scripts/resource_monitor/ccus_ep
+        run: python -B -m unittest discover
       - run: python -B -m unittest tools.ops.tests.test_resource_monitor_watch
 
   screen:
@@ -52,6 +56,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/resource-monitor/thai-production.test.cjs
+      - run: node --test tests/resource-monitor/potential-extent.test.cjs
       - run: node --test tests/resource-monitor/norway-fields.test.cjs
       - run: node --test tests/resource-monitor/uk-fields.test.cjs
       - run: node --test tests/resource-monitor/au-fields.test.cjs

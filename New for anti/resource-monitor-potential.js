@@ -55,6 +55,7 @@
     let overlay = true; // known deposits over the kind on screen
     const chosen = new Map(); // commodity -> group picked by the user
     const files = new Map(); // layer key -> features | null
+    const coming = new Map(); // layer key -> its one download
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const n = (v, d = 1) => v.toLocaleString('ko-KR', { maximumFractionDigits: v >= 100 ? 0 : d });
     const amount = (v, unit) => {
@@ -113,8 +114,11 @@
             })
             .catch((e) => { console.error('[Potential]', e); index = null; pending = null; });
         return pending.then(() => Promise.all([
-            ...wanted(c).filter((l) => !files.has(l.key)).map((l) => get(l.file).then((d) => { files.set(l.key, prepare(l, d)); })
-                .catch((e) => { console.error('[Potential]', e); files.set(l.key, null); })),
+            ...wanted(c).filter((l) => !files.has(l.key)).map((l) => {
+                if (!coming.has(l.key)) coming.set(l.key, get(l.file).then((d) => { files.set(l.key, prepare(l, d)); })
+                    .catch((e) => { console.error('[Potential]', e); files.set(l.key, null); }));
+                return coming.get(l.key);
+            }),
             shale || !(index?.tables || []).some((t) => t.commodities.includes(c)) ? null
                 : get('shale_eia_2013.json').then((d) => { shale = d; }).catch(() => { shale = { rows: [] }; }),
         ]));
@@ -179,6 +183,36 @@
     const bounds = (f) => {
         const pad = f.geometry.type === 'Point' ? 1.5 : 0;
         return [[f.box[0] - pad, Math.max(-80, f.box[1] - pad)], [f.box[2] + pad, Math.min(80, f.box[3] + pad)]];
+    };
+    /** Bounds of everything in the kind on screen; null when it spreads over most of the world. */
+    const extent = (c) => {
+        const spans = [];
+        let south = 90;
+        let north = -90;
+        for (const f of areas(c, null)) {
+            const g = f.geometry;
+            // Part by part: one area can have pieces on both sides of the date line.
+            for (const part of g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]) {
+                const b = g.type === 'MultiPolygon' ? size({ geometry: { coordinates: part } }) : f.box;
+                spans.push([b[0], b[2]]);
+                south = Math.min(south, b[1]);
+                north = Math.max(north, b[3]);
+            }
+        }
+        if (!spans.length) return null;
+        // The widest empty stretch of longitude is left out, so the United States and
+        // Australia are framed across the Pacific.
+        spans.sort((a, b) => a[0] - b[0]);
+        let east = spans[0][1];
+        let gap = 0;
+        let from = spans[0][0];
+        let to = null;
+        for (const [w, e] of spans) {
+            if (w - east > gap) { gap = w - east; from = w; to = east + 360; }
+            east = Math.max(east, e);
+        }
+        if (spans[0][0] + 360 - east >= gap) { from = spans[0][0]; to = east; }
+        return to - from > 240 ? null : [[from, Math.max(-60, south)], [to, Math.min(78, north)]];
     };
 
     // ---- text ---------------------------------------------------------------
@@ -307,5 +341,5 @@
             ${kv(g === 'dep' ? '나라' : '걸친 나라', p.iso3.length ? p.iso3.map((x) => `<button type="button" class="rm-link" data-rm-iso="${x}">${esc(nameOf(x))}</button>`).join(', ') : String(f.id).includes('74400101') ? '남극(어느 나라 영토로도 표시하지 않음)' : '해상(어느 나라의 200해리에도 들지 않거나 원문에 표시 없음)')}
             ${p.source_url && g !== 'dep' ? `<p class="rm-small rm-src">출처: <a href="${esc(p.source_url)}" target="_blank" rel="noopener">원문 자료</a></p>` : ''}${sourceHtml([f.layer], nameOf)}</div>`;
     };
-    window.ResourceMonitorPotential = { load, ready, layers, areaOf, find, tooltip, legendHtml, listHtml, detailHtml, bounds, choose, setOverlay, group: groupNow, groups: groupsFor, areas };
+    window.ResourceMonitorPotential = { load, ready, layers, areaOf, find, tooltip, legendHtml, listHtml, detailHtml, bounds, extent, choose, setOverlay, group: groupNow, groups: groupsFor, areas };
 })();

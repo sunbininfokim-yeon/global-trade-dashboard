@@ -10,7 +10,10 @@
   "PRY": "파라과이",
   "ARG": "아르헨티나",
   "URY": "우루과이",
-  "GBR": "영국"
+  "GBR": "영국",
+  "BWA": "보츠와나",
+  "NAM": "나미비아",
+  "VNM": "베트남"
  },
  "owner_basis_ko": "최대 주주는 회사에 직접 투자한 주주 가운데 가장 큰 곳이고, 국적은 그 최종 모회사의 본국입니다. 합작사는 한 나라 주주들의 몫이 절반을 넘으면 그 나라, 아니면 등록지로 적고 비고에 밝혔습니다. 자금을 빌려주거나 공사를 맡은 곳은 주주가 아니라 따로 적습니다.",
  "list": [
@@ -238,6 +241,61 @@
    "port": "port19",
    "port_ko": "아카바",
    "mode": "truck"
+  },
+  {
+   "key": "idn-pomalaa",
+   "group": "haul-id",
+   "name_ko": "포말라 → 포말라항",
+   "via_ko": "운반 도로. 새 도로는 공사 중",
+   "countries": [
+    "IDN"
+   ],
+   "commodities": [
+    "nickel"
+   ],
+   "start": "icmm:ICMM22370",
+   "start_ko": "포말라 광산",
+   "rule_ko": "2026년 1월 첫 니켈 광석 판매와 항만까지 가는 주 운반 도로 공사가 보도된 광산",
+   "port": "port923",
+   "port_ko": "포말라",
+   "mode": "truck"
+  },
+  {
+   "key": "vnm-ha-tu-hon-gai",
+   "group": "haul-vn",
+   "name_ko": "하뚜·누이베오 → 랑카인 부두(혼가이)",
+   "via_ko": "밀폐 컨베이어. 트럭을 대신하는 시설",
+   "countries": [
+    "VNM"
+   ],
+   "commodities": [
+    "coal"
+   ],
+   "start": "gem-gcmt:M1382",
+   "start_ko": "하뚜 탄광",
+   "rule_ko": "컨베이어로 선탄장과 부두에 석탄을 보내는 탄광. 랑카인 부두 위치가 자료에 없어 가까운 혼가이항까지 이음",
+   "port": "port473",
+   "port_ko": "혼가이(랑카인 부두 부근)",
+   "mode": "conveyor"
+  },
+  {
+   "key": "bwa-motheo-walvis-bay",
+   "group": "haul-bw",
+   "name_ko": "모테오 → 월비스베이",
+   "via_ko": "칼라하리를 가로지르는 도로",
+   "countries": [
+    "BWA",
+    "NAM"
+   ],
+   "commodities": [
+    "copper"
+   ],
+   "start": "icmm:ICMM22700",
+   "start_ko": "모테오 광산",
+   "rule_ko": "구리 정광을 트럭으로 이 항만에 보낸다고 회사가 밝힌 광산. 철도는 계획 단계",
+   "port": "port1381",
+   "port_ko": "월비스베이",
+   "mode": "truck"
   }
  ],
  "connect": {
@@ -268,13 +326,6 @@
    "note_ko": "광산에서 콜웨지의 화물 기지까지 트럭으로 옮깁니다.",
    "source_title": "Kamoa-Kakula, Trafigura become first Lobito railway corridor customers",
    "source_url": "https://www.miningweekly.com/article/kamoa-kakula-trafigura-become-first-lobito-railway-corridor-customers-2024-02-07"
-  },
-  "moz-nacala": {
-   "end": "origin",
-   "mode": "rail",
-   "note_ko": "탄광에서 말라위를 지나는 철도가 있지만 원본 자료에 선이 없습니다.",
-   "source_title": "Nacala Logistics Corridor",
-   "source_url": "https://en.wikipedia.org/wiki/Nacala_Logistics_Corridor"
   },
   "per-pillones-matarani": {
    "end": "origin",
@@ -330,6 +381,16 @@
    "note_ko": "공사 중인 구간입니다. 실제 노선은 이 점선과 다릅니다.",
    "source_title": "China-Kyrgyzstan-Uzbekistan railway 20% complete with launch set for 2031",
    "source_url": "https://kun.uz/en/news/2026/12/18/china-kyrgyzstan-uzbekistan-railway-20-complete-with-launch-set-for-2031-65441"
+  },
+  "bra-carajas-sao-luis": {
+   "end": "origin",
+   "mode": "truck",
+   "note_ko": "소세구 광산의 구리 정광은 파라우아페바스의 터미널까지 트럭으로 옮깁니다.",
+   "source_title": "Vale: Sossego",
+   "source_url": "https://vale.com/documents/d/guest/sossego",
+   "from": "icmm:ICMM00390",
+   "from_ko": "소세구 광산",
+   "country": "BRA"
   }
  },
  "routes": {
@@ -588,6 +649,78 @@
      "source_url": "https://en.wikipedia.org/wiki/Jordan_Phosphate_Mines",
      "verified": false,
      "note_ko": "최대 주주를 확인하지 못했습니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "idn-pomalaa": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "발레 인도네시아",
+     "largest_holder": "마인드아이디(MIND ID)",
+     "holder_country": "IDN",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Vale Indonesia",
+     "source_url": "https://en.wikipedia.org/wiki/Vale_Indonesia",
+     "verified": false,
+     "note_ko": "인도네시아 국영 광업 지주회사가 가장 큰 주주로 소개됩니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "vnm-ha-tu-hon-gai": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "비나코민(TKV)",
+     "largest_holder": "베트남 정부",
+     "holder_country": "VNM",
+     "share_pct": null,
+     "state_owned": true,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "Vinacomin",
+     "source_url": "https://en.wikipedia.org/wiki/Vinacomin",
+     "verified": false,
+     "note_ko": "국영 석탄·광물 회사입니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
+    }
+   ],
+   "funders": [],
+   "missing": [
+    "track",
+    "operator",
+    "port"
+   ]
+  },
+  "bwa-motheo-walvis-bay": {
+   "owners": [
+    {
+     "role": "mine",
+     "company": "샌드파이어 리소시스",
+     "largest_holder": null,
+     "holder_country": null,
+     "share_pct": null,
+     "state_owned": null,
+     "other_holders": [],
+     "as_of": "2026-12",
+     "source_title": "mmegi.bw",
+     "source_url": "https://mmegi.bw/ampArticle/108250",
+     "verified": false,
+     "note_ko": "호주 상장회사로 소개됩니다. 최대 주주는 확인하지 못했습니다. 페이지에 날짜가 없어 확인한 달을 기준일로 적었습니다."
     }
    ],
    "funders": [],
@@ -929,6 +1062,100 @@
     ],
     "routes": [
      "jor-shidiya-aqaba"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "voi-pomalaa-first",
+    "title": "PT Vale IGP Pomalaa Reports Initial Sales of Nickel Ore",
+    "title_from": "page",
+    "title_ko": "포말라, 첫 니켈 광석 판매",
+    "outlet": "VOI",
+    "date": null,
+    "url": "https://voi.id/en/amp/561705",
+    "summary_ko": "포말라 사업의 첫 광석 판매와 주 운반 도로 공사 상황을 전한 기사입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "nickel"
+    ],
+    "countries": [
+     "IDN"
+    ],
+    "routes": [
+     "idn-pomalaa"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "laodong-ha-tu-conveyor",
+    "title": "Over 760 billion VND to build a nearly 9km coal handling route in Ha Long",
+    "title_from": "page",
+    "title_ko": "하롱, 석탄 컨베이어로 트럭 운반 대체",
+    "outlet": "Lao Dong",
+    "date": null,
+    "url": "https://news.laodong.vn/kinh-doanh/hon-760-ti-dong-lam-tuyen-bang-tai-than-gan-9km-o-ha-long-1485467.ldo",
+    "summary_ko": "누이베오와 하뚜 탄광의 석탄을 부두까지 보내는 컨베이어를 짓는다는 기사입니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "coal"
+    ],
+    "countries": [
+     "VNM"
+    ],
+    "routes": [
+     "vnm-ha-tu-hon-gai"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "mmegi-motheo",
+    "title": "mmegi.bw",
+    "title_from": "url",
+    "title_ko": "모테오 구리 정광, 트럭으로 월비스베이까지",
+    "outlet": "Mmegi",
+    "date": null,
+    "url": "https://mmegi.bw/ampArticle/108250",
+    "summary_ko": "모테오 광산의 구리 정광을 트럭으로 옮겨 월비스베이에서 싣는다는 회사 설명을 전한 기사입니다. 원제를 확인하지 못했습니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "copper"
+    ],
+    "countries": [
+     "BWA",
+     "NAM"
+    ],
+    "routes": [
+     "bwa-motheo-walvis-bay"
+    ],
+    "agency": null,
+    "verified": false,
+    "figures": []
+   },
+   {
+    "id": "mmegi-kalahari-rail",
+    "title": "mmegi.bw",
+    "title_from": "url",
+    "title_ko": "칼라하리 구리 광산들, 철도 계획에 기대",
+    "outlet": "Mmegi",
+    "date": null,
+    "url": "https://www.mmegi.bw/ampArticle/125125",
+    "summary_ko": "칼라하리 구리 산지의 정광이 트럭으로 월비스베이까지 가며 철도 건설이 제안됐다는 기사입니다. 원제를 확인하지 못했습니다.",
+    "topic": "수송 능력·물량",
+    "commodities": [
+     "copper"
+    ],
+    "countries": [
+     "BWA",
+     "NAM"
+    ],
+    "routes": [
+     "bwa-motheo-walvis-bay"
     ],
     "agency": null,
     "verified": false,

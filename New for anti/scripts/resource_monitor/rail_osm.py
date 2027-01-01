@@ -42,26 +42,32 @@ CHINA = {
     "chn-tangbao": ("大准", "唐包", "迁曹", "曹妃甸港"),
     "chn-haoji": ("浩吉",),
     "mng-tavantolgoi-gantsmod": ("Таван-Толгой",),
+    "mng-erdenet-erenhot": None,
 }
 RUSSIA = {
     "elga-okhotsk": ("Тихоокеанская железная дорога",),
     # Only the branch from the mine to the line already drawn from Natural Earth.
-    **dict.fromkeys(("elga-vanino", "yakutia-vanino", "buryatia-vanino", "elga-vostochny", "yakutia-vostochny", "buryatia-vostochny")),
+    **dict.fromkeys(("elga-vanino", "yakutia-vanino", "buryatia-vanino", "elga-vostochny", "yakutia-vostochny", "buryatia-vostochny", "south-taman")),
 }
 ANY = ("",)  # unnamed in the source: every goods track counts alike
-AFRICA = {"gin-simandou": ANY}
+AFRICA = {"gin-simandou": ANY, "moz-nacala": ANY, "gab-transgabon": ANY, "zaf-coal-richards-bay": None}
+# The export has a hole in the middle of the Vitoria-Minas line: only its mine end is taken. The Carajas line has one too, and no nearer start.
+CHINA |= dict.fromkeys(("aus-tom-price-dampier", "aus-tom-price-cape-lambert", "aus-goonyella-hay-point", "aus-blackwater-gladstone", "aus-newlands-abbot-point"), ANY)
+BRAZIL = {"bra-minas-tubarao": None, **dict.fromkeys(("bra-minas-itaguai", "bra-trombetas", "bra-juruti"), ANY)}
+# The port is where Natural Earth's line falls short: only that end is taken.
+PORT_SIDE = ("south-taman", "uzb-rus-navoi")
 EURASIA = {
     "lao-chn-kunming": ANY, "mng-chn-khangi": ANY,
     **dict.fromkeys(("rus-chn-suifenhe-coal", "rus-chn-manzhouli-ore", "kaz-chn-aktogay", "kaz-rus-ust-luga", "mng-chn-erenhot-iron")),
 }
 CIS = {
     **dict.fromkeys(("kaz-uranium-aktau", "uzb-tkm-almalyk", "kgz-kara-keche", "geo-chiatura-poti", "blr-rus-ust-luga", "ukr-pivdennyi"), ANY),
-    "kaz-chn-bozshakol": None,
+    "kaz-chn-bozshakol": None, "uzb-rus-navoi": None,
 }
 AFRICA_MORE = dict.fromkeys(("dza-gara-djebilet", "dza-ouenza-annaba", "mar-khouribga-casablanca", "tun-metlaoui-sfax", "lbr-yekepa-buchanan", "sle-tonkolili-pepel", "gha-nsuta-takoradi", "zwe-shurugwi-beira", "zwe-gwanda-maputo", "zaf-chrome-maputo", "zaf-palabora-richards-bay", "nam-tsumeb-walvis-bay", "nam-rossing-walvis-bay", "nam-ariamsvlei-luderitz"), ANY)
-LATIN = dict.fromkeys(("chl-chuquicamata-mejillones", "chl-teniente-ventanas", "chl-andina-ventanas", "chl-colorados-huasco", "bol-san-cristobal", "per-cerro-callao", "per-pillones-matarani", "per-cuajone-ilo", "col-cerrejon", "col-la-loma-cienaga", "mex-nacozari-guaymas"), ANY)
+LATIN = dict.fromkeys(("chl-chuquicamata-mejillones", "chl-teniente-ventanas", "chl-andina-ventanas", "chl-colorados-huasco", "bol-san-cristobal", "per-cerro-callao", "per-pillones-matarani", "per-cuajone-ilo", "col-cerrejon", "col-la-loma-cienaga", "mex-nacozari-guaymas", "ven-ciudad-piar"), ANY)
 ASIA_SOUTH = dict.fromkeys(("ind-kirandul-vizag", "ind-joda-paradip", "ind-talcher-paradip", "ind-damanjodi-vizag", "idn-tanjung-enim-tarahan", "idn-tanjung-enim-kertapati", "vnm-lao-cai-hai-phong"), ANY)
-MIDEAST = dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun"), ANY)
+MIDEAST = dict.fromkeys(("irn-gol-gohar-bandar-abbas", "irn-bafq-bandar-abbas", "irn-sangan-bafq", "sau-jalamid-ras-al-khair", "sau-baitha-ras-al-khair", "tur-divrigi-iskenderun", "tur-guleman-iskenderun"), ANY)
 # The exports stop at each border: one piece on each side, and the hole between
 # them is reported. The crossing is named by a box, because the two countries'
 # tracks come nearer to each other at Khabarovsk, where no railway crosses.
@@ -75,13 +81,15 @@ STARTS = {"kaz-uranium-aktau": (69.728, 43.561), "geo-chiatura-poti": (43.283, 4
           "vnm-lao-cai-hai-phong": (104.021, 22.416), "sau-jalamid-ras-al-khair": (39.95, 31.3)}
 STOPS = {"sle-tonkolili-pepel": (-13.05, 8.58), "irn-sangan-bafq": (55.399, 31.588)}  # an ore pier PortWatch does not list, a junction station
 PAD = {"kaz-uranium-aktau": 6}  # degrees round both ends; this line runs far north of them
-REGIONS = {  # the bundle whose routes these are, the lines, and what is said about the source
-    "china": ("asia_oceania_v1.json", CHINA, {"dataset": "OpenStreetMap (HOT exports: Railways of China, Mongolia)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/dataset/hotosm_chn_railways"}),
-    "africa": ("africa_v1.json", AFRICA, {"dataset": "OpenStreetMap (HOT export: Railways of Guinea)", "release": "2026-12-03", "url": "https://data.humdata.org/dataset/hotosm_gin_railways"}),
+REGIONS = {
+    "brazil": ("brazil_v1.json", BRAZIL, {"dataset": "OpenStreetMap (HOT export: Railways of Brazil)", "release": "2026-10-09", "url": "https://data.humdata.org/dataset/hotosm_bra_railways"}),
+    # the bundle whose routes these are, the lines, and what is said about the source
+    "china": ("asia_oceania_v1.json", CHINA, {"dataset": "OpenStreetMap (HOT exports: Railways of China, Mongolia, Australia)", "release": "2026-10-08~12-03", "url": "https://data.humdata.org/organization/hot"}),
+    "africa": ("africa_v1.json", AFRICA, {"dataset": "OpenStreetMap (HOT exports: Railways of Guinea, Mozambique, Malawi, Gabon, South Africa)", "release": "2026-10-08~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "eurasia": ("eurasia_v1.json", EURASIA, {"dataset": "OpenStreetMap (HOT exports: Railways of Russia, China, Kazakhstan, Mongolia, Laos)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "cis": ("cis_v1.json", CIS, {"dataset": "OpenStreetMap (HOT exports: Railways of Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan, Georgia, Belarus, Ukraine, Russia)", "release": "2026-10-18~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "africa_more": ("africa_more_v1.json", AFRICA_MORE, {"dataset": "OpenStreetMap (HOT exports: Railways of Algeria, Morocco, Tunisia, Liberia, Sierra Leone, Ghana, Zimbabwe, Mozambique, Namibia, South Africa, Eswatini)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/organization/hot"}),
-    "latin": ("latin_v1.json", LATIN, {"dataset": "OpenStreetMap (HOT exports: Railways of Chile, Bolivia, Peru, Colombia, Mexico)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/organization/hot"}),
+    "latin": ("latin_v1.json", LATIN, {"dataset": "OpenStreetMap (HOT exports: Railways of Chile, Bolivia, Peru, Colombia, Venezuela, Mexico)", "release": "2026-10-10~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "asia_south": ("asia_south_v1.json", ASIA_SOUTH, {"dataset": "OpenStreetMap (HOT exports: Railways of India, Indonesia, Vietnam)", "release": "2026-10-11~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "mideast": ("mideast_v1.json", MIDEAST, {"dataset": "OpenStreetMap (HOT exports: Railways of Iran, Saudi Arabia, Türkiye)", "release": "2026-10-14~12-03", "url": "https://data.humdata.org/organization/hot"}),
     "russia": ("russia_coal_v1.json", RUSSIA, {"dataset": "OpenStreetMap (HOT export: Railways of Russian Federation)", "release": "2026-10-18", "url": "https://data.humdata.org/dataset/hotosm_rus_railways"}),
@@ -192,9 +200,13 @@ def thin(path):
 
 
 def branch(features, route):
-    """From the mine along any goods track to the route's own line. Returns the
+    """From the mine (or, for PORT_SIDE, the port) along any goods track to the route's own line. Returns the
     path, the vertex of that line it joins, what is missing, and the change in length."""
-    at, line = route["origin"]["at"], [tuple(p) for p in route["path"]]
+    line = [tuple(p) for p in route["path"]]
+    if route["key"] in PORT_SIDE:
+        at, line, here = route["port"]["at"], line[::-1], port_label(route["port"]["id"], route["port"]["name_ko"])
+    else:
+        at, here = route["origin"]["at"], route["origin"]["name_ko"]
     near = [i for i, p in enumerate(line) if km(p, at) < 400]
     box = (at[0] - 5, at[1] - 3, at[0] + 5, at[1] + 3)
     graph, _ = network(features, ("",), box)  # "" is in every name: all tracks count alike
@@ -216,10 +228,11 @@ def branch(features, route):
             best = (total, i, p)
     _, i, end = best
     path = trim(shortest(graph, start, end)) + [line[i]]
-    left = [g for g in route["gaps"] if g["at"] != route["origin"]["name_ko"]]
+    left = [g for g in route["gaps"] if g["at"].removesuffix("항") != here.removesuffix("항")]  # the Russian file names its ports without 항
     if gap > GAP_KM:
-        left.insert(0, {"at": route["origin"]["name_ko"], "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."})
-    return path, i, left, length(path) - length(line[:i + 1])
+        left.insert(0, {"at": here, "km": round(gap), "ko": f"자료 없음. 직선거리 약 {round(gap)} km 구간이 원본 철로 자료에 없습니다."})
+    more = length(path) - length(line[:i + 1])
+    return (path[::-1], len(line) - 1 - i, left, more) if route["key"] in PORT_SIDE else (path, i, left, more)
 
 
 def build(everything, routes, lines):
@@ -238,7 +251,9 @@ def build(everything, routes, lines):
         if names is None:
             path, i, gaps, more = branch(within(routes[key]), routes[key])
             print(key, round(length(path)), "km of branch, joins at vertex", i, [(g["at"], g["km"]) for g in gaps])
-            out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(more), "gaps": gaps, "railways": [], "adds_to_line": True, "base_from": i, "path": thin(path)}
+            out[key] = {"line_status": "partial" if gaps else "drawn", "km": round(more), "gaps": gaps, "railways": [], "adds_to_line": True, "base_from": 0 if key in PORT_SIDE else i, "path": thin(path)}
+            if key in PORT_SIDE:
+                out[key]["base_to"] = i
             continue
         path, gaps, share = draw(within(routes[key]), routes[key], names, EAST_OF.get(key))
         print(key, round(length(path)), "km", f"{share:.0%} on the named railway", [(g["at"], g["km"]) for g in gaps])

@@ -18,14 +18,14 @@
         'af-south': [244, 114, 182], 'af-central': [192, 132, 252], 'af-west': [52, 211, 153],
         cn: [192, 132, 252], mn: [244, 114, 182], 'au-pilbara': [244, 114, 182], 'au-qld': [192, 132, 252], 'au-nsw': [52, 211, 153],
         'eu-rus': [52, 211, 153], 'eu-kaz': [192, 132, 252], 'eu-mng': [244, 114, 182], 'eu-pak': [52, 211, 153], 'eu-lao': [192, 132, 252],
-        'cis-kaz': [52, 211, 153], 'cis-ca': [244, 114, 182], 'cis-cau': [192, 132, 252], 'cis-west': [52, 211, 153],
+        'cis-kaz': [52, 211, 153], 'cis-ca': [244, 114, 182], 'cis-cau': [192, 132, 252], 'cis-west': [52, 211, 153], 'cis-rus': [192, 132, 252],
         'af-north': [244, 114, 182], 'af-west2': [52, 211, 153], 'af-south2': [52, 211, 153],
         'la-chl': [244, 114, 182], 'la-and': [52, 211, 153], 'la-north': [192, 132, 252],
         'as-ind': [192, 132, 252], 'as-sea': [192, 132, 252], 'me-irn': [52, 211, 153], 'me-sau': [52, 211, 153], 'me-tur': [52, 211, 153],
-        'haul-in': [52, 211, 153], 'haul-jo': [52, 211, 153], 'haul-id': [52, 211, 153], 'haul-mn': [52, 211, 153], 'haul-br': [192, 132, 252],
+        'haul-in': [52, 211, 153], 'haul-jo': [52, 211, 153], 'haul-id': [52, 211, 153], 'haul-mn': [52, 211, 153], 'haul-br': [192, 132, 252], 'haul-vn': [52, 211, 153], 'haul-bw': [52, 211, 153],
         'br-north': [52, 211, 153], 'br-southeast': [244, 114, 182],
     };
-    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료', phosphate: '인광석', lithium: '리튬', zinc: '아연', lead: '납', silver: '은', aluminum: '알루미늄' };
+    const COMMODITY = { coal: '석탄', iron_ore: '철광석', manganese: '망간', copper: '구리', cobalt: '코발트', bauxite: '보크사이트', chromium: '크롬', uranium_ore: '우라늄', potash: '칼륨비료', phosphate: '인광석', lithium: '리튬', zinc: '아연', lead: '납', silver: '은', aluminum: '알루미늄', nickel: '니켈' };
     const LAYER = 'resource-monitor-rail';
 
     let index = null;
@@ -54,8 +54,8 @@
     const joinTracks = (data, tracks) => data.routes.forEach((r) => {
         const t = tracks?.routes[r.key];
         if (!t) return;
-        // `base_from`: where a branch from the mine meets the route's own line; t.km is the change in length.
-        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from), more: [t.path], km: r.km + t.km } : { path: t.path, more: t.more && [t.more], km: t.km },
+        // `base_from`: where a branch from the mine meets the route's own line, `base_to` the same for one to the port; t.km is the change in length.
+        Object.assign(r, t.adds_to_line ? { path: r.path.slice(t.base_from, t.base_to === undefined ? undefined : t.base_to + 1), more: [t.path], km: r.km + t.km } : { path: t.path, more: t.more && [t.more], km: t.km },
             { gaps: t.gaps, line_status: t.line_status, tracks });
     });
     const loadBundle = (b) => {
@@ -209,7 +209,7 @@
     const goods = (r) => (r.commodities || ['coal']).map((c) => COMMODITY[c] || c).join('·');
     /** "광궤 1,520 mm", or both where the line changes gauge. */
     const width = (mm) => `${mm === 1435 ? '표준궤' : mm > 1435 ? '광궤' : '협궤'} ${fmt(mm)} mm`;
-    const gaugeOf = (r) => (r.gauge ? r.gauge.mm.map(width).join(' ↔ ') : '');
+    const gaugeOf = (r) => (r.gauge ? r.gauge.mm.map(width).join(' ↔ ') || '미확인' : '');
     const dash = '<i style="display:inline-block;width:18px;border-top:2px dashed currentColor;vertical-align:middle;margin-right:5px"></i>';
     const review = '<span class="rm-badge rm-badge-review">원문 미확인</span>';
 
