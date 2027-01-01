@@ -43,10 +43,10 @@
         if (!got) return '<section class="rm-ep-join"><h4>이 구역 안의 유·가스전</h4><p class="ec-empty">불러오는 중…</p></section>';
         const { rows, wells } = got;
         const list = [...rows].sort((a, b) => a[1].localeCompare(b[1]));
-        return `<section class="rm-ep-join"><h4>이 구역 안의 유·가스전 <b>${rows.length.toLocaleString('ko-KR')}</b>곳</h4>
+        return `<section class="rm-ep-join"><h4>이 구역 안의 유·가스전 ${rows.length.toLocaleString('ko-KR')}곳</h4>
             ${rows.length ? `<p>${list.slice(0, SHOWN).map((r) => `<button type="button" class="rm-link" data-ep-site="${esc(r[0])}" data-ep-iso="${esc(r[2])}">${esc(short(r[1]))}</button>`).join(' · ')}</p>${rows.length > SHOWN ? `<p class="rm-small">이름순 ${SHOWN}곳입니다. 나머지는 지도의 노란 점을 누르세요.</p>` : ''}`
         : '<p class="rm-small">목록에 있는 유·가스전이 없습니다. 이 구역에 유전이 없다는 뜻은 아닙니다.</p>'}
-            <h4>최근 탐사 시추 기록 <b>${wells.length}</b>건</h4>
+            <h4>탐사·생산 기록 ${wells.length}건</h4>
             ${wells.length ? `<p>${wells.map((a) => `<button type="button" class="rm-link" data-area-pick="${esc(a.id)}">${esc(a.name)}</button>`).join(' · ')}</p>` : '<p class="rm-small">모아 둔 기록 가운데 이 구역 안에 있는 것이 없습니다. 기록은 노르웨이와 미국 멕시코만 위주입니다.</p>'}
             <p class="rm-small rm-dim">위치가 구역 경계 안에 있는지만 따졌습니다. 위의 추정량은 아직 발견되지 않은 양이므로 이 유·가스전들의 생산량이나 매장량과 더하거나 비교하지 않습니다. 구역의 지층과 유전의 지층이 같다는 뜻도 아닙니다.</p></section>`;
     };
@@ -59,8 +59,8 @@
             new h.ScatterplotLayer({ ...dot, id: 'rm-zone-wells', data: got.wells, getPosition: (a) => a.pos, getRadius: 6, getFillColor: [56, 189, 248], getLineColor: [245, 250, 252] }),
         ];
     };
-    const zoneLegend = '<span><i class="rm-dot" style="--c:rgb(251,191,36)"></i>구역 안 유·가스전</span><span><i class="rm-dot" style="--c:rgb(56,189,248)"></i>탐사 시추</span>';
-    const zoneTip = (o) => `<div class="tooltip-title">${esc(Array.isArray(o) ? o[1] : o.name)}</div><div class="tooltip-stat"><span>${Array.isArray(o) ? '유·가스전' : '탐사 시추'}</span><span>누르면 열립니다</span></div>`;
+    const zoneLegend = '<span><i class="rm-dot" style="--c:rgb(251,191,36)"></i>구역 안 유·가스전</span><span><i class="rm-dot" style="--c:rgb(56,189,248)"></i>탐사·생산 기록</span>';
+    const zoneTip = (o) => `<div class="tooltip-title">${esc(Array.isArray(o) ? o[1] : o.name)}</div><div class="tooltip-stat"><span>${Array.isArray(o) ? '유·가스전' : '탐사·생산 기록'}</span><span>누르면 열립니다</span></div>`;
 
     // ---- a field and the areas around it, a field and its CO₂ projects -------
     let around = { id: null, zones: null }; // zones: null = loading, false = failed

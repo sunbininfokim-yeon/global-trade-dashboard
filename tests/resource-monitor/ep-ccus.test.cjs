@@ -76,7 +76,7 @@ for (const [name, options] of [['desktop', { viewport: { width: 1440, height: 90
         await page.waitForFunction((id) => ResourceMonitor.state().facilityId === id, TUPI);
         await press('[data-ep-around]');
         await press('[data-ep-zone]');
-        await page.waitForSelector(`[data-ep-site], .rm-ep-join h4 b`, { state: 'attached' });
+        await page.waitForSelector('[data-ep-site]', { state: 'attached' });
         assert.match(await text('.rm-detail h3'), /Santos/);
         assert.ok(await page.evaluate((id) => window.__deckgl.props.layers.flat(9).find((l) => l?.id === 'rm-zone-fields')?.props.data.some((r) => r[0] === id), TUPI), 'Tupi lies in the area it was opened from');
 
