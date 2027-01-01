@@ -29,7 +29,7 @@ HERE = Path(__file__).parent
 MODES = {"truck": "트럭", "barge": "강 바지선", "conveyor": "컨베이어", "rail": "철도(선 자료 없음)", "planned": "공사·계획 중", "unknown": "수단 미확인"}
 NOTE = "대표 경로이며 실제 도로나 뱃길이 아님"
 JOIN_KM = 8
-GROUPS = {"haul-in": "인도 트럭 수송", "haul-jo": "요르단 트럭 수송", "haul-id": "인도네시아 광산 → 항만", "haul-mn": "몽골 트럭 수송", "haul-br": "파라과이강 수송"}
+GROUPS = {"haul-in": "인도 트럭 수송", "haul-jo": "요르단 트럭 수송", "haul-id": "인도네시아 광산 → 항만", "haul-mn": "몽골 트럭 수송", "haul-br": "파라과이강 수송", "haul-vn": "베트남 컨베이어", "haul-bw": "보츠와나 트럭 수송"}
 
 
 def rivers(features):
