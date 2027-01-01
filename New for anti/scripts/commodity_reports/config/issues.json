@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "What traders and analysts watch in each producing country. A headline that matches a topic of its country gets the topic, and, when it names no commodity, the topic's goods. `example` is sample wording the pattern must catch (tests check every one), not a cited report; `source` is where the topic was seen to matter when it was added. Say here why a topic matters, not where it stands today: the articles do that. `anywhere`: the words are enough without the country.",
+ "notes": "What traders and analysts watch in each producing country. A headline that matches a topic of its country gets the topic, and, when it names no commodity, the topic's goods. `example` is sample wording the pattern must catch (tests check every one), not a cited report; `source` is where the topic was seen to matter when it was added. Say here why a topic matters, not where it stands today: the articles do that. `anywhere`: the words are enough without the country. `weights`: how much the topic matters to each commodity: 3 core, 2 important, 1 worth knowing. by share: the topic's countries make at least 25 % / 10 % / less of world output in the dashboard's own data on 2026-12-31. by judgement: a route, a big buyer, the top exporter; the reason is in `why`.",
  "checked_at": "2026-12-30",
  "topics": [
   {
@@ -16,7 +16,19 @@
    ],
    "match": "\\bRKAB\\b|production quota|ore quota|kuota produksi",
    "example": "RKAB 2027 PT AKP Terbit pada Hari Natal, Ense Da Cunha: Jadi Kado Istimewa",
-   "source": "https://nikel.co.id/2026/12/28/rkab-2027-pt-akp-terbit-pada-hari-natal-ense-da-cunha-jadi-kado-istimewa/"
+   "source": "https://nikel.co.id/2026/12/28/rkab-2027-pt-akp-terbit-pada-hari-natal-ense-da-cunha-jadi-kado-istimewa/",
+   "weights": {
+    "nickel": {
+     "w": 3,
+     "why": "세계 생산의 72% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "thermal_coal": {
+     "w": 3,
+     "why": "세계 최대 연료탄 수출국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "idn-levy",
@@ -33,7 +45,29 @@
    ],
    "match": "\\bPMK 95\\b|(?=.*\\b(?:miners?|mining|mines|tambang)\\b)(?=.*\\b(?:lev(?:y|ies)|royalt(?:y|ies|i)|windfall|state (?:take|revenue))\\b)",
    "example": "Indonesian mining shares drop after new 60% government levy ruling",
-   "source": "http://www.thejakartapost.com/business/2026/12/29/indonesian-mining-shares-drop-after-new-60-government-levy-ruling"
+   "source": "http://www.thejakartapost.com/business/2026/12/29/indonesian-mining-shares-drop-after-new-60-government-levy-ruling",
+   "weights": {
+    "nickel": {
+     "w": 2,
+     "why": "원가와 세금 문제라 물량에는 간접으로 번진다",
+     "by": "judgement"
+    },
+    "thermal_coal": {
+     "w": 2,
+     "why": "원가와 세금 문제라 물량에는 간접으로 번진다",
+     "by": "judgement"
+    },
+    "copper": {
+     "w": 1,
+     "why": "원가와 세금 문제라 물량에는 간접으로 번진다",
+     "by": "judgement"
+    },
+    "tin": {
+     "w": 1,
+     "why": "원가와 세금 문제라 물량에는 간접으로 번진다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "idn-single-gate",
@@ -49,7 +83,24 @@
    ],
    "match": "(?=.*Danantara)(?=.*(?:coal|batu ?bara|palm|sawit|\\bCPO\\b|ferro|ekspor|export|komoditas|commodit))|export platform|single[- ]gate|export rules|ekspor SDA",
    "example": "Palm oil, nickel groups push back on Indonesia’s export platform fees",
-   "source": "https://gulfnews.com/amp/story/business%2Fmarkets%2Findonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift-1.500569090"
+   "source": "https://gulfnews.com/amp/story/business%2Fmarkets%2Findonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift-1.500569090",
+   "weights": {
+    "thermal_coal": {
+     "w": 2,
+     "why": "수출 절차가 바뀐다. 물량 자체를 줄이는 제도는 아니다",
+     "by": "judgement"
+    },
+    "palm_oil": {
+     "w": 2,
+     "why": "수출 절차가 바뀐다. 물량 자체를 줄이는 제도는 아니다",
+     "by": "judgement"
+    },
+    "ferroalloys": {
+     "w": 2,
+     "why": "수출 절차가 바뀐다. 물량 자체를 줄이는 제도는 아니다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "idn-biodiesel",
@@ -63,7 +114,14 @@
    ],
    "match": "\\bB[45]0\\b|biodiesel",
    "example": "Indonesia to increase biodiesel allocation in 2027",
-   "source": "https://ukragroconsult.com/en/news/indonesia-to-increase-biodiesel-allocation-in-2027/"
+   "source": "https://ukragroconsult.com/en/news/indonesia-to-increase-biodiesel-allocation-in-2027/",
+   "weights": {
+    "palm_oil": {
+     "w": 3,
+     "why": "세계 생산의 57% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "phl-nickel-ore",
@@ -77,7 +135,14 @@
    ],
    "match": "nickel|bijih nikel",
    "example": "Impor Bijih Nikel Filipina Capai 19,4 Juta Ton",
-   "source": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2698099-philippines-axes-planned-ban-on-nickel-ore-exports"
+   "source": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2698099-philippines-axes-planned-ban-on-nickel-ore-exports",
+   "weights": {
+    "nickel": {
+     "w": 2,
+     "why": "인도네시아와 중국 제련소가 사는 원광의 주요 공급지",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "mmr-tin",
@@ -92,7 +157,19 @@
    ],
    "match": "\\bWa State\\b|Man Maw|\\btin\\b|Kachin|rare earth",
    "example": "Myanmar tin mega mine restarts operations: Think tank",
-   "source": "https://www.irrawaddy.com/news/burma/myanmar-tin-mega-mine-restarts-operations-think-tank.html"
+   "source": "https://www.irrawaddy.com/news/burma/myanmar-tin-mega-mine-restarts-operations-think-tank.html",
+   "weights": {
+    "tin": {
+     "w": 3,
+     "why": "중국 제련소 정광 수급이 이 광산에 크게 흔들린다",
+     "by": "judgement"
+    },
+    "rare_earths": {
+     "w": 2,
+     "why": "중국으로 가는 중희토류 원료 공급지",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-copper-tc",
@@ -108,7 +185,14 @@
    "match": "(?=.*copper)(?=.*treatment charges?)|\\bTC/?RCs?\\b|(?=.*copper smelters)(?=.*(?:China|Chinese|\\bcuts?\\b|fees?\\b|squeeze))|copper (?:smelting|concentrate) (?:fee|charge|treatment)",
    "anywhere": true,
    "example": "Chinese copper smelters propose 10% output cut as treatment charges stay negative",
-   "source": "https://www.northernminer.com/news/china-smelters-propose-10-copper-output-cuts/1003903436/"
+   "source": "https://www.northernminer.com/news/china-smelters-propose-10-copper-output-cuts/1003903436/",
+   "weights": {
+    "copper": {
+     "w": 3,
+     "why": "정광 수급이 가장 먼저 드러나는 지표",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-steel",
@@ -132,7 +216,64 @@
    ],
    "match": "crude steel|steel (?:output|production|exports?|capacity)",
    "example": "China tightens steel export controls to combat «grey» schemes",
-   "source": "https://gmk.center/en/news/china-tightens-steel-export-controls-to-combat-grey-schemes/"
+   "source": "https://gmk.center/en/news/china-tightens-steel-export-controls-to-combat-grey-schemes/",
+   "weights": {
+    "steel": {
+     "w": 3,
+     "why": "세계 생산의 62% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "iron_ore": {
+     "w": 3,
+     "why": "세계 최대 철광석 수요처",
+     "by": "judgement"
+    },
+    "met_coal": {
+     "w": 2,
+     "why": "제철용 원료탄 수요를 정한다",
+     "by": "judgement"
+    },
+    "steel_hrc": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_crc": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_coated": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_plate": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_long": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_pipe": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_stainless": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    },
+    "steel_semi": {
+     "w": 3,
+     "why": "세계 조강의 절반 이상을 만든다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-lithium",
@@ -146,7 +287,14 @@
    ],
    "match": "Yichun|Jianxiawo|lepidolite|lithium (?:mine|mining|licen)|宜春|枧下窝",
    "example": "CATL’s Jianxiawo lithium mine remains closed pending environmental approval",
-   "source": "https://www.miningweekly.com/article/catls-jianxiawo-lithium-mine-remains-closed-pending-environmental-approval-state-media-reports-2026-08-07"
+   "source": "https://www.miningweekly.com/article/catls-jianxiawo-lithium-mine-remains-closed-pending-environmental-approval-state-media-reports-2026-08-07",
+   "weights": {
+    "lithium": {
+     "w": 3,
+     "why": "주요 생산국이자 정제의 중심이라 가격이 바로 반응한다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-critical-minerals",
@@ -166,7 +314,49 @@
     "molybdenum"
    ],
    "match": "(?=.*(?:rare[- ]earths?|gallium|germanium|antimony|tungsten|graphite|indium|molybdenum|tellurium|bismuth|critical minerals?))(?=.*(?:export|ban|curb|control|licen|fine))",
-   "example": "China weighs broader rare earth export curbs in showdown over US chip bill, sources say"
+   "example": "China weighs broader rare earth export curbs in showdown over US chip bill, sources say",
+   "weights": {
+    "rare_earths": {
+     "w": 3,
+     "why": "세계 생산의 75% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "gallium": {
+     "w": 3,
+     "why": "중국이 공급을 주도한다",
+     "by": "judgement"
+    },
+    "germanium": {
+     "w": 3,
+     "why": "중국이 공급을 주도한다",
+     "by": "judgement"
+    },
+    "antimony": {
+     "w": 3,
+     "why": "중국이 공급을 주도한다",
+     "by": "judgement"
+    },
+    "tungsten": {
+     "w": 3,
+     "why": "중국이 공급을 주도한다",
+     "by": "judgement"
+    },
+    "graphite": {
+     "w": 3,
+     "why": "세계 생산의 80% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "indium": {
+     "w": 3,
+     "why": "중국이 공급을 주도한다",
+     "by": "judgement"
+    },
+    "molybdenum": {
+     "w": 2,
+     "why": "중국이 큰 생산국이지만 다른 산지도 있다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-coal-safety",
@@ -181,7 +371,19 @@
    ],
    "match": "(?=.*\\b(?:coal|mines?)\\b)(?=.*\\b(?:safety|inspect\\w*|output|overproduc\\w*|accident)\\b)|煤矿",
    "example": "China Coal Output Falls, Copper Smelters Cut: Two Different Squeezes",
-   "source": "https://discoveryalert.com/analysis/china-coal-output-copper-smelters-december-2026/"
+   "source": "https://discoveryalert.com/analysis/china-coal-output-copper-smelters-december-2026/",
+   "weights": {
+    "thermal_coal": {
+     "w": 3,
+     "why": "세계 생산의 53% (에너지연구소 2024, 석탄 전체)",
+     "by": "share"
+    },
+    "met_coal": {
+     "w": 3,
+     "why": "세계 최대 원료탄 생산·소비국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-fertiliser",
@@ -195,7 +397,19 @@
     "phosphate"
    ],
    "match": "\\burea\\b|phosphate|\\bDAP\\b|fertili[sz]er|尿素|磷肥",
-   "example": "China to limit urea exports in new season"
+   "example": "China to limit urea exports in new season",
+   "weights": {
+    "urea": {
+     "w": 3,
+     "why": "수출을 열고 닫을 때 국제 가격이 움직인다",
+     "by": "judgement"
+    },
+    "phosphate": {
+     "w": 3,
+     "why": "수출을 열고 닫을 때 국제 가격이 움직인다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "cod-cobalt",
@@ -209,7 +423,14 @@
    ],
    "match": "cobalt",
    "example": "DR Congo cobalt export quota keeps market tight",
-   "source": "https://www.miningweekly.com/article/tight-monetary-policy-supply-disruptions-to-shape-metals-markets-in-2027-2026-12-11"
+   "source": "https://www.miningweekly.com/article/tight-monetary-policy-supply-disruptions-to-shape-metals-markets-in-2027-2026-12-11",
+   "weights": {
+    "cobalt": {
+     "w": 3,
+     "why": "세계 생산의 75% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "cod-conflict",
@@ -226,7 +447,29 @@
     "copper"
    ],
    "match": "\\bM23\\b|Rubaya|\\bGoma\\b|Bisie|Walikale|rebels?",
-   "example": "M23 rebels tighten grip on mines in eastern Congo"
+   "example": "M23 rebels tighten grip on mines in eastern Congo",
+   "weights": {
+    "tin": {
+     "w": 2,
+     "why": "분쟁 지역에 대형 주석 광산이 있다",
+     "by": "judgement"
+    },
+    "gold": {
+     "w": 1,
+     "why": "소규모 채굴이 대부분이다",
+     "by": "judgement"
+    },
+    "cobalt": {
+     "w": 1,
+     "why": "주요 광산은 분쟁지에서 먼 남부에 있다",
+     "by": "judgement"
+    },
+    "copper": {
+     "w": 1,
+     "why": "주요 광산은 분쟁지에서 먼 남부에 있다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "gin-bauxite",
@@ -241,7 +484,19 @@
    ],
    "match": "bauxite|alumina",
    "example": "Guinea weighs bauxite export controls to stabilise prices amid global market volatility",
-   "source": "https://www.fastmarkets.com/insights/top-bauxite-producer-considers-export-curbs-after-price-slump/"
+   "source": "https://www.fastmarkets.com/insights/top-bauxite-producer-considers-export-curbs-after-price-slump/",
+   "weights": {
+    "bauxite": {
+     "w": 3,
+     "why": "세계 생산의 35% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "aluminum": {
+     "w": 2,
+     "why": "중국 알루미나 공장의 주 원료",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "gin-simandou",
@@ -254,7 +509,14 @@
     "iron_ore"
    ],
    "match": "Simandou|iron ore",
-   "example": "Rio Tinto Ships First Ore From Giant Simandou Mine to Europe"
+   "example": "Rio Tinto Ships First Ore From Giant Simandou Mine to Europe",
+   "weights": {
+    "iron_ore": {
+     "w": 2,
+     "why": "고품위 신규 대형 공급",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "gab-manganese",
@@ -267,7 +529,14 @@
     "manganese"
    ],
    "match": "manganese|Comilog|Moanda",
-   "example": "Gabon manganese ore export ban plan advances"
+   "example": "Gabon manganese ore export ban plan advances",
+   "weights": {
+    "manganese": {
+     "w": 3,
+     "why": "세계 생산의 27% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "zwe-lithium",
@@ -281,7 +550,19 @@
     "chromium"
    ],
    "match": "lithium|chrom(?:e|ium)|\\bMMCZ\\b",
-   "example": "Zimbabwe may delay lithium concentrate export ban, grant quotas"
+   "example": "Zimbabwe may delay lithium concentrate export ban, grant quotas",
+   "weights": {
+    "lithium": {
+     "w": 2,
+     "why": "정광 수출이 멈추면 중국 정제업체 원료가 준다",
+     "by": "judgement"
+    },
+    "chromium": {
+     "w": 1,
+     "why": "세계 생산의 4% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "zmb-copper",
@@ -295,7 +576,19 @@
     "cobalt"
    ],
    "match": "(?=.*\\b(?:copper|mines?|mining)\\b)(?=.*\\b(?:power|electricity|tax|royalt\\w*|output|production)\\b)",
-   "example": "Zambia copper output rises despite power shortages"
+   "example": "Zambia copper output rises despite power shortages",
+   "weights": {
+    "copper": {
+     "w": 1,
+     "why": "세계 생산의 5% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "cobalt": {
+     "w": 1,
+     "why": "구리에 딸려 나온다. 콩고보다 훨씬 적다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "zaf-chrome-power",
@@ -313,7 +606,34 @@
    ],
    "match": "Eskom|Transnet|ferrochrome|(?=.*\\bchrome\\b)(?=.*\\b(?:tax|export|smelter\\w*)\\b)|load[- ]shedding",
    "example": "Chrome producers, ferrochrome smelters reject proposed chrome ore export tax",
-   "source": "https://www.dailymaverick.co.za/article/2026-06-09-sa-mining-sector-jolted-by-government-chrome-tax-beneficiation-proposals-.md"
+   "source": "https://www.dailymaverick.co.za/article/2026-06-09-sa-mining-sector-jolted-by-government-chrome-tax-beneficiation-proposals-.md",
+   "weights": {
+    "chromium": {
+     "w": 3,
+     "why": "세계 생산의 48% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "ferroalloys": {
+     "w": 3,
+     "why": "크롬 합금철 원료의 최대 산지",
+     "by": "judgement"
+    },
+    "platinum": {
+     "w": 3,
+     "why": "세계 생산의 73% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "manganese": {
+     "w": 3,
+     "why": "세계 생산의 40% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "thermal_coal": {
+     "w": 1,
+     "why": "세계 생산의 3% (에너지연구소 2024, 석탄 전체)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "ner-uranium",
@@ -327,7 +647,19 @@
     "uranium_ore"
    ],
    "match": "uranium|Orano|SOMA[IÏ]R|yellowcake",
-   "example": "Niger uranium shipment faces Orano legal challenge"
+   "example": "Niger uranium shipment faces Orano legal challenge",
+   "weights": {
+    "uranium": {
+     "w": 2,
+     "why": "유럽 원전 연료의 공급지 가운데 하나",
+     "by": "judgement"
+    },
+    "uranium_ore": {
+     "w": 2,
+     "why": "유럽 원전 연료의 공급지 가운데 하나",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "kaz-uranium",
@@ -342,7 +674,19 @@
    ],
    "match": "Kazatomprom|uranium",
    "example": "Kazatomprom to lower uranium production in 2026",
-   "source": "https://world-nuclear-news.org/Articles/Kazatomprom-to-lower-uranium-production-in-2026"
+   "source": "https://world-nuclear-news.org/Articles/Kazatomprom-to-lower-uranium-production-in-2026",
+   "weights": {
+    "uranium": {
+     "w": 3,
+     "why": "세계 최대 우라늄 생산국",
+     "by": "judgement"
+    },
+    "uranium_ore": {
+     "w": 3,
+     "why": "세계 최대 우라늄 생산국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chl-copper",
@@ -356,7 +700,19 @@
     "lithium"
    ],
    "match": "Codelco|El Teniente|Escondida|Los Bronces|Andina|Collahuasi|\\bSQM\\b|(?=.*\\bcopper\\b)(?=.*\\b(?:strike|halt\\w*|output|shutdown)\\b)",
-   "example": "Codelco halts Andina after tailings spill"
+   "example": "Codelco halts Andina after tailings spill",
+   "weights": {
+    "copper": {
+     "w": 3,
+     "why": "세계 생산의 26% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "lithium": {
+     "w": 2,
+     "why": "세계 생산의 19% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "per-blockade",
@@ -372,7 +728,24 @@
    ],
    "match": "REINFO|Las Bambas|Antamina|Constancia|blockad\\w*|informal min\\w*|(?=.*\\b(?:copper|mine|mina)\\b)(?=.*\\b(?:protest\\w*|halt\\w*|strike|output)\\b)",
    "example": "Peru copper transport disrupted as informal miners block roads",
-   "source": "https://www.mining.com/web/peru-copper-snags-highlight-rising-clout-of-informal-miners"
+   "source": "https://www.mining.com/web/peru-copper-snags-highlight-rising-clout-of-informal-miners",
+   "weights": {
+    "copper": {
+     "w": 2,
+     "why": "세계 생산의 13% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "zinc": {
+     "w": 2,
+     "why": "세계 생산의 14% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "gold": {
+     "w": 1,
+     "why": "구리 도로 봉쇄가 중심이다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "pan-cobre",
@@ -386,7 +759,14 @@
    ],
    "match": "Cobre Panam[aá]|First Quantum",
    "anywhere": true,
-   "example": "Cobre Panama restart talks advance"
+   "example": "Cobre Panama restart talks advance",
+   "weights": {
+    "copper": {
+     "w": 2,
+     "why": "한 광산의 재가동이 세계 수급표를 바꾼다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "arg-export-tax",
@@ -403,7 +783,29 @@
    ],
    "match": "retenciones|(?=.*\\bexport)(?=.*\\b(?:tax\\w*|dut(?:y|ies))\\b)|\\bDJVE\\b",
    "example": "Argentina to gradually reduce taxes on soybeans, corn exports in 2027 and 2028",
-   "source": "https://www.thepoultrysite.com/news/2026/05/argentina-to-slash-grain-export-taxes-through-2028"
+   "source": "https://www.thepoultrysite.com/news/2026/05/argentina-to-slash-grain-export-taxes-through-2028",
+   "weights": {
+    "soybeans": {
+     "w": 2,
+     "why": "세계 생산의 11% (USDA 2026/27)",
+     "by": "share"
+    },
+    "corn": {
+     "w": 2,
+     "why": "주요 옥수수 수출국",
+     "by": "judgement"
+    },
+    "wheat": {
+     "w": 1,
+     "why": "남반구 수출국 가운데 하나",
+     "by": "judgement"
+    },
+    "soybean_meal": {
+     "w": 3,
+     "why": "세계 최대 대두박 수출국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "bra-soy",
@@ -417,7 +819,19 @@
     "corn"
    ],
    "match": "(?=.*\\b(?:soy\\w*|soja|corn|milho)\\b)(?=.*\\b(?:harvest|crop|safra|colheita|export\\w*|drought|rains?|rainfall|ports?|plant\\w*)\\b)",
-   "example": "Brazil soybean harvest starts under heavy rains"
+   "example": "Brazil soybean harvest starts under heavy rains",
+   "weights": {
+    "soybeans": {
+     "w": 3,
+     "why": "세계 생산의 42% (USDA 2026/27)",
+     "by": "share"
+    },
+    "corn": {
+     "w": 2,
+     "why": "세계 생산의 11% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "bra-coffee",
@@ -432,7 +846,14 @@
     "coffee"
    ],
    "match": "coffee|caf[eé]|robusta|arabica",
-   "example": "Coffee prices rise on Brazil dryness and Vietnam rains"
+   "example": "Coffee prices rise on Brazil dryness and Vietnam rains",
+   "weights": {
+    "coffee": {
+     "w": 3,
+     "why": "세계 생산의 62% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "civ-cocoa",
@@ -447,7 +868,14 @@
    ],
    "match": "cocoa|Cocobod",
    "example": "Ivory Coast cocoa smuggling to Ghana is lower than expected, sources say",
-   "source": "https://www.thestar.com.my/news/world/2026/12/04/ivory-coast-cocoa-smuggling-to-ghana-is-lower-than-expected-sources-say"
+   "source": "https://www.thestar.com.my/news/world/2026/12/04/ivory-coast-cocoa-smuggling-to-ghana-is-lower-than-expected-sources-say",
+   "weights": {
+    "cocoa": {
+     "w": 3,
+     "why": "두 나라가 세계 코코아의 중심 산지",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "ind-food-export",
@@ -463,7 +891,29 @@
     "corn"
    ],
    "match": "(?=.*\\b(?:rice|sugar|wheat|maize|corn)\\b)(?=.*\\b(?:export\\w*|import\\w*|dut(?:y|ies)|ban|stock\\w*|quota|procure\\w*)\\b)",
-   "example": "India allows unrestricted duty-free raw sugar imports until July 2027"
+   "example": "India allows unrestricted duty-free raw sugar imports until July 2027",
+   "weights": {
+    "rice": {
+     "w": 3,
+     "why": "세계 생산의 27% (USDA 2026/27)",
+     "by": "share"
+    },
+    "sugar": {
+     "w": 2,
+     "why": "세계 생산의 17% (USDA 2026/27)",
+     "by": "share"
+    },
+    "wheat": {
+     "w": 1,
+     "why": "대부분 국내에서 쓴다",
+     "by": "judgement"
+    },
+    "corn": {
+     "w": 1,
+     "why": "대부분 국내에서 쓴다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "ind-steel",
@@ -487,7 +937,64 @@
    ],
    "match": "(?=.*\\b(?:steel|iron ore|coke|coking coal)\\b)(?=.*\\b(?:safeguard|dut(?:y|ies)|tariff\\w*|levy|anti-?dumping|quota)\\b)",
    "example": "India imposes phased three-year safeguard duty on steel imports from China, Vietnam, Nepal",
-   "source": "https://www.steelorbis.com/steel-news/latest-news/india-imposes-phased-three-year-safeguard-duty-on-steel-imports-from-china-vietnam-nepal-1427200.htm"
+   "source": "https://www.steelorbis.com/steel-news/latest-news/india-imposes-phased-three-year-safeguard-duty-on-steel-imports-from-china-vietnam-nepal-1427200.htm",
+   "weights": {
+    "steel": {
+     "w": 2,
+     "why": "세계 생산의 10% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "steel_hrc": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "iron_ore": {
+     "w": 1,
+     "why": "대부분 국내에서 쓴다",
+     "by": "judgement"
+    },
+    "met_coal": {
+     "w": 2,
+     "why": "주요 원료탄 수입국",
+     "by": "judgement"
+    },
+    "steel_crc": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_coated": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_plate": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_long": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_pipe": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_stainless": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_semi": {
+     "w": 2,
+     "why": "아시아 철강 수입 수요를 바꾼다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "ind-coal-safety",
@@ -501,7 +1008,19 @@
     "met_coal"
    ],
    "match": "Chinakuri|\\bDGMS\\b|(?=.*\\bcoal\\b)(?=.*\\b(?:mine|blast|safety|output|stock\\w*)\\b)",
-   "example": "Parliamentary panel flags DGMS staff shortage after Chinakuri mine blast"
+   "example": "Parliamentary panel flags DGMS staff shortage after Chinakuri mine blast",
+   "weights": {
+    "thermal_coal": {
+     "w": 2,
+     "why": "세계 생산의 10% (에너지연구소 2024, 석탄 전체)",
+     "by": "share"
+    },
+    "met_coal": {
+     "w": 1,
+     "why": "원료탄은 대부분 수입한다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "rus-refineries",
@@ -517,7 +1036,19 @@
    ],
    "match": "refiner(?:y|ies)|(?=.*\\b(?:gasoline|diesel|fuel)\\b)(?=.*\\b(?:ban|export\\w*|shortage)\\b)|oil depot|\\bНПЗ\\b|нефтеперераб|(?=.*(?:бензин|дизел|дизтоплив))(?=.*(?:экспорт|запрет|дефицит))",
    "example": "Ukrainian strikes destroy fuel tanks at Russian Ilsky oil refinery",
-   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027"
+   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027",
+   "weights": {
+    "oil": {
+     "w": 2,
+     "why": "원유보다 석유제품 수출에 먼저 번진다",
+     "by": "judgement"
+    },
+    "light_oils": {
+     "w": 3,
+     "why": "주요 경유 수출국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "rus-grain",
@@ -534,7 +1065,34 @@
     "buckwheat"
    ],
    "match": "\\b(?:wheat|grain|barley|sunflower|buckwheat)\\b|зерн|пшениц",
-   "example": "Euronext wheat edges up as Russia extends grain export duty waiver"
+   "example": "Euronext wheat edges up as Russia extends grain export duty waiver",
+   "weights": {
+    "wheat": {
+     "w": 3,
+     "why": "세계 최대 밀 수출국",
+     "by": "judgement"
+    },
+    "barley": {
+     "w": 2,
+     "why": "주요 보리 수출국",
+     "by": "judgement"
+    },
+    "corn": {
+     "w": 1,
+     "why": "수출 비중이 작다",
+     "by": "judgement"
+    },
+    "sunflower": {
+     "w": 3,
+     "why": "우크라이나와 함께 해바라기유 공급을 나눠 갖는다",
+     "by": "judgement"
+    },
+    "buckwheat": {
+     "w": 3,
+     "why": "주요 메밀 산지",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "rus-coal-rail",
@@ -549,7 +1107,19 @@
    ],
    "match": "^(?!.*(?:Таджик|Казахстан|Узбек|Турци|Армени|Киргиз|Монгол|пассажир|билет|купе|плацкарт))(?:(?=.*(?:РЖД|ж/д|железнодорожн|железн\\w+ дорог|\\bRZD\\b))(?=.*(?:тариф|надбавк|скидк|индексац|груз|вагон|перевалк|\\bпорт|\\bуг(?:оль|л)|freight|\\bcoal\\b))|(?=.*(?:\\bcoal\\b|\\bуг(?:оль|л)))(?=.*(?:\\brail|\\bports?\\b|тариф|скидк|\\bпорт)))",
    "example": "РЖД ввели скидки на перевозку грузов по МТК «Север – Юг»",
-   "source": "https://1prime.ru/20261230/fas-876501874.html"
+   "source": "https://1prime.ru/20261230/fas-876501874.html",
+   "weights": {
+    "thermal_coal": {
+     "w": 2,
+     "why": "수출 채산성을 정한다",
+     "by": "judgement"
+    },
+    "met_coal": {
+     "w": 2,
+     "why": "수출 채산성을 정한다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "hormuz",
@@ -571,7 +1141,24 @@
    "match": "Hormuz|QatarEnergy|Ras Laffan|Ras Tanura|(?=.*\\bQatar\\w*)(?=.*\\b(?:LNG|gas|force majeure)\\b)",
    "anywhere": true,
    "example": "QatarEnergy extends LNG force majeure for Bangladesh until November",
-   "source": "https://finance.yahoo.com/energy/articles/lng-glut-pushed-back-qatar-210000359.html"
+   "source": "https://finance.yahoo.com/energy/articles/lng-glut-pushed-back-qatar-210000359.html",
+   "weights": {
+    "oil": {
+     "w": 3,
+     "why": "걸프 수출이 지나는 길목",
+     "by": "judgement"
+    },
+    "gas": {
+     "w": 3,
+     "why": "걸프 수출이 지나는 길목",
+     "by": "judgement"
+    },
+    "light_oils": {
+     "w": 3,
+     "why": "걸프 수출이 지나는 길목",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "opec",
@@ -589,7 +1176,14 @@
    "match": "\\bOPEC\\b",
    "anywhere": true,
    "example": "OPEC+ agrees to keep output steady in first quarter",
-   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027"
+   "source": "https://www.rystadenergy.com/news/energy-predictions-for-2027",
+   "weights": {
+    "oil": {
+     "w": 3,
+     "why": "생산 목표가 공급의 기준선",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "red-sea",
@@ -607,7 +1201,24 @@
    ],
    "match": "Red Sea|Suez|Bab el-Mandeb|Houthis?",
    "anywhere": true,
-   "example": "Yemen’s Houthis say they hit Saudi Ras Tanura oil refinery with missile"
+   "example": "Yemen’s Houthis say they hit Saudi Ras Tanura oil refinery with missile",
+   "weights": {
+    "oil": {
+     "w": 2,
+     "why": "돌아가면 운임과 도착일이 바뀐다",
+     "by": "judgement"
+    },
+    "light_oils": {
+     "w": 2,
+     "why": "돌아가면 운임과 도착일이 바뀐다",
+     "by": "judgement"
+    },
+    "gas": {
+     "w": 1,
+     "why": "LNG선은 이미 다른 길을 쓰는 경우가 많다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "usa-232",
@@ -632,7 +1243,64 @@
    "match": "Section 232|\\b232 (?:tariff|dut|investigation)|(?=.*\\b(?:Trump|U\\.?S\\.?|Washington|Section 232)\\b)(?=.*\\btariffs?\\b)(?=.*\\b(?:steel|alumin(?:um|ium)|copper|critical minerals?)\\b)(?=.*\\bimports?\\b)",
    "example": "Trump updates Section 232 tariffs on steel, aluminum and copper imports",
    "source": "https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-updates-tariffs-on-steel-aluminum-and-copper-imports/",
-   "anywhere": true
+   "anywhere": true,
+   "weights": {
+    "steel": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "aluminum": {
+     "w": 3,
+     "why": "미국은 알루미늄을 많이 수입한다",
+     "by": "judgement"
+    },
+    "copper": {
+     "w": 3,
+     "why": "미국 재고와 가격 차를 만든다",
+     "by": "judgement"
+    },
+    "steel_hrc": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_crc": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_coated": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_plate": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_long": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_pipe": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_stainless": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    },
+    "steel_semi": {
+     "w": 2,
+     "why": "미국 수입 수요를 바꾼다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "eu-trade",
@@ -658,7 +1326,74 @@
    ],
    "match": "\\bCBAM\\b|\\bEUDR\\b|deforestation|(?=.*\\b(?:EU|European Commission|Commission)\\b)(?=.*\\bsteel\\b)(?=.*\\b(?:quota\\w*|safeguard|dut(?:y|ies)|tariff\\w*)\\b)",
    "anywhere": true,
-   "example": "Commission updates EU steel tariff quota distribution"
+   "example": "Commission updates EU steel tariff quota distribution",
+   "weights": {
+    "steel": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "aluminum": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "palm_oil": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "coffee": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "cocoa": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_hrc": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_crc": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_coated": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_plate": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_long": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_pipe": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_stainless": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    },
+    "steel_semi": {
+     "w": 2,
+     "why": "EU 수입 조건",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "aus-supply",
@@ -674,7 +1409,29 @@
     "gas"
    ],
    "match": "cyclone|(?=.*(?:Port Hedland|Pilbara))(?=.*(?:throughput|exports?|shipments?|closure|volumes|shut))|(?=.*\\b(?:Queensland|Hay Point|Dalrymple)\\b)(?=.*\\bcoal\\b)|(?=.*\\bLNG\\b)(?=.*\\b(?:strike|outage)\\b)",
-   "example": "Cyclone shuts Port Hedland iron ore terminal"
+   "example": "Cyclone shuts Port Hedland iron ore terminal",
+   "weights": {
+    "iron_ore": {
+     "w": 3,
+     "why": "세계 생산의 38% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "met_coal": {
+     "w": 3,
+     "why": "세계 최대 원료탄 수출국",
+     "by": "judgement"
+    },
+    "thermal_coal": {
+     "w": 2,
+     "why": "주요 고열량탄 수출국",
+     "by": "judgement"
+    },
+    "gas": {
+     "w": 2,
+     "why": "주요 LNG 수출국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "mys-palm",
@@ -687,7 +1444,14 @@
     "palm_oil"
    ],
    "match": "palm oil|\\bMPOB\\b|\\bCPO\\b",
-   "example": "Malaysia expects palm oil stocks to fall as imports from Indonesia decline"
+   "example": "Malaysia expects palm oil stocks to fall as imports from Indonesia decline",
+   "weights": {
+    "palm_oil": {
+     "w": 3,
+     "why": "국제 가격의 기준 시장",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "tha-rubber",
@@ -700,7 +1464,14 @@
     "rubber"
    ],
    "match": "rubber|ยางพารา",
-   "example": "Thailand rubber output hit by leaf disease"
+   "example": "Thailand rubber output hit by leaf disease",
+   "weights": {
+    "rubber": {
+     "w": 3,
+     "why": "세계 최대 천연고무 생산국",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "mex-silver",
@@ -717,7 +1488,24 @@
    ],
    "match": "(?=.*\\b(?:silver|lead|zinc|plata|zinc)\\b)(?=.*\\b(?:mines?|output|production|halt\\w*|strike|tax\\w*|concessions?|ban|producci[oó]n)\\b)",
    "example": "Silver output at Mexico's San Dimas mine fell 41%, and now it has stopped",
-   "source": "https://www.kitco.com/opinion/2026-10-15/silver-output-mexicos-san-dimas-mine-fell-41-and-now-it-has-stopped"
+   "source": "https://www.kitco.com/opinion/2026-10-15/silver-output-mexicos-san-dimas-mine-fell-41-and-now-it-has-stopped",
+   "weights": {
+    "silver": {
+     "w": 3,
+     "why": "세계 생산의 42% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "lead": {
+     "w": 2,
+     "why": "세계 생산의 12% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    },
+    "zinc": {
+     "w": 2,
+     "why": "세계 생산의 22% (USGS 2025, 공개된 나라 합 기준)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "blr-potash",
@@ -734,7 +1522,14 @@
    ],
    "match": "potash|Belaruskali|Uralkali|Nutrien|калий",
    "example": "Belarus potash transit through Lithuania stays closed under EU sanctions",
-   "source": "https://carnegieendowment.org/russia-eurasia/politika/2026/01/belarus-eu-fertilizers-sanctions"
+   "source": "https://carnegieendowment.org/russia-eurasia/politika/2026/01/belarus-eu-fertilizers-sanctions",
+   "weights": {
+    "potash": {
+     "w": 3,
+     "why": "세 나라에 공급이 몰려 있다",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "can-canola",
@@ -748,7 +1543,14 @@
     "canola"
    ],
    "match": "canola|rapeseed",
-   "example": "China keeps duties on Canadian canola"
+   "example": "China keeps duties on Canadian canola",
+   "weights": {
+    "canola": {
+     "w": 3,
+     "why": "세계 생산의 38% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "cotton-supply",
@@ -765,7 +1567,14 @@
     "cotton"
    ],
    "match": "cotton",
-   "example": "India extends duty-free cotton imports"
+   "example": "India extends duty-free cotton imports",
+   "weights": {
+    "cotton": {
+     "w": 3,
+     "why": "세계 생산의 80% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "orange-greening",
@@ -780,7 +1589,19 @@
     "orange_juice"
    ],
    "match": "\\borange|citrus|laranja",
-   "example": "Brazil orange crop forecast cut on citrus greening"
+   "example": "Brazil orange crop forecast cut on citrus greening",
+   "weights": {
+    "orange": {
+     "w": 3,
+     "why": "세계 생산의 34% (USDA 2025/26)",
+     "by": "share"
+    },
+    "orange_juice": {
+     "w": 3,
+     "why": "세계 생산의 82% (USDA 2025/26)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "phl-rice",
@@ -797,7 +1618,14 @@
    ],
    "match": "\\brice\\b|\\bgạo\\b",
    "example": "Philippines halts import licenses for rice from Thailand, Vietnam, Myanmar",
-   "source": "https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/091426-philippines-halts-import-licenses-for-rice-from-thailand-vietnam-myanmar"
+   "source": "https://www.spglobal.com/energy/en/news-research/latest-news/agriculture/091426-philippines-halts-import-licenses-for-rice-from-thailand-vietnam-myanmar",
+   "weights": {
+    "rice": {
+     "w": 3,
+     "why": "최대 쌀 수입국의 결정",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "bra-sugar",
@@ -811,7 +1639,14 @@
     "sugar"
    ],
    "match": "sugar|a[cç][uú]car|\\bUNICA\\b",
-   "example": "Brazil sugar output falls as mills favour ethanol"
+   "example": "Brazil sugar output falls as mills favour ethanol",
+   "weights": {
+    "sugar": {
+     "w": 3,
+     "why": "세계 생산의 28% (USDA 2026/27)",
+     "by": "share"
+    }
+   }
   },
   {
    "id": "stainless-nickel",
@@ -826,7 +1661,14 @@
    ],
    "match": "stainless|\\bNPI\\b|nickel pig iron|Tsingshan",
    "example": "Ex-China stainless prices stable amid weak demand, Indonesia’s lower 2027 nickel quota",
-   "source": "https://www.steelorbis.com/steel-prices/steel-prices-market-analyses/flats-and-slab/ex-china-stainless-steel-prices-stable-amid-weak-demand-indonesias-lower-2027-nickel-quota-1496401.htm"
+   "source": "https://www.steelorbis.com/steel-prices/steel-prices-market-analyses/flats-and-slab/ex-china-stainless-steel-prices-stable-amid-weak-demand-indonesias-lower-2027-nickel-quota-1496401.htm",
+   "weights": {
+    "steel_stainless": {
+     "w": 3,
+     "why": "스테인리스 원가의 큰 부분",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "scrap-export",
@@ -843,7 +1685,14 @@
    ],
    "match": "scrap",
    "example": "EU clears ferrous scrap exports to India ahead of trade deal",
-   "source": "https://news.metal.com/newscontent/4OMR4VMDXL4ZYCYLFPB2ZN7B43YVOMRMQI4XO7I-smm-analysis-overseas-stainless-coil-holds-before-christmas-while-scrap-slips"
+   "source": "https://news.metal.com/newscontent/4OMR4VMDXL4ZYCYLFPB2ZN7B43YVOMRMQI4XO7I-smm-analysis-overseas-stainless-coil-holds-before-christmas-while-scrap-slips",
+   "weights": {
+    "steel_scrap": {
+     "w": 3,
+     "why": "주요 수출 지역의 규제",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "chn-polysilicon",
@@ -856,7 +1705,14 @@
     "silicon"
    ],
    "match": "polysilicon|silicon metal|industrial silicon|多晶硅|工业硅",
-   "example": "China’s polysilicon producers face binding green energy quotas"
+   "example": "China’s polysilicon producers face binding green energy quotas",
+   "weights": {
+    "silicon": {
+     "w": 3,
+     "why": "세계 생산의 중심",
+     "by": "judgement"
+    }
+   }
   },
   {
    "id": "pellet-trade",
@@ -872,7 +1728,14 @@
     "biomass"
    ],
    "match": "pellets?|biomass|\\bPKS\\b|펠릿|바이오매스",
-   "example": "Vietnam wood pellet exports rise on Korean demand"
+   "example": "Vietnam wood pellet exports rise on Korean demand",
+   "weights": {
+    "biomass": {
+     "w": 3,
+     "why": "주요 수입국의 지원 제도",
+     "by": "judgement"
+    }
+   }
   }
  ]
 }
