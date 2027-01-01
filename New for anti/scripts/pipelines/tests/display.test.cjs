@@ -41,8 +41,11 @@ test('capacity and surface agree on hover and in the detail panel', async () => 
     const tip = pipes.tooltip({object, layer: {id: 'resource-monitor-pipes'}});
     for (const html of [tip, pipes.detailHtml(object.route, String)]) {
         assert.match(html, /하루 3,000배럴/);
-        assert.match(html, /육상·해저 미확인/);
+        assert.match(html, /육상[^]*?추정/);
     }
+    const sea = pipes.find('turkstream');
+    assert.match(pipes.detailHtml(sea, String), /해저 <b[^>]*>추정/);
+    assert.doesNotMatch(pipes.detailHtml(pipes.find('kr-gas-trunk'), String), /추정/);
     assert.ok(lines('KOR').some(x => x.route.national && x.sea === true));
 });
 

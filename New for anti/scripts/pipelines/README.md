@@ -3,7 +3,7 @@
 ```bash
 pip install -r ../resource_monitor/requirements.txt
 python3 build_pipelines.py --gas <GGIT 가스관.xlsx> --oil <GOIT 석유·NGL.xlsx> \
-    --gas-gis <GGIT.gpkg> --oil-gis <GOIT.gpkg>
+    --gas-gis <GGIT.gpkg> --oil-gis <GOIT.gpkg> --land <land10m.geojson>
 python3 -B validate.py  # 자원 모니터 검토본과 국가 연결, 지도·화면 테스트
 ```
 
@@ -13,7 +13,9 @@ python3 -B validate.py  # 자원 모니터 검토본과 국가 연결, 지도·�
 - `routes_src.py`에서 지정한 구간별 원본 용량과 단위를 유지한다. 여러 값이 있는 노선은 각 구간을 따로 보여준다.
 - `routes_v1.json`은 세계 지도용이며 국가별 파일은 `countries/<ISO3>.json`이다. 자원 모니터의 국가명 매핑과 색인을 읽어 검증한다.
 - GEM 자료 사전 기준으로 GGIT very_low와 GOIT low는 직선·모식도다. 해당 행과 형상 누락 행은 국가 목록과 `route_review`에만 남긴다. `undrawn_ids`는 묶은 노선에서 생략된 구간이다.
-- GEM 구간의 `sea`는 null(미확인)이다. 한국은 한국가스공사 배관망도에서 확인한 해저 표기를 유지한다.
+- **GEM 구간의 `sea`는 우리가 계산한 추정이다**(`sea_basis: "estimate"`). GEM에는 육상·해저 항목이 없다. 선이 Natural Earth 1:10m 육지(퍼블릭 도메인, npm `world-atlas` 2.0.2 `land-10m`을 GeoJSON으로 변환) 밖을 지나는 구간이며 8km 미만은 무시한다. CPC(P0646)는 물러난 카스피해 해안에 걸려 육상으로 고정했다. 알려진 해저 길이와의 비교가 테스트에 있다. 화면에는 늘 '추정'을 붙인다.
+- 해안선 파일은 도형이 스스로 겹치고 날짜변경선에서 접힌다. `geometry.py`의 `unwrap`과 구조 기준 보정을 빼면 북위 65~69도의 육지·바다가 뒤집힌다.
+- 한국은 한국가스공사 배관망도에서 확인한 해저 표기를 유지한다.
 - `shape_km`: 선의 길이가 출처의 길이와 3배 넘게 다른 행. 둘 다 보여 주고 고치지 않는다.
 - 사건 기록(`risks_src.py`)은 편집 요약이다. 원문을 확인하지 못한 사건은 주석에만 두고 싣지 않는다.
 - 이 폴더의 결과는 `public/data/resource_monitor/`에 두지 않는다(그쪽 `refresh.py`가 모르는 JSON을 보면 멈춘다).
