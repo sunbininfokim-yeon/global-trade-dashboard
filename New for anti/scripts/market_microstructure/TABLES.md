@@ -82,14 +82,14 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 |-------|--------|----:|
 | KR single-stock LETF | notional AUM×\|L\| | 0 |
 | HK CSOP swap LETF | notional AUM×\|L\| | None |
-| Crypto Binance perps | OI notional | 445654720.95 |
-| Crypto Binance perps | 24h quote volume | 2424542804.88 |
-| Stack (KR+HK+crypto OI) | sum (reference only) | 162813527416.95 |
+| Crypto Binance perps | OI notional | None |
+| Crypto Binance perps | 24h quote volume | 0.0 |
+| Stack (KR+HK+crypto OI) | sum (reference only) | 162367872696.0 |
 
 | underlying | HK notional USD | Crypto OI USD | HK/spot ADV | Crypto OI/spot ADV |
 |------------|----------------:|--------------:|------------:|-------------------:|
-| 000660 | None | 144656253.79 | None | 0.1169 |
-| 005930 | None | 31382890.5 | None | 0.0226 |
+| 000660 | None | 0.0 | None | 0.0 |
+| 005930 | None | 0.0 | None | 0.0 |
 
 | HK product | underlying | L | AUM USD | TV USD | impact |
 |------------|------------|--:|--------:|-------:|--------|
@@ -99,11 +99,11 @@ venue 분리: KR cash 회전율 식에 HK/US/crypto 합산 금지. 다만 Distor
 
 | Crypto product | underlying | OI USD | 24h vol USD | funding | impact |
 |---------------|------------|-------:|------------:|--------:|--------|
-| SKHYNIXUSDT | 000660 | 144656253.78950003 | 228774558.883 | 0.0 | indirect_synthetic |
-| SAMSUNGUSDT | 005930 | 31382890.5008 | 51888504.7881 | 0.0 | indirect_synthetic |
-| KORUUSDT | KORU | 35416186.519949995 | 213805502.94593 | 0.0 | indirect_synthetic |
-| SOXLUSDT | SOXL | 181249381.242 | 1566599664.6401 | 7.113e-05 | indirect_synthetic |
-| SOXSUSDT | SOXS | 52950008.89919999 | 363474573.6276 | -0.00014654 | indirect_synthetic |
+| SKHYNIXUSDT | 000660 |  |  |  | ERROR |
+| SAMSUNGUSDT | 005930 |  |  |  | ERROR |
+| KORUUSDT | KORU |  |  |  | ERROR |
+| SOXLUSDT | SOXL |  |  |  | ERROR |
+| SOXSUSDT | SOXS |  |  |  | ERROR |
 
 ## 5. Rebalancing short-gamma scenarios (TR / IR)
 
