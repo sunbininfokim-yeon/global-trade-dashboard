@@ -8,6 +8,7 @@ build, so one run covers them. A file that differs only in download times or reg
 import argparse
 import datetime as dt
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,13 +20,18 @@ STATUS = {'inject': '주입 중', 'closed': '폐쇄', 'suitable': '저장 적합
 BLOG = 'https://www.saskpower.com/about-us/our-company/blog/{}/bd3-status-update-q{}-{}'
 
 
+def is_page(code, page):
+    """SaskPower answers 200 for a page it does not have and says so only in the title, which is then just "404"."""
+    if code not in ('200', '404'):
+        raise ValueError(('SaskPower page', code))
+    return code == '200' and not re.search(r'<title[^>]*>\s*404\s*</title>', page, re.I)
+
+
 def published(url):
     """False only for a page that does not exist. Anything else unexpected stops the run."""
-    code = subprocess.run(['curl', '-sSL', '--max-time', '120', '--retry', '2', '--proto', '=https', '--proto-redir', '=https', '-o', '/dev/null',
-                           '-w', '%{http_code}', url], check=True, capture_output=True, text=True).stdout
-    if code not in ('200', '404'):
-        raise ValueError(('SaskPower page', url, code))
-    return code == '200'
+    page, code = subprocess.run(['curl', '-sSL', '--max-time', '120', '--retry', '2', '--proto', '=https', '--proto-redir', '=https',
+                                 '-w', '\n%{http_code}', url], check=True, capture_output=True).stdout.decode('utf8', 'replace').rsplit('\n', 1)
+    return is_page(code, page)
 
 
 def latest(doc, today, exists=published):
