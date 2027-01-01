@@ -139,6 +139,22 @@ def scan(job):
     return rows, read, failed
 
 
+def search_reader(domains, previous, now, fallback, window_days=30):
+    """(reader, 다음 시작점). GDELT 가 멈추면 기사 검색만 실패로 두고 공식 발표 수집은 계속한다."""
+    through = previous.get("search_through")
+    try:
+        headlines = Headlines.load(domains, now, through, window_days)
+        return headlines.reader(fallback), headlines.through
+    except RuntimeError as error:
+        message = str(error)
+
+    def without_search(url):
+        if url.startswith(SEARCH):
+            raise OSError(message)
+        return fallback(url)
+    return without_search, through
+
+
 class Headlines:
     """등록 매체 기사 묶음. reader(url) 로 부르면 GDELT 검색 주소는 RSS 로 답하고 나머지는 원래 reader 에 넘긴다."""
 

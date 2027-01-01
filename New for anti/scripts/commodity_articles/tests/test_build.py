@@ -165,7 +165,10 @@ class Events(unittest.TestCase):
         self.assertEqual({c["id"] for m in modules for c in m["controls"]} - {c["id"] for c in B.controls_in(modules, labels)}, set())
 
     def test_a_russian_surcharge_is_a_supply_issue(self):
-        self.assertEqual(C.by_rule("ФАС установила надбавку 4% к грузовым железнодорожным тарифам")[0], "issue")
+        for title in ("ФАС установила надбавку 4% к грузовым железнодорожным тарифам", "ФАС призвала нарастить биржевые продажи удобрений в 2027 году",
+                      'Минюст зарегистрировал приказ ФАС об индексации тарифов "Транснефти" на 5,1%'):
+            self.assertEqual(C.by_rule(title)[0], "issue", title)
+        self.assertEqual(C.by_rule("ФАС оштрафовала банк за рекламу")[0], "other")
 
     def test_the_monthly_limit_stops_the_calls(self):
         purse = budget.Budget({"2026-12": {"in": 0, "out": 10 ** 6, "calls": 9}}, "2026-12")
