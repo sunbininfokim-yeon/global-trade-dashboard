@@ -8252,12 +8252,12 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sf-map .sf-map-mark { cursor: pointer; }
 .sf-map .sf-map-mark:focus { outline: none; }
 .sf-map .sf-map-mark:focus-visible circle:last-of-type { stroke: #f8fafc; stroke-width: 1; }
-.sf-map-label { font-size: 10px; fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.sf-map-label.is-strong { font-size: 12px; font-weight: 600; fill: #f8fafc; }
+.sf-map-label { font-size: calc(10px * var(--sf-z, 1)); fill: #e2e8f0; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.sf-map-label.is-strong { font-size: calc(12px * var(--sf-z, 1)); font-weight: 600; fill: #f8fafc; }
 .sf-pick { margin: 10px 0 18px; }
 .sf-pick .sf-hot { border-color: #475569; }
 .sf-hot-auto { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #10b981; background: rgba(16, 185, 129, .07); font-size: 12px; }
-.sf-countries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.sf-countries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
 .sf-countries button { min-height: 52px; padding: 8px 10px; border: 1px solid #334155; border-radius: 10px; background: rgba(15, 23, 42, .6); color: #cbd5e1; font: inherit; text-align: left; cursor: pointer; }
 .sf-countries strong { display: block; font-size: 15px; }
 .sf-countries small { color: #94a3b8; font-size: 12px; }
@@ -8315,6 +8315,7 @@ body.tutorial-mode #chart-view::-webkit-scrollbar-thumb { background: rgba(148, 
 .sf-cellbar span { position: relative; color: #f8fafc; }
 @media (max-width: 600px) {
     .sf-detail { padding: 10px; }
+    .sf-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sf-chart { overflow: visible; }
     .sf-map-label.is-strong { font-size: 16px; }
     .sf-chart text { font-size: 15px; }

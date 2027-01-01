@@ -6511,7 +6511,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
   const SF_DEST = [['IN', '인도', SF_COLORS.a], ['CN', '중국', SF_COLORS.b], ['TR', '튀르키예', SF_COLORS.c]];
   const SF_DEST_EXTRA = [SF_COLORS.d, '#e11d48'];   // 인도·중국·튀르키예가 아닌 상위 도착국
   const SF_CARGO = [['crude_oil', '원유 (해상)'], ['pipeline_oil', '원유 (파이프라인)'], ['oil_products', '석유제품'], ['coal', '석탄'], ['lng', 'LNG'], ['natural_gas', '가스 (파이프라인)']];
-  const SF_COUNTRIES = [['russia', '러시아', 'RUS'], ['iran', '이란', 'IRN'], ['venezuela', '베네수엘라', 'VEN']];
+  const SF_COUNTRIES = [['russia', '러시아', 'RUS'], ['iran', '이란', 'IRN'], ['venezuela', '베네수엘라', 'VEN'], ['north_korea', '북한', 'PRK']];
   const SF_AUTH_KO = { US: '미국', EU: 'EU', UK: '영국', Canada: '캐나다', Australia: '호주', Switzerland: '스위스', UN: '유엔' };
   let sfCountry = 'russia';
   let sfCargo = 'crude_oil';
@@ -6592,7 +6592,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
     }).join('');
     const colors = [...new Set(Object.values(SF_FLOW_COLOR))];
     const legendOrigins = Object.entries(hot?.origins || {}).map(([k, l]) => `<span><i style="background:${SF_ORIGIN[k]}"></i>${escapeHtml(l)}</span>`).join('');
-    return `<div class="cascade-map-wrap"><svg viewBox="${view.map(v => v.toFixed(1)).join(' ')}" class="cascade-map-svg sf-map" role="img" aria-label="그림자 선대·밀수 해역 지도">
+    return `<div class="cascade-map-wrap"><svg viewBox="${view.map(v => v.toFixed(1)).join(' ')}" class="cascade-map-svg sf-map" style="--sf-z:${(view[2] / GMAP.W).toFixed(2)}" role="img" aria-label="그림자 선대·밀수 해역 지도">
         <defs>${colors.map(c => `<marker id="sf-arrow-${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}" /></marker>`).join('')}</defs>
         <rect width="${GMAP.W}" height="${GMAP.H}" fill="#0b1220" />
         ${geo ? gflowLand(geo, new Set(), null, lon0) : ''}
@@ -6916,9 +6916,9 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
     const unit = top > 200 ? 100 : 20;
     return panel('OPENSANCTIONS', `${label} 관련 제재 선박 추이 (누적)`, `
       ${sfLines(cum.map(r => r.month), [{ label, color, values: cum.map(r => r[key] ?? 0) }], { max: Math.ceil(top / unit) * unit, unit: '척', h: 180 })}
-      <p class="shipping-note">${escapeHtml(cum[0].month)} ~ ${escapeHtml(cum[cum.length - 1].month)}. 지금 제재 명단에 있는 배를 지정된 달에 따라 쌓은 수라, 그사이 명단에서 빠진 배는 들어 있지 않습니다. 여러 나라 제재에 걸린 배는 한 번만 세는데 러시아, 이란, 베네수엘라 순으로 먼저 맞는 쪽에 넣습니다.${key === 'russia' ? '' : ` 그래서 실제로 ${escapeHtml(label)} 제재에 걸린 배는 이보다 많을 수 있습니다.`} 출처: <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a>.</p>`);
+      <p class="shipping-note">${escapeHtml(cum[0].month)} ~ ${escapeHtml(cum[cum.length - 1].month)}. 지금 제재 명단에 있는 배를 지정된 달에 따라 쌓은 수라, 그사이 명단에서 빠진 배는 들어 있지 않습니다. 여러 나라 제재에 걸린 배는 한 번만 세는데 러시아, 이란, 베네수엘라, 북한 순으로 먼저 맞는 쪽에 넣습니다.${key === 'russia' ? '' : ` 그래서 실제로 ${escapeHtml(label)} 제재에 걸린 배는 이보다 많을 수 있습니다.`} 출처: <a href="${escapeHtml(sx.url || '#')}" target="_blank" rel="noopener">OpenSanctions</a>.</p>`);
   };
-  const sfReportTable = items => table(['기간', '수치', '무엇을 셌나', '도착국', '집계·출처'], asArray(items).map(x => `<tr>
+  const sfReportTable = items => table(['기간', '수치', '무엇을 셌나', '상대국', '집계·출처'], asArray(items).map(x => `<tr>
       <td>${escapeHtml(x.period)}</td><td><b>${escapeHtml(x.value_ko)}</b></td>
       <td>${escapeHtml(x.measure_ko)}${x.caveat_ko ? `<br><small class="sf-hot-caveat">${escapeHtml(x.caveat_ko)}</small>` : ''}</td>
       <td>${escapeHtml(x.dest_ko)}</td><td>${escapeHtml(x.by)}<br><small>${sfSrc(x.sources)}</small></td></tr>`).join(''));
@@ -7032,7 +7032,7 @@ ${kpi('운항일수 (편도 · 일정 고정)', usualText(m.days), around > 1 ? 
       ${sfFold('자세한 수치와 출처', `
       <p class="shipping-callout">${escapeHtml(label)}의 그림자 선대 비중을 달마다 내는 공개 자료는 찾지 못했습니다. 그래서 비중은 추정하지 않았고, 러시아 수치와 나란히 비교하지 않습니다.</p>
       ${sfVenMonthly(rep.monthly)}${key === 'venezuela' ? sfEia(flows) : ''}
-      ${items.length ? panel('보도 수치', key === 'iran' ? '보도된 이란 석유 수출과 도착국' : '미국 EIA 발표 (월별 통계 수집 전)', `${rep.note_ko ? `<p class="shipping-callout">${escapeHtml(rep.note_ko)}</p>` : ''}${sfReportTable(items)}`) : ''}
+      ${items.length ? panel('보도 수치', key === 'venezuela' ? '미국 EIA 발표 (월별 통계 수집 전)' : key === 'iran' ? '보도된 이란 석유 수출과 도착국' : `보도된 ${label} 밀수 규모`, `${rep.note_ko ? `<p class="shipping-callout">${escapeHtml(rep.note_ko)}</p>` : ''}${sfReportTable(items)}`) : ''}
       ${sfComtrade(flows, iso, label)}${trend}
       ${reports ? `<p class="shipping-note">${escapeHtml(reports.method_ko)} 정리 ${escapeHtml(reports.updated)}.</p>` : ''}`)}`;
   };

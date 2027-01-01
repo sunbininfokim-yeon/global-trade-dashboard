@@ -49,8 +49,8 @@ test('bars are operable by keyboard and touch', () => {
   assert.match(html, /class="sf-stack-month"/);
 });
 
-test('Iran and Venezuela: own figures, sources, no shadow share', () => {
-  for (const [key, label, count] of [['iran', '이란', sf.sanctions.by_program.iran], ['venezuela', '베네수엘라', sf.sanctions.by_program.venezuela]]) {
+test('Iran, Venezuela and North Korea: own figures, sources, no shadow share', () => {
+  for (const [key, label, count] of [['iran', '이란', sf.sanctions.by_program.iran], ['venezuela', '베네수엘라', sf.sanctions.by_program.venezuela], ['north_korea', '북한', sf.sanctions.by_program.north_korea]]) {
     const html = api.sfCountryView(key, data);
     assert.ok(html.includes(`${count.toLocaleString('ko-KR')}척`));
     assert.match(html, /통계가 아[니닙]/);
@@ -65,5 +65,5 @@ test('EIA months replace the hand-copied EIA rows; missing files do not break th
   const html = api.sfCountryView('venezuela', { ...data, flows });
   assert.match(html, /공식 월별 통계\)/); assert.match(html, /하루 65\.5만 배럴/);
   assert.doesNotMatch(html, /월별 통계 수집 전/);
-  for (const key of ['russia', 'iran', 'venezuela']) assert.doesNotMatch(api.sfCountryView(key, { sf, hot: null, hotAuto: null, flows: null, reports: null }), /undefined|NaN/);
+  for (const key of ['russia', 'iran', 'venezuela', 'north_korea']) assert.doesNotMatch(api.sfCountryView(key, { sf, hot: null, hotAuto: null, flows: null, reports: null }), /undefined|NaN/);
 });
