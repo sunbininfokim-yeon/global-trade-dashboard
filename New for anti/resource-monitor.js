@@ -1700,7 +1700,7 @@
         if (!iso) {
             redraw();
             openTab();
-            ui.host.resetView();
+            showWorld();
             return;
         }
         redraw();
@@ -1769,8 +1769,23 @@
         }
     };
 
+    /** The whole map, or the part of it the potential areas on screen lie in. */
+    const showWorld = () => {
+        const b = ui.view === 'potential' && V.ready(ui.commodity) ? V.extent(ui.commodity) : null;
+        if (b) ui.host.fitBounds(b); else ui.host.resetView();
+    };
+    /** After a pick in 유망 지역: move once its files are in, unless the user has moved on. */
+    const framePotential = () => {
+        const c = ui.commodity;
+        const g = V.group(c);
+        V.load(c).then(() => {
+            if (ui.host.isActive() && ui.view === 'potential' && ui.commodity === c && !ui.iso && !ui.zoneId && !(g && g !== V.group(c))) showWorld();
+        });
+    };
+
     const setCommodity = (key, { view = 'facilities', type = null } = {}) => {
         leaveStudy();
+        const leaving = ui.view === 'potential' && view !== 'potential' && !ui.iso;
         const zoomedIn = regionsOn() && ui.region;
         const moved = ui.view !== view || ui.plantType !== type;
         ui.commodity = key;
@@ -1794,6 +1809,8 @@
         if (zoomedIn) flyToCountry(ui.iso);
         if (ui.iso) loadCountryDetail(ui.iso);
         openTab();
+        if (view === 'potential' && !ui.iso) framePotential();
+        else if (leaving) ui.host.resetView();
     };
 
     const selectZone = (id) => {
@@ -1898,7 +1915,7 @@
             leaveStudy();
             redraw();
             if (ui.iso) flyToCountry(ui.iso);
-            else ui.host.resetView();
+            else showWorld();
             return;
         }
         if (t.dataset.areaPick) {
@@ -1921,7 +1938,7 @@
             if (m && (m !== sectionNow() || m.key === 'port')) choose(itemId(itemsOf(m)[0]));
         } else if (t.dataset.rmMenu) choose(t.dataset.rmMenu);
         else if (t.dataset.rmZone) selectZone(t.dataset.rmZone);
-        else if (t.dataset.rmPotkind) { V.choose(ui.commodity, t.dataset.rmPotkind); ui.listLimit = PAGE; ui.keepScroll = true; redraw(); openTab(); }
+        else if (t.dataset.rmPotkind) { V.choose(ui.commodity, t.dataset.rmPotkind); ui.listLimit = PAGE; ui.keepScroll = true; redraw(); openTab(); if (!ui.iso) framePotential(); }
         else if (t.dataset.rmImport) { const was = ui.tab; ui.importSeg = t.dataset.rmImport; ui.tab = 'imports'; ui.keepScroll = was === 'imports'; redraw(); if (was !== 'imports') ui.host.resetView(); }
         else if (t.dataset.rmRiskStrait) { S.pick('strait', t.dataset.rmRiskStrait); ui.keepScroll = true; redraw(); }
         else if (t.dataset.rmRiskOrigin) { S.pick('origin', t.dataset.rmRiskOrigin); ui.keepScroll = true; redraw(); }
@@ -1950,7 +1967,7 @@
             const zone = !!ui.zoneId || !!ui.railKey;
             ui.keepScroll = false;
             selectFacility(null);
-            if (zone) { if (ui.iso) flyToCountry(ui.iso); else ui.host.resetView(); }
+            if (zone) { if (ui.iso) flyToCountry(ui.iso); else showWorld(); }
         }
         else if (t.hasAttribute('data-rm-more')) { ui.listLimit += PAGE * 2; ui.keepScroll = true; renderPanel(); }
         else if (t.dataset.rmRegion !== undefined) selectRegion(t.dataset.rmRegion);
