@@ -8,6 +8,7 @@ from cis_draft import only_added
 from fetch_gem import DATA
 from production import GEM_HISTORY, LINKS, gem_country, history_target
 from regional import SEA
+import site_fixes
 from southeast_asia import APPROXIMATE, COAL, HISTORY_LINKS, POINTS, PROCESSING_SITES, YEARBOOK_LINKS
 from validate import validate_record
 
@@ -42,6 +43,18 @@ class SoutheastAsiaTests(unittest.TestCase):
         for uid in ("PHL0046", "PHL0063", "PHL0025", "PHL0045", "LAO0022", "IDN0088",
                     "MMR0046", "MMR0099", "MMR0100", "VNM0096", "VNM0097"):
             self.assertIsNone(refs[uid]["linked_id"], uid)
+
+    def test_wetar_is_indonesian(self):
+        # ICMM files the island under Timor-Leste. The point is on Indonesian land and USGS lists the mine in Maluku.
+        f = self.sites["icmm:ICMM08937"]
+        self.assertEqual((f["country_iso3"], f["geo_check"], f["detail"]["country_raw"]), ("IDN", "ok", "TLS"))
+        self.assertEqual(f["operator"], "PT Batutua Tembaga Raya (USGS 2024)")
+        self.assertNotIn(f["id"], {r["id"] for r in read("countries/TLS.json")})
+        self.assertEqual(site_fixes.country("ICMM08937", "Wetar", "TLS"), "IDN")
+        self.assertEqual(site_fixes.country("ICMM08280", "Grasberg", "IDN"), "IDN")
+        for name, iso in (("Wetar", "IDN"), ("Wetar North", "TLS")):
+            with self.assertRaises(ValueError):  # ICMM changed the row
+                site_fixes.country("ICMM08937", name, iso)
 
     def test_links_never_name_one_operator_for_two(self):
         monywa = self.sites["icmm:ICMM14287"]

@@ -1,5 +1,5 @@
-"""Points GEM placed on another site, or marked onshore for offshore. Applied after the workbook is read, before the
-location check.
+"""Points GEM placed on another site, or marked onshore for offshore, and sites ICMM filed under another country.
+Applied after the workbook is read, before the location check.
 
 A fix needs an official position for the very site GEM names, and stops when GEM's own point changes, so a
 corrected release is noticed. The workbook's values stay in detail.location_raw and detail.setting_raw.
@@ -93,6 +93,13 @@ COUNTRY_OK = {
     "gem-goget:L100000310810": "eez",  # Barossa
 }
 
+# ICMM's country for a site on another country's island. Stops when ICMM changes the row.
+# Wetar is an Indonesian island north of Timor. USGS lists the Wetar mine under Maluku Province (IDN0050), and its
+# owner PT Merdeka Copper Gold reports it among its Indonesian mines. ICMM's own point is on the island.
+COUNTRY = {
+    "ICMM08937": dict(name="Wetar", raw="TLS", iso3="IDN"),
+}
+
 # GEM's onshore/offshore against NSTA: a block in the offshore consent list, or a well or field of that name registered landward.
 SETTING = {
     "gem-goget:L100000301942": ("onshore", "offshore", "43/19"),
@@ -126,6 +133,15 @@ def apply(f):
             raise ValueError(("GEM changed a corrected setting, review site_fixes.py", f["id"], f["name"]))
         f["location"] = {**f["location"], "setting": now}
         f["detail"].update(setting_raw=was, setting_basis=basis)
+
+
+def country(uid, name, iso):
+    fix = COUNTRY.get(uid)
+    if not fix:
+        return iso
+    if (name, iso) != (fix["name"], fix["raw"]):
+        raise ValueError(("ICMM changed a corrected country, review site_fixes.py", uid, name, iso))
+    return fix["iso3"]
 
 
 def country_ok(f, check):
