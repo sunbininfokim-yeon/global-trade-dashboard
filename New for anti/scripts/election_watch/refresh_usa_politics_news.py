@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
-from gdelt_headlines import SEARCH, Headlines
+from gdelt_headlines import SEARCH, Headlines, search_reader as shared_search_reader
 from politics_article_crawl import public_response
 from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, independent_reference, is_in_term, office_scopes, person_terms
@@ -763,18 +763,7 @@ def search_domains(config):
 
 
 def search_reader(config, previous, now):
-    """GDELT 가 멈추면 기사 검색만 실패로 두고 공식 발표 수집은 계속한다. 다음 실행이 같은 지점부터 다시 읽는다."""
-    try:
-        headlines = Headlines.load(search_domains(config), now, previous.get("search_through"))
-        return headlines.reader(fetch), headlines.through
-    except RuntimeError as error:
-        message = str(error)
-
-    def without_search(url):
-        if url.startswith(SEARCH):
-            raise OSError(message)
-        return fetch(url)
-    return without_search, previous.get("search_through")
+    return shared_search_reader(search_domains(config), previous, now, fetch)
 
 
 def collect_foreign_meetings(previous, config, now, reader):

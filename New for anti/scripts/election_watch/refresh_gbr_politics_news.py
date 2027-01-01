@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from gbr_politics_roster import NATIONAL_SECURITY_OFFICE, load_uk_offices
+from gdelt_headlines import SEARCH, search_reader
 from politics_article_crawl import ArticleCrawler
 from politics_media import press_config, press_snapshot, references_fed
 from politics_office_terms import expired_office_scopes, has_current_title, independent_reference, is_in_term, office_scopes, person_terms, reconcile_terms
@@ -282,7 +283,7 @@ def source_plan(config, directory):
 
 
 def search_url(query):
-    return "https://news.google.com/rss/search?" + urlencode({"q": query, "hl": "en-GB", "gl": "GB", "ceid": "GB:en"})
+    return SEARCH + urlencode({"q": query, "lang": "en"})
 
 
 def make_row(title, url, published, source, directory, match, excerpt="", publisher=None, kind=None, *, basis="rss"):
@@ -323,15 +324,15 @@ def parse_source(source, reader, now, publishers, directory, match, crawler=None
         publisher = None
         domain = host(url)
         excerpt = body_text(entry, "description") or body_text(entry, "summary")
-        if source.get("search") or "query" in source:
+        is_search = source.get("search") or "query" in source
+        if is_search:
             origin_label = entry.find("{*}source")
-            if origin_label is None or host(url) != "news.google.com" or not urlsplit(url).path.startswith("/rss/articles/"):
-                continue
-            domain = host(origin_label.get("url", ""))
+            domain = host(origin_label.get("url", "")) if origin_label is not None else ""
             publisher = publishers.get(domain)
-            if not publisher or domain not in source.get("allowed_publishers", publishers):
+            if (not publisher or domain not in source.get("allowed_publishers", publishers)
+                    or not f".{host(url)}".endswith("." + domain)):
                 continue
-            title = title.removesuffix(" - " + (origin_label.text or "").strip())
+            title = re.sub(rf"\s+[-–—|]\s+(?:The )?{re.escape(publisher.removeprefix('The '))}$", "", title, flags=re.I)
             excerpt = ""
         elif host(url) not in source.get("hosts", [host(origin)]):
             continue
@@ -346,7 +347,7 @@ def parse_source(source, reader, now, publishers, directory, match, crawler=None
             item["publisher_domain"] = domain
             if is_fed and "federal_reserve" not in item["institutions"]:
                 item["institutions"].append("federal_reserve")
-        if not source.get("require_match") or item["people"] or (crawler and crawler.eligible(url)):
+        if not source.get("require_match") or item["people"] or (crawler and not is_search and crawler.eligible(url)):
             items.append(item)
     return items
 
@@ -496,8 +497,11 @@ def main():
                             now.astimezone(ZoneInfo("Europe/London")).date().isoformat(), config["people"])
     try:
         crawler = ArticleCrawler(config["article_crawl_hosts"])
-        payload = refresh(config, directory, previous, now, office_rosters=office_rosters,
+        # The first run reads a week, enough to swap Google links for the publishers' own.
+        reader, through = search_reader(set(config["publisher_hosts"]), previous, now, fetch, window_days=7)
+        payload = refresh(config, directory, previous, now, reader, office_rosters=office_rosters,
                           crawler=crawler, office_terms=terms)
+        payload["search_through"] = through
     except RuntimeError as error:
         parser.exit(1, f"{error}\n")
     write_snapshot(args.output, press_snapshot(payload))

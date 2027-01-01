@@ -36,3 +36,6 @@ git push -u origin claude/shadow-fleet-iran-venezuela
 ```
 
 ---
+### 화면 정리 (사용자 요청: "너무 나열되어 있다, 직관적으로")
+- 나라마다 한 줄 결론 → 그림 하나 → 지도 순서. 표·출처·추이는 접이식(`sfFold`)으로 옮겼다. 첫 화면에 표를 다시 펼치지 말 것.
+- 이란은 같은 기관의 두 시점만 쌍으로 비교한다(`shadow_origin_reports_v1.json` 의 `pairs`). 제목 `headline_ko` 도 손으로 고친다.

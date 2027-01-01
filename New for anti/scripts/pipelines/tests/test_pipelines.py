@@ -53,9 +53,23 @@ class Published(unittest.TestCase):
             drawn = {leg["id"] for leg in route["legs"]}
             self.assertEqual(drawn, set(route["gem_ids"]) - set(review))
 
-    def test_unknown_surface_and_country_index(self):
+    def test_sea_is_declared_an_estimate(self):
+        self.assertEqual(self.top["sea_basis"], "estimate")
+        self.assertIn("추정", self.top["changes_ko"])
         for key, _, sea, _ in self.lines():
-            self.assertIsNone(sea, key)
+            self.assertIn(sea, (0, 1), key)
+        for r in self.top["routes"]:
+            self.assertEqual(r["has_sea"], any(leg["sea"] for leg in r["legs"]), r["key"])
+
+    def test_known_crossings(self):
+        """Published subsea lengths, km. Guards the coastline repair."""
+        sea = {r["key"]: sum(geo.km(p, q) for x in r["legs"] if x["sea"] for p, q in zip(x["path"], x["path"][1:])) for r in self.top["routes"]}
+        for key, real in {"nord-stream-1": 1224, "turkstream": 1860, "blue-stream": 396, "greenstream": 520, "tap": 105, "medgaz": 210, "langeled": 1166, "bbl": 235}.items():
+            self.assertAlmostEqual(sea[key], real, delta=real * .1, msg=key)
+        for key in ("druzhba-trunk", "espo", "trans-alaska", "yamal-europe", "urengoy-uzhgorod", "gasbol", "cpc"):
+            self.assertEqual(sea[key], 0, key)
+
+    def test_country_index(self):
         index = json.loads((DATA.parent / "resource_monitor/index.json").read_text())
         self.assertFalse(set(self.shards) - set(index))
         for iso, rows in self.shards.items():
