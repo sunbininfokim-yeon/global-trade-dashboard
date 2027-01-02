@@ -1,6 +1,6 @@
 {
  "schema_version": "enso-analogs-v1",
- "generated_at": "2026-12-03T04:15:52.845460+00:00",
+ "generated_at": "2027-01-02T11:44:42.368858+00:00",
  "spec": "How did each country's main crops do in past strong El Nino years?\n\nThe yield models answer \"what does this season's weather say\". For a\ncountry with no usable model (China) or one whose model ignores the ocean,\nthe plainest evidence of what a strong El Nino means is the record: the\nnational yield in the years of past strong events, measured against its own\ntrend so that technology gains do not hide the dip.\n\nFixed before looking at any result (2026-11-11):\n  events     NOAA CPC ONI episodes (>= +0.5 for 5+ overlapping seasons)\n             whose peak reached +1.5 (\"strong\"); year Y = the year of the\n             peak (a DJF-FMA peak counts for the year before). Crops harvested in Y and in Y+1 are both shown,\n             because the same event hits a September rice crop in Y and an\n             April palm or southern-hemisphere maize crop in Y+1.\n  labels     FAOSTAT national yield (QCL, Element \"Yield\"), 1961 onward.\n  trend      linear fit on the 15 years centred on the target year,\n             excluding the target year; at the ends of the record the\n             window shifts inward. At least 8 years or the year is skipped.\n  output     deviation % from that trend per event year, the mean, how many\n             of the events were below trend, and the spread of all years\n             (so a -3% can be read against a normal +-4%).\n\nNothing here feeds a forecast. It is a reference table.",
  "source": "FAOSTAT QCL (national yield) · NOAA CPC ONI",
  "events": [
@@ -47,9 +47,9 @@
  ],
  "current_episode": {
   "year": 2026,
-  "peak_so_far": 2.51,
-  "latest": 2.51,
-  "season": "ASO"
+  "peak_so_far": 2.73,
+  "latest": 2.73,
+  "season": "SON"
  },
  "countries": {
   "China": {
@@ -60,8 +60,8 @@
      "crop": "rice",
      "label_ko": "쌀",
      "fao_item": "Rice",
-     "last_year": 2024,
-     "normal_sd_pct": 4.8,
+     "last_year": 2025,
+     "normal_sd_pct": 4.7,
      "y0": {
       "n": 8,
       "mean": 1.8,
@@ -118,8 +118,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -0.5,
-       "dev_y1": -1.0
+       "dev_y0": -0.2,
+       "dev_y1": -0.6
       }
      ]
     },
@@ -127,16 +127,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 7.3,
+     "last_year": 2025,
+     "normal_sd_pct": 7.2,
      "y0": {
       "n": 8,
-      "mean": 4.0,
+      "mean": 4.2,
       "below": 2
      },
      "y1": {
       "n": 8,
-      "mean": 2.6,
+      "mean": 2.7,
       "below": 5
      },
      "events": [
@@ -185,8 +185,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -3.3,
-       "dev_y1": -2.0
+       "dev_y0": -2.3,
+       "dev_y1": -0.8
       }
      ]
     },
@@ -194,7 +194,7 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 5.2,
      "y0": {
       "n": 8,
@@ -252,8 +252,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.4,
-       "dev_y1": 0.1
+       "dev_y0": 0.5,
+       "dev_y1": 0.3
       }
      ]
     },
@@ -261,12 +261,12 @@
      "crop": "soy",
      "label_ko": "대두",
      "fao_item": "Soya beans",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 7.6,
      "y0": {
       "n": 8,
       "mean": -6.0,
-      "below": 6
+      "below": 7
      },
      "y1": {
       "n": 8,
@@ -319,8 +319,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.1,
-       "dev_y1": -0.4
+       "dev_y0": -0.1,
+       "dev_y1": -0.7
       }
      ]
     }
@@ -334,7 +334,7 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 9.2,
      "y0": {
       "n": 8,
@@ -392,8 +392,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -3.5,
-       "dev_y1": -4.3
+       "dev_y0": -3.4,
+       "dev_y1": -4.1
       }
      ]
     },
@@ -401,8 +401,8 @@
      "crop": "soy",
      "label_ko": "대두",
      "fao_item": "Soya beans",
-     "last_year": 2024,
-     "normal_sd_pct": 7.0,
+     "last_year": 2025,
+     "normal_sd_pct": 6.9,
      "y0": {
       "n": 8,
       "mean": 1.8,
@@ -410,7 +410,7 @@
      },
      "y1": {
       "n": 8,
-      "mean": 0.6,
+      "mean": 0.7,
       "below": 2
      },
      "events": [
@@ -459,8 +459,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -3.5,
-       "dev_y1": -5.2
+       "dev_y0": -3.2,
+       "dev_y1": -4.7
       }
      ]
     },
@@ -468,16 +468,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 6.8,
+     "last_year": 2025,
+     "normal_sd_pct": 6.7,
      "y0": {
       "n": 8,
-      "mean": 0.1,
+      "mean": -0.2,
       "below": 3
      },
      "y1": {
       "n": 8,
-      "mean": 6.8,
+      "mean": 6.4,
       "below": 1
      },
      "events": [
@@ -526,8 +526,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -1.0,
-       "dev_y1": 5.2
+       "dev_y0": -2.7,
+       "dev_y1": 2.1
       }
      ]
     }
@@ -541,16 +541,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 14.3,
      "y0": {
       "n": 8,
-      "mean": 2.5,
+      "mean": 2.3,
       "below": 4
      },
      "y1": {
       "n": 8,
-      "mean": 6.6,
+      "mean": 6.2,
       "below": 3
      },
      "events": [
@@ -599,8 +599,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -5.9,
-       "dev_y1": 3.2
+       "dev_y0": -7.6,
+       "dev_y1": 0.6
       }
      ]
     },
@@ -608,16 +608,16 @@
      "crop": "rapeseed",
      "label_ko": "유채·카놀라",
      "fao_item": "Rape or colza seed",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 10.3,
      "y0": {
       "n": 8,
-      "mean": 1.9,
+      "mean": 1.6,
       "below": 4
      },
      "y1": {
       "n": 8,
-      "mean": -0.9,
+      "mean": -1.1,
       "below": 5
      },
      "events": [
@@ -666,8 +666,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -1.0,
-       "dev_y1": -3.7
+       "dev_y0": -2.9,
+       "dev_y1": -5.6
       }
      ]
     }
@@ -681,16 +681,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 21.1,
+     "last_year": 2025,
+     "normal_sd_pct": 20.8,
      "y0": {
       "n": 8,
-      "mean": -12.1,
+      "mean": -12.7,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": 16.0,
+      "mean": 16.1,
       "below": 0
      },
      "events": [
@@ -739,8 +739,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 6.3,
-       "dev_y1": 0.3
+       "dev_y0": 2.1,
+       "dev_y1": 1.2
       }
      ]
     },
@@ -748,17 +748,17 @@
      "crop": "barley",
      "label_ko": "보리",
      "fao_item": "Barley",
-     "last_year": 2024,
-     "normal_sd_pct": 18.9,
+     "last_year": 2025,
+     "normal_sd_pct": 18.8,
      "y0": {
       "n": 8,
-      "mean": -11.4,
+      "mean": -11.8,
       "below": 7
      },
      "y1": {
       "n": 8,
-      "mean": 12.5,
-      "below": 0
+      "mean": 11.6,
+      "below": 1
      },
      "events": [
       {
@@ -806,8 +806,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -2.7,
-       "dev_y1": 0.0
+       "dev_y0": -6.3,
+       "dev_y1": -7.4
       }
      ]
     },
@@ -815,16 +815,16 @@
      "crop": "sugarcane",
      "label_ko": "사탕수수",
      "fao_item": "Sugar cane",
-     "last_year": 2024,
-     "normal_sd_pct": 9.5,
+     "last_year": 2025,
+     "normal_sd_pct": 9.4,
      "y0": {
       "n": 8,
-      "mean": 0.3,
+      "mean": 0.2,
       "below": 5
      },
      "y1": {
       "n": 8,
-      "mean": -2.1,
+      "mean": -2.2,
       "below": 6
      },
      "events": [
@@ -873,8 +873,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 16.7,
-       "dev_y1": -0.3
+       "dev_y0": 15.5,
+       "dev_y1": -0.7
       }
      ]
     }
@@ -888,16 +888,16 @@
      "crop": "palm",
      "label_ko": "팜 열매",
      "fao_item": "Oil palm fruit",
-     "last_year": 2024,
-     "normal_sd_pct": 10.1,
+     "last_year": 2025,
+     "normal_sd_pct": 10.0,
      "y0": {
       "n": 8,
-      "mean": -1.7,
+      "mean": -1.8,
       "below": 4
      },
      "y1": {
       "n": 8,
-      "mean": -1.8,
+      "mean": -1.9,
       "below": 4
      },
      "events": [
@@ -946,8 +946,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.8,
-       "dev_y1": 2.4
+       "dev_y0": 0.0,
+       "dev_y1": 1.3
       }
      ]
     },
@@ -955,7 +955,7 @@
      "crop": "rice",
      "label_ko": "쌀",
      "fao_item": "Rice",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 4.2,
      "y0": {
       "n": 8,
@@ -1013,8 +1013,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.9,
-       "dev_y1": 0.7
+       "dev_y0": 0.7,
+       "dev_y1": 0.6
       }
      ]
     }
@@ -1028,16 +1028,16 @@
      "crop": "palm",
      "label_ko": "팜 열매",
      "fao_item": "Oil palm fruit",
-     "last_year": 2024,
-     "normal_sd_pct": 6.3,
+     "last_year": 2025,
+     "normal_sd_pct": 6.2,
      "y0": {
       "n": 8,
-      "mean": 2.4,
+      "mean": 2.5,
       "below": 4
      },
      "y1": {
       "n": 8,
-      "mean": -5.7,
+      "mean": -5.6,
       "below": 6
      },
      "events": [
@@ -1086,8 +1086,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -2.9,
-       "dev_y1": 5.5
+       "dev_y0": -1.9,
+       "dev_y1": 6.4
       }
      ]
     }
@@ -1101,11 +1101,11 @@
      "crop": "rice",
      "label_ko": "쌀",
      "fao_item": "Rice",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 4.4,
      "y0": {
       "n": 8,
-      "mean": -1.0,
+      "mean": -1.1,
       "below": 6
      },
      "y1": {
@@ -1159,8 +1159,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 1.5,
-       "dev_y1": 1.8
+       "dev_y0": 0.9,
+       "dev_y1": 2.0
       }
      ]
     },
@@ -1168,16 +1168,16 @@
      "crop": "sugarcane",
      "label_ko": "사탕수수",
      "fao_item": "Sugar cane",
-     "last_year": 2024,
-     "normal_sd_pct": 13.7,
+     "last_year": 2025,
+     "normal_sd_pct": 13.6,
      "y0": {
       "n": 8,
-      "mean": 6.2,
+      "mean": 6.0,
       "below": 1
      },
      "y1": {
       "n": 8,
-      "mean": 1.5,
+      "mean": 1.2,
       "below": 4
      },
      "events": [
@@ -1226,8 +1226,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 3.6,
-       "dev_y1": 2.3
+       "dev_y0": 2.1,
+       "dev_y1": 0.6
       }
      ]
     }
@@ -1241,16 +1241,16 @@
      "crop": "rice",
      "label_ko": "쌀",
      "fao_item": "Rice",
-     "last_year": 2024,
-     "normal_sd_pct": 6.2,
+     "last_year": 2025,
+     "normal_sd_pct": 6.1,
      "y0": {
       "n": 8,
-      "mean": 1.5,
+      "mean": 1.6,
       "below": 3
      },
      "y1": {
       "n": 8,
-      "mean": 0.8,
+      "mean": 0.9,
       "below": 3
      },
      "events": [
@@ -1299,8 +1299,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.7,
-       "dev_y1": 0.5
+       "dev_y0": 1.0,
+       "dev_y1": 0.8
       }
      ]
     },
@@ -1308,11 +1308,11 @@
      "crop": "coffee",
      "label_ko": "커피",
      "fao_item": "Coffee, green",
-     "last_year": 2024,
-     "normal_sd_pct": 19.6,
+     "last_year": 2025,
+     "normal_sd_pct": 19.5,
      "y0": {
       "n": 8,
-      "mean": 4.9,
+      "mean": 5.0,
       "below": 4
      },
      "y1": {
@@ -1366,8 +1366,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -0.7,
-       "dev_y1": -2.3
+       "dev_y0": -0.5,
+       "dev_y1": -1.9
       }
      ]
     }
@@ -1381,11 +1381,11 @@
      "crop": "coffee",
      "label_ko": "커피",
      "fao_item": "Coffee, green",
-     "last_year": 2024,
-     "normal_sd_pct": 14.1,
+     "last_year": 2025,
+     "normal_sd_pct": 13.9,
      "y0": {
       "n": 8,
-      "mean": -1.5,
+      "mean": -1.3,
       "below": 4
      },
      "y1": {
@@ -1439,8 +1439,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -16.0,
-       "dev_y1": 8.2
+       "dev_y0": -15.0,
+       "dev_y1": 8.5
       }
      ]
     },
@@ -1448,16 +1448,16 @@
      "crop": "palm",
      "label_ko": "팜 열매",
      "fao_item": "Oil palm fruit",
-     "last_year": 2024,
-     "normal_sd_pct": 5.0,
+     "last_year": 2025,
+     "normal_sd_pct": 5.2,
      "y0": {
       "n": 8,
-      "mean": 1.1,
+      "mean": 0.8,
       "below": 1
      },
      "y1": {
       "n": 8,
-      "mean": -0.8,
+      "mean": -1.1,
       "below": 5
      },
      "events": [
@@ -1506,8 +1506,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 7.2,
-       "dev_y1": -0.3
+       "dev_y0": 4.8,
+       "dev_y1": -2.3
       }
      ]
     }
@@ -1521,8 +1521,8 @@
      "crop": "soy",
      "label_ko": "대두",
      "fao_item": "Soya beans",
-     "last_year": 2024,
-     "normal_sd_pct": 14.4,
+     "last_year": 2025,
+     "normal_sd_pct": 14.2,
      "y0": {
       "n": 8,
       "mean": -11.5,
@@ -1530,7 +1530,7 @@
      },
      "y1": {
       "n": 8,
-      "mean": 9.2,
+      "mean": 8.7,
       "below": 1
      },
      "events": [
@@ -1579,8 +1579,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -40.9,
-       "dev_y1": 14.6
+       "dev_y0": -41.1,
+       "dev_y1": 10.1
       }
      ]
     },
@@ -1588,16 +1588,16 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
-     "normal_sd_pct": 12.6,
+     "last_year": 2025,
+     "normal_sd_pct": 12.5,
      "y0": {
       "n": 8,
-      "mean": -10.5,
+      "mean": -10.6,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": 9.0,
+      "mean": 8.7,
       "below": 2
      },
      "events": [
@@ -1646,8 +1646,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -28.3,
-       "dev_y1": -1.5
+       "dev_y0": -28.7,
+       "dev_y1": -4.1
       }
      ]
     },
@@ -1655,17 +1655,17 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 13.1,
+     "last_year": 2025,
+     "normal_sd_pct": 14.1,
      "y0": {
       "n": 8,
-      "mean": 6.5,
-      "below": 2
+      "mean": 5.4,
+      "below": 3
      },
      "y1": {
       "n": 8,
-      "mean": 8.4,
-      "below": 1
+      "mean": 6.9,
+      "below": 2
      },
      "events": [
       {
@@ -1713,8 +1713,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.2,
-       "dev_y1": 4.7
+       "dev_y0": -9.1,
+       "dev_y1": -7.3
       }
      ]
     }
@@ -1728,16 +1728,16 @@
      "crop": "soy",
      "label_ko": "대두",
      "fao_item": "Soya beans",
-     "last_year": 2024,
-     "normal_sd_pct": 11.1,
+     "last_year": 2025,
+     "normal_sd_pct": 11.0,
      "y0": {
       "n": 8,
-      "mean": 0.6,
+      "mean": 0.4,
       "below": 3
      },
      "y1": {
       "n": 8,
-      "mean": 2.9,
+      "mean": 2.8,
       "below": 2
      },
      "events": [
@@ -1786,8 +1786,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 4.8,
-       "dev_y1": -7.3
+       "dev_y0": 3.7,
+       "dev_y1": -7.9
       }
      ]
     },
@@ -1795,16 +1795,16 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
-     "normal_sd_pct": 8.4,
+     "last_year": 2025,
+     "normal_sd_pct": 8.5,
      "y0": {
       "n": 8,
-      "mean": 0.5,
+      "mean": 0.2,
       "below": 3
      },
      "y1": {
       "n": 8,
-      "mean": -1.4,
+      "mean": -1.6,
       "below": 4
      },
      "events": [
@@ -1853,8 +1853,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 8.0,
-       "dev_y1": -4.8
+       "dev_y0": 5.6,
+       "dev_y1": -6.6
       }
      ]
     },
@@ -1862,16 +1862,16 @@
      "crop": "coffee",
      "label_ko": "커피",
      "fao_item": "Coffee, green",
-     "last_year": 2024,
-     "normal_sd_pct": 20.4,
+     "last_year": 2025,
+     "normal_sd_pct": 20.3,
      "y0": {
       "n": 8,
-      "mean": 5.2,
+      "mean": 5.3,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": 1.0,
+      "mean": 1.2,
       "below": 4
      },
      "events": [
@@ -1920,8 +1920,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -3.1,
-       "dev_y1": -7.4
+       "dev_y0": -2.1,
+       "dev_y1": -6.0
       }
      ]
     },
@@ -1929,11 +1929,11 @@
      "crop": "sugarcane",
      "label_ko": "사탕수수",
      "fao_item": "Sugar cane",
-     "last_year": 2024,
-     "normal_sd_pct": 3.2,
+     "last_year": 2025,
+     "normal_sd_pct": 3.1,
      "y0": {
       "n": 8,
-      "mean": 1.9,
+      "mean": 1.8,
       "below": 3
      },
      "y1": {
@@ -1987,8 +1987,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 5.8,
-       "dev_y1": 2.1
+       "dev_y0": 4.7,
+       "dev_y1": 1.6
       }
      ]
     }
@@ -2002,17 +2002,17 @@
      "crop": "rice",
      "label_ko": "쌀",
      "fao_item": "Rice",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 6.0,
      "y0": {
       "n": 8,
-      "mean": -3.9,
+      "mean": -3.8,
       "below": 5
      },
      "y1": {
       "n": 8,
-      "mean": -1.8,
-      "below": 5
+      "mean": -1.5,
+      "below": 4
      },
      "events": [
       {
@@ -2060,8 +2060,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.7,
-       "dev_y1": -1.6
+       "dev_y0": 1.1,
+       "dev_y1": 0.8
       }
      ]
     },
@@ -2069,7 +2069,7 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 6.6,
      "y0": {
       "n": 8,
@@ -2078,7 +2078,7 @@
      },
      "y1": {
       "n": 8,
-      "mean": -1.7,
+      "mean": -1.6,
       "below": 5
      },
      "events": [
@@ -2127,8 +2127,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -1.4,
-       "dev_y1": -2.2
+       "dev_y0": -0.7,
+       "dev_y1": -1.2
       }
      ]
     },
@@ -2136,16 +2136,16 @@
      "crop": "soy",
      "label_ko": "대두",
      "fao_item": "Soya beans",
-     "last_year": 2024,
-     "normal_sd_pct": 18.6,
+     "last_year": 2025,
+     "normal_sd_pct": 18.5,
      "y0": {
       "n": 8,
-      "mean": -3.2,
+      "mean": -3.4,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": 10.8,
+      "mean": 10.4,
       "below": 2
      },
      "events": [
@@ -2194,8 +2194,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -4.7,
-       "dev_y1": 20.3
+       "dev_y0": -6.2,
+       "dev_y1": 17.3
       }
      ]
     }
@@ -2209,16 +2209,16 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
-     "normal_sd_pct": 27.0,
+     "last_year": 2025,
+     "normal_sd_pct": 26.8,
      "y0": {
       "n": 8,
-      "mean": 7.9,
+      "mean": 7.3,
       "below": 2
      },
      "y1": {
       "n": 8,
-      "mean": -24.6,
+      "mean": -24.8,
       "below": 7
      },
      "events": [
@@ -2267,8 +2267,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 18.0,
-       "dev_y1": -18.4
+       "dev_y0": 13.3,
+       "dev_y1": -20.7
       }
      ]
     }
@@ -2282,16 +2282,16 @@
      "crop": "coffee",
      "label_ko": "커피",
      "fao_item": "Coffee, green",
-     "last_year": 2024,
-     "normal_sd_pct": 10.2,
+     "last_year": 2025,
+     "normal_sd_pct": 10.8,
      "y0": {
       "n": 4,
-      "mean": 2.2,
-      "below": 1
+      "mean": 1.4,
+      "below": 2
      },
      "y1": {
       "n": 4,
-      "mean": 2.0,
+      "mean": 4.1,
       "below": 1
      },
      "events": [
@@ -2335,13 +2335,13 @@
        "event": 2015,
        "peak": 2.59,
        "dev_y0": 10.5,
-       "dev_y1": -7.4
+       "dev_y1": -7.6
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 1.8,
-       "dev_y1": 4.2
+       "dev_y0": -1.5,
+       "dev_y1": 12.9
       }
      ]
     }
@@ -2355,17 +2355,17 @@
      "crop": "coffee",
      "label_ko": "커피",
      "fao_item": "Coffee, green",
-     "last_year": 2024,
-     "normal_sd_pct": 19.8,
+     "last_year": 2025,
+     "normal_sd_pct": 19.7,
      "y0": {
       "n": 8,
-      "mean": 1.9,
-      "below": 4
+      "mean": 1.1,
+      "below": 5
      },
      "y1": {
       "n": 8,
-      "mean": -2.4,
-      "below": 4
+      "mean": -2.3,
+      "below": 3
      },
      "events": [
       {
@@ -2407,14 +2407,14 @@
       {
        "event": 2015,
        "peak": 2.59,
-       "dev_y0": -8.9,
-       "dev_y1": -2.8
+       "dev_y0": -9.3,
+       "dev_y1": -2.9
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -0.0,
-       "dev_y1": -0.5
+       "dev_y0": -5.7,
+       "dev_y1": 0.6
       }
      ]
     }
@@ -2428,17 +2428,17 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
-     "normal_sd_pct": 14.5,
+     "last_year": 2025,
+     "normal_sd_pct": 16.3,
      "y0": {
       "n": 8,
-      "mean": -4.2,
+      "mean": -2.4,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": -9.3,
-      "below": 7
+      "mean": -11.2,
+      "below": 8
      },
      "events": [
       {
@@ -2474,20 +2474,20 @@
       {
        "event": 2009,
        "peak": 1.5,
-       "dev_y0": 32.0,
-       "dev_y1": 9.0
+       "dev_y0": 51.1,
+       "dev_y1": -4.8
       },
       {
        "event": 2015,
        "peak": 2.59,
-       "dev_y0": -5.3,
-       "dev_y1": -1.4
+       "dev_y0": -8.9,
+       "dev_y1": -3.3
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -5.5,
-       "dev_y1": -2.6
+       "dev_y0": -6.8,
+       "dev_y1": -2.1
       }
      ]
     },
@@ -2495,8 +2495,8 @@
      "crop": "palm",
      "label_ko": "팜 열매",
      "fao_item": "Oil palm fruit",
-     "last_year": 2024,
-     "normal_sd_pct": 1.6,
+     "last_year": 2025,
+     "normal_sd_pct": 1.7,
      "y0": {
       "n": 8,
       "mean": -0.2,
@@ -2504,8 +2504,8 @@
      },
      "y1": {
       "n": 8,
-      "mean": -0.9,
-      "below": 4
+      "mean": -0.8,
+      "below": 3
      },
      "events": [
       {
@@ -2547,14 +2547,14 @@
       {
        "event": 2015,
        "peak": 2.59,
-       "dev_y0": -0.3,
-       "dev_y1": -0.2
+       "dev_y0": -0.8,
+       "dev_y1": -0.9
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -0.6,
-       "dev_y1": -0.8
+       "dev_y0": -0.4,
+       "dev_y1": 0.7
       }
      ]
     }
@@ -2568,16 +2568,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 12.6,
+     "last_year": 2025,
+     "normal_sd_pct": 12.5,
      "y0": {
       "n": 4,
-      "mean": 3.3,
+      "mean": 3.4,
       "below": 2
      },
      "y1": {
       "n": 5,
-      "mean": -2.2,
+      "mean": -2.5,
       "below": 3
      },
      "events": [
@@ -2621,13 +2621,13 @@
        "event": 2015,
        "peak": 2.59,
        "dev_y0": -5.5,
-       "dev_y1": 5.1
+       "dev_y1": 5.2
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -1.7,
-       "dev_y1": -12.6
+       "dev_y0": -1.1,
+       "dev_y1": -14.2
       }
      ]
     }
@@ -2641,17 +2641,17 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 13.9,
+     "last_year": 2025,
+     "normal_sd_pct": 13.7,
      "y0": {
       "n": 4,
-      "mean": 1.5,
+      "mean": 2.2,
       "below": 2
      },
      "y1": {
       "n": 5,
-      "mean": -1.5,
-      "below": 3
+      "mean": -0.8,
+      "below": 2
      },
      "events": [
       {
@@ -2699,8 +2699,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 2.2,
-       "dev_y1": -2.9
+       "dev_y0": 5.2,
+       "dev_y1": 0.9
       }
      ]
     },
@@ -2708,16 +2708,16 @@
      "crop": "maize",
      "label_ko": "옥수수",
      "fao_item": "Maize (corn)",
-     "last_year": 2024,
-     "normal_sd_pct": 12.2,
+     "last_year": 2025,
+     "normal_sd_pct": 11.9,
      "y0": {
       "n": 4,
-      "mean": 6.8,
+      "mean": 7.6,
       "below": 1
      },
      "y1": {
       "n": 5,
-      "mean": -5.1,
+      "mean": -4.2,
       "below": 3
      },
      "events": [
@@ -2761,13 +2761,13 @@
        "event": 2015,
        "peak": 2.59,
        "dev_y0": -4.3,
-       "dev_y1": 7.8
+       "dev_y1": 7.7
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 11.0,
-       "dev_y1": -13.1
+       "dev_y0": 14.2,
+       "dev_y1": -8.6
       }
      ]
     }
@@ -2781,16 +2781,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
-     "normal_sd_pct": 27.7,
+     "last_year": 2025,
+     "normal_sd_pct": 28.0,
      "y0": {
       "n": 4,
-      "mean": -1.9,
+      "mean": -2.2,
       "below": 2
      },
      "y1": {
       "n": 5,
-      "mean": 11.0,
+      "mean": 9.9,
       "below": 2
      },
      "events": [
@@ -2839,8 +2839,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -26.1,
-       "dev_y1": 26.7
+       "dev_y0": -27.4,
+       "dev_y1": 21.2
       }
      ]
     }
@@ -2854,16 +2854,16 @@
      "crop": "wheat",
      "label_ko": "밀",
      "fao_item": "Wheat",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 8.4,
      "y0": {
       "n": 8,
-      "mean": 6.9,
+      "mean": 6.6,
       "below": 1
      },
      "y1": {
       "n": 8,
-      "mean": -4.2,
+      "mean": -4.3,
       "below": 5
      },
      "events": [
@@ -2912,8 +2912,8 @@
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 8.2,
-       "dev_y1": -14.6
+       "dev_y0": 5.9,
+       "dev_y1": -15.6
       }
      ]
     }
@@ -2927,16 +2927,16 @@
      "crop": "cocoa",
      "label_ko": "코코아",
      "fao_item": "Cocoa beans",
-     "last_year": 2024,
+     "last_year": 2025,
      "normal_sd_pct": 7.8,
      "y0": {
       "n": 8,
-      "mean": -5.6,
+      "mean": -5.7,
       "below": 6
      },
      "y1": {
       "n": 8,
-      "mean": -0.7,
+      "mean": -0.4,
       "below": 4
      },
      "events": [
@@ -2979,14 +2979,14 @@
       {
        "event": 2015,
        "peak": 2.59,
-       "dev_y0": -2.8,
-       "dev_y1": -2.3
+       "dev_y0": -3.1,
+       "dev_y1": -2.8
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": 0.6,
-       "dev_y1": 0.7
+       "dev_y0": 0.3,
+       "dev_y1": 3.4
       }
      ]
     }
@@ -3000,16 +3000,16 @@
      "crop": "cocoa",
      "label_ko": "코코아",
      "fao_item": "Cocoa beans",
-     "last_year": 2024,
-     "normal_sd_pct": 13.2,
+     "last_year": 2025,
+     "normal_sd_pct": 15.4,
      "y0": {
       "n": 8,
-      "mean": -2.3,
+      "mean": -3.4,
       "below": 4
      },
      "y1": {
       "n": 8,
-      "mean": -1.7,
+      "mean": -4.5,
       "below": 5
      },
      "events": [
@@ -3052,14 +3052,14 @@
       {
        "event": 2015,
        "peak": 2.59,
-       "dev_y0": 3.3,
-       "dev_y1": 0.3
+       "dev_y0": 6.7,
+       "dev_y1": 7.3
       },
       {
        "event": 2023,
        "peak": 1.99,
-       "dev_y0": -1.1,
-       "dev_y1": -1.6
+       "dev_y0": -13.3,
+       "dev_y1": -30.9
       }
      ]
     }
