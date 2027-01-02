@@ -29,6 +29,8 @@ on:
       - 'New for anti/scripts/shipping_capacity/shipping_capacity/resource_ports.py'
       - 'New for anti/scripts/resource_monitor/port_weather.py'
       - 'New for anti/scripts/resource_monitor/port_score.py'
+      - 'New for anti/scripts/resource_monitor/port_cargo_weather.py'
+      - 'New for anti/scripts/resource_monitor/tests/test_port_cargo_weather.py'
       - 'New for anti/scripts/resource_monitor/port_queensland.py'
       - 'New for anti/scripts/resource_monitor/port_korea.py'
       - 'New for anti/scripts/resource_monitor/port_container_weather.py'
@@ -99,6 +101,7 @@ jobs:
         run: |
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_weather.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_score.py)
+          (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_cargo_weather.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_queensland.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_korea.py)
           (cd 'New for anti/scripts/resource_monitor' && python -B -m unittest discover -s tests -p test_port_container_weather.py)
@@ -139,6 +142,15 @@ jobs:
         env:
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: python -B 'New for anti/scripts/resource_monitor/port_container_weather.py'
+      # Values for oil, gas and bauxite loading ports, in their own file, on the same terms.
+      - name: Collect loading port forecasts
+        id: cargo
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python -B 'New for anti/scripts/resource_monitor/port_cargo_weather.py'
       - name: Publish forecast only
         if: github.event_name != 'pull_request'
         run: |
@@ -151,6 +163,9 @@ jobs:
           if [ "${{ steps.container.outcome }}" = success ]; then
             git add 'New for anti/public/data/container_weather_v1.json'
           fi
+          if [ "${{ steps.cargo.outcome }}" = success ]; then
+            git add 'New for anti/public/data/cargo_weather_v1.json'
+          fi
           git diff --cached --quiet && exit 0
           git commit -m "chore: refresh bulk port weather"
           bash tools/ops/git_push_retry.sh
@@ -158,6 +173,11 @@ jobs:
         if: github.event_name != 'pull_request' && steps.container.outcome == 'failure'
         run: |
           echo "::error::port_container_weather.py failed; the previous container forecast was kept"
+          exit 1
+      - name: Report a failed loading port forecast
+        if: always() && github.event_name != 'pull_request' && steps.cargo.outcome == 'failure'
+        run: |
+          echo "::error::port_cargo_weather.py failed; the previous loading port forecast was kept"
           exit 1
       - name: Report a failed score
         if: always() && github.event_name != 'pull_request' && steps.score.outcome == 'failure'
