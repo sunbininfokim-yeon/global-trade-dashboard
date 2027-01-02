@@ -1,4 +1,4 @@
-# US→KR L3 pipeline — 2027-01-01
+# US→KR L3 pipeline — 2027-01-02
 
 Headline: `high:downside`
 Tier B edges fired: 1
@@ -12,7 +12,7 @@ Sources: cboe_vol_indices, finra_short, yahoo_spot_options_fallback
 
 ## Hit-rate (overnight open, any driver ≤−2%)
 - alert days: 108 / 247
-- frac_neg alert=0.7407 vs baseline=0.4818 (lift=0.2589)
+- frac_neg alert=0.7407 vs baseline=0.4777 (lift=0.263)
 - mean alert R=-0.020994 baseline=0.005146
 
 ## Recalibration suggestions
