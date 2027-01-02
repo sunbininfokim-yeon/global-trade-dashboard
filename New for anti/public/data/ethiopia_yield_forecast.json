@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T23:19:59.055497+00:00",
+  "generated_at": "2027-01-02T00:29:16.166453+00:00",
   "season": "FAOSTAT 2024 actual / USDA MY 2026/27 outlook",
   "country": "Ethiopia",
   "forecast_available": false,
@@ -80,21 +80,24 @@
             "reason_not_fitted": "one recent snapshot, no causal annual regional history"
           },
           "climate_risk_monitor": {
-            "period": "2025-08-01 through 2026-07-31",
+            "period": "2026-08-01 through 2027-07-31",
             "source_latest_dates": {
-              "chirps": "2026-12-22",
-              "era5_land": "2026-12-22",
+              "chirps": "2026-12-29",
+              "era5_land": "2026-12-29",
               "source": "nasa_power"
             },
             "anomalies_vs_1993_2024": {
-              "rain_prev_aug_dec_mm_z": 1.489,
-              "rain_flowering_mar_may_mm_z": 0.843,
-              "rain_filling_jun_jul_mm_z": -0.773,
-              "hot30_mar_jul_c_days_z": -1.585,
-              "root_sm_mar_jul_z": 0.127,
-              "vpd_mar_jul_kpa_z": -0.597
+              "rain_prev_aug_dec_mm_z": -0.457,
+              "rain_flowering_mar_may_mm_z": NaN,
+              "rain_filling_jun_jul_mm_z": null,
+              "hot30_mar_jul_c_days_z": null,
+              "root_sm_mar_jul_z": null,
+              "vpd_mar_jul_kpa_z": null
             },
-            "coverage_warnings": [],
+            "coverage_warnings": [
+              "Jun-Jul filling-rain window incomplete; do not read the partial sum as drought.",
+              "Mar-Jul heat/soil-moisture/VPD window incomplete."
+            ],
             "note_ko": "생산가중 국가 기후 위험값이며 단수 예측이 아닙니다. 미완성 창은 null 처리합니다."
           },
           "model_diagnostics": {
@@ -105,8 +108,8 @@
             "cycle_only_rmse_kg_ha": 36.7,
             "weather_incremental_skill_vs_cycle": -0.012,
             "decision": "no_forecast_reference",
-            "candidate_2026_kg_ha": 660.9,
-            "trend_2026_kg_ha": 660.9,
+            "candidate_2026_kg_ha": NaN,
+            "trend_2026_kg_ha": 658.1,
             "boosted_tree": {
               "development_skill_vs_trend": 0.15,
               "holdout_skill_vs_trend": -0.312,
