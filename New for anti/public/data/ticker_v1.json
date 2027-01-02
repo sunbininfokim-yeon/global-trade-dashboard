@@ -1,6 +1,6 @@
 {
   "schema_version": "ticker-v1",
-  "generated_at": "2027-01-01T20:50:53.821377+00:00",
+  "generated_at": "2027-01-02T01:58:10.704608+00:00",
   "model": {
     "name": "commodity_diplomacy_rss_v1",
     "description": "RSS multi-region ticker: regional priority (MENA/IN/TR/JP/CN/TW/RU + commodity specialists) over Western majors; politics admitted with diplomacy+trade bridge, elections, governance polls, cabinet reshuffles; horse-race national polls rejected; importance = country-tier × info-grade; main display language Korean.",
@@ -73,20 +73,18 @@
     "cabinet_reshuffle": true
   },
   "stats": {
-    "sources_ok": 33,
-    "sources_failed": 5,
-    "raw_items": 758,
-    "scored_items": 72,
+    "sources_ok": 32,
+    "sources_failed": 6,
+    "raw_items": 693,
+    "scored_items": 58,
     "selected_items": 24,
     "region_histogram": {
-      "commodity_specialist": 7,
+      "russia": 5,
+      "commodity_specialist": 10,
       "india": 3,
-      "mena": 2,
       "japan": 2,
       "china": 2,
-      "russia": 4,
-      "west": 2,
-      "turkey": 2
+      "west": 2
     },
     "min_importance": 0.35
   },
@@ -95,7 +93,7 @@
       "source_id": "aljazeera_en",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 192,
+      "elapsed_ms": 166,
       "error": null,
       "mode": "live"
     },
@@ -103,7 +101,7 @@
       "source_id": "iran_intl",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 402,
+      "elapsed_ms": 473,
       "error": null,
       "mode": "live"
     },
@@ -111,31 +109,31 @@
       "source_id": "arab_news",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 76,
+      "elapsed_ms": 82,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
     {
       "source_id": "tehran_times",
-      "ok": true,
-      "count": 30,
-      "elapsed_ms": 1375,
-      "error": null,
+      "ok": false,
+      "count": 0,
+      "elapsed_ms": 18536,
+      "error": "URLError: <urlopen error _ssl.c:994: The handshake operation timed out>",
       "mode": "live"
     },
     {
       "source_id": "middle_east_eye",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 145,
+      "elapsed_ms": 125,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "aa_world",
       "ok": true,
-      "count": 30,
-      "elapsed_ms": 3482,
+      "count": 1,
+      "elapsed_ms": 2418,
       "error": null,
       "mode": "live"
     },
@@ -143,7 +141,7 @@
       "source_id": "daily_sabah",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 756,
+      "elapsed_ms": 701,
       "error": null,
       "mode": "live"
     },
@@ -151,7 +149,7 @@
       "source_id": "hurriyet_daily",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 608,
+      "elapsed_ms": 579,
       "error": null,
       "mode": "live"
     },
@@ -159,7 +157,7 @@
       "source_id": "the_hindu",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 145,
+      "elapsed_ms": 85,
       "error": null,
       "mode": "live"
     },
@@ -167,7 +165,7 @@
       "source_id": "indian_express_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 75,
+      "elapsed_ms": 148,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -175,7 +173,7 @@
       "source_id": "et_commodities",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 449,
+      "elapsed_ms": 592,
       "error": null,
       "mode": "live"
     },
@@ -183,7 +181,7 @@
       "source_id": "business_standard_markets",
       "ok": true,
       "count": 35,
-      "elapsed_ms": 896,
+      "elapsed_ms": 307,
       "error": null,
       "mode": "live"
     },
@@ -191,7 +189,7 @@
       "source_id": "ndtv_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 260,
+      "elapsed_ms": 230,
       "error": null,
       "mode": "live"
     },
@@ -199,7 +197,7 @@
       "source_id": "xinhua_world",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 729,
+      "elapsed_ms": 621,
       "error": null,
       "mode": "live"
     },
@@ -207,7 +205,7 @@
       "source_id": "china_daily_world",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 377,
+      "elapsed_ms": 704,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -215,7 +213,7 @@
       "source_id": "cgtn_world",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 607,
+      "elapsed_ms": 463,
       "error": null,
       "mode": "live"
     },
@@ -223,7 +221,7 @@
       "source_id": "scmp",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 447,
+      "elapsed_ms": 510,
       "error": null,
       "mode": "live"
     },
@@ -231,7 +229,7 @@
       "source_id": "nhk_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 409,
+      "elapsed_ms": 418,
       "error": null,
       "mode": "live"
     },
@@ -239,7 +237,7 @@
       "source_id": "nhk_top",
       "ok": true,
       "count": 7,
-      "elapsed_ms": 60,
+      "elapsed_ms": 352,
       "error": null,
       "mode": "live"
     },
@@ -247,7 +245,7 @@
       "source_id": "japan_times",
       "ok": true,
       "count": 30,
-      "elapsed_ms": 277,
+      "elapsed_ms": 689,
       "error": null,
       "mode": "live"
     },
@@ -255,7 +253,7 @@
       "source_id": "nikkei_asia",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 115,
+      "elapsed_ms": 125,
       "error": null,
       "mode": "live"
     },
@@ -263,7 +261,7 @@
       "source_id": "cna",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 140,
+      "elapsed_ms": 170,
       "error": null,
       "mode": "live"
     },
@@ -271,7 +269,7 @@
       "source_id": "taipei_times",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 104,
+      "elapsed_ms": 117,
       "error": null,
       "mode": "live"
     },
@@ -279,7 +277,7 @@
       "source_id": "ltn",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 79,
+      "elapsed_ms": 129,
       "error": null,
       "mode": "live"
     },
@@ -287,7 +285,7 @@
       "source_id": "udn",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 111,
+      "elapsed_ms": 210,
       "error": null,
       "mode": "live"
     },
@@ -295,7 +293,7 @@
       "source_id": "tass_en",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1203,
+      "elapsed_ms": 834,
       "error": null,
       "mode": "live"
     },
@@ -303,7 +301,7 @@
       "source_id": "tass_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 1474,
+      "elapsed_ms": 914,
       "error": null,
       "mode": "live"
     },
@@ -311,7 +309,7 @@
       "source_id": "interfax_ru",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 1639,
+      "elapsed_ms": 1423,
       "error": null,
       "mode": "live"
     },
@@ -319,7 +317,7 @@
       "source_id": "rt_ru",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 3310,
+      "elapsed_ms": 2029,
       "error": null,
       "mode": "live"
     },
@@ -327,7 +325,7 @@
       "source_id": "ship_and_bunker",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 465,
+      "elapsed_ms": 431,
       "error": "HTTPError: HTTP Error 404: Not Found",
       "mode": "live"
     },
@@ -335,7 +333,7 @@
       "source_id": "oilprice",
       "ok": true,
       "count": 15,
-      "elapsed_ms": 627,
+      "elapsed_ms": 275,
       "error": null,
       "mode": "live"
     },
@@ -343,7 +341,7 @@
       "source_id": "mining_com",
       "ok": false,
       "count": 0,
-      "elapsed_ms": 184,
+      "elapsed_ms": 209,
       "error": "HTTPError: HTTP Error 403: Forbidden",
       "mode": "live"
     },
@@ -351,7 +349,7 @@
       "source_id": "world_grain",
       "ok": true,
       "count": 0,
-      "elapsed_ms": 375,
+      "elapsed_ms": 392,
       "error": null,
       "mode": "live"
     },
@@ -359,7 +357,7 @@
       "source_id": "hellenic_shipping",
       "ok": true,
       "count": 20,
-      "elapsed_ms": 148,
+      "elapsed_ms": 205,
       "error": null,
       "mode": "live"
     },
@@ -367,7 +365,7 @@
       "source_id": "seatrade",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 630,
+      "elapsed_ms": 539,
       "error": null,
       "mode": "live"
     },
@@ -375,15 +373,15 @@
       "source_id": "bbc_business",
       "ok": true,
       "count": 40,
-      "elapsed_ms": 236,
+      "elapsed_ms": 179,
       "error": null,
       "mode": "live"
     },
     {
       "source_id": "bloomberg_markets",
       "ok": true,
-      "count": 16,
-      "elapsed_ms": 532,
+      "count": 10,
+      "elapsed_ms": 440,
       "error": null,
       "mode": "live"
     },
@@ -391,12 +389,52 @@
       "source_id": "ft_commodities",
       "ok": true,
       "count": 25,
-      "elapsed_ms": 313,
+      "elapsed_ms": 554,
       "error": null,
       "mode": "live"
     }
   ],
   "items": [
+    {
+      "id": "9528354e2b553089",
+      "published_at": "2027-01-01T22:47:41+00:00",
+      "source": {
+        "id": "tass_en",
+        "name": "TASS",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://tass.com/world/2244153",
+      "category": "cabinet_reshuffle",
+      "commodities": [],
+      "title": {
+        "original": "Trump decides on new airstrikes against Iran — New York Post",
+        "original_lang": "en",
+        "ko": "트럼프, 이란에 대한 새로운 공습 결정 — 뉴욕 포스트"
+      },
+      "summary": "One of the sources told the newspaper that the US president's tougher stance towards Tehran is supported by Stephen Miller, White House chief of staff, and Secretary of State Marco Rubio",
+      "scores": {
+        "commodity": 0,
+        "diplomacy": 0.0,
+        "election": 1.2,
+        "region_weight": 1.25,
+        "freshness": 0.916,
+        "importance": 2.558,
+        "final": 2.846
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:cabinet_reshuffle",
+        "tier:A*1.00/g1",
+        "election:cabinet_reshuffle:1.2",
+        "cabinet_reshuffle"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "RUS",
+      "election_type": "cabinet_reshuffle"
+    },
     {
       "id": "fc298d614cb4eda5",
       "published_at": "2026-12-31T11:12:00+00:00",
@@ -423,9 +461,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.393,
-        "importance": 2.612,
-        "final": 3.024
+        "freshness": 0.35,
+        "importance": 2.328,
+        "final": 2.694
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -439,6 +477,49 @@
       "country_tier": "A",
       "info_grade": "1",
       "country_hint": "USA"
+    },
+    {
+      "id": "b629affe443a1633",
+      "published_at": "2027-01-01T23:49:36+00:00",
+      "source": {
+        "id": "rt_ru",
+        "name": "RT Russian",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://russiatoday.ru/world/news/1731717-ssha-izrail-udary-iran?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "category": "commodity",
+      "commodities": [
+        "rice"
+      ],
+      "title": {
+        "original": "США и Израиль возобновили масштабные удары по целям в Иране",
+        "original_lang": "ru",
+        "ko": "미국과 이스라엘이 이란 내 목표물에 대한 대규모 공습을 재개했습니다."
+      },
+      "summary": "США и Израиль приступили к совместной кампании против Ирана после нескольких месяцев экономического давления и неудачных дипломатических попыток урегулировать конфликт. Читать далее",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 1.0,
+        "election": 1.0,
+        "region_weight": 1.25,
+        "freshness": 0.942,
+        "importance": 1.402,
+        "final": 1.56
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:rice:1",
+        "diplomacy:1",
+        "election:local:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS",
+      "election_type": "local"
     },
     {
       "id": "bb8018dc8c62a0fc",
@@ -463,9 +544,9 @@
         "diplomacy": 0.0,
         "election": 1.2,
         "region_weight": 1.35,
-        "freshness": 0.449,
-        "importance": 1.254,
-        "final": 1.451
+        "freshness": 0.389,
+        "importance": 1.087,
+        "final": 1.259
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -505,9 +586,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.909,
-        "importance": 1.156,
-        "final": 1.312
+        "freshness": 0.789,
+        "importance": 1.003,
+        "final": 1.138
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -546,9 +627,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.668,
-        "importance": 1.106,
-        "final": 1.255
+        "freshness": 0.579,
+        "importance": 0.959,
+        "final": 1.089
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -560,49 +641,6 @@
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "IND"
-    },
-    {
-      "id": "86d6c853dd1e3876",
-      "published_at": "2027-01-01T17:02:09+00:00",
-      "source": {
-        "id": "tehran_times",
-        "name": "Tehran Times",
-        "region": "mena",
-        "slant": null
-      },
-      "url": "https://www.tehrantimes.com/news/533708/Two-tankers-catch-fire-in-eastern-part-of-Hormuz-Strait-Iranian",
-      "category": "commodity",
-      "commodities": [
-        "oil",
-        "shipping"
-      ],
-      "title": {
-        "original": "Two tankers catch fire in eastern part of Hormuz Strait: Iranian army",
-        "original_lang": "en",
-        "ko": "이란군, 호르무즈 해협 동부에서 유조선 2척 화재 발생 발표"
-      },
-      "summary": "TEHRAN – Two oil tankers caught fire after reportedly striking a naval mine in a restricted area east of the Strait of Hormuz early on Friday, the Iranian Army’s Navy said in a statement.",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.9,
-        "importance": 0.995,
-        "final": 1.174
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:oil:1",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
     },
     {
       "id": "e735bd03e3f62001",
@@ -619,7 +657,7 @@
       "title": {
         "original": "食料品の消費税減税 ねらいは カギを握る片山財務相に聞く",
         "original_lang": "ja",
-        "ko": "식료품 소비세 감면 목표는 핵심을 쥐고 있는 가타야마 재무상에게 듣는다"
+        "ko": "식료품 소비세 감면 목표는 열쇠를 쥔 가타야마 재무상에게 듣는다"
       },
       "summary": "暮らしに関わる食料品の消費税減税。カギを握る片山財務大臣が閣議決定後、NHKのインタビューに応じました。財源は確保できるのか。足元の財務省内に反対論はないのか。ニュースウオッチ9の広内キャスターが直撃しました。",
       "scores": {
@@ -685,169 +723,44 @@
       "election_type": "cabinet_reshuffle"
     },
     {
-      "id": "171c71ca0bcac7d6",
-      "published_at": "2027-01-01T20:06:37+00:00",
+      "id": "628336b35d26bd0d",
+      "published_at": "2027-01-02T00:42:22+00:00",
       "source": {
-        "id": "tass_ru",
-        "name": "ТАСС",
+        "id": "rt_ru",
+        "name": "RT Russian",
         "region": "russia",
         "slant": null
       },
-      "url": "https://tass.ru/mezhdunarodnaya-panorama/28471253",
-      "category": "commodity",
-      "commodities": [
-        "gas"
-      ],
+      "url": "https://russiatoday.ru/world/news/1731723-aizenkot-cel-operaciya-iran?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "category": "election",
+      "commodities": [],
       "title": {
-        "original": "Турция осудила удары Израиля по Газе",
+        "original": "Айзенкот назвал целью операции ущерб ядерному и военному потенциалу Ирана",
         "original_lang": "ru",
-        "ko": "튀르키예, 이스라엘의 가자 공격을 비난"
+        "ko": "아이젠코트 장군은 작전의 목표가 이란의 핵 및 군사 잠재력에 피해를 주는 것이라고 밝혔습니다."
       },
-      "summary": "Они подрывают международные усилия по урегулированию, отметили в МИД республики",
+      "summary": "Совместная военная кампания против Ирана направлена на ослабление его ядерного и военного потенциала на фоне исчерпания дипломатии, заявил премьер-министр Израиля Гади Айзенкот. Читать далее",
       "scores": {
-        "commodity": 1.0,
+        "commodity": 0,
         "diplomacy": 1.0,
-        "election": 0.0,
+        "election": 1.0,
         "region_weight": 1.25,
-        "freshness": 0.98,
-        "importance": 0.964,
-        "final": 1.073
+        "freshness": 0.966,
+        "importance": 0.949,
+        "final": 1.056
       },
       "rank_reasons": [
         "region:russia*1.25",
-        "category:commodity",
+        "category:election",
         "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "eab9fd9b4e05130b",
-      "published_at": "2027-01-01T13:36:00+00:00",
-      "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://www.interfax.ru/world/1140061",
-      "category": "commodity",
-      "commodities": [
-        "gas",
-        "gold"
-      ],
-      "title": {
-        "original": "Почти 700 тыс. человек вышли на улицы Стамбула в поддержку сектора Газа",
-        "original_lang": "ru",
-        "ko": "가자 지구를 지지하기 위해 거의 70만 명이 이스탄불의 거리로 나섰습니다."
-      },
-      "summary": "На улицы Стамбула в пятницу вышли демонстранты в поддержку населения сектора Газа, маршрут манифестации проходил по Галатскому мосту через бухту Золотой Рог, сообщает \"Анадолу\".",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.818,
-        "importance": 0.903,
-        "final": 1.005
-      },
-      "rank_reasons": [
-        "region:russia*1.25",
-        "category:commodity",
-        "tier:A*1.00/g3",
-        "commodity:gas:1",
-        "commodity:gold:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "3",
-      "country_hint": "RUS"
-    },
-    {
-      "id": "51eaea9901ddd0b6",
-      "published_at": "2026-12-31T21:42:53+00:00",
-      "source": {
-        "id": "bloomberg_markets",
-        "name": "Bloomberg Markets",
-        "region": "west",
-        "slant": null
-      },
-      "url": "https://www.bloomberg.com/news/videos/2026-12-31/stocks-slide-as-oil-surges-on-fresh-war-worries-video",
-      "category": "commodity",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Stocks Slide as Oil Surges on Fresh War Worries",
-        "original_lang": "en",
-        "ko": "전쟁 발발 우려로 유가가 급등하면서 주가 하락"
-      },
-      "summary": "US stocks and Treasuries tumbled as crude oil climbed on the last day of the year, with tensions in the Middle East, doubts over the technology sector and potential Federal Reserve interest-rate hikes clouding the outlook for 2027. The S&P 500 Index fell 0.9% to notch a four-mont",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 0.55,
-        "freshness": 0.526,
-        "importance": 1.21,
-        "final": 0.965
-      },
-      "rank_reasons": [
-        "region:west*0.55",
-        "category:commodity",
-        "tier:A*1.00/g1",
-        "commodity:oil:2"
-      ],
-      "translation_status": "ok",
-      "country_tier": "A",
-      "info_grade": "1",
-      "country_hint": "USA"
-    },
-    {
-      "id": "a7251a2e71dfa251",
-      "published_at": "2026-12-31T22:00:00+00:00",
-      "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
-        "region": "commodity_specialist",
-        "slant": null
-      },
-      "url": "https://oilprice.com/Energy/Energy-General/Trumps-Proposed-50-Tariffs-Threaten-North-Americas-Auto-Industry.html",
-      "category": "diplomacy",
-      "commodities": [
-        "oil"
-      ],
-      "title": {
-        "original": "Trump’s Proposed 50% Tariffs Threaten North America’s Auto Industry",
-        "original_lang": "en",
-        "ko": "트럼프 대통령이 제안한 50% 관세가 북미 자동차 산업을 위협하고 있습니다."
-      },
-      "summary": "U.S. auto industry leaders are joining their Canadian counterparts in warning that President Donald Trump’s proposed tariff increases could severely disrupt manufacturing on both sides of the border, according to CBC. Trump threatened in August to double import duties on Canadian",
-      "scores": {
-        "commodity": 0.8,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.35,
-        "freshness": 0.53,
-        "importance": 0.805,
-        "final": 0.932
-      },
-      "rank_reasons": [
-        "region:commodity_specialist*1.35",
-        "category:diplomacy",
-        "tier:A*1.00/g2",
-        "commodity:oil:0.8",
         "diplomacy:1",
-        "bridge:1"
+        "election:local:1"
       ],
       "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "USA"
+      "info_grade": "3",
+      "country_hint": "RUS",
+      "election_type": "local"
     },
     {
       "id": "1df64eb890362f7c",
@@ -867,7 +780,7 @@
       "title": {
         "original": "From Hormuz To Houston, Embedded Volatility Shapes Dirty Tanker Freight",
         "original_lang": "en",
-        "ko": "호르무즈에서 휴스턴까지, 내재된 변동성이 더티 탱커 운임에 영향을 미침"
+        "ko": "호르무즈에서 휴스턴까지, 내재된 변동성이 더티 탱커 운임에 영향을 미치다"
       },
       "summary": "The global dirty tanker market enters 2027 with a new organizing principle: volatility is no longer confined to a single vessel class, loading region or trade lane. The disruption in 2026 transformed crude routing, vessel selection and the pace at which localized tightness spread",
       "scores": {
@@ -890,46 +803,6 @@
       "country_tier": "A",
       "info_grade": "3",
       "country_hint": "USA"
-    },
-    {
-      "id": "4f3f9eebc8f75b6c",
-      "published_at": "2027-01-01T19:54:59+00:00",
-      "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
-        "slant": null
-      },
-      "url": "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-destroyed-houthi-explosives-laden-boat-in-southern-red-sea/4178309",
-      "category": "commodity",
-      "commodities": [
-        "shipping"
-      ],
-      "title": {
-        "original": "Saudi-led coalition says it destroyed Houthi explosives-laden boat in southern Red Sea",
-        "original_lang": "en",
-        "ko": "사우디아라비아 주도 연합군, 홍해 남부에서 폭발물 실은 후티 반군 소형 선박 파괴했다고 밝혀"
-      },
-      "summary": "Coalition says operation thwarted imminent attack, following earlier warnings over naval mines",
-      "scores": {
-        "commodity": 2.0,
-        "diplomacy": 0.0,
-        "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.975,
-        "importance": 0.775,
-        "final": 0.879
-      },
-      "rank_reasons": [
-        "region:turkey*1.30",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:2"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "TUR"
     },
     {
       "id": "1ec7af5c70743e59",
@@ -975,6 +848,89 @@
       "country_hint": "USA"
     },
     {
+      "id": "a7251a2e71dfa251",
+      "published_at": "2026-12-31T22:00:00+00:00",
+      "source": {
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
+        "slant": null
+      },
+      "url": "https://oilprice.com/Energy/Energy-General/Trumps-Proposed-50-Tariffs-Threaten-North-Americas-Auto-Industry.html",
+      "category": "diplomacy",
+      "commodities": [
+        "oil"
+      ],
+      "title": {
+        "original": "Trump’s Proposed 50% Tariffs Threaten North America’s Auto Industry",
+        "original_lang": "en",
+        "ko": "트럼프 대통령이 제안한 50% 관세가 북미 자동차 산업을 위협하고 있습니다."
+      },
+      "summary": "U.S. auto industry leaders are joining their Canadian counterparts in warning that President Donald Trump’s proposed tariff increases could severely disrupt manufacturing on both sides of the border, according to CBC. Trump threatened in August to double import duties on Canadian",
+      "scores": {
+        "commodity": 0.8,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.46,
+        "importance": 0.699,
+        "final": 0.809
+      },
+      "rank_reasons": [
+        "region:commodity_specialist*1.35",
+        "category:diplomacy",
+        "tier:A*1.00/g2",
+        "commodity:oil:0.8",
+        "diplomacy:1",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "2",
+      "country_hint": "USA"
+    },
+    {
+      "id": "04a09ce055a1dcf9",
+      "published_at": "2027-01-02T00:00:15+00:00",
+      "source": {
+        "id": "scmp",
+        "name": "South China Morning Post",
+        "region": "china",
+        "slant": null
+      },
+      "url": "https://www.scmp.com/business/commodities/article/3380062/shanghai-and-hong-kong-expanding-efforts-build-cross-border-gold-trading-ecosystem",
+      "category": "commodity",
+      "commodities": [
+        "gold"
+      ],
+      "title": {
+        "original": "Shanghai and Hong Kong expanding efforts to build cross-border gold trading ecosystem",
+        "original_lang": "en",
+        "ko": "상하이와 홍콩, 국경을 초월한 금 거래 생태계 구축을 위한 노력 확대"
+      },
+      "summary": "When Shanghai outlined its newest five-year plan, commodity pricing power – particularly that of strategically important gold – was placed on the centre stage alongside ambitions to create a global yuan asset hub. The mission statement reads clearly: develop the international boa",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.947,
+        "importance": 0.682,
+        "final": 0.759
+      },
+      "rank_reasons": [
+        "region:china*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:gold:1",
+        "bridge:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "CHN"
+    },
+    {
       "id": "a28914748b757a44",
       "published_at": "2026-12-31T10:13:00+00:00",
       "source": {
@@ -999,9 +955,9 @@
         "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.25,
-        "freshness": 0.382,
-        "importance": 0.738,
-        "final": 0.822
+        "freshness": 0.35,
+        "importance": 0.676,
+        "final": 0.752
       },
       "rank_reasons": [
         "region:japan*1.25",
@@ -1033,7 +989,7 @@
       "title": {
         "original": "IOCL to BPCL: OMC stocks fall up to 3% as crude prices climb back above $90",
         "original_lang": "en",
-        "ko": "IOCL부터 BPCL까지: 원유 가격이 다시 90달러를 넘어섬에 따라 석유 마케팅 회사(OMC) 주가가 최대 3% 하락"
+        "ko": "IOCL에서 BPCL까지: 원유 가격이 다시 90달러를 넘어섬에 따라 석유 마케팅 회사(OMC) 주가가 최대 3% 하락"
       },
       "summary": "CareEdge expects the profitability of OMCs to moderate in FY27 from the near all-time highs witnessed in FY26, amid volatile crude oil prices and pressure on marketing margins.",
       "scores": {
@@ -1041,9 +997,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.3,
-        "freshness": 0.638,
-        "importance": 0.705,
-        "final": 0.8
+        "freshness": 0.554,
+        "importance": 0.611,
+        "final": 0.694
       },
       "rank_reasons": [
         "region:india*1.30",
@@ -1057,123 +1013,86 @@
       "country_hint": "IND"
     },
     {
-      "id": "74b71367a465fa57",
-      "published_at": "2027-01-01T17:42:19+00:00",
+      "id": "d5e08eb3cc905ace",
+      "published_at": "2026-12-31T09:28:00+00:00",
       "source": {
-        "id": "tehran_times",
-        "name": "Tehran Times",
-        "region": "mena",
+        "id": "oilprice",
+        "name": "OilPrice.com",
+        "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.tehrantimes.com/news/533710/The-other-front-Why-the-Caucasus-matters-as-much-as-Hormuz-to",
+      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html",
       "category": "commodity",
       "commodities": [
-        "shipping"
+        "oil"
       ],
       "title": {
-        "original": "The other front: Why the Caucasus matters as much as Hormuz to Iran",
+        "original": "Oil Prices Jump 5.7% as Trump Weighs New Iran Strikes",
         "original_lang": "en",
-        "ko": "다른 전선: 이란에게 코카서스가 호르무즈만큼 중요한 이유"
+        "ko": "트럼프 대통령, 이란에 대한 추가 공격 검토... 유가 5.7% 급등"
       },
-      "summary": "MADRID- No one can deny that Iranian foreign policy is fascinating. Although for months most of the news coverage and most experts have focused on the country's southern flank, the Strait of Hormuz, the northern flank, the area that takes in the South Caucasus and Central Asia, h",
+      "summary": "Oil prices climbed more than 5% on Thursday, the last trading day of 2026, after reports that President Donald Trump is considering a return to major military strikes on Iran. Brent crude rose $4.70, or 5.57%, to $89.02 a barrel, while West Texas Intermediate gained $4.38, or 5.7",
       "scores": {
-        "commodity": 1.0,
-        "diplomacy": 1.0,
-        "election": 0.0,
-        "region_weight": 1.4,
-        "freshness": 0.917,
-        "importance": 0.649,
-        "final": 0.766
-      },
-      "rank_reasons": [
-        "region:mena*1.40",
-        "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1",
-        "diplomacy:1"
-      ],
-      "translation_status": "ok",
-      "country_tier": "B",
-      "info_grade": "3",
-      "country_hint": "SAU"
-    },
-    {
-      "id": "ff38354d9dd58f0c",
-      "published_at": "2027-01-01T16:35:49+00:00",
-      "source": {
-        "id": "rt_ru",
-        "name": "RT Russian",
-        "region": "russia",
-        "slant": null
-      },
-      "url": "https://russiatoday.ru/world/news/1731659-tusk-poobeschal-probezhat?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
-      "category": "election",
-      "commodities": [],
-      "title": {
-        "original": "Туск пообещал пробежать полумарафон и победить на выборах в 2027 году",
-        "original_lang": "ru",
-        "ko": "투스크 전 총리는 하프 마라톤을 완주하고 2027년 선거에서 승리하겠다고 약속했습니다."
-      },
-      "summary": "Премьер-министр Польши Дональд Туск озвучил три новогодних обещания на 2027 год, назвав главным из них победу на осенних парламентских выборах. Читать далее",
-      "scores": {
-        "commodity": 0,
+        "commodity": 3.0,
         "diplomacy": 0.0,
-        "election": 1.0,
-        "region_weight": 1.25,
-        "freshness": 0.889,
-        "importance": 0.686,
-        "final": 0.763
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.35,
+        "importance": 0.58,
+        "final": 0.671
       },
       "rank_reasons": [
-        "region:russia*1.25",
-        "category:election",
-        "tier:A*1.00/g2",
-        "election:general:1"
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:3"
       ],
       "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "RUS",
-      "election_type": "general"
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
-      "id": "8634db064d480655",
-      "published_at": "2027-01-01T12:04:00+00:00",
+      "id": "298b54378799b36d",
+      "published_at": "2026-12-30T22:00:47+00:00",
       "source": {
-        "id": "interfax_ru",
-        "name": "Interfax",
-        "region": "russia",
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.interfax.ru/world/1140052",
-      "category": "diplomacy",
-      "commodities": [],
+      "url": "https://www.hellenicshippingnews.com/lng-bunkering-ships-emerge-as-new-growth-area-for-shipbuilding/",
+      "category": "commodity",
+      "commodities": [
+        "gas",
+        "oil"
+      ],
       "title": {
-        "original": "МИД Ирана опровергает заявления о поставках дронов Кубе",
-        "original_lang": "ru",
-        "ko": "이란 외무부, 쿠바에 드론을 공급했다는 주장을 부인"
+        "original": "LNG Bunkering Ships Emerge as New Growth Area for Shipbuilding",
+        "original_lang": "en",
+        "ko": "LNG 벙커링 선박이 조선업의 새로운 성장 분야로 부상"
       },
-      "summary": "Тегеран не поставлял Кубе беспилотники и не посылал военных советников, заявил представитель МИД Ирана Исмаил Багаи.\"Утверждают, что кубинцы получили из Ирана дроны и то что называется наступательными вооружениями.",
+      "summary": "Even as electric vehicle adoption grows, a lack of charging stations renders them useless. A similar situation is unfolding in the global shipping market. Eco-friendly vessels powered by liquefied natural gas (LNG) are rapidly increasing, but they are hampered by a shortage of LN",
       "scores": {
-        "commodity": 0,
-        "diplomacy": 1.0,
+        "commodity": 3.0,
+        "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.25,
-        "freshness": 0.784,
-        "importance": 0.686,
-        "final": 0.763
+        "region_weight": 1.35,
+        "freshness": 0.35,
+        "importance": 0.58,
+        "final": 0.671
       },
       "rank_reasons": [
-        "region:russia*1.25",
-        "category:diplomacy",
-        "tier:A*1.00/g2",
-        "diplomacy:1",
-        "bridge:1"
+        "region:commodity_specialist*1.35",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:oil:1",
+        "commodity:gas:2"
       ],
       "translation_status": "ok",
       "country_tier": "A",
-      "info_grade": "2",
-      "country_hint": "RUS"
+      "info_grade": "3",
+      "country_hint": "USA"
     },
     {
       "id": "0f0b12d6a1bda119",
@@ -1201,9 +1120,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 0.55,
-        "freshness": 0.742,
-        "importance": 0.944,
-        "final": 0.753
+        "freshness": 0.644,
+        "importance": 0.819,
+        "final": 0.653
       },
       "rank_reasons": [
         "region:west*0.55",
@@ -1219,39 +1138,82 @@
       "country_hint": "USA"
     },
     {
-      "id": "d5e08eb3cc905ace",
-      "published_at": "2026-12-31T09:28:00+00:00",
+      "id": "0ca2501362158f1b",
+      "published_at": "2026-12-30T15:27:47+00:00",
       "source": {
-        "id": "oilprice",
-        "name": "OilPrice.com",
+        "id": "ft_commodities",
+        "name": "FT Commodities",
+        "region": "west",
+        "slant": null
+      },
+      "url": "https://www.ft.com/content/55277b24-a341-446d-aaf7-90c57b4c020e?syn-25a6b1a6=1",
+      "category": "commodity",
+      "commodities": [
+        "oil",
+        "gold"
+      ],
+      "title": {
+        "original": "Oil shocks, AI jitters and a crypto crash — 2026 in charts",
+        "original_lang": "en",
+        "ko": "석유 충격, AI 불안감, 암호화폐 폭락 — 2026년 차트"
+      },
+      "summary": "War in Iran upended bonds, gold and currencies, while investors grew nervous of the AI boom",
+      "scores": {
+        "commodity": 2.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 0.55,
+        "freshness": 0.35,
+        "importance": 0.805,
+        "final": 0.642
+      },
+      "rank_reasons": [
+        "region:west*0.55",
+        "category:commodity",
+        "tier:A*1.00/g1",
+        "commodity:oil:1",
+        "commodity:gold:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "1",
+      "country_hint": "USA"
+    },
+    {
+      "id": "0e7022f13a7278d0",
+      "published_at": "2026-12-30T22:00:49+00:00",
+      "source": {
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
         "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html",
+      "url": "https://www.hellenicshippingnews.com/rising-caribbean-security-risks-could-drive-up-lng-shipping-costs-marinetraffic/",
       "category": "commodity",
       "commodities": [
-        "oil"
+        "gas"
       ],
       "title": {
-        "original": "Oil Prices Jump 5.7% as Trump Weighs New Iran Strikes",
+        "original": "Rising Caribbean security risks could drive up LNG shipping costs: MarineTraffic",
         "original_lang": "en",
-        "ko": "트럼프 대통령, 이란에 대한 추가 공격 검토... 유가 5.7% 급등"
+        "ko": "카리브해 지역의 보안 위험 증가로 LNG 운송 비용 상승 가능성: MarineTraffic"
       },
-      "summary": "Oil prices climbed more than 5% on Thursday, the last trading day of 2026, after reports that President Donald Trump is considering a return to major military strikes on Iran. Brent crude rose $4.70, or 5.57%, to $89.02 a barrel, while West Texas Intermediate gained $4.38, or 5.7",
+      "summary": "Escalating maritime security risks in the Caribbean following recent US military strikes on Cuba could drive up liquefied natural gas (LNG) shipping costs and insurance premiums, although the immediate impact on global supplies remains limited, according to maritime analytics pla",
       "scores": {
-        "commodity": 3.0,
-        "diplomacy": 0.0,
+        "commodity": 2.0,
+        "diplomacy": 1.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.374,
-        "importance": 0.62,
-        "final": 0.718
+        "freshness": 0.35,
+        "importance": 0.538,
+        "final": 0.622
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
         "category:commodity",
         "tier:A*1.00/g3",
-        "commodity:oil:3"
+        "commodity:gas:2",
+        "diplomacy:1"
       ],
       "translation_status": "ok",
       "country_tier": "A",
@@ -1283,9 +1245,9 @@
         "diplomacy": 0.0,
         "election": 0.0,
         "region_weight": 1.35,
-        "freshness": 0.561,
-        "importance": 0.619,
-        "final": 0.716
+        "freshness": 0.486,
+        "importance": 0.537,
+        "final": 0.621
       },
       "rank_reasons": [
         "region:commodity_specialist*1.35",
@@ -1299,83 +1261,126 @@
       "country_hint": "USA"
     },
     {
-      "id": "e148ffc514f2bcc7",
-      "published_at": "2027-01-01T09:00:12+00:00",
+      "id": "22844377711439fb",
+      "published_at": "2026-12-30T22:00:25+00:00",
       "source": {
-        "id": "scmp",
-        "name": "South China Morning Post",
-        "region": "china",
+        "id": "hellenic_shipping",
+        "name": "Hellenic Shipping News",
+        "region": "commodity_specialist",
         "slant": null
       },
-      "url": "https://www.scmp.com/news/hong-kong/politics/article/3379996/2027-shaping-pivotal-year-hong-kong-politics-5-things-watch",
-      "category": "election",
-      "commodities": [],
+      "url": "https://www.hellenicshippingnews.com/china-to-keep-40-ferrous-scrap-export-duty-in-2027/",
+      "category": "diplomacy",
+      "commodities": [
+        "oil"
+      ],
       "title": {
-        "original": "2027 is shaping up as a pivotal year for Hong Kong politics: 5 things to watch",
+        "original": "China to Keep 40% Ferrous Scrap Export Duty in 2027",
         "original_lang": "en",
-        "ko": "2027년은 홍콩 정치에 있어 중대한 한 해가 될 것으로 보입니다. 주목해야 할 5가지 사항"
+        "ko": "중국, 2027년에도 철 스크랩 수출 관세 40% 유지"
       },
-      "summary": "The year 2027 is shaping up to be consequential for Hong Kong’s politics, as the city not only commemorates the 30th anniversary of its return to Chinese rule but also holds both its next top leadership race and the municipal-level district council polls. Here are five things to ",
+      "summary": "China will retain a 40% export duty on ferrous scrap in its 2027 tariff plan, effective January 1, 2027, according to a decision by the Customs Tariff Commission of the State Council. The duty covers seven categories: cast iron scrap, stainless steel scrap, other alloy steel scra",
       "scores": {
-        "commodity": 0,
-        "diplomacy": 0.0,
-        "election": 1.0,
-        "region_weight": 1.25,
-        "freshness": 0.72,
-        "importance": 0.556,
-        "final": 0.618
+        "commodity": 0.8,
+        "diplomacy": 1.0,
+        "election": 0.0,
+        "region_weight": 1.35,
+        "freshness": 0.35,
+        "importance": 0.532,
+        "final": 0.615
       },
       "rank_reasons": [
-        "region:china*1.25",
-        "category:election",
+        "region:commodity_specialist*1.35",
+        "category:diplomacy",
         "tier:A*1.00/g2",
-        "election:party_leadership:1"
+        "commodity:oil:0.8",
+        "diplomacy:1",
+        "bridge:1"
       ],
       "translation_status": "ok",
       "country_tier": "A",
       "info_grade": "2",
-      "country_hint": "CHN",
-      "election_type": "party_leadership"
+      "country_hint": "CHN"
     },
     {
-      "id": "6eba4c2839d38855",
-      "published_at": "2027-01-01T18:50:28+00:00",
+      "id": "6f6fbe06a14e0a16",
+      "published_at": "2027-01-02T01:04:00+00:00",
       "source": {
-        "id": "aa_world",
-        "name": "Anadolu Agency",
-        "region": "turkey",
+        "id": "interfax_ru",
+        "name": "Interfax",
+        "region": "russia",
         "slant": null
       },
-      "url": "https://www.aa.com.tr/en/middle-east/unidentified-projectile-lands-near-tanker-off-coast-of-oman-ukmto/4178271",
+      "url": "https://www.interfax.ru/world/1140097",
       "category": "commodity",
       "commodities": [
-        "shipping"
+        "gas"
       ],
       "title": {
-        "original": "Unidentified projectile lands near tanker off coast of Oman: UKMTO",
-        "original_lang": "en",
-        "ko": "오만 연안에서 유조선 근처에 정체불명의 발사체가 떨어짐: 영국해사무역기구(UKMTO)"
+        "original": "Иран выпустил по Израилю около 30 баллистических ракет",
+        "original_lang": "ru",
+        "ko": "이란이 이스라엘에 약 30발의 탄도미사일을 발사했습니다."
       },
-      "summary": "Crew reported safe, vessel undamaged in incident 10 nautical miles north of city of Sohar",
+      "summary": "По оценкам израильских военных, с начала новой операции против Ирана его вооруженные силы выпустили по Израилю около 30 баллистических ракет, сообщает газета The Times of Israel.",
       "scores": {
         "commodity": 1.0,
         "diplomacy": 0.0,
         "election": 0.0,
-        "region_weight": 1.3,
-        "freshness": 0.946,
-        "importance": 0.376,
-        "final": 0.427
+        "region_weight": 1.25,
+        "freshness": 0.975,
+        "importance": 0.538,
+        "final": 0.599
       },
       "rank_reasons": [
-        "region:turkey*1.30",
+        "region:russia*1.25",
         "category:commodity",
-        "tier:B*0.72/g3",
-        "commodity:shipping:1"
+        "tier:A*1.00/g3",
+        "commodity:gas:1"
       ],
       "translation_status": "ok",
-      "country_tier": "B",
+      "country_tier": "A",
       "info_grade": "3",
-      "country_hint": "TUR"
+      "country_hint": "RUS"
+    },
+    {
+      "id": "20192b1de2492410",
+      "published_at": "2027-01-02T00:16:03+00:00",
+      "source": {
+        "id": "rt_ru",
+        "name": "RT Russian",
+        "region": "russia",
+        "slant": null
+      },
+      "url": "https://russiatoday.ru/world/news/1731722-iran-nachal-otvetnye-udary?utm_source=rss&utm_medium=rss&utm_campaign=RSS",
+      "category": "commodity",
+      "commodities": [
+        "rice"
+      ],
+      "title": {
+        "original": "Вооружённые силы Ирана приступили к ответным ударам после атаки США и Израиля",
+        "original_lang": "ru",
+        "ko": "이란 군이 미국과 이스라엘의 공격에 대한 보복 공격을 시작했습니다."
+      },
+      "summary": "Тегеран приступил к ответным действиям в связи с нападением США и Израиля, подтвердили в центральном штабе военного командования Ирана «Хатам аль-Анбия». Читать далее",
+      "scores": {
+        "commodity": 1.0,
+        "diplomacy": 0.0,
+        "election": 0.0,
+        "region_weight": 1.25,
+        "freshness": 0.954,
+        "importance": 0.527,
+        "final": 0.586
+      },
+      "rank_reasons": [
+        "region:russia*1.25",
+        "category:commodity",
+        "tier:A*1.00/g3",
+        "commodity:rice:1"
+      ],
+      "translation_status": "ok",
+      "country_tier": "A",
+      "info_grade": "3",
+      "country_hint": "RUS"
     }
   ]
 }
